@@ -2,9 +2,9 @@
 layout: home
 
 hero:
-  name: "BiliPai 扩展工坊"
+  name: "Bili X 扩展工坊"
   text: "一句话造扩展，扫码即上真机"
-  tagline: "无需配置 Android 开发环境，也无需编写复杂 UI。你只管描述想法与逻辑，BiliPai 自动赋予它 Material 3、Miuix 与液态玻璃的原生质感。"
+  tagline: "无需配置 Android 开发环境，也无需编写复杂 UI。你只管描述想法与逻辑，Bili X 自动赋予它 Material 3、Miuix 与液态玻璃的原生质感。"
   actions:
     - theme: brand
       text: "打开在线校验扫码台"
@@ -24,7 +24,7 @@ hero:
     <div class="bpx-glass-card bpx-pillar-card">
       <div class="bpx-pillar-metric">0 行 UI 代码</div>
       <div class="bpx-pillar-title">插件产出语义，宿主垄断三材质质感</div>
-      <p class="bpx-pillar-desc">扩展只声明结构化数据与插槽挂载，圆角、字阶、毛玻璃折射与高帧率门控全部由 BiliPai 原生接管。</p>
+      <p class="bpx-pillar-desc">扩展只声明结构化数据与插槽挂载，圆角、字阶、毛玻璃折射与高帧率门控全部由 Bili X 原生接管。</p>
     </div>
     <div class="bpx-glass-card bpx-pillar-card">
       <div class="bpx-pillar-metric">≤ 2 KB 离线扫码</div>
@@ -41,7 +41,7 @@ hero:
 
 <section class="bpx-section">
   <div class="bpx-section-eyebrow">Workflow · 四步共创飞轮</div>
-  <h2 class="bpx-section-heading">为什么人人都能参与 BiliPai 共创？</h2>
+  <h2 class="bpx-section-heading">为什么人人都能参与 Bili X 共创？</h2>
   <p class="bpx-section-lead">从一句大白话到手机真机运行，全程在浏览器内闭环完成。</p>
 
   <div class="bpx-step-strip">
@@ -58,7 +58,7 @@ hero:
     <div class="bpx-step-item">
       <div class="bpx-step-num">STEP 03</div>
       <div class="bpx-step-title">离线压缩二维码，真机秒装</div>
-      <p class="bpx-step-desc">体检通过即刻生成离线 <code>bilipai://</code> 安装码，用手机相机或 BiliPai 扫一扫直接导入体验。</p>
+      <p class="bpx-step-desc">体检通过即刻生成离线 <code>bilipai://</code> 安装码，用手机相机或 Bili X 扫一扫直接导入体验。</p>
     </div>
     <div class="bpx-step-item">
       <div class="bpx-step-num">STEP 04</div>

@@ -1,13 +1,13 @@
 package dev.example.todaywatchremix
 
-import com.android.purebilibili.plugin.sdk.PluginCapability
-import com.android.purebilibili.plugin.sdk.PluginCapabilityManifest
-import com.android.purebilibili.plugin.sdk.PluginVideoCandidate
-import com.android.purebilibili.plugin.sdk.RecommendationMode
-import com.android.purebilibili.plugin.sdk.RecommendationPluginApi
-import com.android.purebilibili.plugin.sdk.RecommendationRequest
-import com.android.purebilibili.plugin.sdk.RecommendationResult
-import com.android.purebilibili.plugin.sdk.RecommendedVideo
+import com.android.bilix.app.plugin.sdk.PluginCapability
+import com.android.bilix.app.plugin.sdk.PluginCapabilityManifest
+import com.android.bilix.app.plugin.sdk.PluginVideoCandidate
+import com.android.bilix.app.plugin.sdk.RecommendationMode
+import com.android.bilix.app.plugin.sdk.RecommendationPluginApi
+import com.android.bilix.app.plugin.sdk.RecommendationRequest
+import com.android.bilix.app.plugin.sdk.RecommendationResult
+import com.android.bilix.app.plugin.sdk.RecommendedVideo
 
 class TodayWatchRemixPlugin : RecommendationPluginApi<PluginVideoCandidate> {
     override val capabilityManifest = PluginCapabilityManifest(

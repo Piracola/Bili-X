@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PKG="com.android.purebilibili"
+PKG="com.android.bilix.app"
 OUT_DIR="$ROOT_DIR/app/src/main/generated/baselineProfiles"
 MODE="${1:-baseline}"
 

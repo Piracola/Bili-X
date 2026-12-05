@@ -17,28 +17,28 @@ dependencies {
 gradlePlugin {
     plugins {
         create("composeClipboardReadGuard") {
-            id = "com.android.bilipai.compose-clipboard-read-guard"
-            implementationClass = "com.android.purebilibili.build.ComposeClipboardReadGuardPlugin"
+            id = "com.android.bilix.app.compose-clipboard-read-guard"
+            implementationClass = "com.android.bilix.app.build.ComposeClipboardReadGuardPlugin"
         }
         create("composePopupWindowGuard") {
-            id = "com.android.bilipai.compose-popup-window-guard"
-            implementationClass = "com.android.purebilibili.build.ComposePopupWindowGuardPlugin"
+            id = "com.android.bilix.app.compose-popup-window-guard"
+            implementationClass = "com.android.bilix.app.build.ComposePopupWindowGuardPlugin"
         }
         create("navigationEventDisposalGuard") {
-            id = "com.android.bilipai.navigationevent-disposal-guard"
-            implementationClass = "com.android.purebilibili.build.NavigationEventDisposalGuardPlugin"
+            id = "com.android.bilix.app.navigationevent-disposal-guard"
+            implementationClass = "com.android.bilix.app.build.NavigationEventDisposalGuardPlugin"
         }
         create("composeDragStartGuard") {
-            id = "com.android.bilipai.compose-drag-start-guard"
-            implementationClass = "com.android.purebilibili.build.ComposeDragStartGuardPlugin"
+            id = "com.android.bilix.app.compose-drag-start-guard"
+            implementationClass = "com.android.bilix.app.build.ComposeDragStartGuardPlugin"
         }
         create("composeDetachedOwnerGuard") {
-            id = "com.android.bilipai.compose-detached-owner-guard"
-            implementationClass = "com.android.purebilibili.build.ComposeDetachedOwnerGuardPlugin"
+            id = "com.android.bilix.app.compose-detached-owner-guard"
+            implementationClass = "com.android.bilix.app.build.ComposeDetachedOwnerGuardPlugin"
         }
         create("workManagerNamespaceGuard") {
-            id = "com.android.bilipai.workmanager-namespace-guard"
-            implementationClass = "com.android.purebilibili.build.WorkManagerNamespaceGuardPlugin"
+            id = "com.android.bilix.app.workmanager-namespace-guard"
+            implementationClass = "com.android.bilix.app.build.WorkManagerNamespaceGuardPlugin"
         }
     }
 }

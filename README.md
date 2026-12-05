@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/233娘.jpeg" height="96" alt="BiliPai" />
+<img src="docs/images/233娘.jpeg" height="96" alt="Bili X" />
 
-# BiliPai
+# Bili X
 
 **原生、纯净、可扩展的第三方 BiliBili Android 客户端**
 
@@ -12,7 +12,7 @@
 <img src="https://img.shields.io/badge/Android-8.0%2B-34C759?style=flat-square" alt="Android 8.0+" />
 <img src="https://img.shields.io/badge/License-GPLv3-FF3B30?style=flat-square" alt="GPLv3" />
 
-[下载](#下载与安装) · [Wiki](https://github.com/jay3-yy/BiliPai/wiki) · [Telegram 频道](https://t.me/bilipai666) · [Telegram 交流群](https://t.me/bilipai888/1)
+[下载](#下载与安装) · [Wiki](https://github.com/Piracola/Bili-X/wiki) · [Telegram 频道](https://t.me/bilipai666) · [Telegram 交流群](https://t.me/bilipai888/1)
 
 </div>
 
@@ -42,10 +42,10 @@
 
 截图仅展示部分界面下的液态玻璃效果。
 
-<img src="docs/images/screenshot-glass-1.png" height="400" alt="BiliPai 首页" />
-<img src="docs/images/screenshot-glass-2.png" height="400" alt="BiliPai 外观设置" />
-<img src="docs/images/screenshot-glass-3.png" height="400" alt="BiliPai 视频详情" />
-<img src="docs/images/screenshot-glass-4.png" height="400" alt="BiliPai 搜索" />
+<img src="docs/images/screenshot-glass-1.png" height="400" alt="Bili X 首页" />
+<img src="docs/images/screenshot-glass-2.png" height="400" alt="Bili X 外观设置" />
+<img src="docs/images/screenshot-glass-3.png" height="400" alt="Bili X 视频详情" />
+<img src="docs/images/screenshot-glass-4.png" height="400" alt="Bili X 搜索" />
 
 </div>
 
@@ -72,7 +72,7 @@
 
 在插件中心启用“去广告增强”，可在“视频标签屏蔽词”中添加、删除关键词，按视频实际标签过滤首页推荐、搜索结果和详情相关推荐。修改规则后刷新对应列表生效；未配置标签词时不增加标签请求，查询失败或超时时保留未确认命中的视频。
 
-导入第三方插件前，请检查来源与权限声明。开发说明见 [插件开发指南](docs/PLUGIN_DEVELOPMENT.md)、[Kotlin 插件 SDK](plugins/sdk/README.md) 与 [JS 插件示例](examples/plugins/README.md)。
+导入第三方插件前，请检查来源与权限声明。开发说明见 [扩展契约与 Schema 字典](docs-site/reference/spec.md)、[六大原位插槽开发指南](docs-site/guides/slots.md) 与 [官方精选食谱](plugins/bpx-cookbook/)。
 
 ## 最近更新
 
@@ -90,16 +90,16 @@
 构建需要 JDK 21，以及 Android SDK Platform 37.0 和 37.2。
 
 ```bash
-git clone https://github.com/jay3-yy/BiliPai.git
-cd BiliPai
+git clone https://github.com/Piracola/Bili-X.git
+cd Bili-X
 ./gradlew :app:assembleDev
 ```
 
-Miuix 依赖从 GitHub Packages 获取，需在本机 `~/.gradle/gradle.properties` 配置 `gpr.user`、`gpr.key`（或设置 `GITHUB_ACTOR`、`GITHUB_TOKEN`）。APK 输出至 `app/build/outputs/bilipai/dev/`。`app/google-services.json` 为可选配置，缺失时跳过 Firebase。
+Miuix 依赖从 GitHub Packages 获取，需在本机 `~/.gradle/gradle.properties` 配置 `gpr.user`、`gpr.key`（或设置 `GITHUB_ACTOR`、`GITHUB_TOKEN`）。应用包名为 `com.android.bilix.app`。APK 输出至 `app/build/outputs/bilix/dev/`，交付文件名为 `BiliX-<版本>[-变体].apk`（例如 `BiliX-0.11.9-dev.apk`）。`app/google-services.json` 为可选配置，缺失时跳过 Firebase。
 
 ## 参与贡献
 
-欢迎通过 [Issue](https://github.com/jay3-yy/BiliPai/issues/new/choose) 反馈问题、提出建议，也欢迎提交 [Pull Request](https://github.com/jay3-yy/BiliPai/pulls)，一起完善功能和翻译。
+欢迎通过 [Issue](https://github.com/Piracola/Bili-X/issues/new/choose) 反馈问题、提出建议，也欢迎提交 [Pull Request](https://github.com/Piracola/Bili-X/pulls)，一起完善功能和翻译。
 
 ## 致谢
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/233娘.jpeg" height="96" alt="BiliPai" />
+<img src="docs/images/233娘.jpeg" height="96" alt="Bili X" />
 
-# BiliPai
+# Bili X
 
 **A native, clean and extensible BiliBili client for Android**
 
@@ -12,11 +12,11 @@
 <img src="https://img.shields.io/badge/Android-8.0%2B-34C759?style=flat-square" alt="Android 8.0+" />
 <img src="https://img.shields.io/badge/License-GPLv3-FF3B30?style=flat-square" alt="GPLv3" />
 
-[Download](#download) · [Wiki](https://github.com/jay3-yy/BiliPai/wiki) · [Telegram channel](https://t.me/bilipai666) · [Telegram group](https://t.me/bilipai888/1)
+[Download](#download) · [Wiki](https://github.com/Piracola/Bili-X/wiki) · [Telegram channel](https://t.me/bilipai666) · [Telegram group](https://t.me/bilipai888/1)
 
 </div>
 
-Built with Kotlin and Jetpack Compose, BiliPai supports videos, bangumi, live streams, feeds, messages and offline downloads, adapting to phones, tablets and foldables.
+Built with Kotlin and Jetpack Compose, Bili X supports videos, bangumi, live streams, feeds, messages and offline downloads, adapting to phones, tablets and foldables.
 
 ## Features
 
@@ -42,10 +42,10 @@ Some quality tiers require login or account privileges. Appearance, playback, da
 
 Screenshots show Liquid Glass in a few parts of the app.
 
-<img src="docs/images/screenshot-glass-1.png" height="400" alt="BiliPai home" />
-<img src="docs/images/screenshot-glass-2.png" height="400" alt="BiliPai appearance settings" />
-<img src="docs/images/screenshot-glass-3.png" height="400" alt="BiliPai video detail" />
-<img src="docs/images/screenshot-glass-4.png" height="400" alt="BiliPai search" />
+<img src="docs/images/screenshot-glass-1.png" height="400" alt="Bili X home" />
+<img src="docs/images/screenshot-glass-2.png" height="400" alt="Bili X appearance settings" />
+<img src="docs/images/screenshot-glass-3.png" height="400" alt="Bili X video detail" />
+<img src="docs/images/screenshot-glass-4.png" height="400" alt="Bili X search" />
 
 </div>
 
@@ -72,7 +72,7 @@ Built-in plugins cover sponsor skipping, ad filtering, Anime4K, danmaku, eye car
 
 Enable **去广告增强** (ad filtering) in the plugin center and edit **视频标签屏蔽词** to block keywords in actual video tags across home recommendations, search results and related videos. Refresh the list after changing rules. With no tag keywords, no extra tag requests are made; failed or timed-out lookups keep videos whose tags could not be checked.
 
-Review the source and declared permissions before importing third-party plugins. See the [plugin development guide](docs/PLUGIN_DEVELOPMENT.md), [Kotlin plugin SDK](plugins/sdk/README.md) and [JS plugin examples](examples/plugins/README.md).
+Review the source and declared permissions before importing third-party plugins. See the [extension contract and schema reference](docs-site/reference/spec.md), the [six host slot guides](docs-site/guides/slots.md) and the [official starter recipes](plugins/bpx-cookbook/).
 
 ## Recent updates
 
@@ -90,16 +90,16 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 Use JDK 21 and Android SDK Platforms 37.0 and 37.2.
 
 ```bash
-git clone https://github.com/jay3-yy/BiliPai.git
-cd BiliPai
+git clone https://github.com/Piracola/Bili-X.git
+cd Bili-X
 ./gradlew :app:assembleDev
 ```
 
-Miuix dependencies require GitHub Packages access. Set `gpr.user` and `gpr.key` in your local `~/.gradle/gradle.properties`, or use `GITHUB_ACTOR` and `GITHUB_TOKEN`. APKs are exported to `app/build/outputs/bilipai/dev/`. `app/google-services.json` is optional; Firebase is skipped when absent.
+Miuix dependencies require GitHub Packages access. Set `gpr.user` and `gpr.key` in your local `~/.gradle/gradle.properties`, or use `GITHUB_ACTOR` and `GITHUB_TOKEN`. The application id is `com.android.bilix.app`. APKs are exported to `app/build/outputs/bilix/dev/` as `BiliX-<version>[-<variant>].apk` (for example `BiliX-0.11.9-dev.apk`). `app/google-services.json` is optional; Firebase is skipped when absent.
 
 ## Contributing
 
-Share bugs and ideas through [Issues](https://github.com/jay3-yy/BiliPai/issues/new/choose), or help improve features and translations with a [pull request](https://github.com/jay3-yy/BiliPai/pulls).
+Share bugs and ideas through [Issues](https://github.com/Piracola/Bili-X/issues/new/choose), or help improve features and translations with a [pull request](https://github.com/Piracola/Bili-X/pulls).
 
 ## Acknowledgements
 

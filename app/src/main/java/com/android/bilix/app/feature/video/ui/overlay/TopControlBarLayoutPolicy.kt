@@ -1,0 +1,52 @@
+package com.android.bilix.app.feature.video.ui.overlay
+
+/** 播放器顶栏按窗口方向与全屏状态选择操作。 */
+internal data class TopControlBarLayoutPolicy(
+    val showTitle: Boolean,
+    val showStatus: Boolean,
+    val showAudio: Boolean,
+    val showCast: Boolean,
+    val showDanmakuActions: Boolean,
+    val showEngagement: Boolean,
+    val showDislike: Boolean,
+) {
+    val buttonWidthDp: Int get() = 42
+    val buttonHeightDp: Int get() = 34
+    val verticalPaddingDp: Int get() = 12
+    val titleFontSp: Int get() = 16
+    val statusFontSp: Int get() = 13
+    val onlineCountFontSp: Int get() = 11
+}
+
+internal fun resolveTopControlBarLayoutPolicy(
+    isPortrait: Boolean,
+    isFullscreen: Boolean,
+    horizontalScreen: Boolean = true,
+    isFileSource: Boolean = false,
+    isUgc: Boolean = true,
+    showFullscreenActionItems: Boolean = true,
+): TopControlBarLayoutPolicy = TopControlBarLayoutPolicy(
+    showTitle = isFullscreen || (!horizontalScreen && !isPortrait),
+    showStatus = !isPortrait && (isFullscreen || !horizontalScreen),
+    showAudio = !isFileSource && isUgc && (!isFullscreen || !isPortrait),
+    showCast = !isFileSource && !isFullscreen,
+    showDanmakuActions = !isPortrait || isFullscreen,
+    showEngagement = !isFileSource && isFullscreen && showFullscreenActionItems,
+    showDislike = isUgc,
+)
+
+internal fun shouldApplyStatusBarPaddingToTopControlBar(
+    isFullscreen: Boolean = false,
+    statusBarVisible: Boolean = isFullscreen,
+): Boolean = com.android.bilix.app.feature.video.screen
+    .shouldApplyStatusBarPaddingToVideoPlayerChrome(statusBarVisible = statusBarVisible)
+
+internal fun shouldPollTopControlBarClock(
+    showCurrentTime: Boolean,
+    hostLifecycleStarted: Boolean,
+): Boolean = showCurrentTime && hostLifecycleStarted
+
+internal fun shouldPollTopControlBarBattery(
+    showBatteryLevel: Boolean,
+    hostLifecycleStarted: Boolean,
+): Boolean = showBatteryLevel && hostLifecycleStarted

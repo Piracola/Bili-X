@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.android.purebilibili">
+    package="com.android.bilix.app">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -153,7 +153,7 @@
 
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.android.purebilibili.feature.plugin.googlecast.CastOptionsProvider" />
+            android:value="com.android.bilix.app.feature.plugin.googlecast.CastOptionsProvider" />
 
         <activity
             android:name=".feature.settings.diagnostics.StartupRecoveryActivity"

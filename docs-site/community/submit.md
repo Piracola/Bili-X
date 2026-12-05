@@ -1,6 +1,6 @@
 # 零 Git 门槛投稿与自建订阅源
 
-好点子不该被命令行挡在门外。BiliPai 采用 **「官方精选仓表单直投 + 自由自定义订阅源」** 双轨并行机制——无论你会不会用 Git，都能让作品被看见，并在 App 内点亮你的专属创作者名片。
+好点子不该被命令行挡在门外。Bili X 采用 **「官方精选仓表单直投 + 自由自定义订阅源」** 双轨并行机制——无论你会不会用 Git，都能让作品被看见，并在 App 内点亮你的专属创作者名片。
 
 ---
 
@@ -17,9 +17,9 @@
 ## 2. 不会 Git？30 秒填写图形化表单投稿
 
 1. 先在 [**在线校验扫码台**](/playground) 粘贴你的代码，确认体检结果为 **「全绿通过」** 且在手机扫码实测正常。
-2. 打开 GitHub 仓库的 [**🧩 投稿 BiliPai 社区扩展（图形化表单）**](https://github.com/jay3-yy/BiliPai/issues/new?template=submit-extension.yml)。
+2. 打开 GitHub 仓库的 [**🧩 投稿 Bili X 社区扩展（图形化表单）**](https://github.com/Piracola/Bili-X/issues/new?template=submit-extension.yml)。
 3. 按表单填入你的扩展名称、一句话简介、**你的 B 站 UID**（可选，用于在 App 内创作者名片生成一键直达你 B 站空间的按钮），并粘贴 `.bpx` 源码。
-4. 点击提交后，**BiliPai Review Bot** 会在数十秒内自动完成 Schema、域名白名单、禁混淆与正则安全体检，自动生成预览二维码评论并创建 Pull Request；维护者点击 Merge 后即自动签名上架！
+4. 点击提交后，**Bili X Review Bot** 会在数十秒内自动完成 Schema、域名白名单、禁混淆与正则安全体检，自动生成预览二维码评论并创建 Pull Request；维护者点击 Merge 后即自动签名上架！
 
 ---
 
@@ -47,7 +47,7 @@
 ```json
 {
   "registryVersion": 1,
-  "name": "某某的 BiliPai 扩展实验室",
+  "name": "某某的 Bili X 扩展实验室",
   "maintainer": { "name": "某某", "biliMid": 12345678 },
   "updatedAt": "2026-11-25T12:00:00Z",
   "extensions": [

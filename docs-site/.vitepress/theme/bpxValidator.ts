@@ -404,7 +404,7 @@ export function buildAiFixPrompt(source: string, issues: ValidationIssue[]): str
     .map((it, idx) => `${idx + 1}. [${it.code}] ${it.message}\n   修复要求：${it.fixHint}`)
     .join('\n')
 
-  return `我把你生成的 BiliPai 扩展代码放进了官方 .bpx v1 校验台，发现了以下问题，请按修复要求直接输出修正后的完整单文件代码（不要省略任何部分）：
+  return `我把你生成的 Bili X 扩展代码放进了官方 .bpx v1 校验台，发现了以下问题，请按修复要求直接输出修正后的完整单文件代码（不要省略任何部分）：
 
 ## 校验器报错清单
 ${problemList}

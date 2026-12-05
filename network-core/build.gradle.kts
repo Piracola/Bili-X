@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.android.purebilibili.network.core"
+    namespace = "com.android.bilix.app.network.core"
     compileSdk {
         version = release(37) {
             minorApiLevel = 0

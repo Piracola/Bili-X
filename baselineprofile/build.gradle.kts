@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.android.purebilibili.baselineprofile"
+    namespace = "com.android.bilix.app.baselineprofile"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

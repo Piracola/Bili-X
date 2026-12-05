@@ -1,13 +1,13 @@
 import { defineConfig } from 'vitepress'
 
-const rawBase = process.env.VITEPRESS_BASE ?? '/BiliPai/'
+const rawBase = process.env.VITEPRESS_BASE ?? '/Bili-X/'
 const normalizedBase = rawBase.startsWith('/') ? rawBase : `/${rawBase}`
 const base = normalizedBase.endsWith('/') ? normalizedBase : `${normalizedBase}/`
 
 export default defineConfig({
   base,
   lang: 'zh-CN',
-  title: 'BiliPai 扩展工坊 (Beta)',
+  title: 'Bili X 扩展工坊 (Beta)',
   description: 'Beta 公开测试 · 一句话用 AI 造扩展 · 浏览器本地体检 · 手机扫码即装的三材质原生扩展生态',
   cleanUrls: true,
   lastUpdated: true,
@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/logo.svg',
-    siteTitle: 'BiliPai 扩展工坊',
+    siteTitle: 'Bili X 扩展工坊',
     search: {
       provider: 'local',
       options: {
@@ -88,7 +88,7 @@ export default defineConfig({
       ]
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/jay3-yy/BiliPai' }
+      { icon: 'github', link: 'https://github.com/Piracola/Bili-X' }
     ],
     outline: {
       level: [2, 3],
@@ -96,7 +96,7 @@ export default defineConfig({
     },
     footer: {
       message: '插件产出结构化语义 · 宿主垄断 MD3 / Miuix / 液态玻璃质感与帧率安全',
-      copyright: 'BiliPai Open Extension Ecosystem (.bpx v1)'
+      copyright: 'Bili X Open Extension Ecosystem (.bpx v1)'
     }
   }
 })

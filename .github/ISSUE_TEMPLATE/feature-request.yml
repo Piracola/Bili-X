@@ -1,6 +1,6 @@
 name: 功能请求
 description: |
-  为BiliPai提出新功能。
+  为 Bili X 提出新功能。
 labels: feature request
 body:
 - type: markdown

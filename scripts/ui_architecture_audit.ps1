@@ -300,17 +300,17 @@ if (Test-Path -LiteralPath $exceptionsFile -PathType Leaf) {
 }
 
 $productionRoot = Join-Path $RepoRoot "app/src/main/java"
-$featureRoot = Join-Path $RepoRoot "app/src/main/java/com/android/purebilibili/feature"
+$featureRoot = Join-Path $RepoRoot "app/src/main/java/com/android/bilix/app/feature"
 $testRoots = @(
     (Join-Path $RepoRoot "app/src/test"),
     (Join-Path $RepoRoot "design-system/src/test")
 )
-$coreUiRoot = Join-Path $RepoRoot "app/src/main/java/com/android/purebilibili/core/ui"
+$coreUiRoot = Join-Path $RepoRoot "app/src/main/java/com/android/bilix/app/core/ui"
 $designSystemRoot = Join-Path $RepoRoot "design-system"
 $designSystemBuildFile = Join-Path $designSystemRoot "build.gradle.kts"
 
 $production = Get-KotlinSources $productionRoot
-$features = @($production | Where-Object { $_.Path -like "app/src/main/java/com/android/purebilibili/feature/*" })
+$features = @($production | Where-Object { $_.Path -like "app/src/main/java/com/android/bilix/app/feature/*" })
 $tests = @($testRoots | ForEach-Object { Get-KotlinSources $_ })
 $coreUi = Get-KotlinSources $coreUiRoot
 $designSystem = Get-KotlinSources $designSystemRoot
@@ -334,7 +334,7 @@ if ($SyntheticFeatureFile) {
         throw "Synthetic feature file not found: $syntheticPath"
     }
     $synthetic = [pscustomobject]@{
-        Path = "app/src/main/java/com/android/purebilibili/feature/__audit_probe__/IllegalStyleProbe.kt"
+        Path = "app/src/main/java/com/android/bilix/app/feature/__audit_probe__/IllegalStyleProbe.kt"
         Text = Get-Content -Raw -LiteralPath $syntheticPath
     }
     $production = @($production) + $synthetic
@@ -394,9 +394,9 @@ $stylePattern = '\b(?:UiPreset|AndroidNativeVariant|UiStyle)\b'
 $localPattern = '\b(?:LocalUiPreset|LocalAndroidNativeVariant|LocalUiStyle)\b'
 $iosPattern = '\b(?:IOSSectionTitle|IOSGroup|IOSSwitchItem|IOSSliderPreference|IOSClickableItem|IOSDivider|IOSGridItem|IOSSearchBar|IOSAdaptiveTextField|IOSAlertDialog|IOSDialogAction|IOSModalBottomSheet|IOSDragHandle|IOSSlidingSegmentedControl|IOSSlidingSegmentedSetting)\b'
 $rendererPattern = '(?m)^\s*import\s+[^\r\n]*\.renderer(?:\.|\b)|\bresolvePresetPrimitiveRenderer\b|\bLocalAppRenderers\b|\bAppRenderers\b|\b(?:Md3|Miuix|IOS|Ios|Material3?|Cupertino|Preset|AppUi|AppTheme)[A-Za-z0-9_]*Renderer\b'
-$reverseDependencyPattern = '(?m)^\s*import\s+com\.android\.purebilibili\.(?:feature(?:\.|\b)|core\.store(?:\.|\b))'
+$reverseDependencyPattern = '(?m)^\s*import\s+com\.android\.bilix\.app\.(?:feature(?:\.|\b)|core\.store(?:\.|\b))'
 $relatedTestPattern = 'UiPreset|AndroidNativeVariant|UiStyle|PresetPrimitiveRenderer|supportsIndependentLiquidGlass|Adaptive(?:Scaffold|TopAppBar|Navigation|Loading|PullToRefresh|ListVisual)|IOS(?:Group|SwitchItem|SliderPreference|AlertDialog|ModalBottomSheet|AdaptiveTextField)|App(?:Surface|Shape|Motion|Typography|Icon).*Token|App(?:PlayerChromeProfile|EffectCapability|TopTabPresentation|SemanticVisual|SemanticIcon|Preference|SegmentedControl|SearchField|SearchEntry|PullRefresh)'
-$designSystemBoundaryPattern = '(?m)^\s*import\s+com\.android\.purebilibili\.(?:feature|core\.store|data|network|plugin)(?:\.|\b)'
+$designSystemBoundaryPattern = '(?m)^\s*import\s+com\.android\.bilix\.app\.(?:feature|core\.store|data|network|plugin)(?:\.|\b)'
 $designSystemGradleBoundaryPattern = '(?m)\b(?:api|implementation|compileOnly|runtimeOnly|[A-Za-z][A-Za-z0-9]*(?:Api|Implementation|CompileOnly|RuntimeOnly))\s*\(\s*project\s*\(\s*(?:path\s*=\s*)?["'']:(?:app|settings(?:-core)?|network(?:-core)?|plugin[^"'']*|data[^"'']*)["'']\s*\)'
 
 $vendorComponentOffenders = @($features | ForEach-Object {

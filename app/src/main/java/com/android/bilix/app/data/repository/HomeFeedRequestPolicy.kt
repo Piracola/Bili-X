@@ -1,0 +1,243 @@
+package com.android.bilix.app.data.repository
+
+import com.android.bilix.app.core.network.AppSignUtils
+import com.android.bilix.app.core.network.policy.HD_SIGNED_HOME_FEED_MOBI_APP
+import com.android.bilix.app.core.store.HomeFeedCardStyle
+import com.android.bilix.app.core.store.SettingsManager
+import com.android.bilix.app.core.store.TokenManager
+import com.android.bilix.app.data.model.response.VideoItem
+import com.android.bilix.app.feature.home.HomeFeedMergePolicy
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
+
+internal enum class HomeFeedSource(val label: String) {
+    WEB("网页端"),
+    MOBILE("手机端"),
+    DESKTOP("PC 端"),
+}
+
+internal fun SettingsManager.FeedSource.toHomeFeedSource(): HomeFeedSource = when (this) {
+    SettingsManager.FeedSource.WEB -> HomeFeedSource.WEB
+    SettingsManager.FeedSource.MOBILE -> HomeFeedSource.MOBILE
+    SettingsManager.FeedSource.DESKTOP -> HomeFeedSource.DESKTOP
+}
+
+internal fun List<SettingsManager.FeedSource>.toHomeFeedSources(): List<HomeFeedSource> =
+    map { it.toHomeFeedSource() }.distinct().ifEmpty { listOf(HomeFeedSource.WEB) }
+
+internal const val HOME_DESKTOP_FEED_DEFAULT_PAGE_SIZE = 30
+
+internal data class HomeFeedSourceCursors(
+    val cursors: Map<HomeFeedSource, Int> = emptyMap(),
+) {
+    fun indexFor(source: HomeFeedSource): Int = (cursors[source] ?: 0).coerceAtLeast(0)
+
+    fun advance(succeededSources: Set<HomeFeedSource>): HomeFeedSourceCursors {
+        if (succeededSources.isEmpty()) return this
+        val updated = cursors.toMutableMap()
+        succeededSources.forEach { source ->
+            updated[source] = indexFor(source) + 1
+        }
+        return HomeFeedSourceCursors(updated)
+    }
+
+    fun toStorageMap(): Map<String, Int> = cursors.mapKeys { it.key.name }
+
+    companion object {
+        fun fromStorageMap(raw: Map<String, Int>): HomeFeedSourceCursors {
+            if (raw.isEmpty()) return HomeFeedSourceCursors()
+            val mapped = buildMap {
+                raw.forEach { (key, value) ->
+                    HomeFeedSource.entries.firstOrNull { it.name == key }?.let { source ->
+                        put(source, value.coerceAtLeast(0))
+                    }
+                }
+            }
+            return HomeFeedSourceCursors(mapped)
+        }
+    }
+}
+
+@Serializable
+internal data class HomeStartupFeedKey(
+    val mainAccountMid: Long?,
+    val recommendationScope: String,
+    val source: String,
+    val anonymousWeb: Boolean,
+    val mobileCoverColumn: Int? = null,
+)
+
+/** 来源随本次结果一起缓存、消费，不通过全局状态跨请求传递。 */
+internal data class HomeFeedPage(
+    val videos: List<VideoItem>,
+    val sources: Set<HomeFeedSource>,
+    val notice: String? = null,
+    val startupFeedKey: HomeStartupFeedKey? = null,
+    val succeededSources: Set<HomeFeedSource> = sources,
+)
+
+/** 首次进入 / 冷启动。 */
+internal const val HOME_FEED_FLUSH_DEFAULT = 5
+/** 下拉刷新。 */
+internal const val HOME_FEED_FLUSH_PULL_DOWN = 6
+/** 上滑加载更多。 */
+internal const val HOME_FEED_FLUSH_PULL_UP = 8
+
+internal fun usesWideMobileRecommendationCovers(style: HomeFeedCardStyle): Boolean =
+    style != HomeFeedCardStyle.OFFICIAL
+
+// The mobile feed selects the cover asset independently of the client's grid column count.
+internal fun mobileFeedCoverColumn(wideMobileCovers: Boolean): Int =
+    if (wideMobileCovers) 1 else 2
+
+internal fun buildSignedHomeHdCredentialFeedParams(
+    pageIndex: Int,
+    accessToken: String?,
+    timestampSec: Long = AppSignUtils.getTimestamp(),
+    wideMobileCovers: Boolean = true,
+): Map<String, String> {
+    val params = buildMap {
+        put("build", "8430300")
+        put("c_locale", "zh_CN")
+        put("channel", "master")
+        put("column", mobileFeedCoverColumn(wideMobileCovers).toString())
+        put("device", "phone")
+        put("device_name", "android")
+        put("device_type", "0")
+        put("disable_rcmd", "0")
+        put("flush", "8")
+        put("fnval", "976")
+        put("fnver", "0")
+        put("force_host", "2")
+        put("fourk", "1")
+        put("guidance", "1")
+        put("https_url_req", "1")
+        put("idx", pageIndex.toString())
+        put("mobi_app", HD_SIGNED_HOME_FEED_MOBI_APP)
+        put("network", "wifi")
+        put("platform", "android")
+        put("player_net", "1")
+        put("pull", (pageIndex == 0).toString())
+        put("qn", "32")
+        put("recsys_mode", "0")
+        put("s_locale", "zh_CN")
+        put("splash_id", "")
+        put("statistics", """{"appId":1,"platform":3,"version":"8.43.0","abtest":""}""")
+        put("ts", timestampSec.toString())
+        put("voice_balance", "0")
+        if (accessToken != null) put("access_key", accessToken)
+    }
+    return AppSignUtils.signForAndroidHdLogin(params)
+        .mapValues { (_, value) -> AppSignUtils.percentEncode(value) }
+}
+
+/** 手机端请求保留独立参数；签名必须使用颁发当前凭证的密钥。 */
+internal fun buildSignedHomePhoneFeedParams(
+    idx: Int,
+    accessToken: String,
+    platform: String,
+    /** 请求场景：5=首次进入，6=下拉刷新，8=上滑加载更多。 */
+    flush: Int = HOME_FEED_FLUSH_DEFAULT,
+    timestampSec: Long = AppSignUtils.getTimestamp(),
+    wideMobileCovers: Boolean = true,
+): Map<String, String> {
+    require(accessToken.isNotBlank()) { "缺少移动端登录凭证" }
+    require(platform == TokenManager.ACCESS_TOKEN_PLATFORM_TV ||
+        platform == TokenManager.ACCESS_TOKEN_PLATFORM_ANDROID) { "当前授权不支持手机端推荐" }
+    val android = platform == TokenManager.ACCESS_TOKEN_PLATFORM_ANDROID
+    val params = mapOf(
+        "idx" to idx.toString(),
+        "pull" to if (flush == HOME_FEED_FLUSH_PULL_UP) "false" else "true",
+        "column" to mobileFeedCoverColumn(wideMobileCovers).toString(),
+        "flush" to flush.toString(),
+        "autoplay_card" to "11",
+        "access_key" to accessToken,
+        "appkey" to if (android) AppSignUtils.ANDROID_APP_KEY else AppSignUtils.TV_APP_KEY,
+        "ts" to timestampSec.toString(),
+        "mobi_app" to "android",
+        "device" to "android",
+        "build" to "8130300",
+    )
+    return if (android) AppSignUtils.signForAndroidApi(params) else AppSignUtils.signForTvLogin(params)
+}
+
+internal fun buildHomeDesktopFeedParams(
+    idx: Int,
+    refreshCount: Int = HOME_DESKTOP_FEED_DEFAULT_PAGE_SIZE,
+): Map<String, String> = mapOf(
+    "plat" to "1",
+    "feed_version" to "V1",
+    "ps" to refreshCount.coerceAtLeast(1).toString(),
+    "fresh_idx" to idx.toString(),
+    "fresh_type" to if (idx == 0) "0" else "4",
+    "x_num" to "3",
+    "y_num" to "4",
+    "pc_wx_install" to "0",
+    "pc_wx_gm_install" to "0",
+)
+
+internal fun mergeHomeFeedResults(
+    web: Result<List<VideoItem>>,
+    mobile: Result<List<VideoItem>>,
+): Result<HomeFeedPage> = mergeOrderedHomeFeedResults(
+    listOf(
+        HomeFeedSource.MOBILE to mobile,
+        HomeFeedSource.WEB to web,
+    )
+)
+
+internal fun mergeOrderedHomeFeedResults(
+    orderedResults: List<Pair<HomeFeedSource, Result<List<VideoItem>>>>,
+): Result<HomeFeedPage> {
+    orderedResults.forEach { (_, result) ->
+        (result.exceptionOrNull() as? CancellationException)?.let { throw it }
+    }
+    if (orderedResults.isEmpty()) {
+        return Result.failure(IllegalStateException("未配置推荐来源"))
+    }
+    val succeededFeeds = mutableListOf<List<VideoItem>>()
+    val succeededSources = linkedSetOf<HomeFeedSource>()
+    val failedSources = linkedSetOf<HomeFeedSource>()
+    var firstFailure: Throwable? = null
+
+    orderedResults.forEach { (source, result) ->
+        val videos = result.getOrNull().orEmpty()
+        if (videos.isNotEmpty()) {
+            succeededFeeds += videos
+            succeededSources += source
+        } else {
+            failedSources += source
+            if (firstFailure == null) {
+                firstFailure = result.exceptionOrNull()
+            }
+        }
+    }
+
+    if (succeededFeeds.isEmpty()) {
+        return Result.failure(firstFailure ?: IllegalStateException("获取推荐流失败"))
+    }
+
+    val fallbackMessage = if (failedSources.isEmpty()) {
+        null
+    } else if (orderedResults.size == 2 &&
+        failedSources.size == 1 &&
+        succeededSources.size == 1
+    ) {
+        val failed = failedSources.single()
+        val active = succeededSources.single()
+        "${failed.label}推荐不可用，当前仅使用${active.label}推荐"
+    } else {
+        val failedLabels = failedSources.joinToString("、") { it.label }
+        val activeLabels = succeededSources.joinToString("、") { it.label }
+        "${failedLabels}推荐不可用，当前已使用${activeLabels}推荐"
+    }
+
+    return Result.success(
+        HomeFeedPage(
+            videos = HomeFeedMergePolicy.mergeOrderedFeeds(succeededFeeds),
+            sources = succeededSources,
+            notice = fallbackMessage,
+            succeededSources = succeededSources,
+        )
+    )
+}

@@ -11,7 +11,7 @@
 3. 把提示词发给 DeepSeek、Claude、豆包或 ChatGPT，复制它吐出的代码块。
 4. 粘回 [**在线校验扫码台**](/playground)：
    - 若出现校验提示，点击错误卡片右侧的 **「复制 AI 修复指令」** 发回聊天框即可一轮修好；
-   - 校验全绿后，用手机打开 BiliPai 扫描右侧自动生成的 `bilipai://` 二维码，核验权限后即刻原位生效！
+   - 校验全绿后，用手机打开 Bili X 扫描右侧自动生成的 `bilipai://` 二维码，核验权限后即刻原位生效！
 
 ---
 
@@ -28,11 +28,11 @@
 需要编写多模块逻辑、调试 SSE/WebSocket 或制作包含多张贴图的主题装扮包时，使用仓库自带的 CLI 工具链：
 
 ```bash
-# 1. 使用脚手架初始化带类型提示的 .bpx 工程
-node plugins/tools/create-bpx.mjs community.myname.awesome_ext
+# 1. 使用脚手架初始化带类型提示的 .bpx 工程（不指定 --slot 时默认 detail.companion）
+node plugins/tools/create-bpx.mjs community.myname.awesome_ext --slot=feed.pipe
 
 # 2. 本地运行与投稿机器人完全一致的静态合规体检
 node plugins/tools/validate-bpx.mjs ./awesome_ext
 ```
 
-配合仓库内置的 [`.agents/skills/bpx-authoring/SKILL.md`](https://github.com/jay3-yy/BiliPai/blob/main/.agents/skills/bpx-authoring/SKILL.md) 或 [`/llms-full.txt`](/llms-full.txt)，在 Cursor / Claude Code / Antigravity 中可获得完整的沙盒 API 补全与红线检查。
+配合仓库内置的脚手架 [`plugins/tools/create-bpx.mjs`](https://github.com/Piracola/Bili-X/blob/main/plugins/tools/create-bpx.mjs)、合规体检工具 [`plugins/tools/validate-bpx.mjs`](https://github.com/Piracola/Bili-X/blob/main/plugins/tools/validate-bpx.mjs) 与 [`/llms-full.txt`](/llms-full.txt)，在 Cursor / Claude Code / Antigravity 中可获得完整的沙盒 API 补全与红线检查。

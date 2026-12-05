@@ -1,0 +1,1493 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+// 文件路径: feature/bangumi/ui/player/BangumiPlayerContent.kt
+package com.android.bilix.app.feature.bangumi.ui.player
+
+import com.android.bilix.app.navigation.tabSelectedPage
+import com.android.bilix.app.navigation.tabIndicatorPosition
+import com.android.bilix.app.feature.video.viewmodel.CommentSubjectKey
+import com.android.bilix.app.feature.video.viewmodel.resolveReplyCount
+import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.AppIcons
+import com.android.bilix.app.core.ui.AppInteractionColors
+import com.android.bilix.app.core.ui.rememberAppDownloadIcon
+import com.android.bilix.app.core.ui.rememberAppShareIcon
+import com.android.bilix.app.core.ui.rememberAppWatchLaterIcon
+import com.android.bilix.app.feature.video.ui.section.BiliActionButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.rounded.Star
+
+import com.android.bilix.app.navigation.animatePagerSelection
+import com.android.bilix.app.core.ui.resolveFilledButtonContainerColor
+import com.android.bilix.app.core.ui.resolveFilledButtonContentColor
+import com.android.bilix.app.core.ui.components.AppIcon
+import com.android.bilix.app.core.ui.AppSurfaceTokens
+import com.android.bilix.app.core.ui.components.AppSingleChoiceRow
+import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.AppHorizontalDivider
+
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import com.android.bilix.app.core.ui.components.AppLazyRow as LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.items
+import com.android.bilix.app.core.ui.common.verticalPriorityHorizontalPagerSwipe
+import com.android.bilix.app.core.ui.components.AppHorizontalPager as HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import com.android.bilix.app.core.ui.AppHapticScene
+import com.android.bilix.app.core.ui.AppShapes
+import com.android.bilix.app.core.ui.ContainerLevel
+import com.android.bilix.app.core.ui.AppAlertDialog
+import com.android.bilix.app.core.ui.rememberAppCheckCircleIcon
+import com.android.bilix.app.core.ui.rememberAppProfileAddIcon
+import com.android.bilix.app.core.ui.components.AppButton
+import com.android.bilix.app.core.ui.components.AppOutlinedTextField
+import com.android.bilix.app.core.ui.components.AppSurface
+import com.android.bilix.app.core.ui.components.AppTextButton
+import com.android.bilix.app.core.ui.components.AppTextButtonDefaults
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.android.bilix.app.core.util.HapticType
+import com.android.bilix.app.core.util.rememberHapticFeedback
+import com.android.bilix.app.feature.video.ui.components.replyMenuCallbacks
+import com.android.bilix.app.core.theme.resolveAdaptivePrimaryAccentColors
+import com.android.bilix.app.core.ui.LocalAppThemeConfig
+import com.android.bilix.app.core.util.FormatUtils
+import com.android.bilix.app.data.model.response.BangumiDetail
+import com.android.bilix.app.data.model.response.BangumiEpisode
+import com.android.bilix.app.data.model.response.EmotePackage
+import com.android.bilix.app.data.repository.CommentRepository
+import com.android.bilix.app.feature.bangumi.BANGUMI_FOLLOW_STATUS_OPTIONS
+import com.android.bilix.app.feature.bangumi.BANGUMI_FOLLOW_STATUS_UNFOLLOW
+import com.android.bilix.app.feature.bangumi.BANGUMI_FOLLOW_STATUS_WATCHING
+import com.android.bilix.app.feature.bangumi.isBangumiFollowed
+import com.android.bilix.app.feature.video.ui.components.CommentFraudFeedbackHost
+import com.android.bilix.app.feature.video.screen.VideoContentTabBar
+import com.android.bilix.app.feature.video.ui.components.SubReplySheet
+import com.android.bilix.app.feature.video.ui.components.commentThreadNavigationBlur
+import com.android.bilix.app.feature.video.ui.components.CommentInputDialog
+import com.android.bilix.app.feature.video.viewmodel.VideoCommentViewModel
+import com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey
+import androidx.compose.ui.geometry.Rect
+import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
+import com.android.bilix.app.feature.dynamic.components.ImagePreviewPageMotion
+import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
+import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.style.TextOverflow
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+
+/** 同一份番剧内容在普通页面、大屏分栏和全屏评论抽屉中的展示范围。 */
+enum class BangumiPlayerContentMode {
+    Tabs,
+    Introduction,
+    Comments,
+    CommentOverlay,
+}
+
+/**
+ * 番剧播放内容区域
+ */
+@Composable
+fun BangumiPlayerContent(
+    detail: BangumiDetail,
+    currentEpisode: BangumiEpisode,
+    commentViewModel: VideoCommentViewModel,
+    onEpisodeClick: (BangumiEpisode) -> Unit,
+    onFollowStatusSelect: (Int) -> Unit,
+    onUserClick: ((Long) -> Unit)? = null,
+    onCommentUrlClick: ((String) -> Unit)? = null,
+    onDownloadClick: () -> Unit = {},
+    currentEpisodeDownloadProgress: Float = -1f,
+    onShareClick: () -> Unit = {},
+    isLiked: Boolean = false,
+    likeStatusKnown: Boolean = false,
+    coinCount: Int = 0,
+    onToggleLike: () -> Unit = {},
+    onCoin: () -> Unit = {},
+    isFavorited: Boolean? = null,
+    onFavorite: () -> Unit = {},
+    inWatchLater: Boolean? = null,
+    watchLaterBusy: Boolean = false,
+    onWatchLater: () -> Unit = {},
+    onSeasonClick: (Long) -> Unit = {},
+    tripleInProgress: Boolean = false,
+    onTriple: () -> Unit = {},
+    contentMode: BangumiPlayerContentMode = BangumiPlayerContentMode.Tabs,
+    isLargeScreenLayout: Boolean = false,
+    isVideoPlaying: Boolean = false,
+    handleCommentFeedback: Boolean = true,
+    onTimestampClick: ((Long) -> Unit)? = null,
+    currentVideoPositionMsProvider: () -> Long = { 0L }
+) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.android.bilix.app.feature.share.LocalReplyShareContext provides
+            com.android.bilix.app.feature.share.bangumiReplyShareContext(
+                episodeId = currentEpisode.id,
+                title = detail.title,
+                cover = currentEpisode.cover,
+            ),
+    ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ownsCommentUi = contentMode != BangumiPlayerContentMode.Introduction
+    CommentFraudFeedbackHost(
+        commentViewModel = commentViewModel,
+        enabled = handleCommentFeedback && ownsCommentUi,
+    )
+    LaunchedEffect(handleCommentFeedback, ownsCommentUi, commentViewModel, context) {
+        if (!handleCommentFeedback || !ownsCommentUi) return@LaunchedEffect
+        commentViewModel.sendErrorEvents.collect { message ->
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    val showIdentityDecorations by com.android.bilix.app.core.store.SettingsManager
+        .getCommentMemberDecorationsEnabled(context).collectAsStateWithLifecycle(initialValue = false)
+    val isCourse = detail.seasonType == 10
+    val usePortraitIntroduction = !isCourse && !isLargeScreenLayout
+    val isFollowing = isBangumiFollowed(detail.userStatus)
+    val followedIcon = rememberAppCheckCircleIcon()
+    val followIcon = rememberAppProfileAddIcon()
+    var showFollowStatusDialog by remember { mutableStateOf(false) }
+    var showEpisodeSheet by rememberSaveable(detail.seasonId) { mutableStateOf(false) }
+    var showDetailPanel by rememberSaveable(detail.seasonId) { mutableStateOf(false) }
+    var showCoverPreview by remember(detail.seasonId) { mutableStateOf(false) }
+    val introductionListState = rememberLazyListState()
+    val liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled
+    val commentsOnly = contentMode == BangumiPlayerContentMode.Comments ||
+        contentMode == BangumiPlayerContentMode.CommentOverlay
+    val showTabBar = contentMode == BangumiPlayerContentMode.Tabs ||
+        contentMode == BangumiPlayerContentMode.Comments
+    val pagerState = rememberPagerState(pageCount = { if (contentMode == BangumiPlayerContentMode.Tabs) 2 else 1 })
+    val tabSelectionAnimationSpec = com.android.bilix.app.feature.video.screen.rememberVideoContentTabSelectionAnimationSpec()
+    val pagerInteractions = remember(pagerState) { MutableInteractionSource() }
+    val pagerDragHeld by pagerInteractions.collectIsDraggedAsState()
+    val scope = rememberCoroutineScope()
+    val selectionBackdropSource = com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
+    val selectionBackdrop = selectionBackdropSource.backdrop
+    val indicatorPositionProvider = remember(pagerState) {
+        { pagerState.tabIndicatorPosition }
+    }
+    val subReplyState by commentViewModel.subReplyState.collectAsStateWithLifecycle()
+    val subReplyCoveredBlurProgress = remember(currentEpisode.id) { mutableFloatStateOf(0f) }
+    val commentState by commentViewModel.commentState.collectAsStateWithLifecycle()
+    val showCommentCount by com.android.bilix.app.core.store.SettingsManager
+        .getShowVideoDetailCommentCount(context).collectAsStateWithLifecycle(initialValue = true)
+    val commentSubject = if (isCourse) CommentSubjectKey(currentEpisode.id, 33) else CommentSubjectKey(currentEpisode.aid)
+    val detailReplyCount = detail.stat?.reply?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
+    val displayedReplyCount = commentState.resolveReplyCount(commentSubject, detailReplyCount)
+    val commentTabTitle = if (showCommentCount && displayedReplyCount != null) {
+        "评论 ${FormatUtils.formatStat(displayedReplyCount.toLong())}"
+    } else {
+        "评论"
+    }
+    // Seed geometry from detail metadata, not from later comment-state emissions.
+    val commentMeasurementTitle = if (showCommentCount && detailReplyCount != null) {
+        "评论 ${FormatUtils.formatStat(detailReplyCount.toLong())}"
+    } else if (isCourse && showCommentCount) {
+        // Reserve space while the count is unknown, independently of later comment updates.
+        "评论 9999.9万"
+    } else commentTabTitle
+    val tabs = if (commentsOnly) listOf(commentTabTitle) else listOf("简介", commentTabTitle)
+    val commentListState = key(currentEpisode.id) { rememberLazyListState() }
+
+    var commentInputVisible by rememberSaveable(currentEpisode.id) { mutableStateOf(false) }
+    var emotePackages by remember { mutableStateOf<List<EmotePackage>>(emptyList()) }
+    LaunchedEffect(commentInputVisible) {
+        if (commentInputVisible && emotePackages.isEmpty()) {
+            emotePackages = CommentRepository.getEmotePackages().getOrDefault(emptyList())
+        }
+    }
+    var previewImages by remember(currentEpisode.id) { mutableStateOf<List<String>>(emptyList()) }
+    var previewIndex by remember(currentEpisode.id) { mutableIntStateOf(0) }
+    var previewSourceRect by remember(currentEpisode.id) { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
+    var previewPageMotion by remember(currentEpisode.id) { mutableStateOf<ImagePreviewPageMotion?>(null) }
+    val threadPreviewPageMotion = remember { ImagePreviewPageMotion() }
+    var previewTextContent by remember(currentEpisode.id) { mutableStateOf<ImagePreviewTextContent?>(null) }
+
+    LaunchedEffect(
+        currentEpisode.id,
+        commentState.composerDrafts.sessionId,
+        commentState.composerDrafts.completedSessionId
+    ) {
+        if (commentState.composerDrafts.completedSessionId == commentState.composerDrafts.sessionId) {
+            commentInputVisible = false
+        }
+    }
+
+    fun openRootCommentComposer() {
+        commentViewModel.cancelReply()
+        commentViewModel.beginCommentDraft()
+        commentInputVisible = true
+    }
+
+    fun openReplyComposer(reply: com.android.bilix.app.data.model.response.ReplyItem) {
+        commentViewModel.replyTo(reply)
+        commentViewModel.beginCommentDraft()
+        commentInputVisible = true
+    }
+
+    val tabBarHeightPx = remember { mutableIntStateOf(0) }
+    val glassTabTopInset = remember(liquidGlassEnabled, showTabBar) {
+        { if (liquidGlassEnabled && showTabBar) tabBarHeightPx.intValue.toFloat() else 0f }
+    }
+    val contentDensity = androidx.compose.ui.platform.LocalDensity.current
+    val introContentPadding = remember(contentDensity, glassTabTopInset) {
+        com.android.bilix.app.feature.video.screen.videoContentPadding(
+            topPx = glassTabTopInset,
+            bottom = 32.dp,
+            density = contentDensity,
+        )
+    }
+    val tabBarContent: @Composable (Modifier) -> Unit = { tabModifier ->
+        VideoContentTabBar(
+            tabs = tabs,
+            measurementLabels = if (commentsOnly) listOf(commentMeasurementTitle) else listOf("简介", commentMeasurementTitle),
+            liquidGlassAdaptIndicatorToLabel = true,
+            // 仅玻璃外壳补偿动态首槽留白，对齐下方 16dp 起始边距的封面；原生保持默认布局。
+            liquidGlassAlignShellStart = true,
+            replyCount = displayedReplyCount ?: 0,
+            selectedTabIndex = pagerState.tabSelectedPage,
+            onTabSelected = { index ->
+                scope.launch { animatePagerSelection(pagerState, index, tabSelectionAnimationSpec) }
+            },
+            sortMode = commentState.sortMode,
+            onSortModeChange = commentViewModel::setSortMode,
+            onDanmakuSendClick = {},
+            danmakuEnabled = false,
+            onDanmakuToggle = {},
+            showDanmakuActions = false,
+            showNearbyAction = true,
+            modifier = tabModifier,
+            miuixBackdrop = if (liquidGlassEnabled) selectionBackdrop else null,
+            indicatorPositionProvider = indicatorPositionProvider,
+            isScrollInProgressProvider = { pagerState.isScrollInProgress },
+            isPagerDraggingProvider = { pagerDragHeld },
+            pagerTargetPositionProvider = { pagerState.targetPage.toFloat() },
+        )
+    }
+
+    val pgcFollowLabel = if (detail.seasonType in listOf(2, 3, 5, 7)) "追剧" else "追番"
+    val followButton: @Composable () -> Unit = {
+        AppButton(
+            onClick = {
+                if (isCourse) {
+                    if (isFollowing) {
+                        onFollowStatusSelect(BANGUMI_FOLLOW_STATUS_UNFOLLOW)
+                    } else {
+                        onFollowStatusSelect(BANGUMI_FOLLOW_STATUS_WATCHING)
+                    }
+                } else {
+                    if (isFollowing) {
+                        showFollowStatusDialog = true
+                    } else {
+                        onFollowStatusSelect(BANGUMI_FOLLOW_STATUS_WATCHING)
+                    }
+                }
+            },
+            modifier = Modifier.widthIn(max = 140.dp),
+            colors = if (isFollowing) {
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = AppContentColors.secondaryText(),
+                )
+            } else {
+                ButtonDefaults.buttonColors(
+                    containerColor = resolveFilledButtonContainerColor(MaterialTheme.colorScheme),
+                    contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme)
+                )
+            }
+        ) {
+            AppIcon(
+                if (isFollowing) followedIcon else followIcon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            val followLabel = if (isCourse) {
+                if (isFollowing) "已收藏" else "收藏"
+            } else {
+                if (isFollowing) "已$pgcFollowLabel" else pgcFollowLabel
+            }
+            AppText(
+                text = followLabel,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    val playbackHeading: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppText(
+                text = detail.title,
+                modifier = Modifier.weight(1f).clickable(enabled = !isCourse) { showDetailPanel = true },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            followButton()
+        }
+
+        if (!usePortraitIntroduction && detail.subtitle.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            AppText(
+                text = detail.subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = AppContentColors.secondaryText(),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        if (!usePortraitIntroduction) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            val currentPlayingLabel = listOf(currentEpisode.title, currentEpisode.longTitle)
+                .filter { it.isNotBlank() }
+                .joinToString(" ")
+            AppText(
+                text = "正在播放：$currentPlayingLabel",
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppContentColors.accent(),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+        }
+        if (isCourse) {
+            val accessLabel = when {
+                currentEpisode.playable || currentEpisode.episodeCanView -> "可试看"
+                detail.hasPaid -> "已购买"
+                else -> "购买后观看"
+            }
+            AppText(
+                text = accessLabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (currentEpisode.playable || currentEpisode.episodeCanView) {
+                    AppContentColors.accent()
+                } else {
+                    AppContentColors.secondaryText()
+                }
+            )
+        }
+    }
+    if (showEpisodeSheet) {
+        com.android.bilix.app.feature.bangumi.EpisodeSelectionSheet(
+            detail = detail,
+            onDismiss = { showEpisodeSheet = false },
+            onEpisodeClick = { episode ->
+                onEpisodeClick(episode)
+                showEpisodeSheet = false
+            },
+            onSeasonClick = onSeasonClick,
+            currentEpisodeId = currentEpisode.id,
+        )
+    }
+    val episodeHaptic = rememberHapticFeedback(AppHapticScene.MENUS)
+    val episodeSelectionItems: LazyListScope.() -> Unit = {
+        // 剧集选择
+        if (!detail.episodes.isNullOrEmpty()) {
+            val allEpisodes = detail.episodes.orEmpty()
+            item {
+                AppHorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                )
+
+                // 选集标题、快速跳转与全部选集入口
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppText(
+                        text = if (usePortraitIntroduction) "合集 · 正在播放：${currentEpisode.longTitle.ifBlank { currentEpisode.title }}"
+                            else "选集 (${allEpisodes.size})",
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(AppShapes.container(ContainerLevel.Pill))
+                            .clickable {
+                                episodeHaptic(HapticType.LIGHT)
+                                showEpisodeSheet = true
+                            }
+                            .padding(vertical = 2.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
+                    // 当集数超过 50 时显示快速跳转
+                    if (allEpisodes.size > 50) {
+                        var showJumpDialog by remember { mutableStateOf(false) }
+
+                        AppSurface(
+                            onClick = {
+                                episodeHaptic(HapticType.LIGHT)
+                                showJumpDialog = true
+                            },
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = AppShapes.container(ContainerLevel.Pill)
+                        ) {
+                            AppText(
+                                text = "跳转",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = AppContentColors.secondaryText()
+                            )
+                        }
+
+                        // 快速跳转对话框
+                        if (showJumpDialog) {
+                            EpisodeJumpDialog(
+                                totalEpisodes = allEpisodes.size,
+                                onJump = { epNumber ->
+                                    val targetEpisode = allEpisodes.getOrNull(epNumber - 1)
+                                    if (targetEpisode != null) {
+                                        episodeHaptic(HapticType.LIGHT)
+                                        onEpisodeClick(targetEpisode)
+                                    }
+                                    showJumpDialog = false
+                                },
+                                onDismiss = { showJumpDialog = false }
+                            )
+                        }
+                    }
+
+                    AppSurface(
+                        onClick = {
+                            episodeHaptic(HapticType.LIGHT)
+                            showEpisodeSheet = true
+                        },
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = AppShapes.container(ContainerLevel.Pill)
+                    ) {
+                        AppText(
+                            text = "全部${allEpisodes.size}集",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AppContentColors.accent()
+                        )
+                    }
+                }
+            }
+
+            // 对于超长剧集，添加范围选择器
+            if (allEpisodes.size > 50) {
+                item {
+                    val episodesPerPage = 50
+                    val totalPages = (allEpisodes.size + episodesPerPage - 1) / episodesPerPage
+                    val currentEpisodeIndex = allEpisodes.indexOfFirst { it.id == currentEpisode.id }
+                    var selectedPage by rememberSaveable(detail.seasonId, currentEpisode.id, allEpisodes.size) {
+                        mutableIntStateOf(currentEpisodeIndex.coerceAtLeast(0) / episodesPerPage)
+                    }
+                    val pageListState = rememberLazyListState(initialFirstVisibleItemIndex = selectedPage)
+                    LaunchedEffect(selectedPage, totalPages) {
+                        pageListState.animateScrollToItem(selectedPage.coerceIn(0, (totalPages - 1).coerceAtLeast(0)))
+                    }
+
+                    // 范围选择器
+                    LazyRow(
+                        state = pageListState,
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        items(totalPages, key = { it }) { page ->
+                            val start = page * episodesPerPage + 1
+                            val end = minOf((page + 1) * episodesPerPage, allEpisodes.size)
+                            val isCurrentPage = page == selectedPage
+                            val selection = AppInteractionColors.miuixContentSelection()
+
+                            AppSurface(
+                                onClick = {
+                                    if (page != selectedPage) {
+                                        episodeHaptic(HapticType.LIGHT)
+                                        selectedPage = page
+                                    }
+                                },
+                                color = if (isCurrentPage) selection?.backgroundColor ?: AppContentColors.accent()
+                                    else MaterialTheme.colorScheme.surfaceVariant,
+                                shape = AppShapes.container(ContainerLevel.Dialog)
+                            ) {
+                                AppText(
+                                    text = "$start-$end",
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isCurrentPage) selection?.contentColor ?: AppContentColors.onAccent()
+                                        else AppContentColors.secondaryText(),
+                                )
+                            }
+                        }
+                    }
+
+                    // 当前页的剧集
+                    val pageStart = selectedPage * episodesPerPage
+                    val pageEnd = minOf(pageStart + episodesPerPage, allEpisodes.size)
+                    val pageEpisodes = allEpisodes.subList(pageStart, pageEnd)
+
+                    BangumiEpisodeChoices(
+                        episodes = pageEpisodes,
+                        currentEpisodeId = currentEpisode.id,
+                        isCourse = isCourse,
+                        isLargeScreenLayout = isLargeScreenLayout,
+                        onEpisodeClick = onEpisodeClick,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            } else {
+                // 普通剧集列表
+                item {
+                    BangumiEpisodeChoices(
+                        episodes = allEpisodes,
+                        currentEpisodeId = currentEpisode.id,
+                        isCourse = isCourse,
+                        isLargeScreenLayout = isLargeScreenLayout,
+                        onEpisodeClick = onEpisodeClick,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (showDetailPanel) {
+            BangumiIntroductionPanel(
+                detail = detail,
+                onDismiss = { showDetailPanel = false },
+                onUserClick = { id -> onUserClick?.invoke(id) },
+                onOpenWeb = { url, _ -> onCommentUrlClick?.invoke(url) },
+                onOpenArticle = { id, _ -> onCommentUrlClick?.invoke("https://www.bilibili.com/read/cv$id") },
+                onTagClick = { tag ->
+                    onCommentUrlClick?.invoke("https://search.bilibili.com/all?keyword=${android.net.Uri.encode(tag)}")
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                // 玻璃采样必须覆盖标签坐标并包含实色背景，且不能录入玻璃控件自身。
+                // 玻璃分页覆盖完整内容区，顶部间距放入列表内，滚动内容可经过标签背后。
+                // 原生 MD3/Miuix 仍按 Column 顺序放置标签与分页内容。
+                .then(
+                    if (liquidGlassEnabled) {
+                        Modifier
+                            .then(selectionBackdropSource.modifier)
+                            .background(MaterialTheme.colorScheme.background)
+                    } else Modifier
+                )
+                .commentThreadNavigationBlur {
+                    if (ownsCommentUi && subReplyState.visible) subReplyCoveredBlurProgress.floatValue else 0f
+                }
+        ) {
+        if (showTabBar && !liquidGlassEnabled) {
+            tabBarContent(Modifier.fillMaxWidth())
+        }
+
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = false,
+            modifier = Modifier
+                .weight(1f)
+                .verticalPriorityHorizontalPagerSwipe(
+                    state = pagerState,
+                    enabled = contentMode == BangumiPlayerContentMode.Tabs,
+                    dragInteractionSource = pagerInteractions,
+                    settleAnimationSpec = tabSelectionAnimationSpec.takeIf { liquidGlassEnabled },
+                ),
+        ) { page ->
+            when (if (commentsOnly) 1 else page) {
+                0 -> LazyColumn(
+                    state = introductionListState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = introContentPadding
+                ) {
+        if (isLargeScreenLayout) {
+            item(key = "playback_heading") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (!isCourse && detail.cover.isNotBlank()) {
+                        BangumiSeasonPoster(
+                            detail = detail,
+                            onPreviewCover = { showCoverPreview = true },
+                            modifier = Modifier.width(68.dp),
+                        )
+                    }
+                    Column(Modifier.weight(1f)) { playbackHeading() }
+                }
+            }
+            episodeSelectionItems()
+        }
+        // 手机番剧直接展示海报简介；课程与大屏保留原有信息布局。
+        if (usePortraitIntroduction) {
+            item {
+                BangumiPortraitIntroduction(
+                    detail = detail,
+                    heading = playbackHeading,
+                    onShowDetails = { showDetailPanel = true },
+                    onPreviewCover = { showCoverPreview = true },
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        } else {
+            // 标题和信息
+            item {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    // UP 主信息（课堂/课程或合作视频）
+                    detail.upInfo?.let { up ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = onUserClick != null && up.mid > 0L) {
+                                    onUserClick?.invoke(up.mid)
+                                }
+                                .padding(bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AsyncImage(
+                                model = FormatUtils.fixImageUrl(up.avatar),
+                                contentDescription = up.uname,
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                AppText(
+                                    text = up.uname,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                val subText = if (up.follower > 0L) {
+                                    "${FormatUtils.formatStat(up.follower)}粉丝"
+                                } else {
+                                    up.brief.orEmpty()
+                                }
+                                if (subText.isNotBlank()) {
+                                    AppText(
+                                        text = subText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = AppContentColors.secondaryText(),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (detail.cooperators.isNotEmpty()) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(18.dp),
+                            contentPadding = PaddingValues(bottom = 10.dp)
+                        ) {
+                            items(detail.cooperators, key = { it.mid }) { cooperator ->
+                                Row(
+                                    modifier = Modifier
+                                        .sizeIn(minHeight = 48.dp)
+                                        .clickable(enabled = cooperator.mid > 0L && onUserClick != null) {
+                                            onUserClick?.invoke(cooperator.mid)
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    AsyncImage(
+                                        model = FormatUtils.fixImageUrl(cooperator.avatar),
+                                        contentDescription = cooperator.uname,
+                                        modifier = Modifier.size(32.dp).clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column {
+                                        AppText(
+                                            text = cooperator.uname,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        cooperator.role?.takeIf { it.isNotBlank() }?.let {
+                                            AppText(
+                                                text = it,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = AppContentColors.secondaryText()
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (!isLargeScreenLayout) playbackHeading()
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    detail.stat?.let { stat ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val statText = if (isCourse) {
+                                val playText = "${FormatUtils.formatStat(stat.views)}播放"
+                                val favText = if (stat.favorites > 0L) " · ${FormatUtils.formatStat(stat.favorites)}收藏" else ""
+                                playText + favText
+                            } else {
+                                "${FormatUtils.formatStat(stat.views)}播放 · ${FormatUtils.formatStat(stat.danmakus)}弹幕"
+                            }
+                            AppText(
+                                text = statText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AppContentColors.secondaryText()
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!isCourse) {
+            item {
+                var confirmTriple by remember(currentEpisode.id) { mutableStateOf(false) }
+                val actionColor = MaterialTheme.colorScheme.primary
+                val episodeActionEnabled = currentEpisode.aid > 0L && !tripleInProgress
+                val actionButtonHorizontalPadding = 2.dp
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        BiliActionButton(
+                            icon = if (likeStatusKnown && isLiked) Icons.Rounded.ThumbUp else Icons.Outlined.ThumbUp,
+                            text = if (tripleInProgress) "处理中" else detail.stat?.likes?.let(FormatUtils::formatStat) ?: "点赞",
+                            isActive = likeStatusKnown && isLiked,
+                            activeColor = actionColor,
+                            enabled = episodeActionEnabled && likeStatusKnown,
+                            onClick = onToggleLike,
+                            onLongClick = if (currentEpisode.id > 0L && !tripleInProgress) {
+                                { confirmTriple = true }
+                            } else null,
+                            horizontalPadding = actionButtonHorizontalPadding,
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        BiliActionButton(
+                            icon = AppIcons.BiliCoin,
+                            text = detail.stat?.coins?.let(FormatUtils::formatStat) ?: "投币",
+                            isActive = coinCount > 0,
+                            activeColor = actionColor,
+                            enabled = episodeActionEnabled,
+                            onClick = onCoin,
+                            horizontalPadding = actionButtonHorizontalPadding,
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        BiliActionButton(
+                            icon = if (isFavorited == true) Icons.Rounded.Star else Icons.Outlined.StarBorder,
+                            text = detail.stat?.favorite?.let(FormatUtils::formatStat) ?: "收藏",
+                            isActive = isFavorited == true,
+                            activeColor = actionColor,
+                            enabled = episodeActionEnabled,
+                            onClick = onFavorite,
+                            horizontalPadding = actionButtonHorizontalPadding,
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        BiliActionButton(
+                            icon = rememberAppWatchLaterIcon(),
+                            text = if (watchLaterBusy) "处理中" else if (inWatchLater == true) "已添加" else "再看",
+                            isActive = inWatchLater == true,
+                            activeColor = actionColor,
+                            enabled = currentEpisode.aid > 0L && !watchLaterBusy,
+                            onClick = onWatchLater,
+                            horizontalPadding = actionButtonHorizontalPadding,
+                        )
+                    }
+                    val canDownloadEpisode = detail.rights?.allowDownload != 0 && currentEpisode.cid > 0L
+                    val isEpisodeDownloaded = currentEpisodeDownloadProgress >= 1f
+                    val isEpisodeDownloading = currentEpisodeDownloadProgress in 0f..0.99f
+                    val downloadLabel = when {
+                        isEpisodeDownloaded -> "已缓存"
+                        isEpisodeDownloading -> "${(currentEpisodeDownloadProgress * 100).toInt()}%"
+                        else -> "缓存"
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        BiliActionButton(
+                            icon = if (isEpisodeDownloaded) Icons.Outlined.Check else rememberAppDownloadIcon(),
+                            text = downloadLabel,
+                            isActive = isEpisodeDownloaded || isEpisodeDownloading,
+                            activeColor = actionColor,
+                            enabled = canDownloadEpisode,
+                            onClick = onDownloadClick,
+                            horizontalPadding = actionButtonHorizontalPadding,
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        BiliActionButton(
+                            icon = rememberAppShareIcon(),
+                            text = detail.stat?.share?.let(FormatUtils::formatStat) ?: "分享",
+                            isActive = false,
+                            activeColor = actionColor,
+                            onClick = onShareClick,
+                            horizontalPadding = actionButtonHorizontalPadding,
+                        )
+                    }
+
+                }
+                if (confirmTriple) {
+                    AppAlertDialog(
+                        onDismissRequest = { confirmTriple = false },
+                        title = { AppText("一键三连") },
+                        text = { AppText("将尝试点赞、投币和收藏当前剧集。") },
+                        confirmButton = {
+                            com.android.bilix.app.core.ui.AppDialogAction(onClick = { confirmTriple = false; onTriple() }) { AppText("确定") }
+                        },
+                        dismissButton = {
+                            com.android.bilix.app.core.ui.AppDialogAction(onClick = { confirmTriple = false }) { AppText("取消") }
+                        },
+                    )
+                }
+            }
+        }
+
+        if (isCourse) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AppButton(
+                        onClick = onDownloadClick,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = AppContentColors.secondaryText()
+                        )
+                    ) {
+                        AppText("缓存课程")
+                    }
+                    AppButton(
+                        onClick = onShareClick,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = AppContentColors.secondaryText()
+                        )
+                    ) {
+                        AppText("分享课程")
+                    }
+                }
+            }
+        }
+
+        if (!isCourse && detail.seasons.orEmpty().count { it.seasonId > 0L } > 1) {
+            item {
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    AppText(
+                        "相关季度",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(detail.seasons.orEmpty().filter { it.seasonId > 0L }.distinctBy { it.seasonId }, key = { it.seasonId }) { season ->
+                            val selected = season.seasonId == detail.seasonId
+                            val selection = AppInteractionColors.miuixContentSelection()
+                            val buttonColors = AppTextButtonDefaults.colors()
+                            val hasTintedSelectionBackground = selected && selection != null
+                            AppTextButton(
+                                onClick = { onSeasonClick(season.seasonId) },
+                                enabled = !selected,
+                                colors = if (hasTintedSelectionBackground) buttonColors.copy(
+                                    disabledContainerColor = selection.backgroundColor,
+                                    disabledContentColor = selection.contentColor,
+                                ) else buttonColors,
+                                contentPadding = PaddingValues(
+                                    horizontal = if (hasTintedSelectionBackground) 10.dp else 0.dp,
+                                    vertical = 6.dp,
+                                ),
+                            ) {
+                                val title = season.seasonTitle.ifBlank { season.title }.ifBlank { "季度" }
+                                // The current season is non-clickable but remains selected,
+                                // so preserve its accent instead of the disabled button tint.
+                                CompositionLocalProvider(
+                                    com.android.bilix.app.core.ui.LocalAppButtonSlotColorCorrectionEnabled provides !selected,
+                                ) {
+                                    AppText(
+                                        if (selected) "$title · 当前" else title,
+                                        color = if (selected) selection?.contentColor ?: AppContentColors.accent()
+                                            else AppContentColors.primaryText(),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!isLargeScreenLayout) episodeSelectionItems()
+        if (!isCourse && detail.section.orEmpty().any { !it.episodes.isNullOrEmpty() }) {
+            item(key = "supplementary_episodes") {
+                BangumiSupplementarySections(
+                    detail = detail,
+                    currentEpisodeId = currentEpisode.id,
+                    onEpisodeClick = onEpisodeClick,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+        }
+
+        // 简介
+        if (!usePortraitIntroduction && detail.evaluate.isNotEmpty()) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                AppText(
+                    text = "简介",
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                var descriptionExpanded by rememberSaveable(detail.seasonId) { mutableStateOf(false) }
+                var descriptionHasOverflow by remember(detail.seasonId, detail.evaluate) { mutableStateOf(false) }
+                AppText(
+                    text = detail.evaluate,
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppContentColors.secondaryText(),
+                    maxLines = if (isLargeScreenLayout && !descriptionExpanded) 3 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { result ->
+                        if (!descriptionExpanded) descriptionHasOverflow = result.hasVisualOverflow
+                    },
+                )
+                if (isLargeScreenLayout && (descriptionHasOverflow || descriptionExpanded)) {
+                    AppTextButton(
+                        onClick = { descriptionExpanded = !descriptionExpanded },
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ) {
+                        AppText(if (descriptionExpanded) "收起简介" else "展开简介")
+                    }
+                }
+            }
+        }
+
+        // 课程概述图片 (PUGV brief images)
+        if (!detail.briefImgs.isNullOrEmpty()) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                AppText(
+                    text = "课程概述",
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    detail.briefImgs.orEmpty().forEach { briefImg ->
+                        if (briefImg.url.isNotBlank()) {
+                            val ratio = (1f / briefImg.aspectRatio.coerceAtLeast(0.1f)).coerceIn(0.2f, 5f)
+                            AsyncImage(
+                                model = FormatUtils.resolveVideoCoverUrl(
+                                    briefImg.url,
+                                    useLowQuality = false
+                                ),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(ratio)
+                                    .clip(AppShapes.container(ContainerLevel.Card)),
+                                contentScale = ContentScale.FillWidth
+                            )
+                        }
+                    }
+                }
+            }
+        }
+                }
+
+                1 -> {
+                    val hasComments = if (isCourse) (currentEpisode.id > 0L || currentEpisode.aid > 0L) else currentEpisode.aid > 0L
+                    if (hasComments) {
+                        // 剧集切换后重建列表和搜索状态，不沿用上一集的滚动位置。
+                        key(currentEpisode.id) {
+                            BangumiCommentPanel(
+                                viewModel = commentViewModel,
+                                listState = commentListState,
+                                modifier = Modifier.fillMaxSize(),
+                                isVideoPlaying = isVideoPlaying,
+                                isLiked = isLiked,
+                                likeStatusKnown = likeStatusKnown,
+                                isFavorited = isFavorited == true,
+                                isCoined = coinCount > 0,
+                                onLikeClick = onToggleLike,
+                                onFavoriteClick = onFavorite,
+                                onCoinClick = onCoin,
+                                onShareClick = onShareClick,
+                                showActionButtons = !isCourse,
+                                topContentInsetPx = glassTabTopInset,
+                                showIdentityDecorations = showIdentityDecorations,
+                                onRootCommentClick = ::openRootCommentComposer,
+                                onReplyClick = ::openReplyComposer,
+                                onUserClick = onUserClick ?: {},
+                                onCommentUrlClick = { url -> onCommentUrlClick?.invoke(url) },
+                                onTimestampClick = onTimestampClick,
+                                maxTimestampMs = currentEpisode.duration.takeIf { it > 0L },
+                                onImagePreview = { images, index, rect, textContent ->
+                                    previewImages = images
+                                    previewIndex = index
+                                    previewSourceRect = rect
+                                    previewPageMotion = null
+                                    previewTextContent = textContent
+                                },
+                            )
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AppText(
+                                text = "当前剧集暂无评论区",
+                                color = AppContentColors.secondaryText()
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        }
+        // 玻璃标签不能录入自己的采样层，必须作为 Column 的兄弟节点绘制。
+        if (liquidGlassEnabled && showTabBar) {
+            tabBarContent(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .fillMaxWidth()
+                    .onSizeChanged { tabBarHeightPx.intValue = it.height }
+                    .commentThreadNavigationBlur {
+                        if (subReplyState.visible) subReplyCoveredBlurProgress.floatValue else 0f
+                    }
+            )
+        }
+        }
+    }
+
+    if (showFollowStatusDialog) {
+        AppAlertDialog(
+            onDismissRequest = { showFollowStatusDialog = false },
+            title = { AppText("${pgcFollowLabel}状态") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BANGUMI_FOLLOW_STATUS_OPTIONS.asReversed().forEach { option ->
+                        AppSingleChoiceRow(
+                            selected = detail.userStatus?.followStatus == option.status,
+                            enabled = detail.userStatus?.followStatus != option.status,
+                            onClick = {
+                                showFollowStatusDialog = false
+                                onFollowStatusSelect(option.status)
+                            },
+                            shape = AppShapes.container(ContainerLevel.Chip),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            AppText(
+                                text = option.label,
+                                color = AppSurfaceTokens.onSurfaceContainerHigh(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                AppTextButton(
+                    onClick = {
+                        showFollowStatusDialog = false
+                        onFollowStatusSelect(BANGUMI_FOLLOW_STATUS_UNFOLLOW)
+                    }
+                ) {
+                    AppText("取消$pgcFollowLabel")
+                }
+            },
+            dismissButton = {
+                AppTextButton(onClick = { showFollowStatusDialog = false }) {
+                    AppText("关闭")
+                }
+            }
+        )
+    }
+
+    if (ownsCommentUi) SubReplySheet(
+        state = subReplyState,
+        sheetSurfaceModifier = threadPreviewPageMotion.backdropModifier,
+        emoteMap = emptyMap(),
+        onDismiss = commentViewModel::closeSubReply,
+        onCoveredBlurProgressChange = { subReplyCoveredBlurProgress.floatValue = it },
+        onLoadMore = commentViewModel::loadMoreSubReplies,
+        onRefresh = commentViewModel::refreshSubReplies,
+        onSortModeChange = commentViewModel::setSubReplySortMode,
+        onCommentLike = commentViewModel::likeComment,
+        onCommentHate = commentViewModel::hateComment,
+        hatedComments = commentState.hatedComments,
+        onDeleteComment = commentViewModel::deleteComment,
+        onDissolveStart = commentViewModel::startDissolve,
+        showIdentityDecorations = showIdentityDecorations,
+        onAvatarClick = { mid -> mid.toLongOrNull()?.let { onUserClick?.invoke(it) } },
+        pinnedReplyIds = commentState.pinnedReplyIds,
+        menuCallbacks = commentViewModel.replyMenuCallbacks(),
+        likedComments = commentState.likedComments,
+        currentMid = commentState.currentMid,
+        showUpFlag = commentState.showUpFlag,
+        onReplyClick = ::openReplyComposer,
+        onConversationClick = commentViewModel::openSubReplyConversation,
+        onConversationBack = commentViewModel::closeSubReplyConversation,
+        onRootCommentClick = ::openRootCommentComposer,
+        onUrlClick = { url -> onCommentUrlClick?.invoke(url) },
+        onTimestampClick = onTimestampClick,
+        onImagePreview = { images, index, rect, textContent ->
+            previewImages = images
+            previewIndex = index
+            previewSourceRect = rect
+            previewPageMotion = threadPreviewPageMotion
+            previewTextContent = textContent
+        }
+    )
+
+    if (showCoverPreview) {
+        ImagePreviewDialog(
+            images = listOf(FormatUtils.fixImageUrl(detail.cover)),
+            initialIndex = 0,
+            textContent = ImagePreviewTextContent(headline = detail.title),
+            publicContent = true,
+            onDismiss = { showCoverPreview = false },
+        )
+    }
+
+    if (previewImages.isNotEmpty()) {
+        ImagePreviewDialog(
+            images = previewImages,
+            initialIndex = previewIndex,
+            sourceRect = previewSourceRect?.rect,
+            sourceRects = previewSourceRect?.galleryRects.orEmpty(),
+            sourceKey = previewSourceRect?.sourceKey,
+            sourcePageMotion = previewPageMotion,
+            sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
+                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
+            textContent = previewTextContent,
+            onDismiss = { previewImages = emptyList() }
+        )
+    }
+
+    val composerSessionId = commentState.composerDrafts.sessionId
+    val composerReplyRpid = commentState.replyTarget?.rpid
+    val composerDraft = commentState.composerDrafts.drafts[commentComposerDraftKey(composerReplyRpid)]
+    val composerKey = remember(currentEpisode.id, currentEpisode.aid, isCourse, composerReplyRpid, composerSessionId) {
+        "bangumi:${if (isCourse) currentEpisode.id else currentEpisode.aid}:${if (isCourse) 33 else 1}:$composerReplyRpid:$composerSessionId"
+    }
+    CommentInputDialog(
+        visible = commentInputVisible,
+        draftKey = composerKey,
+        onDismiss = {
+            if (commentViewModel.commentState.value.composerDrafts.sessionId == composerSessionId) {
+                commentInputVisible = false
+                commentViewModel.cancelReply()
+            }
+        },
+        onSend = { message, imageUris, syncToDynamic ->
+            val latest = commentViewModel.commentState.value
+            if (commentInputVisible && latest.composerDrafts.sessionId == composerSessionId &&
+                latest.composerDrafts.completedSessionId != composerSessionId &&
+                latest.replyTarget?.rpid == composerReplyRpid && !latest.isSending
+            ) {
+                commentViewModel.updateCommentDraft(
+                    composerSessionId, composerReplyRpid, message, imageUris, syncToDynamic
+                )
+                commentViewModel.sendComment(message, imageUris, syncToDynamic)
+            }
+        },
+        isSending = commentState.isSending,
+        replyToName = commentState.replyTarget?.member?.uname,
+        inputHint = if (commentState.replyTarget == null) commentState.rootInputHint else commentState.childInputHint,
+        canInputComment = commentState.canInputComment,
+        initialText = composerDraft?.text.orEmpty(),
+        initialImageUris = composerDraft?.imageUris.orEmpty(),
+        initialSyncToDynamic = composerDraft?.syncToDynamic ?: false,
+        onDraftChange = { text, images, sync ->
+            commentViewModel.updateCommentDraft(composerSessionId, composerReplyRpid, text, images, sync)
+        },
+        currentVideoPositionMsProvider = currentVideoPositionMsProvider,
+        emotePackages = emotePackages,
+    )
+    }
+}
+
+/**
+ * 可选择的集数卡片
+ */
+@Composable
+fun EpisodeChipSelectable(
+    episode: BangumiEpisode,
+    isSelected: Boolean,
+    isCourse: Boolean = false,
+    onClick: () -> Unit
+) {
+    val selectedColors = AppInteractionColors.miuixContentSelection()
+        ?: resolveAdaptivePrimaryAccentColors(MaterialTheme.colorScheme)
+
+    if (isCourse) {
+        AppSurface(
+            modifier = Modifier
+                .width(180.dp)
+                .height(68.dp)
+                .clickable(onClick = onClick),
+            shape = AppShapes.container(ContainerLevel.Card),
+            color = if (isSelected) {
+                selectedColors.backgroundColor
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    AppText(
+                        text = episode.title.ifEmpty { "第${episode.id}讲" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) selectedColors.contentColor else AppContentColors.primaryText(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (episode.badge.isNotBlank()) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        BangumiEpisodeBadge(episode.badge)
+                    }
+                }
+                if (episode.longTitle.isNotBlank()) {
+                    AppText(
+                        text = episode.longTitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isSelected) {
+                            selectedColors.contentColor.copy(alpha = 0.8f)
+                        } else {
+                            AppContentColors.secondaryText()
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    } else {
+        AppSurface(
+            modifier = Modifier.clickable(onClick = onClick),
+            shape = AppShapes.container(ContainerLevel.Chip),
+            color = if (isSelected) selectedColors.backgroundColor else MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            AppText(
+                text = episode.title.ifEmpty { "第${episode.id}话" },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                color = if (isSelected) selectedColors.contentColor else AppContentColors.primaryText(),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+            )
+        }
+    }
+}
+
+/**
+ * 快速跳转集数对话框
+ */
+@Composable
+fun EpisodeJumpDialog(
+    totalEpisodes: Int,
+    onJump: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var inputText by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val submitJump: () -> Unit = {
+        val epNumber = inputText.toIntOrNull()
+        if (epNumber == null || epNumber < 1 || epNumber > totalEpisodes) {
+            errorMessage = "请输入 1-$totalEpisodes 之间的数字"
+        } else {
+            onJump(epNumber)
+        }
+    }
+
+    AppAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { AppText("跳转到第几集") },
+        text = {
+            Column {
+                AppOutlinedTextField(
+                    value = inputText,
+                    onValueChange = {
+                        inputText = it.filter { char -> char.isDigit() }
+                        errorMessage = null
+                    },
+                    label = { AppText("集数 (1-$totalEpisodes)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Go,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onGo = { submitJump() },
+                        onDone = { submitJump() },
+                    ),
+                    isError = errorMessage != null,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (errorMessage != null) {
+                    AppText(
+                        text = errorMessage!!,
+                        color = AppContentColors.error(),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            AppTextButton(onClick = submitJump) {
+                AppText("跳转")
+            }
+        },
+        dismissButton = {
+            AppTextButton(onClick = onDismiss) {
+                AppText("取消")
+            }
+        }
+    )
+}
+
+/**
+ * 错误内容显示
+ */
+@Composable
+fun BangumiErrorContent(
+    message: String,
+    isVipRequired: Boolean,
+    isLoginRequired: Boolean = false,
+    canRetry: Boolean,
+    onRetry: () -> Unit,
+    onLogin: () -> Unit = {}
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(32.dp)
+        ) {
+            // 根据错误类型显示不同图标
+            AppText(
+                text = when {
+                    isVipRequired -> "👑"
+                    isLoginRequired -> ""
+                    else -> ""
+                },
+                style = MaterialTheme.typography.displaySmall
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            AppText(
+                text = message,
+                style = MaterialTheme.typography.titleMedium,
+                color = AppContentColors.primaryText(),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            if (isVipRequired) {
+                Spacer(modifier = Modifier.height(8.dp))
+                AppText(
+                    text = "开通大会员即可观看",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppContentColors.accent()
+                )
+            }
+            // 登录按钮
+            if (isLoginRequired) {
+                Spacer(modifier = Modifier.height(24.dp))
+                AppButton(
+                    onClick = onLogin,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = resolveFilledButtonContainerColor(MaterialTheme.colorScheme),
+
+                        contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme)
+                    )
+                ) {
+                    AppText("去登录")
+                }
+            }
+            if (canRetry) {
+                Spacer(modifier = Modifier.height(if (isLoginRequired) 12.dp else 24.dp))
+                if (isLoginRequired) {
+                    AppTextButton(onClick = onRetry) { AppText("重试") }
+                } else {
+                    AppButton(onClick = onRetry) { AppText("重试") }
+                }
+            }
+        }
+    }
+}

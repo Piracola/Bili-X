@@ -458,7 +458,7 @@ export function buildCapsuleAiPrompt(slot: BpxSlotId, userGoal: string): string 
   const goalText =
     userGoal.trim() || '请在下方样板基础上帮我设计一个实用、简洁且符合规范的扩展'
 
-  return `你现在是 BiliPai 扩展系统 2.0 (.bpx v1) 专家开发者。请根据我的需求，输出一份**可直接粘贴进 BiliPai 在线校验台**的单文件扩展代码（不要省略任何字段，不要输出多余解释）。
+  return `你现在是 Bili X 扩展系统 2.0 (.bpx v1) 专家开发者。请根据我的需求，输出一份**可直接粘贴进 Bili X 在线校验台**的单文件扩展代码（不要省略任何字段，不要输出多余解释）。
 
 ## 我的创作需求
 - 目标挂载插槽：${meta.label}（挂载位置：${meta.mountLocation}）

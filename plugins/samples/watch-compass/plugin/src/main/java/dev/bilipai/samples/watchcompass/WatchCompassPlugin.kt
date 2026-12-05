@@ -1,16 +1,16 @@
 package dev.bilipai.samples.watchcompass
 
-import com.android.purebilibili.plugin.sdk.PluginCapability
-import com.android.purebilibili.plugin.sdk.PluginCapabilityManifest
-import com.android.purebilibili.plugin.sdk.PluginVideoCandidate
-import com.android.purebilibili.plugin.sdk.RecommendationFeedbackSignals
-import com.android.purebilibili.plugin.sdk.RecommendationGroup
-import com.android.purebilibili.plugin.sdk.RecommendationGroupItem
-import com.android.purebilibili.plugin.sdk.RecommendationMode
-import com.android.purebilibili.plugin.sdk.RecommendationPluginApi
-import com.android.purebilibili.plugin.sdk.RecommendationRequest
-import com.android.purebilibili.plugin.sdk.RecommendationResult
-import com.android.purebilibili.plugin.sdk.RecommendedVideo
+import com.android.bilix.app.plugin.sdk.PluginCapability
+import com.android.bilix.app.plugin.sdk.PluginCapabilityManifest
+import com.android.bilix.app.plugin.sdk.PluginVideoCandidate
+import com.android.bilix.app.plugin.sdk.RecommendationFeedbackSignals
+import com.android.bilix.app.plugin.sdk.RecommendationGroup
+import com.android.bilix.app.plugin.sdk.RecommendationGroupItem
+import com.android.bilix.app.plugin.sdk.RecommendationMode
+import com.android.bilix.app.plugin.sdk.RecommendationPluginApi
+import com.android.bilix.app.plugin.sdk.RecommendationRequest
+import com.android.bilix.app.plugin.sdk.RecommendationResult
+import com.android.bilix.app.plugin.sdk.RecommendedVideo
 import kotlin.math.ln
 
 class WatchCompassPlugin : RecommendationPluginApi<PluginVideoCandidate> {

@@ -30,7 +30,7 @@ for module, allowed in allowed_dependencies.items():
     require(dependencies <= allowed, module + ' has forbidden dependencies: ' + str(dependencies - allowed))
     for source in (ROOT / module / 'src/main').rglob('*.kt'):
         text = source.read_text()
-        require(not re.search(r'com\.android\.purebilibili\.(?:feature|navigation\d*|app)\.', text), str(source.relative_to(ROOT)) + ' depends on phone UI')
+        require(not re.search(r'com\.android\.bilix\.app\.(?:feature|navigation\d*|app)\.', text), str(source.relative_to(ROOT)) + ' depends on phone UI')
         require(not re.search(r'\b(?:BuildConfig|SettingsManager|CrashReporter)\b|core\.util\.Logger\b', text), str(source.relative_to(ROOT)) + ' depends on phone runtime')
 
 manifest = ET.parse(ROOT / 'app-tv/src/main/AndroidManifest.xml').getroot()

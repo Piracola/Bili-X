@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PKG="com.android.purebilibili"
-ACTIVITY="com.android.purebilibili.MainActivity"
-CAST_PKG="com.android.purebilibili:cast"
-TEST_PKG="com.android.purebilibili.test"
+PKG="com.android.bilix.app"
+ACTIVITY="com.android.bilix.app.MainActivity"
+CAST_PKG="com.android.bilix.app:cast"
+TEST_PKG="com.android.bilix.app.test"
 TEST_RUNNER="androidx.test.runner.AndroidJUnitRunner"
-TEST_CLASS="com.android.purebilibili.feature.cast.CastProcessIsolationTest"
+TEST_CLASS="com.android.bilix.app.feature.cast.CastProcessIsolationTest"
 DEVICE=""
 REPORT_FILE="docs/perf/6.0.0-multiprocess-cast-report.md"
 

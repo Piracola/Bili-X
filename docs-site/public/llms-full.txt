@@ -1,6 +1,6 @@
-# BiliPai Extension 2.0 (.bpx) — Complete LLM Authoring Context
+# Bili X Extension 2.0 (.bpx) — Complete LLM Authoring Context
 
-You are generating a **BiliPai Extension (`.bpx`)** for BiliPai (an Android Bilibili client featuring Material 3, Miuix, and Android 13+ Liquid Glass optics).
+You are generating a **Bili X Extension (`.bpx`)** for Bili X (an Android Bilibili client featuring Material 3, Miuix, and Android 13+ Liquid Glass optics).
 Follow every rule in this specification strictly. Never invent undocumented APIs, browser DOM globals, or manifest keys.
 
 ---
@@ -11,7 +11,7 @@ Follow every rule in this specification strictly. Never invent undocumented APIs
 2. **Sandbox Isolation**: Scripts run in a background QuickJS worker, NOT a browser or Node.js.
    - ALLOWED globals: standard ES2022 built-ins (`JSON`, `Math`, `Date`, `RegExp`, `Promise`, `Map`, `Set`, `URLSearchParams`, `TextEncoder`, `TextDecoder`) + `BiliPai.{http, ws, html, crypto, storage, log}`.
    - FORBIDDEN globals: `window`, `document`, `fetch`, `XMLHttpRequest`, `localStorage`, `sessionStorage`, `WebSocket` (use `BiliPai.ws`), `eval`, `Function`, `require`, `process`.
-3. **Host-Owned UI**: Never return raw HTML strings for UI rendering. Return structured blocks (`markdown`, `timestamps`, `kv`, `actions`, `badge`, `TimelineSegment`). BiliPai renders all UI natively in MD3 / Miuix / Liquid Glass.
+3. **Host-Owned UI**: Never return raw HTML strings for UI rendering. Return structured blocks (`markdown`, `timestamps`, `kv`, `actions`, `badge`, `TimelineSegment`). Bili X renders all UI natively in MD3 / Miuix / Liquid Glass.
 4. **Exact Network Allowlist**: Every external hostname accessed via `BiliPai.http` or `BiliPai.ws` MUST be listed verbatim in `manifest.permissions.networkDomains` (e.g. `["api.deepseek.com"]`). Wildcards (`*`) are rejected.
 5. **Three Compliance Red Lines**:
    - Never bypass Bilibili VIP / paid content authentication or hardcode pirated movie sites.
@@ -35,7 +35,7 @@ export interface BpxManifest {
   licenseNote?: string; // Required when slot === 'theme.skin'
   author: {
     name: string;
-    /** Optional Bilibili UID — renders a native "Visit Bilibili Space" button in BiliPai's Creator Card */
+    /** Optional Bilibili UID — renders a native "Visit Bilibili Space" button in Bili X's Creator Card */
     biliMid?: number;
     github?: string;
     bio?: string;
@@ -53,7 +53,7 @@ export interface BpxManifest {
     storage?: boolean;
     externalPlayback?: boolean;
   };
-  /** Automatically rendered by BiliPai into a native Settings screen & indexed in Settings Search */
+  /** Automatically rendered by Bili X into a native Settings screen & indexed in Settings Search */
   settings?: Array<
     | { key: string; type: 'switch'; title: string; description?: string; default: boolean }
     | { key: string; type: 'segment' | 'select'; title: string; description?: string; default: string; options: Array<{ label: string; value: string }> }
@@ -124,6 +124,7 @@ declare const BiliPai: {
 ## 4. Slot Data Contracts & Canonical Templates
 
 ### Template A: Declarative `feed.pipe` (`.bpx.json`) — De-clickbait & Topic Folding
+The canonical copy of this recipe ships in the repository at `plugins/bpx-cookbook/declickbait.bpx.json`; the rule set below matches it.
 Fields available in `feed.pipe`: `title`, `durationSec`, `owner.mid`, `owner.name`, `stat.view`, `stat.like`, `stat.danmaku`, `zoneName`, `isPromoted`.
 Operators: `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `contains`, `startsWith`, `endsWith`, `regex`, `in`.
 Actions:
@@ -136,16 +137,18 @@ Actions:
 {
   "bpxVersion": 1,
   "id": "community.clean.declickbait",
-  "name": "去标题党与短视频降噪",
+  "name": "去标题党与热点折叠",
   "version": "1.0.0",
   "description": "剥离夸张震惊体前缀，折叠超短引流视频并为深度长片打标",
+  "license": "MIT",
+  "licenseNote": "MIT 开源示例规则，允许自由修改与二次分发",
   "author": { "name": "BiliPai 共创示例", "biliMid": 233333 },
-  "mounts": [{ "slot": "feed.pipe", "id": "main_pipe", "title": "推荐流净化管线" }],
+  "mounts": [{ "slot": "feed.pipe", "id": "clean_feed", "title": "推荐流去标题党管线" }],
   "rules": [
     {
-      "condition": { "field": "title", "op": "regex", "value": "^(震惊！|千万别[^，。！？]{1,8}[！!]|家人们谁懂啊[！!，,]?)" },
+      "condition": { "field": "title", "op": "regex", "value": "^(震惊[！!]|千万别[^，。！？]{1,8}[！!]|家人们谁懂啊[！!，,]?)" },
       "action": "rewriteTitle",
-      "pattern": "^(震惊！|千万别[^，。！？]{1,8}[！!]|家人们谁懂啊[！!，,]?)\\s*",
+      "pattern": "^(震惊[！!]|千万别[^，。！？]{1,8}[！!]|家人们谁懂啊[！!，,]?)\\s*",
       "replacement": ""
     },
     {
@@ -156,7 +159,7 @@ Actions:
         ]
       },
       "action": "fold",
-      "groupLabel": "低赞超短视频"
+      "groupLabel": "已折叠低赞超短视频"
     },
     {
       "condition": { "field": "durationSec", "op": "ge", "value": 1800 },

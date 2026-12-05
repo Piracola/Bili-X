@@ -18,7 +18,7 @@
     <!-- 外部 Download 目录（用于日志导出） -->
     <external-path
         name="external_downloads"
-        path="Download/BiliPai/" />
+        path="Download/BiliX/" />
 
     <!-- Android 8-9 切片导出分享目录 -->
     <external-files-path

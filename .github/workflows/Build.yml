@@ -153,8 +153,8 @@ jobs:
       - name: Collect release evidence
         id: collect_release_assets
         run: |
-          APK_DIR="${{ github.workspace }}/app/build/outputs/bilipai/${{ steps.set_build_type.outputs.build_type }}"
-          APK_FILES=$(find "$APK_DIR" -maxdepth 1 -name "BiliPai-*.apk" -type f)
+          APK_DIR="${{ github.workspace }}/app/build/outputs/bilix/${{ steps.set_build_type.outputs.build_type }}"
+          APK_FILES=$(find "$APK_DIR" -maxdepth 1 -name "BiliX-*.apk" -type f)
           if [ -z "$APK_FILES" ]; then
             echo "No APK files found"
             exit 1
@@ -184,7 +184,7 @@ jobs:
           apk_files = sorted(dist_dir.glob("*.apk"))
           payload = {
               "schemaVersion": 1,
-              "appId": "com.android.purebilibili",
+              "appId": "com.android.bilix.app",
               "versionName": os.environ["VERSION_NAME"],
               "versionCode": int(os.environ["VERSION_CODE"]),
               "gitCommitSha": os.environ["GITHUB_SHA"],
@@ -261,7 +261,7 @@ jobs:
         if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: BiliPai
+          name: Bili X
           path: ${{ github.workspace }}/build/release-evidence
           retention-days: 7
           if-no-files-found: error

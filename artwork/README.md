@@ -1,7 +1,7 @@
 # 设计资源与归档
 
-- [启动图标导出](app-icon/README.md)使用目录内的当前前景、单色图层与矢量资源。历史彩色 4K 母版、旧尺寸头像、蓝色弹幕窗参考稿与概念图可在[归档提交](https://github.com/jay3-yy/BiliPai/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/app-icon)查阅。
-- 品牌动效原画用于生成应用资源。离线预览及抽样帧可以按需生成，旧版输出见[归档提交](https://github.com/jay3-yy/BiliPai/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/brand-motion)。
+- [启动图标导出](app-icon/README.md)使用目录内的当前前景、单色图层与矢量资源。历史彩色 4K 母版、旧尺寸头像、蓝色弹幕窗参考稿与概念图可在[归档提交](https://github.com/Piracola/Bili-X/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/app-icon)查阅。
+- 品牌动效原画用于生成应用资源。离线预览及抽样帧可以按需生成，旧版输出见[归档提交](https://github.com/Piracola/Bili-X/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/brand-motion)。
 
 在仓库根目录用 Python 和 Pillow 生成离线预览：
 

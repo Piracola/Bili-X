@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.android.purebilibili.materialicons"
+    namespace = "com.android.bilix.app.materialicons"
     compileSdk { version = release(37) { minorApiLevel = 0 } }
     defaultConfig { minSdk = 26 }
     compileOptions {

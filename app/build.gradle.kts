@@ -8,16 +8,16 @@ plugins {
     // JSON 序列化插件
     id("org.jetbrains.kotlin.plugin.serialization")
     // Compose 预组合兼容补丁：guard LayoutNodeSubcompositionsState 的 detached-root owner 查找
-    id("com.android.bilipai.compose-detached-owner-guard")
+    id("com.android.bilix.app.compose-detached-owner-guard")
     // 弹窗退出后可能仍收到锚点布局回调，不再更新已移除的窗口。
-    id("com.android.bilipai.compose-popup-window-guard")
+    id("com.android.bilix.app.compose-popup-window-guard")
     // 剪贴板权限拒绝时，输入框的无障碍粘贴可用性查询返回不可用。
-    id("com.android.bilipai.compose-clipboard-read-guard")
+    id("com.android.bilix.app.compose-clipboard-read-guard")
     // Foundation 拖拽兼容补丁：在进入拖拽状态前过滤不受支持的输入类型。
-    id("com.android.bilipai.compose-drag-start-guard")
+    id("com.android.bilix.app.compose-drag-start-guard")
     // 导航分发器被父级级联释放后，容忍子页面重复清理及延后的启用状态更新。
-    id("com.android.bilipai.navigationevent-disposal-guard")
-    id("com.android.bilipai.workmanager-namespace-guard")
+    id("com.android.bilix.app.navigationevent-disposal-guard")
+    id("com.android.bilix.app.workmanager-namespace-guard")
     // Room 数据库编译插件
     id("com.google.devtools.ksp")
     // 🔥 Firebase 相关插件
@@ -58,15 +58,15 @@ abstract class ExportBiliPaiApkTask : org.gradle.api.DefaultTask() {
     @org.gradle.api.tasks.TaskAction
     fun export() {
         val deliveryName = outputFileName.get().trim()
-        // 交付名必须是 BiliPai- 前缀；拒绝 app-release / app-dev 等 AGP 默认名。
+        // 交付名必须是 BiliX- 前缀；拒绝 app-release / app-dev 等 AGP 默认名。
         check(
-            deliveryName.startsWith("BiliPai-") &&
+            deliveryName.startsWith("BiliX-") &&
                 deliveryName.endsWith(".apk", ignoreCase = true) &&
                 !deliveryName.lowercase().startsWith("app-") &&
                 !deliveryName.contains("app-release", ignoreCase = true) &&
                 !deliveryName.contains("app-dev", ignoreCase = true)
         ) {
-            "Delivery APK must be BiliPai-<version>.apk, not default AGP names like app-release.apk. Got: $deliveryName"
+            "Delivery APK must be BiliX-<version>.apk, not default AGP names like app-release.apk. Got: $deliveryName"
         }
 
         val sourceApks = packagedApkDirectory.get().asFile
@@ -83,7 +83,7 @@ abstract class ExportBiliPaiApkTask : org.gradle.api.DefaultTask() {
             ?.forEach { staleApk -> staleApk.delete() }
         val target = destinationDirectory.resolve(deliveryName)
         sourceApks.single().copyTo(target = target, overwrite = true)
-        logger.lifecycle("BiliPai delivery APK → ${target.absolutePath}")
+        logger.lifecycle("BiliX delivery APK → ${target.absolutePath}")
     }
 }
 
@@ -127,7 +127,7 @@ val buildReleaseTag = providers.gradleProperty("bili.build.releaseTag")
     .get()
 
 android {
-    namespace = "com.android.purebilibili"
+    namespace = "com.android.bilix.app"
     androidResources {
         generateLocaleConfig = true
         // localeFilters is forwarded to aapt2's -c option; use Android resource qualifier syntax.
@@ -140,11 +140,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.android.purebilibili"
+        applicationId = "com.android.bilix.app"
         minSdk = 26
         targetSdk = 37
         // 版本名按发行计划确定；versionCode 每次发布单调 +1
-        // 规范：docs/wiki/VERSIONING.md · 更新日志：CHANGELOG.md
+        // 更新日志：CHANGELOG.md
         versionCode = 643
         versionName = "0.11.9"
 
@@ -207,7 +207,7 @@ android {
             // Debug 构建保持快速编译
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "app_name", "BiliPai Debug")
+            resValue("string", "app_name", "Bili X Debug")
             buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "true")
             buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", debugVerboseLogsEnabled.toString())
             buildConfigField(
@@ -223,7 +223,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "BiliPai Dev")
+            resValue("string", "app_name", "Bili X Dev")
             buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "true")
             buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", "false")
             buildConfigField("boolean", "ENABLE_VERBOSE_RUNTIME_LOG_PERSISTENCE", "false")
@@ -235,7 +235,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-smooth"
-            resValue("string", "app_name", "BiliPai Smooth")
+            resValue("string", "app_name", "Bili X Smooth")
             buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "true")
             buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", "false")
             buildConfigField("boolean", "ENABLE_VERBOSE_RUNTIME_LOG_PERSISTENCE", "false")
@@ -325,11 +325,11 @@ if (providers.environmentVariable("CI").orNull != "true") {
     }
 }
 
-// AGP 中间产物改用 BiliPai-<version> 基名（避免 app-release.apk）；
-// 交付物再由 export 写成最终 `BiliPai-<version>[.dev].apk`。
+// AGP 中间产物改用 BiliX-<version> 基名（避免 app-release.apk）；
+// 交付物再由 export 写成最终 `BiliX-<version>[.dev].apk`。
 val biliApkVersionName: String = android.defaultConfig.versionName ?: "0"
 base {
-    archivesName.set("BiliPai-$biliApkVersionName")
+    archivesName.set("BiliX-$biliApkVersionName")
 }
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
@@ -344,8 +344,8 @@ androidComponents {
                 character.uppercaseChar()
             }
             val deliveryFileName = when (variantName) {
-                "release" -> "BiliPai-$biliApkVersionName.apk"
-                else -> "BiliPai-$biliApkVersionName-$variantName.apk"
+                "release" -> "BiliX-$biliApkVersionName.apk"
+                else -> "BiliX-$biliApkVersionName-$variantName.apk"
             }
             // 中间产物直接用规范名：beta 等预发布版本不应带 AGP 默认的 -release 后缀
             // （archivesName 已含完整 versionName）。AGP 9 VariantOutput.outputFileName。
@@ -360,7 +360,7 @@ androidComponents {
                     "Exports the $variantName APK as $deliveryFileName (never app-release / app-dev)."
                 packagedApkDirectory.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
                 outputFileName.set(deliveryFileName)
-                outputDirectory.set(layout.buildDirectory.dir("outputs/bilipai/$variantName"))
+                outputDirectory.set(layout.buildDirectory.dir("outputs/bilix/$variantName"))
             }
             // assemble 完成后导出规范名；package 同理。
             listOf(

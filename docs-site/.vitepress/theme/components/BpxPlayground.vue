@@ -120,7 +120,7 @@ function downloadBpxFile() {
 
 const submitIssueUrl = computed(() => {
   const m = validation.value.manifest
-  const base = 'https://github.com/jay3-yy/BiliPai/issues/new?template=submit-extension.yml'
+  const base = 'https://github.com/Piracola/Bili-X/issues/new?template=submit-extension.yml'
   if (!m) return base
   const title = encodeURIComponent(`[BPX 投稿] ${m.name} (${m.id})`)
   return `${base}&title=${title}`
@@ -302,7 +302,7 @@ const submitIssueUrl = computed(() => {
           <div v-if="withinQrBudget && qrSvg" class="bpx-qr-inner">
             <div class="bpx-qr-svg" v-html="qrSvg" />
             <div class="bpx-qr-meta">
-              <div class="qr-title">📱 手机相机 / BiliPai 扫码秒装</div>
+              <div class="qr-title">📱 手机相机 / Bili X 扫码秒装</div>
               <p class="qr-desc">
                 已通过 <code>deflate-raw</code> 离线编码进 <code>bilipai://</code> 唤起链（压缩后仅
                 <strong>{{ compressedBytes }} Bytes</strong> / 上限 2048 B），无需上传任何网盘或服务器。

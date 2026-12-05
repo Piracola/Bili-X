@@ -20,11 +20,11 @@ body:
         required: true
       - label: 我已经搜索了现有的 issues，没有重复提交。
   - type: input
-    id: BiliPai-version
+    id: BiliX-version
     attributes:
       label: 软件版本
       description: |
-        请输入你正在使用的BiliPai版本。
+        请输入你正在使用的 Bili X 版本。
       placeholder: 例如1.0.1
     validations:
       required: true

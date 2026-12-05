@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.android.bilipai.wear"
+    namespace = "com.android.bilix.app.wear"
     compileSdk { version = release(37) { minorApiLevel = 0 } }
 
     defaultConfig {
-        applicationId = "com.android.purebilibili"
+        applicationId = "com.android.bilix.app"
         minSdk = 30
         targetSdk = 37
         versionCode = 1

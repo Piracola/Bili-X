@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        ### 欢迎参与 BiliPai 扩展共创！
-        提交前建议先在 **BiliPai 在线校验扫码台** 粘贴测试并扫码真机预览。提交后 **BiliPai Review Bot** 将自动运行合规体检并在评论区反馈结果。
+        ### 欢迎参与 Bili X 扩展共创！
+        提交前建议先在 **Bili X 在线校验扫码台** 粘贴测试并扫码真机预览。提交后 **Bili X Review Bot** 将自动运行合规体检并在评论区反馈结果。
 
   - type: checkboxes
     id: redlines
