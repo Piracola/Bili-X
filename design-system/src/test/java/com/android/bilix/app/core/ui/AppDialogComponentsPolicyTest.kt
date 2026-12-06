@@ -91,7 +91,9 @@ class AppDialogComponentsPolicyTest {
         assertTrue(popupSurface.contains("LocalAppPopupSurfaceRenderer"))
         assertTrue(popupSurface.contains("renderer.Render("))
         assertTrue(sheet.contains("WindowBottomSheet("))
-        assertTrue(sheet.contains("type = AppPopupSurfaceType.DIALOG"))
+        // 居中走 DIALOG、折叠屏铰链走 SHEET：字面量已改成条件表达式。
+        assertTrue(sheet.contains("type = if (centered) AppPopupSurfaceType.DIALOG else AppPopupSurfaceType.SHEET"))
+        assertTrue(sheet.contains("type = if (hingeBottomSheet) AppPopupSurfaceType.SHEET else AppPopupSurfaceType.DIALOG"))
         assertTrue(selection.contains("type = AppPopupSurfaceType.DIALOG"))
         assertTrue(selection.contains("AppSingleChoicePresentation.CENTERED_DIALOG"))
         assertTrue(primitives.contains("DropdownMenu("))

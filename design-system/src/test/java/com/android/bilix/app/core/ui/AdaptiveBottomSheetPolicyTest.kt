@@ -106,7 +106,7 @@ class AdaptiveBottomSheetPolicyTest {
             ?: error("Cannot locate AppSheetComponents.kt from ${File(".").absolutePath}")
 
         // MD3 使用原生预测返回；居中/折叠屏 Dialog 单独绑定窗口并提供跟手反馈。
-        assertTrue(source.contains("fun ModalSheetNavigationHost("))
+        assertTrue(source.contains("fun AppModalSheetNavigationHost("))
         assertTrue(source.contains("findViewTreeNavigationEventDispatcherOwner()"))
         assertTrue(source.contains("LocalNavigationEventDispatcherOwner provides owner"))
         assertTrue(source.contains("NavigationBackHandler("))

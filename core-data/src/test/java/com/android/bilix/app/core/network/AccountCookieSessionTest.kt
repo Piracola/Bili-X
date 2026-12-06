@@ -46,7 +46,7 @@ class AccountCookieSessionTest {
             assertEquals("1", sent.header("x-bili-mid"))
             // 另一个账号已经在使用；迟到的首账号响应仍必须写回首账号。
             AccountCookieStore.update(null, second, mapOf("sid" to "second"))
-            response(sent, "sid=first-response; Domain=.bilibili.com; Path=/")
+            response(sent, "sid=first-response; Path=/")
         }.close()
         assertEquals("first-response", AccountCookieStore.read(null, first)["sid"])
         assertEquals("second", AccountCookieStore.read(null, second)["sid"])
@@ -142,7 +142,7 @@ class AccountCookieSessionTest {
         val request = Request.Builder().url("https://api.bilibili.com/x/v3/fav/folder/add")
             .tag(AccountCookieSession::class.java, account).build()
         intercept(request) { sent ->
-            response(sent, "bili_jct=; Max-Age=0; Domain=.bilibili.com; Path=/")
+            response(sent, "bili_jct=; Max-Age=0; Path=/")
         }.close()
         assertEquals("csrf-31", AccountCookieStore.read(null, account)["bili_jct"])
         assertEquals("csrf-31", AccountCookieStore.cachedCookie(account.sessData, "bili_jct"))
@@ -158,6 +158,8 @@ class AccountCookieSessionTest {
         }
     }
 
+    // 纯 JVM 单测没有 Android 平台上下文，OkHttp 读不到 PublicSuffixDatabase，
+    // 带 Domain 属性的 Set-Cookie 解析时会直接抛异常；Domain 也不参与这里断言的语义。
     private fun response(request: Request, cookie: String? = null): Response = Response.Builder()
         .request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
         .body("".toResponseBody()).apply { if (cookie != null) header("Set-Cookie", cookie) }.build()

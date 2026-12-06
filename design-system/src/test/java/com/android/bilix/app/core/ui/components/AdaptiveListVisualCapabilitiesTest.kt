@@ -11,22 +11,24 @@ import kotlin.test.assertTrue
 class AdaptiveListVisualCapabilitiesTest {
 
     @Test
-    fun `material3 capabilities preserve explicit chevron and roomier metrics`() {
+    fun `material3 capabilities preserve explicit chevron and md3 list item metrics`() {
         val capabilities = resolveAdaptiveListVisualCapabilities(AppUiStyle.MATERIAL3)
 
         assertTrue(capabilities.showExplicitActionChevron)
         assertEquals(40, capabilities.componentSpec.iconContainerSizeDp)
-        assertEquals(18, capabilities.rowSpec.insideHorizontalPaddingDp)
+        // 与 MD3 ListItem 默认水平内边距对齐，不自成一派。
+        assertEquals(16, capabilities.rowSpec.insideHorizontalPaddingDp)
         assertEquals(44, capabilities.rowSpec.minTouchTargetHeightDp)
     }
 
     @Test
-    fun `miuix capabilities use native action affordance and dense metrics`() {
+    fun `miuix capabilities use native action affordance and native row height`() {
         val capabilities = resolveAdaptiveListVisualCapabilities(AppUiStyle.MIUIX)
 
         assertFalse(capabilities.showExplicitActionChevron)
         assertEquals(38, capabilities.componentSpec.iconContainerSizeDp)
         assertEquals(16, capabilities.rowSpec.insideHorizontalPaddingDp)
-        assertEquals(44, capabilities.rowSpec.minTouchTargetHeightDp)
+        // BasicComponent 的原生行高。
+        assertEquals(56, capabilities.rowSpec.minTouchTargetHeightDp)
     }
 }

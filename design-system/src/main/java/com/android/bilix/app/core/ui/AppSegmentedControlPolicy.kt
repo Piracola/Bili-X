@@ -42,11 +42,25 @@ fun resolveRoundedControlVisualGeometry(
     val safeCorner = preferredCornerRadius.coerceAtLeast(0.dp)
     val safeMinimumHeight = nativeMinimumHeight.coerceAtLeast(0.dp)
     val safeRatio = maxCornerRatio.coerceIn(0.15f, 0.45f)
-    val radiusDrivenHeight = (safeCorner.value / safeRatio).dp
+    val radiusDrivenHeight = resolveRadiusDrivenHeight(safeCorner.value, safeRatio)
     return RoundedControlVisualGeometry(
-        height = max(safeMinimumHeight.value, radiusDrivenHeight.value).dp,
+        height = max(safeMinimumHeight.value, radiusDrivenHeight).dp,
         cornerRadius = safeCorner,
     )
+}
+
+/**
+ * 圆角除以比例得到的最小高度。Float 除法可能落到略低于“刚好保住圆角”的位置，
+ * 这里向上补到满足 `height * ratio >= corner` 的最小浮点值。
+ * 判定用 Double：Float 乘法会把略小的乘积四舍五入回圆角本身，从而掩盖违规。
+ */
+private fun resolveRadiusDrivenHeight(corner: Float, ratio: Float): Float {
+    var height = corner / ratio
+    var guard = 0
+    while (height.toDouble() * ratio.toDouble() < corner.toDouble() && guard++ < 8) {
+        height = Math.nextUp(height)
+    }
+    return height
 }
 
 data class AppSegmentedControlPolicy(

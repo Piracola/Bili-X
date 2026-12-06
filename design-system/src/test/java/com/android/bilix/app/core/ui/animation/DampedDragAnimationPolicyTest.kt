@@ -142,13 +142,25 @@ class DampedDragAnimationPolicyTest {
         val updateIndexSource = source
             .substringAfter("fun updateIndex(index: Int)")
             .substringBefore("private const val BILIPAI_PRESSED_SCALE")
+        val releaseSource = source
+            .substringAfter("fun release(onSettled:")
+            .substringBefore("private fun updateDeformationVelocity(")
 
-        assertTrue(updateIndexSource.contains("animateToValue(safeIndex.toFloat())"))
-        assertTrue(source.contains("fun animateToValue(value: Float, onSettled: (() -> Unit)? = null)"))
-        assertTrue(source.contains("press()"))
+        // 点击切换索引：走 animateToValue，并挂上落位回调。
+        assertTrue(updateIndexSource.contains("animateToValue("))
+        assertTrue(updateIndexSource.contains("value = safeIndex.toFloat()"))
+        assertTrue(updateIndexSource.contains("onSettled = { settledSelectionCount += 1 }"))
+        assertTrue(source.contains("fun animateToValue("))
+        assertTrue(source.contains("onSettled: (() -> Unit)? = null"))
+        assertTrue(source.contains("if (animatePress) press()"))
         assertTrue(source.contains("release(onSettled = onSettled)"))
-        assertTrue(source.contains("if (value != targetValue)"))
-        assertTrue(source.contains("abs(it - valueAnimation.targetValue) < threshold"))
+        // 按压进度的回收必须晚于落位等待。
+        assertTrue(releaseSource.contains("snapshotFlow { abs(valueAnimation.value - targetValue) }"))
+        assertTrue(releaseSource.contains(".first { it <= threshold }"))
+        assertTrue(
+            releaseSource.indexOf("it <= threshold") <
+                releaseSource.indexOf("pressProgressAnimation.animateTo(0f"),
+        )
     }
 
 }

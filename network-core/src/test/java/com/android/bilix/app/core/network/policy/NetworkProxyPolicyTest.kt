@@ -89,6 +89,40 @@ class NetworkProxyPolicyTest {
     }
 
     @Test
+    fun `parse rules strips www noise from pasted urls but keeps plain host rules`() {
+        assertEquals(
+            listOf("aicu.cc", "www.example.com", "www.com"),
+            parseProxyDomainRules("https://www.aicu.cc/feed\nwww.example.com\nhttps://www.com/x\n")
+        )
+    }
+
+    @Test
+    fun `parse rules keep the host from uppercase schemes and urls with credentials`() {
+        // 协议头大小写不敏感；账号密码不是主机的一部分；路径里的 @ 也不能当成账号密码。
+        assertEquals(
+            listOf("AICU.CC", "host.com", "aicu.cc"),
+            parseProxyDomainRules("HTTPS://WWW.AICU.CC/feed\nhttp://user:pass@host.com\nhttps://aicu.cc/@user\n")
+        )
+        // 存下的规则必须真的能命中，而不是一条永不生效的死规则。
+        assertTrue(matchesProxyDomain(parseProxyDomainRules("HTTPS://WWW.AICU.CC/feed"), "www.aicu.cc"))
+        assertTrue(matchesProxyDomain(parseProxyDomainRules("http://user:pass@host.com"), "host.com"))
+    }
+
+    @Test
+    fun `domain rules ignore credentials in pasted urls`() {
+        assertTrue(matchesProxyDomain(listOf("http://user:pass@host.com"), "host.com"))
+        assertTrue(matchesProxyDomain(listOf("https://aicu.cc/@user"), "aicu.cc"))
+    }
+
+    @Test
+    fun `plain host rules never widen and the www guard holds on the match side`() {
+        // 手写纯主机规则保持原样：只命中自己和自己的子域，不覆盖主域。
+        assertFalse(matchesProxyDomain(listOf("www.aicu.cc"), "aicu.cc"))
+        // www.com 的保护在匹配侧同样生效，不会退化成公共后缀 com。
+        assertFalse(matchesProxyDomain(listOf("https://www.com/x"), "example.com"))
+    }
+
+    @Test
     fun `global proxy keeps legacy single proxy list without direct fallback`() {
         // 全局模式下代理失败不回落直连：保持旧行为，让错误显式暴露给调用方。
         val proxies = selectAppHttpProxies(globalSettings, listOf(Proxy.NO_PROXY), host = "aicu.cc")

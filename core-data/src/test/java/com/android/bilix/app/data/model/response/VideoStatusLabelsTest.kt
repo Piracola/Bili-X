@@ -73,6 +73,7 @@ class VideoStatusLabelsTest {
         val pgc = json.decodeFromString<MobileFeedItem>(
             """{"goto":"bangumi","cover_right_text":"独家"}""",
         ).toVideoItem()
-        assertEquals(listOf("独家"), pgc.statusLabels)
+        // 番剧卡片还会带上内容类型标签，断言必须包含它。
+        assertEquals(listOf("独家", "番剧"), pgc.statusLabels)
     }
 }

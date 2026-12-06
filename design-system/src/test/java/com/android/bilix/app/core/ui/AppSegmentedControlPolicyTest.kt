@@ -261,7 +261,8 @@ class AppSegmentedControlPolicyTest {
     fun `segmented policy exposes semantic corners without a shared visual height`() {
         val material = resolveAppSegmentedControlPolicy(AppUiStyle.MATERIAL3)
         val miuix = resolveAppSegmentedControlPolicy(AppUiStyle.MIUIX)
-        assertEquals(10.8.dp, material.preferredCornerRadius)
+        // Card 圆角 12dp × MD3 缩放 0.9f：Float 乘积比十进制 10.8 小 1 ULP，按容差比较。
+        assertEquals(10.8f, material.preferredCornerRadius.value, 1e-5f)
         assertEquals(16.dp, miuix.preferredCornerRadius)
     }
 

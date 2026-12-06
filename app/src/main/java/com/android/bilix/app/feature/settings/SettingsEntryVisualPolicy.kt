@@ -8,8 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.android.bilix.app.R
 import com.android.bilix.app.core.store.SettingsIconGlyphs
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.iOSBlue
 import com.android.bilix.app.core.theme.iOSGreen
 import com.android.bilix.app.core.theme.iOSOrange
@@ -38,10 +36,10 @@ internal fun rememberSettingsEntryTint(
     role: AppSemanticAccentRole,
     iosTint: Color,
 ): Color {
-    val uiStyle = LocalAppUiStyle.current
+    val colorful = rememberAppSemanticVisualPolicy().iconFamily == AppSemanticIconFamily.MIUIX
     val neutralColor = AppContentColors.secondaryText()
-    return remember(role, iosTint, uiStyle, neutralColor) {
-        if (uiStyle == AppUiStyle.MIUIX) iosTint else neutralColor
+    return remember(role, iosTint, colorful, neutralColor) {
+        if (colorful) iosTint else neutralColor
     }
 }
 
@@ -97,7 +95,7 @@ internal fun rememberSettingsEntryVisual(
 ): SettingsEntryVisual {
     val policy = rememberAppSemanticVisualPolicy()
     val neutralColor = AppContentColors.secondaryText()
-    val colorful = LocalAppUiStyle.current == AppUiStyle.MIUIX
+    val colorful = policy.iconFamily == AppSemanticIconFamily.MIUIX
     val glyphs = currentSettingsIconGlyphs()
     val resolved = remember(target, policy, neutralColor, colorful, glyphs) {
         resolveSettingsEntryVisual(target, policy, neutralColor, colorful, glyphs)

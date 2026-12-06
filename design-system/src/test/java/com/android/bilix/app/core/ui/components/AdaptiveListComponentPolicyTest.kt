@@ -90,8 +90,9 @@ class AdaptiveListComponentPolicyTest {
             Color.White,
             resolveAdaptivePreferenceIconContentColor(iOSBlue, colorScheme),
         )
+        // AUTO（Miuix 默认）沿用调用方传入的入口色作为不透明容器底色。
         assertEquals(
-            colorScheme.surfaceContainerHigh,
+            colorScheme.secondary,
             resolveAdaptivePreferenceIconContainerColor(
                 iconTint = iOSBlue,
                 semanticTint = colorScheme.secondary,
@@ -196,7 +197,7 @@ class AdaptiveListComponentPolicyTest {
             .substringBefore("internal fun AdaptivePreferenceContent(")
         val nativeSwitchBlock = source
             .substringAfter("internal fun AdaptiveSwitchPreferenceContent(")
-            .substringBefore("fun AdaptivePreferenceSearchBarRenderer(")
+            .substringBefore("fun AdaptiveSliderPreferenceRenderer(")
 
         assertTrue(nativeItemBlock.contains("iconContainerColor.copy(alpha = iconBackgroundAlpha)"))
         assertTrue(nativeItemBlock.contains("tint = iconContentColor"))
@@ -232,11 +233,12 @@ class AdaptiveListComponentPolicyTest {
     }
 
     @Test
-    fun `miuix style should use the same neutral settings icon role`() {
+    fun `miuix style should preserve colorful settings icon tints`() {
         val colorScheme = darkColorScheme()
 
+        // Miuix 保留各入口自己的图标色，只有 Material 3 才统一中性内容色。
         assertEquals(
-            colorScheme.onSurfaceVariant,
+            iOSPurple,
             resolveAdaptiveSemanticIconTint(
                 iconTint = iOSPurple,
                 uiStyle = AppUiStyle.MIUIX,
@@ -244,7 +246,7 @@ class AdaptiveListComponentPolicyTest {
             ),
         )
         assertEquals(
-            colorScheme.onSurfaceVariant,
+            iOSRed,
             resolveAdaptiveSemanticIconTint(
                 iconTint = iOSRed,
                 uiStyle = AppUiStyle.MIUIX,
@@ -380,16 +382,23 @@ class AdaptiveListComponentPolicyTest {
     }
 
     @Test
-    fun `force expanded search bar uses outlined text field on material3`() {
+    fun `force expanded search bar uses the shared compact input field`() {
         val source = listOf(
             java.io.File("design-system/src/main/java/com/android/bilix/app/core/ui/components/AdaptivePreferenceComponents.kt"),
             java.io.File("src/main/java/com/android/bilix/app/core/ui/components/AdaptivePreferenceComponents.kt"),
         ).first { it.exists() }.readText()
-        val forceExpandedStart = source.indexOf("if (forceExpandedInput) {")
-        val outlinedFieldStart = source.indexOf("OutlinedTextField(", forceExpandedStart)
-        assertTrue(forceExpandedStart >= 0)
-        assertTrue(outlinedFieldStart > forceExpandedStart)
-        assertTrue(source.substring(forceExpandedStart, outlinedFieldStart).contains("focusRequester"))
+        // MD3 与 Miuix 已统一到共享紧凑输入框，展开态由 AppCompactInputField 承载。
+        val rendererStart = source.indexOf("fun AdaptiveSearchFieldRenderer(")
+        assertTrue(rendererStart >= 0)
+        val rendererEnd = source.indexOf("\n}", rendererStart)
+        // 找不到函数收尾的右括号就说明源码结构变了，必须报错，不能退化成"扫到文件末尾"。
+        assertTrue(rendererEnd > rendererStart)
+        val rendererBlock = source.substring(rendererStart, rendererEnd)
+        assertTrue(rendererBlock.contains("AppCompactInputField("))
+        assertTrue(rendererBlock.contains("focusRequester"))
+        assertTrue(source.contains("forceExpandedInput"))
+        // 展开态必须真的驱动自动聚焦，否则这个开关只是摆设。
+        assertTrue(source.contains("autoFocusEnabled: Boolean = forceExpandedInput"))
     }
 
     @Test
@@ -400,12 +409,12 @@ class AdaptiveListComponentPolicyTest {
             java.io.File("src/main/java/com/android/bilix/app/feature/settings/screen/SettingsSearchScreen.kt"),
         ).first { it.exists() }.readText()
         assertTrue(source.contains("scrollHost = SettingsPageScrollHost.External"))
-        assertTrue(source.contains("header = {"))
+        // 输入框通过脚手架头部槽位固定：普通头部与液态玻璃头部共用同一个搜索栏。
+        assertTrue(source.contains("header = inlineSearchHeader"))
+        assertTrue(source.contains("glassSearchHeader = searchHeader"))
         assertTrue(source.contains("SettingsSearchBarSection("))
-        val headerIndex = source.indexOf("header = {")
-        val scrollIndex = source.indexOf(".verticalScroll(", headerIndex)
-        assertTrue(headerIndex >= 0)
-        assertTrue(scrollIndex > headerIndex)
+        // 页面自身不再放滚动容器，输入框不会随内容滚走。
+        assertFalse(source.contains(".verticalScroll("))
     }
 
     @Test
@@ -416,7 +425,7 @@ class AdaptiveListComponentPolicyTest {
             java.io.File("src/main/java/com/android/bilix/app/feature/settings/screen/SettingsSearchUi.kt"),
         ).first { it.exists() }.readText()
         assertTrue(source.contains("fun SettingsSearchBarSection"))
-        assertTrue(source.contains("AppSearchField("))
+        assertTrue(source.contains("AppLiquidAwareSearchTopBarField("))
         assertFalse(source.contains("BasicTextField("))
         assertFalse(source.contains("AdaptiveSearchFieldRenderer("))
     }
@@ -440,7 +449,8 @@ class AdaptiveListComponentPolicyTest {
         assertTrue(rendererSource.contains("InputField("))
         assertTrue(rendererSource.contains("expanded = true"))
         assertTrue(rendererSource.contains("OutlinedTextField("))
-        assertTrue(rendererSource.contains("BasicTextField("))
+        // MD3 展开路径已统一到共享紧凑输入框，BasicTextField 位于 AppCompactInputField 内。
+        assertTrue(rendererSource.contains("AppCompactInputField("))
     }
 
     @Test
@@ -451,13 +461,14 @@ class AdaptiveListComponentPolicyTest {
         val text = source.readText()
         val miuixSearchBarStart = text.indexOf("private fun MiuixAdaptiveSearchBar")
         assertTrue(miuixSearchBarStart >= 0)
-        val collapsedPathStart = text.indexOf("var expanded by rememberSaveable(query.isNotBlank())", miuixSearchBarStart)
+        val collapsedPathStart = text.indexOf("var expanded by rememberSaveable", miuixSearchBarStart)
         assertTrue(collapsedPathStart >= 0)
         val collapsedPathEnd = text.indexOf("InputField(", collapsedPathStart)
         assertTrue(collapsedPathEnd > collapsedPathStart)
         val collapsedPathBlock = text.substring(collapsedPathStart, collapsedPathEnd)
 
-        assertTrue(collapsedPathBlock.contains("var expanded by rememberSaveable(query.isNotBlank())"))
+        // rememberSaveable 保存状态值，初始态仍是 query.isNotBlank()。
+        assertTrue(collapsedPathBlock.contains("mutableStateOf(query.isNotBlank())"))
         assertTrue(text.substring(collapsedPathStart).contains("expanded = expanded || query.isNotBlank()"))
         assertTrue(text.contains("forceExpandedInput"))
     }
