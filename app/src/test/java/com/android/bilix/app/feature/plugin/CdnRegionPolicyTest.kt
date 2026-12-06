@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.plugin
 
+import com.android.bilix.app.plugin.sdk.PlaybackCdnCandidate
 import com.android.bilix.app.plugin.sdk.PlaybackCdnCandidateSource
 
 import kotlinx.serialization.decodeFromString
@@ -458,9 +459,9 @@ class CdnRegionPolicyTest {
 
         assertEquals(listOf(candidates[1], candidates[0]), applyPlaybackCdnPreference(candidates, PlaybackCdnPreference.AKAMAI))
         assertEquals(listOf(candidates[0]), applyPlaybackCdnPreference(candidates.take(1), PlaybackCdnPreference.AKAMAI))
-        assertEquals(emptyList(), rewritePlaybackCdnCandidatesForRegion(candidates, listOf(akamai)))
+        assertEquals(emptyList<PlaybackCdnCandidate>(), rewritePlaybackCdnCandidatesForRegion(candidates, listOf(akamai)))
         assertEquals(
-            emptyList(),
+            emptyList<PlaybackCdnCandidate>(),
             rewritePlaybackCdnCandidatesForCustomRules(candidates, listOf(CdnCustomRule(Regex.escape(ordinary), akamai))),
         )
     }

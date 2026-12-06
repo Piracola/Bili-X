@@ -197,7 +197,7 @@ class TvAppViewModel(application: Application, private val savedState: SavedStat
         if (root) { stack.clear(); stack.add(route) } else stack.add(route)
         savedState["routes"] = Json.encodeToString(stack.toList())
         mutableState.update { it.copy(route = route, rootScreen = stack.first().screen, catalog = catalogs[route.key] ?: TvCatalogState(),
-            detail = details[route.key], detailLoading = false, detailError = null, detailResumePositionMs = 0, notice = null, favoriteFolders = null, favoriteLoading = false, favoriteError = null, moveTargets = null, moveAids = emptySet(), related = emptyList(), relatedLoading = false, creator = null, liked = null, following = null, resumeAction = null, brandFeedback = null,
+            detail = details[route.key], detailLoading = false, detailError = null, detailResumePositionMs = 0, notice = null, favoriteFolders = null, favoriteLoading = false, favoriteError = null, moveTargets = null, moveAids = emptySet(), related = emptyList(), relatedLoading = false, creator = null, liked = null, following = null, resumeAction = null,
             comments = commentsStates[route.key] ?: TvCommentsState()) }
         loadRoute()
     }
@@ -220,7 +220,7 @@ class TvAppViewModel(application: Application, private val savedState: SavedStat
         val route = stack.last()
         savedState["routes"] = Json.encodeToString(stack.toList())
         mutableState.update { it.copy(route = route, rootScreen = stack.first().screen, catalog = catalogs[route.key] ?: TvCatalogState(),
-            detail = details[route.key], detailLoading = false, detailError = null, detailResumePositionMs = 0, notice = null, favoriteFolders = null, favoriteLoading = false, favoriteError = null, moveTargets = null, moveAids = emptySet(), related = emptyList(), relatedLoading = false, creator = null, liked = null, following = null, resumeAction = null, brandFeedback = null,
+            detail = details[route.key], detailLoading = false, detailError = null, detailResumePositionMs = 0, notice = null, favoriteFolders = null, favoriteLoading = false, favoriteError = null, moveTargets = null, moveAids = emptySet(), related = emptyList(), relatedLoading = false, creator = null, liked = null, following = null, resumeAction = null,
             comments = commentsStates[route.key] ?: TvCommentsState()) }
         loadRoute()
         if (route.screen == TvScreen.Home) refreshContinueWatching()
@@ -757,7 +757,7 @@ class TvAppViewModel(application: Application, private val savedState: SavedStat
         accountJob?.cancel(); accountRevision++
         qrJob?.cancel()
         SessionRepository.signOut(getApplication()); catalogOwner = null; catalogs.clear(); details.clear(); continueJob?.cancel(); actionJob?.cancel(); pendingAction = null; savedState["pendingAction"] = null; savedState["pendingOwner"] = null
-        mutableState.update { it.copy(account = null, accountError = null, qr = TvQrState(), continuing = recent.items(null), favoriteFolders = null, actionBusy = false, liked = null, following = null, brandFeedback = null) }
+        mutableState.update { it.copy(account = null, accountError = null, qr = TvQrState(), continuing = recent.items(null), favoriteFolders = null, actionBusy = false, liked = null, following = null) }
         navigate(TvRoute(), root = true)
         if (mutableState.value.route.screen == TvScreen.Home) loadCatalog(reset = true)
     }

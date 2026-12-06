@@ -16,7 +16,9 @@ class AppPrimitiveComponentsStructureTest {
         assertTrue(source.contains("enabled = enabled"))
         assertTrue(source.contains("leadingIcon?.invoke()"))
         assertTrue(source.contains("trailingIcon?.invoke()"))
-        assertTrue(source.indexOf("AppSurface(") < source.indexOf("DropdownMenuItem("))
+        // 只匹配真正的 Material 兜底调用，避免命中 AppNativeDropdownMenuItem( 的子串。
+        val materialFallbackIndex = Regex("(?<![A-Za-z0-9_])DropdownMenuItem\\(").find(source)?.range?.first ?: -1
+        assertTrue(materialFallbackIndex > source.indexOf("AppSurface("))
     }
 
 
@@ -140,8 +142,9 @@ class AppPrimitiveComponentsStructureTest {
         assertTrue(facade.contains("data class AppCardColors("))
         assertTrue(facade.contains("enum class AppCardVariant"))
         assertTrue(facade.contains("content: @Composable ColumnScope.() -> Unit"))
-        assertTrue(facade.contains("AppUiStyle.MATERIAL3 -> AppMaterial3Card("))
-        assertTrue(facade.contains("AppUiStyle.MIUIX -> AppMiuixCard("))
+        assertTrue(facade.contains("AppThemeRenderer.MATERIAL3 -> AppMaterial3Card("))
+        assertTrue(facade.contains("AppThemeRenderer.MIUIX -> AppMiuixCard("))
+        assertTrue(facade.contains("AppThemeRenderer.LIQUID_GLASS -> AppGlassCard("))
         assertFalse(facade.contains("import androidx.compose.material3"))
         assertFalse(facade.contains("import top.yukonga.miuix"))
         assertFalse(facade.contains("import androidx.compose.ui.graphics.Shape"))
@@ -168,16 +171,17 @@ class AppPrimitiveComponentsStructureTest {
         val miuix = loadSource("renderer/miuix/AppMiuixListItem.kt")
 
         assertFalse(primitiveSource.contains("fun AppListItem("))
-        assertTrue(facade.contains("AppUiStyle.MATERIAL3 -> AppMaterial3ListItem("))
-        assertTrue(facade.contains("AppUiStyle.MIUIX -> AppMiuixListItem("))
+        assertTrue(facade.contains("AppThemeRenderer.MATERIAL3 -> AppMaterial3ListItem("))
+        assertTrue(facade.contains("AppThemeRenderer.MIUIX -> AppMiuixListItem("))
+        assertTrue(facade.contains("AppThemeRenderer.LIQUID_GLASS -> AppGlassListItem("))
         assertFalse(facade.contains("import androidx.compose.material3"))
         assertFalse(facade.contains("import top.yukonga.miuix"))
 
         assertTrue(material.contains("import androidx.compose.material3.ListItem"))
-        assertFalse(miuix.contains("BasicComponent("))
-        assertTrue(miuix.contains(".heightIn(min = AppChromeSizeTokens.CompactRowMinHeightDp.dp)"))
-        assertTrue(miuix.contains("leadingContent()"))
-        assertTrue(miuix.contains("trailingContent()"))
+        // Miuix 列表项改用官方 BasicComponent：leading/trailing 走 startAction/endActions。
+        assertTrue(miuix.contains("top.yukonga.miuix.kmp.basic.BasicComponent("))
+        assertTrue(miuix.contains("startAction = leadingContent"))
+        assertTrue(miuix.contains("endActions = trailingContent"))
         assertFalse(miuix.contains("import androidx.compose.material3"))
     }
 
@@ -189,8 +193,9 @@ class AppPrimitiveComponentsStructureTest {
         val miuix = loadSource("renderer/miuix/AppMiuixBadge.kt")
 
         assertFalse(primitiveSource.contains("fun AppBadge("))
-        assertTrue(facade.contains("AppUiStyle.MATERIAL3 -> AppMaterial3Badge("))
-        assertTrue(facade.contains("AppUiStyle.MIUIX -> AppMiuixBadge("))
+        assertTrue(facade.contains("AppThemeRenderer.MATERIAL3 -> AppMaterial3Badge("))
+        assertTrue(facade.contains("AppThemeRenderer.MIUIX -> AppMiuixBadge("))
+        assertTrue(facade.contains("AppThemeRenderer.LIQUID_GLASS -> AppGlassBadge("))
         assertTrue(facade.contains("containerColor: Color = Color.Unspecified"))
         assertTrue(facade.contains("contentColor: Color = Color.Unspecified"))
         assertFalse(facade.contains("import androidx.compose.material3"))
@@ -263,10 +268,12 @@ class AppPrimitiveComponentsStructureTest {
         assertFalse(primitiveSource.contains("fun AppCheckbox("))
         assertFalse(primitiveSource.contains("fun AppRadioButton("))
         assertTrue(checkboxFacade.contains("data class AppCheckboxColors("))
-        assertTrue(checkboxFacade.contains("AppUiStyle.MATERIAL3 -> AppMaterial3Checkbox("))
-        assertTrue(checkboxFacade.contains("AppUiStyle.MIUIX -> AppMiuixCheckbox("))
-        assertTrue(radioFacade.contains("AppUiStyle.MATERIAL3 -> AppMaterial3RadioButton("))
-        assertTrue(radioFacade.contains("AppUiStyle.MIUIX -> AppMiuixRadioButton("))
+        assertTrue(checkboxFacade.contains("AppThemeRenderer.MATERIAL3 -> AppMaterial3Checkbox("))
+        assertTrue(checkboxFacade.contains("AppThemeRenderer.MIUIX -> AppMiuixCheckbox("))
+        assertTrue(checkboxFacade.contains("AppThemeRenderer.LIQUID_GLASS -> AppGlassCheckbox("))
+        assertTrue(radioFacade.contains("AppThemeRenderer.MATERIAL3 -> AppMaterial3RadioButton("))
+        assertTrue(radioFacade.contains("AppThemeRenderer.MIUIX -> AppMiuixRadioButton("))
+        assertTrue(radioFacade.contains("AppThemeRenderer.LIQUID_GLASS -> AppGlassRadioButton("))
         assertFalse(checkboxFacade.contains("import androidx.compose.material3"))
         assertFalse(radioFacade.contains("import androidx.compose.material3"))
 

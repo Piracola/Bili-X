@@ -38,12 +38,12 @@ class ProgressiveFadeTest {
         assertEquals(0.75f, stops[3].first)
         assertEquals(1.00f, stops[4].first)
 
-        // 检查颜色与 Alpha 比例
-        assertEquals(0.8f * 1.0f, stops[0].second.alpha, 0.001f)
-        assertEquals(0.8f * (232f / 255f), stops[1].second.alpha, 0.001f)
-        assertEquals(0.8f * (176f / 255f), stops[2].second.alpha, 0.001f)
-        assertEquals(0.8f * (96f / 255f), stops[3].second.alpha, 0.001f)
-        assertEquals(0.0f, stops[4].second.alpha, 0.001f)
+        // 检查颜色与 Alpha 比例：Color 以 8 位通道存储 alpha，等比缩放后按 1/255 量化。
+        assertEquals(quantizedAlpha(0.8f, 1.0f), stops[0].second.alpha, 0.0001f)
+        assertEquals(quantizedAlpha(0.8f, 232f / 255f), stops[1].second.alpha, 0.0001f)
+        assertEquals(quantizedAlpha(0.8f, 176f / 255f), stops[2].second.alpha, 0.0001f)
+        assertEquals(quantizedAlpha(0.8f, 96f / 255f), stops[3].second.alpha, 0.0001f)
+        assertEquals(0.0f, stops[4].second.alpha, 0.0001f)
 
         // RGB 通道不变
         for (stop in stops) {
@@ -61,4 +61,8 @@ class ProgressiveFadeTest {
             assertEquals(0f, stop.second.alpha, 0.001f)
         }
     }
+
+    /** 把理想 alpha 量化到 8 位色深：Compose 的 Color 每个通道只有 8 位精度。 */
+    private fun quantizedAlpha(baseAlpha: Float, factor: Float): Float =
+        Math.round(baseAlpha * factor * 255f) / 255f
 }

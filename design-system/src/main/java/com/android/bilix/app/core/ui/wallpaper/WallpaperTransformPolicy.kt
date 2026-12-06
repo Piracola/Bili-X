@@ -34,12 +34,15 @@ fun resolveWallpaperVisibleSourceRegion(
     val crop = resolveWallpaperCropGeometry(width, height, sw, sh, transform)
     val scale = crop.width / sw
     return WallpaperSourceRegion(
-        left = (-crop.left / scale).coerceIn(0f, sw),
-        top = (-crop.top / scale).coerceIn(0f, sh),
+        left = normalizeZero((-crop.left / scale).coerceIn(0f, sw)),
+        top = normalizeZero((-crop.top / scale).coerceIn(0f, sh)),
         right = ((width - crop.left) / scale).coerceIn(0f, sw),
         bottom = ((height - crop.top) / scale).coerceIn(0f, sh),
     )
 }
+
+/** 负零在数值上等于 0，但严格相等断言会失败，持久化后还会留下 "-0.0" 脏值。 */
+private fun normalizeZero(value: Float): Float = if (value == 0f) 0f else value
 
 /** Shared by image/video layout and preview gestures. No viewport edge can expose empty space. */
 fun resolveWallpaperCropGeometry(
@@ -60,8 +63,8 @@ fun resolveWallpaperCropGeometry(
     return WallpaperCropGeometry(
         width = renderedWidth,
         height = renderedHeight,
-        left = -(renderedWidth - width) * (safe.offsetX + 1f) / 2f,
-        top = -(renderedHeight - height) * (safe.offsetY + 1f) / 2f,
+        left = normalizeZero(-(renderedWidth - width) * (safe.offsetX + 1f) / 2f),
+        top = normalizeZero(-(renderedHeight - height) * (safe.offsetY + 1f) / 2f),
     )
 }
 
