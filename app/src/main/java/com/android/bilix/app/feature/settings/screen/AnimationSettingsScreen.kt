@@ -195,6 +195,9 @@ fun AnimationSettingsContent(
             initialValue = com.android.bilix.app.core.ui.foldable.FoldableUnfoldFoldMode.AUTO
         )
     var showFoldableDiagnosticsSheet by remember { mutableStateOf(false) }
+    val initialDeveloperModeEnabled = remember(context) { SettingsManager.isDeveloperModeEnabledSync(context) }
+    val developerModeEnabled by remember(context) { SettingsManager.getDeveloperModeEnabled(context) }
+        .collectAsStateWithLifecycle(initialValue = initialDeveloperModeEnabled)
     val globalDragFeedbackEnabled by remember(context) { SettingsManager.getGlobalDragFeedbackEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = themeConfiguration.globalDragFeedbackEnabled)
     val externalDragShareEnabled by remember(context) { SettingsManager.getExternalDragShareEnabled(context) }
@@ -878,18 +881,24 @@ fun AnimationSettingsContent(
                                 FoldableUnfoldLivePreviewCard(
                                     intensity = foldableUnfoldEffectIntensity,
                                     foldMode = foldableUnfoldEffectMode,
-                                    onOpenDiagnostics = { showFoldableDiagnosticsSheet = true },
+                                    onOpenDiagnostics = if (developerModeEnabled) {
+                                        { showFoldableDiagnosticsSheet = true }
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
-                            AppPreferenceDivider()
-                            SettingsItemAnchor("animation.foldable_unfold_diagnostics") {
-                                AppPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
-                                    title = localizedAnimationSettingTitle("animation.foldable_unfold_diagnostics"),
-                                    subtitle = rememberFoldableDiagnosticsEntrySubtitle(),
-                                    onClick = { showFoldableDiagnosticsSheet = true },
-                                    iconTint = AppContentColors.secondaryText(),
-                                )
+                            if (developerModeEnabled) {
+                                AppPreferenceDivider()
+                                SettingsItemAnchor("animation.foldable_unfold_diagnostics") {
+                                    AppPreference(
+                                        icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
+                                        title = localizedAnimationSettingTitle("animation.foldable_unfold_diagnostics"),
+                                        subtitle = rememberFoldableDiagnosticsEntrySubtitle(),
+                                        onClick = { showFoldableDiagnosticsSheet = true },
+                                        iconTint = AppContentColors.secondaryText(),
+                                    )
+                                }
                             }
                         }
                         AppPreferenceDivider()
