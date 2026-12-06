@@ -1091,9 +1091,12 @@ internal fun resolveSettingsSearchResults(
     }
     val concreteTitles = concreteEntries.map { it.title }.toSet()
     val assignedTerms = concreteEntries.flatMap { it.aliases + it.title }.map(::normalizeSettingsSearchText).toSet()
-    val legacyEntries = SETTINGS_SEARCH_INDEX.filterNot { it.title in concreteTitles }.map { entry ->
-        entry.copy(aliases = entry.aliases.filterNot { normalizeSettingsSearchText(it) in assignedTerms })
-    }
+    val legacyEntries = SETTINGS_SEARCH_INDEX
+        .filterNot { it.title in concreteTitles }
+        .filterNot { !includeDeveloperSettings && it.settingId in DEVELOPER_MODE_SETTING_IDS }
+        .map { entry ->
+            entry.copy(aliases = entry.aliases.filterNot { normalizeSettingsSearchText(it) in assignedTerms })
+        }
     return (concreteEntries + legacyEntries)
         .mapNotNull { entry -> scoreSettingsSearchMatch(entry, normalizedQuery)?.let { it to entry } }
         .sortedWith(compareByDescending<Pair<SettingsMatch, SettingsSearchEntry>> { it.first.tier }
