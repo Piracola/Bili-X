@@ -51,10 +51,12 @@ internal fun resolveHomeTopSearchScrollDistance(
 }
 
 /**
- * 默认平面分类行是否由 MD3 下划线轻量渲染器绘制。
+ * 平面分类行是否由下划线轻量渲染器绘制，并按可见行高预留。
  *
  * 该渲染器的可见行高（纯文字 32dp）低于底栏 Dock 壳高；只有这一条路径需要按可见行高
- * 预留，玻璃 Dock、悬浮底栏与 MIUIX 仍沿用各自的 Dock 壳高。
+ * 预留，玻璃 Dock、悬浮底栏与插画顶栏仍沿用各自的 Dock 壳高。Material 3 与 Miuix 平面
+ * 顶栏共用这条路径；Miuix 额外要求搜索入口不是液态玻璃或皮肤胶囊，因为收紧会用自绘
+ * 胶囊替换原生 Miuix 搜索框。
  */
 internal fun shouldReserveUnderlineHomeTopTabRowHeight(
     uiStyle: AppUiStyle,
@@ -62,11 +64,17 @@ internal fun shouldReserveUnderlineHomeTopTabRowHeight(
     bottomBarFloating: Boolean,
     illustratedHeader: Boolean = false,
     compactWindow: Boolean = true,
-): Boolean = compactWindow && uiStyle == AppUiStyle.MATERIAL3 &&
+    searchLiquidGlassEnabled: Boolean = false,
+    skinSearchCapsule: Boolean = false,
+): Boolean = compactWindow &&
     !liquidGlassEnabled &&
     !bottomBarFloating &&
     // 插画皮肤使用自己的分类行高，不能套用平面下划线行。
-    !illustratedHeader
+    !illustratedHeader &&
+    when (uiStyle) {
+        AppUiStyle.MATERIAL3 -> true
+        AppUiStyle.MIUIX -> !searchLiquidGlassEnabled && !skinSearchCapsule
+    }
 
 /**
  * 平面下划线分类行的预留行高：与 [resolveMd3TopTabVisualSpec] 的实际绘制高度同源，

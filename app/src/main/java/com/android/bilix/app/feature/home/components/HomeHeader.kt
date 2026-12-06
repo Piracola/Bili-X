@@ -433,7 +433,10 @@ internal fun resolveHomeTopTabYOffsetDp(isTabFloating: Boolean): Float {
 internal fun resolveHomeTopSearchBarHeight(
     chromePolicy: AppTopChromePolicy,
     nativeMiuixSearch: Boolean = false,
+    compactPlainHeader: Boolean = false,
 ): Dp {
+    // 紧凑路径用自绘胶囊，搜索行按点击区下限预留，两种界面风格保持同一行高。
+    if (compactPlainHeader) return resolveHomeTopEdgeControlTouchTarget()
     val presetHeight = resolveHomeTopPresetStyle(chromePolicy, labelMode = 2).searchBarHeight
     return if (nativeMiuixSearch) maxOf(presetHeight, top.yukonga.miuix.kmp.basic.SearchBarDefaults.InputFieldMinHeight)
         else presetHeight
@@ -1871,7 +1874,6 @@ internal fun HomeHeader(
     val searchLiquidGlassEnabled = resolveHomeTopSearchLiquidGlassEnabled(
         homeSettings = homeSettings,
     )
-    val nativeMiuixSearch = LocalAppUiStyle.current == AppUiStyle.MIUIX && !searchLiquidGlassEnabled
     // 搜索入口的磨砂与液态玻璃独立于顶栏渐进模糊和底栏磨砂。
     val searchChromeMaterialMode = resolveHomeTopChromeMaterialMode(
         isHeaderBlurEnabled = isHeaderBlurEnabled,
@@ -1909,7 +1911,12 @@ internal fun HomeHeader(
         illustratedHeader = hasIllustratedHeader,
         compactWindow = com.android.bilix.app.core.util.LocalWindowSizeClass.current.widthSizeClass ==
             com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+        searchLiquidGlassEnabled = searchLiquidGlassEnabled,
+        skinSearchCapsule = !uiSkinDecoration?.searchCapsuleImagePath.isNullOrBlank(),
     )
+    // 紧凑路径改用自绘胶囊，不再走原生 Miuix 搜索框。
+    val nativeMiuixSearch = LocalAppUiStyle.current == AppUiStyle.MIUIX &&
+        !searchLiquidGlassEnabled && !compactPlainHeader
     val avatarSize = resolveHomeTopAvatarInnerSize(compactPlainHeader)
     val topRightActionSize = resolveHomeTopSettingsButtonSize(topChromePolicy, compactPlainHeader)
     val topRightActionTouchSize = if (compactPlainHeader) resolveHomeTopEdgeControlTouchTarget() else topRightActionSize
@@ -2101,7 +2108,7 @@ internal fun HomeHeader(
         homeSettings?.keepHomeTopSearchWithBottomSearch != true
     val topActionsBesideTabs = bottomBarSearchEnabled && !hideTopTabs
     val topSearchMetrics = resolveHomeTopSearchRowMetrics(
-        configuredHeight = resolveHomeTopSearchBarHeight(topChromePolicy, nativeMiuixSearch),
+        configuredHeight = resolveHomeTopSearchBarHeight(topChromePolicy, nativeMiuixSearch, compactPlainHeader),
         configuredTabsSpacing = resolveHomeTopSearchToTabsSpacing(topChromePolicy),
         bottomBarSearchEnabled = homeSettings?.isBottomBarSearchEnabled == true,
         hideTopTabs = hideTopTabs,

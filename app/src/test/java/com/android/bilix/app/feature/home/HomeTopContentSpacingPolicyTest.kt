@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.home
 
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.theme.AppUiStyle
+import com.android.bilix.app.feature.home.components.resolveTopTabLabelLineHeightSp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -112,40 +113,61 @@ class HomeTopContentSpacingPolicyTest {
     }
 
     @Test
-    fun `only the default plain md3 header reserves the underline row height`() {
+    fun `plain md3 and miuix headers reserve the underline row height`() {
+        for (uiStyle in listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX)) {
+            assertTrue(
+                shouldReserveUnderlineHomeTopTabRowHeight(
+                    uiStyle = uiStyle,
+                    liquidGlassEnabled = false,
+                    bottomBarFloating = false,
+                )
+            )
+            assertFalse(
+                shouldReserveUnderlineHomeTopTabRowHeight(
+                    uiStyle = uiStyle,
+                    liquidGlassEnabled = false,
+                    bottomBarFloating = false,
+                    illustratedHeader = true,
+                )
+            )
+            assertFalse(shouldReserveUnderlineHomeTopTabRowHeight(
+                uiStyle = uiStyle,
+                liquidGlassEnabled = false,
+                bottomBarFloating = false,
+                compactWindow = false,
+            ))
+            assertFalse(
+                shouldReserveUnderlineHomeTopTabRowHeight(
+                    uiStyle = uiStyle,
+                    liquidGlassEnabled = true,
+                    bottomBarFloating = false,
+                )
+            )
+            assertFalse(
+                shouldReserveUnderlineHomeTopTabRowHeight(
+                    uiStyle = uiStyle,
+                    liquidGlassEnabled = false,
+                    bottomBarFloating = true,
+                )
+            )
+        }
+        // Material 3 的搜索入口条件不影响收紧。
         assertTrue(
             shouldReserveUnderlineHomeTopTabRowHeight(
                 uiStyle = AppUiStyle.MATERIAL3,
                 liquidGlassEnabled = false,
                 bottomBarFloating = false,
+                searchLiquidGlassEnabled = true,
+                skinSearchCapsule = true,
             )
         )
+        // Miuix 收紧会用自绘胶囊替换原生搜索框，液态玻璃与皮肤胶囊入口保持原样。
         assertFalse(
             shouldReserveUnderlineHomeTopTabRowHeight(
-                uiStyle = AppUiStyle.MATERIAL3,
+                uiStyle = AppUiStyle.MIUIX,
                 liquidGlassEnabled = false,
                 bottomBarFloating = false,
-                illustratedHeader = true,
-            )
-        )
-        assertFalse(shouldReserveUnderlineHomeTopTabRowHeight(
-            uiStyle = AppUiStyle.MATERIAL3,
-            liquidGlassEnabled = false,
-            bottomBarFloating = false,
-            compactWindow = false,
-        ))
-        assertFalse(
-            shouldReserveUnderlineHomeTopTabRowHeight(
-                uiStyle = AppUiStyle.MATERIAL3,
-                liquidGlassEnabled = true,
-                bottomBarFloating = false,
-            )
-        )
-        assertFalse(
-            shouldReserveUnderlineHomeTopTabRowHeight(
-                uiStyle = AppUiStyle.MATERIAL3,
-                liquidGlassEnabled = false,
-                bottomBarFloating = true,
+                searchLiquidGlassEnabled = true,
             )
         )
         assertFalse(
@@ -153,6 +175,16 @@ class HomeTopContentSpacingPolicyTest {
                 uiStyle = AppUiStyle.MIUIX,
                 liquidGlassEnabled = false,
                 bottomBarFloating = false,
+                skinSearchCapsule = true,
+            )
+        )
+        assertFalse(
+            shouldReserveUnderlineHomeTopTabRowHeight(
+                uiStyle = AppUiStyle.MIUIX,
+                liquidGlassEnabled = false,
+                bottomBarFloating = false,
+                searchLiquidGlassEnabled = true,
+                skinSearchCapsule = true,
             )
         )
     }
@@ -162,6 +194,27 @@ class HomeTopContentSpacingPolicyTest {
         assertEquals(32.dp, resolveHomeTopTabRowHeightHostingActions(32.dp, topActionsBesideTabs = false))
         // 更高的分类行不被压缩。
         assertEquals(64.dp, resolveHomeTopTabRowHeightHostingActions(64.dp, topActionsBesideTabs = true))
+        // 紧凑平面行本身只有 32dp，承载头像/设置时抬到点击区下限。
+        assertEquals(
+            48.dp,
+            resolveHomeTopTabRowHeightHostingActions(
+                resolveHomeTopUnderlineTabRowHeight(labelMode = 2, fontScale = 1f),
+                topActionsBesideTabs = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `plain underline tab row never clips the label at a large font scale`() {
+        for (labelMode in listOf(0, 2)) {
+            for (fontScale in listOf(1f, 1.3f, 2f)) {
+                val labelHeight = (resolveTopTabLabelLineHeightSp(labelMode) * fontScale).dp
+                assertTrue(
+                    resolveHomeTopUnderlineTabRowHeight(labelMode, fontScale) >= labelHeight,
+                    "labelMode=$labelMode fontScale=$fontScale",
+                )
+            }
+        }
     }
     @Test
     fun `compact visuals keep their original visible gap inside a larger touch target`() {

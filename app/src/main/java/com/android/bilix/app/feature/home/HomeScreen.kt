@@ -115,6 +115,7 @@ import com.android.bilix.app.feature.home.components.resolveHomeDrawerScrimAlpha
 import com.android.bilix.app.feature.home.components.resolveTopTabStyle
 import com.android.bilix.app.feature.home.components.resolveHomeTopChromeMaterialMode
 import com.android.bilix.app.feature.home.components.resolveHomeTopPresetStyle
+import com.android.bilix.app.feature.home.components.resolveHomeTopSearchBarHeight
 import com.android.bilix.app.feature.home.components.resolveHomeTopTabYOffsetDp
 import com.android.bilix.app.feature.home.components.resolveLiquidGlassTuning
 import com.android.bilix.app.feature.home.policy.BottomBarVisibilityIntent
@@ -1471,12 +1472,23 @@ internal fun HomeScreen(
     val homeTopPresetStyle = remember(topChromePolicy, homeSettings.topTabLabelMode) {
         resolveHomeTopPresetStyle(topChromePolicy, homeSettings.topTabLabelMode)
     }
+    val hasIllustratedHomeHeader =
+        !homeUiSkinDecoration?.topAtmosphereImagePath.isNullOrBlank() ||
+            !homeUiSkinDecoration?.topTabBackgroundImagePath.isNullOrBlank()
+    val compactPlainHeader = shouldReserveUnderlineHomeTopTabRowHeight(
+        uiStyle = appUiStyle,
+        liquidGlassEnabled = homePerformanceConfig.topBarLiquidGlassEnabled,
+        bottomBarFloating = isBottomBarFloating,
+        illustratedHeader = hasIllustratedHomeHeader,
+        compactWindow = windowSizeClass.widthSizeClass == com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+        searchLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
+        skinSearchCapsule = !homeUiSkinDecoration?.searchCapsuleImagePath.isNullOrBlank(),
+    )
+    val nativeMiuixSearch = appUiStyle == com.android.bilix.app.core.theme.AppUiStyle.MIUIX &&
+        !homeSettings.androidNativeLiquidGlassEnabled && !compactPlainHeader
     val homeTopSearchMetrics = resolveHomeTopSearchRowMetrics(
         // 与顶栏搜索场景使用相同测量，避免原生入口变高后内容预留与折叠距离仍用旧值。
-        configuredHeight = if (appUiStyle == com.android.bilix.app.core.theme.AppUiStyle.MIUIX &&
-            !homeSettings.androidNativeLiquidGlassEnabled
-        ) maxOf(homeTopPresetStyle.searchBarHeight, top.yukonga.miuix.kmp.basic.SearchBarDefaults.InputFieldMinHeight)
-            else homeTopPresetStyle.searchBarHeight,
+        configuredHeight = resolveHomeTopSearchBarHeight(topChromePolicy, nativeMiuixSearch, compactPlainHeader),
         configuredTabsSpacing = homeTopPresetStyle.searchToTabsSpacing,
         bottomBarSearchEnabled = homeSettings.isBottomBarSearchEnabled,
         hideTopTabs = effectiveHomeSettings.hideTopTabs,
@@ -1487,16 +1499,6 @@ internal fun HomeScreen(
     // 搜索行高度为 0 且分类可见时，头像/设置与分类共用同一行。
     val tabRowHostsTopActions = searchBarHeightDp <= AppSpacingTokens.None &&
         !effectiveHomeSettings.hideTopTabs
-    val hasIllustratedHomeHeader =
-        !homeUiSkinDecoration?.topAtmosphereImagePath.isNullOrBlank() ||
-            !homeUiSkinDecoration?.topTabBackgroundImagePath.isNullOrBlank()
-    val compactPlainHeader = shouldReserveUnderlineHomeTopTabRowHeight(
-        uiStyle = appUiStyle,
-        liquidGlassEnabled = homePerformanceConfig.topBarLiquidGlassEnabled,
-        bottomBarFloating = isBottomBarFloating,
-        illustratedHeader = hasIllustratedHomeHeader,
-        compactWindow = windowSizeClass.widthSizeClass == com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
-    )
     val tabRowHeightDp = resolveHomeTopTabRowHeightHostingActions(
         tabRowHeight = resolveEffectiveHomeTabRowHeight(
             hideTopTabs = effectiveHomeSettings.hideTopTabs,

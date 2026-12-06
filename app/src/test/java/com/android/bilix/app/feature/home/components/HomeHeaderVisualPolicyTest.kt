@@ -1766,5 +1766,40 @@ class HomeHeaderVisualPolicyTest {
             36.dp,
             resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MIUIX)),
         )
+        // 紧凑路径下两种界面风格的可见尺寸与面板内边距一致。
+        assertEquals(
+            32.dp,
+            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MIUIX), compact = true),
+        )
+        assertEquals(
+            6.dp,
+            resolveHomeTopUnifiedPanelInnerPadding(
+                chromePolicy = resolveAppTopChromePolicy(AppUiStyle.MIUIX),
+                compactPlainHeader = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `compact plain header keeps one search row height across ui styles`() {
+        val md3 = resolveAppTopChromePolicy(AppUiStyle.MATERIAL3)
+        val miuix = resolveAppTopChromePolicy(AppUiStyle.MIUIX)
+        // 紧凑路径按点击区下限预留，Material 3 与 Miuix 同一行高。
+        assertEquals(48.dp, resolveHomeTopSearchBarHeight(md3, compactPlainHeader = true))
+        assertEquals(48.dp, resolveHomeTopSearchBarHeight(miuix, compactPlainHeader = true))
+        // 紧凑路径不启用原生 Miuix 搜索框。
+        assertEquals(
+            48.dp,
+            resolveHomeTopSearchBarHeight(miuix, nativeMiuixSearch = true, compactPlainHeader = true),
+        )
+        // 非紧凑路径保持各自原有高度。
+        assertEquals(
+            resolveHomeTopPresetStyle(chromePolicy = md3, labelMode = 2).searchBarHeight,
+            resolveHomeTopSearchBarHeight(md3),
+        )
+        assertTrue(
+            resolveHomeTopSearchBarHeight(miuix, nativeMiuixSearch = true) >=
+                resolveHomeTopPresetStyle(chromePolicy = miuix, labelMode = 2).searchBarHeight,
+        )
     }
 }
