@@ -129,13 +129,3 @@ data class DownloadTask(
     val isFailed: Boolean get() = status == DownloadStatus.FAILED
     val isWaitingForRetry: Boolean get() = status == DownloadStatus.QUEUED && retryNotBeforeMs > 0L
 }
-
-/**
- * 下载画质选项
- */
-data class QualityOption(
-    val id: Int,
-    val desc: String,
-    val videoUrl: String,
-    val audioUrl: String
-)

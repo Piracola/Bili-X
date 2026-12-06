@@ -30,12 +30,6 @@ data class AppScreenshotSavedImage(
     val uri: Uri? = null
 )
 
-suspend fun captureAndSaveAppScreenshot(
-    activity: Activity,
-    timestampMs: Long = System.currentTimeMillis()
-): AppScreenshotResult {
-    return captureAndSaveAppScreenshotImage(activity, timestampMs).result
-}
 
 suspend fun captureAndSaveAppScreenshotImage(
     activity: Activity,

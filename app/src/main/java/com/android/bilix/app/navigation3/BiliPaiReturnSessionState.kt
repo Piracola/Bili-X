@@ -199,11 +199,6 @@ internal data class BiliPaiReturnSessionState(
         )
     }
 
-    fun recordCardSourceDirection(
-        direction: BiliPaiNavCardSourceDirection
-    ): BiliPaiReturnSessionState {
-        return copy(lastCardSourceDirection = direction)
-    }
 
     fun recordSuccessfulVideoDetailPop(): BiliPaiReturnSessionState {
         val restorableCount = maxOf(previousTransitionSessions.size, previousVideoSources.size)

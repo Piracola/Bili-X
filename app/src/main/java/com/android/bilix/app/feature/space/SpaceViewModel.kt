@@ -1932,19 +1932,6 @@ class SpaceViewModel(
 
     // ==========  Uploads Tab Sub-navigation ==========
     
-    fun selectSubTab(tab: SpaceSubTab) {
-        val current = _uiState.value as? SpaceUiState.Success ?: return
-        val matched = current.contributionTabs.firstOrNull { it.subTab == tab }
-        if (matched != null) {
-            selectContributionTab(matched.id)
-            return
-        }
-        updateContributionSelection(
-            current = current,
-            nextSubTab = tab,
-            nextContributionTabId = createSpaceContributionTabId(param = tab.name.lowercase())
-        )
-    }
 
     fun selectContributionTab(tabId: String) {
         val current = _uiState.value as? SpaceUiState.Success ?: return

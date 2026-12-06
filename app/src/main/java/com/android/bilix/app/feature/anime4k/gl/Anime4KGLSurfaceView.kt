@@ -59,9 +59,6 @@ class Anime4KGLSurfaceView @JvmOverloads constructor(
         requestRender()
     }
 
-    fun updateTargetFrameRateHz(frameRateHz: Float) {
-        queueEvent { pipelineRenderer.setTargetFrameRateHz(frameRateHz) }
-    }
 
     override fun onResume() {
         super.onResume()

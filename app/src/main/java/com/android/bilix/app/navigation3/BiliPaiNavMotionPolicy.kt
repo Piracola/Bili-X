@@ -208,16 +208,6 @@ internal fun resolveBiliPaiNavDisplayPopRouteTransition(
     return BiliPaiNavRouteTransition.FALLBACK
 }
 
-internal fun isRelatedVideoDetailEntry(
-    key: BiliPaiNavKey,
-    sourceMetadata: BiliPaiNavSourceMetadata
-): Boolean {
-    val videoKey = key as? BiliPaiNavKey.VideoDetail ?: return false
-    val sourceRoute = sourceMetadata.sourceRoute?.substringBefore("?") ?: return false
-    return sourceRoute.startsWith("video/") &&
-        videoKey.sourceRoute?.substringBefore("?") == sourceRoute &&
-        sourceMetadata.sourceKey == "$sourceRoute:${videoKey.bvid}"
-}
 
 internal fun isRelatedVideoDetailReturn(
     fromKey: BiliPaiNavKey.VideoDetail?,

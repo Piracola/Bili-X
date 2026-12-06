@@ -18,8 +18,4 @@ object UserAgreementStore {
             .edit().putInt(KEY_ACCEPTED_VERSION, USER_AGREEMENT_VERSION).apply()
     }
 
-    fun revokeForTesting(context: Context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().remove(KEY_ACCEPTED_VERSION).apply()
-    }
 }

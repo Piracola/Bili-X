@@ -222,36 +222,6 @@ data class PartitionCategory(
     val name: String
 )
 
-/**
- *  所有分区列表 (参考官方 Bilibili API)
- * tid 是 Bilibili 官方的分区 ID，用于 x/web-interface/newlist 接口
- * 注意：番剧/国创/电影/电视剧/纪录片是特殊分区，使用不同的 API
- */
-val allPartitions = listOf(
-    // === 视频分区（支持 newlist API）===
-    PartitionCategory(1, "动画"),
-    PartitionCategory(13, "番剧"),      // 特殊分区
-    PartitionCategory(167, "国创"),     // 特殊分区
-    PartitionCategory(3, "音乐"),
-    PartitionCategory(129, "舞蹈"),
-    PartitionCategory(4, "游戏"),
-    PartitionCategory(36, "知识"),
-    PartitionCategory(188, "科技"),
-    PartitionCategory(234, "运动"),
-    PartitionCategory(223, "汽车"),
-    PartitionCategory(160, "生活"),
-    PartitionCategory(211, "美食"),
-    PartitionCategory(217, "动物圈"),
-    PartitionCategory(119, "鬼畜"),
-    PartitionCategory(155, "时尚"),
-    PartitionCategory(202, "资讯"),
-    PartitionCategory(5, "娱乐"),
-    // === 特殊分区（番剧/电影等使用不同 API）===
-    PartitionCategory(23, "电影"),      // 特殊分区
-    PartitionCategory(11, "电视剧"),    // 特殊分区
-    PartitionCategory(177, "纪录片"),   // 特殊分区
-    PartitionCategory(181, "影视")      // 特殊分区
-)
 
 internal val partitionTabs = listOf(
     PartitionCategory(0, "全站"), PartitionCategory(13, "番剧"),

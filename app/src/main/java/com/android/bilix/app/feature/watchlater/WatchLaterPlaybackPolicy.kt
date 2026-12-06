@@ -32,9 +32,6 @@ enum class WatchLaterSortOrder(val label: String) {
     }
 
     companion object {
-        fun fromSavedValue(value: String): WatchLaterSortOrder {
-            return entries.firstOrNull { it.name == value } ?: FORWARD
-        }
     }
 }
 
