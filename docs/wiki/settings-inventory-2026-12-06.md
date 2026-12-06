@@ -2129,3 +2129,42 @@ animation.back_exit_direction, animation.back_preview_progress, animation.blur_i
 ## 9. 归档说明
 - 本文由 5 个子代理（按功能域并行盘点）+ 1 个机器抽取脚本（`SettingsManager` 全量 key）产出；人工确认后的权威数据在各域正文表格里，机器抽取部分在附录 A。
 - 本次提交**只包含本文档**，不含任何代码改动；后续删除按批次单独提交，便于回退。
+
+## 10. 复核更正（2026-12-06）
+
+> 本节为**追加内容**，不修改上文任何表格与原始记录。上文按功能域盘点时，把「不落盘 / 会话内状态」直接判成「③ 界面暴露但实际无效果」；执行第 4、5 批前逐项读代码复核，结论如下，**以本节为准**。
+
+### 10.1 第 4 批（搜索页双开关）——整批不删
+
+| key | 实际作用 | 入口 |
+|---|---|---|
+| `search_hot_control_visible` | 控制搜索落地页「大家都在搜」分区是否渲染（`SearchScreen.kt:775` → `SearchLandingUi.kt:411`） | 设置页开关 |
+| `search_hot_section_enabled` | 同一分区的启用态，持久化（`SearchScreen.kt:778`、`:2130` `onToggleHotSearch`） | 搜索页内「开/关」小按钮 |
+| `search_discover_control_visible` | 控制「搜索发现」分区是否渲染（`SearchScreen.kt:777` → `SearchLandingUi.kt:412`） | 设置页开关 |
+| `search_discover_section_enabled` | 同一分区的启用态，持久化（`SearchScreen.kt:779`、`:1797`） | 搜索页内「开/关」小按钮 |
+
+两者效果重叠但**入口不同**：删设置页开关或删页内按钮，都会少一个用户可见控件。「渲染端同时 collect 两套开关」不等于其中一套无效——两套各自独立生效。
+
+**结论**：4 个 key 全部保留，本批不产出删除提交。
+
+### 10.2 第 5 批（只改内存 + 纯调试）——六项全部剔除
+
+| 项 | 原文判定 | 代码复核 | 处置 |
+|---|---|---|---|
+| WebDAV 备份范围三开关（设置 / 插件 / 个人数据） | ③ 不落盘＝无效果 | `WebDavBackupViewModel.selectedScopes` 被 `exportLocalBackup`、`restoreLocalBackup` 读取；`AppBackupArchiveEngine.createArchive(scopes)`、`collectSourceEntries` 按范围筛选打包内容。它同时是「不把个人数据传云」的隐私控制 | 保留；改为落盘（`a7ae724ec`） |
+| 设置导出「附带设备信息」 | ③ 不落盘＝无效果 | `SettingsShareService.createExportArtifact` 里 `includeDeviceDebug` 真的决定是否写入设备调试信息 | 保留；改为落盘（`a7ae724ec`） |
+| 关于页头图高度 | ③ 无用户可调 | 不是设置项：`MiuixAboutContent` 的 `onSizeChanged` 写入 `aboutHeroHeightPx`，只供 `miuixAboutBackground` 计算滚动淡出；删除即视觉变化 | 保持原样 |
+| 内存浮层 `diagnostics_process_memory_overlay` | ⑥ 纯诊断 | `ProcessMemoryOverlayHost` 真实渲染悬浮层，键持久化，宿主在 `AppNavigation.kt` | 保留；入口收进开发者选项（`59d3af3a9`） |
+| 性能采集 | ⑥ 纯诊断 | `PerformanceCaptureSection` / `PerformanceCapture` 真实采样并落报告，是本项目自己的性能验收手段（见 `docs/wiki/PERFORMANCE_CAPTURE.md`） | 保留；入口收进开发者选项（`59d3af3a9`） |
+| 推送 `allow_plaintext` | ⑥ 纯调试 | `PushIngressRouter` → `PushPayload`：未开启时直接返回 `plaintext_rejected`，开启后才接受明文包 | 保留；开关收进开发者选项（`59d3af3a9`） |
+
+### 10.3 处置方式调整
+
+- 「不落盘」是缺陷、不是无效果：WebDAV 备份范围与导出设备信息已改为持久化，默认值不变（范围全选、附带设备信息开启）。
+- 四项诊断工具（内存浮层、性能采集、明文推送、折叠屏诊断）不删除，改为关于页连点版本号 7 次开启「开发者选项」后才显示，状态落盘、关闭即隐藏、已采集数据不清理。
+- 该门控**不使用 `BuildConfig.DEBUG`**：装机验收跑的是签名 release 包，DEBUG 门控会让验收时用不到这些工具。
+
+### 10.4 对第 1/2/3 批的要求
+
+- 上文 3.2 与各域表格中「不落盘 / 会话内状态 ⇒ 无效果」的写法对上述条目不成立；执行剩余批次时，命中 ③ 的条目必须逐条确认「写进去是否真的没人读」，不能只看有没有持久化键。
+- 第 1/2/3 批仍会触及 `default_settings_profile.json`、`BottomBar.kt`、顶栏文件与 `navigation/AppNavigation.kt`，需等顶栏线 / 底栏线收尾后再开工。
