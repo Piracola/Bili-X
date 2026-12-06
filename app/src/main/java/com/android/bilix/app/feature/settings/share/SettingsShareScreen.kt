@@ -62,6 +62,7 @@ import com.android.bilix.app.core.ui.components.AppSwitchPreference
 import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
 import com.android.bilix.app.core.ui.icons.miuix.extended.Report
 import com.android.bilix.app.core.ui.icons.miuix.extended.Tasks
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,10 +81,12 @@ fun SettingsShareScreen(
     val cancelLabel = stringResource(R.string.common_cancel)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val persistedIncludeDeviceDebug by remember(context) { SettingsManager.getShareIncludeDeviceDebug(context) }
-        .collectAsStateWithLifecycle(initialValue = uiState.includeDeviceDebug)
+    // 落盘值发射前按未就绪处理：不要用默认 true 抢先渲染出「已开启」，否则这一帧内导出会带上设备信息。
+    val persistedIncludeDeviceDebug by remember(context) {
+        SettingsManager.getShareIncludeDeviceDebug(context).map<Boolean, Boolean?> { it }
+    }.collectAsStateWithLifecycle(initialValue = null)
     LaunchedEffect(persistedIncludeDeviceDebug) {
-        viewModel.setIncludeDeviceDebug(persistedIncludeDeviceDebug)
+        persistedIncludeDeviceDebug?.let { viewModel.setIncludeDeviceDebug(it) }
     }
     var showSaveProfileDialog by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("") }
@@ -181,20 +184,22 @@ fun SettingsShareScreen(
                 }
             }
 
-            item {
-                AppPreferenceSectionTitle("导出选项")
-                AppPreferenceGroup {
-                    AppSwitchPreference(
-                        title = "附带设备信息",
-                        subtitle = "附带安卓版本、界面风格和屏幕信息，便于排查问题；导入时不会应用",
-                        checked = uiState.includeDeviceDebug,
-                        onCheckedChange = { checked ->
-                            viewModel.setIncludeDeviceDebug(checked)
-                            scope.launch { SettingsManager.setShareIncludeDeviceDebug(context, checked) }
-                        },
-                        icon = rememberSettingsVector(R.drawable.ph_flag_24) { rememberOriginalThemeAwareSettingsIcon(R.drawable.ms_report_24, MiuixIcons.Report) },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
+            if (persistedIncludeDeviceDebug != null) {
+                item {
+                    AppPreferenceSectionTitle("导出选项")
+                    AppPreferenceGroup {
+                        AppSwitchPreference(
+                            title = "附带设备信息",
+                            subtitle = "附带安卓版本、界面风格和屏幕信息，便于排查问题；导入时不会应用",
+                            checked = persistedIncludeDeviceDebug == true,
+                            onCheckedChange = { checked ->
+                                viewModel.setIncludeDeviceDebug(checked)
+                                scope.launch { SettingsManager.setShareIncludeDeviceDebug(context, checked) }
+                            },
+                            icon = rememberSettingsVector(R.drawable.ph_flag_24) { rememberOriginalThemeAwareSettingsIcon(R.drawable.ms_report_24, MiuixIcons.Report) },
+                            iconTint = AppContentColors.secondaryText(),
+                        )
+                    }
                 }
             }
 
@@ -202,7 +207,7 @@ fun SettingsShareScreen(
                 AppPreferenceSectionTitle("操作")
                 if (com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
                     MaterialSettingsTransferActions(
-                        enabled = !uiState.isBusy,
+                        enabled = !uiState.isBusy && persistedIncludeDeviceDebug != null,
                         onExport = {
                             exportLauncher.launch(buildSettingsShareFileName(
                                 appVersion = BuildConfig.VERSION_NAME,
@@ -218,19 +223,21 @@ fun SettingsShareScreen(
                     AppPreference(
                         icon = rememberSettingsVector(R.drawable.ph_download_simple_24, R.drawable.ms_download_fill_24),
                         title = "导出到文件",
-                        subtitle = if (uiState.includeDeviceDebug) {
+                        subtitle = if (persistedIncludeDeviceDebug == true) {
                             "保存设置文件，并附带设备排查信息"
                         } else {
                             "把可分享设置保存为文件"
                         },
-                        onClick = {
-                            exportLauncher.launch(
-                                buildSettingsShareFileName(
-                                    appVersion = BuildConfig.VERSION_NAME,
-                                    epochMs = System.currentTimeMillis()
+                        onClick = if (persistedIncludeDeviceDebug != null) {
+                            {
+                                exportLauncher.launch(
+                                    buildSettingsShareFileName(
+                                        appVersion = BuildConfig.VERSION_NAME,
+                                        epochMs = System.currentTimeMillis()
+                                    )
                                 )
-                            )
-                        },
+                            }
+                        } else null,
                         iconTint = AppContentColors.secondaryText()
                     )
                     AppPreferenceDivider(startIndent = 66.dp)
@@ -238,7 +245,9 @@ fun SettingsShareScreen(
                         icon = rememberSettingsVector(R.drawable.ph_share_network_24, R.drawable.ms_share_fill_24),
                         title = "分享导出文件",
                         subtitle = "生成设置文件后打开系统分享面板",
-                        onClick = { viewModel.prepareShare() },
+                        onClick = if (persistedIncludeDeviceDebug != null) {
+                            { viewModel.prepareShare() }
+                        } else null,
                         iconTint = AppContentColors.secondaryText()
                     )
                     AppPreferenceDivider(startIndent = 66.dp)
