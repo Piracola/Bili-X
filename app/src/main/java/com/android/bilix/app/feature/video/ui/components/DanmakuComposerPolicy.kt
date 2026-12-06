@@ -42,10 +42,6 @@ internal fun shouldShowCompactDanmakuSendAction(
         (!isFullscreen && widthDp >= 720)
 }
 
-internal fun shouldShowDanmakuSendInMoreActions(
-    isFullscreen: Boolean,
-    showInlineDanmakuInput: Boolean
-): Boolean = isFullscreen && !showInlineDanmakuInput
 
 internal fun resolveDanmakuInputPlaceholder(isLoggedIn: Boolean): String {
     return if (isLoggedIn) {

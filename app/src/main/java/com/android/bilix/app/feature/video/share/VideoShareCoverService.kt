@@ -16,35 +16,6 @@ internal data class VideoShareCoverFile(
     val mimeType: String
 )
 
-internal suspend fun prepareVideoShareCoverFile(
-    context: Context,
-    payload: VideoSharePayload
-): VideoShareCoverFile? {
-    val coverUrl = FormatUtils.resolveVideoCoverUrl(
-        url = payload.coverUrl,
-        useLowQuality = false
-    )
-    if (coverUrl.isBlank()) return null
-    return withContext(Dispatchers.IO) {
-        runCatching {
-            val mimeType = resolveVideoShareCoverMimeType(coverUrl)
-            val cacheFile = downloadVideoShareCover(
-                context = context,
-                coverUrl = coverUrl,
-                bvid = payload.bvid,
-                mimeType = mimeType
-            )
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                cacheFile
-            )
-            VideoShareCoverFile(uri = uri, mimeType = mimeType)
-        }.onFailure { error ->
-            Log.e("VideoShare", "Prepare video share cover failed", error)
-        }.getOrNull()
-    }
-}
 
 internal fun resolveVideoShareCoverMimeType(coverUrl: String): String {
     val lowerPath = coverUrl.substringBefore("?").substringBefore("@").lowercase()

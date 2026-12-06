@@ -146,27 +146,6 @@ internal fun groupPlayerEpisodeEntries(entries: List<PlayerEpisodeMenuEntry>): L
 private val EPISODE_PUBDATE_DATE_FORMATTER: java.time.format.DateTimeFormatter =
     java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
-/** 剧集行元数据：发布日期 · 播放 · 弹幕；无任何已知信息时返回 null。 */
-internal fun buildPlayerEpisodeMetadataText(
-    pubdateSeconds: Long,
-    viewCount: Long?,
-    danmakuCount: Long?,
-): String? {
-    val parts = buildList {
-        if (pubdateSeconds > 0L) {
-            add(java.time.Instant.ofEpochSecond(pubdateSeconds)
-                .atZone(java.time.ZoneId.systemDefault())
-                .format(EPISODE_PUBDATE_DATE_FORMATTER))
-        }
-        if (viewCount != null && viewCount >= 0L) {
-            add(com.android.bilix.app.core.util.FormatUtils.formatStat(viewCount) + "播放")
-        }
-        if (danmakuCount != null && danmakuCount >= 0L) {
-            add(com.android.bilix.app.core.util.FormatUtils.formatStat(danmakuCount) + "弹幕")
-        }
-    }
-    return parts.joinToString(" · ").ifBlank { null }
-}
 
 /** 弹窗按实际可用窗口与测量尺寸定位，不能假定它与播放器宿主窗口一样大。 */
 internal fun resolvePlayerPanelPopupPosition(

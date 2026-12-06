@@ -184,11 +184,6 @@ suspend fun captureVideoAmbientFrame(
     }
 }
 
-suspend fun saveScreenshotToGallery(
-    context: Context,
-    bitmap: Bitmap,
-    fileName: String,
-): Boolean = saveScreenshotToGalleryUri(context, bitmap, fileName) != null
 
 suspend fun saveScreenshotToGalleryUri(
     context: Context,

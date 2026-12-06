@@ -73,15 +73,3 @@ internal fun createDanmakuBrightnessRenderEffect(
     }
     return RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(matrix)).asComposeRenderEffect()
 }
-
-internal fun createPlatformDanmakuBrightnessRenderEffect(
-    brightnessFactor: Float,
-): RenderEffect? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-    val clamped = brightnessFactor.coerceIn(0.4f, 1f)
-    if (clamped >= 0.999f) return null
-    val matrix = ColorMatrix().apply {
-        setScale(clamped, clamped, clamped, 1f)
-    }
-    return RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(matrix))
-}

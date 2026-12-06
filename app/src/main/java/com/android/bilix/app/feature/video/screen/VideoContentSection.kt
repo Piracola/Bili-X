@@ -2580,9 +2580,6 @@ internal fun VideoContentTabBar(
     }
 }
 
-internal fun resolveFirstRelatedItemIndex(hasPages: Boolean): Int {
-    return if (hasPages) 3 else 2
-}
 
 /**
  * 视频标签行

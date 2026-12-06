@@ -77,9 +77,6 @@ internal class VideoDetailPresentationState private constructor(
         navigatingToMiniModeState.value = true
     }
 
-    fun updateReturnPhase(phase: VideoDetailReturnPhase) {
-        returnPhase.value = phase
-    }
 
     companion object {
         val Saver = listSaver<VideoDetailPresentationState, Any>(

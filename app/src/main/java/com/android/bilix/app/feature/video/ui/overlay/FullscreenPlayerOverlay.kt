@@ -158,16 +158,6 @@ internal fun resolveFullscreenVisibleBottomControlsGestureExclusionHeightDp(): I
     return VISIBLE_BOTTOM_CONTROLS_GESTURE_EXCLUSION_HEIGHT_DP
 }
 
-internal fun Key.toFullscreenShortcutKey(): FullscreenShortcutKey = when (this) {
-    Key.Spacebar, Key.K -> FullscreenShortcutKey.Space
-    Key.DirectionLeft -> FullscreenShortcutKey.Left
-    Key.DirectionRight -> FullscreenShortcutKey.Right
-    Key.Escape -> FullscreenShortcutKey.Escape
-    Key.F, Key.Enter, Key.NumPadEnter -> FullscreenShortcutKey.KeyF
-    Key.M -> FullscreenShortcutKey.KeyM
-    Key.D -> FullscreenShortcutKey.KeyD
-    else -> FullscreenShortcutKey.Other
-}
 
 internal fun resolveFullscreenPendingGestureSeekPosition(
     currentPositionMs: Long,

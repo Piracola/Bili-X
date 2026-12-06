@@ -74,19 +74,3 @@ internal fun performTriplePressRichHapticCue(
         TriplePressHapticCue.Complete -> richHaptics(AppRichHapticPattern.TRIPLE_COMPLETE)
     }
 }
-
-internal suspend fun performTriplePressHapticCue(
-    haptics: HapticFeedback,
-    cue: TriplePressHapticCue,
-) {
-    when (cue) {
-        TriplePressHapticCue.ChargeTick -> {
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
-        TriplePressHapticCue.Complete -> {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            delay(TRIPLE_PRESS_COMPLETE_SECOND_PULSE_DELAY_MS)
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
-    }
-}

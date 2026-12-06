@@ -218,15 +218,4 @@ data class TripleActionResult(
     val allSuccess: Boolean
         get() = likeSuccess && coinSuccess && favoriteSuccess
     
-    fun toSummaryMessage(): String {
-        if (allSuccess) return "Triple action success!"
-        
-        val parts = mutableListOf<String>()
-        if (likeSuccess) parts.add("Like OK")
-        if (coinSuccess) parts.add("Coin OK")
-        else if (coinMessage != null) parts.add("Coin: $coinMessage")
-        if (favoriteSuccess) parts.add("Favorite OK")
-        
-        return parts.joinToString(" ")
-    }
 }

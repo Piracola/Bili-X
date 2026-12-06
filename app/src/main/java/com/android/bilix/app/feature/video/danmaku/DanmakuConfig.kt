@@ -142,19 +142,6 @@ class DanmakuConfig {
     }
 
     companion object {
-        /**
-         * 获取状态栏高度（像素）
-         */
-        fun getStatusBarHeight(context: Context): Int {
-            val resourceId = context.resources.getIdentifier(
-                "status_bar_height", "dimen", "android"
-            )
-            return if (resourceId > 0) {
-                context.resources.getDimensionPixelSize(resourceId)
-            } else {
-                (24 * context.resources.displayMetrics.density).toInt()
-            }
-        }
     }
 }
 

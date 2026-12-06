@@ -363,18 +363,6 @@ internal fun toRelatedVideoForPortraitRecommendation(item: VideoItem): RelatedVi
     )
 }
 
-internal fun arePortraitRecommendationsContentSimilar(
-    first: RelatedVideo,
-    second: RelatedVideo
-): Boolean {
-    if (first.bvid.isBlank() || second.bvid.isBlank()) return false
-    if (first.bvid == second.bvid) return true
-
-    return arePortraitRecommendationSignaturesSimilar(
-        firstSignature = buildPortraitRecommendationSignature(first),
-        secondSignature = buildPortraitRecommendationSignature(second),
-    )
-}
 
 private fun arePortraitRecommendationSignaturesSimilar(
     firstSignature: PortraitRecommendationSignature,
