@@ -722,16 +722,17 @@ def main():
         emit.append((stem, icon, slot))
     if emit and not args.emit_dir:
         raise SystemExit('--emit needs --emit-dir')
-    if args.manifest is None:
+    # 只请求 --emit 时不读映射表、不扫描全仓、也不写默认 manifest：--emit 已经给出完整的
+    # 图标名与槽位，这样新增少数图标不必先补齐整张映射表，提交里的 drawable 也能只靠脚本
+    # 复现而不留下额外的未跟踪文件。
+    emit_only = bool(emit) and not (args.kotlin or args.canonical or args.drawables
+                                    or args.migrate_imports)
+    if args.manifest is None and not emit_only:
         args.manifest = ROOT / 'artwork/curated-icons' / f'{args.library}.json'
     if not (args.kotlin or args.canonical or args.drawables or args.emit_dir
             or args.migrate_imports):
         raise SystemExit('nothing to do: pass at least one target')
 
-    # 只请求 --emit 时不读映射表、也不扫描全仓：--emit 已经给出完整的图标名与槽位，
-    # 这样新增少数图标不必先补齐整张映射表，提交里的 drawable 也能只靠脚本复现。
-    emit_only = bool(emit) and not (args.kotlin or args.canonical or args.drawables
-                                    or args.migrate_imports)
     mapping = {}
     if not emit_only:
         with args.map.open(encoding='utf-8-sig', newline='') as handle:
@@ -903,7 +904,7 @@ def main():
                     migrated += 1
         print(f'migrated icon imports in {migrated} files')
 
-    if files:
+    if files and args.manifest is not None:
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         args.manifest.write_text(json.dumps({
             'library': source.library,
