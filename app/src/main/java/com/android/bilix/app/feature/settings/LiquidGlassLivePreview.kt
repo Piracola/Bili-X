@@ -29,14 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.rememberCoroutineScope
-import com.android.bilix.app.core.store.home.GlassPopupPalette
-import com.android.bilix.app.core.store.home.GlassMotionStyle
-import com.android.bilix.app.core.store.home.LiquidGlassSettingsStore
-import com.android.bilix.app.core.ui.components.AppSingleChoicePreference
-import com.android.bilix.app.core.ui.components.AppChoiceOption
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +46,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onVisibilityChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -114,14 +105,6 @@ internal fun LiquidGlassAdjustmentPanel(
     modifier: Modifier = Modifier,
     alwaysShowAdvanced: Boolean = false,
 ) {
-    val context = LocalContext.current
-    val paletteFlow = remember(context) { LiquidGlassSettingsStore.observePopupPalette(context) }
-    val popupPalette by paletteFlow.collectAsStateWithLifecycle(initialValue = GlassPopupPalette.DOCK)
-    val motionStyleFlow = remember(context) { LiquidGlassSettingsStore.observePopupMotionStyle(context) }
-    val popupMotionStyle by motionStyleFlow.collectAsStateWithLifecycle(initialValue = GlassMotionStyle.ELASTIC)
-    val dockMotionFlow = remember(context) { LiquidGlassSettingsStore.observeDockMotionStyle(context) }
-    val dockMotionStyle by dockMotionFlow.collectAsStateWithLifecycle(initialValue = GlassMotionStyle.STANDARD)
-    val paletteScope = rememberCoroutineScope()
     var previewProgress by remember(persistedProgress) {
         mutableFloatStateOf(persistedProgress.coerceIn(0f, 1f))
     }
@@ -227,42 +210,6 @@ internal fun LiquidGlassAdjustmentPanel(
             style = MaterialTheme.typography.bodySmall,
             color = AppContentColors.secondaryText(),
         )
-
-        SettingsItemAnchor("glass.dock_motion_style") {
-            AppSingleChoicePreference(
-                title = settingItemTitle("glass.dock_motion_style"),
-                subtitle = "控制底栏合体、解体与搜索框伸缩；标准保留当前节奏，弹性让展开与收回分别回弹",
-                selectedValue = dockMotionStyle,
-                options = remember { GlassMotionStyle.entries.map { AppChoiceOption(it, it.label) } },
-                onValueChange = { style ->
-                    paletteScope.launch { LiquidGlassSettingsStore.setDockMotionStyle(context, style) }
-                },
-            )
-        }
-
-        SettingsItemAnchor("glass.popup_motion_style") {
-            AppSingleChoicePreference(
-                title = settingItemTitle("glass.popup_motion_style"),
-                subtitle = "控制玻璃菜单的展开与收回：标准保留当前动画，弹性让展开与收回更柔和。下次打开菜单时生效",
-                selectedValue = popupMotionStyle,
-                options = remember { GlassMotionStyle.entries.map { AppChoiceOption(it, it.label) } },
-                onValueChange = { style ->
-                    paletteScope.launch { LiquidGlassSettingsStore.setPopupMotionStyle(context, style) }
-                },
-            )
-        }
-
-        SettingsItemAnchor("glass.popup_palette") {
-            AppSingleChoicePreference(
-                title = settingItemTitle("glass.popup_palette"),
-                subtitle = "原有底色保持当前效果；主题磨砂随主题切换深浅底色",
-                selectedValue = popupPalette,
-                options = remember { GlassPopupPalette.entries.map { AppChoiceOption(it, it.label) } },
-                onValueChange = { palette ->
-                    paletteScope.launch { LiquidGlassSettingsStore.setPopupPalette(context, palette) }
-                },
-            )
-        }
 
         if (previewImageUri == null) {
             val selectedArtwork = LiquidGlassPreviewArtwork.entries[

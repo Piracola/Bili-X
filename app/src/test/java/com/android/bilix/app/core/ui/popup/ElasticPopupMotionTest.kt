@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui.popup
 
 import androidx.compose.ui.geometry.Rect
-import com.android.bilix.app.core.store.home.GlassMotionStyle
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,35 +11,13 @@ class ElasticPopupMotionTest {
     private val anchor = Rect(300f, 240f, 360f, 300f)
 
     @Test
-    fun changingPreferenceDoesNotChangeAnOpenMenusReturnStyle() {
-        val controller = AppGlassChoicePopupController({ _, _, _ -> }, {})
-        controller.preferredMotionStyle = GlassMotionStyle.ELASTIC
-        controller.show(request(), {})
-        val state = controller.morph
-        state.card = card
-        state.anchor = anchor
-        state.advanceTo(state.openDuration)
-        controller.preferredMotionStyle = GlassMotionStyle.STANDARD
-        controller.requestDismiss()
-        assertEquals(GlassMotionStyle.ELASTIC, state.motionStyle)
-        controller.finish()
-        controller.show(request(), {})
-        assertEquals(GlassMotionStyle.STANDARD, state.motionStyle)
-    }
-
-    private fun request() = com.android.bilix.app.core.ui.components.AppSingleChoicePopupRequest(
-        title = "菜单", options = emptyList(), selectedValue = null,
-        anchorBoundsInWindow = anchor, centered = false,
-    )
-
-    @Test
     fun openingAndReturnHaveFiniteEndpointsAcrossWindowSizesAndDensities() {
         for (bounds in listOf(card, Rect(8f, 80f, 180f, 360f), Rect(300f, 200f, 740f, 800f))) {
             for (density in listOf(1f, 3f)) {
                 fun scaled(rect: Rect) = Rect(rect.left * density, rect.top * density,
                     rect.right * density, rect.bottom * density)
                 val state = PopupMorphState()
-                state.beginOpen(true, GlassMotionStyle.ELASTIC)
+                state.beginOpen(true)
                 state.card = scaled(bounds)
                 state.anchor = scaled(anchor)
                 var start = ElasticPopupMotion.frame(state, 0f, 24f * density, density)
@@ -69,7 +46,7 @@ class ElasticPopupMotionTest {
     @Test
     fun interruptedClosingAndReopeningPreserveTheCurrentFrameAndVelocity() {
         val state = PopupMorphState()
-        state.beginOpen(true, GlassMotionStyle.ELASTIC)
+        state.beginOpen(true)
         state.card = card
         state.anchor = anchor
         state.advanceTo(0.08f)

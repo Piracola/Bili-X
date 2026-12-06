@@ -31,10 +31,6 @@ import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.android.bilix.app.core.store.home.GlassMotionStyle
-import com.android.bilix.app.core.store.home.LiquidGlassSettingsStore
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -203,15 +199,12 @@ internal class PopupMorphState {
         private set
     var interruptedClose = false
         private set
-    var motionStyle = GlassMotionStyle.STANDARD
-        private set
-    val openDuration: Float get() = if (motionStyle == GlassMotionStyle.ELASTIC) {
+    val openDuration: Float get() =
         if (openStartFrame == null) ElasticPopupMotion.OpenSeconds else ElasticPopupMotion.RetargetSeconds
-    } else if (openStartFrame == null) AppGlassPopupMotion.OpenSeconds else 0.25f
-    val closeDuration: Float get() = if (motionStyle == GlassMotionStyle.ELASTIC && hasSourceControl) {
+    val closeDuration: Float get() = if (hasSourceControl) {
         ElasticPopupMotion.CloseSeconds
     } else AppGlassPopupMotion.closeDuration(hasSourceControl)
-    val interactionReadySeconds: Float get() = if (motionStyle == GlassMotionStyle.ELASTIC) 0.35f else openDuration
+    val interactionReadySeconds: Float get() = 0.35f
     var closeStartSeconds = AppGlassPopupMotion.OpenSeconds
         private set
     var session by mutableIntStateOf(0)
@@ -309,9 +302,8 @@ internal class PopupMorphState {
         return true
     }
 
-    fun beginOpen(sourceControl: Boolean, style: GlassMotionStyle = GlassMotionStyle.STANDARD) {
+    fun beginOpen(sourceControl: Boolean) {
         predictiveBack.reset()
-        motionStyle = style
         presentation++
         hasSourceControl = sourceControl
         elastic = PopupElasticMotion()
@@ -426,10 +418,6 @@ private fun AppGlassPopupContentHost(
             onHoverChanged = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
         )
     }
-    val context = LocalContext.current
-    val motionStyleFlow = remember(context) { LiquidGlassSettingsStore.observePopupMotionStyle(context) }
-    val motionStyle by motionStyleFlow.collectAsStateWithLifecycle(initialValue = GlassMotionStyle.ELASTIC)
-    SideEffect { controller.preferredMotionStyle = motionStyle }
     DisposableEffect(controller) { onDispose { controller.dispose() } }
     val parentExiting = com.android.bilix.app.core.ui.LocalAppDialogExitRunning.current
     val latestParentExiting by rememberUpdatedState(parentExiting)
@@ -632,8 +620,6 @@ internal class AppGlassChoicePopupController(
         }
     }
 
-    var preferredMotionStyle = GlassMotionStyle.STANDARD
-
     fun show(request: AppSingleChoicePopupRequest, onSelect: (Any?) -> Unit) {
         val active = this.request
         if (active != null) {
@@ -657,7 +643,7 @@ internal class AppGlassChoicePopupController(
         // 居中交互面板可显式携带入口快照，位置仍居中，只让开合形变衔接真实入口。
         val sourceControl = (!request.centered || request.menu?.interactiveContent == true) &&
             request.sourceLayer != null && request.controlBoundsInWindow != null
-        morph.beginOpen(sourceControl, preferredMotionStyle)
+        morph.beginOpen(sourceControl)
         this.request = request
         if (sourceControl) request.onSourceVisibilityChange(false)
         request.carriedPress?.attach(object : AppSingleChoicePopupPress.Listener {
@@ -1119,7 +1105,7 @@ private fun PopupMorphState.frameAt(time: Float, radius: Float, density: Float):
             contentBlur = 0f,
             isSettledMorph = true,
         )
-        motionStyle == GlassMotionStyle.ELASTIC && !card.isEmpty ->
+        !card.isEmpty ->
             ElasticPopupMotion.frame(this, time, radius, density)
         opening && start != null -> AppGlassPopupMotion.retarget(time, openDuration, start,
             previousFrame ?: start, sampleSeconds, AppGlassPopupFrame(card, radius, 1f, 1f, 0f))
@@ -1330,23 +1316,18 @@ private fun AppGlassChoicePopupCard(
         { alpha = if (morph.card.isEmpty) 0f else morph.frame(cornerRadiusPx, densityScale).surfaceAlpha }
     }
     val lowBlurBudget = isLowBlurBudgetForced()
-    val popupPalette = rememberGlassPopupPalette()
-    val themeFrosted = popupPalette == com.android.bilix.app.core.store.home.GlassPopupPalette.THEME_FROSTED
-    val paletteColors = androidx.compose.material3.MaterialTheme.colorScheme
 
     val lensIntensity = if (lowBlurBudget) 0f else (tuning.contentDistortionScale * MenuLensScale).coerceIn(0f, 1.8f)
     val shouldDrawLens = lensIntensity > 0.001f
-    // 原有配色复用 Dock 底色；主题磨砂仅在玻璃弹窗内选择，原生组件不读取此选项。
+    // 原有配色复用 Dock 底色。
     // 滑动触发预算降级时仍保留 backdrop 磨砂，不将玻璃切换为不透明底板。
     // 降级只减少采样半径并停用折射；配色与透明度在同一展示中保持一致。
     val blurRadiusPx = with(density) {
-        (if (lowBlurBudget) 6.dp else if (interactivePanel && !themeFrosted) 24.dp else AppGlassPopupBackdropBlur).toPx()
+        (if (lowBlurBudget) 6.dp else if (interactivePanel) 24.dp else AppGlassPopupBackdropBlur).toPx()
     }
     val refractionHeightPx = with(density) { (tuning.refractionHeight * MenuLensScale).dp.toPx() }
     val refractionAmountPx = with(density) { (tuning.refractionAmount * MenuLensScale).dp.toPx() }
-    val surfaceColor = if (themeFrosted) {
-        resolveThemeFrostedPopupColor(isDark, paletteColors)
-    } else resolveAppGlassSurfaceColor(
+    val surfaceColor = resolveAppGlassSurfaceColor(
         darkTheme = isDark,
         lowBlurBudget = false,
         interactivePanel = interactivePanel,
@@ -1355,7 +1336,7 @@ private fun AppGlassChoicePopupCard(
     )
     val materialBlur = com.android.bilix.app.feature.home.components.rememberMaterialBackdropBlur(tuning)
     val effects = remember(materialBlur, blurRadiusPx, refractionHeightPx, refractionAmountPx,
-        shouldDrawLens, isDark, interactivePanel, themeFrosted, morph, cornerRadiusPx, densityScale, lensCache) {
+        shouldDrawLens, isDark, interactivePanel, morph, cornerRadiusPx, densityScale, lensCache) {
         val block: BackdropEffectScope.() -> Unit = {
             val frame = morph.frame(cornerRadiusPx, densityScale)
             val lensAmount = refractionAmountPx * (0.25f + 0.75f * (frame.lensProgress ?: frame.materialProgress))
@@ -1368,7 +1349,7 @@ private fun AppGlassChoicePopupCard(
             val frost = blurRadiusPx * (0.21f + 0.79f * frame.materialProgress)
             materialBlur(frost)
             colorControls(brightness = 0f,
-                saturation = if (interactivePanel && !themeFrosted) 1f else if (isDark) 1.75f else 2f)
+                saturation = if (interactivePanel) 1f else if (isDark) 1.75f else 2f)
             if (shouldDrawLens && !morph.card.isEmpty) popupSurfaceLens(
                 frame = frame,
                 origin = glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft,

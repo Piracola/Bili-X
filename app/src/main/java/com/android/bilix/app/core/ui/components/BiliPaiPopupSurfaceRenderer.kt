@@ -33,8 +33,6 @@ object BiliPaiPopupSurfaceRenderer : AppPopupSurfaceRenderer {
             enabled = glass && !reduceMotion && !LocalAppGlassMenuActive.current,
             closing = com.android.bilix.app.core.ui.LocalAppDialogExitRunning.current,
         )
-        val palette = if (glass) com.android.bilix.app.core.ui.popup.rememberGlassPopupPalette()
-            else com.android.bilix.app.core.store.home.GlassPopupPalette.DOCK
         // 配色只作用于玻璃窗口，关闭玻璃时沿用调用方原生底色。
         val glassBase = com.android.bilix.app.feature.home.components.resolveBiliPaiBottomBarContainerColor(
             darkTheme = dark,
@@ -43,9 +41,6 @@ object BiliPaiPopupSurfaceRenderer : AppPopupSurfaceRenderer {
         // 浅色模式文字为深色，窗口叠在深色内容上时需更高的白色不透明度保证可读性。
         val surfaceColor = when {
             !glass -> containerColor
-            !lowBudget && palette == com.android.bilix.app.core.store.home.GlassPopupPalette.THEME_FROSTED ->
-                com.android.bilix.app.core.ui.popup.resolveThemeFrostedPopupColor(
-                    dark, androidx.compose.material3.MaterialTheme.colorScheme)
             else -> glassBase.copy(alpha = if (lowBudget) 0.96f else if (dark) 0.63f else 0.70f)
         }
         val glassModifier = if (glass) feedback.border(0.7.dp,

@@ -486,12 +486,11 @@ internal fun VerticalPhoneDock(
         AppMotionTokens.expressiveSpec<IntSize>()
     }
     val glassMorph = glassBackdrop != null && uiSkinDecoration == null
-    val dockMotionStyle = rememberGlassDockMotionStyle(enabled = glassMorph)
     val collapse = animateFloatAsState(
         targetValue = if (expanded) 0f else 1f,
         animationSpec = when {
             !animate -> snap()
-            glassMorph -> glassDockHorizontalMorphSpring(true, dockMotionStyle, expanding = expanded)
+            glassMorph -> glassDockHorizontalMorphSpring(true, expanding = expanded)
             expanded -> expandCollapseSpec
             else -> shrinkCollapseSpec
         },
@@ -512,7 +511,7 @@ internal fun VerticalPhoneDock(
     val searchWidthProgress = animateFloatAsState(
         targetValue = if (expandSearchField) 1f else 0f,
         animationSpec = if (animate) {
-            glassDockHorizontalMorphSpring(glassMorph, dockMotionStyle, expanding = expandSearchField)
+            glassDockHorizontalMorphSpring(glassMorph, expanding = expandSearchField)
         } else snap(),
         label = "vertical-dock-search-width",
     )
@@ -668,7 +667,7 @@ internal fun VerticalPhoneDock(
                     enter = if (animate) {
                         expandVertically(
                             animationSpec = if (glassMorph) {
-                                glassDockVerticalMorphSpring(true, dockMotionStyle, expanding = true)
+                                glassDockVerticalMorphSpring(true, expanding = true)
                             } else expandBoundsSpec,
                             expandFrom = Alignment.Bottom,
                         ) + fadeIn(
@@ -684,7 +683,7 @@ internal fun VerticalPhoneDock(
                     exit = if (animate) {
                         shrinkVertically(
                             animationSpec = if (glassMorph) {
-                                glassDockVerticalMorphSpring(true, dockMotionStyle, expanding = false)
+                                glassDockVerticalMorphSpring(true, expanding = false)
                             } else shrinkBoundsSpec,
                             shrinkTowards = Alignment.Bottom,
                         ) + fadeOut(

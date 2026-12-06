@@ -27,7 +27,6 @@ import com.android.bilix.app.core.ui.transition.normalizeVideoSharedTransitionCu
 import com.android.bilix.app.core.store.home.HomeSettingsStore
 import com.android.bilix.app.core.store.home.dynamicUpListVisiblePreferencesKey
 import com.android.bilix.app.core.store.home.dynamicCommentPreviewVisiblePreferencesKey
-import com.android.bilix.app.core.store.home.glassPopupPalettePreferencesKey
 import com.android.bilix.app.core.store.home.liquidGlassReadabilityModePreferencesKey
 import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
 import com.android.bilix.app.core.store.navigation.PhoneDockPlacement
@@ -5776,12 +5775,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_LIQUID_GLASS_MODE] = resolveLiquidGlassModeFromProgress(normalized).value
                 preferences[KEY_LIQUID_GLASS_STRENGTH] = resolveLiquidGlassStrengthFromProgress(normalized)
                 preferences[KEY_LIQUID_GLASS_STYLE] = resolveLegacyLiquidGlassStyleFromProgress(normalized).value
-                if (settings.preset == LiquidGlassAdvancedPreset.CLASSIC_FROSTED) {
-                    preferences[com.android.bilix.app.core.store.home.glassDockMotionStylePreferencesKey] =
-                        com.android.bilix.app.core.store.home.GlassMotionStyle.STANDARD.value
-                    preferences[com.android.bilix.app.core.store.home.glassPopupMotionStylePreferencesKey] =
-                        com.android.bilix.app.core.store.home.GlassMotionStyle.STANDARD.value
-                }
             }
             preferences[KEY_LIQUID_GLASS_ADVANCED_PRESET] = settings.preset.value
             preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS] =
@@ -10588,7 +10581,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 liquidGlassReadabilityModePreferencesKey,
                 SettingsShareSection.APPEARANCE,
             ),
-            IntShareablePreferenceDefinition(glassPopupPalettePreferencesKey, SettingsShareSection.APPEARANCE),
             FloatShareablePreferenceDefinition(
                 KEY_LIQUID_GLASS_CONTENT_READABILITY,
                 SettingsShareSection.APPEARANCE,
@@ -10940,7 +10932,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT.name,
             KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE.name,
             liquidGlassReadabilityModePreferencesKey.name,
-            glassPopupPalettePreferencesKey.name,
             KEY_LIQUID_GLASS_CONTENT_READABILITY.name,
             KEY_LIQUID_GLASS_CHROMATIC_ABERRATION.name,
             KEY_LIQUID_GLASS_CONTENT_DISTORTION.name,
@@ -11019,7 +11010,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE.name to JsonPrimitive(
                 advancedSettings.progressiveBlurCurve
             ),
-            glassPopupPalettePreferencesKey.name to JsonPrimitive(preferences[glassPopupPalettePreferencesKey] ?: 0),
             liquidGlassReadabilityModePreferencesKey.name to JsonPrimitive(
                 preferences[liquidGlassReadabilityModePreferencesKey]
                     ?: LiquidGlassReadabilityMode.STABLE.value

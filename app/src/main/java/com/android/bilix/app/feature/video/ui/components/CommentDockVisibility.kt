@@ -30,7 +30,6 @@ import com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource
 import com.android.bilix.app.core.ui.rememberVisualWorkActive
 import com.android.bilix.app.feature.home.components.glassDockHorizontalMorphSpring
 import com.android.bilix.app.feature.home.components.glassDockVerticalMorphSpring
-import com.android.bilix.app.feature.home.components.rememberGlassDockMotionStyle
 import com.android.bilix.app.feature.home.components.resolveAndroidNativeBottomBarGlassEnabled
 import com.android.bilix.app.feature.home.components.resolveLinkedDockGlassHandoffProgress
 
@@ -78,7 +77,6 @@ internal fun CommentDockVisibility(
         resolveAndroidNativeBottomBarGlassEnabled(liquidGlassEnabled = true, blurEnabled = true)
     val morphOnExit = canMorph && mergeOnExit
     val morphWhileVisible = canMorph && compact != null
-    val dockMotionStyle = rememberGlassDockMotionStyle(enabled = morphOnExit || morphWhileVisible)
     AnimatedVisibility(
         visibleState = visibilityState,
         modifier = modifier,
@@ -101,7 +99,6 @@ internal fun CommentDockVisibility(
                 transitionSpec = {
                     glassDockHorizontalMorphSpring(
                         glassEnabled = true,
-                        style = dockMotionStyle,
                         expanding = targetState == EnterExitState.Visible,
                     )
                 },
@@ -111,7 +108,6 @@ internal fun CommentDockVisibility(
                 transitionSpec = {
                     glassDockVerticalMorphSpring(
                         glassEnabled = true,
-                        style = dockMotionStyle,
                         expanding = targetState == EnterExitState.Visible,
                     )
                 },
@@ -131,7 +127,6 @@ internal fun CommentDockVisibility(
                     transitionSpec = {
                         glassDockHorizontalMorphSpring(
                             glassEnabled = true,
-                            style = dockMotionStyle,
                             expanding = !targetState,
                         )
                     },

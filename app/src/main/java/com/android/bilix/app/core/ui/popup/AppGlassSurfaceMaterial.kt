@@ -1,15 +1,7 @@
 package com.android.bilix.app.core.ui.popup
 
 import androidx.compose.foundation.border
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
-import com.android.bilix.app.core.store.home.GlassPopupPalette
-import com.android.bilix.app.core.store.home.LiquidGlassSettingsStore
-import com.materialkolor.hct.Hct
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,22 +16,6 @@ import top.yukonga.miuix.kmp.blur.BackdropEffectScope
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.colorControls
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-
-/** 配色仅由玻璃弹窗入口读取，原生组件和侧栏继续使用自身材质。 */
-@Composable
-internal fun rememberGlassPopupPalette(): GlassPopupPalette {
-    val context = LocalContext.current
-    val flow = remember(context) { LiquidGlassSettingsStore.observePopupPalette(context) }
-    val palette by flow.collectAsStateWithLifecycle(initialValue = GlassPopupPalette.DOCK)
-    return palette
-}
-
-internal fun resolveThemeFrostedPopupColor(darkTheme: Boolean, colors: ColorScheme): Color {
-    if (!darkTheme) return colors.surfaceBright.copy(alpha = 0.55f)
-    val card = Hct.fromInt(colors.surfaceContainer.toArgb())
-    return Color(Hct.from(card.hue, card.chroma, (card.tone + 7.0).coerceIn(0.0, 100.0)).toInt())
-        .copy(alpha = 0.63f)
-}
 
 /** 菜单与侧栏共用 Dock 底色；按内容类型保留独立遮色强度。 */
 internal fun resolveAppGlassSurfaceColor(

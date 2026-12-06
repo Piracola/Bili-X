@@ -126,7 +126,6 @@ internal fun rememberBiliPaiBottomBarSearchLayoutState(
 
     // One transition owns all geometry so a reversal starts from the displayed sizes
     // and width, height and spacing reach their targets together.
-    val motionStyle = rememberGlassDockMotionStyle(glassMotionEnabled && !hasUiSkinDecoration)
     val geometry = updateTransition(
         targetState = BottomBarSearchGeometry(
             targetSearchLayout.dockWidth,
@@ -140,10 +139,7 @@ internal fun rememberBiliPaiBottomBarSearchLayoutState(
     fun androidx.compose.animation.core.Transition.Segment<BottomBarSearchGeometry>.resolveGeometrySpec():
         androidx.compose.animation.core.FiniteAnimationSpec<Dp> = when {
         reduceMotion -> snap()
-        glassMotionEnabled -> glassDockMorphSpring(
-            motionStyle,
-            expanding = targetState.searchWidth > initialState.searchWidth,
-        )
+        glassMotionEnabled -> bottomBarSearchMorphSpring()
         else -> nativeStandardDpSpec
     }
     val dockWidth = geometry.animateDp(

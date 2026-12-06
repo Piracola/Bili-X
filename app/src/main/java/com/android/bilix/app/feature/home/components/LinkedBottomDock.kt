@@ -255,9 +255,6 @@ internal fun LinkedBottomDock(
             updatePhase(resolveLinkedDockPhaseOnSearchDismiss(hasAudio, phaseBeforeSearch, searchMergeEnabled))
         }
         val glassMorphMotion = glassEnabled && !hasUiSkinDecoration
-        val dockMotionStyle = rememberGlassDockMotionStyle(
-            enabled = glassMorphMotion,
-        )
         val transition = updateTransition(targetState = phase, label = "linkedBottomDock")
         // 液态玻璃路径拆分水平/垂直两轴弹簧（收起先缩窄再落槽、展开先抬升再铺开）；
         // 非玻璃路径保持双轴共用同一原生弹簧，反向时均由 Compose 保留速度。
@@ -268,7 +265,6 @@ internal fun LinkedBottomDock(
                 } else {
                     glassDockHorizontalMorphSpring(
                         glassEnabled = glassMorphMotion,
-                        style = dockMotionStyle,
                         expanding = linkedDockMotionExpanding(initialState, targetState),
                     )
                 }
@@ -282,7 +278,6 @@ internal fun LinkedBottomDock(
                 } else {
                     glassDockVerticalMorphSpring(
                         glassEnabled = glassMorphMotion,
-                        style = dockMotionStyle,
                         expanding = linkedDockMotionExpanding(initialState, targetState),
                     )
                 }
@@ -296,7 +291,6 @@ internal fun LinkedBottomDock(
                 } else {
                     glassDockHorizontalMorphSpring(
                         glassEnabled = glassMorphMotion,
-                        style = dockMotionStyle,
                         expanding = linkedDockMotionExpanding(initialState, targetState),
                     )
                 }
