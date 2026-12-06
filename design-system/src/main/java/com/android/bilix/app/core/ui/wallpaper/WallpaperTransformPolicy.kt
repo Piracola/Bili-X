@@ -41,7 +41,7 @@ fun resolveWallpaperVisibleSourceRegion(
     )
 }
 
-/** 负零在数值上等于 0，但严格相等断言会失败，持久化后还会留下 "-0.0" 脏值。 */
+/** 负零在数值上等于 0，但装箱后的严格相等（Float.equals）会失败，统一成正零。 */
 private fun normalizeZero(value: Float): Float = if (value == 0f) 0f else value
 
 /** Shared by image/video layout and preview gestures. No viewport edge can expose empty space. */
