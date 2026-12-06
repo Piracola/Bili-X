@@ -364,7 +364,12 @@ fun SettingsScreen(
 
         if (EasterEggs.isVersionEasterEggTriggered(versionClickCount, versionClickThreshold)) {
             showEasterEggDialog = true
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            val developerModeEnabled = SettingsManager.isDeveloperModeEnabledSync(context)
+            if (!developerModeEnabled) {
+                scope.launch { SettingsManager.setDeveloperModeEnabled(context, true) }
+            }
+            val toastMessage = if (developerModeEnabled) message else "开发者选项已开启：$message"
+            Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
         } else if (versionClickCount >= 2 || remainingClicks <= 3) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }

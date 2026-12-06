@@ -831,18 +831,63 @@ private fun SettingsAboutCategoryContent(
     onHeaderAppearanceClick: () -> Unit,
     onHeroHeightChanged: (Int) -> Unit,
 ) {
-    val performance: @Composable () -> Unit = {
+    val context = LocalContext.current
+    val initialDeveloperModeEnabled = remember(context) { SettingsManager.isDeveloperModeEnabledSync(context) }
+    val developerModeEnabled by remember(context) { SettingsManager.getDeveloperModeEnabled(context) }
+        .collectAsStateWithLifecycle(initialValue = initialDeveloperModeEnabled)
+    val scope = rememberCoroutineScope()
+    val developer: @Composable () -> Unit = {
+        var showFoldableDiagnosticsSheet by remember { mutableStateOf(false) }
         SettingsRootCategoryEntranceSection {
-            SettingsDetailGroup(title = com.android.bilix.app.core.performance.PERFORMANCE_CAPTURE_SECTION_TITLE) {
+            SettingsDetailGroup(title = "开发者选项") {
+                SettingsCardGroup {
+                    SettingSwitchItem(
+                        icon = rememberSettingsVector(R.drawable.ph_bug_beetle_24, R.drawable.ms_pest_control_24),
+                        title = "开发者选项",
+                        subtitle = "诊断与联调入口；关闭后立即隐藏，已采集的数据保留",
+                        checked = true,
+                        onCheckedChange = { enabled ->
+                            if (!enabled) {
+                                scope.launch { SettingsManager.setDeveloperModeEnabled(context, false) }
+                            }
+                        },
+                        iconTint = AppContentColors.secondaryText(),
+                    )
+                }
+                if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                } else {
+                    SettingsAdaptiveDivider()
+                }
+                SettingsCardGroup {
+                    SettingsItemAnchor("diagnostics.foldable_unfold_diagnostics") {
+                        SettingClickableItem(
+                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
+                            title = stringResource(R.string.animation_title_foldable_unfold_diagnostics),
+                            subtitle = com.android.bilix.app.feature.settings.screen.rememberFoldableDiagnosticsEntrySubtitle(),
+                            onClick = { showFoldableDiagnosticsSheet = true },
+                            iconTint = rememberSettingsSiblingIconTints(1, paletteOffset = 6)[0],
+                        )
+                    }
+                }
+                if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                } else {
+                    SettingsAdaptiveDivider()
+                }
                 PerformanceCaptureSection(
                     onOpenMemory = actions.onProcessMemoryClick,
                     onOpenHistory = actions.onPerformanceHistoryClick,
                 )
             }
         }
+        if (showFoldableDiagnosticsSheet) {
+            com.android.bilix.app.feature.settings.screen.FoldableUnfoldDiagnosticsSheet(
+                onDismiss = { showFoldableDiagnosticsSheet = false },
+            )
+        }
     }
     val diagnostics: @Composable () -> Unit = {
-        var showFoldableDiagnosticsSheet by remember { mutableStateOf(false) }
         SettingsRootCategoryEntranceSection {
             SettingsDetailGroup(title = "问题排查") {
                 DiagnosticsSection(
@@ -873,28 +918,7 @@ private fun SettingsAboutCategoryContent(
                         ),
                     ),
                 )
-                if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                } else {
-                    SettingsAdaptiveDivider()
-                }
-                SettingsCardGroup {
-                    SettingsItemAnchor("diagnostics.foldable_unfold_diagnostics") {
-                        SettingClickableItem(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
-                            title = stringResource(R.string.animation_title_foldable_unfold_diagnostics),
-                            subtitle = com.android.bilix.app.feature.settings.screen.rememberFoldableDiagnosticsEntrySubtitle(),
-                            onClick = { showFoldableDiagnosticsSheet = true },
-                            iconTint = rememberSettingsSiblingIconTints(1, paletteOffset = 6)[0],
-                        )
-                    }
-                }
             }
-        }
-        if (showFoldableDiagnosticsSheet) {
-            com.android.bilix.app.feature.settings.screen.FoldableUnfoldDiagnosticsSheet(
-                onDismiss = { showFoldableDiagnosticsSheet = false },
-            )
         }
     }
     val help: @Composable () -> Unit = {
@@ -969,7 +993,9 @@ private fun SettingsAboutCategoryContent(
             SettingsCardGroup { agreement() }
         }
         diagnostics()
-        performance()
+        if (developerModeEnabled) {
+            developer()
+        }
         SettingsDetailGroup(title = "页面外观") {
             SettingsCardGroup {
                 SettingClickableItem(

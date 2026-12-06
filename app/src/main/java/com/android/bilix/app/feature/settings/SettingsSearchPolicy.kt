@@ -1,5 +1,8 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.performance.PERFORMANCE_CAPTURE_SETTING_ID
+import com.android.bilix.app.core.performance.PERFORMANCE_HISTORY_SETTING_ID
+import com.android.bilix.app.core.performance.PERFORMANCE_PREVIEW_SETTING_ID
 import com.android.bilix.app.core.util.PinyinUtils
 
 enum class SettingsSearchTarget {
@@ -1036,16 +1039,27 @@ private val FOLDABLE_UNFOLD_SETTING_IDS = setOf(
     "animation.foldable_unfold_effect_mode",
 )
 
+/** 仅开发者模式可见的诊断入口，关闭开发者模式时不进搜索索引。 */
+private val DEVELOPER_MODE_SETTING_IDS = setOf(
+    PROCESS_MEMORY_SETTING_ID,
+    PERFORMANCE_HISTORY_SETTING_ID,
+    PERFORMANCE_PREVIEW_SETTING_ID,
+    PERFORMANCE_CAPTURE_SETTING_ID,
+    "diagnostics.foldable_unfold_diagnostics",
+)
+
 internal fun resolveSettingsSearchResults(
     query: String,
     maxResults: Int = 20,
     includeFoldableUnfoldSettings: Boolean = true,
+    includeDeveloperSettings: Boolean = true,
 ): List<SettingsSearchResult> {
     val normalizedQuery = normalizeSettingsSearchText(query)
     if (normalizedQuery.isBlank() || maxResults <= 0) return emptyList()
     val concreteEntries = settingsItemDirectory
         .filter { item ->
-            includeFoldableUnfoldSettings || item.settingId !in FOLDABLE_UNFOLD_SETTING_IDS
+            (includeFoldableUnfoldSettings || item.settingId !in FOLDABLE_UNFOLD_SETTING_IDS) &&
+                (includeDeveloperSettings || item.settingId !in DEVELOPER_MODE_SETTING_IDS)
         }
         .map { item ->
         val legacy = SETTINGS_SEARCH_INDEX.firstOrNull { it.title == item.title }

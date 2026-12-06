@@ -54,6 +54,7 @@ import com.android.bilix.app.core.push.fcm.FcmPushController
 import com.android.bilix.app.core.push.fcm.FcmTokenResult
 import com.android.bilix.app.core.push.unifiedpush.UnifiedPushDistributorInfo
 import com.android.bilix.app.core.push.unifiedpush.UnifiedPushProtocol
+import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppDialogAction
@@ -79,6 +80,9 @@ fun CustomPushSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+    val initialDeveloperModeEnabled = remember(context) { SettingsManager.isDeveloperModeEnabledSync(context) }
+    val developerModeEnabled by remember(context) { SettingsManager.getDeveloperModeEnabled(context) }
+        .collectAsStateWithLifecycle(initialValue = initialDeveloperModeEnabled)
     val destinationCopy = remember { settingsDestinationCopy(SettingsSearchTarget.CUSTOM_PUSH) }
     val configFlow = remember(context) { PushConfigStore.observeConfig(context) }
     val config by configFlow.collectAsStateWithLifecycle(initialValue = CustomPushConfig())
@@ -481,19 +485,21 @@ fun CustomPushSettingsScreen(onBack: () -> Unit) {
                     onClick = { showRotateKeyConfirm = true },
                     iconTint = AppContentColors.secondaryText(),
                 )
-                AppPreferenceDivider()
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.DISCLAIMER),
-                    title = "允许明文调试",
-                    subtitle = "默认关闭且强制拒绝明文包；仅建议在可信内网临时联调时开启",
-                    checked = config.allowPlaintext,
-                    onCheckedChange = { allow ->
-                        scope.launch {
-                            PushConfigStore.setAllowPlaintext(context, allow)
-                        }
-                    },
-                    iconTint = AppContentColors.secondaryText(),
-                )
+                if (developerModeEnabled) {
+                    AppPreferenceDivider()
+                    AppSwitchPreference(
+                        icon = rememberSettingsSemanticIcon(SettingsIconRole.DISCLAIMER),
+                        title = "允许明文调试",
+                        subtitle = "默认关闭且强制拒绝明文包；仅建议在可信内网临时联调时开启",
+                        checked = config.allowPlaintext,
+                        onCheckedChange = { allow ->
+                            scope.launch {
+                                PushConfigStore.setAllowPlaintext(context, allow)
+                            }
+                        },
+                        iconTint = AppContentColors.secondaryText(),
+                    )
+                }
                 AppPreferenceDivider()
                 AppPreference(
                     icon = rememberSettingsSemanticIcon(SettingsIconRole.COPY_TEXT),

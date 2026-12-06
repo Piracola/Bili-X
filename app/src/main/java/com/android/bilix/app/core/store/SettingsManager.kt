@@ -4790,6 +4790,27 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_SEARCH_DISCOVER_SECTION_ENABLED] = value
         }
     }
+
+    // 开发者选项：连点关于页版本号 7 次开启，落盘保存并提供同步读取。
+    private val KEY_DEVELOPER_MODE_ENABLED = booleanPreferencesKey("developer_mode_enabled")
+    private const val DEVELOPER_MODE_CACHE_PREFS = "developer_mode_cache"
+    private const val DEVELOPER_MODE_CACHE_KEY_ENABLED = "developer_mode_enabled"
+
+    fun getDeveloperModeEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[KEY_DEVELOPER_MODE_ENABLED] ?: false }
+
+    fun isDeveloperModeEnabledSync(context: Context): Boolean =
+        context.getSharedPreferences(DEVELOPER_MODE_CACHE_PREFS, Context.MODE_PRIVATE)
+            .getBoolean(DEVELOPER_MODE_CACHE_KEY_ENABLED, false)
+
+    suspend fun setDeveloperModeEnabled(context: Context, value: Boolean) {
+        context.settingsDataStore.edit { preferences -> preferences[KEY_DEVELOPER_MODE_ENABLED] = value }
+        context.getSharedPreferences(DEVELOPER_MODE_CACHE_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(DEVELOPER_MODE_CACHE_KEY_ENABLED, value)
+            .apply()
+    }
+
     
     //  [新增] --- 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
     fun getBottomBarLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data

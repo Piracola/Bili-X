@@ -21,6 +21,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.R
@@ -29,6 +30,7 @@ import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 import com.android.bilix.app.core.ui.components.AppLazyColumn
 import com.android.bilix.app.core.ui.animation.LocalAppNavigationEntranceReady
 import com.android.bilix.app.core.ui.animation.EntranceGroup
+import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.feature.settings.SettingsPageScrollHost
 import com.android.bilix.app.feature.settings.SettingsRootCategory
@@ -109,11 +111,16 @@ fun SettingsSearchScreen(
         val foldableUnfoldEffectSupported = com.android.bilix.app.core.ui.foldable.rememberFoldableUnfoldEffectSupported(
             adaptiveInfo = com.android.bilix.app.core.util.LocalAppWindowAdaptiveInfo.current,
         )
-        val searchResults = remember(searchQuery, foldableUnfoldEffectSupported) {
+        val context = LocalContext.current
+        val initialDeveloperModeEnabled = remember(context) { SettingsManager.isDeveloperModeEnabledSync(context) }
+        val developerModeEnabled by remember(context) { SettingsManager.getDeveloperModeEnabled(context) }
+            .collectAsStateWithLifecycle(initialValue = initialDeveloperModeEnabled)
+        val searchResults = remember(searchQuery, foldableUnfoldEffectSupported, developerModeEnabled) {
             resolveSettingsSearchResults(
                 query = searchQuery,
                 maxResults = Int.MAX_VALUE,
                 includeFoldableUnfoldSettings = foldableUnfoldEffectSupported,
+                includeDeveloperSettings = developerModeEnabled,
             )
         }
         AppLazyColumn(
