@@ -74,35 +74,6 @@ internal fun DanmakuCompactColorGrid(
     }
 }
 
-@Composable
-internal fun DanmakuColorOptions(
-    selectedColor: Int,
-    onColorSelected: (Int) -> Unit,
-    onCustomColor: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val options = danmakuSendColorOptions()
-    Row(
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        options.forEach { option ->
-            DanmakuColorSwatchItem(
-                colorInt = option.value,
-                label = option.label,
-                selected = selectedColor == option.value,
-                onClick = { onColorSelected(option.value) },
-                swatchSize = 36.dp,
-                unselectedBorderColor = MaterialTheme.colorScheme.outline,
-            )
-        }
-        AppFilterChip(
-            selected = selectedColor >= 0 && options.none { it.value == selectedColor },
-            onClick = onCustomColor,
-            label = { AppText("自定义") },
-        )
-    }
-}
 
 @Composable
 internal fun DanmakuColorSwatchItem(

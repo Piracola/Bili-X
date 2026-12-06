@@ -44,7 +44,3 @@ internal fun buildReplyCommentImageSpec(
         generatedAtText = generatedAt
     )
 }
-
-suspend fun saveReplyCommentImageToGallery(context: Context, item: ReplyItem): Boolean = withContext(Dispatchers.IO) {
-    try { com.android.bilix.app.feature.share.saveShareImageDocument(context, com.android.bilix.app.feature.share.replyShareDocument(item)) } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled } catch (_: Exception) { false }
-}

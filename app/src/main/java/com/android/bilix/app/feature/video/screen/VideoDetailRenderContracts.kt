@@ -110,13 +110,3 @@ internal data class VideoDetailCommentActions(
     val toggleTopComment: (ReplyItem) -> Unit,
     val checkCommentFraud: (ReplyItem) -> Unit
 )
-
-@Immutable
-internal data class VideoDetailNavigationActions(
-    val back: () -> Unit,
-    val home: () -> Unit,
-    val toggleFullscreen: () -> Unit,
-    val enterPortraitFullscreen: () -> Unit,
-    val enterPip: () -> Unit,
-    val navigateToAudioMode: () -> Unit
-)

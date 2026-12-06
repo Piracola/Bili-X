@@ -332,11 +332,6 @@ internal fun mapReturnPlayerModeToCoverOwnershipHint(
     }
 }
 
-/**
- * 次要内容 yield 终点（与 timeline 对齐），供测试与接线引用。
- */
-internal val VIDEO_DETAIL_RETURN_SECONDARY_YIELD_END: Float =
-    VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_END
 
 
 /**

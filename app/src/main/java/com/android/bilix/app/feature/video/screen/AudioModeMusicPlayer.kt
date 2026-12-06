@@ -391,22 +391,6 @@ internal fun AudioModeMusicPlayer(
         }
     }
 
-    // ---- 播放历史记录与冷启动续播 ----
-    val historyScope = rememberCoroutineScope()
-    LaunchedEffect(info.bvid, info.cid) {
-        PlayHistoryStore.record(
-            context = context,
-            entry = PlayHistoryEntry(
-                bvid = info.bvid,
-                cid = info.cid,
-                title = displayTitle,
-                cover = info.pic,
-                owner = info.owner.name,
-                durationSec = 0L,
-                lastPlayedAtMs = System.currentTimeMillis()
-            )
-        )
-    }
     // 播放中每 5 秒保存续播会话，供「启动自动播放」使用
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(player, playback.isPlaying, info.bvid, info.cid, lifecycleOwner) {

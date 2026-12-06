@@ -65,9 +65,6 @@ enum class VideoAspectRatio(
     SCALE_DOWN("限制", 103, playerResizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT);
 
     companion object {
-        fun fromResizeMode(mode: Int): VideoAspectRatio {
-            return entries.find { it.resizeMode == mode } ?: FIT
-        }
     }
 }
 

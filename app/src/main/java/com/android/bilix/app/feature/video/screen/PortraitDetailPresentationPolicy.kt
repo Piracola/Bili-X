@@ -121,8 +121,6 @@ internal fun shouldAnimateStandalonePortraitPager(
 ): Boolean {
     @Suppress("UNUSED_PARAMETER")
     val ignored = useSharedPlayer
-    @Suppress("UNUSED_PARAMETER")
-    val ignoredDirectEntry = directPortraitEntry
     return false
 }
 

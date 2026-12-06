@@ -55,9 +55,6 @@ import com.android.bilix.app.feature.video.ui.feedback.VideoActionCountRequests
 import com.android.bilix.app.feature.video.ui.feedback.VideoActionCountText
 import com.android.bilix.app.feature.video.ui.feedback.rememberVideoTriplePressState
 
-internal fun shouldStartPortraitTriplePress(longPressConfirmed: Boolean): Boolean {
-    return longPressConfirmed
-}
 
 internal fun shouldCancelPortraitTriplePressOnRelease(
     isTriplePressing: Boolean,

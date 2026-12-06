@@ -245,8 +245,6 @@ internal fun VideoShareSheet(
         return
     }
 
-    @Suppress("UNUSED_VARIABLE")
-    val ignoredGlassSource = glassSource
     val panelScrollState = rememberScrollState()
     val actionsEnabled = !switchingSheet && sharingTarget == null && !savingCardToGallery
     val resultHaptic = com.android.bilix.app.core.util.rememberHapticFeedback(AppHapticScene.RESULTS)

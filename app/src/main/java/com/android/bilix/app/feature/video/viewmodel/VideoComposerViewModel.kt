@@ -49,9 +49,6 @@ class VideoComposerViewModel : ViewModel() {
         _events.send(VideoComposerEvent.CommentSent)
     }
 
-    internal suspend fun notifyDanmakuSent() {
-        _events.send(VideoComposerEvent.DanmakuSent)
-    }
 
     override fun onCleared() {
         mentionSearchJob?.cancel()

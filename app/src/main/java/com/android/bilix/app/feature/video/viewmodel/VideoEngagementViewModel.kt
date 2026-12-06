@@ -913,9 +913,6 @@ class VideoEngagementViewModel(
         }
     }
 
-    fun dismissTripleCelebration() {
-        cancelTripleCelebration(_uiState.value.tripleCelebrationId)
-    }
 
     fun completeTripleCelebration(celebrationId: Long) {
         _uiState.update {
