@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.home.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -11,7 +12,6 @@ import com.android.bilix.app.core.ui.icons.miuix.extended.ContactsCircle
 import com.android.bilix.app.core.ui.icons.miuix.extended.Favorites
 import com.android.bilix.app.core.ui.icons.miuix.extended.Folder
 import com.android.bilix.app.core.ui.icons.miuix.extended.GridView
-import com.android.bilix.app.core.ui.icons.miuix.extended.Home
 import com.android.bilix.app.core.ui.icons.miuix.extended.Music
 import com.android.bilix.app.core.ui.icons.miuix.extended.Notes
 import com.android.bilix.app.core.ui.icons.miuix.extended.Play
@@ -117,29 +117,63 @@ private fun resolveMiuixNavigationFilledResource(role: HomeNavigationIconRole): 
 }
 
 /**
- * 底栏与侧栏的选中态和未选中态共用字形，由颜色、胶囊和标签字重表达选中状态。
+ * 底栏与侧栏的图标资源：同一套导航图标提供两个槽位，
+ * 未选中用描边（Regular），选中用实心（Fill）。
+ * 选中状态由调用方传入的真实 [selected] 决定，不从样式名或资源名推断。
  * 顶部分区仍沿用 [resolveMiuixPreferredHomeNavigationIcon] 的共享映射。
  */
-@Suppress("UNUSED_PARAMETER")
+@DrawableRes
+internal fun resolveHomeNavigationIconResource(
+    item: BottomNavItem,
+    selected: Boolean,
+): Int = when (item) {
+    BottomNavItem.HOME ->
+        if (selected) R.drawable.nav_icon_home_filled else R.drawable.nav_icon_home_outline
+    BottomNavItem.DYNAMIC ->
+        if (selected) R.drawable.nav_icon_dynamic_filled else R.drawable.nav_icon_dynamic_outline
+    BottomNavItem.STORY ->
+        if (selected) R.drawable.nav_icon_story_filled else R.drawable.nav_icon_story_outline
+    BottomNavItem.HISTORY ->
+        if (selected) R.drawable.nav_icon_history_filled else R.drawable.nav_icon_history_outline
+    BottomNavItem.LISTEN_VIDEO ->
+        if (selected) R.drawable.nav_icon_listen_video_filled else R.drawable.nav_icon_listen_video_outline
+    BottomNavItem.PROFILE ->
+        if (selected) R.drawable.nav_icon_profile_filled else R.drawable.nav_icon_profile_outline
+    BottomNavItem.FAVORITE ->
+        if (selected) R.drawable.nav_icon_favorite_filled else R.drawable.nav_icon_favorite_outline
+    BottomNavItem.FAVORITE_SUBSCRIBED ->
+        if (selected) R.drawable.nav_icon_favorite_subscribed_filled
+        else R.drawable.nav_icon_favorite_subscribed_outline
+    BottomNavItem.SUBSCRIPTIONS ->
+        if (selected) R.drawable.nav_icon_subscriptions_filled else R.drawable.nav_icon_subscriptions_outline
+    BottomNavItem.LIVE ->
+        if (selected) R.drawable.nav_icon_live_filled else R.drawable.nav_icon_live_outline
+    BottomNavItem.WATCHLATER ->
+        if (selected) R.drawable.nav_icon_watchlater_filled else R.drawable.nav_icon_watchlater_outline
+    BottomNavItem.SETTINGS ->
+        if (selected) R.drawable.nav_icon_settings_filled else R.drawable.nav_icon_settings_outline
+    BottomNavItem.PLUGINS ->
+        if (selected) R.drawable.nav_icon_plugins_filled else R.drawable.nav_icon_plugins_outline
+}
+
+/**
+ * 底栏「侧栏」入口的 Phosphor 图标对：未选中描边（Regular），选中实心（Fill）。
+ * 之前的 Material / miuix 分支在这里给出两套不同图形，现在两套主题共用同一对图标。
+ */
+@DrawableRes
+internal fun resolveHomeNavigationSidebarIconResource(selected: Boolean): Int =
+    if (selected) R.drawable.nav_icon_sidebar_filled else R.drawable.nav_icon_sidebar_outline
+
+/** 底栏「搜索」入口的 Phosphor 图标对：未选中描边（Regular），选中实心（Fill）。 */
+@DrawableRes
+internal fun resolveHomeNavigationSearchIconResource(selected: Boolean): Int =
+    if (selected) R.drawable.nav_icon_search_filled else R.drawable.nav_icon_search_outline
+
 @Composable
 internal fun resolveMiuixBottomNavigationIcon(
     item: BottomNavItem,
     selected: Boolean,
-): ImageVector = when (item) {
-    BottomNavItem.HOME -> MiuixIcons.Regular.Home
-    BottomNavItem.DYNAMIC -> MiuixIcons.Regular.Community
-    BottomNavItem.STORY -> MiuixIcons.Regular.Play
-    BottomNavItem.HISTORY -> ImageVector.vectorResource(R.drawable.bp_nav_history_outline_24)
-    BottomNavItem.LISTEN_VIDEO -> MiuixIcons.Regular.Music
-    BottomNavItem.PROFILE -> MiuixIcons.Regular.ContactsCircle
-    BottomNavItem.FAVORITE -> MiuixIcons.Regular.Favorites
-    BottomNavItem.FAVORITE_SUBSCRIBED -> MiuixIcons.Regular.Tasks
-    BottomNavItem.SUBSCRIPTIONS -> MiuixIcons.Regular.Notes
-    BottomNavItem.LIVE -> MiuixIcons.Regular.Recording
-    BottomNavItem.WATCHLATER -> MiuixIcons.Regular.Stopwatch
-    BottomNavItem.SETTINGS -> MiuixIcons.Regular.Settings
-    BottomNavItem.PLUGINS -> MiuixIcons.Regular.Folder
-}
+): ImageVector = ImageVector.vectorResource(resolveHomeNavigationIconResource(item, selected))
 
 @Composable
 private fun resolveMiuixHomeNavigationIcon(

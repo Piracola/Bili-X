@@ -2937,7 +2937,7 @@ private fun MaterialBottomBar(
                         icon = {
                             if (showIcon) {
                                 AppIcon(
-                                    imageVector = Icons.AutoMirrored.Outlined.MenuOpen,
+                                    imageVector = resolveSharedBottomBarSidebarIcon(selected = false),
                                     contentDescription = sidebarLabel
                                 )
                             } else {
@@ -3160,7 +3160,7 @@ private fun OfficialMd3FloatingToolbarContent(
                     },
                 ) {
                     AppIcon(
-                        imageVector = Icons.AutoMirrored.Outlined.MenuOpen,
+                        imageVector = resolveSharedBottomBarSidebarIcon(selected = false),
                         contentDescription = stringResource(R.string.sidebar_toggle),
                     )
                 }
@@ -3174,7 +3174,9 @@ private fun OfficialMd3FloatingToolbarContent(
                         colors = buttonColors,
                     ) {
                         AppIcon(
-                            imageVector = Icons.Outlined.Search,
+                            imageVector = ImageVector.vectorResource(
+                                resolveHomeNavigationSearchIconResource(isSearchSelected)
+                            ),
                             contentDescription = null,
                         )
                         Spacer(Modifier.width(8.dp))
@@ -3223,7 +3225,9 @@ private fun OfficialMd3FloatingToolbarContent(
                                     )
                                 }
                                 AppIcon(
-                                    imageVector = Icons.Outlined.Search,
+                                    imageVector = ImageVector.vectorResource(
+                                        resolveHomeNavigationSearchIconResource(isSearchSelected)
+                                    ),
                                     contentDescription = searchLabel,
                                 )
                             }
@@ -3685,11 +3689,9 @@ private fun MiuixBottomBar(
             }
 
             if (dockedInlineSearch) {
-                val searchIcon = if (sharedBarIconStyle == SharedFloatingBottomBarIconStyle.MIUIX) {
-                    MiuixIcons.Search
-                } else {
-                    Icons.Outlined.Search
-                }
+                val searchIcon = ImageVector.vectorResource(
+                    resolveHomeNavigationSearchIconResource(isSearchSelected)
+                )
                 val onSearchTap = {
                     performMaterialBottomBarTap(
                         haptic = haptic,
@@ -3739,7 +3741,7 @@ private fun MiuixBottomBar(
                             onClick = onToggleSidebar
                         )
                     },
-                    icon = resolveSharedBottomBarSidebarIcon(sharedBarIconStyle),
+                    icon = resolveSharedBottomBarSidebarIcon(selected = false),
                     label = sidebarLabel,
                     showIcon = showIcon,
                     showText = showText,
@@ -4714,21 +4716,19 @@ private fun BiliPaiFloatingBottomBarChrome(
                             }
 
                             if (hasInlineSearch && onInlineSearchClick != null) {
-                                val inlineSearchIcon = if (iconStyle == SharedFloatingBottomBarIconStyle.MIUIX) {
-                                    MiuixIcons.Search
-                                } else {
-                                    Icons.Outlined.Search
-                                }
                                 FloatingBottomBarItem(
                                     onClick = onInlineSearchClick,
                                     selected = isSearchSelected,
                                     itemIndex = inlineSearchIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
                                 ) {
+                                    // 图标与文字共用同一个选中值：都在内容槽内读取，避免两者状态不一致。
+                                    val searchSelected =
+                                        isSearchSelected || LocalFloatingBottomBarActiveContent.current
                                     FloatingBottomBarTabVisual(
                                         item = null,
                                         label = "搜索",
-                                        selected = isSearchSelected || LocalFloatingBottomBarActiveContent.current,
+                                        selected = searchSelected,
                                         showIcon = showIcon,
                                         showText = showText,
                                         iconStyle = iconStyle,
@@ -4738,7 +4738,9 @@ private fun BiliPaiFloatingBottomBarChrome(
                                         labelScrimAlpha = skinContentColors.labelScrimAlpha,
                                         hasSkinArtwork = !uiSkinDecoration?.bottomTrimImagePath.isNullOrBlank(),
                                         reminderBadgeText = null,
-                                        customIcon = inlineSearchIcon,
+                                        customIcon = ImageVector.vectorResource(
+                                            resolveHomeNavigationSearchIconResource(searchSelected)
+                                        ),
                                     )
                                 }
                             }
@@ -5047,11 +5049,7 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
                 )
             } else if (item == null) {
                 AppIcon(
-                    imageVector = if (iconStyle == SharedFloatingBottomBarIconStyle.MIUIX) {
-                        resolveMiuixPreferredHomeNavigationIcon(tabId = "PARTITION")
-                    } else {
-                        Icons.AutoMirrored.Outlined.MenuOpen
-                    },
+                    imageVector = resolveSharedBottomBarSidebarIcon(selected = selected),
                     contentDescription = label,
                     tint = contentColor
                 )
@@ -6225,21 +6223,7 @@ private fun RowScope.AndroidNativeBottomBarItem(
 internal fun resolveMaterialBottomBarIcon(
     item: BottomNavItem,
     selected: Boolean
-): ImageVector = when (item) {
-    BottomNavItem.HOME -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
-    BottomNavItem.DYNAMIC -> if (selected) Icons.Filled.Notifications else Icons.Outlined.NotificationsNone
-    BottomNavItem.STORY -> if (selected) Icons.Filled.PlayCircle else Icons.Outlined.PlayCircleOutline
-    BottomNavItem.HISTORY -> if (selected) Icons.Filled.History else Icons.Outlined.History
-    BottomNavItem.LISTEN_VIDEO -> if (selected) Icons.Filled.LibraryMusic else Icons.Outlined.LibraryMusic
-    BottomNavItem.PROFILE -> if (selected) Icons.Filled.Person else Icons.Outlined.Person
-    BottomNavItem.FAVORITE -> if (selected) Icons.Filled.CollectionsBookmark else Icons.Outlined.CollectionsBookmark
-    BottomNavItem.FAVORITE_SUBSCRIBED -> if (selected) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder
-    BottomNavItem.SUBSCRIPTIONS -> ImageVector.vectorResource(R.drawable.ms_rss_feed_24)
-    BottomNavItem.LIVE -> if (selected) BottomBarLiveIconFilled else BottomBarLiveIconOutlined
-    BottomNavItem.WATCHLATER -> if (selected) Icons.Filled.WatchLater else Icons.Outlined.WatchLater
-    BottomNavItem.SETTINGS -> if (selected) Icons.Filled.Settings else Icons.Outlined.Settings
-    BottomNavItem.PLUGINS -> if (selected) Icons.Filled.Extension else Icons.Outlined.Extension
-}
+): ImageVector = ImageVector.vectorResource(resolveHomeNavigationIconResource(item, selected))
 
 @Composable
 internal fun resolveHomeNavigationBarIcon(
@@ -6259,12 +6243,8 @@ private fun resolveSharedBottomBarIcon(
 
 @Composable
 private fun resolveSharedBottomBarSidebarIcon(
-    iconStyle: SharedFloatingBottomBarIconStyle
-): ImageVector = when (iconStyle) {
-    SharedFloatingBottomBarIconStyle.MATERIAL -> Icons.AutoMirrored.Outlined.MenuOpen
-    SharedFloatingBottomBarIconStyle.MIUIX ->
-        resolveMiuixPreferredHomeNavigationIcon(tabId = "PARTITION")
-}
+    selected: Boolean
+): ImageVector = ImageVector.vectorResource(resolveHomeNavigationSidebarIconResource(selected))
 
 @Composable
 private fun BottomBarBlendedMiuixIcon(
