@@ -478,7 +478,7 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.material)
     implementation(libs.miuix.squircle)
-    implementation(libs.miuix.icons)
+    // miuix 图标已统一到 Lucide，不再依赖 miuix-icons-android。
     implementation(project(":miuix-navigation"))
     // 图标扩展库 (全屏、设置图标等)
     implementation(project(":material-icons"))
