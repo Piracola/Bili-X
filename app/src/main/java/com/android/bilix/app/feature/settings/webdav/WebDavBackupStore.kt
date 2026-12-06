@@ -6,22 +6,37 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.android.bilix.app.core.util.Logger
 import com.android.bilix.app.feature.settings.backup.AppBackupScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private val Context.webDavBackupDataStore by preferencesDataStore(name = "webdav_backup_prefs")
 
-/** 备份范围以逗号分隔的枚举名落盘，重开页面后保持用户选择。 */
+private const val TAG = "WebDavBackupStore"
+
+/**
+ * 备份范围用 AppBackupScope.id（稳定标识）落盘，避免枚举常量改名后静默丢项；
+ * 读取时兼容早期按枚举名写入的数据。
+ */
 private fun encodeBackupScopes(scopes: Set<AppBackupScope>): String =
-    scopes.joinToString(",") { it.name }
+    scopes.joinToString(",") { it.id }
 
 private fun decodeBackupScopes(raw: String?): Set<AppBackupScope> {
-    val parsed = raw.orEmpty()
-        .split(",")
-        .mapNotNull { name -> AppBackupScope.entries.firstOrNull { it.name == name } }
-        .toSet()
-    return parsed.ifEmpty { AppBackupScope.entries.toSet() }
+    if (raw == null) return AppBackupScope.entries.toSet()
+    val tokens = raw.split(",").map(String::trim).filter(String::isNotEmpty)
+    if (tokens.isEmpty()) return AppBackupScope.entries.toSet()
+    val matched = tokens.mapNotNull { token ->
+        AppBackupScope.entries.firstOrNull { it.id == token || it.name == token }
+    }
+    if (matched.size == tokens.size) return matched.toSet()
+    if (matched.isNotEmpty()) {
+        Logger.w(TAG, "部分备份范围无法解析：$raw")
+        return matched.toSet()
+    }
+    // 键存在但完全无法解析时不静默扩大范围，回退到不含个人数据的范围。
+    Logger.w(TAG, "备份范围无法解析，回退为设置+插件：$raw")
+    return setOf(AppBackupScope.SETTINGS, AppBackupScope.PLUGINS)
 }
 
 data class WebDavBackupConfig(
