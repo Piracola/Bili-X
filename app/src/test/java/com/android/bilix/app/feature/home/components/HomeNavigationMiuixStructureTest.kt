@@ -31,7 +31,10 @@ class HomeNavigationMiuixStructureTest {
 
         assertTrue(source.contains("enum class BottomNavItem"))
         assertTrue(source.contains("internal fun resolveMaterialBottomBarIcon("))
-        assertTrue(source.contains("if (selected) Icons.Filled.Home else Icons.Outlined.Home"))
+        // MD3 与 miuix 两套入口共用同一套 Phosphor 导航图标对，按真实 selected 取 Regular/Fill。
+        assertTrue(
+            source.contains("ImageVector.vectorResource(resolveHomeNavigationIconResource(item, selected))")
+        )
         assertFalse(source.contains("CupertinoIcons"))
         assertFalse(source.contains("val selectedIcon:"))
         assertFalse(source.contains("val unselectedIcon:"))
@@ -55,8 +58,17 @@ class HomeNavigationMiuixStructureTest {
         assertTrue(source.contains("resolveHomeNavigationBarIcon("))
         assertTrue(floatingSource.contains("LocalFloatingBottomBarActiveContent provides true"))
         assertTrue(source.contains("resolveMiuixBottomNavigationIcon(item, selected)"))
-        assertTrue(iconPolicySource.contains("BottomNavItem.HOME -> MiuixIcons.Regular.Home"))
-        assertTrue(iconPolicySource.contains("BottomNavItem.SETTINGS -> MiuixIcons.Regular.Settings"))
+        // 底栏与侧栏的图标对由 resolveHomeNavigationIconResource 提供：未选中描边、选中实心。
+        assertTrue(
+            iconPolicySource.contains(
+                "if (selected) R.drawable.nav_icon_home_filled else R.drawable.nav_icon_home_outline"
+            )
+        )
+        assertTrue(
+            iconPolicySource.contains(
+                "if (selected) R.drawable.nav_icon_settings_filled else R.drawable.nav_icon_settings_outline"
+            )
+        )
         assertTrue(iconPolicySource.contains("HomeNavigationIconRole.LIVE -> MiuixIcons.Light.Recording"))
         assertTrue(iconPolicySource.contains("HomeNavigationIconRole.HOME -> R.drawable.ms_home_fill_24"))
         assertTrue(iconPolicySource.contains("HomeNavigationIconRole.HISTORY -> R.drawable.ms_history_fill_24"))

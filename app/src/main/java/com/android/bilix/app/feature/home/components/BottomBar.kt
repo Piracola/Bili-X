@@ -22,6 +22,7 @@ import com.android.bilix.app.core.ui.components.AppNavigationBarItem
 import com.android.bilix.app.core.ui.components.AppPlatformNavigationBar
 import com.android.bilix.app.core.ui.components.AppPlatformNavigationBarDisplayMode
 import com.android.bilix.app.core.ui.components.AppPlatformNavigationBarItem
+import com.android.bilix.app.core.ui.components.appDesktopFocusableItemVisuals
 import com.android.bilix.app.core.ui.components.AppSurface
 
 import com.android.bilix.app.core.ui.OpticalContrastPalette
@@ -45,7 +46,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.combinedClickable  // [新增] 组合点击支持
 import androidx.compose.foundation.ExperimentalFoundationApi // [新增]
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -63,31 +63,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.automirrored.outlined.MenuOpen
-import com.android.bilix.app.core.ui.icons.filled.Bookmark
-import com.android.bilix.app.core.ui.icons.filled.CollectionsBookmark
-import com.android.bilix.app.core.ui.icons.filled.Extension
-import com.android.bilix.app.core.ui.icons.filled.History
-import com.android.bilix.app.core.ui.icons.filled.Home
-import com.android.bilix.app.core.ui.icons.filled.LiveTv
-import com.android.bilix.app.core.ui.icons.filled.LibraryMusic
-import com.android.bilix.app.core.ui.icons.filled.Notifications
-import com.android.bilix.app.core.ui.icons.filled.Person
-import com.android.bilix.app.core.ui.icons.filled.PlayCircle
-import com.android.bilix.app.core.ui.icons.outlined.BookmarkBorder
-import com.android.bilix.app.core.ui.icons.filled.Settings
-import com.android.bilix.app.core.ui.icons.filled.WatchLater
-import com.android.bilix.app.core.ui.icons.outlined.CollectionsBookmark
-import com.android.bilix.app.core.ui.icons.outlined.Extension
-import com.android.bilix.app.core.ui.icons.outlined.History
-import com.android.bilix.app.core.ui.icons.outlined.Home
-import com.android.bilix.app.core.ui.icons.outlined.LiveTv
-import com.android.bilix.app.core.ui.icons.outlined.LibraryMusic
-import com.android.bilix.app.core.ui.icons.outlined.NotificationsNone
-import com.android.bilix.app.core.ui.icons.outlined.Person
-import com.android.bilix.app.core.ui.icons.outlined.PlayCircleOutline
 import com.android.bilix.app.core.ui.icons.outlined.Search
-import com.android.bilix.app.core.ui.icons.outlined.Settings
-import com.android.bilix.app.core.ui.icons.outlined.WatchLater
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.appSearchElasticPress
 import com.android.bilix.app.core.ui.components.appElasticPress
@@ -136,7 +112,6 @@ import androidx.compose.ui.graphics.graphicsLayer  //  晃动动画
 import androidx.compose.ui.graphics.shadow.Shadow as ComposeShadow
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -145,6 +120,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
@@ -1559,11 +1535,15 @@ internal fun Md3BottomBarDisplayMode.toAppPlatformNavigationDisplayMode(): AppPl
     }
 }
 
-/** Official [MiuixNavigationBarItem] cannot host skin bitmaps or label scrims. */
+/**
+ * Official [MiuixNavigationBarItem] cannot host skin bitmaps or label scrims, nor a custom icon
+ * size / label weight, so 「图标 + 文字」模式改走 [MiuixDockedBottomBarItem]。
+ */
 internal fun shouldUseMiuixOfficialNavigationBarItem(
     skinIconPath: String?,
-    labelScrimAlpha: Float
-): Boolean = skinIconPath == null && labelScrimAlpha <= 0f
+    labelScrimAlpha: Float,
+    iconAndText: Boolean = false
+): Boolean = skinIconPath == null && labelScrimAlpha <= 0f && !iconAndText
 
 internal fun resolveMiuixDockedBottomBarItemColor(
     selected: Boolean,
@@ -2892,7 +2872,12 @@ private fun MaterialBottomBar(
                                         MaterialBottomBarAnimatedIcon(
                                             item = item,
                                             selected = currentItem == item,
-                                            contentDescription = itemContentDescription
+                                            contentDescription = itemContentDescription,
+                                            iconSize = if (showIcon && showText) {
+                                                resolveBottomBarIconAndTextIconSize()
+                                            } else {
+                                                AppSpacingTokens.ExtraLarge
+                                            }
                                         )
                                     }
                                 }
@@ -2904,6 +2889,11 @@ private fun MaterialBottomBar(
                             {
                                 AppText(
                                     text = itemLabel,
+                                    fontWeight = if (showIcon) {
+                                        resolveBottomBarIconAndTextLabelWeight(currentItem == item)
+                                    } else {
+                                        null
+                                    },
                                     modifier = Modifier.bottomBarSkinLabelScrim(
                                         color = skinDockedItemColors.labelScrimColor,
                                         alpha = skinDockedItemColors.labelScrimAlpha
@@ -2938,7 +2928,14 @@ private fun MaterialBottomBar(
                             if (showIcon) {
                                 AppIcon(
                                     imageVector = resolveSharedBottomBarSidebarIcon(selected = false),
-                                    contentDescription = sidebarLabel
+                                    contentDescription = sidebarLabel,
+                                    modifier = Modifier.size(
+                                        if (showText) {
+                                            resolveBottomBarIconAndTextIconSize()
+                                        } else {
+                                            AppSpacingTokens.ExtraLarge
+                                        }
+                                    )
                                 )
                             } else {
                                 Spacer(modifier = Modifier.size(AppSpacingTokens.None))
@@ -2948,6 +2945,11 @@ private fun MaterialBottomBar(
                             {
                                 AppText(
                                     text = sidebarLabel,
+                                    fontWeight = if (showIcon) {
+                                        resolveBottomBarIconAndTextLabelWeight(selected = false)
+                                    } else {
+                                        null
+                                    },
                                     modifier = Modifier.bottomBarSkinLabelScrim(
                                         color = skinDockedItemColors.labelScrimColor,
                                         alpha = skinDockedItemColors.labelScrimAlpha
@@ -3026,17 +3028,27 @@ private fun OfficialMd3FloatingToolbarContent(
     ) {
         val density = LocalDensity.current
         val labelMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
-        val selectedLabel = resolveBottomNavItemLabel(currentItem, itemLabels)
-        val selectedLabelWidth = if (showIcon && showText && currentItem in visibleItems) {
+        // 测宽要跟实际渲染一致：导航项与搜索入口只会选中其一，字重用选中态字重。
+        val searchEntrySelected = isSearchSelected && onInlineSearchClick != null
+        val navEntrySelected = !isSearchSelected && currentItem in visibleItems
+        val selectedLabel = if (searchEntrySelected) "搜索" else resolveBottomNavItemLabel(currentItem, itemLabels)
+        val selectedLabelWidth = if (showIcon && showText && (searchEntrySelected || navEntrySelected)) {
             with(density) {
                 labelMeasurer.measure(
                     text = selectedLabel,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = resolveBottomBarIconAndTextLabelWeight(selected = true)
+                    ),
                     maxLines = 1,
                     softWrap = false,
                 ).size.width.toDp().value
             }
         } else null
+        val navIconSize = if (showIcon && showText) {
+            resolveBottomBarIconAndTextIconSize()
+        } else {
+            AppSpacingTokens.ExtraLarge
+        }
         val fit = resolveMd3BottomBarFit(
             availableWidthDp = maxWidth.value,
             itemCount = visibleItems.size +
@@ -3064,6 +3076,7 @@ private fun OfficialMd3FloatingToolbarContent(
                         AppIcon(
                             imageVector = resolveMaterialBottomBarIcon(item, selected),
                             contentDescription = if (selected && showText && fit.showSelectedLabel) null else label,
+                            modifier = Modifier.size(navIconSize),
                         )
                     }
                 }
@@ -3076,7 +3089,11 @@ private fun OfficialMd3FloatingToolbarContent(
                     ) {
                         icon()
                         Spacer(Modifier.width(8.dp))
-                        AppText(text = label, maxLines = 1)
+                        AppText(
+                            text = label,
+                            maxLines = 1,
+                            fontWeight = resolveBottomBarIconAndTextLabelWeight(selected = true),
+                        )
                     }
                     // 官方 M3 点按动画：指示底色在选中槽位原地 40%→100% 生长（fastSpatial 弹簧），
                     // 透明度与内容色交叉淡化（defaultEffects），不做跨槽位滑动。
@@ -3126,6 +3143,7 @@ private fun OfficialMd3FloatingToolbarContent(
                                     AppIcon(
                                         imageVector = resolveMaterialBottomBarIcon(item, selected),
                                         contentDescription = label,
+                                        modifier = Modifier.size(navIconSize),
                                     )
                                 }
                             }
@@ -3162,6 +3180,7 @@ private fun OfficialMd3FloatingToolbarContent(
                     AppIcon(
                         imageVector = resolveSharedBottomBarSidebarIcon(selected = false),
                         contentDescription = stringResource(R.string.sidebar_toggle),
+                        modifier = Modifier.size(navIconSize),
                     )
                 }
             }
@@ -3178,9 +3197,14 @@ private fun OfficialMd3FloatingToolbarContent(
                                 resolveHomeNavigationSearchIconResource(isSearchSelected)
                             ),
                             contentDescription = null,
+                            modifier = Modifier.size(navIconSize),
                         )
                         Spacer(Modifier.width(8.dp))
-                        AppText(text = searchLabel, maxLines = 1)
+                        AppText(
+                            text = searchLabel,
+                            maxLines = 1,
+                            fontWeight = resolveBottomBarIconAndTextLabelWeight(selected = true),
+                        )
                     }
                     showIcon -> {
                         val indicatorProgressState = animateFloatAsState(
@@ -3229,6 +3253,7 @@ private fun OfficialMd3FloatingToolbarContent(
                                         resolveHomeNavigationSearchIconResource(isSearchSelected)
                                     ),
                                     contentDescription = searchLabel,
+                                    modifier = Modifier.size(navIconSize),
                                 )
                             }
                         }
@@ -3343,6 +3368,7 @@ private fun MaterialBottomBarAnimatedIcon(
     item: BottomNavItem,
     selected: Boolean,
     contentDescription: String?,
+    iconSize: Dp = AppSpacingTokens.ExtraLarge,
 ) {
     val transform = rememberNavigationSelectionTransform(
         selected = selected,
@@ -3352,7 +3378,7 @@ private fun MaterialBottomBarAnimatedIcon(
     AppIcon(
         imageVector = resolveMaterialBottomBarIcon(item = item, selected = selected),
         contentDescription = contentDescription,
-        modifier = Modifier.graphicsLayer {
+        modifier = Modifier.size(iconSize).graphicsLayer {
             scaleX = transform.scale()
             scaleY = transform.scale()
             rotationZ = transform.rotationDegrees()
@@ -3603,6 +3629,10 @@ private fun MiuixBottomBar(
                 topFraction = 0.35f,
                 bottomFraction = 1f,
             )
+            // 无皮肤且无液态玻璃时沿用 miuix 原生导航项配色，避免改走自定义渲染后图标与文字颜色变化。
+            val nativeBarItemColors = com.android.bilix.app.core.ui.AppInteractionColors
+                .nativeNavigation(com.android.bilix.app.core.ui.AppNavigationColorRole.BAR)
+                ?.takeIf { useNativeSelection }
             val skinItemColors = resolveBottomBarSkinContentColors(
                 selectedColor = uiSkinDecoration?.bottomSelectedTint
                     ?.takeUnless { it == Color.Unspecified }
@@ -3640,7 +3670,8 @@ private fun MiuixBottomBar(
                 if (
                     shouldUseMiuixOfficialNavigationBarItem(
                         skinIconPath = skinIconPath,
-                        labelScrimAlpha = skinItemColors.labelScrimAlpha
+                        labelScrimAlpha = skinItemColors.labelScrimAlpha,
+                        iconAndText = showIcon && showText
                     )
                 ) {
                     AppPlatformNavigationBarItem(
@@ -3677,11 +3708,21 @@ private fun MiuixBottomBar(
                         label = itemLabel,
                         showIcon = showIcon,
                         showText = showText,
-                        selectedColor = skinItemColors.selectedColor,
-                        unselectedColor = skinItemColors.unselectedColor,
+                        selectedColor = nativeBarItemColors?.selectedContent ?: skinItemColors.selectedColor,
+                        unselectedColor = nativeBarItemColors?.unselectedContent ?: skinItemColors.unselectedColor,
                         labelScrimColor = skinItemColors.labelScrimColor,
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
-                        indicatorColor = dockedIndicatorColor,
+                        // 12sp 只补偿本次从 miuix 原生项改走自定义绘制的「图标 + 文字」项；皮肤项沿用原字号。
+                        labelFontSize = if (
+                            showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
+                        ) {
+                            resolveBottomBarIconAndTextLabelFontSize()
+                        } else {
+                            null
+                        },
+                        // 有滑动指示器时由它画选中底色，避免与逐项胶囊叠加；没有时保留逐项胶囊。
+                        modifier = indicator?.itemModifier(index, dockedIndicatorColor) ?: Modifier,
+                        indicatorColor = if (indicator != null) Color.Transparent else dockedIndicatorColor,
                         skinIconPath = skinIconPath,
                         reminderBadgeText = reminderBadgeText
                     )
@@ -3698,7 +3739,13 @@ private fun MiuixBottomBar(
                         onClick = onSearchClick,
                     )
                 }
-                if (shouldUseMiuixOfficialNavigationBarItem(skinIconPath = null, labelScrimAlpha = skinItemColors.labelScrimAlpha)) {
+                if (
+                    shouldUseMiuixOfficialNavigationBarItem(
+                        skinIconPath = null,
+                        labelScrimAlpha = skinItemColors.labelScrimAlpha,
+                        iconAndText = showIcon && showText
+                    )
+                ) {
                     AppPlatformNavigationBarItem(
                         selected = isSearchSelected,
                         onClick = onSearchTap,
@@ -3720,11 +3767,17 @@ private fun MiuixBottomBar(
                         label = "搜索",
                         showIcon = showIcon,
                         showText = showText,
-                        selectedColor = skinItemColors.selectedColor,
-                        unselectedColor = skinItemColors.unselectedColor,
+                        selectedColor = nativeBarItemColors?.selectedContent ?: skinItemColors.selectedColor,
+                        unselectedColor = nativeBarItemColors?.unselectedContent ?: skinItemColors.unselectedColor,
                         labelScrimColor = skinItemColors.labelScrimColor,
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
-                        indicatorColor = dockedIndicatorColor,
+                        labelFontSize = if (showIcon && showText && skinItemColors.labelScrimAlpha <= 0f) {
+                            resolveBottomBarIconAndTextLabelFontSize()
+                        } else {
+                            null
+                        },
+                        modifier = indicator?.itemModifier(bottomBarVisibleItems.size, dockedIndicatorColor) ?: Modifier,
+                        indicatorColor = if (indicator != null) Color.Transparent else dockedIndicatorColor,
                         skinIconPath = null,
                         reminderBadgeText = null,
                     )
@@ -3898,13 +3951,18 @@ private fun RowScope.MiuixDockedBottomBarItem(
     showText: Boolean,
     selectedColor: Color,
     unselectedColor: Color,
+    modifier: Modifier = Modifier,
     labelScrimColor: Color = Color.Transparent,
     labelScrimAlpha: Float = 0f,
     indicatorColor: Color = Color.Transparent,
     skinIconPath: String? = null,
-    reminderBadgeText: String? = null
+    reminderBadgeText: String? = null,
+    labelFontSize: TextUnit? = null
 ) {
-    var isPressed by remember { mutableStateOf(false) }
+    // selectable 同时提供按压态、键盘焦点、无障碍点击与 Role.Tab 选中语义，
+    // 比手写 detectTapGestures 更完整；按压反馈沿用原有的颜色淡出。
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val currentOnClick by rememberUpdatedState(onClick)
     val baseContentColor = resolveMiuixDockedBottomBarItemColor(
         selected = selected,
@@ -3926,22 +3984,17 @@ private fun RowScope.MiuixDockedBottomBarItem(
     val textOnly = !showIcon && showText
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .height(resolveMiuixDockedBottomBarItemHeight(skinIconPath != null))
             .weight(1f)
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onPress = {
-                        isPressed = true
-                        try {
-                            tryAwaitRelease()
-                        } finally {
-                            isPressed = false
-                        }
-                    },
-                    onTap = { currentOnClick() }
-                )
-            },
+            .appDesktopFocusableItemVisuals()
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Tab,
+                onClick = currentOnClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (iconAndText) Arrangement.Top else Arrangement.Center
     ) {
@@ -3963,7 +4016,13 @@ private fun RowScope.MiuixDockedBottomBarItem(
                             imageVector = icon,
                             contentDescription = label,
                             tint = iconTint,
-                            modifier = Modifier.size(AppSpacingTokens.ExtraLarge + AppSpacingTokens.Micro)
+                            modifier = Modifier.size(
+                                if (iconAndText) {
+                                    resolveBottomBarIconAndTextIconSize()
+                                } else {
+                                    AppSpacingTokens.ExtraLarge + AppSpacingTokens.Micro
+                                }
+                            )
                         )
                     }
                     if (showIndicator) {
@@ -3990,12 +4049,18 @@ private fun RowScope.MiuixDockedBottomBarItem(
                 text = label,
                 color = contentColor,
                 textAlign = TextAlign.Center,
-                fontSize = if (textOnly) {
+                fontSize = labelFontSize ?: if (textOnly) {
                     MaterialTheme.typography.labelMedium.fontSize
                 } else {
                     MaterialTheme.typography.labelSmall.fontSize
                 },
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                fontWeight = if (iconAndText) {
+                    resolveBottomBarIconAndTextLabelWeight(selected)
+                } else if (selected) {
+                    FontWeight.Bold
+                } else {
+                    FontWeight.Normal
+                },
                 maxLines = 1,
                 modifier = Modifier.then(
                     if (iconAndText) {
@@ -5016,6 +5081,9 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
     val selectedAlpha = if (selected) 1f else 0f
     val selectionScale = LocalFloatingBottomBarItemSelectionScale.current
     val density = LocalDensity.current
+    // 「图标 + 文字」模式用共享规格放大图标、收窄标签字重；其余模式沿用 24dp 基准。
+    val iconAndText = showIcon && showText
+    val navIconSize = if (iconAndText) resolveBottomBarIconAndTextIconSize() else AppSpacingTokens.ExtraLarge
 
     if (showIcon) {
         Box(
@@ -5045,13 +5113,15 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
                 AppIcon(
                     imageVector = customIcon,
                     contentDescription = label,
-                    tint = contentColor
+                    tint = contentColor,
+                    modifier = Modifier.size(navIconSize)
                 )
             } else if (item == null) {
                 AppIcon(
                     imageVector = resolveSharedBottomBarSidebarIcon(selected = selected),
                     contentDescription = label,
-                    tint = contentColor
+                    tint = contentColor,
+                    modifier = Modifier.size(navIconSize)
                 )
             } else if (iconStyle == SharedFloatingBottomBarIconStyle.MIUIX) {
                 BottomBarBlendedMiuixIcon(
@@ -5060,7 +5130,8 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
                     selectedAlpha = selectedAlpha,
                     contentDescription = label,
                     contentColor = contentColor,
-                    floatingCompactBadge = true
+                    floatingCompactBadge = true,
+                    iconSize = navIconSize
                 )
             } else {
                 BottomBarBlendedMaterialIcon(
@@ -5069,7 +5140,8 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
                     selectedAlpha = selectedAlpha,
                     contentDescription = label,
                     contentColor = contentColor,
-                    floatingCompactBadge = true
+                    floatingCompactBadge = true,
+                    iconSize = navIconSize
                 )
             }
         }
@@ -5090,7 +5162,13 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
                 fontScale = LocalDensity.current.fontScale,
                 typography = MaterialTheme.typography,
             ),
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (showIcon) {
+                resolveBottomBarIconAndTextLabelWeight(selected)
+            } else if (selected) {
+                FontWeight.Bold
+            } else {
+                FontWeight.Medium
+            },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -6253,7 +6331,8 @@ private fun BottomBarBlendedMiuixIcon(
     selectedAlpha: Float,
     contentDescription: String?,
     contentColor: Color,
-    floatingCompactBadge: Boolean = false
+    floatingCompactBadge: Boolean = false,
+    iconSize: Dp = AppSpacingTokens.ExtraLarge
 ) {
     val clampedSelectedAlpha = selectedAlpha.coerceIn(0f, 1f)
     CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -6269,19 +6348,20 @@ private fun BottomBarBlendedMiuixIcon(
                     imageVector = idleIcon,
                     contentDescription = contentDescription,
                     tint = contentColor,
+                    modifier = Modifier.size(iconSize),
                 )
             } else {
                 AppIcon(
                     imageVector = idleIcon,
                     contentDescription = contentDescription,
                     tint = contentColor,
-                    modifier = Modifier.alpha(1f - clampedSelectedAlpha)
+                    modifier = Modifier.size(iconSize).alpha(1f - clampedSelectedAlpha)
                 )
                 AppIcon(
                     imageVector = activeIcon,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.alpha(clampedSelectedAlpha)
+                    modifier = Modifier.size(iconSize).alpha(clampedSelectedAlpha)
                 )
             }
         }
@@ -6295,7 +6375,8 @@ private fun BottomBarBlendedMaterialIcon(
     selectedAlpha: Float,
     contentDescription: String?,
     contentColor: Color,
-    floatingCompactBadge: Boolean = false
+    floatingCompactBadge: Boolean = false,
+    iconSize: Dp = AppSpacingTokens.ExtraLarge
 ) {
     val clampedSelectedAlpha = selectedAlpha.coerceIn(0f, 1f)
     CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -6308,13 +6389,13 @@ private fun BottomBarBlendedMaterialIcon(
                 imageVector = resolveMaterialBottomBarIcon(item, selected = false),
                 contentDescription = contentDescription,
                 tint = contentColor,
-                modifier = Modifier.alpha(1f - clampedSelectedAlpha)
+                modifier = Modifier.size(iconSize).alpha(1f - clampedSelectedAlpha)
             )
             AppIcon(
                 imageVector = resolveMaterialBottomBarIcon(item, selected = true),
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.alpha(clampedSelectedAlpha)
+                modifier = Modifier.size(iconSize).alpha(clampedSelectedAlpha)
             )
         }
     }

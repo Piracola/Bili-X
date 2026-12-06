@@ -14,8 +14,8 @@ internal fun resolveMd3BottomBarFit(
 ): Md3BottomBarFit {
     val count = itemCount.coerceAtLeast(1)
     val buttonsWidth = count * 48f
-    // 选中按钮为 24dp 图标 + 8dp 间距 + 32dp 内边距 + 文字，替换一个 48dp 图标按钮。
-    val labelExtra = selectedLabelWidthDp?.let { it.coerceAtLeast(0f) + 16f } ?: 0f
+    // 选中按钮为 28dp 图标 + 8dp 间距 + 32dp 内边距 + 文字，替换一个 48dp 图标按钮。
+    val labelExtra = selectedLabelWidthDp?.let { it.coerceAtLeast(0f) + 20f } ?: 0f
     val hasLabel = selectedLabelWidthDp != null
     if (availableWidthDp >= buttonsWidth + labelExtra + 24f + (count - 1) * 8f) {
         return Md3BottomBarFit(hasLabel, 12f, 8f)

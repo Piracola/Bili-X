@@ -443,7 +443,12 @@ class BottomBarMiuixStructureTest {
         assertTrue(miuixRendererSource.contains("decoration = uiSkinDecoration"))
         assertTrue(miuixRendererSource.indexOf("DockedBottomBarSkinContainer(") < miuixRendererSource.indexOf("AppPlatformNavigationBar("))
         assertTrue(miuixRendererSource.contains("AppPlatformNavigationBadge {"))
-        assertTrue(miuixRendererSource.contains("indicatorColor = dockedIndicatorColor"))
+        // 有滑动指示器时由它画选中底色、不再叠逐项胶囊；没有时保留逐项胶囊。
+        assertTrue(
+            miuixRendererSource.contains(
+                "indicatorColor = if (indicator != null) Color.Transparent else dockedIndicatorColor"
+            )
+        )
         assertTrue(miuixRendererSource.contains("Modifier.heightIn(min = resolveBottomBarSkinDockHeight())"))
         assertTrue(miuixDockedItemSource.contains("height(resolveMiuixDockedBottomBarItemHeight(skinIconPath != null))"))
         assertFalse(miuixDockedItemSource.contains("height(64.dp)"))
