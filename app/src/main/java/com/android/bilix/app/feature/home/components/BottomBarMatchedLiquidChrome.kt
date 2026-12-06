@@ -59,7 +59,7 @@ internal enum class BottomBarLiquidOrientation {
 /** Narrow render configuration provided once by the navigation root. */
 @Immutable
 internal data class LiquidGlassRenderConfig(
-    val tuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    val tuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     val preset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
     val navigationIconCrossScaleEnabled: Boolean = true,
 )
@@ -183,7 +183,7 @@ internal fun BottomBarMatchedLiquidDock(
     isTransitionRunning: Boolean = false,
     forceLowBlurBudget: Boolean = false,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     isScrollInProgressProvider: () -> Boolean = { false },
     materialScrollProgressOverride: Float? = null,
     materialMotionProgress: Float = 0f,
@@ -234,7 +234,7 @@ internal fun Modifier.bottomBarMatchedLiquidDockSurface(
     isTransitionRunning: Boolean = false,
     forceLowBlurBudget: Boolean = false,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     isScrollInProgressProvider: () -> Boolean = { false },
     materialScrollProgressOverride: Float? = null,
     materialMotionProgress: Float = 0f,
@@ -479,7 +479,7 @@ internal fun BoxScope.BottomBarMatchedLiquidIndicator(
     contentBackdrop: Backdrop?,
     backdrop: Backdrop?,
     indicatorLensSpec: BottomBarBackdropPresetLensSpec,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     effectivePressProgress: Float,
     indicatorIdleSurfaceColor: Color,
     glassEnabled: Boolean,

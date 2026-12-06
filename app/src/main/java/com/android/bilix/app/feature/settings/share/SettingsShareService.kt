@@ -17,7 +17,6 @@ import java.io.File
 import java.time.Instant
 
 internal const val DEFAULT_SETTINGS_SHARE_PROFILE_NAME = "BiliPai 设置分享"
-internal const val LIQUID_GLASS_SETTINGS_SHARE_PROFILE_NAME = "BiliPai 液态玻璃设置"
 private const val DEFAULT_PROFILE_ASSET = "default_settings_profile.json"
 private const val DEFAULT_PROFILE_PREFS = "settings_profile_defaults"
 private const val DEFAULT_PROFILE_APPLIED_KEY = "bundled_default_applied_v1"
@@ -137,30 +136,6 @@ class SettingsShareService(private val context: Context) : SettingsShareServiceC
         )
     }
 
-    internal suspend fun createLiquidGlassExportArtifact(
-        profileName: String = LIQUID_GLASS_SETTINGS_SHARE_PROFILE_NAME,
-    ): SettingsShareExportArtifact =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val profile = buildSettingsShareProfile(
-                profileName = profileName,
-                appVersion = BuildConfig.VERSION_NAME,
-                exportedAtIso = Instant.ofEpochMilli(now).toString(),
-                rawSettings = SettingsManager.exportLiquidGlassShareableSettingsSnapshot(context),
-                definitions = SettingsManager
-                    .getLiquidGlassShareableSettingsEntryDefinitions(),
-                deviceDebug = null,
-            )
-            SettingsShareExportArtifact(
-                fileName = buildLiquidGlassSettingsShareFileName(
-                    appVersion = BuildConfig.VERSION_NAME,
-                    epochMs = now,
-                ),
-                json = json.encodeToString(SettingsShareProfile.serializer(), profile),
-                profile = profile,
-            )
-        }
-
     override suspend fun exportToUri(
         uri: Uri,
         profileName: String,
@@ -189,81 +164,6 @@ class SettingsShareService(private val context: Context) : SettingsShareServiceC
             )
             writeShareArtifactToCache(artifact)
         }
-    }
-
-    suspend fun createLiquidGlassShareUri(): Result<Uri> = withContext(Dispatchers.IO) {
-        runCatching {
-            val artifact = createLiquidGlassExportArtifact()
-            writeShareArtifactToCache(artifact)
-        }
-    }
-
-    private val liquidGlassProfilesDirectory: File
-        get() = File(context.filesDir, "liquid-glass-profiles")
-
-    suspend fun listLiquidGlassProfiles(): List<SavedSettingsProfile> = withContext(Dispatchers.IO) {
-        liquidGlassProfilesDirectory.listFiles().orEmpty()
-            .filter { it.isFile && it.extension == "json" }
-            .mapNotNull { file ->
-                val rawJson = file.readText(Charsets.UTF_8)
-                // A damaged preset must not prevent other saved presets from being used.
-                val profile = try {
-                    decodeProfile(rawJson)
-                } catch (_: kotlinx.serialization.SerializationException) {
-                    return@mapNotNull null
-                }
-                SavedSettingsProfile(profile.profileName, file.name, profile.exportedAtIso)
-            }
-            .sortedByDescending { it.exportedAtIso }
-    }
-
-    suspend fun saveLiquidGlassProfile(name: String): SavedSettingsProfile = withContext(Dispatchers.IO) {
-        val normalizedName = name.trim().take(80).ifBlank { error("预设名称不能为空") }
-        val artifact = createLiquidGlassExportArtifact(normalizedName)
-        val fileName = "${java.util.UUID.randomUUID()}.json"
-        check(liquidGlassProfilesDirectory.isDirectory || liquidGlassProfilesDirectory.mkdirs()) {
-            "无法创建预设目录"
-        }
-        val file = File(liquidGlassProfilesDirectory, fileName)
-        val atomicFile = android.util.AtomicFile(file)
-        val output = atomicFile.startWrite()
-        try {
-            output.write(artifact.json.toByteArray(Charsets.UTF_8))
-            atomicFile.finishWrite(output)
-        } catch (error: Throwable) {
-            atomicFile.failWrite(output)
-            throw error
-        }
-        SavedSettingsProfile(normalizedName, fileName, artifact.profile.exportedAtIso)
-    }
-
-    private fun liquidGlassProfileFile(profile: SavedSettingsProfile): File {
-        val file = File(liquidGlassProfilesDirectory, profile.fileName)
-        require(file.parentFile?.canonicalFile == liquidGlassProfilesDirectory.canonicalFile) {
-            "无效的预设文件"
-        }
-        return file
-    }
-
-    suspend fun restoreLiquidGlassProfile(profile: SavedSettingsProfile): SettingsShareApplyResult =
-        withContext(Dispatchers.IO) {
-            val saved = decodeProfile(liquidGlassProfileFile(profile).readText(Charsets.UTF_8))
-            val allowedKeys = SettingsManager.getLiquidGlassShareableSettingsEntryDefinitions()
-                .mapTo(linkedSetOf()) { it.storageKey }
-            val settings = flattenSettingsShareSections(saved.sections).filterKeys(allowedKeys::contains)
-            require(settings.isNotEmpty()) { "预设没有可恢复的液态玻璃参数" }
-            SettingsManager.applyShareableSettingsSnapshot(context, settings)
-        }
-
-    suspend fun shareLiquidGlassProfile(profile: SavedSettingsProfile): Uri = withContext(Dispatchers.IO) {
-        val rawJson = liquidGlassProfileFile(profile).readText(Charsets.UTF_8)
-        val saved = decodeProfile(rawJson)
-        writeShareArtifactToCache(SettingsShareExportArtifact(profile.fileName, rawJson, saved))
-    }
-
-    suspend fun deleteLiquidGlassProfile(profile: SavedSettingsProfile) = withContext(Dispatchers.IO) {
-        val file = liquidGlassProfileFile(profile)
-        check(!file.exists() || file.delete()) { "无法删除预设" }
     }
 
     private fun writeShareArtifactToCache(artifact: SettingsShareExportArtifact): Uri {
@@ -345,49 +245,6 @@ class SettingsShareService(private val context: Context) : SettingsShareServiceC
                 )
             }
         }
-
-    suspend fun readLiquidGlassImportSession(uri: Uri): Result<SettingsShareImportSession> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val rawJson = context.contentResolver.openInputStream(uri)?.use { input ->
-                    input.bufferedReader(Charsets.UTF_8).readText()
-                } ?: error("无法读取导入文件")
-                val profile = decodeProfile(rawJson)
-                val definitions = SettingsManager.getLiquidGlassShareableSettingsEntryDefinitions()
-                val allowedKeys = definitions.mapTo(linkedSetOf()) { it.storageKey }
-                val filteredSections = filterSettingsShareSections(profile.sections, allowedKeys)
-                if (flattenSettingsShareSections(filteredSections).isEmpty()) {
-                    error("所选文件中没有可导入的液态玻璃设置")
-                }
-                val filteredProfile = profile.copy(sections = filteredSections)
-                SettingsShareImportSession(
-                    profile = filteredProfile,
-                    preview = resolveSettingsShareImportPreview(
-                        profile = filteredProfile,
-                        definitions = definitions,
-                    ),
-                    rawJson = rawJson,
-                )
-            }
-        }
-
-    suspend fun applyLiquidGlassImport(
-        session: SettingsShareImportSession,
-    ): Result<SettingsShareApplyResult> = withContext(Dispatchers.IO) {
-        runCatching {
-            val allowedKeys = SettingsManager.getLiquidGlassShareableSettingsEntryDefinitions()
-                .mapTo(linkedSetOf()) { it.storageKey }
-            val settings = flattenSettingsShareSections(session.profile.sections)
-                .filterKeys(allowedKeys::contains)
-            if (settings.isEmpty()) {
-                error("导入文件中没有可应用的液态玻璃设置")
-            }
-            SettingsManager.applyShareableSettingsSnapshot(
-                context = context,
-                settings = settings,
-            )
-        }
-    }
 
     /** In-memory twin of [readImportSession] used by device transfer (no Uri involved). */
     suspend fun buildTransferImportSession(rawJson: String): Result<SettingsShareImportSession> =

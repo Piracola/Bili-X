@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
-import com.android.bilix.app.core.store.LiquidGlassAdvancedSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,34 +16,32 @@ class BottomBarGlassMaterialPolicyTest {
 
     @Test
     fun `tuned glass scroll animation can be omitted without changing material`() {
+        val tuning = resolveLiquidGlassTuning()
         for (dark in listOf(false, true)) {
-            for (tuningProgress in listOf(0f, 0.5f, 1f)) {
-                val tuning = resolveLiquidGlassTuning(progress = tuningProgress)
-                val resting = resolveBottomBarGlassMaterialSpec(
-                    preset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-                    isDarkTheme = dark,
-                    isScrolling = false,
-                    scrollProgress = 0f,
-                    glassEnabled = true,
-                    motionProgress = 0f,
-                    pressProgress = 0f,
-                    liquidGlassTuning = tuning,
+            val resting = resolveBottomBarGlassMaterialSpec(
+                preset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
+                isDarkTheme = dark,
+                isScrolling = false,
+                scrollProgress = 0f,
+                glassEnabled = true,
+                motionProgress = 0f,
+                pressProgress = 0f,
+                liquidGlassTuning = tuning,
+            )
+            for (scrollProgress in listOf(0.1f, 0.5f, 1f)) {
+                assertEquals(
+                    resting,
+                    resolveBottomBarGlassMaterialSpec(
+                        preset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
+                        isDarkTheme = dark,
+                        isScrolling = true,
+                        scrollProgress = scrollProgress,
+                        glassEnabled = true,
+                        motionProgress = 0f,
+                        pressProgress = 0f,
+                        liquidGlassTuning = tuning,
+                    ),
                 )
-                for (scrollProgress in listOf(0.1f, 0.5f, 1f)) {
-                    assertEquals(
-                        resting,
-                        resolveBottomBarGlassMaterialSpec(
-                            preset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-                            isDarkTheme = dark,
-                            isScrolling = true,
-                            scrollProgress = scrollProgress,
-                            glassEnabled = true,
-                            motionProgress = 0f,
-                            pressProgress = 0f,
-                            liquidGlassTuning = tuning,
-                        ),
-                    )
-                }
             }
         }
     }
@@ -114,29 +111,6 @@ class BottomBarGlassMaterialPolicyTest {
         assertEquals(1f, spec.highlightWidthScale)
         assertEquals(1f, spec.shadowAlphaScale)
         assertEquals(null, spec.innerRimGlow)
-    }
-
-    @Test
-    fun `zero content distortion disables shell refraction for every preset`() {
-        val noDistortionTuning = resolveLiquidGlassTuning(
-            progress = 0f,
-            advancedSettings = LiquidGlassAdvancedSettings(contentDistortion = 0f),
-        )
-
-        BottomBarLiquidGlassPreset.entries.forEach { preset ->
-            val spec = resolveBottomBarGlassMaterialSpec(
-                preset = preset,
-                isDarkTheme = false,
-                isScrolling = false,
-                glassEnabled = true,
-                motionProgress = 0f,
-                pressProgress = 0f,
-                liquidGlassTuning = noDistortionTuning,
-            )
-
-            assertEquals(0f, spec.shellRefractionHeightDp)
-            assertEquals(0f, spec.shellRefractionAmountDp)
-        }
     }
 
     @Test

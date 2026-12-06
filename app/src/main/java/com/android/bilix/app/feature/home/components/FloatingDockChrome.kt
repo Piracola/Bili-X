@@ -113,7 +113,7 @@ internal fun Modifier.biliPaiFloatingDockShell(
     forceLowBlurBudget: Boolean = false,
     drawLens: Boolean = true,
     lensIntensity: Float = 1f,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     interactionLayerBlock: (GraphicsLayerScope.() -> Unit)? = null,
     interactionState: com.android.bilix.app.core.ui.components.AppElasticPressState? = null,
     tint: Color = Color.Unspecified,
@@ -276,7 +276,7 @@ internal fun Modifier.biliPaiFloatingDockCaptureSurface(
     containerColor: Color,
     panelOffsetPx: Float = 0f,
     shape: Shape = CircleShape,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
 ): Modifier {
     val isDark = com.android.bilix.app.core.ui.isAppInDarkTheme()
     val density = LocalDensity.current
@@ -512,7 +512,7 @@ internal fun BoxScope.BiliPaiFloatingDockIndicator(
     isDark: Boolean,
     shape: Shape = CircleShape,
     alignment: Alignment = Alignment.CenterStart,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     highlightEnabled: Boolean = true,
     wobbleEnabled: Boolean = false,
     wobblePositionProvider: () -> Float,

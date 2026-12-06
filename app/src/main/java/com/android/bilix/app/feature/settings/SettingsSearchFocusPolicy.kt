@@ -53,7 +53,6 @@ internal fun resolveSettingsItemScrollKey(settingId: String?): String? =
 
 internal const val HOME_LIST_CARD_ITEMS = "home_list_card_items"
 internal const val HOME_LIST_REFRESH_ITEMS = "home_list_refresh_items"
-internal const val ANIMATION_GLASS_PREVIEW = "animation_glass_preview"
 internal const val ANIMATION_GLASS_HEADER = "animation_glass_header"
 internal const val ANIMATION_GLASS_SURFACES = "animation_glass_surfaces"
 
@@ -65,16 +64,12 @@ internal val homeSettingsScrollItemKeys = listOf(
     "home_options",
 )
 
-internal fun animationSettingsScrollItemKeys(advancedOnly: Boolean): List<String> = buildList {
-    addAll(listOf("animation_glass_title", "animation_glass", ANIMATION_GLASS_PREVIEW))
-    if (!advancedOnly) {
-        addAll(listOf(
-            ANIMATION_GLASS_HEADER, ANIMATION_GLASS_SURFACES,
-            "animation_card_title", "animation_card",
-            "animation_page_title", "animation_page",
-        ))
-    }
-}
+internal fun animationSettingsScrollItemKeys(): List<String> = listOf(
+    "animation_glass_title", "animation_glass",
+    ANIMATION_GLASS_HEADER, ANIMATION_GLASS_SURFACES,
+    "animation_card_title", "animation_card",
+    "animation_page_title", "animation_page",
+)
 
 internal fun resolveSettingsSectionFocusIndex(
     sectionKeys: List<String>,
@@ -109,21 +104,11 @@ internal fun resolveSettingsSectionFocusIndex(
             "appearance.home_card_frosted_glass_enabled",
             "animation.video_transition_realtime_blur_enabled",
             "animation.blur_intensity" -> ANIMATION_GLASS_SURFACES
-            else -> if (settingId?.startsWith("glass.") == true) ANIMATION_GLASS_PREVIEW else sectionKey
+            else -> sectionKey
         }
         else -> sectionKey ?: fallbackKey
     }
     return sectionKeys.indexOf(itemKey).takeIf { it >= 0 }
-}
-
-internal fun isLiquidGlassAdvancedSetting(settingId: String?): Boolean = when (settingId) {
-    "glass.progressive_blur_radius",
-    "glass.progressive_blur_extent",
-    "glass.progressive_blur_curve",
-    "glass.content_readability",
-    "glass.chromatic_aberration",
-    "glass.content_distortion" -> true
-    else -> false
 }
 
 internal object SettingsSearchHighlightTiming {

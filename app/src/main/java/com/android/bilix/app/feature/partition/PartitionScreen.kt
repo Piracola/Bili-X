@@ -580,17 +580,7 @@ fun PartitionContent(
     val liquidGlassIndicatorEnabled = rememberAppChromeLiquidGlassEnabled(
         androidNativeEnabled = homeSettings.androidNativeLiquidGlassEnabled,
     )
-    val liquidGlassTuning = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            homeSettings.liquidGlassProgress,
-            homeSettings.liquidGlassAdvancedSettings,
-            homeSettings.liquidGlassReadabilityMode,
-        )
-    }
+    val liquidGlassTuning = resolveLiquidGlassTuning()
     val pageWorkActive = com.android.bilix.app.core.ui.rememberVisualWorkActive()
     val state by viewModel.uiState.collectAsHomeFeedState(pageWorkActive)
     val rankingListStates = partitionTabs.associate { partition ->

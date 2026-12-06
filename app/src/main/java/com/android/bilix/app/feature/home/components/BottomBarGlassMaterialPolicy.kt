@@ -36,7 +36,7 @@ internal fun resolveBottomBarGlassMaterialSpec(
     glassEnabled: Boolean,
     motionProgress: Float,
     pressProgress: Float,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning()
 ): BottomBarGlassMaterialSpec {
     if (!glassEnabled) {
         return BottomBarGlassMaterialSpec(
@@ -69,7 +69,7 @@ internal fun resolveBottomBarGlassMaterialContainerColor(
     preset: BottomBarLiquidGlassPreset,
     glassEnabled: Boolean,
     fallbackAlpha: Float,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning()
 ): Color {
     if (!glassEnabled) return surfaceColor.copy(alpha = fallbackAlpha)
     // Upstream uses the theme surface at 40% in the balanced material; keep the slider's

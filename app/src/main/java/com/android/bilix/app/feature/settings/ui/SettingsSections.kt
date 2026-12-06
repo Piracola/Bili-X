@@ -495,7 +495,6 @@ internal fun SettingsRootCategoryContent(
             SettingsRootCategory.COMMENTS_CONTENT,
             SettingsRootCategory.MESSAGE_NOTIFICATION,
             SettingsRootCategory.VIDEO_DECODER,
-            SettingsRootCategory.GLASS_ADVANCED,
             SettingsRootCategory.ANIMATION_HAPTICS -> Unit
             SettingsRootCategory.PLAYER_DIAGNOSTICS -> {
                 SettingsDetailGroup(title = "应用日志") {

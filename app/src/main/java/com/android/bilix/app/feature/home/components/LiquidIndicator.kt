@@ -90,7 +90,7 @@ internal fun LiquidIndicator(
 ) {
     val density = LocalDensity.current
     val resolvedTuning = remember(liquidGlassStyle, liquidGlassTuning) {
-        liquidGlassTuning ?: resolveLiquidGlassTuning(liquidGlassStyle)
+        liquidGlassTuning ?: resolveLiquidGlassTuning()
     }
     val styleTuning = remember(resolvedTuning) { resolveLiquidStyleTuning(resolvedTuning) }
     val lensProfile = remember(
@@ -266,7 +266,7 @@ fun SimpleLiquidIndicator(
 ) {
     val density = LocalDensity.current
     val resolvedTuning = remember(liquidGlassStyle, liquidGlassTuning) {
-        liquidGlassTuning ?: resolveLiquidGlassTuning(liquidGlassStyle)
+        liquidGlassTuning ?: resolveLiquidGlassTuning()
     }
     val styleTuning = remember(resolvedTuning) { resolveLiquidStyleTuning(resolvedTuning) }
     val lensProfile = remember(isDragging, velocityPxPerSecond, resolvedTuning) {
@@ -495,9 +495,6 @@ internal fun resolveLiquidStyleTuning(tuning: LiquidGlassTuning): LiquidStyleTun
             allowChromaticAberration = false
         )
     }
-
-internal fun resolveLiquidStyleTuning(style: LiquidGlassStyle): LiquidStyleTuning =
-    resolveLiquidStyleTuning(resolveLiquidGlassTuning(style))
 
 internal fun resolveLiquidLensProfile(
     isDragging: Boolean,

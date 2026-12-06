@@ -45,7 +45,7 @@ class HomeRefreshOverlayIsolationTest(
                         isHeaderBlurEnabled = false,
                         isBottomBarBlurEnabled = false,
                         backdrop = null,
-                        liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+                        liquidGlassTuning = resolveLiquidGlassTuning(),
                     )
                 }
             }

@@ -148,7 +148,7 @@ internal fun Music3DCoverFlow(
     progressContent: (@Composable () -> Unit)? = null,
     glassEnabled: Boolean = false,
     miuixBackdrop: MiuixBackdrop? = null,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     glassTintColor: Color = Color.Unspecified,
     isDarkEnvironment: Boolean = true,
     reduceMotion: Boolean = false,

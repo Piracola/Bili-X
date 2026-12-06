@@ -285,7 +285,7 @@ class BottomBarSurfaceColorPolicyTest {
                 shouldRefract = false,
                 useNeutralTint = false
             ),
-            liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+            liquidGlassTuning = resolveLiquidGlassTuning()
         )
 
         assertEquals(resolveBottomBarMovingIndicatorSurfaceColor(isDarkTheme = true).red, color.red, 0.001f)
@@ -303,7 +303,7 @@ class BottomBarSurfaceColorPolicyTest {
                 shouldRefract = false,
                 useNeutralTint = false
             ),
-            liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+            liquidGlassTuning = resolveLiquidGlassTuning()
         )
 
         assertEquals(resolveBottomBarMovingIndicatorSurfaceColor(isDarkTheme = false).red, color.red, 0.001f)

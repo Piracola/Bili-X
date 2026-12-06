@@ -368,17 +368,7 @@ internal fun VerticalPhoneDock(
             AppSurfaceTokens.chromeBackground()
         }
     )
-    val liquidGlassTuning = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            homeSettings.liquidGlassProgress,
-            homeSettings.liquidGlassAdvancedSettings,
-            homeSettings.liquidGlassReadabilityMode,
-        )
-    }
+    val liquidGlassTuning = resolveLiquidGlassTuning()
     val tuning = resolveAndroidNativeBottomBarTuning(
         blurEnabled = glassBackdrop != null || blurActive,
         darkTheme = isDarkTheme,

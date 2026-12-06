@@ -42,7 +42,7 @@ class PartitionSideRailGestureTest {
                         contentPadding = PaddingValues(4.dp),
                         liquidGlassIndicatorEnabled = true,
                         liquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-                        liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+                        liquidGlassTuning = resolveLiquidGlassTuning(),
                         videoListPush = remember { mutableStateOf<(() -> Float)?>(null) },
                         onPartitionSelected = { selected.value = it },
                     )

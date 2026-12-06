@@ -64,7 +64,6 @@ enum class SettingsRootCategory(
     MESSAGE_NOTIFICATION("消息通知", "私信、互动、关注更新和开播提醒", SettingsSearchTarget.MESSAGE_NOTIFICATION),
     VIDEO_DECODER("视频解码", "硬件解码与编码格式", SettingsSearchTarget.PLAYBACK),
     PLAYER_DIAGNOSTICS("问题排查", "应用日志、播放信息与兼容选项", SettingsSearchTarget.DIAGNOSTICS),
-    GLASS_ADVANCED("玻璃高级调节", "模糊、对比度、彩光与形变", SettingsSearchTarget.ANIMATION),
 
     @Deprecated("仅用于恢复旧版本保存的设置导航状态")
     APPEARANCE_INTERACTION(
@@ -99,7 +98,6 @@ internal fun canonicalSettingsRootCategory(category: SettingsRootCategory): Sett
         SettingsRootCategory.MESSAGE_NOTIFICATION -> SettingsRootCategory.PRIVACY_PERMISSION
         SettingsRootCategory.GAMEPAD_CONTROL -> SettingsRootCategory.PLUGINS_EXTENSIONS
         SettingsRootCategory.PLAYER_DIAGNOSTICS -> SettingsRootCategory.SYSTEM_ABOUT
-        SettingsRootCategory.GLASS_ADVANCED -> SettingsRootCategory.ANIMATION_HAPTICS
         else -> category
     }
 

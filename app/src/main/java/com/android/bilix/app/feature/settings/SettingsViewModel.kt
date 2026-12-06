@@ -14,13 +14,7 @@ import com.android.bilix.app.core.store.BottomBarSearchAutoExpandMode
 import com.android.bilix.app.core.store.BottomBarSearchLayoutMode
 import com.android.bilix.app.core.store.HomeFeedCardWidthPreset
 import com.android.bilix.app.core.store.LiquidGlassMode
-import com.android.bilix.app.core.store.LiquidGlassAdvancedSettings
-import com.android.bilix.app.core.store.LiquidGlassReadabilityMode
-import com.android.bilix.app.core.store.home.LiquidGlassSettingsStore
 import com.android.bilix.app.core.store.allManagedAppIconLauncherAliases
-import com.android.bilix.app.core.store.resolveDefaultLiquidGlassStrength
-import com.android.bilix.app.core.store.resolveLegacyLiquidGlassProgress
-import com.android.bilix.app.core.store.resolveLegacyLiquidGlassMode
 import com.android.bilix.app.core.store.normalizeAppIconKey
 import com.android.bilix.app.core.store.resolveAppIconLauncherAlias
 import com.android.bilix.app.core.store.supportsAppIconAppearance
@@ -136,7 +130,6 @@ data class SettingsUiState(
     val liquidGlassStyle: com.android.bilix.app.core.store.LiquidGlassStyle = com.android.bilix.app.core.store.LiquidGlassStyle.CLASSIC, // [New]
     val liquidGlassMode: LiquidGlassMode = LiquidGlassMode.BALANCED,
     val liquidGlassStrength: Float = 0.52f,
-    val liquidGlassProgress: Float = 0.5f,
     // [New] 平板导航模式
     val tabletUseSidebar: Boolean = false,
     val isHeaderCollapseEnabled: Boolean = true,
@@ -203,7 +196,6 @@ data class ExtraSettings(
     val liquidGlassStyle: com.android.bilix.app.core.store.LiquidGlassStyle, // [New]
     val liquidGlassMode: LiquidGlassMode, // [New]
     val liquidGlassStrength: Float, // [New]
-    val liquidGlassProgress: Float, // [New]
     val tabletUseSidebar: Boolean, // [New]
     val isHeaderCollapseEnabled: Boolean,
     val gridColumnCount: Int, // [New]
@@ -280,7 +272,6 @@ private data class BaseSettings(
     val liquidGlassStyle: com.android.bilix.app.core.store.LiquidGlassStyle, // [New]
     val liquidGlassMode: LiquidGlassMode, // [New]
     val liquidGlassStrength: Float, // [New]
-    val liquidGlassProgress: Float, // [New]
     val tabletUseSidebar: Boolean, // [New]
     val isHeaderCollapseEnabled: Boolean,
     val gridColumnCount: Int, // [New]
@@ -466,7 +457,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getLiquidGlassStyle(context).asAnyFlow(), // [New]
         SettingsManager.getLiquidGlassMode(context).asAnyFlow(), // [New]
         SettingsManager.getLiquidGlassStrength(context).asAnyFlow(), // [New]
-        SettingsManager.getLiquidGlassProgress(context).asAnyFlow(), // [New]
         SettingsManager.getTabletUseSidebar(context).asAnyFlow(), // [New]
         SettingsManager.getHeaderCollapseEnabled(context).asAnyFlow(),
         SettingsManager.getGridColumnCount(context).asAnyFlow(), // [New]
@@ -491,11 +481,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val liquidGlassStyle = values[16] as com.android.bilix.app.core.store.LiquidGlassStyle
         val liquidGlassMode = values[17] as LiquidGlassMode
         val liquidGlassStrength = values[18] as Float
-        val liquidGlassProgress = values[19] as Float
-        val tabletUseSidebar = values[20] as Boolean
-        val headerCollapse = values[21] as Boolean
-        val gridColumnCount = values[22] as Int
-        val homeFeedCardWidthPreset = values[23] as HomeFeedCardWidthPreset
+        val tabletUseSidebar = values[19] as Boolean
+        val headerCollapse = values[20] as Boolean
+        val gridColumnCount = values[21] as Int
+        val homeFeedCardWidthPreset = values[22] as HomeFeedCardWidthPreset
         
         data class Ui2(
             val f: Boolean,
@@ -517,7 +506,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val lgs: com.android.bilix.app.core.store.LiquidGlassStyle,
             val lgm: LiquidGlassMode,
             val lgt: Float,
-            val lgp: Float,
             val tus: Boolean,
             val hc: Boolean,
             val gcc: Int,
@@ -543,7 +531,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             liquidGlassStyle,
             liquidGlassMode,
             liquidGlassStrength,
-            liquidGlassProgress,
             tabletUseSidebar,
             headerCollapse,
             gridColumnCount,
@@ -585,7 +572,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             liquidGlassStyle = ui2.lgs, // [New]
             liquidGlassMode = ui2.lgm, // [New]
             liquidGlassStrength = ui2.lgt, // [New]
-            liquidGlassProgress = ui2.lgp, // [New]
             tabletUseSidebar = ui2.tus, // [New]
             isHeaderCollapseEnabled = ui2.hc,
             gridColumnCount = ui2.gcc, // [New]
@@ -692,7 +678,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             liquidGlassStyle = extra.liquidGlassStyle, // [New]
             liquidGlassMode = extra.liquidGlassMode, // [New]
             liquidGlassStrength = extra.liquidGlassStrength, // [New]
-            liquidGlassProgress = extra.liquidGlassProgress, // [New]
             tabletUseSidebar = extra.tabletUseSidebar, // [New]
             isHeaderCollapseEnabled = extra.isHeaderCollapseEnabled,
             gridColumnCount = extra.gridColumnCount, // [New]
@@ -763,7 +748,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             liquidGlassStyle = settings.liquidGlassStyle, // [New]
             liquidGlassMode = settings.liquidGlassMode, // [New]
             liquidGlassStrength = settings.liquidGlassStrength, // [New]
-            liquidGlassProgress = settings.liquidGlassProgress, // [New]
             tabletUseSidebar = settings.tabletUseSidebar, // [New]
             isHeaderCollapseEnabled = settings.isHeaderCollapseEnabled,
             gridColumnCount = settings.gridColumnCount, // [New]
@@ -1163,14 +1147,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setLiquidGlassStyle(style: com.android.bilix.app.core.store.LiquidGlassStyle) {
         viewModelScope.launch {
             SettingsManager.setLiquidGlassStyle(context, style)
-            val mode = resolveLegacyLiquidGlassMode(style)
-            val strength = resolveDefaultLiquidGlassStrength(mode)
-            SettingsManager.setLiquidGlassMode(context, mode)
-            SettingsManager.setLiquidGlassStrength(context, strength)
-            SettingsManager.setLiquidGlassProgress(
-                context,
-                resolveLegacyLiquidGlassProgress(mode = mode, strength = strength)
-            )
         }
     }
 
@@ -1183,48 +1159,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setLiquidGlassStrength(strength: Float) {
         viewModelScope.launch {
             SettingsManager.setLiquidGlassStrength(context, strength)
-        }
-    }
-
-    fun setLiquidGlassProgress(progress: Float) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassProgress(context, progress)
-        }
-    }
-
-    fun setLiquidGlassPreviewImageUri(uri: String?) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassPreviewImageUri(context, uri)
-        }
-    }
-
-    fun applyLiquidGlassPreset(preset: com.android.bilix.app.core.store.LiquidGlassAdvancedPreset) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassAdvancedSettings(
-                context,
-                com.android.bilix.app.core.store.resolveLiquidGlassAdvancedPreset(preset),
-                presetProgress = when (preset) {
-                    com.android.bilix.app.core.store.LiquidGlassAdvancedPreset.READABLE ->
-                        com.android.bilix.app.core.store.READABLE_GLASS_PRESET_PROGRESS
-                    com.android.bilix.app.core.store.LiquidGlassAdvancedPreset.BALANCED ->
-                        com.android.bilix.app.core.store.BALANCED_GLASS_PRESET_PROGRESS
-                    com.android.bilix.app.core.store.LiquidGlassAdvancedPreset.CLASSIC_FROSTED ->
-                        com.android.bilix.app.core.store.CLASSIC_FROSTED_GLASS_PROGRESS
-                    else -> null
-                },
-            )
-        }
-    }
-
-    fun setLiquidGlassAdvancedSettings(settings: LiquidGlassAdvancedSettings) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassAdvancedSettings(context, settings)
-        }
-    }
-
-    fun setLiquidGlassReadabilityMode(mode: LiquidGlassReadabilityMode) {
-        viewModelScope.launch {
-            LiquidGlassSettingsStore.setReadabilityMode(context, mode)
         }
     }
 

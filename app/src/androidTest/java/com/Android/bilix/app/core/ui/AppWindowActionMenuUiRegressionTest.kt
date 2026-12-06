@@ -40,7 +40,7 @@ class AppWindowActionMenuUiRegressionTest {
             CompositionLocalProvider(LocalAppUiStyle provides AppUiStyle.MATERIAL3) {
                 ProvideAppThemeConfig(AppThemeConfig(liquidGlassEnabled = true)) {
                     MaterialTheme {
-                        AppGlassPopupHost(glassAvailable = true, tuning = resolveLiquidGlassTuning(0.5f)) {
+                        AppGlassPopupHost(glassAvailable = true, tuning = resolveLiquidGlassTuning()) {
                             AppWindowActionMenu(
                                 groups = listOf(listOf(
                                     AppWindowAction(label = "搜索"),

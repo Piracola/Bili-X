@@ -609,18 +609,11 @@ fun AppNavigation(
         )
     }
     val liquidGlassRenderConfig = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
         homeSettings.bottomBarLiquidGlassPreset,
         homeSettings.navigationIconCrossScaleEnabled,
     ) {
         LiquidGlassRenderConfig(
-            tuning = resolveLiquidGlassTuning(
-                progress = homeSettings.liquidGlassProgress,
-                advancedSettings = homeSettings.liquidGlassAdvancedSettings,
-                readabilityMode = homeSettings.liquidGlassReadabilityMode,
-            ),
+            tuning = resolveLiquidGlassTuning(),
             preset = homeSettings.bottomBarLiquidGlassPreset,
             navigationIconCrossScaleEnabled = homeSettings.navigationIconCrossScaleEnabled,
         )

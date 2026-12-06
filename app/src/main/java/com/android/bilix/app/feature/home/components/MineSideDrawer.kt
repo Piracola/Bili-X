@@ -84,7 +84,7 @@ fun MineSideDrawer(
     bottomOverlayHeight: Dp = AppSpacingTokens.None,
     miuixBackdrop: MiuixBackdrop? = null,
     liquidGlassEnabled: Boolean = false,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     skinBackgroundImagePath: String? = null,
     skinBottomTrimImagePath: String? = null,
     skinBackgroundTint: Color? = null,

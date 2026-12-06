@@ -55,7 +55,7 @@ class CommentOverlayBackUiRegressionTest {
                 ProvideAppThemeConfig(AppThemeConfig(liquidGlassEnabled = glass)) {
                     MiuixTheme {
                         MaterialTheme {
-                            AppGlassPopupHost(glassAvailable = glass, tuning = resolveLiquidGlassTuning(progress = 0.5f)) {
+                            AppGlassPopupHost(glassAvailable = glass, tuning = resolveLiquidGlassTuning()) {
                                 val pageOwner = rememberNavigationEventDispatcherOwner(
                                     parent = LocalNavigationEventDispatcherOwner.current,
                                 )

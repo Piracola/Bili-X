@@ -1003,7 +1003,7 @@ internal fun resolveAndroidNativeBottomBarContainerColor(
     tuning: AndroidNativeBottomBarTuning,
     glassEnabled: Boolean,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning()
 ): Color {
     return resolveBottomBarGlassMaterialContainerColor(
         surfaceColor = surfaceColor,
@@ -1021,7 +1021,7 @@ internal fun resolveAndroidNativeFloatingBottomBarContainerColor(
     blurEnabled: Boolean,
     blurIntensity: com.android.bilix.app.core.ui.blur.BlurIntensity,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     globalWallpaperVisible: Boolean = false
 ): Color {
     val resolvedColor = if (glassEnabled) {
@@ -1067,7 +1067,7 @@ internal fun resolveBiliPaiBottomBarShellColor(
     containerColor: Color,
     liquidGlassEnabled: Boolean,
     darkTheme: Boolean,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning()
 ): Color {
     return if (liquidGlassEnabled) {
         resolveBiliPaiBottomBarContainerColor(
@@ -1124,7 +1124,7 @@ internal fun Modifier.biliPaiMiuixFloatingDockSurface(
     materialMotionProgress: Float = 0f,
     interactionState: com.android.bilix.app.core.ui.components.AppElasticPressState? = null,
     materialPressProgress: Float = 0f,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f)
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning()
 ): Modifier = composed {
     // The global liquid-glass switch owns primary navigation chrome. Runtime jank
     // downgrades may trim secondary effects, but must not silently turn this surface solid.
@@ -1494,7 +1494,7 @@ internal fun resolveAndroidNativeIdleIndicatorSurfaceColor(
 
 internal fun resolveBiliPaiBottomBarContainerColor(
     darkTheme: Boolean,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     surfaceColor: Color? = null,
 ): Color {
     val surfaceContainer = surfaceColor ?: if (darkTheme) {
@@ -2573,17 +2573,7 @@ private fun MaterialBottomBar(
         liquidGlassEnabled = sharedLiquidGlassEnabled,
         blurEnabled = blurEnabled
     )
-    val liquidGlassTuning = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            homeSettings.liquidGlassProgress,
-            homeSettings.liquidGlassAdvancedSettings,
-            homeSettings.liquidGlassReadabilityMode,
-        )
-    }
+    val liquidGlassTuning = resolveLiquidGlassTuning()
     val androidNativeTuning = resolveAndroidNativeBottomBarTuning(
         blurEnabled = glassEnabled || blurEnabled,
         darkTheme = resolveBottomBarDarkTheme(AppSurfaceTokens.chromeBackground()),
@@ -3448,17 +3438,7 @@ private fun MiuixBottomBar(
         liquidGlassEnabled = sharedLiquidGlassEnabled,
         blurEnabled = blurEnabled
     )
-    val liquidGlassTuning = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            homeSettings.liquidGlassProgress,
-            homeSettings.liquidGlassAdvancedSettings,
-            homeSettings.liquidGlassReadabilityMode,
-        )
-    }
+    val liquidGlassTuning = resolveLiquidGlassTuning()
     val tuning = resolveAndroidNativeBottomBarTuning(
         blurEnabled = glassEnabled || blurEnabled,
         darkTheme = resolveBottomBarDarkTheme(AppSurfaceTokens.background()),
@@ -5243,7 +5223,7 @@ internal fun BoxScope.BiliPaiMiuixBottomBarIndicatorLayer(
     contentBackdrop: MiuixBackdrop?,
     backdrop: MiuixBackdrop?,
     indicatorLensSpec: BottomBarBackdropPresetLensSpec,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     effectivePressProgress: Float,
     indicatorIdleSurfaceColor: Color,
     glassEnabled: Boolean,

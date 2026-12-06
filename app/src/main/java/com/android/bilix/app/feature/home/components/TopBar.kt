@@ -114,7 +114,6 @@ import com.android.bilix.app.feature.home.HomeCategory
 import com.android.bilix.app.feature.home.resolveHomeTopCategories
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
 import com.android.bilix.app.core.store.LiquidGlassStyle
-import com.android.bilix.app.core.store.LiquidGlassReadabilityMode
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.feature.home.COMPACT_HOME_TOP_TAB_LIMIT
@@ -1030,7 +1029,7 @@ internal fun Modifier.homeTopBottomBarMatchedSurface(
         darkTheme = isDarkTheme
     )
     val resolvedLiquidGlassTuning = liquidGlassTuning
-        ?: resolveLiquidGlassTuning(liquidGlassStyle)
+        ?: resolveLiquidGlassTuning()
     // Same container tint as FloatingBottomBar / bottom dock.
     val containerColor = resolveAndroidNativeFloatingBottomBarContainerColor(
         surfaceColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -1125,19 +1124,8 @@ private fun LightweightHomeTopTabs(
 ) {
     val chromePolicy = rememberAppTopChromePolicy()
     val resolvedLiquidGlassTuning = remember(liquidGlassStyle, liquidGlassTuning) {
-        liquidGlassTuning ?: resolveLiquidGlassTuning(liquidGlassStyle)
+        liquidGlassTuning ?: resolveLiquidGlassTuning()
     }
-    val adaptiveReadabilityEnabled = isLiquidGlassEnabled &&
-        resolvedLiquidGlassTuning.readabilityMode == LiquidGlassReadabilityMode.ADAPTIVE
-    val adaptiveReadabilityState = rememberLiquidGlassAdaptiveReadabilityState(
-        enabled = adaptiveReadabilityEnabled,
-        samplingAllowed = isViewportSyncEnabled && !isTransitionRunning,
-    )
-    val adaptiveTopTabContentColor = rememberLiquidGlassAdaptiveContentColor(
-        stableColor = AppContentColors.primaryText(),
-        state = adaptiveReadabilityState,
-        enabled = adaptiveReadabilityEnabled,
-    )
     val haptic = com.android.bilix.app.core.util.rememberHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.NAVIGATION)
     val scrollChannel = com.android.bilix.app.feature.home.LocalHomeScrollChannel.current
     val currentOnCategoryReselected by rememberUpdatedState(onCategoryReselected)
@@ -2051,10 +2039,6 @@ private fun LightweightHomeTopTabs(
                         0f
                     }
                 }
-                .trackLiquidGlassAdaptiveReadability(
-                    state = adaptiveReadabilityState,
-                    enabled = adaptiveReadabilityEnabled,
-                )
                 .then(glassMotionGate?.modifier ?: Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -2257,8 +2241,6 @@ private fun LightweightHomeTopTabs(
                             } else {
                                 TopTabLiquidColorMode.NORMAL
                             },
-                            adaptiveContentColorOverride = adaptiveTopTabContentColor
-                                .takeIf { adaptiveReadabilityEnabled },
                             modifier = measuredItemModifier.graphicsLayer {
                                 alpha = resolveTopTabVisibleContentAlpha(
                                     useGlassColorPath = useTopTabGlassColorPath,

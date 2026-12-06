@@ -1,12 +1,10 @@
 package com.android.bilix.app.feature.settings.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.popup.AppGlassPopupHost
 import com.android.bilix.app.feature.home.components.resolveLiquidGlassTuning
-import com.android.bilix.app.feature.settings.rememberSettingsHomeConfiguration
 
 /** 设置页保留独立底栏避让；材质与手势由公共同窗宿主提供。 */
 @Composable
@@ -19,14 +17,9 @@ internal fun SettingsGlassChoicePopupHost(
         content()
         return
     }
-    val settings = rememberSettingsHomeConfiguration()
-    val tuning = remember(settings.liquidGlassProgress, settings.liquidGlassAdvancedSettings, settings.liquidGlassReadabilityMode) {
-        resolveLiquidGlassTuning(settings.liquidGlassProgress, settings.liquidGlassAdvancedSettings,
-            settings.liquidGlassReadabilityMode)
-    }
     AppGlassPopupHost(
         glassAvailable = true,
-        tuning = tuning,
+        tuning = resolveLiquidGlassTuning(),
         bottomInset = bottomInset,
         content = content,
     )

@@ -1,6 +1,6 @@
 package com.android.bilix.app.feature.home.components
 
-import com.android.bilix.app.core.store.LiquidGlassStyle
+import com.android.bilix.app.core.store.LiquidGlassMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -102,8 +102,8 @@ class LiquidLensProfileTest {
 
     @Test
     fun `clear legacy tuning keeps dynamic lens while restraining color split`() {
-        val balanced = resolveLiquidStyleTuning(LiquidGlassStyle.CLASSIC)
-        val clear = resolveLiquidStyleTuning(LiquidGlassStyle.IOS26)
+        val balanced = resolveLiquidStyleTuning(resolveLiquidGlassTuning())
+        val clear = resolveLiquidStyleTuning(resolveLiquidGlassTuning().copy(mode = LiquidGlassMode.CLEAR))
 
         assertTrue(clear.idleThresholdPxPerSecond >= balanced.idleThresholdPxPerSecond)
         assertTrue(clear.lensIntensityMultiplier < balanced.lensIntensityMultiplier)

@@ -6,7 +6,6 @@ import com.android.bilix.app.core.store.CardRemovalDissolveMode
 import com.android.bilix.app.core.store.HomeCardBackgroundMode
 import com.android.bilix.app.core.store.SettingsManager
 import kotlinx.coroutines.flow.map
-import kotlin.math.roundToInt
 
 internal const val GRID_CUSTOMIZATION_SETTING_ID = "appearance.grid_column_customization_enabled"
 internal const val GRID_SHARE_SETTING_ID = "appearance.grid_columns_shared_across_pages"
@@ -227,12 +226,6 @@ internal val additionalSettingsDirectory = listOf(
     PlaybackSettingItem("navigation.tablet_use_sidebar", "侧边导航栏", SettingsRootCategory.NAVIGATION_INTERACTION, "navigation_tablet", { context -> com.android.bilix.app.core.store.SettingsManager.getTabletUseSidebar(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.BOTTOM_BAR),
     PlaybackSettingItem("navigation.tablet_sidebar_placement", "侧边导航栏位置", SettingsRootCategory.NAVIGATION_INTERACTION, "navigation_tablet", { context -> com.android.bilix.app.core.store.SettingsManager.getAppNavigationSettings(context).map { it.sidebarPlacement.label } }, aliases = listOf("侧边栏", "左侧", "右侧", "大屏"), target = SettingsSearchTarget.BOTTOM_BAR),
     PlaybackSettingItem("navigation.sidebar_account_switcher_enabled", "侧边栏账号切换", SettingsRootCategory.NAVIGATION_INTERACTION, "navigation_tablet", { context -> com.android.bilix.app.core.store.SettingsManager.getSidebarAccountSwitcherEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.BOTTOM_BAR),
-    PlaybackSettingItem("glass.progressive_blur_radius", "顶部模糊强度", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassAdvancedSettings(context).map { "${(it.progressiveBlurRadius * 100f).roundToInt()}%" } }, target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("glass.progressive_blur_extent", "模糊覆盖范围", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassAdvancedSettings(context).map { "${(it.progressiveBlurExtent * 100f).roundToInt()}%" } }, target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("glass.progressive_blur_curve", "模糊过渡", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassAdvancedSettings(context).map { "${(it.progressiveBlurCurve * 100f).roundToInt()}%" } }, target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("glass.content_readability", "文字对比度", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassAdvancedSettings(context).map { "${(it.contentReadability * 100f).roundToInt()}%" } }, target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("glass.chromatic_aberration", "边缘彩光", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassAdvancedSettings(context).map { "${(it.chromaticAberration * 100f).roundToInt()}%" } }, target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("glass.content_distortion", "玻璃形变", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassAdvancedSettings(context).map { "${(it.contentDistortion * 100f).roundToInt()}%" } }, target = SettingsSearchTarget.ANIMATION),
     PlaybackSettingItem("notification.enabled", "后台消息通知", SettingsRootCategory.MESSAGE_NOTIFICATION, "notification_options", { context -> com.android.bilix.app.feature.message.notification.MessageNotificationSettingsStore.getSettings(context).map { if (it.enabled) "开启" else "关闭" } }, target = SettingsSearchTarget.MESSAGE_NOTIFICATION),
     PlaybackSettingItem("notification.foreground_toast_enabled", "前台新消息弹窗提示", SettingsRootCategory.MESSAGE_NOTIFICATION, "notification_options", { context ->
         com.android.bilix.app.feature.message.notification.MessageNotificationSettingsStore.getSettings(context)

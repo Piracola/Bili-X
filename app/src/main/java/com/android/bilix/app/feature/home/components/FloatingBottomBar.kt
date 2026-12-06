@@ -106,7 +106,6 @@ import com.android.bilix.app.feature.home.components.liquid.innerShadow
 import com.android.bilix.app.feature.home.components.liquid.lens
 import com.android.bilix.app.feature.home.components.liquid.rememberCombinedBackdrop
 import com.android.bilix.app.feature.home.components.liquid.vibrancy
-import com.android.bilix.app.core.store.LiquidGlassReadabilityMode
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.resolveMatchedLiquidIndicatorGeometry
 import com.android.bilix.app.feature.home.components.miuix.DampedDragAnimation
@@ -650,7 +649,7 @@ fun FloatingBottomBar(
     onIndicatorPositionChanged: ((Float) -> Unit)? = null,
     onIndicatorDragStateChanged: ((Boolean) -> Unit)? = null,
     externalPagerMotionEffectsEnabled: Boolean = false,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     drawShell: Boolean = true,
     onDockTranslationProviderChanged: (((() -> Float)) -> Unit)? = null,
     dragScrollState: ScrollState? = null,
@@ -684,18 +683,6 @@ fun FloatingBottomBar(
     val horizontalPaddingLatest = rememberUpdatedState(horizontalPadding)
     val pillShape = remember { resolveSharedBottomBarCapsuleShape() }
     val isBlurMode = mode == FloatingBottomBarMode.Blur
-    val adaptiveReadabilityEnabled = isLiquidGlassMode &&
-        liquidGlassTuning.readabilityMode == LiquidGlassReadabilityMode.ADAPTIVE
-    val adaptiveReadabilityState = rememberLiquidGlassAdaptiveReadabilityState(
-        enabled = adaptiveReadabilityEnabled,
-        samplingAllowed = enabled,
-    )
-    val resolvedContentColor = rememberLiquidGlassAdaptiveContentColor(
-        stableColor = colors.contentColor,
-        state = adaptiveReadabilityState,
-        enabled = adaptiveReadabilityEnabled,
-        contrastBackgroundColor = colors.containerColor,
-    )
     val readabilityScrimColor = if (isInDark) Color.Black else Color.White
     val containerColor =
         if (isLiquidGlassMode) {
@@ -1492,10 +1479,6 @@ fun FloatingBottomBar(
     Box(
         modifier = modifier
             .then(gravityGate.modifier)
-            .trackLiquidGlassAdaptiveReadability(
-                state = adaptiveReadabilityState,
-                enabled = adaptiveReadabilityEnabled,
-            )
             .then(
                 if (allowOverflow) {
                     Modifier.graphicsLayer { clip = false }
@@ -1506,7 +1489,7 @@ fun FloatingBottomBar(
         contentAlignment = Alignment.CenterStart
     ) {
         CompositionLocalProvider(
-            LocalFloatingBottomBarContentColor provides resolvedContentColor,
+            LocalFloatingBottomBarContentColor provides colors.contentColor,
             // In glass mode the moving capture owns the accent. The base row must
             // not leave a route-selected accent behind while the capsule is dragged.
             LocalFloatingBottomBarSelectedContentColor provides if (isLiquidGlassMode) {

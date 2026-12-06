@@ -984,17 +984,7 @@ internal fun HomeScreen(
     val cardAnimationEnabled = homePerformanceConfig.cardAnimationEnabled && !systemReduceMotion
     // 过渡由用户设置控制；系统“减弱动效”开启时统一关闭。
     val cardTransitionEnabled = homePerformanceConfig.cardTransitionEnabled && !systemReduceMotion
-    val homeLiquidGlassTuning = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            progress = homeSettings.liquidGlassProgress,
-            advancedSettings = homeSettings.liquidGlassAdvancedSettings,
-            readabilityMode = homeSettings.liquidGlassReadabilityMode,
-        )
-    }
+    val homeLiquidGlassTuning = resolveLiquidGlassTuning()
     val isLiquidGlassEnabled = homePerformanceConfig.isAnyLiquidGlassEnabled
     val appThemeConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
     val homeChromeBlurEnabled = isLiquidGlassEnabled || isHeaderBlurEnabled ||

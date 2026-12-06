@@ -55,7 +55,6 @@ class SettingsLayoutRefinementStructureTest {
         assertTrue(playback.contains("page == PlaybackSettingsPage.PLAYBACK || page == PlaybackSettingsPage.DECODER"))
         assertTrue(playback.contains("page == PlaybackSettingsPage.PLAYBACK || page == PlaybackSettingsPage.FULLSCREEN"))
         assertFalse(playback.contains("item(key = \"playback_advanced\")"))
-        assertTrue(animation.contains("LiquidGlassAdjustmentPanel("))
         assertFalse(animation.contains("AppPreference(title = \"玻璃高级调节\""))
     }
 }

@@ -30,14 +30,16 @@ class SettingsSearchFocusPolicyTest {
     }
 
     @Test
-    fun animationSearchFindsPreviewAndRespectsAdvancedOnlyPageContents() {
-        val normal = animationSettingsScrollItemKeys(advancedOnly = false)
-        val advanced = animationSettingsScrollItemKeys(advancedOnly = true)
-        assertEquals(2, resolveSettingsSectionFocusIndex(normal, "glass.content_readability", "animation_glass"))
-        assertEquals(2, resolveSettingsSectionFocusIndex(advanced, "glass.progressive_blur_radius", "animation_glass"))
-        assertEquals(3, resolveSettingsSectionFocusIndex(normal, PROGRESSIVE_BLUR_RENDERER_SETTING_ID, "animation_glass"))
-        assertEquals(4, resolveSettingsSectionFocusIndex(normal, "animation.bottom_bar_blur_enabled", "animation_glass"))
-        assertNull(resolveSettingsSectionFocusIndex(advanced, "animation.bottom_bar_blur_enabled", "animation_glass"))
+    fun animationSearchLocatesGlassHeaderAndSurfacesSections() {
+        val keys = animationSettingsScrollItemKeys()
+        assertEquals(
+            2,
+            resolveSettingsSectionFocusIndex(keys, PROGRESSIVE_BLUR_RENDERER_SETTING_ID, "animation_glass"),
+        )
+        assertEquals(
+            3,
+            resolveSettingsSectionFocusIndex(keys, "animation.bottom_bar_blur_enabled", "animation_glass"),
+        )
     }
 
     @Test

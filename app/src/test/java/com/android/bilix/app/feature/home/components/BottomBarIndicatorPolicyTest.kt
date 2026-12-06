@@ -335,7 +335,7 @@ class BottomBarIndicatorPolicyTest {
                 shouldRefract = true,
                 useNeutralTint = true
             ),
-            liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.2f)
+            liquidGlassTuning = resolveLiquidGlassTuning()
         )
         val surface = resolveBottomBarMovingIndicatorSurfaceColor(isDarkTheme = false)
 
@@ -355,7 +355,7 @@ class BottomBarIndicatorPolicyTest {
                 shouldRefract = true,
                 useNeutralTint = false
             ),
-            liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.7f)
+            liquidGlassTuning = resolveLiquidGlassTuning()
         )
         val surface = resolveBottomBarMovingIndicatorSurfaceColor(isDarkTheme = false)
 
@@ -391,7 +391,7 @@ class BottomBarIndicatorPolicyTest {
                 shouldRefract = true,
                 useNeutralTint = true
             ),
-            liquidGlassTuning = resolveLiquidGlassTuning(progress = 0.2f)
+            liquidGlassTuning = resolveLiquidGlassTuning()
         )
         val surface = resolveBottomBarMovingIndicatorSurfaceColor(isDarkTheme = false)
 

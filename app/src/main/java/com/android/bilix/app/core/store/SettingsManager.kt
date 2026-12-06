@@ -27,7 +27,6 @@ import com.android.bilix.app.core.ui.transition.normalizeVideoSharedTransitionCu
 import com.android.bilix.app.core.store.home.HomeSettingsStore
 import com.android.bilix.app.core.store.home.dynamicUpListVisiblePreferencesKey
 import com.android.bilix.app.core.store.home.dynamicCommentPreviewVisiblePreferencesKey
-import com.android.bilix.app.core.store.home.liquidGlassReadabilityModePreferencesKey
 import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
 import com.android.bilix.app.core.store.navigation.PhoneDockPlacement
 import com.android.bilix.app.core.store.navigation.bottomBarItemLabelsPreferencesKey
@@ -146,126 +145,6 @@ enum class LiquidGlassMode(val value: Int, val label: String) {
     }
 }
 
-internal const val CLASSIC_FROSTED_GLASS_PROGRESS = 0.85f
-
-// 「清晰」预设锁定的材质进度：通透端玻璃，选中预设时随参数一并提交。
-internal const val READABLE_GLASS_PRESET_PROGRESS = 0.17561252f
-
-// 「均衡」预设锁定的材质进度：中点材质对应迁移前底栏玻璃的原始配方
-// （blur 4dp、底色 alpha 0.4、vibrancy 1.5、lens 24/24、色散 0.56、形变 1x）。
-internal const val BALANCED_GLASS_PRESET_PROGRESS = 0.5f
-
-enum class LiquidGlassAdvancedPreset(val value: Int, val label: String) {
-    READABLE(0, "清晰"),
-    BALANCED(1, "均衡"),
-    PRISM(2, "棱镜"),
-    CUSTOM(3, "自定"),
-    CLASSIC_FROSTED(4, "经典磨砂");
-
-    companion object {
-        fun fromValue(value: Int): LiquidGlassAdvancedPreset =
-            entries.find { it.value == value } ?: BALANCED
-    }
-}
-
-data class LiquidGlassAdvancedSettings(
-    val preset: LiquidGlassAdvancedPreset = LiquidGlassAdvancedPreset.BALANCED,
-    val progressiveBlurRadius: Float = 0.40f,
-    val progressiveBlurExtent: Float = 1.0f,
-    val progressiveBlurCurve: Float = 0.55f,
-    val contentReadability: Float = 0.62f,
-    val chromaticAberration: Float = 0.56f,
-    val contentDistortion: Float = 0.45f,
-)
-
-internal fun normalizeLiquidGlassAdvancedValue(value: Float, fallback: Float): Float =
-    if (value.isFinite()) value.coerceIn(0f, 1f) else fallback
-
-internal fun resolveLiquidGlassAdvancedPreset(
-    preset: LiquidGlassAdvancedPreset,
-): LiquidGlassAdvancedSettings = when (preset) {
-    LiquidGlassAdvancedPreset.READABLE -> LiquidGlassAdvancedSettings(
-        preset = preset,
-        // 采用用户确认的通透玻璃配置：通透端材质叠加均衡系高级参数。
-        progressiveBlurRadius = 0.40173537f,
-        progressiveBlurExtent = 0.99956614f,
-        progressiveBlurCurve = 0.5504339f,
-        contentReadability = 0.62043387f,
-        chromaticAberration = 0.56173533f,
-        contentDistortion = 0.4523861f,
-    )
-    LiquidGlassAdvancedPreset.BALANCED -> LiquidGlassAdvancedSettings(
-        preset = preset,
-        progressiveBlurRadius = 0.40f,
-        progressiveBlurExtent = 1.0f,
-        progressiveBlurCurve = 0.55f,
-        contentReadability = 0.62f,
-        chromaticAberration = 0.56f,
-        contentDistortion = 0.45f,
-    )
-    LiquidGlassAdvancedPreset.PRISM -> LiquidGlassAdvancedSettings(
-        preset = preset,
-        progressiveBlurRadius = 0.8f,
-        progressiveBlurExtent = 0.9f,
-        progressiveBlurCurve = 0.65f,
-        contentReadability = 0.72f,
-        chromaticAberration = 0.96f,
-        contentDistortion = 1f,
-    )
-    LiquidGlassAdvancedPreset.CLASSIC_FROSTED -> LiquidGlassAdvancedSettings(
-        preset = preset,
-        progressiveBlurRadius = 0.55f,
-        progressiveBlurExtent = 1f,
-        progressiveBlurCurve = 0.5f,
-        contentReadability = 0.65f,
-        chromaticAberration = 0f,
-        contentDistortion = 0f,
-    )
-    LiquidGlassAdvancedPreset.CUSTOM -> LiquidGlassAdvancedSettings(preset = preset)
-}
-
-internal fun resolveLiquidGlassAdvancedSettings(
-    presetValue: Int?,
-    progressiveBlurRadius: Float? = null,
-    progressiveBlurExtent: Float? = null,
-    progressiveBlurCurve: Float? = null,
-    contentReadability: Float?,
-    chromaticAberration: Float?,
-    contentDistortion: Float?,
-): LiquidGlassAdvancedSettings {
-    val preset = presetValue
-        ?.let(LiquidGlassAdvancedPreset::fromValue)
-        ?: LiquidGlassAdvancedPreset.BALANCED
-    val defaults = resolveLiquidGlassAdvancedPreset(preset)
-    if (preset != LiquidGlassAdvancedPreset.CUSTOM) return defaults
-    return defaults.copy(
-        progressiveBlurRadius = normalizeLiquidGlassAdvancedValue(
-            progressiveBlurRadius ?: defaults.progressiveBlurRadius,
-            defaults.progressiveBlurRadius,
-        ),
-        progressiveBlurExtent = normalizeLiquidGlassAdvancedValue(
-            progressiveBlurExtent ?: defaults.progressiveBlurExtent,
-            defaults.progressiveBlurExtent,
-        ),
-        progressiveBlurCurve = normalizeLiquidGlassAdvancedValue(
-            progressiveBlurCurve ?: defaults.progressiveBlurCurve,
-            defaults.progressiveBlurCurve,
-        ),
-        contentReadability = normalizeLiquidGlassAdvancedValue(
-            contentReadability ?: defaults.contentReadability,
-            defaults.contentReadability,
-        ),
-        chromaticAberration = normalizeLiquidGlassAdvancedValue(
-            chromaticAberration ?: defaults.chromaticAberration,
-            defaults.chromaticAberration,
-        ),
-        contentDistortion = normalizeLiquidGlassAdvancedValue(
-            contentDistortion ?: defaults.contentDistortion,
-            defaults.contentDistortion,
-        ),
-    )
-}
-
 internal fun resolveLegacyLiquidGlassMode(style: LiquidGlassStyle): LiquidGlassMode = when (style) {
     LiquidGlassStyle.IOS26 -> LiquidGlassMode.CLEAR
     LiquidGlassStyle.CLASSIC -> LiquidGlassMode.BALANCED
@@ -280,9 +159,6 @@ internal fun resolveDefaultLiquidGlassStrength(mode: LiquidGlassMode): Float = w
 
 internal fun normalizeLiquidGlassStrength(value: Float): Float =
     if (value.isFinite()) value.coerceIn(0f, 1f) else 0.52f
-
-internal fun normalizeLiquidGlassProgress(value: Float): Float =
-    if (value.isFinite()) value.coerceIn(0f, 1f) else 0.5f
 
 /** 长按倍速提示整体缩放（0.8×–1.5×，默认 1.0×）。 */
 internal const val LONG_PRESS_SPEED_HINT_SCALE_MIN = 0.8f
@@ -301,81 +177,6 @@ internal fun normalizeLongPressSpeedHintScale(value: Float): Float =
 internal fun normalizeLongPressSpeedHintAlpha(value: Float): Float =
     if (!value.isFinite()) LONG_PRESS_SPEED_HINT_DEFAULT_ALPHA
     else value.coerceIn(LONG_PRESS_SPEED_HINT_ALPHA_MIN, LONG_PRESS_SPEED_HINT_ALPHA_MAX)
-
-internal fun resolveLegacyLiquidGlassProgress(
-    mode: LiquidGlassMode,
-    strength: Float
-): Float {
-    val normalizedStrength = normalizeLiquidGlassStrength(strength)
-    val (start, end) = when (mode) {
-        LiquidGlassMode.CLEAR -> 0f to 0.32f
-        LiquidGlassMode.BALANCED -> 0.34f to 0.66f
-        LiquidGlassMode.FROSTED -> 0.68f to 1f
-    }
-    return normalizeLiquidGlassProgress(start + (end - start) * normalizedStrength)
-}
-
-internal fun resolveLegacyLiquidGlassProgress(style: LiquidGlassStyle): Float {
-    val mode = resolveLegacyLiquidGlassMode(style)
-    return resolveLegacyLiquidGlassProgress(
-        mode = mode,
-        strength = resolveDefaultLiquidGlassStrength(mode)
-    )
-}
-
-/** Prefer the v2 continuous value, falling back to the complete legacy material selection. */
-internal fun resolveStoredLiquidGlassProgress(
-    progress: Float?,
-    legacyModeValue: Int?,
-    legacyStrength: Float?,
-    legacyStyleValue: Int?,
-): Float {
-    progress?.let { return normalizeLiquidGlassProgress(it) }
-    val legacyStyle = LiquidGlassStyle.fromValue(
-        legacyStyleValue ?: LiquidGlassStyle.SUKISU.value
-    )
-    val mode = legacyModeValue
-        ?.let(LiquidGlassMode::fromValue)
-        ?: resolveLegacyLiquidGlassMode(legacyStyle)
-    val strength = normalizeLiquidGlassStrength(
-        legacyStrength ?: resolveDefaultLiquidGlassStrength(mode)
-    )
-    return resolveLegacyLiquidGlassProgress(mode, strength)
-}
-
-internal fun resolveLiquidGlassModeFromProgress(progress: Float): LiquidGlassMode {
-    val normalizedProgress = normalizeLiquidGlassProgress(progress)
-    return when {
-        normalizedProgress < 0.34f -> LiquidGlassMode.CLEAR
-        normalizedProgress < 0.68f -> LiquidGlassMode.BALANCED
-        else -> LiquidGlassMode.FROSTED
-    }
-}
-
-internal fun resolveLiquidGlassStrengthFromProgress(progress: Float): Float {
-    val normalizedProgress = normalizeLiquidGlassProgress(progress)
-    val mode = resolveLiquidGlassModeFromProgress(normalizedProgress)
-    val (start, end) = when (mode) {
-        LiquidGlassMode.CLEAR -> 0f to 0.32f
-        LiquidGlassMode.BALANCED -> 0.34f to 0.66f
-        LiquidGlassMode.FROSTED -> 0.68f to 1f
-    }
-    return normalizeLiquidGlassStrength(
-        if (end <= start) {
-            0f
-        } else {
-            (normalizedProgress - start) / (end - start)
-        }
-    )
-}
-
-internal fun resolveLegacyLiquidGlassStyleFromProgress(progress: Float): LiquidGlassStyle {
-    return when (resolveLiquidGlassModeFromProgress(progress)) {
-        LiquidGlassMode.CLEAR -> LiquidGlassStyle.IOS26
-        LiquidGlassMode.BALANCED -> LiquidGlassStyle.CLASSIC
-        LiquidGlassMode.FROSTED -> LiquidGlassStyle.SUKISU
-    }
-}
 
 enum class HomeHeaderBlurMode(val value: Int, val label: String) {
     FOLLOW_PRESET(0, "跟随预设"),
@@ -729,10 +530,6 @@ data class HomeSettings(
     val liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC, // [New]
     val liquidGlassMode: LiquidGlassMode = LiquidGlassMode.BALANCED,
     val liquidGlassStrength: Float = 0.52f,
-    val liquidGlassProgress: Float = 0.5f,
-    val liquidGlassReadabilityMode: LiquidGlassReadabilityMode =
-        LiquidGlassReadabilityMode.STABLE,
-    val liquidGlassAdvancedSettings: LiquidGlassAdvancedSettings = LiquidGlassAdvancedSettings(),
     val homeHeaderCollapseMode: HomeHeaderCollapseMode = HomeHeaderCollapseMode.BOTH,
     val homeBarHideType: HomeBarHideType = HomeBarHideType.SYNC,
     val commonListHeaderCollapseMode: CommonListHeaderCollapseMode =
@@ -1941,25 +1738,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_CRASH_TRACKING_CONSENT_SHOWN = booleanPreferencesKey("crash_tracking_consent_shown")
     private val KEY_LIQUID_GLASS_MODE = intPreferencesKey("liquid_glass_mode")
     private val KEY_LIQUID_GLASS_STRENGTH = floatPreferencesKey("liquid_glass_strength")
-    // V2 stores the continuous material position; reads migrate the complete legacy selection
-    // when this key is absent so upgrades preserve the user's clear/balanced/frosted intent.
-    private val KEY_LIQUID_GLASS_PROGRESS = floatPreferencesKey("liquid_glass_material_progress_v2")
-    private val KEY_LIQUID_GLASS_PREVIEW_IMAGE_URI =
-        stringPreferencesKey("liquid_glass_preview_image_uri")
-    private val KEY_LIQUID_GLASS_ADVANCED_PRESET =
-        intPreferencesKey("liquid_glass_advanced_preset")
-    private val KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS =
-        floatPreferencesKey("liquid_glass_progressive_blur_radius")
-    private val KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT =
-        floatPreferencesKey("liquid_glass_progressive_blur_extent")
-    private val KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE =
-        floatPreferencesKey("liquid_glass_progressive_blur_curve")
-    private val KEY_LIQUID_GLASS_CONTENT_READABILITY =
-        floatPreferencesKey("liquid_glass_content_readability")
-    private val KEY_LIQUID_GLASS_CHROMATIC_ABERRATION =
-        floatPreferencesKey("liquid_glass_chromatic_aberration")
-    private val KEY_LIQUID_GLASS_CONTENT_DISTORTION =
-        floatPreferencesKey("liquid_glass_content_distortion")
     private val KEY_PROGRESSIVE_TOP_BLUR_ENABLED =
         booleanPreferencesKey("progressive_top_blur_enabled")
     private val KEY_PROGRESSIVE_TOP_FADE_ENABLED =
@@ -2057,25 +1835,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_LIQUID_GLASS_STRENGTH]
                 ?: resolveDefaultLiquidGlassStrength(liquidGlassMode)
         )
-        val liquidGlassProgress = resolveStoredLiquidGlassProgress(
-            progress = preferences[KEY_LIQUID_GLASS_PROGRESS],
-            legacyModeValue = preferences[KEY_LIQUID_GLASS_MODE],
-            legacyStrength = preferences[KEY_LIQUID_GLASS_STRENGTH],
-            legacyStyleValue = preferences[KEY_LIQUID_GLASS_STYLE],
-        )
-        val liquidGlassReadabilityMode = LiquidGlassReadabilityMode.fromValue(
-            preferences[liquidGlassReadabilityModePreferencesKey]
-                ?: LiquidGlassReadabilityMode.STABLE.value
-        )
-        val liquidGlassAdvancedSettings = resolveLiquidGlassAdvancedSettings(
-            presetValue = preferences[KEY_LIQUID_GLASS_ADVANCED_PRESET],
-            progressiveBlurRadius = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS],
-            progressiveBlurExtent = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT],
-            progressiveBlurCurve = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE],
-            contentReadability = preferences[KEY_LIQUID_GLASS_CONTENT_READABILITY],
-            chromaticAberration = preferences[KEY_LIQUID_GLASS_CHROMATIC_ABERRATION],
-            contentDistortion = preferences[KEY_LIQUID_GLASS_CONTENT_DISTORTION],
-        )
         return HomeSettings(
             displayMode = preferences[KEY_DISPLAY_MODE] ?: 0,
             isBottomBarFloating = preferences[KEY_BOTTOM_BAR_FLOATING] ?: false,
@@ -2121,9 +1880,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             liquidGlassStyle = legacyLiquidGlassStyle,
             liquidGlassMode = liquidGlassMode,
             liquidGlassStrength = liquidGlassStrength,
-            liquidGlassProgress = liquidGlassProgress,
-            liquidGlassReadabilityMode = liquidGlassReadabilityMode,
-            liquidGlassAdvancedSettings = liquidGlassAdvancedSettings,
             homeHeaderCollapseMode = headerCollapseMode,
             homeBarHideType = HomeBarHideType.fromValue(
                 preferences[KEY_HOME_BAR_HIDE_TYPE] ?: HomeBarHideType.SYNC.value
@@ -5660,7 +5416,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_LIQUID_GLASS_STYLE] = style.value
             preferences[KEY_LIQUID_GLASS_MODE] = mode.value
             preferences[KEY_LIQUID_GLASS_STRENGTH] = strength
-            preferences[KEY_LIQUID_GLASS_PROGRESS] = resolveLegacyLiquidGlassProgress(mode, strength)
         }
     }
 
@@ -5680,11 +5435,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             val strength = normalizeLiquidGlassStrength(
                 preferences[KEY_LIQUID_GLASS_STRENGTH] ?: resolveDefaultLiquidGlassStrength(mode)
             )
-            val progress = resolveLegacyLiquidGlassProgress(mode, strength)
             preferences[KEY_LIQUID_GLASS_MODE] = mode.value
             preferences[KEY_LIQUID_GLASS_STRENGTH] = strength
-            preferences[KEY_LIQUID_GLASS_PROGRESS] = progress
-            preferences[KEY_LIQUID_GLASS_STYLE] = resolveLegacyLiquidGlassStyleFromProgress(progress).value
         }
     }
 
@@ -5705,90 +5457,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             val mode = preferences[KEY_LIQUID_GLASS_MODE]
                 ?.let(LiquidGlassMode::fromValue)
                 ?: LiquidGlassMode.BALANCED
-            val progress = resolveLegacyLiquidGlassProgress(mode, normalizedStrength)
             preferences[KEY_LIQUID_GLASS_STRENGTH] = normalizedStrength
-            preferences[KEY_LIQUID_GLASS_PROGRESS] = progress
             preferences[KEY_LIQUID_GLASS_MODE] = mode.value
-            preferences[KEY_LIQUID_GLASS_STYLE] = resolveLegacyLiquidGlassStyleFromProgress(progress).value
-        }
-    }
-
-    fun getLiquidGlassProgress(context: Context): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveStoredLiquidGlassProgress(
-                progress = preferences[KEY_LIQUID_GLASS_PROGRESS],
-                legacyModeValue = preferences[KEY_LIQUID_GLASS_MODE],
-                legacyStrength = preferences[KEY_LIQUID_GLASS_STRENGTH],
-                legacyStyleValue = preferences[KEY_LIQUID_GLASS_STYLE],
-            )
-        }
-
-    suspend fun setLiquidGlassProgress(context: Context, progress: Float) {
-        context.settingsDataStore.edit { preferences ->
-            val normalizedProgress = normalizeLiquidGlassProgress(progress)
-            preferences[KEY_LIQUID_GLASS_PROGRESS] = normalizedProgress
-            preferences[KEY_LIQUID_GLASS_MODE] = resolveLiquidGlassModeFromProgress(normalizedProgress).value
-            preferences[KEY_LIQUID_GLASS_STRENGTH] = resolveLiquidGlassStrengthFromProgress(normalizedProgress)
-            preferences[KEY_LIQUID_GLASS_STYLE] = resolveLegacyLiquidGlassStyleFromProgress(normalizedProgress).value
-        }
-    }
-
-    fun getLiquidGlassPreviewImageUri(context: Context): Flow<String?> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_LIQUID_GLASS_PREVIEW_IMAGE_URI]?.takeIf(String::isNotBlank)
-        }
-
-    suspend fun setLiquidGlassPreviewImageUri(context: Context, uri: String?) {
-        context.settingsDataStore.edit { preferences ->
-            val normalizedUri = uri?.trim()?.takeIf(String::isNotEmpty)
-            if (normalizedUri == null) {
-                preferences.remove(KEY_LIQUID_GLASS_PREVIEW_IMAGE_URI)
-            } else {
-                preferences[KEY_LIQUID_GLASS_PREVIEW_IMAGE_URI] = normalizedUri
-            }
-        }
-    }
-
-    fun getLiquidGlassAdvancedSettings(context: Context): Flow<LiquidGlassAdvancedSettings> =
-        context.settingsDataStore.data.map { preferences ->
-            resolveLiquidGlassAdvancedSettings(
-                presetValue = preferences[KEY_LIQUID_GLASS_ADVANCED_PRESET],
-                progressiveBlurRadius = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS],
-                progressiveBlurExtent = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT],
-                progressiveBlurCurve = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE],
-                contentReadability = preferences[KEY_LIQUID_GLASS_CONTENT_READABILITY],
-                chromaticAberration = preferences[KEY_LIQUID_GLASS_CHROMATIC_ABERRATION],
-                contentDistortion = preferences[KEY_LIQUID_GLASS_CONTENT_DISTORTION],
-            )
-        }
-
-    suspend fun setLiquidGlassAdvancedSettings(
-        context: Context,
-        settings: LiquidGlassAdvancedSettings,
-        presetProgress: Float? = null,
-    ) {
-        context.settingsDataStore.edit { preferences ->
-            // 一键预设同时提交材质与高级参数，避免出现半套配方。
-            presetProgress?.let { progress ->
-                val normalized = normalizeLiquidGlassProgress(progress)
-                preferences[KEY_LIQUID_GLASS_PROGRESS] = normalized
-                preferences[KEY_LIQUID_GLASS_MODE] = resolveLiquidGlassModeFromProgress(normalized).value
-                preferences[KEY_LIQUID_GLASS_STRENGTH] = resolveLiquidGlassStrengthFromProgress(normalized)
-                preferences[KEY_LIQUID_GLASS_STYLE] = resolveLegacyLiquidGlassStyleFromProgress(normalized).value
-            }
-            preferences[KEY_LIQUID_GLASS_ADVANCED_PRESET] = settings.preset.value
-            preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS] =
-                normalizeLiquidGlassAdvancedValue(settings.progressiveBlurRadius, 0.5f)
-            preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT] =
-                normalizeLiquidGlassAdvancedValue(settings.progressiveBlurExtent, 0.75f)
-            preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE] =
-                normalizeLiquidGlassAdvancedValue(settings.progressiveBlurCurve, 0.5f)
-            preferences[KEY_LIQUID_GLASS_CONTENT_READABILITY] =
-                normalizeLiquidGlassAdvancedValue(settings.contentReadability, 0.62f)
-            preferences[KEY_LIQUID_GLASS_CHROMATIC_ABERRATION] =
-                normalizeLiquidGlassAdvancedValue(settings.chromaticAberration, 0.56f)
-            preferences[KEY_LIQUID_GLASS_CONTENT_DISTORTION] =
-                normalizeLiquidGlassAdvancedValue(settings.contentDistortion, 0.45f)
         }
     }
 
@@ -10557,42 +10227,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 KEY_LIQUID_GLASS_STRENGTH,
                 SettingsShareSection.APPEARANCE,
             ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_PROGRESS,
-                SettingsShareSection.APPEARANCE,
-            ),
-            IntShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_ADVANCED_PRESET,
-                SettingsShareSection.APPEARANCE,
-            ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS,
-                SettingsShareSection.APPEARANCE,
-            ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT,
-                SettingsShareSection.APPEARANCE,
-            ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE,
-                SettingsShareSection.APPEARANCE,
-            ),
-            IntShareablePreferenceDefinition(
-                liquidGlassReadabilityModePreferencesKey,
-                SettingsShareSection.APPEARANCE,
-            ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_CONTENT_READABILITY,
-                SettingsShareSection.APPEARANCE,
-            ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_CHROMATIC_ABERRATION,
-                SettingsShareSection.APPEARANCE,
-            ),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_CONTENT_DISTORTION,
-                SettingsShareSection.APPEARANCE,
-            ),
             StringShareablePreferenceDefinition(KEY_BLUR_INTENSITY, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_DISPLAY_MODE, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_GRID_COLUMN_COUNT, SettingsShareSection.APPEARANCE),
@@ -10916,34 +10550,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return shareableSettingDefinitions.map { it.entryDefinition }
     }
 
-    private val liquidGlassShareableStorageKeys: Set<String> by lazy {
-        setOf(
-            KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name,
-            KEY_LIQUID_GLASS_ENABLED.name,
-            KEY_TOP_BAR_LIQUID_GLASS_ENABLED.name,
-            KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED.name,
-            KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED.name,
-            KEY_LIQUID_GLASS_STYLE.name,
-            KEY_LIQUID_GLASS_MODE.name,
-            KEY_LIQUID_GLASS_STRENGTH.name,
-            KEY_LIQUID_GLASS_PROGRESS.name,
-            KEY_LIQUID_GLASS_ADVANCED_PRESET.name,
-            KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS.name,
-            KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT.name,
-            KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE.name,
-            liquidGlassReadabilityModePreferencesKey.name,
-            KEY_LIQUID_GLASS_CONTENT_READABILITY.name,
-            KEY_LIQUID_GLASS_CHROMATIC_ABERRATION.name,
-            KEY_LIQUID_GLASS_CONTENT_DISTORTION.name,
-        )
-    }
-
-    fun getLiquidGlassShareableSettingsEntryDefinitions(): List<SettingsShareEntryDefinition> {
-        return getShareableSettingsEntryDefinitions().filter { definition ->
-            definition.storageKey in liquidGlassShareableStorageKeys
-        }
-    }
-
     suspend fun exportShareableSettingsSnapshot(context: Context): Map<String, JsonElement> {
         val preferences = context.settingsDataStore.data.first()
         return linkedMapOf<String, JsonElement>().apply {
@@ -10953,77 +10559,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 }
             }
         }
-    }
-
-    suspend fun exportLiquidGlassShareableSettingsSnapshot(
-        context: Context,
-    ): Map<String, JsonElement> {
-        val preferences = context.settingsDataStore.data.first()
-        val legacyEnabled = preferences[KEY_LIQUID_GLASS_ENABLED] ?: false
-        val topBarEnabled = preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] ?: false
-        val homeSearchEnabled = preferences[KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED]
-            ?: topBarEnabled
-        val bottomBarEnabled = preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED]
-            ?: legacyEnabled
-        val progress = resolveStoredLiquidGlassProgress(
-            progress = preferences[KEY_LIQUID_GLASS_PROGRESS],
-            legacyModeValue = preferences[KEY_LIQUID_GLASS_MODE],
-            legacyStrength = preferences[KEY_LIQUID_GLASS_STRENGTH],
-            legacyStyleValue = preferences[KEY_LIQUID_GLASS_STYLE],
-        )
-        val advancedSettings = resolveLiquidGlassAdvancedSettings(
-            presetValue = preferences[KEY_LIQUID_GLASS_ADVANCED_PRESET],
-            progressiveBlurRadius = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS],
-            progressiveBlurExtent = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT],
-            progressiveBlurCurve = preferences[KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE],
-            contentReadability = preferences[KEY_LIQUID_GLASS_CONTENT_READABILITY],
-            chromaticAberration = preferences[KEY_LIQUID_GLASS_CHROMATIC_ABERRATION],
-            contentDistortion = preferences[KEY_LIQUID_GLASS_CONTENT_DISTORTION],
-        )
-        return linkedMapOf(
-            KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name to JsonPrimitive(
-                preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: true
-            ),
-            KEY_LIQUID_GLASS_ENABLED.name to JsonPrimitive(bottomBarEnabled),
-            KEY_TOP_BAR_LIQUID_GLASS_ENABLED.name to JsonPrimitive(topBarEnabled),
-            KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED.name to JsonPrimitive(homeSearchEnabled),
-            KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED.name to JsonPrimitive(bottomBarEnabled),
-            KEY_LIQUID_GLASS_STYLE.name to JsonPrimitive(
-                resolveLegacyLiquidGlassStyleFromProgress(progress).value
-            ),
-            KEY_LIQUID_GLASS_MODE.name to JsonPrimitive(
-                resolveLiquidGlassModeFromProgress(progress).value
-            ),
-            KEY_LIQUID_GLASS_STRENGTH.name to JsonPrimitive(
-                resolveLiquidGlassStrengthFromProgress(progress)
-            ),
-            KEY_LIQUID_GLASS_PROGRESS.name to JsonPrimitive(progress),
-            KEY_LIQUID_GLASS_ADVANCED_PRESET.name to JsonPrimitive(
-                advancedSettings.preset.value
-            ),
-            KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_RADIUS.name to JsonPrimitive(
-                advancedSettings.progressiveBlurRadius
-            ),
-            KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_EXTENT.name to JsonPrimitive(
-                advancedSettings.progressiveBlurExtent
-            ),
-            KEY_LIQUID_GLASS_PROGRESSIVE_BLUR_CURVE.name to JsonPrimitive(
-                advancedSettings.progressiveBlurCurve
-            ),
-            liquidGlassReadabilityModePreferencesKey.name to JsonPrimitive(
-                preferences[liquidGlassReadabilityModePreferencesKey]
-                    ?: LiquidGlassReadabilityMode.STABLE.value
-            ),
-            KEY_LIQUID_GLASS_CONTENT_READABILITY.name to JsonPrimitive(
-                advancedSettings.contentReadability
-            ),
-            KEY_LIQUID_GLASS_CHROMATIC_ABERRATION.name to JsonPrimitive(
-                advancedSettings.chromaticAberration
-            ),
-            KEY_LIQUID_GLASS_CONTENT_DISTORTION.name to JsonPrimitive(
-                advancedSettings.contentDistortion
-            ),
-        )
     }
 
     suspend fun applyShareableSettingsSnapshot(

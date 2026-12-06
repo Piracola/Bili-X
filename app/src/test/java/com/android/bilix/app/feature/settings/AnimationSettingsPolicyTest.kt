@@ -2,33 +2,10 @@ package com.android.bilix.app.feature.settings
 
 import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 class AnimationSettingsPolicyTest {
 
-    @Test
-    fun liquidGlassPreviewUiState_usesContinuousCopy() {
-        val clear = resolveLiquidGlassPreviewUiState(progress = 0.1f)
-        val frosted = resolveLiquidGlassPreviewUiState(progress = 0.9f)
-
-        assertEquals("通透", clear.modeLabel)
-        assertTrue(clear.subtitle.contains("清晰"))
-        assertEquals("磨砂", frosted.modeLabel)
-        assertTrue(frosted.subtitle.contains("柔和"))
-        assertNotEquals("平衡", clear.modeLabel)
-        assertNotEquals("平衡", frosted.modeLabel)
-    }
-
-    @Test
-    fun liquidGlassPreviewUiState_clampsAndFormatsProgress() {
-        val state = resolveLiquidGlassPreviewUiState(progress = 1.4f)
-
-        assertEquals(1f, state.normalizedProgress)
-        assertEquals("100%", state.strengthLabel)
-    }
 
     @Test
     fun bottomBarLiquidGlassUsesUnifiedMaterialWithoutPresetPicker() {
@@ -59,14 +36,8 @@ class AnimationSettingsPolicyTest {
         val animationSource = loadSource(
             "app/src/main/java/com/android/bilix/app/feature/settings/screen/AnimationSettingsScreen.kt"
         )
-        val policySource = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/settings/AnimationSettingsPolicy.kt"
-        )
-
         assertFalse(animationSource.contains("预测性返回动画"))
         assertFalse(animationSource.contains("Predictive" + "BackAnimationDialog"))
-        assertFalse(policySource.contains("Predictive" + "BackToggleUiState"))
-        assertFalse(policySource.contains("resolvePredictive" + "BackToggleUiState"))
     }
 
     private fun loadSource(path: String): String {

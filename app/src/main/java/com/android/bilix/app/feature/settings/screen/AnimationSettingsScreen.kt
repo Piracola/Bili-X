@@ -5,14 +5,8 @@ import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.feature.settings.screen.FoldableUnfoldDiagnosticsSheet
 import com.android.bilix.app.feature.settings.screen.FoldableUnfoldLivePreviewCard
 import com.android.bilix.app.feature.settings.screen.rememberFoldableDiagnosticsEntrySubtitle
-import android.content.Intent
 import androidx.compose.ui.platform.LocalConfiguration
 import com.android.bilix.app.core.ui.findHostActivity
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import com.android.bilix.app.core.util.PickGalleryVisualMedia
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 
@@ -46,16 +40,11 @@ import com.android.bilix.app.core.store.CardRemovalDissolveMode
 import com.android.bilix.app.core.store.CardTransitionMethod
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.ui.AppAlertDialog
-import com.android.bilix.app.core.ui.AppDialogAction
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.adaptive.resolveDeviceUiProfile
 import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_MAX_MILLIS
 import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
-import com.android.bilix.app.feature.settings.share.SettingsShareService
-import com.android.bilix.app.feature.settings.share.SettingsShareImportSession
-import com.android.bilix.app.feature.settings.share.flattenSettingsShareSections
 import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_MIN_MILLIS
 import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeed
 import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeedSettings
@@ -67,8 +56,6 @@ import com.android.bilix.app.core.ui.transition.normalizeVideoSharedTransitionCu
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.navigation3.predictiveback.BiliPaiPredictiveBackAnimationStyle
 import com.android.bilix.app.navigation3.predictiveback.BiliPaiPredictiveBackExitDirection
-import com.android.bilix.app.navigation.resolveVisibleBottomBarItems
-import com.android.bilix.app.feature.home.components.resolveBottomBarVisibleItemsForSearchMode
 import com.android.bilix.app.core.ui.components.*
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
@@ -116,11 +103,10 @@ private fun localizedAnimationSettingTitle(settingId: String): String {
 fun AnimationSettingsScreen(
     viewModel: SettingsViewModel = viewModel(),
     onBack: () -> Unit,
-    advancedOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val screenTitle = if (advancedOnly) stringResource(R.string.animation_glass_advanced_title) else stringResource(R.string.animation_effects_title)
+    val screenTitle = stringResource(R.string.animation_effects_title)
     val backLabel = stringResource(R.string.common_back)
     val bottomContentPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -137,7 +123,6 @@ fun AnimationSettingsScreen(
             AnimationSettingsContent(
                 state = state,
                 viewModel = viewModel,
-                advancedOnly = advancedOnly,
             )
         }
     }
@@ -148,48 +133,9 @@ fun AnimationSettingsContent(
     modifier: Modifier = Modifier,
     state: SettingsUiState,
     viewModel: SettingsViewModel,
-    advancedOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val liquidGlassShareService = remember(context.applicationContext) {
-        SettingsShareService(context.applicationContext)
-    }
-    var pendingLiquidGlassImport by remember {
-        mutableStateOf<SettingsShareImportSession?>(null)
-    }
-    var isLiquidGlassImporting by remember { mutableStateOf(false) }
-    val liquidGlassPreviewImagePicker = rememberLauncherForActivityResult(
-        contract = PickGalleryVisualMedia(),
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            viewModel.setLiquidGlassPreviewImageUri(uri.toString())
-        }
-    }
-    val liquidGlassImportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            isLiquidGlassImporting = true
-            try {
-                liquidGlassShareService.readLiquidGlassImportSession(uri)
-                    .onSuccess { pendingLiquidGlassImport = it }
-                    .onFailure { error ->
-                        Toast.makeText(
-                            context,
-                            error.message ?: context.getString(R.string.animation_glass_import_read_failed),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-            } finally {
-                isLiquidGlassImporting = false
-            }
-        }
-    }
     val listState = rememberLazyListState()
     val focusRequest by SettingsSearchFocusController.request.collectAsStateWithLifecycle()
     LaunchedEffect(focusRequest?.token, state.hapticFeedbackEnabled) {
@@ -232,9 +178,6 @@ fun AnimationSettingsContent(
     val hapticTexture by remember(context) { SettingsManager.getHapticTexture(context) }
         .collectAsStateWithLifecycle(initialValue = themeConfiguration.hapticTexture)
     val isLiquidGlassAvailable = shouldAllowHomeChromeLiquidGlass(Build.VERSION.SDK_INT)
-    val liquidGlassPreviewImageUri by remember(context) { SettingsManager.getLiquidGlassPreviewImageUri(context) }
-        .collectAsStateWithLifecycle(initialValue = null)
-    val liquidGlassAdvancedSettings = homeConfiguration.liquidGlassAdvancedSettings
     val uiEntranceAnimationEnabled by remember(context) { SettingsManager.getUiEntranceAnimationEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = themeConfiguration.uiEntranceAnimationEnabled)
     val foldableUnfoldAdaptiveInfo = LocalAppWindowAdaptiveInfo.current
@@ -343,7 +286,7 @@ fun AnimationSettingsContent(
     SettingsSectionFocusEffect(
         listState = listState,
         target = SettingsSearchTarget.ANIMATION,
-        sectionKeys = animationSettingsScrollItemKeys(advancedOnly),
+        sectionKeys = animationSettingsScrollItemKeys(),
         legacyKeys = mapOf(
             SettingsSearchFocusIds.ANIMATION_START to "animation_page_title",
             SettingsSearchFocusIds.ANIMATION_VISUAL_EFFECTS to "animation_glass_title",
@@ -362,7 +305,7 @@ fun AnimationSettingsContent(
 
             item(key = "animation_glass_title") {
                 Box(modifier = Modifier.entrance()) {
-                    AppPreferenceSectionTitle(if (advancedOnly) stringResource(R.string.animation_glass_advanced_title) else stringResource(R.string.animation_glass_section_title))
+                    AppPreferenceSectionTitle(stringResource(R.string.animation_glass_section_title))
                 }
             }
             // 标题负责页面入场，预览和模糊分段随滚动直接显示。
@@ -404,108 +347,6 @@ fun AnimationSettingsContent(
                     }
                 }
             }
-            item(key = ANIMATION_GLASS_PREVIEW, contentType = "settings_preference_group") {
-                val previewBottomBarItems = remember(
-                    appNavigationSettings.orderedVisibleTabIds,
-                    homeConfiguration.isBottomBarSearchEnabled,
-                    homeConfiguration.bottomBarSearchLayoutMode,
-                ) {
-                    resolveBottomBarVisibleItemsForSearchMode(
-                        visibleItems = resolveVisibleBottomBarItems(
-                            appNavigationSettings.orderedVisibleTabIds
-                        ),
-                        bottomBarSearchEnabled = homeConfiguration.isBottomBarSearchEnabled,
-                        searchLayoutMode = homeConfiguration.bottomBarSearchLayoutMode,
-                    )
-                }
-                val segment = if (advancedOnly) AppPreferenceGroupSegment.LAST else AppPreferenceGroupSegment.MIDDLE
-                AppPreferenceGroup(segment = segment) {
-                    LiquidGlassAdjustmentPanel(
-                        alwaysShowAdvanced = false,
-                        persistedProgress = state.liquidGlassProgress,
-                        previewImageUri = liquidGlassPreviewImageUri,
-                        persistedAdvancedSettings = liquidGlassAdvancedSettings,
-                        persistedReadabilityMode = homeConfiguration.liquidGlassReadabilityMode,
-                        bottomBarItems = previewBottomBarItems,
-                        bottomBarSearchEnabled = state.bottomBarSearchEnabled,
-                        onProgressCommitted = viewModel::setLiquidGlassProgress,
-                        onPresetCommitted = viewModel::applyLiquidGlassPreset,
-                        onPickPreviewImage = {
-                            liquidGlassPreviewImagePicker.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
-                        onPreviewImageChanged = viewModel::setLiquidGlassPreviewImageUri,
-                        advancedSettingSearchToken = focusRequest?.takeIf {
-                            it.target == SettingsSearchTarget.ANIMATION && isLiquidGlassAdvancedSetting(it.settingId)
-                        }?.token,
-                        onAdvancedSettingsCommitted =
-                            viewModel::setLiquidGlassAdvancedSettings,
-                        onReadabilityModeChanged =
-                            viewModel::setLiquidGlassReadabilityMode,
-                        onImportSettings = {
-                            liquidGlassImportLauncher.launch(
-                                arrayOf(
-                                    "application/json",
-                                    "text/json",
-                                    "text/plain",
-                                )
-                            )
-                        },
-                        isImportingSettings = isLiquidGlassImporting,
-                        onShareSettings = {
-                            scope.launch {
-                                liquidGlassShareService
-                                    .createLiquidGlassShareUri()
-                                    .onSuccess { shareUri ->
-                                        runCatching {
-                                            val shareIntent = Intent(
-                                                Intent.ACTION_SEND
-                                            ).apply {
-                                                type = "application/json"
-                                                putExtra(
-                                                    Intent.EXTRA_STREAM,
-                                                    shareUri,
-                                                )
-                                                putExtra(
-                                                    Intent.EXTRA_TEXT,
-                                                    context.getString(
-                                                        R.string.animation_glass_share_text,
-                                                        context.getString(R.string.animation_effects_title),
-                                                        context.getString(R.string.animation_glass_section_title),
-                                                    ),
-                                                )
-                                                addFlags(
-                                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                                )
-                                            }
-                                            context.startActivity(
-                                                Intent.createChooser(
-                                                    shareIntent,
-                                                    context.getString(R.string.animation_glass_share_title),
-                                                )
-                                            )
-                                        }.onFailure { error ->
-                                            Toast.makeText(
-                                                context,
-                                                error.message ?: context.getString(R.string.animation_glass_share_failed),
-                                                Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    }
-                                    .onFailure { error ->
-                                        Toast.makeText(
-                                            context,
-                                            error.message ?: context.getString(R.string.animation_glass_export_failed),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                            }
-                        },
-                    )
-                }
-            }
-            if (!advancedOnly) {
                 item(key = ANIMATION_GLASS_HEADER, contentType = "settings_preference_group") {
                     val progressiveBlurRenderer = if (com.android.bilix.app.feature.home.components.isOfficialProgressiveBlurSupported()) {
                         com.android.bilix.app.core.ui.blur.LocalProgressiveBlurRenderer.current
@@ -538,7 +379,7 @@ fun AnimationSettingsContent(
                                 checked = state.progressiveTopBlurEnabled,
                                 onCheckedChange = { viewModel.toggleProgressiveTopBlur(it) },
                                 titleTrailingContent = {
-                                    ProgressiveBlurComparisonPreviewEntry(liquidGlassAdvancedSettings)
+                                    ProgressiveBlurComparisonPreviewEntry()
                                 },
                                 iconTint = AppContentColors.secondaryText()
                             )
@@ -1159,10 +1000,8 @@ fun AnimationSettingsContent(
                 }
             }
 
-            }
 
             //  提示
-            if (!advancedOnly) {
             item {
                 Box(modifier = Modifier.entrance()) {
                     AppSurface(
@@ -1193,85 +1032,8 @@ fun AnimationSettingsContent(
                 }
             }
 
-            }
             item { Spacer(modifier = Modifier.height(32.dp)) }
         }
-    }
-
-    val importSession = pendingLiquidGlassImport
-    if (importSession != null) {
-        val importCount = remember(importSession) {
-            flattenSettingsShareSections(importSession.profile.sections).size
-        }
-        AppAlertDialog(
-            onDismissRequest = {
-                if (!isLiquidGlassImporting) pendingLiquidGlassImport = null
-            },
-            title = {
-                AppText(
-                    text = stringResource(R.string.animation_import_title),
-                    fontWeight = FontWeight.Bold,
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppText(
-                        text = stringResource(R.string.animation_import_profile, importSession.profile.profileName),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    AppText(
-                        text = stringResource(R.string.animation_import_details, importCount),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    AppText(
-                        text = stringResource(R.string.animation_import_unchanged),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.link(),
-                    )
-                }
-            },
-            confirmButton = {
-                AppDialogAction(
-                    onClick = {
-                        if (isLiquidGlassImporting) return@AppDialogAction
-                        scope.launch {
-                            isLiquidGlassImporting = true
-                            try {
-                                liquidGlassShareService.applyLiquidGlassImport(importSession)
-                                    .onSuccess { result ->
-                                        pendingLiquidGlassImport = null
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.animation_import_success, result.appliedKeys.size),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                    .onFailure { error ->
-                                        Toast.makeText(
-                                            context,
-                                            error.message ?: context.getString(R.string.animation_glass_import_failed),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                            } finally {
-                                isLiquidGlassImporting = false
-                            }
-                        }
-                    },
-                ) {
-                    AppText(if (isLiquidGlassImporting) stringResource(R.string.animation_import_applying) else stringResource(R.string.animation_import_confirm))
-                }
-            },
-            dismissButton = {
-                AppDialogAction(
-                    onClick = {
-                        if (!isLiquidGlassImporting) pendingLiquidGlassImport = null
-                    },
-                ) {
-                    AppText(stringResource(R.string.common_cancel))
-                }
-            },
-        )
     }
 
     if (showFoldableDiagnosticsSheet) {

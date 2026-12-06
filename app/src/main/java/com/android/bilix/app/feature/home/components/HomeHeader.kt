@@ -1937,22 +1937,7 @@ internal fun HomeHeader(
     val liquidStyle = homeSettings?.liquidGlassStyle ?: LiquidGlassStyle.CLASSIC
     val bottomBarLiquidGlassPreset = homeSettings?.bottomBarLiquidGlassPreset
         ?: HomeSettings().bottomBarLiquidGlassPreset
-    val liquidGlassProgress = homeSettings?.liquidGlassProgress ?: 0.5f
-    val liquidGlassAdvancedSettings = homeSettings?.liquidGlassAdvancedSettings
-        ?: HomeSettings().liquidGlassAdvancedSettings
-    val liquidGlassReadabilityMode = homeSettings?.liquidGlassReadabilityMode
-        ?: HomeSettings().liquidGlassReadabilityMode
-    val liquidGlassTuning = remember(
-        liquidGlassProgress,
-        liquidGlassAdvancedSettings,
-        liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            liquidGlassProgress,
-            liquidGlassAdvancedSettings,
-            liquidGlassReadabilityMode,
-        )
-    }
+    val liquidGlassTuning = resolveLiquidGlassTuning()
     val topChromeRenderMode = resolveHomeTopChromeRenderMode(
         materialMode = topChromeMaterialMode,
         isGlassSupported = isGlassSupported,

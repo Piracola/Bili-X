@@ -227,7 +227,6 @@ import com.android.bilix.app.feature.home.components.BottomBarLiquidSegmentedCon
 import com.android.bilix.app.feature.home.components.LiquidGlassTuning
 import com.android.bilix.app.feature.home.components.biliPaiFloatingDockShell
 import com.android.bilix.app.feature.home.components.resolveLiquidGlassTuning
-import com.android.bilix.app.core.store.HomeSettings
 import com.android.bilix.app.core.store.SettingsManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -681,9 +680,7 @@ internal fun MusicPlayerContent(
     // The source and all liquid overlays are siblings in this draw tree, so the content layer is
     // recorded before the overlays sample it. Mount the glass chrome on the first composition.
     val musicBackdrop = musicBackdropSource.backdrop
-    val homeSettings by remember(context) {
-        SettingsManager.getHomeSettings(context)
-    }.collectAsStateWithLifecycle(initialValue = SettingsManager.getInitialHomeSettings())
+
     val settingsScope = rememberCoroutineScope()
     val storedPlayerUiStyle by remember(context) { SettingsManager.getMusicPlayerUiStyle(context) }
         .collectAsStateWithLifecycle<SettingsManager.MusicPlayerUiStyle?>(initialValue = null)
@@ -702,17 +699,7 @@ internal fun MusicPlayerContent(
     }.collectAsStateWithLifecycle(
         initialValue = com.android.bilix.app.core.store.AudioLyricsSettingsStore.DEFAULT_CUSTOM_THEME_COLOR_HEX
     )
-    val liquidGlassTuning = remember(
-        homeSettings.liquidGlassProgress,
-        homeSettings.liquidGlassAdvancedSettings,
-        homeSettings.liquidGlassReadabilityMode,
-    ) {
-        resolveLiquidGlassTuning(
-            progress = homeSettings.liquidGlassProgress,
-            advancedSettings = homeSettings.liquidGlassAdvancedSettings,
-            readabilityMode = homeSettings.liquidGlassReadabilityMode,
-        )
-    }
+    val liquidGlassTuning = resolveLiquidGlassTuning()
 
     var paletteAccent by remember(themeSurfaceColor) { mutableStateOf(themeSurfaceColor) }
     var playerPalette by remember(themeSurfaceColor) {
@@ -4256,7 +4243,7 @@ private fun MusicProgress(
     glassTintColor: Color = Color.Unspecified,
     isDarkEnvironment: Boolean = true,
     miuixBackdrop: MiuixBackdrop? = null,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     modifier: Modifier = Modifier
 ) {
     val duration = state.durationMs.coerceAtLeast(1L)
@@ -5834,7 +5821,7 @@ internal fun MusicBackButton(
     modifier: Modifier = Modifier,
     glassEnabled: Boolean = false,
     miuixBackdrop: MiuixBackdrop? = null,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
     glassTintColor: Color = Color.Unspecified,
     isDarkEnvironment: Boolean = true,
     iconTint: Color = Color.Unspecified,
@@ -5923,7 +5910,7 @@ private fun GlassTextButton(
     isSelected: Boolean = false,
     glassTintColor: Color = Color.Unspecified,
     isDarkEnvironment: Boolean = true,
-    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(progress = 0.5f),
+    liquidGlassTuning: LiquidGlassTuning = resolveLiquidGlassTuning(),
 ) {
     val elasticState = rememberAppElasticPressState()
     val useLiquidGlass = glassEnabled && miuixBackdrop != null

@@ -383,7 +383,7 @@ class PlayerCompactMenuUiTest {
             MenuTheme(style.value, glass.value) {
                 AppGlassPopupHost(
                     glassAvailable = glass.value,
-                    tuning = resolveLiquidGlassTuning(0.5f),
+                    tuning = resolveLiquidGlassTuning(),
                 ) {
                     val subtitles = rememberPiliSubtitleTools(
                         bvid = "local-menu", cid = 1L, player = null,

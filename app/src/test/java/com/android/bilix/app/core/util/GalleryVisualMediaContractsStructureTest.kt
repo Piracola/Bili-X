@@ -27,7 +27,6 @@ class GalleryVisualMediaContractsStructureTest {
             "app/src/main/java/com/android/bilix/app/feature/message/ChatScreen.kt",
             "app/src/main/java/com/android/bilix/app/feature/profile/ProfileScreen.kt",
             "app/src/main/java/com/android/bilix/app/feature/profile/SplashWallpaperPickerSheet.kt",
-            "app/src/main/java/com/android/bilix/app/feature/settings/LiquidGlassLivePreview.kt",
         )
         val multiplePickerFiles = listOf(
             "app/src/main/java/com/android/bilix/app/feature/dynamic/components/DynamicPublishComposer.kt",

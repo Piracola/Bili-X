@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.R
-import com.android.bilix.app.core.store.LiquidGlassAdvancedSettings
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppDialogAction
@@ -57,7 +56,6 @@ import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 /** 两个真实渲染器消费相同画面；交互只移动预览背景，不修改已保存设置。 */
 @Composable
 internal fun ProgressiveBlurComparisonPreviewEntry(
-    advancedSettings: LiquidGlassAdvancedSettings,
     modifier: Modifier = Modifier,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -76,18 +74,17 @@ internal fun ProgressiveBlurComparisonPreviewEntry(
         )
     }
     if (open) {
-        ProgressiveBlurComparisonDialog(advancedSettings, onDismiss = { open = false })
+        ProgressiveBlurComparisonDialog(onDismiss = { open = false })
     }
 }
 
 @Composable
 private fun ProgressiveBlurComparisonDialog(
-    advancedSettings: LiquidGlassAdvancedSettings,
     onDismiss: () -> Unit,
 ) {
     val scrollPosition = remember { mutableFloatStateOf(0.35f) }
     val positionProvider = remember { { scrollPosition.floatValue } }
-    val tuning = remember(advancedSettings) { resolveLiquidGlassTuning(0.5f, advancedSettings) }
+    val tuning = resolveLiquidGlassTuning()
     val gradient = remember(tuning) {
         ProgressiveBlur.Top.copy(
             startFraction = tuning.progressiveBlurStartFraction,
