@@ -41,16 +41,23 @@ class WebDavBackupViewModel(application: Application) : AndroidViewModel(applica
                 _uiState.update { it.copy(config = config) }
             }
         }
+        viewModelScope.launch {
+            WebDavBackupStore.getScopes(appContext).collectLatest { scopes ->
+                _uiState.update { it.copy(selectedScopes = scopes) }
+            }
+        }
     }
 
     fun toggleScope(scope: AppBackupScope) {
-        _uiState.update { current ->
-            val next = if (scope in current.selectedScopes) {
-                if (current.selectedScopes.size <= 1) current.selectedScopes else current.selectedScopes - scope
-            } else {
-                current.selectedScopes + scope
-            }
-            current.copy(selectedScopes = next)
+        val current = _uiState.value
+        val next = if (scope in current.selectedScopes) {
+            if (current.selectedScopes.size <= 1) current.selectedScopes else current.selectedScopes - scope
+        } else {
+            current.selectedScopes + scope
+        }
+        _uiState.update { it.copy(selectedScopes = next) }
+        if (next != current.selectedScopes) {
+            viewModelScope.launch { WebDavBackupStore.setScopes(appContext, next) }
         }
     }
 

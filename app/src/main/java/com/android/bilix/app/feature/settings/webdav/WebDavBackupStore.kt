@@ -6,10 +6,23 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.android.bilix.app.feature.settings.backup.AppBackupScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private val Context.webDavBackupDataStore by preferencesDataStore(name = "webdav_backup_prefs")
+
+/** 备份范围以逗号分隔的枚举名落盘，重开页面后保持用户选择。 */
+private fun encodeBackupScopes(scopes: Set<AppBackupScope>): String =
+    scopes.joinToString(",") { it.name }
+
+private fun decodeBackupScopes(raw: String?): Set<AppBackupScope> {
+    val parsed = raw.orEmpty()
+        .split(",")
+        .mapNotNull { name -> AppBackupScope.entries.firstOrNull { it.name == name } }
+        .toSet()
+    return parsed.ifEmpty { AppBackupScope.entries.toSet() }
+}
 
 data class WebDavBackupConfig(
     val baseUrl: String = "",
@@ -27,6 +40,14 @@ object WebDavBackupStore {
     private val KEY_REMOTE_DIR = stringPreferencesKey("webdav_remote_dir")
     private val KEY_ENABLED = booleanPreferencesKey("webdav_enabled")
     private val KEY_MAX_REMOTE_BACKUPS = intPreferencesKey("webdav_max_remote_backups")
+    private val KEY_SCOPES = stringPreferencesKey("webdav_backup_scopes")
+
+    fun getScopes(context: Context): Flow<Set<AppBackupScope>> =
+        context.webDavBackupDataStore.data.map { prefs -> decodeBackupScopes(prefs[KEY_SCOPES]) }
+
+    suspend fun setScopes(context: Context, scopes: Set<AppBackupScope>) {
+        context.webDavBackupDataStore.edit { prefs -> prefs[KEY_SCOPES] = encodeBackupScopes(scopes) }
+    }
 
     fun getConfig(context: Context): Flow<WebDavBackupConfig> {
         return context.webDavBackupDataStore.data.map { prefs ->

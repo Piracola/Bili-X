@@ -4811,6 +4811,15 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
 
+    // 设置导出：是否附带设备调试信息，落盘保存。
+    private val KEY_SHARE_INCLUDE_DEVICE_DEBUG = booleanPreferencesKey("settings_share_include_device_debug")
+
+    fun getShareIncludeDeviceDebug(context: Context): Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[KEY_SHARE_INCLUDE_DEVICE_DEBUG] ?: true }
+
+    suspend fun setShareIncludeDeviceDebug(context: Context, value: Boolean) {
+        context.settingsDataStore.edit { preferences -> preferences[KEY_SHARE_INCLUDE_DEVICE_DEBUG] = value }
+    }
     
     //  [新增] --- 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
     fun getBottomBarLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data

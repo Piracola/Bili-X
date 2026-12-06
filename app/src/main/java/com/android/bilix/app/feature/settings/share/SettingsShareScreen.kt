@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.android.bilix.app.BuildConfig
 import com.android.bilix.app.R
+import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.feature.settings.SettingsPageScrollHost
 import com.android.bilix.app.feature.settings.rememberOriginalThemeAwareSettingsIcon
 import com.android.bilix.app.feature.settings.rememberSettingsVector
@@ -60,6 +62,7 @@ import com.android.bilix.app.core.ui.components.AppSwitchPreference
 import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
 import com.android.bilix.app.core.ui.icons.miuix.extended.Report
 import com.android.bilix.app.core.ui.icons.miuix.extended.Tasks
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +79,12 @@ fun SettingsShareScreen(
     val viewSkippedLabel = stringResource(R.string.settings_share_view_skipped)
     val cancelLabel = stringResource(R.string.common_cancel)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val persistedIncludeDeviceDebug by remember(context) { SettingsManager.getShareIncludeDeviceDebug(context) }
+        .collectAsStateWithLifecycle(initialValue = uiState.includeDeviceDebug)
+    LaunchedEffect(persistedIncludeDeviceDebug) {
+        viewModel.setIncludeDeviceDebug(persistedIncludeDeviceDebug)
+    }
     var showSaveProfileDialog by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("") }
 
@@ -179,7 +188,10 @@ fun SettingsShareScreen(
                         title = "附带设备信息",
                         subtitle = "附带安卓版本、界面风格和屏幕信息，便于排查问题；导入时不会应用",
                         checked = uiState.includeDeviceDebug,
-                        onCheckedChange = viewModel::setIncludeDeviceDebug,
+                        onCheckedChange = { checked ->
+                            viewModel.setIncludeDeviceDebug(checked)
+                            scope.launch { SettingsManager.setShareIncludeDeviceDebug(context, checked) }
+                        },
                         icon = rememberSettingsVector(R.drawable.ph_flag_24) { rememberOriginalThemeAwareSettingsIcon(R.drawable.ms_report_24, MiuixIcons.Report) },
                         iconTint = AppContentColors.secondaryText(),
                     )
