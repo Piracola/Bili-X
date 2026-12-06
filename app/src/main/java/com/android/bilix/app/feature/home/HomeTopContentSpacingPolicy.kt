@@ -1,8 +1,17 @@
 package com.android.bilix.app.feature.home
 
+import androidx.compose.material3.Typography
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.theme.AppUiStyle
+import com.android.bilix.app.core.ui.AppSpacingTokens
+import com.android.bilix.app.core.ui.AppTopTabPresentation
+import com.android.bilix.app.feature.home.components.resolveHomeTopDockIconSizeDp
+import com.android.bilix.app.feature.home.components.resolveMd3TopTabVisualSpec
+import com.android.bilix.app.feature.home.components.resolveTopTabIconTextSpacingDp
+import com.android.bilix.app.feature.home.components.shouldShowTopTabIcon
+import com.android.bilix.app.feature.home.components.shouldShowTopTabText
+import com.android.bilix.app.feature.home.components.resolveTopTabLabelLineHeightSp
 
 internal data class HomeTopSearchRowMetrics(
     val height: Dp,
@@ -42,17 +51,74 @@ internal fun resolveHomeTopSearchScrollDistance(
 }
 
 /**
- * 顶 Tab 与首个内容的紧凑收紧量。
+ * 默认平面分类行是否由 MD3 下划线轻量渲染器绘制。
  *
- * 顶部 Dock 的槽位沿用底栏 Dock 的 64dp 壳高,而 MD3 非玻璃下的可见下划线行明显矮于
- * 该槽位,导致 Tab 下划线与内容之间出现额外的空隙。MD3 非玻璃时从预留 padding 中
- * 收紧这一差值;玻璃 Dock 与 MIUIX 的可见壳高与槽位一致,不收紧。
+ * 该渲染器的可见行高（纯文字 32dp）低于底栏 Dock 壳高；只有这一条路径需要按可见行高
+ * 预留，玻璃 Dock、悬浮底栏与 MIUIX 仍沿用各自的 Dock 壳高。
  */
+internal fun shouldReserveUnderlineHomeTopTabRowHeight(
+    uiStyle: AppUiStyle,
+    liquidGlassEnabled: Boolean,
+    bottomBarFloating: Boolean,
+    illustratedHeader: Boolean = false,
+    compactWindow: Boolean = true,
+): Boolean = compactWindow && uiStyle == AppUiStyle.MATERIAL3 &&
+    !liquidGlassEnabled &&
+    !bottomBarFloating &&
+    // 插画皮肤使用自己的分类行高，不能套用平面下划线行。
+    !illustratedHeader
+
+/**
+ * 平面下划线分类行的预留行高：与 [resolveMd3TopTabVisualSpec] 的实际绘制高度同源，
+ * 并随系统字体放大抬升，避免大字体下文字被固定行高裁切。
+ */
+internal fun resolveHomeTopUnderlineTabRowHeight(
+    labelMode: Int,
+    fontScale: Float,
+    typography: Typography? = null,
+): Dp {
+    val visualHeight = resolveMd3TopTabVisualSpec(
+        isFloatingStyle = false,
+        presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
+        labelMode = labelMode,
+    ).rowHeight
+    if (!shouldShowTopTabText(labelMode)) return visualHeight
+    val labelHeight = (resolveTopTabLabelLineHeightSp(labelMode, typography) * fontScale.coerceAtLeast(1f)).dp
+    val contentHeight = if (shouldShowTopTabIcon(labelMode)) {
+        labelHeight + resolveHomeTopDockIconSizeDp(labelMode, liquidGlassEnabled = false).dp +
+            resolveTopTabIconTextSpacingDp(labelMode).dp + 2.dp
+    } else {
+        labelHeight + AppSpacingTokens.ExtraSmall * 2
+    }
+    return maxOf(visualHeight, contentHeight)
+}
+
+/**
+ * 控件可见图形之间的实际间距：点击框大于可见图形时，两侧留白自行补足，
+ * 避免缩小图形反而把可见间距撑大。
+ */
+internal fun resolveHomeTopEdgeControlVisualGapDp(
+    configuredGap: Dp,
+    touchSize: Dp,
+    visualSize: Dp,
+): Dp = (configuredGap - (touchSize - visualSize) / 2f)
+    .coerceAtLeast(AppSpacingTokens.None)
+/**
+ * 搜索移到底栏后，头像/设置与分类共用同一行；该行至少要容得下 48dp 点击区。
+ */
+internal fun resolveHomeTopTabRowHeightHostingActions(
+    tabRowHeight: Dp,
+    topActionsBesideTabs: Boolean,
+): Dp = if (topActionsBesideTabs) {
+    maxOf(tabRowHeight, AppSpacingTokens.TripleExtraLarge)
+} else {
+    tabRowHeight
+}
+internal fun resolveHomeTopPanelInnerPadding(configuredPadding: Dp, compactPlainHeader: Boolean): Dp =
+    if (compactPlainHeader) 6.dp else configuredPadding
+
 internal fun resolveHomeTabsToContentTighteningDp(
     uiStyle: AppUiStyle,
     liquidGlassEnabled: Boolean,
-): Dp = if (uiStyle == AppUiStyle.MATERIAL3 && !liquidGlassEnabled) {
-    12.dp
-} else {
-    0.dp
-}
+    compactPlainHeader: Boolean = false,
+): Dp = if (uiStyle == AppUiStyle.MATERIAL3 && !liquidGlassEnabled && !compactPlainHeader) 12.dp else 0.dp

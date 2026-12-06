@@ -111,6 +111,11 @@ import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
 import com.android.bilix.app.feature.home.resolveHomeTopCategories
 import com.android.bilix.app.feature.home.resolveHomeTopCollapsedHandleHeight
 import com.android.bilix.app.feature.home.resolveHomeTopTabPresentationHeight
+import com.android.bilix.app.feature.home.shouldReserveUnderlineHomeTopTabRowHeight
+import com.android.bilix.app.feature.home.resolveHomeTopUnderlineTabRowHeight
+import com.android.bilix.app.feature.home.resolveHomeTopPanelInnerPadding
+import com.android.bilix.app.feature.home.resolveHomeTopTabRowHeightHostingActions
+import com.android.bilix.app.feature.home.resolveHomeTopEdgeControlVisualGapDp
 import com.android.bilix.app.feature.home.HomeGlassResolvedColors
 import com.android.bilix.app.feature.home.rememberHomeGlassChromeColors
 import com.android.bilix.app.feature.home.resolveHomeGlassChromeStyle
@@ -553,22 +558,24 @@ internal fun resolveHomeTopEdgeButtonShape(
 ): Shape = CircleShape
 
 /**
- * 顶部行统一控件高度：头像、搜索胶囊、设置按钮共用（36dp），两主题一致。
- * 与下方分栏 tab 行（32/36dp）保持同一视觉尺度。
+ * 顶部行统一控件的可见尺寸：头像、搜索胶囊、设置按钮共用（32dp），两主题一致。
+ * 与下方平面标签行（32dp）保持同一视觉尺度；点击区另由 [resolveHomeTopEdgeControlTouchTarget] 保证。
  */
-internal fun resolveHomeTopEdgeControlHeight(): Dp =
-    AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.ExtraSmall
+internal fun resolveHomeTopEdgeControlHeight(compact: Boolean = false): Dp =
+    AppSpacingTokens.DoubleExtraLarge + if (compact) 0.dp else AppSpacingTokens.ExtraSmall
 
-internal fun resolveHomeTopAvatarOuterSize(): Dp = resolveHomeTopEdgeControlHeight()
+/** 图标按钮的最小点击边长；可见图形可以更小，但触控范围不低于 48dp。 */
+internal fun resolveHomeTopEdgeControlTouchTarget(): Dp = AppSpacingTokens.TripleExtraLarge
 
-internal fun resolveHomeTopAvatarInnerSize(): Dp = resolveHomeTopEdgeControlHeight()
+internal fun resolveHomeTopAvatarOuterSize(compact: Boolean = false): Dp =
+    if (compact) resolveHomeTopEdgeControlTouchTarget() else resolveHomeTopEdgeControlHeight(compact = false)
+
+internal fun resolveHomeTopAvatarInnerSize(compact: Boolean = false): Dp = resolveHomeTopEdgeControlHeight(compact)
 
 internal fun resolveHomeTopSettingsButtonSize(
     @Suppress("UNUSED_PARAMETER") chromePolicy: AppTopChromePolicy,
-): Dp {
-    // 与头像、搜索胶囊统一控件高度（36dp），两主题一致。
-    return resolveHomeTopEdgeControlHeight()
-}
+    compact: Boolean = false,
+): Dp = resolveHomeTopEdgeControlHeight(compact)
 
 internal fun resolveHomeTopSettingsIconSize(
     chromePolicy: AppTopChromePolicy,
@@ -608,10 +615,13 @@ internal fun resolveHomeTopUnifiedPanelHorizontalPadding(chromePolicy: AppTopChr
 
 internal fun resolveHomeTopUnifiedPanelInnerPadding(
     chromePolicy: AppTopChromePolicy,
-    collapsedIntoStatusBar: Boolean = false
+    collapsedIntoStatusBar: Boolean = false,
+    compactPlainHeader: Boolean = false,
 ): Dp {
     if (collapsedIntoStatusBar) return AppSpacingTokens.Micro
-    return resolveHomeTopPresetStyle(chromePolicy, labelMode = 2).unifiedPanelInnerPadding
+    return resolveHomeTopPanelInnerPadding(
+        resolveHomeTopPresetStyle(chromePolicy, labelMode = 2).unifiedPanelInnerPadding, compactPlainHeader,
+    )
 }
 
 internal fun shouldRenderHomeTopUnifiedPanelChrome(
@@ -1511,6 +1521,7 @@ private fun HomeTopRightActionButton(
     nativeMiuix: Boolean,
     onClick: () -> Unit,
     contentDescription: String,
+    touchSize: Dp,
     visualSize: Dp,
     elasticState: com.android.bilix.app.core.ui.components.AppElasticPressState,
     transformInBackdrop: Boolean,
@@ -1522,51 +1533,92 @@ private fun HomeTopRightActionButton(
     content: @Composable () -> Unit,
 ) {
     val descriptionModifier = Modifier.semantics { this.contentDescription = contentDescription }
-    // 顶栏场景关闭玻璃时由原生按钮处理按压；其余材质保留既有形变。
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        val innerModifier = if (anchor != Modifier) {
-            Modifier.size(visualSize).then(anchor)
+    // 点击范围固定为 touchSize，可见外壳与按压形变只占 visualSize。
+    Box(
+        modifier = modifier.size(touchSize),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (nativeMiuix) {
+            top.yukonga.miuix.kmp.basic.IconButton(
+                onClick = com.android.bilix.app.core.ui.components.appActionWithFeedback(onClick),
+                modifier = Modifier
+                    .matchParentSize()
+                    .then(descriptionModifier),
+                backgroundColor = Color.Transparent,
+            ) {
+                HomeTopRightActionVisual(
+                    visualSize = visualSize,
+                    elasticState = elasticState,
+                    transformInBackdrop = transformInBackdrop,
+                    returnMotion = returnMotion,
+                    anchor = anchor,
+                    surfaceModifier = surfaceModifier,
+                    content = content,
+                    elasticPressEnabled = false,
+                )
+            }
         } else {
-            Modifier.matchParentSize()
-        }
-        Box(modifier = innerModifier, contentAlignment = Alignment.Center) {
-            if (nativeMiuix) {
-                top.yukonga.miuix.kmp.basic.IconButton(
-                    onClick = com.android.bilix.app.core.ui.components.appActionWithFeedback(onClick),
-                    modifier = Modifier
-                        .matchParentSize()
-                        .then(returnMotion)
-                        .then(descriptionModifier)
-                        .then(surfaceModifier),
-                    backgroundColor = Color.Transparent,
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .appActionClickable(
+                        interactionSource = null,
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                    .then(descriptionModifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                HomeTopRightActionVisual(
+                    visualSize = visualSize,
+                    elasticState = elasticState,
+                    transformInBackdrop = transformInBackdrop,
+                    returnMotion = returnMotion,
+                    anchor = anchor,
+                    surfaceModifier = surfaceModifier,
                     content = content,
                 )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .appElasticPress(
-                            visualSize = visualSize,
-                            state = elasticState,
-                            transformInBackdrop = transformInBackdrop,
-                        )
-                        .then(returnMotion)
-                        .then(surfaceModifier)
-                        .appActionClickable(
-                            interactionSource = null,
-                            indication = null,
-                            role = Role.Button,
-                            onClick = onClick,
-                        )
-                        .then(descriptionModifier),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    content()
-                }
             }
         }
-        // 角标在按压变形的按钮之外。
-        overlay()
+        // 角标跟随可见图形边界，不随按压形变。
+        Box(modifier = Modifier.size(visualSize)) { overlay() }
+    }
+}
+
+@Composable
+private fun HomeTopRightActionVisual(
+    visualSize: Dp,
+    elasticState: com.android.bilix.app.core.ui.components.AppElasticPressState,
+    transformInBackdrop: Boolean,
+    returnMotion: Modifier,
+    anchor: Modifier,
+    surfaceModifier: Modifier,
+    content: @Composable () -> Unit,
+    elasticPressEnabled: Boolean = true,
+) {
+    Box(
+        modifier = Modifier
+            .size(visualSize)
+            .then(returnMotion)
+            .then(anchor),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .then(if (elasticPressEnabled) {
+                    Modifier.appElasticPress(
+                        visualSize = visualSize,
+                        state = elasticState,
+                        transformInBackdrop = transformInBackdrop,
+                    )
+                } else Modifier)
+                .then(surfaceModifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
     }
 }
 
@@ -1701,7 +1753,6 @@ internal fun HomeHeader(
         unreadCount = topRightUnreadCount
     )
     val topRightUnreadBadgeLayout = resolveHomeTopRightUnreadBadgeLayout()
-    val topRightActionSize = resolveHomeTopSettingsButtonSize(topChromePolicy)
     val endTarget = if (topRightAction == HomeTopRightAction.INBOX) BiliPaiNavKey.Inbox else BiliPaiNavKey.Settings
     val avatarSource = rememberSystemWindowControlSource(avatarTarget)
     val searchSource = rememberSystemWindowControlSource(searchTarget)
@@ -1851,6 +1902,23 @@ internal fun HomeHeader(
     // 关闭液态玻璃时 100% 沿用官方全幅原画顶栏与纯文字指示分栏；
     // 开启液态玻璃时保留悬浮玻璃胶囊分栏的折射与透镜形变，顶栏原画退让为通透背景氛围层。
     val usePlainIllustratedTopTabs = hasIllustratedHeader && !topChromeLiquidGlassEnabled
+    val compactPlainHeader = shouldReserveUnderlineHomeTopTabRowHeight(
+        uiStyle = LocalAppUiStyle.current,
+        liquidGlassEnabled = topChromeLiquidGlassEnabled,
+        bottomBarFloating = linkedBottomBarAppearance.isFloating,
+        illustratedHeader = hasIllustratedHeader,
+        compactWindow = com.android.bilix.app.core.util.LocalWindowSizeClass.current.widthSizeClass ==
+            com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+    )
+    val avatarSize = resolveHomeTopAvatarInnerSize(compactPlainHeader)
+    val topRightActionSize = resolveHomeTopSettingsButtonSize(topChromePolicy, compactPlainHeader)
+    val topRightActionTouchSize = if (compactPlainHeader) resolveHomeTopEdgeControlTouchTarget() else topRightActionSize
+    val topEdgeControlVisualGap = resolveHomeTopEdgeControlVisualGapDp(
+        configuredGap = resolveHomeTopEdgeControlGap(topChromePolicy, topChromeLiquidGlassEnabled),
+        touchSize = topRightActionTouchSize,
+        visualSize = topRightActionSize,
+    )
+    val compactSearch = compactPlainHeader && !searchLiquidGlassEnabled && uiSkinDecoration?.searchCapsuleImagePath.isNullOrBlank()
     val useUnifiedTopPanel = !usePlainIllustratedTopTabs && shouldUseUnifiedHomeTopPanel(topChromePolicy)
     val useDetachedTopTabDock = shouldUseDetachedHomeTopTabDock(
         presentation = topChromePolicy.tabPresentation,
@@ -2057,15 +2125,24 @@ internal fun HomeHeader(
     val searchBarHeightDp = topSearchMetrics.height
     val topTabLabelMode = homeSettings?.topTabLabelMode
         ?: com.android.bilix.app.core.store.SettingsManager.TopTabLabelMode.TEXT_ONLY
-    val tabRowHeightDp = if (hideTopTabs) {
-        AppSpacingTokens.None
-    } else {
-        resolveHomeTopTabRowHeight(
+    val baseTabRowHeightDp = when {
+        hideTopTabs -> AppSpacingTokens.None
+        compactPlainHeader -> resolveHomeTopUnderlineTabRowHeight(
+            labelMode = topTabLabelMode,
+            fontScale = density.fontScale,
+            typography = androidx.compose.material3.MaterialTheme.typography,
+        )
+        else -> resolveHomeTopTabRowHeight(
             isTabFloating = isTabFloating,
             chromePolicy = topChromePolicy,
             labelMode = topTabLabelMode
         )
     }
+    // 该行同时承载头像/设置时，行高不得低于点击区下限。
+    val tabRowHeightDp = resolveHomeTopTabRowHeightHostingActions(
+        tabRowHeight = baseTabRowHeightDp,
+        topActionsBesideTabs = topActionsBesideTabs,
+    )
     val searchCollapseDistanceDp = com.android.bilix.app.feature.home.resolveHomeTopSearchScrollDistance(
         searchBarHeight = searchBarHeightDp,
         searchToTabsSpacing = topSearchMetrics.tabsSpacing,
@@ -2228,7 +2305,8 @@ internal fun HomeHeader(
     val unifiedPanelHorizontalPadding = resolveHomeTopUnifiedPanelHorizontalPadding(topChromePolicy)
     val unifiedPanelInnerPadding = resolveHomeTopUnifiedPanelInnerPadding(
         chromePolicy = topChromePolicy,
-        collapsedIntoStatusBar = integratedCollapsedTopBar
+        collapsedIntoStatusBar = integratedCollapsedTopBar,
+        compactPlainHeader = compactPlainHeader,
     )
     val searchToTabsSpacing = topSearchMetrics.tabsSpacing
     val tabHorizontalPadding by animateDpAsState(
@@ -2749,6 +2827,7 @@ internal fun HomeHeader(
                         forceLowBlurBudget = forceLowBlurBudget,
                         isViewportSyncEnabled = isTopTabViewportSyncEnabled,
                         maxDockWidthDp = maxDockWidth.value,
+                        compactPlainRowHeight = tabRowHeightDp.takeIf { compactPlainHeader },
                         forceMaterialUnderline = useLegacyHomeTopTabs &&
                             LocalAppUiStyle.current == AppUiStyle.MATERIAL3
                     )
@@ -2766,14 +2845,14 @@ internal fun HomeHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HomeTopAvatarButton(
-                    touchSize = 48.dp,
-                    visualSize = resolveHomeTopAvatarInnerSize(),
+                    touchSize = resolveHomeTopEdgeControlTouchTarget(),
+                    visualSize = avatarSize,
                     anchor = avatarAnchor,
                     returnMotion = avatarMotion,
                     onClick = openAvatar,
                 ) {
                     Box(
-                        modifier = Modifier.size(resolveHomeTopAvatarInnerSize())
+                        modifier = Modifier.size(avatarSize)
                             .clip(CircleShape),
                     ) {
                         HomeTopAvatarContent(
@@ -2790,10 +2869,11 @@ internal fun HomeHeader(
                     nativeMiuix = useNativeTopAction,
                     onClick = openTopRightAction,
                     contentDescription = topRightActionContentDescription,
+                    touchSize = resolveHomeTopEdgeControlTouchTarget(),
                     visualSize = topRightActionSize,
                     elasticState = topActionElasticState,
                     transformInBackdrop = topActionGlassActive,
-                    modifier = Modifier.size(48.dp).then(endActionLandingMotion),
+                    modifier = endActionLandingMotion,
                     returnMotion = endActionLinkedMotion,
                     anchor = topRightActionSourceModifier,
                     overlay = {
@@ -3054,15 +3134,15 @@ internal fun HomeHeader(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             HomeTopAvatarButton(
-                                touchSize = resolveHomeTopAvatarOuterSize(),
-                                visualSize = resolveHomeTopAvatarInnerSize(),
+                                touchSize = resolveHomeTopAvatarOuterSize(compactPlainHeader),
+                                visualSize = avatarSize,
                                 anchor = avatarAnchor,
                                 returnMotion = avatarMotion,
                                 onClick = openAvatar,
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(resolveHomeTopAvatarInnerSize())
+                                        .size(avatarSize)
                                         .then(
                                             if (useBottomBarMatchedTopControls) {
                                                 Modifier
@@ -3085,7 +3165,7 @@ internal fun HomeHeader(
                                                     forceLowBlurBudget = forceLowBlurBudget,
                                                     drawShellLens = true,
                                                     shellLensIntensity = resolveFloatingDockGeometryScale(
-                                                        resolveHomeTopAvatarInnerSize().value
+                                                        avatarSize.value
                                                     ),
                                                     isScrolling = topChromeMotionPolicy.isScrolling
                                                 )
@@ -3153,20 +3233,32 @@ internal fun HomeHeader(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.width(resolveHomeTopEdgeControlGap(topChromePolicy, topChromeLiquidGlassEnabled)))
+                            Spacer(modifier = Modifier.width(topEdgeControlVisualGap))
 
                             // Search placement only hides the middle pill. With tabs hidden,
                             // this row still owns the avatar and settings in both materials.
                             if (bottomBarSearchEnabled) {
                                 Spacer(modifier = Modifier.weight(1f))
                             } else {
+                                val searchVisualHeight = if (nativeMiuixSearch) {
+                                    top.yukonga.miuix.kmp.basic.SearchBarDefaults.InputFieldMinHeight
+                                } else resolveHomeTopEdgeControlHeight(compactSearch)
+                                val searchInteractionSource = if (compactSearch) remember { MutableInteractionSource() } else null
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
                                         .widthIn(max = AppSpacingTokens.TripleExtraLarge * 13 + AppSpacingTokens.Large)
-                                        // 原生搜索入口使用自身高度；玻璃与 MD3 继续使用紧凑边缘控件尺寸。
-                                        .height(if (nativeMiuixSearch) top.yukonga.miuix.kmp.basic.SearchBarDefaults.InputFieldMinHeight
-                                            else resolveHomeTopEdgeControlHeight())
+                                        .height(if (compactSearch) resolveHomeTopEdgeControlTouchTarget() else searchVisualHeight)
+                                        .then(if (searchInteractionSource != null) {
+                                            Modifier.appActionClickable(
+                                                interactionSource = searchInteractionSource,
+                                                indication = null,
+                                                role = Role.Button,
+                                                onClick = openSearch,
+                                            )
+                                        } else Modifier)
+                                        .wrapContentHeight(Alignment.CenterVertically)
+                                        .height(searchVisualHeight)
                                         .then(landingMotion(HomeHeaderControl.SEARCH))
                                         .then(searchAnchor),
                                 ) {
@@ -3248,6 +3340,24 @@ internal fun HomeHeader(
                                                     searchIconOpticalScale = searchIconOpticalScale,
                                                 )
                                             }
+                                        } else if (searchInteractionSource != null) {
+                                            val pressed by searchInteractionSource.collectIsPressedAsState()
+                                            Box(
+                                                modifier = Modifier.fillMaxSize()
+                                                    .background(
+                                                        if (useTopControlBlur) Color.Transparent else AppSurfaceTokens.searchContainer(),
+                                                        searchContainerShape,
+                                                    )
+                                                    .padding(horizontal = resolveHomeTopSearchContentHorizontalPadding(topChromePolicy)),
+                                                contentAlignment = Alignment.CenterStart,
+                                            ) {
+                                                HomeTopSearchPillContent(
+                                                    searchIcon = topActionIcons.search,
+                                                    contentColor = topForegroundColor,
+                                                    pressed = pressed,
+                                                    searchIconOpticalScale = searchIconOpticalScale,
+                                                )
+                                            }
                                         } else {
                                             CompositionLocalProvider(
                                                 // 搜索场景独立于全局及顶栏材质；入口按自己的场景选择原生样式。
@@ -3272,14 +3382,14 @@ internal fun HomeHeader(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.width(resolveHomeTopEdgeControlGap(topChromePolicy, topChromeLiquidGlassEnabled)))
+                            Spacer(modifier = Modifier.width(topEdgeControlVisualGap))
 
                             Box(
                                 modifier = Modifier
                                     .fillMaxHeight()
                                     .width(
                                         resolveHomeTopRightActionSlotWidth(
-                                            buttonSize = topRightActionSize,
+                                            buttonSize = topRightActionTouchSize,
                                             badgeLayout = topRightUnreadBadgeLayout,
                                             hasUnreadBadge = topRightUnreadBadge != null
                                         )
@@ -3290,15 +3400,14 @@ internal fun HomeHeader(
                                     nativeMiuix = useNativeTopAction,
                                     onClick = openTopRightAction,
                                     contentDescription = topRightActionContentDescription,
+                                    touchSize = topRightActionTouchSize,
                                     visualSize = topRightActionSize,
                                     elasticState = topActionElasticState,
                                     transformInBackdrop = topActionGlassActive,
-                                    modifier = Modifier
-                                        .align(Alignment.CenterStart)
-                                        .size(topRightActionSize)
-                                        .then(topRightActionSourceModifier),
+                                    modifier = Modifier.align(Alignment.CenterStart),
                                     returnMotion = endActionLinkedMotion,
                                     surfaceModifier = topActionSurfaceModifier,
+                                    anchor = topRightActionSourceModifier,
                                 ) {
                                     // Keep the glyph inside the moving shell. Sampling an unmoving
                                     // exported glyph layer shifts/crops it as the consumer stretches.
@@ -3326,7 +3435,8 @@ internal fun HomeHeader(
                                             .align(Alignment.TopEnd)
                                             .then(linkedControlMotion(HomeHeaderControl.END_ACTION))
                                             .offset(
-                                                x = topRightUnreadBadgeLayout.offsetX,
+                                                x = topRightUnreadBadgeLayout.offsetX -
+                                                    (topRightActionTouchSize - topRightActionSize) / 2f,
                                                 y = topRightUnreadBadgeLayout.offsetY
                                             )
                                     )

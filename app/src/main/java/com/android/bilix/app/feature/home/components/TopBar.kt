@@ -1121,6 +1121,7 @@ private fun LightweightHomeTopTabs(
     isViewportSyncEnabled: Boolean = true,
     forceMaterialUnderline: Boolean = false,
     dockHorizontalPadding: Dp = AppSpacingTokens.ExtraSmall,
+    compactPlainRowHeight: Dp? = null,
 ) {
     val chromePolicy = rememberAppTopChromePolicy()
     val resolvedLiquidGlassTuning = remember(liquidGlassStyle, liquidGlassTuning) {
@@ -1174,7 +1175,7 @@ private fun LightweightHomeTopTabs(
         ),
     )
     val topTabMotionSpec = remember { resolveSegmentedControlMotionSpec() }
-    val baseRowHeight = if (useFloatingBottomBarDock) {
+    val baseRowHeight = compactPlainRowHeight ?: if (useFloatingBottomBarDock) {
         resolveHomeTopDockShellHeight(isFloatingStyle)
     } else if (skinPlainStyle) {
         resolveHomeSkinTopTabRowHeight()
@@ -3096,6 +3097,7 @@ fun CategoryTabRow(
     partitionSkinIconPath: String? = null,
     forceMaterialUnderline: Boolean = false,
     dockHorizontalPadding: Dp = AppSpacingTokens.ExtraSmall,
+    compactPlainRowHeight: Dp? = null,
 ) {
     val chromePolicy = rememberAppTopChromePolicy()
     val presetStyle = resolveHomeTopPresetStyle(
@@ -3133,6 +3135,7 @@ fun CategoryTabRow(
         isViewportSyncEnabled = isViewportSyncEnabled,
         forceMaterialUnderline = forceMaterialUnderline || LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
         dockHorizontalPadding = dockHorizontalPadding,
+        compactPlainRowHeight = compactPlainRowHeight,
     )
 }
 

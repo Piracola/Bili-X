@@ -1750,4 +1750,21 @@ class HomeHeaderVisualPolicyTest {
         )
     }
 
+
+    @Test
+    fun `top edge controls keep a 48dp touch target with a compact visual size`() {
+        assertEquals(32.dp, resolveHomeTopEdgeControlHeight(compact = true))
+        assertEquals(36.dp, resolveHomeTopEdgeControlHeight(compact = false))
+        assertEquals(48.dp, resolveHomeTopEdgeControlTouchTarget())
+        assertEquals(48.dp, resolveHomeTopAvatarOuterSize(compact = true))
+        assertEquals(32.dp, resolveHomeTopAvatarInnerSize(compact = true))
+        assertEquals(
+            32.dp,
+            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MATERIAL3), compact = true),
+        )
+        assertEquals(
+            36.dp,
+            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MIUIX)),
+        )
+    }
 }

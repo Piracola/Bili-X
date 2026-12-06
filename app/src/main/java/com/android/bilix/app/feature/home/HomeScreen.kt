@@ -1494,13 +1494,36 @@ internal fun HomeScreen(
     )
     val searchBarHeightDp = homeTopSearchMetrics.height
     val searchToTabsSpacingDp = homeTopSearchMetrics.tabsSpacing
-    val tabRowHeightDp = resolveEffectiveHomeTabRowHeight(
-        hideTopTabs = effectiveHomeSettings.hideTopTabs,
-        defaultTabRowHeight = if (topTabStyle.floating) {
-            homeTopPresetStyle.tabRowHeightFloating
-        } else {
-            homeTopPresetStyle.tabRowHeightDocked
-        }
+    // 搜索行高度为 0 且分类可见时，头像/设置与分类共用同一行。
+    val tabRowHostsTopActions = searchBarHeightDp <= AppSpacingTokens.None &&
+        !effectiveHomeSettings.hideTopTabs
+    val hasIllustratedHomeHeader =
+        !homeUiSkinDecoration?.topAtmosphereImagePath.isNullOrBlank() ||
+            !homeUiSkinDecoration?.topTabBackgroundImagePath.isNullOrBlank()
+    val compactPlainHeader = shouldReserveUnderlineHomeTopTabRowHeight(
+        uiStyle = appUiStyle,
+        liquidGlassEnabled = homePerformanceConfig.topBarLiquidGlassEnabled,
+        bottomBarFloating = isBottomBarFloating,
+        illustratedHeader = hasIllustratedHomeHeader,
+        compactWindow = windowSizeClass.widthSizeClass == com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+    )
+    val tabRowHeightDp = resolveHomeTopTabRowHeightHostingActions(
+        tabRowHeight = resolveEffectiveHomeTabRowHeight(
+            hideTopTabs = effectiveHomeSettings.hideTopTabs,
+            defaultTabRowHeight = if (compactPlainHeader) {
+                // 平面下划线行按实际可见行高预留，避免 Dock 壳高在标签下留出空白。
+                resolveHomeTopUnderlineTabRowHeight(
+                    labelMode = homeSettings.topTabLabelMode,
+                    fontScale = density.fontScale,
+                    typography = MaterialTheme.typography,
+                )
+            } else if (topTabStyle.floating) {
+                homeTopPresetStyle.tabRowHeightFloating
+            } else {
+                homeTopPresetStyle.tabRowHeightDocked
+            }
+        ),
+        topActionsBesideTabs = tabRowHostsTopActions,
     )
     val searchCollapseDistanceDp = resolveHomeTopSearchScrollDistance(
         searchBarHeight = searchBarHeightDp,
@@ -1518,7 +1541,9 @@ internal fun HomeScreen(
         useUnifiedPanel = homeTopPresetStyle.useUnifiedPanel,
         searchBarHeight = searchBarHeightDp,
         tabRowHeight = tabRowHeightDp,
-        unifiedPanelInnerPadding = homeTopPresetStyle.unifiedPanelInnerPadding,
+        unifiedPanelInnerPadding = resolveHomeTopPanelInnerPadding(
+            homeTopPresetStyle.unifiedPanelInnerPadding, compactPlainHeader,
+        ),
         searchToTabsSpacing = searchToTabsSpacingDp
     )
     // Android 12 (and older) may extend the legacy blur/glass fallback below its
@@ -1534,7 +1559,9 @@ internal fun HomeScreen(
             AppSpacingTokens.Small
         } else {
             homeTopPresetStyle.tabsToContentSpacing + floatingDockLift -
-                resolveHomeTabsToContentTighteningDp(appUiStyle, homePerformanceConfig.topBarLiquidGlassEnabled)
+                resolveHomeTabsToContentTighteningDp(
+                    appUiStyle, homePerformanceConfig.topBarLiquidGlassEnabled, compactPlainHeader,
+                )
         }).coerceAtLeast(AppSpacingTokens.None) +
         legacyTopChromeSafetyGap
 
