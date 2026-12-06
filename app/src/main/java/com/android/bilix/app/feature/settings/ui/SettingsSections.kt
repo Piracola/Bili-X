@@ -848,7 +848,7 @@ private fun SettingsAboutCategoryContent(
                         checked = true,
                         onCheckedChange = { enabled ->
                             if (!enabled) {
-                                scope.launch { SettingsManager.setDeveloperModeEnabled(context, false) }
+                                scope.launch { com.android.bilix.app.feature.settings.disableDeveloperMode(context) }
                             }
                         },
                         iconTint = AppContentColors.secondaryText(),

@@ -1,6 +1,7 @@
 package com.android.bilix.app.core.push
 
 import android.content.Context
+import com.android.bilix.app.core.store.SettingsManager
 
 data class PushIngressOutcome(
     val accepted: Boolean,
@@ -24,10 +25,13 @@ object PushIngressRouter {
             return recordRejected(appContext, source, "channel_inactive")
         }
 
+        // 开发者模式关闭后开关会隐藏，这里兜底：残留的明文许可不再生效。
+        val developerModeEnabled = SettingsManager.isDeveloperModeEnabledSync(appContext)
         val decodeResult = PushPayloadParser.parse(
             rawBytes = rawBytes,
             secretKeyBase64 = config.secretKeyBase64,
-            allowPlaintext = config.allowPlaintext || source == PushIngressSource.LOCAL_TEST,
+            allowPlaintext = (config.allowPlaintext && developerModeEnabled) ||
+                source == PushIngressSource.LOCAL_TEST,
         )
         val parsed = when (decodeResult) {
             is PushDecodeResult.Rejected -> {
