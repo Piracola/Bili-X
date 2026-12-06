@@ -771,7 +771,8 @@ data class HomeSettings(
     // 运行时视觉守卫：连续掉帧时自动降级毛玻璃/液态玻璃/景深。
     // 影响面覆盖全 App 视觉，必须保留 kill switch——某机型 JankStats 读数异常时可关闭。
     val runtimeVisualGuardEnabled: Boolean = true,
-    val compactVideoStatsOnCover: Boolean = false, // 播放/弹幕位于信息区，不叠加在封面上
+    val compactVideoStatsOnCover: Boolean = false,
+    val videoStatsOnCoverPreference: Boolean? = null, // 区分未设置与用户手动关闭。
     val lowQualityHomeCoverInDataSaver: Boolean = false, // 省流量时首页封面使用低清晰度
     // 卡片标签 / 信息区玻璃效果已下线，保留字段仅为兼容旧数据结构。
     val showHomeCoverGlassBadges: Boolean = false,
@@ -2198,6 +2199,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             runtimeVisualGuardEnabled =
                 preferences[KEY_RUNTIME_VISUAL_GUARD_ENABLED] ?: true,
             compactVideoStatsOnCover = preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] ?: false,
+            videoStatsOnCoverPreference = preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER],
             lowQualityHomeCoverInDataSaver =
                 preferences[KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER] ?: false,
             // 已下线：忽略旧数据，确保历史上开启过实时模糊/液态玻璃的用户不会继续走该路径。
@@ -4444,8 +4446,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     //  [新增] --- 视频卡片统计信息贴封面 ---
-    fun getCompactVideoStatsOnCover(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] ?: false }
+    internal fun getVideoStatsOnCoverPreference(context: Context): Flow<Boolean?> = context.settingsDataStore.data
+        .map { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] }
+
+    fun getCompactVideoStatsOnCover(context: Context): Flow<Boolean> = getVideoStatsOnCoverPreference(context)
+        .map { it ?: false }
 
     suspend fun setCompactVideoStatsOnCover(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] = value }

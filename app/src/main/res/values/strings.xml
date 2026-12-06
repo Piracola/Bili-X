@@ -1001,6 +1001,7 @@
     <string name="appearance_seed_palette_current">当前 %1$s：%2$s</string>
     <string name="appearance_home_compact_stats_on">播放量和弹幕显示在封面底部</string>
     <string name="appearance_home_compact_stats_off">显示在 UP 主下方</string>
+    <string name="appearance_home_compact_stats_default">默认随页面布局；手机推荐网格优先显示在封面</string>
     <string name="appearance_home_duration_subtitle">选择视频时长的显示方式</string>
     <string name="appearance_home_publish_on">首页视频卡片显示发布时间</string>
     <string name="appearance_home_publish_off">隐藏发布时间，卡片信息更紧凑</string>

@@ -719,6 +719,7 @@ internal fun HomeCategoryPageContent(
                             video = video,
                             regularGridMetadata = gridState.regularLayout,
                             compactCornerFooter = true,
+                            inlinePublishTime = cardLayout.inlinePublishTime,
                             modifier = Modifier,
                             index = index,
                             isFollowing = video.owner.mid in followingMids && category != HomeCategory.FOLLOW,

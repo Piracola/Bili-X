@@ -103,6 +103,8 @@ import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
 import com.android.bilix.app.core.util.HapticType
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
+import com.android.bilix.app.feature.home.resolveHomeFeedGridColumns
+import com.android.bilix.app.feature.home.usesCompactRecommendGrid
 import com.android.bilix.app.core.util.rememberHapticFeedback
 import kotlinx.coroutines.launch
 import com.android.bilix.app.core.ui.components.*
@@ -453,7 +455,18 @@ fun AppearanceSettingsContent(
         navigationBarsBottom = navigationBarBottomPadding,
         expandableSectionEnabled = true
     )
-    val compactVideoStatsOnCover = homeConfiguration.compactVideoStatsOnCover
+    val showCardOnlineCount by remember(context) { SettingsManager.getShowCardOnlineCount(context) }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val videoStatsOnCoverPreference = homeConfiguration.videoStatsOnCoverPreference
+    val recommendGridColumns = resolveHomeFeedGridColumns(
+        contentWidthDp = windowSizeClass.widthDp.value.toInt(),
+        displayMode = homeConfiguration.displayMode,
+        fixedColumnCount = homeConfiguration.effectiveGridColumnCountForWindow(windowSizeClass),
+        cardWidthPreset = homeConfiguration.homeFeedCardWidthPreset,
+        widthSizeClass = windowSizeClass.widthSizeClass,
+    )
+    val compactVideoStatsOnCover = videoStatsOnCoverPreference ?: (!showCardOnlineCount &&
+        usesCompactRecommendGrid(recommendGridColumns, windowSizeClass.widthSizeClass, homeConfiguration.displayMode))
     val backToTopButtonEnabled by remember(context) { BackToTopSettingsStore.isEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = DEFAULT_BACK_TO_TOP_BUTTON_ENABLED)
     val backToTopCustomOffset by remember(context) {
@@ -1966,10 +1979,10 @@ fun AppearanceSettingsContent(
                         AppSwitchPreference(
                             icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_CARD_STATS_COMPACT),
                             title = settingItemTitle("appearance.compact_video_stats_on_cover"),
-                            subtitle = if (compactVideoStatsOnCover) {
-                                context.getString(R.string.appearance_home_compact_stats_on)
-                            } else {
-                                context.getString(R.string.appearance_home_compact_stats_off)
+                            subtitle = when {
+                                videoStatsOnCoverPreference == null -> context.getString(R.string.appearance_home_compact_stats_default)
+                                compactVideoStatsOnCover -> context.getString(R.string.appearance_home_compact_stats_on)
+                                else -> context.getString(R.string.appearance_home_compact_stats_off)
                             },
                             checked = compactVideoStatsOnCover,
                             onCheckedChange = {

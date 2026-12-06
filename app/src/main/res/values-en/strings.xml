@@ -998,6 +998,7 @@
     <string name="appearance_seed_palette_current">Current %1$s: %2$s</string>
     <string name="appearance_home_compact_stats_on">Views and danmaku appear at the bottom of the cover</string>
     <string name="appearance_home_compact_stats_off">Shown below the uploader</string>
+    <string name="appearance_home_compact_stats_default">Follows the page layout by default; the phone recommendation grid prefers the cover</string>
     <string name="appearance_home_duration_subtitle">Choose how video duration is displayed</string>
     <string name="appearance_home_publish_on">Show publish time on home video cards</string>
     <string name="appearance_home_publish_off">Hides the publish time for a more compact card</string>

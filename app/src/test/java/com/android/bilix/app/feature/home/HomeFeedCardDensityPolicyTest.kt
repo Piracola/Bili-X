@@ -47,4 +47,29 @@ class HomeFeedCardDensityPolicyTest {
         assertEquals(2, policy.titleMinLines)
         assertFalse(policy.compactStatsOnCover)
     }
+
+    @Test
+    fun phoneNarrowGridDefault_putsStatsOnCoverAndInlinesPublishTime() {
+        val policy = resolvePhoneHomeFeedCardDensityPolicy()
+
+        assertTrue(policy.compactMetadata)
+        assertEquals(2, policy.titleMinLines)
+        assertEquals(2, policy.titleMaxLines)
+        assertTrue(policy.compactStatsOnCover)
+        assertTrue(policy.inlinePublishTime)
+    }
+
+    @Test
+    fun existingDensityEntries_keepPublishTimeInItsOwnRow() {
+        WindowWidthSizeClass.entries.forEach { width ->
+            listOf(2, 3, 5, 8).forEach { columns ->
+                HomeFeedCardStyle.entries.forEach { style ->
+                    assertFalse(
+                        "$style/$columns/$width must keep the standalone publish row",
+                        resolveHomeFeedCardDensityPolicy(style, columns, width).inlinePublishTime,
+                    )
+                }
+            }
+        }
+    }
 }

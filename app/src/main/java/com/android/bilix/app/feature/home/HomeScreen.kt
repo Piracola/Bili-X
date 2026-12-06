@@ -2471,6 +2471,15 @@ internal fun HomeScreen(
                                   category = category,
                                   categoryState = categoryState,
                               )
+                              val pageCardLayout = resolvePhoneHomeFeedCardLayout(
+                                  category = category,
+                                  layout = homeFeedCardLayout,
+                                  gridColumns = effectiveGridColumns,
+                                  widthSizeClass = windowSizeClass.widthSizeClass,
+                                  displayMode = displayMode,
+                                  statsOnCoverPreference = homeSettings.videoStatsOnCoverPreference,
+                                  showOnlineCount = showOnlineCount,
+                              )
                               // [性能优化] 脉冲 state 只包进 provider,值在骨架卡 draw 阶段读取,
                               // 骨架期间屏幕级组合作用域不再逐帧失效;非骨架期不启动无限动画。
                               val skeletonPulseState = if (showInitialSkeleton) {
@@ -2489,7 +2498,7 @@ internal fun HomeScreen(
                                   homeSettings.homeWallpaperEffectMode,
                                   isDataSaverActive,
                                   homeFeedCoverAspectRatio,
-                                  homeFeedCardLayout,
+                                  pageCardLayout,
                                   useRegularHomeGrid,
                                   displayMode,
                                   homeSettings.compactVideoStatsOnCover,
@@ -2525,10 +2534,10 @@ internal fun HomeScreen(
                                               wallpaperEffectMode = homeSettings.homeWallpaperEffectMode,
                                               isDataSaverActive = isDataSaverActive,
                                               coverAspectRatio = homeFeedCoverAspectRatio,
-                                              compactMetadata = homeFeedCardLayout.compactMetadata,
-                                              compactStatsOnCover = homeSettings.compactVideoStatsOnCover || homeFeedCardLayout.compactStatsOnCover,
-                                              titleMinLines = if (useRegularHomeGrid) homeFeedCardLayout.titleMaxLines else homeFeedCardLayout.titleMinLines,
-                                              showPublishTime = homeSettings.showHomePublishTime,
+                                              compactMetadata = pageCardLayout.compactMetadata,
+                                              compactStatsOnCover = homeSettings.compactVideoStatsOnCover || pageCardLayout.compactStatsOnCover,
+                                              titleMinLines = if (useRegularHomeGrid) pageCardLayout.titleMaxLines else pageCardLayout.titleMinLines,
+                                              showPublishTime = homeSettings.showHomePublishTime && !pageCardLayout.inlinePublishTime,
                                               compactCornerFooter = displayMode != 1,
                                               storyStyle = displayMode == 1,
                                               storyHorizontalPadding = homeFeedCardLayout.storyCardHorizontalPaddingDp.dp,
@@ -2663,7 +2672,7 @@ internal fun HomeScreen(
                                              derivedStateOf { pagerState.isScrollInProgress }
                                          },
                                          gridColumns = effectiveGridColumns,
-                                         cardLayout = homeFeedCardLayout,
+                                         cardLayout = pageCardLayout,
                                          cardWidthDp = cardWidthDp,
                                          contentPadding = pageContentPadding,
                                          dissolvingVideos = dissolvingVideos,

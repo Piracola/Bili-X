@@ -311,7 +311,9 @@ private fun VideoCardOwnerMetadata(
     inlinePillColors: HomeGlassResolvedColors,
     metadataColors: HomeVideoCardMetadataColors,
     onUpClick: ((Long) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // 发布时间并入作者行：与作者共享一行小字，信息区不再多占一行。
+    inlinePublishText: String = "",
 ) {
     val contentTypography = feedContentTypography()
     val openUpSpace = com.android.bilix.app.core.ui.LocalVideoCardOpenUpSpace.current
@@ -393,6 +395,19 @@ private fun VideoCardOwnerMetadata(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentScale = ContentScale.Crop
+                )
+            }
+        } else {
+            null
+        },
+        inlineTrailingContent = if (inlinePublishText.isNotBlank()) {
+            {
+                AppText(
+                    text = "· $inlinePublishText",
+                    style = contentTypography.statistic,
+                    color = metadataColors.publishTimeColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         } else {
@@ -622,6 +637,8 @@ internal fun ElegantVideoCard(
     // Home's regular grid bounds metadata to rows; other lists retain wrapping metadata.
     regularGridMetadata: Boolean = false,
     compactCornerFooter: Boolean = false,
+    // 手机窄屏首页默认：发布时间并入作者行，信息区不再为它单独占一行。
+    inlinePublishTime: Boolean = false,
     // Only equal-height rows should consume spare height; carousels remain content-sized.
     bottomAlignedMetadata: Boolean = false,
     highlightedTitle: AnnotatedString? = null,
@@ -1156,6 +1173,11 @@ internal fun ElegantVideoCard(
         isVisibleInWindow = cardVisibleInWindow,
     )
     val publishTimeRowText = rememberVideoCardPublishTimeText(video, showPublishTime, cardVisibleInWindow)
+    // 内联模式下发布时间跟在作者名后，独占的发布时间行让位给更紧凑的作者/菜单行。
+    val inlinePublishText = remember(inlinePublishTime, publishTimeRowText) {
+        if (inlinePublishTime) resolveVideoCardInlinePublishText(publishTimeRowText) else ""
+    }
+    val footerPublishTimeText = if (inlinePublishTime) "" else publishTimeRowText
     val emphasizePublishTime = false
 
     //  获取屏幕尺寸用于计算归一化坐标
@@ -1346,7 +1368,7 @@ internal fun ElegantVideoCard(
                     // Remember what the list info column actually paints (not cover badges).
                     infoPresentation = com.android.bilix.app.core.ui.transition
                         .resolveVideoCardSourceInfoPresentation(
-                            publishTimeText = publishTimeRowText,
+                            publishTimeText = footerPublishTimeText,
                             showStatsInInfo = scrollLitePolicy.showSecondaryStatsRow,
                             ownerBeforeStats = true,
                             showDurationInInfo = showDurationOutside && !scrollLitePolicy.showCompactStatsOnCover,
@@ -2174,9 +2196,10 @@ internal fun ElegantVideoCard(
         val footerDuration = durationText
             .takeIf { showDurationOutside && !scrollLitePolicy.showCompactStatsOnCover }
             .orEmpty()
-        val reservePublishTimeLine = compactCornerFooter && showPublishTime && video.canFetchVideoCardPublishTime()
+        val reservePublishTimeLine = compactCornerFooter && !inlinePublishTime &&
+            showPublishTime && video.canFetchVideoCardPublishTime()
         val hasCompactFooter = compactCornerFooter &&
-            (reservePublishTimeLine || publishTimeRowText.isNotBlank() || footerDuration.isNotBlank())
+            (reservePublishTimeLine || footerPublishTimeText.isNotBlank() || footerDuration.isNotBlank())
         val cornerActionClearance = if (hasTrailingCardAction) {
             cornerActionWidth * trailingActionCount - infoHorizontalPadding + AppSpacingTokens.Micro
         } else AppSpacingTokens.None
@@ -2332,7 +2355,8 @@ internal fun ElegantVideoCard(
             inlinePillColors = inlinePillColors,
             metadataColors = metadataColors,
             onUpClick = onUpClick,
-            modifier = resolveVideoCardMetadataRowModifier()
+            modifier = resolveVideoCardMetadataRowModifier(),
+            inlinePublishText = inlinePublishText,
         )
 
         if (scrollLitePolicy.showSecondaryStatsRow && !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.focusViewingHideStatsEnabled) {
@@ -2377,7 +2401,7 @@ internal fun ElegantVideoCard(
 
         VideoCardDurationPublishRow(
             durationText = footerDuration,
-            publishTimeText = publishTimeRowText,
+            publishTimeText = footerPublishTimeText,
             emphasizePublishTime = emphasizePublishTime,
             publishTimeColor = metadataColors.publishTimeColor,
             topSpacing = when {

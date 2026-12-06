@@ -30,7 +30,7 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "appearance.theme_switch_transition_style" to "切换主题或液态玻璃时的过渡方式，支持径向揭示、柔和淡入或立即切换",
     "appearance.app_ui_scale_preset" to "整体放大或缩小列表、卡片和按钮",
     "appearance.common_list_header_collapse_mode" to "搜索、收藏、历史、稍后再看、我的点赞顶栏保持展开，与首页设置独立；搜索、收藏、历史、稍后再看、我的点赞向下浏览时折叠顶栏，反向上滑时恢复；搜索、收藏、历史、稍后再看、我的点赞向下浏览时折叠顶栏，仅回到顶部时恢复",
-    "appearance.compact_video_stats_on_cover" to "播放量和弹幕显示在封面底部；默认显示在标题下方",
+    "appearance.compact_video_stats_on_cover" to "播放量和弹幕可显示在封面底部或作者下方；手机推荐网格默认优先放在封面",
     "appearance.effective_liquid_glass_enabled" to "液态玻璃总开关，可在液态玻璃场景中分别控制各处效果；当前 Android 版本暂不支持液态玻璃效果",
     "appearance.full_video_card_content_visible" to "标题不截断，卡片高度可能不一致；标题最多两行，其余信息不变",
     "appearance.home_card_dynamic_tint_enabled" to "关闭背景联动、跟随壁纸或封面取色，或使用中性衬色的固定高斯模糊",

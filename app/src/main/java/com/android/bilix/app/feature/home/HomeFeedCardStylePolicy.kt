@@ -16,6 +16,7 @@ internal data class HomeFeedCardLayout(
     val titleMinLines: Int get() = density.titleMinLines
     val titleMaxLines: Int get() = density.titleMaxLines
     val compactStatsOnCover: Boolean get() = density.compactStatsOnCover
+    val inlinePublishTime: Boolean get() = density.inlinePublishTime
 }
 
 /** 4:3 列表框，等比铺满封面。 */
@@ -80,3 +81,31 @@ internal fun resolveHomeFeedCardLayout(
         density = density,
     )
 }
+
+/**
+ * 手机窄屏首页网格的默认卡片层级。
+ *
+ * 只改变窄屏首页推荐网格；用同一结果渲染占位和实际卡片。
+ */
+internal fun resolvePhoneHomeFeedCardLayout(
+    category: HomeCategory,
+    layout: HomeFeedCardLayout,
+    gridColumns: Int,
+    widthSizeClass: WindowWidthSizeClass,
+    displayMode: Int,
+    statsOnCoverPreference: Boolean? = null,
+    showOnlineCount: Boolean = false,
+): HomeFeedCardLayout {
+    if (category != HomeCategory.RECOMMEND || !usesCompactRecommendGrid(gridColumns, widthSizeClass, displayMode)) {
+        return layout
+    }
+    return layout.copy(
+        density = resolvePhoneHomeFeedCardDensityPolicy(statsOnCoverPreference ?: !showOnlineCount),
+    )
+}
+
+internal fun usesCompactRecommendGrid(
+    gridColumns: Int,
+    widthSizeClass: WindowWidthSizeClass,
+    displayMode: Int,
+): Boolean = widthSizeClass == WindowWidthSizeClass.Compact && displayMode != 1 && gridColumns >= 2

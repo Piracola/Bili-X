@@ -23,6 +23,16 @@ private val publishTimeRequests = Semaphore(2)
 internal fun VideoItem.canFetchVideoCardPublishTime(): Boolean =
     contentType.isBlank() || contentType == "av"
 
+/**
+ * 作者行尾部的发布时间：独占一行时带「发布于」前缀，并入作者行后只保留相对时间，
+ * 避免一行小字里重复「发布于」的叙述语气，也避免时间被行宽截断。
+ */
+internal fun resolveVideoCardInlinePublishText(publishTimeRowText: String): String {
+    val text = publishTimeRowText.trim()
+    if (text.isEmpty()) return ""
+    return text.removePrefix("发布于 ").ifBlank { text }
+}
+
 /** 缺失时间只为当前可见视频按需补取，复用账号隔离的详情缓存。 */
 @Composable
 internal fun rememberVideoCardPublishTimeText(

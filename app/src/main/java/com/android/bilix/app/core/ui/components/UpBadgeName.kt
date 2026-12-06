@@ -9,9 +9,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,7 +41,7 @@ fun UpBadgeName(
     trailingSlotMinWidth: Dp = 40.dp,
     trailingSlotMinHeight: Dp = 0.dp,
     showUpBadge: Boolean? = null,
-    /** 内联尾随内容:紧跟名称文本之后渲染(用于「已关注」等紧凑状态标签)。 */
+    /** 仅在作者名之后还有足够空间时显示次要内容。 */
     inlineTrailingContent: (@Composable () -> Unit)? = null,
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis,
@@ -89,22 +91,34 @@ fun UpBadgeName(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 if (inlineTrailingContent != null) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = name.ifBlank { "未知UP主" },
-                            style = nameStyle,
-                            color = nameColor,
-                            maxLines = maxLines,
-                            overflow = overflow,
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .padding(end = nameEndPadding)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        inlineTrailingContent()
+                    Layout(
+                        modifier = Modifier.fillMaxWidth(),
+                        content = {
+                            Text(
+                                text = name.ifBlank { "未知UP主" },
+                                style = nameStyle,
+                                color = nameColor,
+                                maxLines = maxLines,
+                                overflow = overflow,
+                                modifier = Modifier.padding(end = nameEndPadding),
+                            )
+                            Box { inlineTrailingContent() }
+                        },
+                    ) { (nameContent, trailingContent), constraints ->
+                        val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+                        val author = nameContent.measure(childConstraints)
+                        val gap = 4.dp.roundToPx()
+                        val remaining = constraints.maxWidth - author.width - gap
+                        val trailing = if (remaining > 0) {
+                            trailingContent.measure(childConstraints.copy(maxWidth = Constraints.Infinity))
+                                .takeIf { it.width <= remaining }
+                        } else null
+                        val width = maxOf(constraints.minWidth, author.width + (trailing?.let { gap + it.width } ?: 0))
+                        val height = maxOf(constraints.minHeight, author.height, trailing?.height ?: 0)
+                        layout(width, height) {
+                            author.placeRelative(0, (height - author.height) / 2)
+                            trailing?.placeRelative(author.width + gap, (height - trailing.height) / 2)
+                        }
                     }
                 } else {
                     Text(

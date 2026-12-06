@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.home
 
 import androidx.compose.ui.layout.ContentScale
 import com.android.bilix.app.core.store.HomeFeedCardStyle
+import com.android.bilix.app.core.util.WindowWidthSizeClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -97,6 +98,119 @@ class HomeFeedCardStylePolicyTest {
                 gridColumns = 3,
             ),
             0.0001f,
+        )
+    }
+
+    @Test
+    fun phoneNarrowGrid_promotesCoverStatsWithoutChangingCoverRatio() {
+        val base = resolveHomeFeedCardLayout(
+            HomeFeedCardStyle.CURRENT,
+            gridColumns = 2,
+            widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+        )
+        val layout = resolvePhoneHomeFeedCardLayout(
+            category = HomeCategory.RECOMMEND,
+            layout = base,
+            gridColumns = 2,
+            widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+            displayMode = 0,
+        )
+
+        assertEquals(true, layout.compactMetadata)
+        assertEquals(2, layout.titleMinLines)
+        assertEquals(2, layout.titleMaxLines)
+        assertEquals(true, layout.compactStatsOnCover)
+        assertEquals(true, layout.inlinePublishTime)
+        // 只调整信息层级，不动用户选的封面比例与网格间距。
+        assertEquals(base.coverAspectRatio, layout.coverAspectRatio, 0.0001f)
+        assertEquals(base.itemSpacingDp, layout.itemSpacingDp)
+        assertEquals(base.outerPaddingDp, layout.outerPaddingDp)
+    }
+
+    @Test
+    fun bothBaseStyles_shareTheSamePhoneNarrowHierarchy() {
+        val compact = com.android.bilix.app.core.util.WindowWidthSizeClass.Compact
+        val layouts = listOf(HomeFeedCardStyle.CURRENT, HomeFeedCardStyle.BILIPAI).map { style ->
+            resolvePhoneHomeFeedCardLayout(
+                category = HomeCategory.RECOMMEND,
+                layout = resolveHomeFeedCardLayout(style, 2, compact),
+                gridColumns = 2,
+                widthSizeClass = compact,
+                displayMode = 0,
+            )
+        }
+
+        layouts.forEach { layout ->
+            assertEquals(true, layout.compactMetadata)
+            assertEquals(true, layout.compactStatsOnCover)
+            assertEquals(true, layout.inlinePublishTime)
+        }
+        // 层级一致，只有封面比例跟随用户选择的风格。
+        assertTrue(layouts[0].coverAspectRatio != layouts[1].coverAspectRatio)
+    }
+
+    @Test
+    fun otherCompactCategories_keepTheCallerLayout() {
+        val base = resolveHomeFeedCardLayout(HomeFeedCardStyle.CURRENT)
+        assertTrue(resolvePhoneHomeFeedCardLayout(
+            category = HomeCategory.POPULAR,
+            layout = base,
+            gridColumns = 2,
+            widthSizeClass = WindowWidthSizeClass.Compact,
+            displayMode = 0,
+        ) === base)
+    }
+
+    @Test
+    fun compactRecommend_respectsExplicitStatsPlacementAndExistingOnlineCount() {
+        val base = resolveHomeFeedCardLayout(HomeFeedCardStyle.CURRENT)
+        fun layout(preference: Boolean?, showOnlineCount: Boolean) = resolvePhoneHomeFeedCardLayout(
+            category = HomeCategory.RECOMMEND,
+            layout = base,
+            gridColumns = 2,
+            widthSizeClass = WindowWidthSizeClass.Compact,
+            displayMode = 0,
+            statsOnCoverPreference = preference,
+            showOnlineCount = showOnlineCount,
+        )
+
+        assertEquals(false, layout(false, false).compactStatsOnCover)
+        assertEquals(false, layout(null, true).compactStatsOnCover)
+        assertEquals(true, layout(true, true).compactStatsOnCover)
+        assertEquals(true, layout(false, false).inlinePublishTime)
+    }
+
+    @Test
+    fun wideScreensAndStoryMode_keepTheCallerLayout() {
+        val medium = resolveHomeFeedCardLayout(
+            HomeFeedCardStyle.CURRENT,
+            gridColumns = 3,
+            widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Medium,
+        )
+        val compact = resolveHomeFeedCardLayout(
+            HomeFeedCardStyle.CURRENT,
+            gridColumns = 2,
+            widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+        )
+
+        assertTrue(
+            resolvePhoneHomeFeedCardLayout(
+                category = HomeCategory.RECOMMEND,
+                layout = medium,
+                gridColumns = 3,
+                widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Medium,
+                displayMode = 0,
+            ) === medium,
+        )
+        // 单列故事流（displayMode = 1）不走网格层级。
+        assertTrue(
+            resolvePhoneHomeFeedCardLayout(
+                category = HomeCategory.RECOMMEND,
+                layout = compact,
+                gridColumns = 2,
+                widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
+                displayMode = 1,
+            ) === compact,
         )
     }
 }
