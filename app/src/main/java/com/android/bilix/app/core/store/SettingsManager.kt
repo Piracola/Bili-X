@@ -727,7 +727,6 @@ data class HomeSettings(
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
         BottomBarSearchLayoutMode.FULL_DOCK,
     val androidNativeLiquidGlassEnabled: Boolean = false,
-    val liquidGlassScenes: com.android.bilix.app.core.ui.AppLiquidGlassSettings = com.android.bilix.app.core.ui.AppLiquidGlassSettings(),
     val liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC, // [New]
     val liquidGlassMode: LiquidGlassMode = LiquidGlassMode.BALANCED,
     val liquidGlassStrength: Float = 0.52f,
@@ -795,20 +794,7 @@ data class HomeSettings(
     //  [修复] 默认值改为 true，避免在 Flow 加载实际值之前错误触发弹窗
     // 当 Flow 加载完成后，如果实际值是 false，LaunchedEffect 会再次触发并显示弹窗
     val crashTrackingConsentShown: Boolean = true
-) {
-    fun isGlassSceneEnabled(scene: com.android.bilix.app.core.ui.AppLiquidGlassScene): Boolean =
-        androidNativeLiquidGlassEnabled && liquidGlassScenes.isEnabled(scene)
-
-    val bottomDockGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.BOTTOM_DOCK)
-    val homeTopGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.HOME_TOP_BAR)
-    val homeSearchGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.HOME_SEARCH)
-    val commentBarGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.COMMENT_BAR)
-    val otherGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.OTHER_COMPONENTS)
-    val playerGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.PLAYER_CONTROLS)
-    val popupGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.MENUS_DIALOGS)
-    val nowPlayingGlassEnabled: Boolean get() = isGlassSceneEnabled(com.android.bilix.app.core.ui.AppLiquidGlassScene.NOW_PLAYING)
-    val isLiquidGlassEnabled: Boolean get() = otherGlassEnabled
-}
+)
 
 enum class HomeCardBackgroundMode {
     OFF,
@@ -1177,8 +1163,6 @@ data class AppNavigationSettings(
     val miuixTransitionBlurEnabled: Boolean = true,
     val miuixPredictiveBackMaxProgressPercent: Int = 100,
     val settingsContainerMorphEnabled: Boolean = true,
-    val liquidIndicatorWobbleEnabled: Boolean = true,
-    val liquidIndicatorDynamicLengthEnabled: Boolean = true,
     // 编辑器保留原始配置，不能用运行时过滤后的可见项或生效策略反写用户选择。
     val bottomBarOrder: List<String> = listOf("HOME", "DYNAMIC", "HISTORY", "LISTEN_VIDEO", "PROFILE"),
     val bottomBarVisibleTabs: Set<String> = setOf("HOME", "DYNAMIC", "HISTORY", "LISTEN_VIDEO", "PROFILE"),
@@ -1632,7 +1616,6 @@ object SettingsManager {
         stringPreferencesKey("theme_switch_transition_style_v1")
     private val KEY_BG_PLAY = booleanPreferencesKey("bg_play")
     //  [新增] 触感反馈 (默认开启)
-    private val KEY_LIQUID_GLASS_SCENES_DISABLED = intPreferencesKey("liquid_glass_scenes_disabled")
     private val KEY_HAPTIC_SCENES_DISABLED = intPreferencesKey("haptic_scenes_disabled")
     private val KEY_HAPTIC_FEEDBACK_ENABLED = booleanPreferencesKey("haptic_feedback_enabled")
     private val KEY_HAPTIC_TEXTURE = stringPreferencesKey("haptic_texture")
@@ -1822,8 +1805,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         intPreferencesKey("bottom_bar_search_layout_mode")
     private val KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED =
         booleanPreferencesKey("android_native_liquid_glass_enabled")
-    private val KEY_LIQUID_CONTROLS_USE_THEME_COLOR = booleanPreferencesKey("liquid_controls_use_theme_color")
-    private val KEY_LIQUID_SWITCH_THUMB_MODE = stringPreferencesKey("liquid_switch_thumb_mode")
     private val KEY_LEGACY_ANDROID_NATIVE_TOP_TAB_LIQUID_GLASS_ENABLED =
         booleanPreferencesKey("android_native_top_tab_liquid_glass_enabled")
     //  Legacy shared Liquid Glass toggle, kept as migration fallback.
@@ -2138,7 +2119,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             androidNativeLiquidGlassEnabled =
                 preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED]
                     ?: false,
-            liquidGlassScenes = com.android.bilix.app.core.ui.AppLiquidGlassSettings(preferences[KEY_LIQUID_GLASS_SCENES_DISABLED] ?: 0),
             liquidGlassStyle = legacyLiquidGlassStyle,
             liquidGlassMode = liquidGlassMode,
             liquidGlassStrength = liquidGlassStrength,
@@ -5647,18 +5627,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getLiquidGlassScenes(context: Context): Flow<com.android.bilix.app.core.ui.AppLiquidGlassSettings> =
-        context.settingsDataStore.data.map {
-            com.android.bilix.app.core.ui.AppLiquidGlassSettings(it[KEY_LIQUID_GLASS_SCENES_DISABLED] ?: 0)
-        }.distinctUntilChanged()
-
-    suspend fun setLiquidGlassSceneEnabled(context: Context, scene: com.android.bilix.app.core.ui.AppLiquidGlassScene, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            val current = com.android.bilix.app.core.ui.AppLiquidGlassSettings(preferences[KEY_LIQUID_GLASS_SCENES_DISABLED] ?: 0)
-            preferences[KEY_LIQUID_GLASS_SCENES_DISABLED] = current.withEnabled(scene, enabled).disabledMask
-        }
-    }
-
     fun getAndroidNativeLiquidGlassEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data
             .map { preferences ->
@@ -5666,26 +5634,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     ?: true
             }
             .distinctUntilChanged()
-
-    fun getLiquidControlsUseThemeColor(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { it[KEY_LIQUID_CONTROLS_USE_THEME_COLOR] ?: false }
-            .distinctUntilChanged()
-
-    fun getLiquidSwitchThumbMode(context: Context): Flow<com.android.bilix.app.core.ui.LiquidSwitchThumbMode> =
-        context.settingsDataStore.data.map { preferences ->
-            com.android.bilix.app.core.ui.LiquidSwitchThumbMode.entries.firstOrNull {
-                it.name == preferences[KEY_LIQUID_SWITCH_THUMB_MODE]
-            } ?: com.android.bilix.app.core.ui.LiquidSwitchThumbMode.THEME
-        }.distinctUntilChanged()
-
-    suspend fun setLiquidSwitchThumbMode(context: Context, value: com.android.bilix.app.core.ui.LiquidSwitchThumbMode) {
-        context.settingsDataStore.edit { it[KEY_LIQUID_SWITCH_THUMB_MODE] = value.name }
-    }
-
-    suspend fun setLiquidControlsUseThemeColor(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { it[KEY_LIQUID_CONTROLS_USE_THEME_COLOR] = value }
-    }
 
     suspend fun setAndroidNativeLiquidGlassEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
@@ -7857,11 +7805,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         runtimeVisualGuardEnabled = true,
         nativeMiuixPopupsEnabled = true,
         liquidGlassEnabled = true,
-        playerGlassEnabled = true,
-        popupGlassEnabled = true,
-        nowPlayingGlassEnabled = true,
-        liquidControlsUseThemeColor = false,
-        liquidSwitchThumbMode = com.android.bilix.app.core.ui.LiquidSwitchThumbMode.THEME,
     )
 
     @Volatile
@@ -7875,9 +7818,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.data
             .map { preferences ->
                 val liquidGlassMasterEnabled = preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: true
-                val liquidGlassScenes = com.android.bilix.app.core.ui.AppLiquidGlassSettings(
-                    preferences[KEY_LIQUID_GLASS_SCENES_DISABLED] ?: 0
-                )
                 val headerBlurMode = resolveHomeHeaderBlurModePreference(
                     rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
                     legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED],
@@ -7887,9 +7827,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK
                     else -> BlurIntensity.THIN
                 }
-                val thumbMode = com.android.bilix.app.core.ui.LiquidSwitchThumbMode.entries.firstOrNull {
-                    it.name == preferences[KEY_LIQUID_SWITCH_THUMB_MODE]
-                } ?: com.android.bilix.app.core.ui.LiquidSwitchThumbMode.THEME
                 com.android.bilix.app.core.ui.AppThemeConfig(
                     blurIntensity = blurIntensity,
                     headerBlurEnabled = headerBlurMode != HomeHeaderBlurMode.ALWAYS_OFF,
@@ -7906,20 +7843,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     globalDragFeedbackEnabled = preferences[KEY_GLOBAL_DRAG_FEEDBACK_ENABLED] ?: true,
                     runtimeVisualGuardEnabled = preferences[KEY_RUNTIME_VISUAL_GUARD_ENABLED] ?: true,
                     nativeMiuixPopupsEnabled = true,
-                    liquidGlassEnabled = liquidGlassMasterEnabled && liquidGlassScenes.isEnabled(
-                        com.android.bilix.app.core.ui.AppLiquidGlassScene.OTHER_COMPONENTS
-                    ),
-                    playerGlassEnabled = liquidGlassMasterEnabled && liquidGlassScenes.isEnabled(
-                        com.android.bilix.app.core.ui.AppLiquidGlassScene.PLAYER_CONTROLS
-                    ),
-                    popupGlassEnabled = liquidGlassMasterEnabled && liquidGlassScenes.isEnabled(
-                        com.android.bilix.app.core.ui.AppLiquidGlassScene.MENUS_DIALOGS
-                    ),
-                    nowPlayingGlassEnabled = liquidGlassMasterEnabled && liquidGlassScenes.isEnabled(
-                        com.android.bilix.app.core.ui.AppLiquidGlassScene.NOW_PLAYING
-                    ),
-                    liquidControlsUseThemeColor = preferences[KEY_LIQUID_CONTROLS_USE_THEME_COLOR] ?: false,
-                    liquidSwitchThumbMode = thumbMode,
+                    liquidGlassEnabled = liquidGlassMasterEnabled,
                     focusViewingHideStatsEnabled = preferences[KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED] ?: false,
                 ).also { lastAppThemeConfig = it }
             }
@@ -10240,10 +10164,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
         // 用户选择的整栏显隐策略优先；Dock 收缩不能将下滑隐藏改成始终显示。
         return AppNavigationSettings(
-            liquidIndicatorDynamicLengthEnabled =
-                preferences[com.android.bilix.app.core.store.navigation.liquidIndicatorDynamicLengthPreferencesKey] ?: true,
-            liquidIndicatorWobbleEnabled =
-                preferences[com.android.bilix.app.core.store.navigation.liquidIndicatorWobblePreferencesKey] ?: true,
             bottomBarVisibilityMode = savedVisibility,
             savedBottomBarVisibilityMode = savedVisibility,
             phoneDockPlacement = com.android.bilix.app.core.store.navigation.PhoneDockPlacement.fromValue(
@@ -10312,14 +10232,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setPredictiveBackEnabled(context: Context, enabled: Boolean) {
         NavigationSettingsStore.setPredictiveBackEnabled(context, enabled)
-    }
-
-    suspend fun setLiquidIndicatorDynamicLengthEnabled(context: Context, enabled: Boolean) {
-        NavigationSettingsStore.setLiquidIndicatorDynamicLengthEnabled(context, enabled)
-    }
-
-    suspend fun setLiquidIndicatorWobbleEnabled(context: Context, enabled: Boolean) {
-        NavigationSettingsStore.setLiquidIndicatorWobbleEnabled(context, enabled)
     }
 
     suspend fun setPredictiveBackAnimationStyle(context: Context, style: String) {
@@ -10640,13 +10552,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 SettingsShareSection.APPEARANCE,
             ),
             BooleanShareablePreferenceDefinition(KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED, SettingsShareSection.APPEARANCE),
-            BooleanShareablePreferenceDefinition(KEY_LIQUID_CONTROLS_USE_THEME_COLOR, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(
                 KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED,
                 SettingsShareSection.APPEARANCE
             ),
-            IntShareablePreferenceDefinition(KEY_LIQUID_GLASS_SCENES_DISABLED, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_LIQUID_GLASS_ENABLED, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_LIQUID_GLASS_STYLE, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_LIQUID_GLASS_MODE, SettingsShareSection.APPEARANCE),
@@ -10717,14 +10627,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             StringShareablePreferenceDefinition(KEY_FOLDABLE_UNFOLD_EFFECT_MODE, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_GLOBAL_DRAG_FEEDBACK_ENABLED, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_EXTERNAL_DRAG_SHARE_ENABLED, SettingsShareSection.APPEARANCE),
-            BooleanShareablePreferenceDefinition(
-                com.android.bilix.app.core.store.navigation.liquidIndicatorDynamicLengthPreferencesKey,
-                SettingsShareSection.APPEARANCE,
-            ),
-            BooleanShareablePreferenceDefinition(
-                com.android.bilix.app.core.store.navigation.liquidIndicatorWobblePreferencesKey,
-                SettingsShareSection.APPEARANCE,
-            ),
             BooleanShareablePreferenceDefinition(KEY_CARD_TRANSITION_ENABLED, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_CARD_REMOVAL_DISSOLVE_ENABLED, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_CARD_REMOVAL_DISSOLVE_QUICK, SettingsShareSection.APPEARANCE),
@@ -11025,8 +10927,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val liquidGlassShareableStorageKeys: Set<String> by lazy {
         setOf(
             KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name,
-            KEY_LIQUID_GLASS_SCENES_DISABLED.name,
-            KEY_LIQUID_CONTROLS_USE_THEME_COLOR.name,
             KEY_LIQUID_GLASS_ENABLED.name,
             KEY_TOP_BAR_LIQUID_GLASS_ENABLED.name,
             KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED.name,
@@ -11090,10 +10990,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             contentDistortion = preferences[KEY_LIQUID_GLASS_CONTENT_DISTORTION],
         )
         return linkedMapOf(
-            KEY_LIQUID_CONTROLS_USE_THEME_COLOR.name to JsonPrimitive(
-                preferences[KEY_LIQUID_CONTROLS_USE_THEME_COLOR] ?: false
-            ),
-            KEY_LIQUID_GLASS_SCENES_DISABLED.name to JsonPrimitive(preferences[KEY_LIQUID_GLASS_SCENES_DISABLED] ?: 0),
             KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name to JsonPrimitive(
                 preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: true
             ),

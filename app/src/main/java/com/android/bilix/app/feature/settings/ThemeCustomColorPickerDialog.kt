@@ -111,7 +111,7 @@ internal fun ThemeCustomColorPickerDialog(
             isDark = previewDark,
         )
     }
-    val previewConfig = hostConfig.copy(liquidControlsUseThemeColor = true)
+    val previewConfig = hostConfig
     val previewUsesLiquidControls = previewConfig.liquidGlassEnabled && Build.VERSION.SDK_INT >= 33
     val previewTrackColor = if (previewUsesLiquidControls) previewPalette.liquidAccent else previewScheme.primary
     val controlColorPreview = roleTarget == null || roleTarget == ThemeRoleColorTarget.LIGHT_CONTROL ||

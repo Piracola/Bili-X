@@ -5719,7 +5719,7 @@ internal fun VideoDetailScreenStateHolder(
                                                 commentStateHandle = commentStateHandle,
                                                 engagementState = engagementState,
                                                 androidNativeLiquidGlassEnabled =
-                                                    homeSettings.commentBarGlassEnabled,
+                                                    homeSettings.androidNativeLiquidGlassEnabled,
                                                 commentMemberDecorationsEnabled = commentMemberDecorationsEnabled,
                                                 playbackActions = playbackActions,
                                                 engagementActions = engagementActions,

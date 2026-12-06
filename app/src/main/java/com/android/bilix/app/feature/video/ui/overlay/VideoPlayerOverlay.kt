@@ -473,7 +473,7 @@ fun VideoPlayerOverlay(
     // here exceeds DEX's 255 argument-register limit in synthetic constructors.
     val config = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
     androidx.compose.runtime.CompositionLocalProvider(
-        com.android.bilix.app.core.ui.LocalAppThemeConfig provides config.copy(liquidGlassEnabled = config.playerGlassEnabled),
+        com.android.bilix.app.core.ui.LocalAppThemeConfig provides config,
     ) {
         PlayerControlsBackdropHost(
             enabled = com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current,

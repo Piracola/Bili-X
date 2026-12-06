@@ -231,9 +231,6 @@ fun FirstLaunchSetupScreen(
     val previewConfig = remember(currentThemeConfig, previewLiquidGlass) {
         currentThemeConfig.copy(
             liquidGlassEnabled = previewLiquidGlass,
-            playerGlassEnabled = previewLiquidGlass,
-            popupGlassEnabled = previewLiquidGlass,
-            nowPlayingGlassEnabled = previewLiquidGlass,
         )
     }
 

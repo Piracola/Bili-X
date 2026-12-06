@@ -27,16 +27,16 @@ fun AppPopupWindowHost(
 ) {
     val config = LocalAppThemeConfig.current
     val renderer = LocalAppPopupWindowHostRenderer.current
-    if (LocalAppThemeConfig.current.popupGlassEnabled && renderer != null) {
+    if (LocalAppThemeConfig.current.liquidGlassEnabled && renderer != null) {
         androidx.compose.runtime.CompositionLocalProvider(
             LocalAppPopupWindowMaterialEnabled provides enableWindowMaterial,
-            LocalAppThemeConfig provides config.copy(liquidGlassEnabled = config.popupGlassEnabled),
+            LocalAppThemeConfig provides config,
         ) {
             renderer.Render(content)
         }
     } else {
         androidx.compose.runtime.CompositionLocalProvider(
-            LocalAppThemeConfig provides config.copy(liquidGlassEnabled = config.popupGlassEnabled),
+            LocalAppThemeConfig provides config,
         ) { content() }
     }
 }

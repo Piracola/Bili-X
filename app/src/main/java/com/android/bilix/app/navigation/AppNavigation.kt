@@ -3363,7 +3363,7 @@ fun AppNavigation(
         // pages feed the same background into the floating dock as Home.
         // 网页有独立渲染树；玻璃和原生模糊都不能由祖先再次把它录入背景层。
         // 检查整个栈，覆盖网页上方的详情页及返回网页过程，避免来回切换录制状态。
-        val navigationGlassEnabled = homeSettings.bottomDockGlassEnabled || homeSettings.nowPlayingGlassEnabled
+        val navigationGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled
         val navigationBackdropCaptureEnabled = navigation3BackStack.none {
             it is BiliPaiNavKey.Web &&
                 !com.android.bilix.app.feature.web.shouldOpenWebUrlExternally(it.url)
@@ -3422,10 +3422,6 @@ fun AppNavigation(
             com.android.bilix.app.feature.settings.LocalSettingsNavigationConfiguration provides appNavigationSettings,
             com.android.bilix.app.feature.settings.LocalSettingsPlayerConfiguration provides playerInteractionSettings,
             com.android.bilix.app.core.ui.LocalComponentMotionEnabled provides componentMotionEnabled,
-            com.android.bilix.app.core.ui.animation.LocalLiquidIndicatorDynamicLengthEnabled provides
-                appNavigationSettings.liquidIndicatorDynamicLengthEnabled,
-            com.android.bilix.app.core.ui.animation.LocalLiquidIndicatorWobbleEnabled provides
-                appNavigationSettings.liquidIndicatorWobbleEnabled,
             com.android.bilix.app.core.ui.components.LocalAppTopBarIconDecorator provides
                 com.android.bilix.app.core.ui.components.BiliPaiTopBarIconDecorator,
             com.android.bilix.app.core.ui.LocalSystemReduceMotion provides systemReduceMotion,
@@ -3715,7 +3711,7 @@ fun AppNavigation(
                 }
             }
             com.android.bilix.app.core.ui.popup.AppGlassPopupHost(
-                glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled &&
+                glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                     com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
                 tuning = liquidGlassRenderConfig.tuning,
             ) {
@@ -7147,7 +7143,7 @@ fun AppNavigation(
                     nowPlayingSourceRoute = nowPlayingSourceRoute,
                     audioNowPlayingHandoff = audioNowPlayingHandoff,
                     audioNowPlayingBarOpensAudioMode = audioNowPlayingBarOpensAudioMode,
-                    nowPlayingGlassEnabled = effectiveHomeSettings.nowPlayingGlassEnabled,
+                    nowPlayingGlassEnabled = effectiveHomeSettings.androidNativeLiquidGlassEnabled,
                     isBottomBarBlurEnabled = isBottomBarBlurEnabled,
                     mainHazeState = mainHazeState,
                     bottomBarBackdrop = bottomBarBackdrop,
@@ -7213,7 +7209,7 @@ fun AppNavigation(
                         bottomBarHomeSettings.linkedDockMergeOnScrollEnabled &&
                         linkedDockPhase == LinkedDockPhase.Playback,
                     onExpandSideDockPlayback = { linkedDockPhase = LinkedDockPhase.Expanded },
-                    nowPlayingGlassEnabled = effectiveHomeSettings.nowPlayingGlassEnabled,
+                    nowPlayingGlassEnabled = effectiveHomeSettings.androidNativeLiquidGlassEnabled,
                     bottomBarBackdrop = bottomBarBackdrop,
                     floatingBackdropDemand = floatingBackdropDemand,
                     pauseNowPlayingArtworkRotation = pauseNowPlayingArtworkRotation,

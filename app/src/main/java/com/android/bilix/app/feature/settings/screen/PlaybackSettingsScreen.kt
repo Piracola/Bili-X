@@ -109,7 +109,6 @@ fun PlaybackSettingsScreen(
     page: PlaybackSettingsPage = PlaybackSettingsPage.PLAYBACK,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val homeConfiguration = rememberSettingsHomeConfiguration()
     val effectivePage = page
     val screenTitle = effectivePage.title
     val backLabel = stringResource(R.string.common_back)
@@ -124,7 +123,7 @@ fun PlaybackSettingsScreen(
         externalContentHandlesTopPadding = true,
         topBarBlurEnabled = state.headerBlurEnabled,
     ) {
-        CompositionLocalProvider(LocalSettingsLiquidGlassEnabled provides homeConfiguration.isLiquidGlassEnabled) {
+        CompositionLocalProvider(LocalSettingsLiquidGlassEnabled provides state.isLiquidGlassEnabled) {
             PlaybackSettingsContent(viewModel = viewModel, state = state, page = effectivePage)
         }
     }

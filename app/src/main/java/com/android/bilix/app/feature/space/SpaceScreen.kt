@@ -4576,7 +4576,7 @@ private fun SpaceSecondarySwitchRow(
     // Contribution categories keep the same content-sized Miuix buttons with
     // either glass preference. Scope the override to this row only.
     val tabThemeConfig = if (uiStyle == AppUiStyle.MIUIX) {
-        themeConfig.copy(liquidGlassEnabled = false, popupGlassEnabled = false, playerGlassEnabled = false)
+        themeConfig.copy(liquidGlassEnabled = false)
     } else {
         themeConfig
     }

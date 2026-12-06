@@ -822,12 +822,8 @@
     <string name="appearance_section_interface_effects">Interface and effects</string>
     <string name="appearance_refresh_rate_title">Screen refresh rate: %1$s</string>
     <string name="appearance_refresh_rate_summary">Fixing the refresh rate prevents LTPO screens from adjusting automatically and may use more battery.</string>
-    <string name="appearance_liquid_glass_summary">Master switch for liquid glass. Choose where to use it in Glass scenes.</string>
+    <string name="appearance_liquid_glass_summary">Master switch for liquid glass. When enabled, the dock, top bar, player and popups all use liquid glass.</string>
     <string name="appearance_liquid_glass_unsupported">Liquid Glass is not supported on this Android version.</string>
-    <string name="appearance_liquid_controls_theme_title">Tint Liquid Glass controls with the theme</string>
-    <string name="appearance_liquid_controls_theme_summary">When enabled, switches and sliders use the theme color. When disabled, switches stay green and sliders stay blue.</string>
-    <string name="appearance_switch_thumb_mode_summary">Choose the thumb color for Liquid Glass switches.</string>
-    <string name="appearance_switch_thumb_mode_settings_scene_summary">Enable Pages and Controls in Liquid Glass scenes to apply this color to switches in Settings.</string>
     <string name="appearance_list_item_style_title">List item style</string>
     <string name="appearance_list_item_style_summary">Use rounded list items throughout or follow the current interface preset.</string>
     <string name="appearance_icon_style_title">Icon style</string>
@@ -1101,8 +1097,6 @@
     <string name="appearance_home_card_ratio_current_label">16:9 (default)</string>
     <string name="appearance_home_card_ratio_official_label">4:3 (official ratio)</string>
     <string name="appearance_home_card_ratio_bilipai_label">16:10</string>
-    <string name="animation_indicator_wobble_title">Liquid glass indicator recoil</string>
-    <string name="animation_indicator_wobble_summary">Add squash and rebound when selecting a tab or releasing a drag. Applies only to liquid glass indicators; turning it off keeps normal movement and press feedback.</string>
     <string name="home_settings_grid_customization_summary">Turn off to restore automatic layouts while keeping your choices. Single-column video mode is unchanged.</string>
     <string name="home_settings_grid_share_summary">Share and save the last column count across supported lists, or adjust each page independently. Narrow, wide portrait and wide landscape windows keep separate values.</string>
     <string name="home_settings_grid_default_summary">Automatic uses the page layout. Fixed counts are limited by the content width. Shared pinch changes update this value.</string>
@@ -1159,8 +1153,6 @@
     <string name="preview_blur_compare_scroll">Move preview background</string>
     <string name="preview_blur_compare_unavailable">%1$s is unavailable. This device cannot display an actual preview of this renderer.</string>
     <string name="preview_blur_compare_api_requirement">The platform renderer requires API 37.2 or later. This device runs API %1$s, so Miuix is used.</string>
-    <string name="animation_indicator_dynamic_length_title">Dynamic glass indicator length</string>
-    <string name="animation_indicator_dynamic_length_summary">Fit the selected indicator to its label; turn off to fill the slot. Applies only to liquid glass.</string>
 
 
     <string name="icon_bilipai_theme">Bili X Theme</string>

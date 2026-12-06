@@ -691,7 +691,7 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         settingId = "legacy.039",
         target = SettingsSearchTarget.ANIMATION,
         title = "液态玻璃",
-        subtitle = "液态玻璃总开关，可在液态玻璃场景中分别控制各处效果",
+        subtitle = "液态玻璃总开关，开启后底栏、顶栏、播放器与弹窗统一使用液态玻璃效果",
         section = settingsDestinationCopy(SettingsSearchTarget.ANIMATION).title,
         aliases = listOf(
             "安卓液态玻璃",

@@ -367,8 +367,6 @@ fun AnimationSettingsContent(
             }
             // 标题负责页面入场，预览和模糊分段随滚动直接显示。
             item(key = "animation_glass", contentType = "settings_preference_group") {
-                val liquidControlsUseThemeColor by remember(context) { SettingsManager.getLiquidControlsUseThemeColor(context) }
-                    .collectAsStateWithLifecycle(initialValue = themeConfiguration.liquidControlsUseThemeColor)
                 val themeSwitchTransitionController = com.android.bilix.app.core.theme.LocalThemeSwitchTransitionController.current
                 var liquidGlassSwitchAnchorCenter by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
                 AppPreferenceGroup(segment = AppPreferenceGroupSegment.FIRST) {
@@ -403,79 +401,6 @@ fun AnimationSettingsContent(
                                 iconTint = AppContentColors.secondaryText()
                             )
                         }
-                    }
-                    AppPreferenceDivider()
-                    com.android.bilix.app.feature.settings.LiquidGlassScenePreference(
-                        enabled = state.androidNativeLiquidGlassEnabled && isLiquidGlassAvailable,
-                    )
-                    AppPreferenceDivider()
-                    SettingsItemAnchor("appearance.liquid_controls_use_theme_color") {
-                        AppSwitchPreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.LIQUID_CONTROLS_THEME_COLOR),
-                            title = context.getString(R.string.appearance_liquid_controls_theme_title),
-                            subtitle = context.getString(R.string.appearance_liquid_controls_theme_summary),
-                            checked = liquidControlsUseThemeColor,
-                            enabled = state.androidNativeLiquidGlassEnabled && isLiquidGlassAvailable,
-                            onCheckedChange = { enabled ->
-                                scope.launch { SettingsManager.setLiquidControlsUseThemeColor(context, enabled) }
-                            },
-                        )
-                    }
-                    AppPreferenceDivider()
-                    SettingsItemAnchor("appearance.switch_thumb_mode") {
-                        val settingsSwitchesUseGlass = isLiquidGlassAvailable && themeConfiguration.liquidGlassEnabled
-                        val switchThumbModeAvailable = isLiquidGlassAvailable && (
-                            themeConfiguration.liquidGlassEnabled ||
-                                themeConfiguration.playerGlassEnabled ||
-                                themeConfiguration.popupGlassEnabled
-                            )
-                        SettingsSingleChoicePreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.SWITCH_THUMB_MODE),
-                            title = settingItemTitle("appearance.switch_thumb_mode"),
-                            subtitle = stringResource(
-                                when {
-                                    !isLiquidGlassAvailable -> R.string.appearance_liquid_glass_unsupported
-                                    settingsSwitchesUseGlass -> R.string.appearance_switch_thumb_mode_summary
-                                    else -> R.string.appearance_switch_thumb_mode_settings_scene_summary
-                                }
-                            ),
-                            options = com.android.bilix.app.core.ui.LiquidSwitchThumbMode.entries.map {
-                                AppSegmentOption(it, it.label)
-                            },
-                            selectedValue = themeConfiguration.liquidSwitchThumbMode,
-                            enabled = switchThumbModeAvailable,
-                            onSelectionChange = { mode ->
-                                scope.launch { SettingsManager.setLiquidSwitchThumbMode(context, mode) }
-                            },
-                        )
-                    }
-                    AppPreferenceDivider()
-                    SettingsItemAnchor("animation.app_navigation_settings.liquid_indicator_dynamic_length_enabled") {
-                        AppSwitchPreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.LIQUID_INDICATOR_DYNAMIC_LENGTH),
-                            title = stringResource(R.string.animation_indicator_dynamic_length_title),
-                            subtitle = stringResource(R.string.animation_indicator_dynamic_length_summary),
-                            checked = appNavigationSettings.liquidIndicatorDynamicLengthEnabled,
-                            enabled = state.androidNativeLiquidGlassEnabled && isLiquidGlassAvailable,
-                            onCheckedChange = { enabled ->
-                                scope.launch { SettingsManager.setLiquidIndicatorDynamicLengthEnabled(context, enabled) }
-                            },
-                            iconTint = AppContentColors.secondaryText(),
-                        )
-                    }
-                    AppPreferenceDivider()
-                    SettingsItemAnchor("animation.app_navigation_settings.liquid_indicator_wobble_enabled") {
-                        AppSwitchPreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.LIQUID_INDICATOR_WOBBLE),
-                            title = stringResource(R.string.animation_indicator_wobble_title),
-                            subtitle = stringResource(R.string.animation_indicator_wobble_summary),
-                            checked = appNavigationSettings.liquidIndicatorWobbleEnabled,
-                            enabled = state.androidNativeLiquidGlassEnabled && isLiquidGlassAvailable,
-                            onCheckedChange = { enabled ->
-                                scope.launch { SettingsManager.setLiquidIndicatorWobbleEnabled(context, enabled) }
-                            },
-                            iconTint = AppContentColors.secondaryText(),
-                        )
                     }
                 }
             }

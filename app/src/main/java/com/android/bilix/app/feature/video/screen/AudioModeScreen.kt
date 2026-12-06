@@ -326,7 +326,7 @@ fun AudioModeScreen(
     val liquidPlayModeControlEnabled = shouldUseAudioModeLiquidPlayModeControl(
         supportsIndependentLiquidGlass =
             playerChromeProfile.effects.supportsIndependentLiquidGlass,
-        androidNativeLiquidGlassEnabled = homeSettings.otherGlassEnabled,
+        androidNativeLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
     )
     val shouldCreateStandalonePlayer = remember(initialBvid) {
         shouldCreateAudioModeStandalonePlayer(

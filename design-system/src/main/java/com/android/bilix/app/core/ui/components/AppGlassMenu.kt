@@ -104,7 +104,7 @@ val LocalAppGlassPanelDismissAction = compositionLocalOf<((() -> Unit) -> Unit)?
 @Composable
 fun appGlassMenuAvailable(): Boolean {
     val presenter = LocalAppGlassMenuPresenter.current
-    return com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled &&
+    return com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
         presenter != null && presenter.ownerView === LocalView.current
 }
 
@@ -139,7 +139,7 @@ fun AppGlassMenu(
     content: @Composable () -> Unit,
 ): Boolean {
     val presenter = LocalAppGlassMenuPresenter.current
-    if (!com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled ||
+    if (!com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled ||
         presenter == null || presenter.ownerView !== LocalView.current) return false
     // 关闭时保留来源身份供退场使用，但不订阅随列表滚动变化的边界。
     val activeSource = source?.takeIf { it.enabled && (!expanded || it.isAvailable) }
@@ -216,7 +216,7 @@ fun AppGlassMenu(
                 content = { scope ->
                     CompositionLocalProvider(contentLocals) {
                         CompositionLocalProvider(
-                            com.android.bilix.app.core.ui.LocalAppThemeConfig provides popupConfig.copy(liquidGlassEnabled = popupConfig.popupGlassEnabled),
+                            com.android.bilix.app.core.ui.LocalAppThemeConfig provides popupConfig,
                             LocalAppGlassMenuScope provides scope.takeUnless { interactiveContent },
                             LocalAppGlassPanelDismissAction provides if (interactiveContent) {
                                 { action: () -> Unit -> scope.dispatch(action, true) }

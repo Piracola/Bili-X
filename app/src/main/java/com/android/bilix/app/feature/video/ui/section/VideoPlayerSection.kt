@@ -868,7 +868,7 @@ internal fun VideoPlayerSection(
         LocalAmbientController provides ambientController,
         LocalPlaybackRecoveryUpdate provides recovery,
         LocalCopyPlaybackRecoveryReport provides copyPlaybackReport,
-        com.android.bilix.app.core.ui.LocalAppThemeConfig provides themeConfig.copy(liquidGlassEnabled = themeConfig.playerGlassEnabled),
+        com.android.bilix.app.core.ui.LocalAppThemeConfig provides themeConfig,
     ) {
         Box(modifier = modifier) {
             if (!state.isFullscreen && hostedAmbient == null) {

@@ -2056,7 +2056,7 @@ internal fun MusicPlayerContent(
                             val popupConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
                             CompositionLocalProvider(
                                 com.android.bilix.app.core.ui.LocalAppThemeConfig provides
-                                    popupConfig.copy(popupGlassEnabled = glassEnabled && popupConfig.popupGlassEnabled)
+                                    popupConfig.copy(liquidGlassEnabled = glassEnabled && popupConfig.liquidGlassEnabled)
                             ) {
                                 PlayerMenuEditorPanel(
                                     store = PlayerMenuStore.LISTEN_VIDEO,

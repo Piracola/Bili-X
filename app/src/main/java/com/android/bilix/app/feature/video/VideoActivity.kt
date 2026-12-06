@@ -386,7 +386,7 @@ open class VideoActivity : FragmentActivity() {
                 // Miuix 独立窗口弹窗在视频面上空采样 backdrop；关闭玻璃时不提供
                 // presenter，原生 Miuix / MD3 菜单路径保持不变。
                 com.android.bilix.app.core.ui.popup.AppGlassPopupHost(
-                    glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled &&
+                    glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                         com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(
                             android.os.Build.VERSION.SDK_INT,
                         ),

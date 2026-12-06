@@ -18,7 +18,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 直播间保留深色播放配色，菜单材质跟随用户液态玻璃开关。 */
 internal fun liveRoomThemeConfig(appConfig: AppThemeConfig): AppThemeConfig = appConfig.copy(
-    liquidControlsUseThemeColor = false,
     nativeMiuixPopupsEnabled = false,
     headerBlurEnabled = false,
     bottomBarBlurEnabled = false,

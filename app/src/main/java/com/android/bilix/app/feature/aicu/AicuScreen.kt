@@ -116,7 +116,7 @@ internal fun AicuRoute(
     val back = { model.leave(); onBack() }
     AicuScreen(
         state = state,
-        liquidEnabled = settings?.otherGlassEnabled == true,
+        liquidEnabled = settings?.androidNativeLiquidGlassEnabled == true,
         emoteMap = renderEmoteMap,
         onBack = back,
         onUidChange = model::editUid,

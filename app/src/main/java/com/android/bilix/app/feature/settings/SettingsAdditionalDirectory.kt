@@ -92,8 +92,6 @@ internal val additionalSettingsDirectory = listOf(
         aliases = listOf("接力续播", "跨设备播放", "平板联动", "手机平板", "局域网接力", "多设备"),
         target = SettingsSearchTarget.NEARBY_HANDOFF,
     ),
-    PlaybackSettingItem("animation.app_navigation_settings.liquid_indicator_dynamic_length_enabled", "液态玻璃指示器动态长度", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getAppNavigationSettings(context).map { if (it.liquidIndicatorDynamicLengthEnabled) "开启" else "关闭" } }, aliases = listOf("指示器宽度", "标签长度", "动态胶囊"), target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("animation.app_navigation_settings.liquid_indicator_wobble_enabled", "液态玻璃指示器甩尾", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getAppNavigationSettings(context).map { if (it.liquidIndicatorWobbleEnabled) "开启" else "关闭" } }, target = SettingsSearchTarget.ANIMATION),
     PlaybackSettingItem("appearance.theme_role_overrides.enabled", "高级配色", SettingsRootCategory.APPEARANCE_THEME, "appearance_theme_color", { context -> com.android.bilix.app.core.store.SettingsManager.getThemeRoleOverrides(context).map { if (it.enabled) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.splash_random_enabled", "随机展示开屏壁纸", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.getSplashRandomEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.splash_icon_animation_enabled", "开屏图标动画", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.getSplashIconAnimationEnabled(context).map { if (it) "开启" else "关闭" } }, aliases = listOf("启动动画", "开屏动画", "开屏图标遮罩动画", "图标遮罩动画", "显示开屏图标", "隐藏开屏图标"), target = SettingsSearchTarget.APPEARANCE),
@@ -253,8 +251,6 @@ internal val additionalSettingsDirectory = listOf(
     PlaybackSettingItem("notification.notify_live_alerts", "开播提醒", SettingsRootCategory.MESSAGE_NOTIFICATION, "notification_options", { context -> com.android.bilix.app.feature.message.notification.MessageNotificationSettingsStore.getSettings(context).map { if (it.notifyLiveAlerts) "开启" else "关闭" } }, target = SettingsSearchTarget.MESSAGE_NOTIFICATION),
     PlaybackSettingItem("notification.resident_enabled", "保持后台运行", SettingsRootCategory.MESSAGE_NOTIFICATION, "notification_options", { context -> com.android.bilix.app.feature.message.notification.MessageNotificationSettingsStore.getSettings(context).map { if (it.residentEnabled) "开启" else "关闭" } }, target = SettingsSearchTarget.MESSAGE_NOTIFICATION),
     PlaybackSettingItem("appearance.effective_liquid_glass_enabled", "液态玻璃", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getAndroidNativeLiquidGlassEnabled(context).map { if (it) "开启" else "关闭" } }, aliases = listOf("玻璃", "毛玻璃", "安卓原生玻璃", "原生玻璃", "液态玻璃效果", "玻璃效果", "底栏玻璃", "顶部玻璃", "首页玻璃"), target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("appearance.liquid_controls_use_theme_color", "液态控件跟随主题色", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidControlsUseThemeColor(context).map { if (it) "主题色" else "默认配色" } }, target = SettingsSearchTarget.ANIMATION),
-    PlaybackSettingItem("appearance.switch_thumb_mode", "开关滑块颜色", SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass", { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidSwitchThumbMode(context).map { it.label } }, target = SettingsSearchTarget.ANIMATION),
     PlaybackSettingItem("appearance.is_splash_enabled", "使用开屏壁纸", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.isSplashEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.back_to_top_button_enabled", "显示一键回顶", SettingsRootCategory.HOME_RECOMMENDATION, "home_browsing", { context -> com.android.bilix.app.core.store.BackToTopSettingsStore.isEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.HOME_FEED),
     PlaybackSettingItem("animation.skeleton_breathing_enabled", "加载占位动画", SettingsRootCategory.ANIMATION_HAPTICS, "animation_page", { context -> com.android.bilix.app.core.store.SkeletonSettingsStore.breathingEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.ANIMATION),
@@ -423,18 +419,7 @@ internal val additionalSettingsDirectory = listOf(
     PlaybackSettingItem("navigation.visibility_mode", "显示模式", SettingsRootCategory.NAVIGATION_INTERACTION, "navigation_display", { context -> com.android.bilix.app.core.store.SettingsManager.getBottomBarVisibilityMode(context).map { it.toString() } }, target = SettingsSearchTarget.BOTTOM_BAR),
     PlaybackSettingItem("playback.playback_cdn_preference", "CDN", SettingsRootCategory.PLAYBACK_QUALITY, SettingsSearchFocusIds.PLAYBACK_NETWORK, { context -> com.android.bilix.app.core.store.SettingsManager.getPlaybackCdnPreference(context).map { com.android.bilix.app.feature.plugin.PlaybackCdnPreference.fromStorageValue(it).displayName } }, aliases = listOf("播放线路", "CDN 测速", "自动优选")),
     PlaybackSettingItem("playback.default_audio_quality", "默认音质", SettingsRootCategory.PLAYBACK_QUALITY, SettingsSearchFocusIds.PLAYBACK_NETWORK, { context -> com.android.bilix.app.core.store.player.PlayerSettingsStore.getDefaultAudioQuality(context).map { resolveSelectionLabel(resolveDefaultAudioQualityOptions(it), normalizeDefaultAudioQualityOption(it), "跟随上次") } }),
-) + listOf(
-    PlaybackSettingItem(LIQUID_GLASS_SCENES_SETTING_ID, LIQUID_GLASS_SCENES_TITLE, SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass",
-        { context -> com.android.bilix.app.core.store.SettingsManager.getLiquidGlassScenes(context).map { settings -> "${com.android.bilix.app.core.ui.AppLiquidGlassScene.entries.count(settings::isEnabled)}/${com.android.bilix.app.core.ui.AppLiquidGlassScene.entries.size}" } },
-        aliases = listOf("玻璃场景", "独立玻璃", "仅底栏玻璃", "横屏玻璃", "竖屏玻璃"), target = SettingsSearchTarget.ANIMATION),
-) + com.android.bilix.app.core.ui.AppLiquidGlassScene.entries.map { scene ->
-    PlaybackSettingItem(scene.settingId, scene.title, SettingsRootCategory.ANIMATION_HAPTICS, "animation_glass",
-        { context -> kotlinx.coroutines.flow.combine(
-            com.android.bilix.app.core.store.SettingsManager.getAndroidNativeLiquidGlassEnabled(context),
-            com.android.bilix.app.core.store.SettingsManager.getLiquidGlassScenes(context),
-        ) { master, settings -> if (!master) "总开关已关闭" else if (settings.isEnabled(scene)) "开启" else "关闭" } },
-        aliases = listOf("液态玻璃", scene.description), target = SettingsSearchTarget.ANIMATION)
-} + com.android.bilix.app.core.ui.AppHapticScene.entries.map { scene ->
+) + com.android.bilix.app.core.ui.AppHapticScene.entries.map { scene ->
     PlaybackSettingItem(scene.settingId, scene.title, SettingsRootCategory.ANIMATION_HAPTICS, "animation_page",
         { context -> kotlinx.coroutines.flow.combine(
             com.android.bilix.app.core.store.SettingsManager.getHapticFeedbackEnabled(context),

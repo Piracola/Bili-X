@@ -230,13 +230,13 @@ fun LivePlayerScreen(
     val settingsIconStyle = LocalAppIconStyle.current
     LiveRoomTheme {
         com.android.bilix.app.core.ui.popup.AppGlassPopupHost(
-            glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled &&
+            glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                 com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
             tuning = com.android.bilix.app.feature.home.components.LocalLiquidGlassRenderConfig.current.tuning,
         ) {
             val config = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
             androidx.compose.runtime.CompositionLocalProvider(
-                com.android.bilix.app.core.ui.LocalAppThemeConfig provides config.copy(liquidGlassEnabled = config.playerGlassEnabled),
+                com.android.bilix.app.core.ui.LocalAppThemeConfig provides config,
                 LocalLiveSuperChatSelectionActions provides { selection ->
                     buildList {
                         if (onOpenSelectedVideo != null) {
@@ -1983,7 +1983,7 @@ private fun LiveRoomScreen(
 
     if (showDanmakuSettingsDialog) {
         val useNativeMiuix = settingsStyle == AppUiStyle.MIUIX &&
-            !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled
+            !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
         LiveDanmakuSettingsDialog(
             uiStyle = if (useNativeMiuix) settingsStyle else AppUiStyle.MATERIAL3,
             iconStyle = if (useNativeMiuix) settingsIconStyle else AppIconStyle.MD3_STANDARD,

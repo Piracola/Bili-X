@@ -46,7 +46,7 @@ internal fun DanmakuSettingsPanelHost(
     content: @Composable (requestDismiss: () -> Unit) -> Unit,
 ) {
     val config = LocalAppThemeConfig.current
-    val useBlurredNativePanel = blurContainerOnly && config.popupGlassEnabled &&
+    val useBlurredNativePanel = blurContainerOnly && config.liquidGlassEnabled &&
         android.os.Build.VERSION.SDK_INT >= 33
     if (!blurContainerOnly && com.android.bilix.app.core.ui.components.AppGlassMenu(
             expanded = true,
@@ -146,7 +146,7 @@ internal fun DanmakuSettingsPanelHost(
         // 同窗采样播放器背景，面板内容继续使用原生控件和布局。
         val backdrop = com.android.bilix.app.core.ui.components.LocalAppGlassMenuBackdrop.current
         CompositionLocalProvider(
-            LocalAppThemeConfig provides config.copy(liquidGlassEnabled = false, popupGlassEnabled = false),
+            LocalAppThemeConfig provides config.copy(liquidGlassEnabled = false),
             LocalDanmakuPanelBlurBackdrop provides backdrop,
             LocalPlayerGlassSettingsSurface provides false,
         ) {

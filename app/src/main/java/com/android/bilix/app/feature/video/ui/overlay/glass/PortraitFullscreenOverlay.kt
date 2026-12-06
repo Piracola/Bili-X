@@ -203,7 +203,7 @@ fun PortraitFullscreenOverlay(
         }
     }
     val backdropHostEnabled =
-        com.android.bilix.app.core.ui.LocalAppThemeConfig.current.playerGlassEnabled &&
+        com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
             com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current
 
     PlayerControlsBackdropHost(
@@ -293,7 +293,7 @@ fun PortraitFullscreenOverlay(
                     // Scope the opt-out here so player chrome keeps its configured glass material.
                     val infoThemeConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
                     CompositionLocalProvider(
-                        com.android.bilix.app.core.ui.LocalAppThemeConfig provides infoThemeConfig.copy(liquidGlassEnabled = false, popupGlassEnabled = false, playerGlassEnabled = false),
+                        com.android.bilix.app.core.ui.LocalAppThemeConfig provides infoThemeConfig.copy(liquidGlassEnabled = false),
                         LocalPlayerControlGlassEnabled provides false,
                     ) {
                         Box(

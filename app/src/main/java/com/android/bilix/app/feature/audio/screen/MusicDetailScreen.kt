@@ -123,6 +123,6 @@ private fun MusicDetailContent(
         onLyricsRetry = viewModel::retryLyrics,
         onLyricsSearch = viewModel::searchLyrics,
         onLyricsCandidateSelected = viewModel::selectLyricsCandidate,
-        liquidGlassEffectsEnabled = homeSettings.otherGlassEnabled
+        liquidGlassEffectsEnabled = homeSettings.androidNativeLiquidGlassEnabled
     )
 }

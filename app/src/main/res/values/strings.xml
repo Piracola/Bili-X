@@ -825,12 +825,8 @@
     <string name="appearance_section_interface_effects">界面与效果</string>
     <string name="appearance_refresh_rate_title">屏幕刷新率：%1$s</string>
     <string name="appearance_refresh_rate_summary">锁定高刷更跟手，但会关闭屏幕自动降频；日常建议保持自动以省电</string>
-    <string name="appearance_liquid_glass_summary">液态玻璃总开关；开启后可按场景分别控制底栏、播放器与弹窗效果</string>
+    <string name="appearance_liquid_glass_summary">液态玻璃总开关；开启后底栏、顶栏、播放器与弹窗统一使用液态玻璃效果</string>
     <string name="appearance_liquid_glass_unsupported">当前 Android 版本暂不支持液态玻璃效果</string>
-    <string name="appearance_liquid_controls_theme_title">液态控件跟随主题色</string>
-    <string name="appearance_liquid_controls_theme_summary">开启后开关与滑块跟随当前主题色；关闭则保持经典绿开关、蓝滑块</string>
-    <string name="appearance_switch_thumb_mode_summary">选择液态玻璃开关滑块的颜色</string>
-    <string name="appearance_switch_thumb_mode_settings_scene_summary">开启「液态玻璃场景」里的「页面与通用控件」后，颜色才会应用到设置页开关</string>
     <string name="appearance_list_item_style_title">条目样式</string>
     <string name="appearance_list_item_style_summary">统一圆角条目，或跟随当前界面预设</string>
     <string name="appearance_icon_style_title">图标样式</string>
@@ -1103,8 +1099,6 @@
     <string name="appearance_home_card_ratio_current_label">16:9（默认）</string>
     <string name="appearance_home_card_ratio_official_label">4:3（官方比例）</string>
     <string name="appearance_home_card_ratio_bilipai_label">16:10</string>
-    <string name="animation_indicator_wobble_title">液态玻璃指示器甩尾</string>
-    <string name="animation_indicator_wobble_summary">点按切换与拖动松手时追加形变回弹，仅作用于液态玻璃指示器；关闭后保留原有位移和按压反馈</string>
     <string name="home_settings_grid_customization_summary">关闭后恢复各页面自动布局，保留已选列数；不影响单列视频模式</string>
     <string name="home_settings_grid_share_summary">开启后，支持缩放的列表共用并保存最后列数；关闭后各页独立调整。窄屏、宽屏竖屏与宽屏横屏分别记忆</string>
     <string name="home_settings_grid_default_summary">自动沿用页面布局；固定列数按当前内容宽度限制上限。共用开启时，缩放会更新此值</string>
@@ -1161,8 +1155,6 @@
     <string name="preview_blur_compare_scroll">移动预览背景</string>
     <string name="preview_blur_compare_unavailable">%1$s 暂不可用，当前设备无法显示该方案的实际效果。</string>
     <string name="preview_blur_compare_api_requirement">官方方案需要平台 API 37.2 或更高版本；当前为 API %1$s，暂时使用 Miuix。</string>
-    <string name="animation_indicator_dynamic_length_title">液态玻璃指示器动态长度</string>
-    <string name="animation_indicator_dynamic_length_summary">选中指示器随文字长度变化；关闭后覆盖完整槽位，仅作用于液态玻璃</string>
 
 
     <string name="icon_bilipai_theme">Bili X 主题色</string>

@@ -1088,7 +1088,7 @@ fun BangumiPlayerView(
             }
             var bangumiSoftwareOverloadVisible by remember(seasonId, epId, cid) { mutableStateOf(false) }
             val bangumiBannerTopPadding = if (isFullscreen) 56.dp else 44.dp
-            val bangumiUseGlass = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.playerGlassEnabled &&
+            val bangumiUseGlass = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                 com.android.bilix.app.feature.video.ui.overlay.LocalPlayerPageBackdrop.current != null
             com.android.bilix.app.feature.video.ui.overlay.SoftwareDecodeOverloadOverlayHost(
                 bvid = bvid.ifBlank { "bangumi:$seasonId:$epId" },

@@ -4545,7 +4545,7 @@ private fun VideoPageItem(
                 resolvePortraitQualityMenuLabels(availableQualityIds)
             }
             var portraitSoftwareOverloadVisible by remember(bvid, snapshotCid) { mutableStateOf(false) }
-            val portraitBannerUseGlass = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.playerGlassEnabled &&
+            val portraitBannerUseGlass = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                 com.android.bilix.app.feature.video.ui.overlay.LocalPlayerPageBackdrop.current != null
             val portraitBannerModifier = Modifier
                 .align(Alignment.TopStart)

@@ -33,7 +33,7 @@ fun AdaptivePlainTooltipBox(
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val useGlassTooltip = LocalAppThemeConfig.current.popupGlassEnabled &&
+    val useGlassTooltip = LocalAppThemeConfig.current.liquidGlassEnabled &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     if (useGlassTooltip && text.isNotBlank() && enabled) {
         val tooltipState = rememberTooltipState()
@@ -42,7 +42,7 @@ fun AdaptivePlainTooltipBox(
             positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
             tooltip = {
                 CompositionLocalProvider(
-                    LocalAppThemeConfig provides sceneConfig.copy(liquidGlassEnabled = sceneConfig.popupGlassEnabled),
+                    LocalAppThemeConfig provides sceneConfig,
                     LocalAppPopupWindowMaterialEnabled provides true,
                 ) {
                     AppPopupSurface(

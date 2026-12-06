@@ -2097,7 +2097,7 @@ fun OfflineVideoPlayerScreen(
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
                         .padding(start = 4.dp),
                 ) {
-                    PlayerControlsBackdropHost(enabled = LocalAppThemeConfig.current.playerGlassEnabled) {
+                    PlayerControlsBackdropHost(enabled = LocalAppThemeConfig.current.liquidGlassEnabled) {
                         FullscreenLockButton(
                             visualState = resolveFullscreenLockButtonVisualState(isScreenLocked),
                             onClick = {
@@ -3042,7 +3042,7 @@ private fun OfflineProgressBar(
         isScrubbing = false
         onSeek(position)
     }
-    val playerGlassEnabled = LocalAppThemeConfig.current.playerGlassEnabled
+    val playerGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled
     CompositionLocalProvider(
         LocalVideoProgressScrubbingConfig provides scrubbingConfig,
         LocalPlayerControlGlassEnabled provides playerGlassEnabled,

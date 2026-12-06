@@ -382,7 +382,7 @@ fun AppModalBottomSheet(
 ) {
     val sceneConfig = LocalAppThemeConfig.current
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalAppThemeConfig provides sceneConfig.copy(liquidGlassEnabled = sceneConfig.popupGlassEnabled),
+        LocalAppThemeConfig provides sceneConfig,
     ) popupScene@ {
         // Controlled callers keep this host in composition while native sheets finish hiding.
         // The default remains visible; native theme geometry, material and motion are unchanged.

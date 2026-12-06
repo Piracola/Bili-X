@@ -2415,7 +2415,7 @@ fun FrostedBottomBar(
                 )
             }
         AppBottomNavigationHost(
-            androidNativeLiquidGlassEnabled = homeSettings.bottomDockGlassEnabled,
+            androidNativeLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
             materialContent = { policy ->
                 if (phoneDockPlacement != com.android.bilix.app.core.store.navigation.PhoneDockPlacement.Horizontal) {
                     renderVerticalDock(

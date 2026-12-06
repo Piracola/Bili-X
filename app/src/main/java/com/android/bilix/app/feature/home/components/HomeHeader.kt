@@ -254,7 +254,7 @@ internal fun resolveHomeTopLinkedBottomBarAppearance(
         isFloating = navigationAppearance.bottomBarFloating,
         blurEnabled = navigationAppearance.bottomBarBlurEnabled && !(
             presentation == AppTopTabPresentation.MATERIAL_UNDERLINE &&
-                !resolvedHomeSettings.homeTopGlassEnabled
+                !resolvedHomeSettings.androidNativeLiquidGlassEnabled
             ),
         liquidGlassEnabled = resolveHomeTopChromeLiquidGlassEnabled(
             homeSettings = resolvedHomeSettings,
@@ -322,7 +322,7 @@ internal fun resolveHomeTopChromeLiquidGlassEnabled(
 ): Boolean {
     val resolvedHomeSettings = homeSettings ?: HomeSettings()
     return resolveGlobalLiquidGlassReuseEnabled(
-        androidNativeLiquidGlassEnabled = resolvedHomeSettings.homeTopGlassEnabled,
+        androidNativeLiquidGlassEnabled = resolvedHomeSettings.androidNativeLiquidGlassEnabled,
     )
 }
 
@@ -335,7 +335,7 @@ internal fun resolveHomeTopTabIndicatorLiquidGlassEnabled(
 internal fun resolveHomeTopSearchLiquidGlassEnabled(
     homeSettings: HomeSettings?,
 ): Boolean {
-    return homeSettings?.homeSearchGlassEnabled == true
+    return homeSettings?.androidNativeLiquidGlassEnabled == true
 }
 
 internal fun resolveHomeTopChromeMaterialMode(

@@ -278,7 +278,7 @@ private fun PlaybackCdnSpeedSheet(
 @Composable
 private fun CdnSheetPopupHost(maxHeight: Dp, content: @Composable () -> Unit) {
     val presenter = LocalAppGlassMenuPresenter.current
-    val needsWindowHost = LocalAppThemeConfig.current.popupGlassEnabled &&
+    val needsWindowHost = LocalAppThemeConfig.current.liquidGlassEnabled &&
         LocalAppPopupWindowHostRenderer.current != null &&
         presenter?.ownerView !== LocalView.current
     if (needsWindowHost) {

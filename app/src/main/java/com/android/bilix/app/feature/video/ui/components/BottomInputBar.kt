@@ -122,7 +122,7 @@ internal fun rememberVideoCommentBarGlassEnabled(): Boolean {
     val context = LocalContext.current
     val homeSettings by remember(context) { SettingsManager.getHomeSettings(context) }
         .collectAsStateWithLifecycle(initialValue = remember { SettingsManager.getInitialHomeSettings() })
-    return shouldUseFloatingLiquidBottomInputBar(homeSettings.commentBarGlassEnabled)
+    return shouldUseFloatingLiquidBottomInputBar(homeSettings.androidNativeLiquidGlassEnabled)
 }
 
 private val CommentReplyButtonMargin = AppSpacingTokens.Large

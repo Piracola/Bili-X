@@ -11,7 +11,7 @@ class LiveRoomThemeTest {
     fun `room menus follow glass preference while retaining playback configuration`() {
         val config = AppThemeConfig(hapticFeedbackEnabled = false, globalTextTapCopyEnabled = true)
         val native = liveRoomThemeConfig(config.copy(liquidGlassEnabled = false))
-        val glass = liveRoomThemeConfig(config.copy(liquidGlassEnabled = true, liquidControlsUseThemeColor = true))
+        val glass = liveRoomThemeConfig(config.copy(liquidGlassEnabled = true))
         assertEquals(native, glass.copy(liquidGlassEnabled = false))
         assertFalse(native.liquidGlassEnabled)
         assertTrue(glass.liquidGlassEnabled)

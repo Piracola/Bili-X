@@ -74,7 +74,7 @@ internal fun DanmakuSettingsPanelHost(
     val motionEnabled = useDanmakuControlCenterMotion(
         isFullscreen = isFullscreen,
         anchor = layoutPolicy.anchor,
-        liquidGlassEnabled = LocalAppThemeConfig.current.popupGlassEnabled,
+        liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
         componentMotionEnabled = LocalComponentMotionEnabled.current,
         reduceMotion = reduceMotion,
     )

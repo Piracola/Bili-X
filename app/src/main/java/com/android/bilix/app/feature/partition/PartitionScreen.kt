@@ -578,7 +578,7 @@ fun PartitionContent(
     val homeSettings by SettingsManager.getHomeSettings(context).collectAsStateWithLifecycle(initialValue = remember { SettingsManager.getInitialHomeSettings() })
     val topChromeIconFamily = rememberAppTopChromePolicy().effectiveIconFamily
     val liquidGlassIndicatorEnabled = rememberAppChromeLiquidGlassEnabled(
-        androidNativeEnabled = homeSettings.otherGlassEnabled,
+        androidNativeEnabled = homeSettings.androidNativeLiquidGlassEnabled,
     )
     val liquidGlassTuning = remember(
         homeSettings.liquidGlassProgress,

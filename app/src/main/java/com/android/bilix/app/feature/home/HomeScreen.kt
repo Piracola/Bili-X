@@ -911,9 +911,9 @@ internal fun HomeScreen(
     val homePerformanceConfig = remember(
         baseIsHeaderBlurEnabled,
         baseIsBottomBarBlurEnabled,
-        homeSettings.homeTopGlassEnabled,
-        homeSettings.homeSearchGlassEnabled,
-        homeSettings.bottomDockGlassEnabled,
+        homeSettings.androidNativeLiquidGlassEnabled,
+        homeSettings.androidNativeLiquidGlassEnabled,
+        homeSettings.androidNativeLiquidGlassEnabled,
         baseCardAnimationEnabled,
         baseCardTransitionEnabled,
         baseIsDataSaverActive,
@@ -924,9 +924,9 @@ internal fun HomeScreen(
             supportsIndependentLiquidGlass = semanticVisualPolicy.supportsIndependentLiquidGlass,
             headerBlurEnabled = baseIsHeaderBlurEnabled,
             bottomBarBlurEnabled = baseIsBottomBarBlurEnabled,
-            topBarLiquidGlassEnabled = homeSettings.homeTopGlassEnabled,
-            homeSearchLiquidGlassEnabled = homeSettings.homeSearchGlassEnabled,
-            bottomBarLiquidGlassEnabled = homeSettings.bottomDockGlassEnabled,
+            topBarLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
+            homeSearchLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
+            bottomBarLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
             androidNativeLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
             cardAnimationEnabled = baseCardAnimationEnabled,
             cardTransitionEnabled = baseCardTransitionEnabled,
@@ -1484,7 +1484,7 @@ internal fun HomeScreen(
     val homeTopSearchMetrics = resolveHomeTopSearchRowMetrics(
         // 与顶栏搜索场景使用相同测量，避免原生入口变高后内容预留与折叠距离仍用旧值。
         configuredHeight = if (appUiStyle == com.android.bilix.app.core.theme.AppUiStyle.MIUIX &&
-            !homeSettings.homeSearchGlassEnabled
+            !homeSettings.androidNativeLiquidGlassEnabled
         ) maxOf(homeTopPresetStyle.searchBarHeight, top.yukonga.miuix.kmp.basic.SearchBarDefaults.InputFieldMinHeight)
             else homeTopPresetStyle.searchBarHeight,
         configuredTabsSpacing = homeTopPresetStyle.searchToTabsSpacing,

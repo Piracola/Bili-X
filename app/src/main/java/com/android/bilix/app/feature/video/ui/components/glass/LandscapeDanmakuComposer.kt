@@ -155,7 +155,7 @@ fun LandscapeDanmakuComposer(
     modifier: Modifier = Modifier
 ) {
     // Only the glass editor changes; native keeps its existing dialog, insets, and defaults.
-    if (com.android.bilix.app.core.ui.LocalAppThemeConfig.current.popupGlassEnabled) {
+    if (com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled) {
         GlassLandscapeDanmakuComposer(
             visible = visible,
             onDismiss = onDismiss,

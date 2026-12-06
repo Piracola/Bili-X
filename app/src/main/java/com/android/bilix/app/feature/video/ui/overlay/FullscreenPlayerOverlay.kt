@@ -235,7 +235,7 @@ fun FullscreenPlayerOverlay(
 ) {
     val config = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
     androidx.compose.runtime.CompositionLocalProvider(
-        com.android.bilix.app.core.ui.LocalAppThemeConfig provides config.copy(liquidGlassEnabled = config.playerGlassEnabled),
+        com.android.bilix.app.core.ui.LocalAppThemeConfig provides config,
     ) {
         FullscreenPlayerOverlayContent(miniPlayerManager, onDismiss, onNavigateToDetail)
     }

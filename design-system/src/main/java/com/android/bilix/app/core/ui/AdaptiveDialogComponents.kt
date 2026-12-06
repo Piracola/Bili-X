@@ -95,7 +95,7 @@ internal fun AdaptiveAlertDialog(
 ) {
     val sceneConfig = LocalAppThemeConfig.current
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalAppThemeConfig provides sceneConfig.copy(liquidGlassEnabled = sceneConfig.popupGlassEnabled),
+        LocalAppThemeConfig provides sceneConfig,
     ) popupScene@ {
         val uiStyle = LocalAppUiStyle.current
         val themeConfig = LocalAppThemeConfig.current

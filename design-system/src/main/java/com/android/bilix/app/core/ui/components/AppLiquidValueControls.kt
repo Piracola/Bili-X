@@ -417,9 +417,7 @@ internal fun AppLiquidSwitch(
         recordingEnabled = opticsActive && com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current,
     )
     val track = trackSource.backdrop
-    val active = if (com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidControlsUseThemeColor) {
-        com.android.bilix.app.core.ui.liquidControlThemeColor()
-    } else colorResource(R.color.liquid_switch_active)
+    val active = colorResource(R.color.liquid_switch_active)
     val inactive = colorResource(R.color.liquid_value_inactive)
     val background = AppSurfaceTokens.background()
     // 仅液态开关按实际开启轨道选择圆钮前景，避免混用原生主题的 onPrimary。
@@ -428,12 +426,7 @@ internal fun AppLiquidSwitch(
         calculateContrastRatio(Color.Black, activeTrackColor) >=
         calculateContrastRatio(Color.White, activeTrackColor)
     ) Color.Black else Color.White
-    val switchThumbColor = when (com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidSwitchThumbMode) {
-        com.android.bilix.app.core.ui.LiquidSwitchThumbMode.THEME ->
-            if (checked) activeThumbColor else appControlThumbColor()
-        com.android.bilix.app.core.ui.LiquidSwitchThumbMode.DARK -> Color(0xFF202124)
-        com.android.bilix.app.core.ui.LiquidSwitchThumbMode.LIGHT -> Color.White
-    }
+    val switchThumbColor = if (checked) activeThumbColor else appControlThumbColor()
     val switchBackdrop = remember(track, background, motion) {
         LiquidValueBackdrop(track, background, { motion.press.value }, compressTrack = true)
     }
@@ -548,9 +541,7 @@ internal fun AppLiquidSlider(
     val sliderBackdrop = remember(track, background, motion) {
         LiquidValueBackdrop(track, background, { motion.press.value }, compressTrack = false)
     }
-    val active = colors?.activeTrackColor ?: if (
-        com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidControlsUseThemeColor
-    ) com.android.bilix.app.core.ui.liquidControlThemeColor() else colorResource(R.color.liquid_slider_active)
+    val active = colors?.activeTrackColor ?: colorResource(R.color.liquid_slider_active)
     val inactive = colors?.inactiveTrackColor ?: colorResource(R.color.liquid_value_inactive)
     fun update(progress: Float, fromPointer: Boolean = false) {
         val bounded = progress.coerceIn(0f, 1f)

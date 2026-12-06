@@ -71,7 +71,6 @@ class HomeSettingsMappingPolicyTest {
         assertEquals(BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP, result.bottomBarSearchAutoExpandMode)
         assertEquals(BottomBarSearchLayoutMode.FULL_DOCK, result.bottomBarSearchLayoutMode)
         assertFalse(result.androidNativeLiquidGlassEnabled)
-        assertFalse(result.isLiquidGlassEnabled)
         assertEquals(LiquidGlassStyle.SUKISU, result.liquidGlassStyle)
         assertEquals(LiquidGlassMode.BALANCED, result.liquidGlassMode)
         assertEquals(0.52f, result.liquidGlassStrength)
@@ -208,7 +207,6 @@ class HomeSettingsMappingPolicyTest {
         assertEquals(BottomBarSearchAutoExpandMode.DISABLED, result.bottomBarSearchAutoExpandMode)
         assertEquals(BottomBarSearchLayoutMode.HOME_AND_SEARCH, result.bottomBarSearchLayoutMode)
         assertTrue(result.androidNativeLiquidGlassEnabled)
-        assertFalse(result.isLiquidGlassEnabled)
         assertEquals(LiquidGlassStyle.IOS26, result.liquidGlassStyle)
         assertEquals(LiquidGlassMode.CLEAR, result.liquidGlassMode)
         assertEquals(0.42f, result.liquidGlassStrength)
@@ -532,7 +530,6 @@ class HomeSettingsMappingPolicyTest {
 
         assertFalse(result.isTopBarLiquidGlassEnabled)
         assertFalse(result.isBottomBarLiquidGlassEnabled)
-        assertFalse(result.isLiquidGlassEnabled)
     }
 
     @Test
@@ -545,7 +542,6 @@ class HomeSettingsMappingPolicyTest {
 
         assertFalse(result.isTopBarLiquidGlassEnabled)
         assertTrue(result.isBottomBarLiquidGlassEnabled)
-        assertTrue(result.isLiquidGlassEnabled)
     }
 
     @Test

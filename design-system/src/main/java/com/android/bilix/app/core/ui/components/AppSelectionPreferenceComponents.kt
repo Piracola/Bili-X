@@ -150,7 +150,7 @@ fun <T> AppSingleChoicePreference(
     val menuPresenter = LocalAppGlassMenuPresenter.current
     val sameWindow = menuPresenter == null || menuPresenter.ownerView === androidx.compose.ui.platform.LocalView.current
     val glassPresenter = LocalAppSingleChoicePopupPresenter.current.takeIf {
-        sameWindow && LocalAppThemeConfig.current.popupGlassEnabled
+        sameWindow && LocalAppThemeConfig.current.liquidGlassEnabled
     }
     if (glassPresenter != null) {
         var anchorBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -443,7 +443,7 @@ fun <T> AppSingleChoiceDialog(
     }
 
     // 同窗玻璃单选由设置宿主处理。已有玻璃窗口的回退继续使用原来的表面与排版。
-    if (LocalAppThemeConfig.current.popupGlassEnabled && LocalAppPopupWindowHostRenderer.current != null) {
+    if (LocalAppThemeConfig.current.liquidGlassEnabled && LocalAppPopupWindowHostRenderer.current != null) {
         PreferenceGlassDialog(
             onDismissRequest = onDismissRequest,
             layoutPolicy = layoutPolicy,
@@ -552,7 +552,7 @@ fun AppSliderDialog(
             )
         }
     }
-    if (LocalAppThemeConfig.current.popupGlassEnabled && LocalAppPopupWindowHostRenderer.current != null) {
+    if (LocalAppThemeConfig.current.liquidGlassEnabled && LocalAppPopupWindowHostRenderer.current != null) {
         PreferenceGlassDialog(
             onDismissRequest = onDismissRequest,
             layoutPolicy = layoutPolicy,
@@ -605,7 +605,7 @@ private fun NativePreferenceDialog(
 ) {
     val config = LocalAppThemeConfig.current
     // 弹窗玻璃关闭或当前窗口无法提供玻璃宿主时，容器与控件均按所选主题渲染。
-    CompositionLocalProvider(LocalAppThemeConfig provides config.copy(popupGlassEnabled = false)) {
+    CompositionLocalProvider(LocalAppThemeConfig provides config.copy(liquidGlassEnabled = false)) {
         AdaptiveAlertDialog(
             onDismissRequest = onDismissRequest,
             modifier = modifier.widthIn(max = layoutPolicy.maxWidthDp.dp),

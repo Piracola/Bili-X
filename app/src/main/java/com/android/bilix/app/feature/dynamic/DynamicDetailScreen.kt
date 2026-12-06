@@ -224,7 +224,7 @@ fun DynamicDetailScreen(
     val context = LocalContext.current
     val homeSettings by SettingsManager.getHomeSettings(context)
         .collectAsStateWithLifecycle(initialValue = remember { SettingsManager.getInitialHomeSettings() })
-    val floatingCommentComposer = shouldUseFloatingLiquidBottomInputBar(homeSettings.commentBarGlassEnabled)
+    val floatingCommentComposer = shouldUseFloatingLiquidBottomInputBar(homeSettings.androidNativeLiquidGlassEnabled)
     val gifImageLoader = context.imageLoader
     val defaultDetailImageLayout by SettingsManager.getDynamicDetailImageLayout(context)
         .collectAsStateWithLifecycle(

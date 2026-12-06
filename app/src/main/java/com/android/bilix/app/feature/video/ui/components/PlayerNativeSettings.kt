@@ -44,7 +44,7 @@ internal val LocalPlayerGlassSettingsSurface = compositionLocalOf { false }
 internal const val PLAYER_TOP_SHORTCUT_TITLE = "顶部快捷位"
 
 internal fun playerNativeMenuConfig(config: com.android.bilix.app.core.ui.AppThemeConfig) =
-    config.copy(nativeMiuixPopupsEnabled = false, liquidGlassEnabled = config.popupGlassEnabled)
+    config.copy(nativeMiuixPopupsEnabled = false)
 /** 保留播放器自有弹窗宿主。设置面板可显式传入用户选择的组件风格。 */
 @Composable
 internal fun PlayerNativeMenuTheme(
@@ -54,7 +54,7 @@ internal fun PlayerNativeMenuTheme(
     val config = LocalAppThemeConfig.current
     CompositionLocalProvider(
         LocalAppThemeConfig provides playerNativeMenuConfig(config),
-        LocalAppUiStyle provides (if (config.popupGlassEnabled) AppUiStyle.MATERIAL3 else uiStyle),
+        LocalAppUiStyle provides (if (config.liquidGlassEnabled) AppUiStyle.MATERIAL3 else uiStyle),
         content = content,
     )
 }
