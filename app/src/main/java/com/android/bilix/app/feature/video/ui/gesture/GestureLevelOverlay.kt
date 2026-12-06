@@ -17,9 +17,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.FullscreenExit
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Fullscreen
+import com.android.bilix.app.core.ui.icons.rounded.FullscreenExit
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background

@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Redo
-import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Delete
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.Redo
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.Undo
+import com.android.bilix.app.core.ui.icons.outlined.AutoAwesome
+import com.android.bilix.app.core.ui.icons.outlined.Delete
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable

@@ -9,10 +9,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.PersonRemove
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.MoreVert
+import com.android.bilix.app.core.ui.icons.outlined.People
+import com.android.bilix.app.core.ui.icons.outlined.PersonRemove
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import android.widget.Toast

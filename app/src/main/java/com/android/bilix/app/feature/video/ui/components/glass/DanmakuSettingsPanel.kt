@@ -44,10 +44,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
+import com.android.bilix.app.core.ui.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.filled.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Refresh
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults

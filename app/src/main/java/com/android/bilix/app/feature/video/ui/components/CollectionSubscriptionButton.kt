@@ -7,9 +7,9 @@ import com.android.bilix.app.core.ui.AppContentColors
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.NotificationsOff
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.NotificationsActive
+import com.android.bilix.app.core.ui.icons.filled.NotificationsOff
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.key
 import kotlinx.coroutines.ensureActive

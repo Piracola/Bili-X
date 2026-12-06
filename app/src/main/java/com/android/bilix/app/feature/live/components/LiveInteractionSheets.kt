@@ -24,12 +24,12 @@ import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Report
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Block
+import com.android.bilix.app.core.ui.icons.outlined.Delete
+import com.android.bilix.app.core.ui.icons.outlined.Report
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.components.AppAssistChip
 import com.android.bilix.app.core.ui.components.AppButton

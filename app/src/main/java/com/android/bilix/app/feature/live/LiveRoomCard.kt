@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
 import com.android.bilix.app.core.ui.components.appGlassMenuSource
-import androidx.compose.material.icons.outlined.MoreVert
+import com.android.bilix.app.core.ui.icons.outlined.MoreVert
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalDensity
 import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
@@ -229,7 +229,7 @@ internal fun LiveRoomCard(
                 .appGlassMenuSource(feedbackSource, onOpen = { onFeedback(feedbackSource) }),
         ) {
             com.android.bilix.app.core.ui.components.AppIcon(
-                androidx.compose.material.icons.Icons.Outlined.MoreVert,
+                com.android.bilix.app.core.ui.icons.Icons.Outlined.MoreVert,
                 contentDescription = "不感兴趣与推荐反馈",
                 tint = AppContentColors.secondaryText(),
                 modifier = Modifier.size(17.dp),

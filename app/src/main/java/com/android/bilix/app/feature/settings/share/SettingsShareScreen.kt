@@ -57,9 +57,9 @@ import com.android.bilix.app.core.ui.components.AppPreferenceDivider
 import com.android.bilix.app.core.ui.components.AppPreferenceGroup
 import com.android.bilix.app.core.ui.components.AppPreferenceSectionTitle
 import com.android.bilix.app.core.ui.components.AppSwitchPreference
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Report
-import top.yukonga.miuix.kmp.icon.extended.Tasks
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.extended.Report
+import com.android.bilix.app.core.ui.icons.miuix.extended.Tasks
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

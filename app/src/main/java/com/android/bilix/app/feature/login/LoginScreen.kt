@@ -28,15 +28,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Close
+import com.android.bilix.app.core.ui.icons.outlined.ContentPaste
+import com.android.bilix.app.core.ui.icons.outlined.Lock
+import com.android.bilix.app.core.ui.icons.outlined.Phone
+import com.android.bilix.app.core.ui.icons.outlined.QrCode2
+import com.android.bilix.app.core.ui.icons.outlined.Refresh
+import com.android.bilix.app.core.ui.icons.outlined.Visibility
+import com.android.bilix.app.core.ui.icons.outlined.VisibilityOff
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.components.AppCard
 import com.android.bilix.app.core.ui.components.AppCardDefaults

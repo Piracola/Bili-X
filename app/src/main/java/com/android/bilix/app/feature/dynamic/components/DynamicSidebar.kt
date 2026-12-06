@@ -26,8 +26,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 //  Material Icons
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Person
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Person
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppTextButton
 import androidx.compose.material3.MaterialTheme

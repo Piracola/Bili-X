@@ -13,8 +13,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lightbulb
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Lightbulb
 import com.android.bilix.app.core.ui.components.AppPreferenceGroup
 import com.android.bilix.app.core.ui.components.AppSwitchPreference
 import androidx.compose.ui.Alignment

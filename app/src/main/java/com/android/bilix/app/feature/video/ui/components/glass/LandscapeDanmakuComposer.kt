@@ -36,10 +36,10 @@ import androidx.compose.foundation.text.handwriting.handwritingHandler
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Send
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Check
+import com.android.bilix.app.core.ui.icons.outlined.Palette
+import com.android.bilix.app.core.ui.icons.outlined.Send
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

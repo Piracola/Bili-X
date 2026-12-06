@@ -15,8 +15,8 @@ import com.android.bilix.app.plugin.sdk.CastPluginRoute
 import com.android.bilix.app.plugin.sdk.PluginCapability
 import com.android.bilix.app.plugin.sdk.PluginCapabilityManifest
 import com.android.bilix.app.core.util.Logger
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cast
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Cast
 import kotlinx.coroutines.flow.StateFlow
 
 private const val TAG = "GoogleCastPlugin"

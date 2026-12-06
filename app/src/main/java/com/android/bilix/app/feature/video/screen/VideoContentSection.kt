@@ -10,7 +10,7 @@ import com.android.bilix.app.feature.video.ui.components.RelatedVideoList
 
 import com.android.bilix.app.core.ui.AppContentColors
 
-import androidx.compose.material.icons.outlined.Edit
+import com.android.bilix.app.core.ui.icons.outlined.Edit
 
 import com.android.bilix.app.navigation.animatePagerSelection
 import com.android.bilix.app.core.ui.components.AppIcon

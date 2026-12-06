@@ -87,8 +87,8 @@ import com.android.bilix.app.data.model.response.VideoItem
 import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
 import com.android.bilix.app.feature.home.resolveHomeFeedCoverContentScale
 import com.android.bilix.app.feature.home.resolveHomeCoverRequestSpec
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MoreVert
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.MoreVert
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 

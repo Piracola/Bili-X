@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.QrCode2
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.QrCode2
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -52,9 +52,9 @@ import com.android.bilix.app.feature.settings.rememberOriginalThemeAwareSettings
 import com.android.bilix.app.feature.settings.rememberSettingsVector
 import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
 import com.android.bilix.app.feature.settings.ui.settingsScrollContentPadding
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Reset
-import top.yukonga.miuix.kmp.icon.extended.UploadCloud
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.extended.Reset
+import com.android.bilix.app.core.ui.icons.miuix.extended.UploadCloud
 
 private enum class WebDavEditMode {
     SERVER,

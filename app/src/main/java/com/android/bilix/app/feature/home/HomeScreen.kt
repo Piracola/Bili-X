@@ -51,9 +51,9 @@ import com.android.bilix.app.core.ui.rememberVisualWorkActive
 import com.android.bilix.app.core.util.animateScrollWhileActive
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.PlaylistPlay
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Close
+import com.android.bilix.app.core.ui.icons.outlined.PlaylistPlay
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced

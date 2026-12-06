@@ -1,9 +1,9 @@
 package com.android.bilix.app.feature.video.ui.overlay
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Pause
+import com.android.bilix.app.core.ui.icons.filled.PlayArrow
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import androidx.compose.ui.graphics.Color

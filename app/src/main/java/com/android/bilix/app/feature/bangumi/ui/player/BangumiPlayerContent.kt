@@ -14,12 +14,12 @@ import com.android.bilix.app.core.ui.rememberAppDownloadIcon
 import com.android.bilix.app.core.ui.rememberAppShareIcon
 import com.android.bilix.app.core.ui.rememberAppWatchLaterIcon
 import com.android.bilix.app.feature.video.ui.section.BiliActionButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material.icons.rounded.Star
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Check
+import com.android.bilix.app.core.ui.icons.outlined.ThumbUp
+import com.android.bilix.app.core.ui.icons.rounded.ThumbUp
+import com.android.bilix.app.core.ui.icons.outlined.StarBorder
+import com.android.bilix.app.core.ui.icons.rounded.Star
 
 import com.android.bilix.app.navigation.animatePagerSelection
 import com.android.bilix.app.core.ui.resolveFilledButtonContainerColor

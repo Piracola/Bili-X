@@ -15,5 +15,7 @@ android {
 
 dependencies {
     api(platform(libs.androidx.compose.bom))
-    api("androidx.compose.material:material-icons-core:1.7.8")
+    // 生成的图标只用到 ImageVector 与路径构建器，不再需要 material-icons-core。
+    api(libs.androidx.compose.ui)
+    api(libs.androidx.compose.ui.graphics)
 }

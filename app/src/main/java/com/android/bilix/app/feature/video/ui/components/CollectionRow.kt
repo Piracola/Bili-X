@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.data.model.response.UgcSeason
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.KeyboardArrowRight
 
 /**
  *  视频合集展示行

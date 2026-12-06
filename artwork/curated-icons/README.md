@@ -1,18 +1,29 @@
 # 按需矢量图标
 
-`:material-icons` 保存项目使用的扩展矢量定义，手机端、TV 和设计系统共用。
-图标路径、尺寸、自动镜像属性与延迟缓存均保持源文件原样。基础图标及构造 API
-继续由 `material-icons-core:1.7.8` 提供，不在本地重复定义。
-
-新增图标时，从同版本源归档补入对应文件，或在 Gradle 缓存已有源码归档的环境执行：
+`:material-icons` 保存项目全部矢量图标定义，手机端、TV 和设计系统共用。图标全部来自
+lucide-static（ISC），由 `scripts/gen_lucide_icons.py` 按需生成，不要手工编辑。
 
 ```sh
-python3 scripts/sync_curated_icons.py
+python scripts/gen_lucide_icons.py --lucide <lucide-static 目录或 .tgz> \
+    --kotlin material-icons/src/main/kotlin \
+    --canonical design-system/src/main/res/drawable \
+    --drawables app/src/main/res/drawable
 ```
 
-脚本只读取本地源码归档并刷新子集，不运行 Gradle，不下载依赖。
-它扫描各模块源码的显式导入、完整路径、`Icons` 接收者访问与自动镜像别名依赖；
-通配符导入通过实际接收者访问筛选。新增图标时应使用显式导入或完整接收者访问。
-`sources.json` 记录归档坐标、SHA-256 和每个保留文件的 SHA-256，便于核对来源。
+脚本扫描各模块源码里实际引用的图标（`Icons.<风格>.<名字>`、`MiuixIcons.<字重>.<名字>`、
+显式导入、别名导入、通配符导入），只生成用到的图标；`scripts/lucide_icon_map.csv`
+决定每个旧名字映射到哪个 Lucide 图标。产物有三类：
+
+- Kotlin 门面 `com.android.bilix.app.core.ui.icons`（`Icons` / `MiuixIcons` 对象，每个图标一个文件）
+- 规范 XML `design-system/src/main/res/drawable/lucide_*.xml`
+- 原地覆盖 `app/src/main/res/drawable` 里已映射的图标（文件名不变，保留原有尺寸与 tint）
+
+只生成描边版本：选中态用颜色和指示器表达，不做实心变体。
+
+合并上游改动后，如果带进了 `androidx.compose.material.icons` 或
+`top.yukonga.miuix.kmp.icon` 的导入，加 `--migrate-imports` 重新生成并改写导入前缀
+（只改代码，不动字符串字面量）。
+
+`lucide.json` 记录来源坐标、许可证与每个产物的 SHA-256。
 
 来源与许可证见仓库根目录 `THIRD_PARTY_NOTICES.md` 和本目录 `LICENSE`。

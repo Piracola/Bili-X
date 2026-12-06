@@ -1,15 +1,15 @@
 package com.android.bilix.app.feature.video.ui.section
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeDown
-import androidx.compose.material.icons.automirrored.filled.VolumeMute
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Brightness4
-import androidx.compose.material.icons.filled.Brightness7
-import androidx.compose.material.icons.filled.BrightnessHigh
-import androidx.compose.material.icons.filled.BrightnessLow
-import androidx.compose.material.icons.filled.BrightnessMedium
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeDown
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeMute
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeOff
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeUp
+import com.android.bilix.app.core.ui.icons.filled.Brightness4
+import com.android.bilix.app.core.ui.icons.filled.Brightness7
+import com.android.bilix.app.core.ui.icons.filled.BrightnessHigh
+import com.android.bilix.app.core.ui.icons.filled.BrightnessLow
+import com.android.bilix.app.core.ui.icons.filled.BrightnessMedium
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.feature.video.ui.components.GesturePercentTransitionDirection

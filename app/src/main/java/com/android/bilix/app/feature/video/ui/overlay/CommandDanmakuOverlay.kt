@@ -29,13 +29,13 @@ import androidx.compose.foundation.rememberScrollState
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.ThumbUp
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Add
+import com.android.bilix.app.core.ui.icons.rounded.Person
+import com.android.bilix.app.core.ui.icons.rounded.Close
+import com.android.bilix.app.core.ui.icons.rounded.Star
+import com.android.bilix.app.core.ui.icons.rounded.StarBorder
+import com.android.bilix.app.core.ui.icons.rounded.ThumbUp
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppExactTouchTargets

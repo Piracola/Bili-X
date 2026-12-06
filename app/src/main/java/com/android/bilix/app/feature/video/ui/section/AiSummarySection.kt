@@ -39,17 +39,17 @@ import com.android.bilix.app.data.model.response.AiSummaryData
 import com.android.bilix.app.feature.video.ui.VideoDetailShapes
 import com.android.bilix.app.feature.video.viewmodel.AiSummaryPromptState
 import com.android.bilix.app.feature.video.viewmodel.AiSummaryPromptTone
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.*
+import com.android.bilix.app.core.ui.icons.outlined.*
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import com.android.bilix.app.core.ui.motion.folmeExpandEnterTransition
 import com.android.bilix.app.core.ui.motion.folmeExpandExitTransition
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowRight
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.basic.ArrowRight
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 

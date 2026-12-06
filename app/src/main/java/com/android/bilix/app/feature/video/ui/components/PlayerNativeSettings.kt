@@ -23,8 +23,8 @@ import com.android.bilix.app.core.ui.components.AppSwitch
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.*
 import androidx.compose.runtime.*
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle

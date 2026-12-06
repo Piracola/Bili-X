@@ -42,10 +42,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import com.android.bilix.app.core.ui.icons.filled.*
+import com.android.bilix.app.core.ui.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.appGlassMenuSource
 import androidx.compose.runtime.*

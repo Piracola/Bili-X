@@ -61,33 +61,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuOpen
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CollectionsBookmark
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LiveTv
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.WatchLater
-import androidx.compose.material.icons.outlined.CollectionsBookmark
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.WatchLater
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.MenuOpen
+import com.android.bilix.app.core.ui.icons.filled.Bookmark
+import com.android.bilix.app.core.ui.icons.filled.CollectionsBookmark
+import com.android.bilix.app.core.ui.icons.filled.Extension
+import com.android.bilix.app.core.ui.icons.filled.History
+import com.android.bilix.app.core.ui.icons.filled.Home
+import com.android.bilix.app.core.ui.icons.filled.LiveTv
+import com.android.bilix.app.core.ui.icons.filled.LibraryMusic
+import com.android.bilix.app.core.ui.icons.filled.Notifications
+import com.android.bilix.app.core.ui.icons.filled.Person
+import com.android.bilix.app.core.ui.icons.filled.PlayCircle
+import com.android.bilix.app.core.ui.icons.outlined.BookmarkBorder
+import com.android.bilix.app.core.ui.icons.filled.Settings
+import com.android.bilix.app.core.ui.icons.filled.WatchLater
+import com.android.bilix.app.core.ui.icons.outlined.CollectionsBookmark
+import com.android.bilix.app.core.ui.icons.outlined.Extension
+import com.android.bilix.app.core.ui.icons.outlined.History
+import com.android.bilix.app.core.ui.icons.outlined.Home
+import com.android.bilix.app.core.ui.icons.outlined.LiveTv
+import com.android.bilix.app.core.ui.icons.outlined.LibraryMusic
+import com.android.bilix.app.core.ui.icons.outlined.NotificationsNone
+import com.android.bilix.app.core.ui.icons.outlined.Person
+import com.android.bilix.app.core.ui.icons.outlined.PlayCircleOutline
+import com.android.bilix.app.core.ui.icons.outlined.Search
+import com.android.bilix.app.core.ui.icons.outlined.Settings
+import com.android.bilix.app.core.ui.icons.outlined.WatchLater
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.appSearchElasticPress
 import com.android.bilix.app.core.ui.components.appElasticPress
@@ -233,8 +233,8 @@ import top.yukonga.miuix.kmp.material.EdgeStroke
 import top.yukonga.miuix.kmp.material.drawEdgeStroke
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as rememberMiuixLayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Search
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.extended.Search
 import top.yukonga.miuix.kmp.basic.NavigationBarDefaults as MiuixNavigationBarDefaults
 private val iosIndicatorSpecular = EdgeStroke(
     width = AppSpacingTokens.Micro / 2,

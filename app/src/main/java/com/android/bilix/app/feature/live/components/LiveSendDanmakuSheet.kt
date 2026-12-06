@@ -4,11 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ClearAll
-import androidx.compose.material.icons.outlined.EmojiEmotions
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.Send
+import com.android.bilix.app.core.ui.icons.outlined.Close
+import com.android.bilix.app.core.ui.icons.outlined.ClearAll
+import com.android.bilix.app.core.ui.icons.outlined.EmojiEmotions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment

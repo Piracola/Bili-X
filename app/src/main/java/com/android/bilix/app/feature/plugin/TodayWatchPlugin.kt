@@ -66,10 +66,10 @@ import com.android.bilix.app.feature.home.TodayWatchMode
 import com.android.bilix.app.feature.home.TodayWatchPenaltySignals
 import com.android.bilix.app.feature.home.buildTodayWatchPlan
 import com.android.bilix.app.feature.home.components.BottomBarLiquidSegmentedControl
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.ViewList
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.AutoAwesome
+import com.android.bilix.app.core.ui.icons.outlined.Lightbulb
+import com.android.bilix.app.core.ui.icons.outlined.ViewList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

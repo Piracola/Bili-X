@@ -19,13 +19,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.material.icons.outlined.Mood
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.AlternateEmail
-import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material.icons.outlined.AddCircleOutline
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import com.android.bilix.app.core.ui.icons.outlined.Mood
+import com.android.bilix.app.core.ui.icons.outlined.Keyboard
+import com.android.bilix.app.core.ui.icons.outlined.AlternateEmail
+import com.android.bilix.app.core.ui.icons.outlined.Poll
+import com.android.bilix.app.core.ui.icons.outlined.AddCircleOutline
+import com.android.bilix.app.core.ui.icons.outlined.ChevronRight
+import com.android.bilix.app.core.ui.icons.outlined.ChatBubbleOutline
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,11 +41,11 @@ import com.android.bilix.app.core.ui.components.AppLazyRow as LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Add
+import com.android.bilix.app.core.ui.icons.outlined.Edit
+import com.android.bilix.app.core.ui.icons.outlined.Visibility
+import com.android.bilix.app.core.ui.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue

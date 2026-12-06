@@ -17,9 +17,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.KeyboardArrowDown
+import com.android.bilix.app.core.ui.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.android.bilix.app.core.ui.rememberAppShareIcon
@@ -1364,7 +1364,7 @@ private fun FeedDynamicTabVisibilityItem(
                     }
                 ) {
                     AppIcon(
-                        androidx.compose.material.icons.Icons.Default.KeyboardArrowUp,
+                        com.android.bilix.app.core.ui.icons.Icons.Default.KeyboardArrowUp,
                         contentDescription = "上移${tab.title}"
                     )
                 }
@@ -1379,7 +1379,7 @@ private fun FeedDynamicTabVisibilityItem(
                     }
                 ) {
                     AppIcon(
-                        androidx.compose.material.icons.Icons.Default.KeyboardArrowDown,
+                        com.android.bilix.app.core.ui.icons.Icons.Default.KeyboardArrowDown,
                         contentDescription = "下移${tab.title}"
                     )
                 }

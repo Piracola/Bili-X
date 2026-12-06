@@ -18,8 +18,8 @@ import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.data.model.CommentFraudStatus
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.*
 
 /**
  * [新增] 评论反诈检测结果弹窗

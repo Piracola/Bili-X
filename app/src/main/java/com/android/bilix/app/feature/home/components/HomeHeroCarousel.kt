@@ -37,8 +37,8 @@ import com.android.bilix.app.core.ui.components.AppHorizontalPager as Horizontal
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.PlayArrow
 import com.android.bilix.app.core.ui.components.AppIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

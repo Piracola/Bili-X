@@ -37,11 +37,11 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 // 🌈 Material Icons Extended - 亮度图标
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrightnessLow
-import androidx.compose.material.icons.filled.BrightnessMedium
-import androidx.compose.material.icons.filled.BrightnessHigh
-import androidx.compose.material.icons.outlined.Check
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.BrightnessLow
+import com.android.bilix.app.core.ui.icons.filled.BrightnessMedium
+import com.android.bilix.app.core.ui.icons.filled.BrightnessHigh
+import com.android.bilix.app.core.ui.icons.outlined.Check
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment

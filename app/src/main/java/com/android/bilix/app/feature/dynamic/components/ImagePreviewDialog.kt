@@ -109,9 +109,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isFinite
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.media3.common.Player
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeUp
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeOff
 import com.android.bilix.app.core.ui.rememberAppRefreshIcon
 import com.android.bilix.app.core.ui.rememberAppChevronDownIcon
 import com.android.bilix.app.core.ui.rememberAppChevronUpIcon

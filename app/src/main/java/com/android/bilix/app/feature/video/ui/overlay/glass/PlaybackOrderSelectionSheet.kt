@@ -43,8 +43,8 @@ import com.android.bilix.app.core.store.PlaybackCompletionBehavior
 import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.components.AppSurface
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Check
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.feature.video.ui.components.PlayerListPopupPlacement

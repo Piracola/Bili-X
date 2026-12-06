@@ -1,10 +1,10 @@
 package com.android.bilix.app.feature.video.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Comment
-import androidx.compose.material.icons.outlined.FolderZip
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Info
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Comment
+import com.android.bilix.app.core.ui.icons.outlined.FolderZip
+import com.android.bilix.app.core.ui.icons.outlined.Image
+import com.android.bilix.app.core.ui.icons.outlined.Info
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.android.bilix.app.core.store.FullscreenActionCountSettings
 import com.android.bilix.app.core.store.FullscreenTopBarSettings

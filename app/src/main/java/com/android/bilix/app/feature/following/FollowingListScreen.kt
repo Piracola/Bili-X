@@ -31,10 +31,10 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import androidx.compose.foundation.shape.RoundedCornerShape
 //  Cupertino Icons - iOS SF Symbols 风格图标
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Sort
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.MoreVert
+import com.android.bilix.app.core.ui.icons.outlined.People
+import com.android.bilix.app.core.ui.icons.outlined.Sort
 import com.android.bilix.app.core.ui.components.AppWindowAction
 import com.android.bilix.app.core.ui.components.AppWindowActionMenu
 import com.android.bilix.app.core.store.AccountSessionIdentity

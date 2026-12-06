@@ -160,11 +160,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material.icons.rounded.Close
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.Sort
+import com.android.bilix.app.core.ui.icons.filled.MoreVert
+import com.android.bilix.app.core.ui.icons.outlined.CardGiftcard
+import com.android.bilix.app.core.ui.icons.rounded.Close
 import com.android.bilix.app.feature.personal.MealtimeGachaSheet
 import com.android.bilix.app.feature.personal.toMealtimeGachaCandidate
 import com.android.bilix.app.core.util.FormatUtils

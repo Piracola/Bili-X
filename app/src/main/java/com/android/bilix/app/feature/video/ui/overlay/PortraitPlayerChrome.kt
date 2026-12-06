@@ -4,14 +4,14 @@ import androidx.compose.foundation.clickable
 import com.android.bilix.app.core.ui.components.appHorizontalScroll as horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.ClosedCaption
-import androidx.compose.material.icons.outlined.ClosedCaptionOff
-import androidx.compose.material.icons.outlined.FullscreenExit
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.VideoLibrary
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Pause
+import com.android.bilix.app.core.ui.icons.filled.PlayArrow
+import com.android.bilix.app.core.ui.icons.filled.ClosedCaption
+import com.android.bilix.app.core.ui.icons.outlined.ClosedCaptionOff
+import com.android.bilix.app.core.ui.icons.outlined.FullscreenExit
+import com.android.bilix.app.core.ui.icons.automirrored.rounded.KeyboardArrowRight
+import com.android.bilix.app.core.ui.icons.outlined.VideoLibrary
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

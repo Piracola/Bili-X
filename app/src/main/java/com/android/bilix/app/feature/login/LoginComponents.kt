@@ -84,8 +84,8 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.android.bilix.app.core.ui.LoadingAnimation
 import com.android.bilix.app.core.ui.SuccessAnimation
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.*
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.ContainerLevel

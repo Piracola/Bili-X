@@ -48,7 +48,7 @@ import coil3.request.ImageRequest
 import com.android.bilix.app.R
 import com.android.bilix.app.core.store.HomeWallpaperEffectMode
 import com.android.bilix.app.core.store.SettingsManager
-import androidx.compose.material.icons.Icons
+import com.android.bilix.app.core.ui.icons.Icons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.rememberAppClearIcon

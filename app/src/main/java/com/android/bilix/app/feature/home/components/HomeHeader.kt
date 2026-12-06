@@ -120,10 +120,10 @@ import com.android.bilix.app.core.store.resolveGlobalLiquidGlassReuseEnabled
 import com.android.bilix.app.core.store.resolveHomeHeaderBlurEnabled
 import com.android.bilix.app.navigation.resolveAppNavigationAppearance
 import java.io.File
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Messages
-import top.yukonga.miuix.kmp.icon.extended.Search
-import top.yukonga.miuix.kmp.icon.extended.Settings
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.extended.Messages
+import com.android.bilix.app.core.ui.icons.miuix.extended.Search
+import com.android.bilix.app.core.ui.icons.miuix.extended.Settings
 import top.yukonga.miuix.kmp.blur.drawBackdrop as miuixDrawBackdrop
 import top.yukonga.miuix.kmp.blur.blur as miuixBlur
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur

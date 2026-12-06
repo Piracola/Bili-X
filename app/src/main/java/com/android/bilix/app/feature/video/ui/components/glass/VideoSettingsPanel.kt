@@ -40,12 +40,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Close
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Download
+import com.android.bilix.app.core.ui.icons.filled.Close
 import com.android.bilix.app.feature.video.ui.components.PanelAction
 import com.android.bilix.app.feature.video.ui.components.PlayerDetailPanel
-import androidx.compose.material.icons.filled.PhotoCamera
+import com.android.bilix.app.core.ui.icons.filled.PhotoCamera
 import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.rememberAppPlayerChromeProfile
 import com.android.bilix.app.core.ui.rememberAppCodecIcon

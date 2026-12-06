@@ -17,11 +17,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.filled.ArrowForwardIos
+import com.android.bilix.app.core.ui.icons.filled.Clear
+import com.android.bilix.app.core.ui.icons.filled.Search
+import com.android.bilix.app.core.ui.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -71,8 +71,8 @@ import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.rememberResolvedAppIconStyle
 import com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.filled.*
+import com.android.bilix.app.core.ui.icons.outlined.*
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
@@ -82,8 +82,8 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.preference.ArrowPreference as MiuixArrowPreference
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.SearchBarDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Search as NativeSearch
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.basic.Search as NativeSearch
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults as MiuixTextFieldDefaults
 import top.yukonga.miuix.kmp.squircle.squircleBorder

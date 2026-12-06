@@ -19,9 +19,9 @@ import com.android.bilix.app.core.ui.AdaptivePullToRefreshBox
 import androidx.compose.foundation.lazy.grid.GridCells
 import com.android.bilix.app.core.ui.components.AppLazyVerticalGrid as LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Refresh
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
+import com.android.bilix.app.core.ui.icons.outlined.Refresh
 import com.android.bilix.app.core.ui.ImmersiveAppScaffold as AppScaffold
 import com.android.bilix.app.core.ui.AppTopBar
 import com.android.bilix.app.core.ui.AppSpacingTokens

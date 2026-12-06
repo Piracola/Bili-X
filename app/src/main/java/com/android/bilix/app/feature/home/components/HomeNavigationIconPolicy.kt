@@ -4,24 +4,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.android.bilix.app.R
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Community
-import top.yukonga.miuix.kmp.icon.extended.Contacts
-import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
-import top.yukonga.miuix.kmp.icon.extended.Favorites
-import top.yukonga.miuix.kmp.icon.extended.Folder
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.Home
-import top.yukonga.miuix.kmp.icon.extended.Music
-import top.yukonga.miuix.kmp.icon.extended.Notes
-import top.yukonga.miuix.kmp.icon.extended.Play
-import top.yukonga.miuix.kmp.icon.extended.Recording
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Stopwatch
-import top.yukonga.miuix.kmp.icon.extended.Store
-import top.yukonga.miuix.kmp.icon.extended.Tasks
-import top.yukonga.miuix.kmp.icon.extended.Theme
-import top.yukonga.miuix.kmp.icon.extended.TopDownloads
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.extended.Community
+import com.android.bilix.app.core.ui.icons.miuix.extended.Contacts
+import com.android.bilix.app.core.ui.icons.miuix.extended.ContactsCircle
+import com.android.bilix.app.core.ui.icons.miuix.extended.Favorites
+import com.android.bilix.app.core.ui.icons.miuix.extended.Folder
+import com.android.bilix.app.core.ui.icons.miuix.extended.GridView
+import com.android.bilix.app.core.ui.icons.miuix.extended.Home
+import com.android.bilix.app.core.ui.icons.miuix.extended.Music
+import com.android.bilix.app.core.ui.icons.miuix.extended.Notes
+import com.android.bilix.app.core.ui.icons.miuix.extended.Play
+import com.android.bilix.app.core.ui.icons.miuix.extended.Recording
+import com.android.bilix.app.core.ui.icons.miuix.extended.Settings
+import com.android.bilix.app.core.ui.icons.miuix.extended.Stopwatch
+import com.android.bilix.app.core.ui.icons.miuix.extended.Store
+import com.android.bilix.app.core.ui.icons.miuix.extended.Tasks
+import com.android.bilix.app.core.ui.icons.miuix.extended.Theme
+import com.android.bilix.app.core.ui.icons.miuix.extended.TopDownloads
 
 private enum class HomeNavigationIconRole {
     HOME,

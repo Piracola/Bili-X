@@ -53,8 +53,8 @@ import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.core.ui.rememberAppDrawerVisualPolicy
 import com.android.bilix.app.feature.home.UserState
 import dev.chrisbanes.haze.HazeState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SwapHoriz
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.SwapHoriz
 import kotlinx.coroutines.launch
 import java.io.File
 import top.yukonga.miuix.kmp.blur.Backdrop as MiuixBackdrop

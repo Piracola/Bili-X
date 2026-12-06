@@ -31,16 +31,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.bilix.app.core.ui.AppPredictiveDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Report
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Reply
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Block
+import com.android.bilix.app.core.ui.icons.filled.ContentCopy
+import com.android.bilix.app.core.ui.icons.filled.Report
+import com.android.bilix.app.core.ui.icons.filled.PlayArrow
+import com.android.bilix.app.core.ui.icons.filled.ThumbUp
+import com.android.bilix.app.core.ui.icons.automirrored.filled.ArrowBack
+import com.android.bilix.app.core.ui.icons.automirrored.filled.Reply
 import com.android.bilix.app.core.ui.common.AppSelectionContainer as SelectionContainer
-import androidx.compose.material.icons.filled.SelectAll
+import com.android.bilix.app.core.ui.icons.filled.SelectAll
 import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.common.TextSelectionBottomSheet
 import com.android.bilix.app.core.ui.AppShapes

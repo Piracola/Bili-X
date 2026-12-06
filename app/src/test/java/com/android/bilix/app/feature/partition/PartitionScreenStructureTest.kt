@@ -1,9 +1,9 @@
 package com.android.bilix.app.feature.partition
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.outlined.SportsEsports
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.SmartToy
+import com.android.bilix.app.core.ui.icons.outlined.SportsEsports
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector

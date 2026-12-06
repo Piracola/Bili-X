@@ -51,14 +51,14 @@ import com.android.bilix.app.navigation3.BiliPaiNavKey
 import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.QrCodeScanner
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.BarChart
+import com.android.bilix.app.core.ui.icons.rounded.DarkMode
+import com.android.bilix.app.core.ui.icons.filled.UnfoldMore
+import com.android.bilix.app.core.ui.icons.outlined.PlayCircle
+import com.android.bilix.app.core.ui.icons.rounded.MoreVert
+import com.android.bilix.app.core.ui.icons.rounded.Search
+import com.android.bilix.app.core.ui.icons.rounded.QrCodeScanner
 import com.android.bilix.app.feature.login.OfficialQrAuthorizationDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

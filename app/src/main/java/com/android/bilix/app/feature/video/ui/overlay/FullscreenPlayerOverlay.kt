@@ -38,17 +38,17 @@ import com.android.bilix.app.feature.video.ui.gesture.PlayerGestureInputSurface
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import com.android.bilix.app.core.ui.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.filled.*
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material3.*
 // 🌈 Material Icons Extended - 亮度图标
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrightnessLow
-import androidx.compose.material.icons.filled.BrightnessMedium
-import androidx.compose.material.icons.filled.BrightnessHigh
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.BrightnessLow
+import com.android.bilix.app.core.ui.icons.filled.BrightnessMedium
+import com.android.bilix.app.core.ui.icons.filled.BrightnessHigh
+import com.android.bilix.app.core.ui.icons.filled.Pause
+import com.android.bilix.app.core.ui.icons.filled.PlayArrow
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

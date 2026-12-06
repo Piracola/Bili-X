@@ -35,9 +35,9 @@ import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.feature.video.ui.gesture.TwoFingerSpeedGestureMode
 import dev.chrisbanes.haze.HazeState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.SwapVert
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.SwapHoriz
+import com.android.bilix.app.core.ui.icons.outlined.SwapVert
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 

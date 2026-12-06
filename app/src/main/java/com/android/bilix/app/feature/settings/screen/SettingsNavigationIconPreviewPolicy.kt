@@ -8,8 +8,8 @@ import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.feature.home.components.BottomNavItem
 import com.android.bilix.app.feature.home.components.resolveMiuixBottomNavigationIcon
 import com.android.bilix.app.feature.home.components.resolveMiuixPreferredHomeNavigationIcon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.*
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.extended.*
 
 private enum class SettingsNavigationIconRole {
     HOME,

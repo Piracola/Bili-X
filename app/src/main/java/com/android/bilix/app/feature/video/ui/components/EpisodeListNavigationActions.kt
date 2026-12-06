@@ -4,10 +4,10 @@ import com.android.bilix.app.core.ui.AppContentColors
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.VerticalAlignBottom
-import androidx.compose.material.icons.outlined.VerticalAlignTop
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.MyLocation
+import com.android.bilix.app.core.ui.icons.outlined.VerticalAlignBottom
+import com.android.bilix.app.core.ui.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

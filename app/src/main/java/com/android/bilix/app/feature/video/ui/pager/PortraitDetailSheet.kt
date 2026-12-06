@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.sp
 import com.android.bilix.app.data.model.response.ViewInfo
 import com.android.bilix.app.data.model.response.RelatedVideo
 import com.android.bilix.app.core.util.FormatUtils
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Close
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale

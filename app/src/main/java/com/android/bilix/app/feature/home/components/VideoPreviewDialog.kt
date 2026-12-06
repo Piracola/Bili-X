@@ -54,7 +54,7 @@ import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.VideoItem
-import androidx.compose.material.icons.Icons
+import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.util.HapticType
 import com.android.bilix.app.core.util.rememberHapticFeedback
@@ -67,7 +67,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.media3.common.Player
 
-import androidx.compose.material.icons.rounded.Fullscreen
+import com.android.bilix.app.core.ui.icons.rounded.Fullscreen
 import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.core.ui.blur.shouldAllowRenderEffectBackedHazeEffect
 import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced

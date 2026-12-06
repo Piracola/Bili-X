@@ -1,12 +1,12 @@
 package com.android.bilix.app.feature.video.ui.gesture
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeDown
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.BrightnessHigh
-import androidx.compose.material.icons.filled.BrightnessLow
-import androidx.compose.material.icons.filled.LightMode
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeDown
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeOff
+import com.android.bilix.app.core.ui.icons.automirrored.filled.VolumeUp
+import com.android.bilix.app.core.ui.icons.filled.BrightnessHigh
+import com.android.bilix.app.core.ui.icons.filled.BrightnessLow
+import com.android.bilix.app.core.ui.icons.filled.LightMode
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.Alignment

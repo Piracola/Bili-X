@@ -117,7 +117,7 @@ import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.android.bilix.app.core.util.FormatUtils
-import androidx.compose.material.icons.Icons
+import com.android.bilix.app.core.ui.icons.Icons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -135,7 +135,7 @@ import com.android.bilix.app.feature.video.screen.rememberInlinePortraitPlayerCo
 import com.android.bilix.app.feature.video.screen.shouldAutoPauseOnPlayerCollapse
 import com.android.bilix.app.feature.video.screen.shouldAutoResumeOnPlayerExpand
 import kotlin.math.abs
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import com.android.bilix.app.core.ui.icons.automirrored.filled.ArrowBack
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppIcon

@@ -1,15 +1,15 @@
 package com.android.bilix.app.feature.home.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.CollectionsBookmark
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LiveTv
-import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.People
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Whatshot
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.GridView
+import com.android.bilix.app.core.ui.icons.rounded.CollectionsBookmark
+import com.android.bilix.app.core.ui.icons.rounded.Home
+import com.android.bilix.app.core.ui.icons.rounded.LiveTv
+import com.android.bilix.app.core.ui.icons.rounded.Memory
+import com.android.bilix.app.core.ui.icons.rounded.People
+import com.android.bilix.app.core.ui.icons.rounded.School
+import com.android.bilix.app.core.ui.icons.rounded.SportsEsports
+import com.android.bilix.app.core.ui.icons.rounded.Whatshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

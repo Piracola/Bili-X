@@ -29,18 +29,18 @@ import androidx.compose.foundation.layout.*
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SmartDisplay
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.AlternateEmail
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
+import com.android.bilix.app.core.ui.icons.outlined.PersonAdd
+import com.android.bilix.app.core.ui.icons.outlined.DoneAll
+import com.android.bilix.app.core.ui.icons.outlined.Settings
+import com.android.bilix.app.core.ui.icons.outlined.SmartDisplay
+import com.android.bilix.app.core.ui.icons.outlined.Contacts
+import com.android.bilix.app.core.ui.icons.outlined.DeleteSweep
+import com.android.bilix.app.core.ui.icons.outlined.ChatBubbleOutline
+import com.android.bilix.app.core.ui.icons.outlined.AlternateEmail
+import com.android.bilix.app.core.ui.icons.outlined.NotificationsNone
+import com.android.bilix.app.core.ui.icons.outlined.ThumbUp
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.*
@@ -513,10 +513,10 @@ private fun MessageCenterShortcutCard(
     }
     val control = rememberSystemWindowNavigationControl(target, AppShapes.container(ContainerLevel.Card), onClick)
     val icon = when (item.destination) {
-        MessageCenterDestination.ReplyMe -> androidx.compose.material.icons.Icons.Outlined.ChatBubbleOutline
-        MessageCenterDestination.AtMe -> androidx.compose.material.icons.Icons.Outlined.AlternateEmail
+        MessageCenterDestination.ReplyMe -> com.android.bilix.app.core.ui.icons.Icons.Outlined.ChatBubbleOutline
+        MessageCenterDestination.AtMe -> com.android.bilix.app.core.ui.icons.Icons.Outlined.AlternateEmail
         MessageCenterDestination.LikeMe -> Icons.Outlined.ThumbUp
-        MessageCenterDestination.SystemNotice -> androidx.compose.material.icons.Icons.Outlined.NotificationsNone
+        MessageCenterDestination.SystemNotice -> com.android.bilix.app.core.ui.icons.Icons.Outlined.NotificationsNone
     }
     Column(
         modifier.then(control.modifier).appActionClickable(onClick = control.onClick).padding(vertical = 10.dp),

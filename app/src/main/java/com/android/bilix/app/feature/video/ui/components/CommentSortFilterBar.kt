@@ -11,9 +11,9 @@ import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.outlined.Search
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.Sort
+import com.android.bilix.app.core.ui.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.android.bilix.app.core.ui.components.AppIconButton

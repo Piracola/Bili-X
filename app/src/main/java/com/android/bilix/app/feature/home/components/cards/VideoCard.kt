@@ -58,10 +58,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.android.bilix.app.core.store.HomeWallpaperEffectMode
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
-import androidx.compose.material.icons.filled.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.PlaylistPlay
+import com.android.bilix.app.core.ui.icons.filled.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
@@ -142,7 +142,7 @@ import com.android.bilix.app.core.ui.ContainerLevel
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick as semanticClick
-import androidx.compose.material.icons.outlined.OpenInNew
+import com.android.bilix.app.core.ui.icons.outlined.OpenInNew
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.adaptive.adaptiveCardHoverEffect
 import com.android.bilix.app.core.ui.adaptive.adaptiveExternalTextDragSource
@@ -2529,7 +2529,7 @@ internal fun ElegantVideoCard(
                             AppDropdownMenuItem(
                                 leadingIcon = {
                                     AppIcon(
-                                        androidx.compose.material.icons.Icons.AutoMirrored.Outlined.PlaylistPlay,
+                                        com.android.bilix.app.core.ui.icons.Icons.AutoMirrored.Outlined.PlaylistPlay,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp),
                                         tint = AppContentColors.primaryText(),

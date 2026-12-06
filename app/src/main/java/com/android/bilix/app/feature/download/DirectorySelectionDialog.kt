@@ -17,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.AppModalBottomSheet
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Folder
+import com.android.bilix.app.core.ui.icons.automirrored.filled.ArrowBack
+import com.android.bilix.app.core.ui.icons.automirrored.filled.KeyboardArrowRight
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.components.AppOutlinedButton
 import com.android.bilix.app.core.ui.components.AppSurface

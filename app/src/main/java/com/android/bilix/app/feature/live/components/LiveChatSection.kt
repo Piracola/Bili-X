@@ -31,10 +31,10 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.ThumbUpOffAlt
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.EmojiEmotions
+import com.android.bilix.app.core.ui.icons.outlined.KeyboardArrowDown
+import com.android.bilix.app.core.ui.icons.outlined.ThumbUpOffAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.*
@@ -64,8 +64,8 @@ import com.android.bilix.app.feature.live.LiveStatusPalette
 import com.android.bilix.app.feature.live.resolveLiveLevelColor
 import com.android.bilix.app.feature.live.resolveLiveSuperChatColor
 import com.android.bilix.app.feature.live.shouldRenderLiveDanmaku
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Send
+import com.android.bilix.app.core.ui.icons.filled.ChatBubble
+import com.android.bilix.app.core.ui.icons.filled.Send
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

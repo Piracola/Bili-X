@@ -32,14 +32,14 @@ import com.android.bilix.app.core.ui.components.AppCheckbox
 import com.android.bilix.app.core.ui.components.AppCircularProgressIndicator
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppTextButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Close
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material.icons.outlined.TextFormat
-import androidx.compose.material.icons.outlined.Send
+import com.android.bilix.app.core.ui.icons.outlined.TextFormat
+import com.android.bilix.app.core.ui.icons.outlined.Send
 
 internal data class DanmakuSendSelectionState(
     val color: Int,

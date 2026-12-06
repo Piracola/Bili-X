@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.semantics.Role
 import top.yukonga.miuix.kmp.basic.DropdownDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Check as NativeMenuCheck
+import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
+import com.android.bilix.app.core.ui.icons.miuix.basic.Check as NativeMenuCheck
 import androidx.compose.foundation.ScrollState
 import com.android.bilix.app.core.ui.components.appHorizontalScroll as horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource

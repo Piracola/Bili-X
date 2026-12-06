@@ -34,10 +34,10 @@ import androidx.compose.foundation.lazy.grid.items
 import com.android.bilix.app.core.ui.components.AppHorizontalPager as HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Person
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Album
+import com.android.bilix.app.core.ui.icons.filled.LibraryMusic
+import com.android.bilix.app.core.ui.icons.filled.Person
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.components.AppCircularProgressIndicator
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator

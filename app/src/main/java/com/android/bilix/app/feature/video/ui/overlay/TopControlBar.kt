@@ -21,13 +21,13 @@ import com.android.bilix.app.core.ui.components.appHorizontalScroll as horizonta
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Star
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
+import com.android.bilix.app.core.ui.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.filled.ThumbUp
+import com.android.bilix.app.core.ui.icons.filled.ThumbDown
+import com.android.bilix.app.core.ui.icons.filled.ChatBubble
+import com.android.bilix.app.core.ui.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -75,7 +75,7 @@ import com.android.bilix.app.feature.video.ui.feedback.likeBurstAnchor
 import kotlinx.coroutines.delay
 import java.util.Date
 import java.util.Locale
-import androidx.compose.material.icons.outlined.Home
+import com.android.bilix.app.core.ui.icons.outlined.Home
 
 private const val TopShortcutButtonSizeDp = 34
 

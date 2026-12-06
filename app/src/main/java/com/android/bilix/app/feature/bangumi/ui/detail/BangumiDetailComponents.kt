@@ -30,11 +30,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.Star
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Add
+import com.android.bilix.app.core.ui.icons.outlined.Check
+import com.android.bilix.app.core.ui.icons.outlined.MoreHoriz
+import com.android.bilix.app.core.ui.icons.outlined.Star
 import androidx.compose.ui.platform.LocalContext
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.BangumiDetail

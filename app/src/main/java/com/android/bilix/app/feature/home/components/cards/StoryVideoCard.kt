@@ -102,8 +102,8 @@ import com.android.bilix.app.core.ui.transition.shouldUseVideoCardShellSharedBou
 import com.android.bilix.app.feature.home.HomeCoverRequestSpec
 import com.android.bilix.app.feature.home.resolveHomeCoverImageSource
 import com.android.bilix.app.feature.home.resolveHomeCardEnterAnimationEnabledAtMount
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.*
 import kotlin.math.roundToInt
 
 /**

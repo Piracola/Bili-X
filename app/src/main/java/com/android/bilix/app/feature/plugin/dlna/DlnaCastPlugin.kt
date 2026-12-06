@@ -3,8 +3,8 @@ package com.android.bilix.app.feature.plugin.dlna
 import com.android.bilix.app.core.plugin.BuiltinPluginIds
 
 import android.content.Context
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Tv
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Tv
 import com.android.bilix.app.plugin.sdk.CastPluginApi
 import com.android.bilix.app.core.plugin.BuiltinPlugin
 import com.android.bilix.app.plugin.sdk.CastDiscoveryRequirement

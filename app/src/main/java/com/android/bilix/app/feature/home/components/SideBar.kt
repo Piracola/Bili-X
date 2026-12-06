@@ -73,9 +73,9 @@ import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.core.util.shouldUseExpandedNavigationRailForLayout
 import com.android.bilix.app.core.util.rememberHapticFeedback
 import dev.chrisbanes.haze.HazeState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.ViewSidebar
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.SwapHoriz
+import com.android.bilix.app.core.ui.icons.outlined.ViewSidebar
 
 /**
  * 平板端侧边导航栏 - 垂直版本的 FrostedBottomBar

@@ -64,8 +64,8 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.*
 import com.android.bilix.app.core.ui.components.AppButton
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppIcon

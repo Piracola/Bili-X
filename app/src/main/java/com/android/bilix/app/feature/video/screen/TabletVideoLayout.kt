@@ -124,8 +124,8 @@ import com.android.bilix.app.core.ui.adaptive.resolveDeviceUiProfile
 import com.android.bilix.app.core.ui.blur.rememberPagerChromeBackdropRecordingAllowed
 import com.android.bilix.app.core.ui.motion.AppMotionEasing
 import com.android.bilix.app.core.ui.motion.rememberSystemReduceMotion
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.*
 import kotlinx.coroutines.launch
 
 //  共享元素过渡

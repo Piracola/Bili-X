@@ -50,11 +50,11 @@ import com.android.bilix.app.navigation3.BiliPaiNavKey
 import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
 import androidx.compose.foundation.shape.RoundedCornerShape
 //  Material Icons
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Translate
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.ChatBubbleOutline
+import com.android.bilix.app.core.ui.icons.outlined.ContentCopy
+import com.android.bilix.app.core.ui.icons.outlined.ThumbUp
+import com.android.bilix.app.core.ui.icons.outlined.Translate
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.MaterialTheme

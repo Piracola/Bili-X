@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 
@@ -30,7 +30,7 @@ internal fun DanmakuSettingsPanelBody(
             if (onBack != null) {
                 com.android.bilix.app.core.ui.components.AppIconButton(onClick = onBack) {
                     com.android.bilix.app.core.ui.components.AppIcon(
-                        androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack,
+                        com.android.bilix.app.core.ui.icons.Icons.AutoMirrored.Outlined.ArrowBack,
                         contentDescription = "返回常用设置",
                         modifier = Modifier.size(20.dp),
                     )

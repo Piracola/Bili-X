@@ -40,14 +40,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.MoreVert
+import com.android.bilix.app.core.ui.icons.filled.*
+import com.android.bilix.app.core.ui.icons.outlined.*
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.KeyboardArrowLeft
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Add
+import com.android.bilix.app.core.ui.icons.rounded.Share
+import com.android.bilix.app.core.ui.icons.rounded.Search
+import com.android.bilix.app.core.ui.icons.rounded.MoreVert
 import com.android.bilix.app.feature.video.ui.components.PlaybackSpeed
 import com.android.bilix.app.feature.video.ui.components.glass.DolbyBadge
 import com.android.bilix.app.feature.video.ui.components.glass.HiResBadge
@@ -684,7 +684,7 @@ private fun PortraitTopControlBar(
             if (onAudioModeClick != null) {
                 PortraitGlassIconButton(onClick = onAudioModeClick) {
                     AppIcon(
-                        imageVector = androidx.compose.material.icons.Icons.Outlined.Headphones,
+                        imageVector = com.android.bilix.app.core.ui.icons.Icons.Outlined.Headphones,
                         contentDescription = if (isAudioOnly) "退出听视频" else "听视频",
                         tint = if (isAudioOnly) AppContentColors.accent() else Color.White,
                         modifier = Modifier.size(layoutPolicy.topActionIconSizeDp.dp)

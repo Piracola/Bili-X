@@ -14,18 +14,18 @@ import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppSpacingTokens
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.PersonOff
-import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.WatchLater
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Refresh
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.PlaylistPlay
+import com.android.bilix.app.core.ui.icons.outlined.AutoAwesome
+import com.android.bilix.app.core.ui.icons.outlined.PersonOff
+import com.android.bilix.app.core.ui.icons.outlined.PersonOutline
+import com.android.bilix.app.core.ui.icons.outlined.Tune
+import com.android.bilix.app.core.ui.icons.outlined.WatchLater
+import com.android.bilix.app.core.ui.icons.rounded.Close
+import com.android.bilix.app.core.ui.icons.rounded.ExpandLess
+import com.android.bilix.app.core.ui.icons.rounded.ExpandMore
+import com.android.bilix.app.core.ui.icons.rounded.MoreVert
+import com.android.bilix.app.core.ui.icons.rounded.Refresh
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -938,7 +938,7 @@ internal fun HomeCategoryPageContent(
                                     modifier = Modifier.size(32.dp),
                                 ) {
                                     com.android.bilix.app.core.ui.components.AppIcon(
-                                        imageVector = androidx.compose.material.icons.Icons.Rounded.Close,
+                                        imageVector = com.android.bilix.app.core.ui.icons.Icons.Rounded.Close,
                                         contentDescription = "关闭登录提示",
                                         tint = AppContentColors.secondaryText(),
                                         modifier = Modifier.size(16.dp),

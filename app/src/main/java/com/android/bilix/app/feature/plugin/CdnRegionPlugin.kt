@@ -46,8 +46,8 @@ import com.android.bilix.app.core.plugin.PluginManager
 import com.android.bilix.app.core.plugin.PluginStore
 import com.android.bilix.app.core.store.DataSaverState
 import com.android.bilix.app.core.util.Logger
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Dns
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.Dns
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext

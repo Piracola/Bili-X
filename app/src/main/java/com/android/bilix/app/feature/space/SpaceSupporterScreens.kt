@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.width
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
+import com.android.bilix.app.core.ui.icons.Icons
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade

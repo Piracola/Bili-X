@@ -7,14 +7,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import com.android.bilix.app.core.ui.common.AppNativeSelectionContainer as SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.filled.Star
+import com.android.bilix.app.core.ui.icons.outlined.StarBorder
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.ThumbDown
+import com.android.bilix.app.core.ui.icons.filled.ThumbUp
+import com.android.bilix.app.core.ui.icons.filled.ThumbDown
+import com.android.bilix.app.core.ui.icons.outlined.ThumbUp
+import com.android.bilix.app.core.ui.icons.outlined.ThumbDown
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
