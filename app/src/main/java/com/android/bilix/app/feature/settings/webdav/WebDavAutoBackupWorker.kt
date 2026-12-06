@@ -25,8 +25,10 @@ class WebDavAutoBackupWorker(
             return Result.success()
         }
 
+        // 自动备份沿用用户在页面上落盘的备份范围，否则「不把个人数据传云」只对手动备份成立。
+        val scopes = WebDavBackupStore.getScopes(applicationContext).first()
         val service = WebDavBackupService(applicationContext)
-        return service.backupNow(config).fold(
+        return service.backupNow(config, scopes).fold(
             onSuccess = { entry ->
                 Logger.d(TAG, "Auto backup success: ${entry.fileName}")
                 Result.success()
