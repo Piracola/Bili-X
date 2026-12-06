@@ -8,12 +8,13 @@ import kotlin.test.assertFalse
 class DeviceUiProfileTest {
 
     @Test
-    fun expandedTablet_prefersEnhancedMotionTier() {
+    fun expandedTablet_usesNormalMotionTier() {
         val profile = resolveDeviceUiProfile(
             widthSizeClass = WindowWidthSizeClass.Expanded
         )
 
-        assertEquals(MotionTier.Enhanced, profile.motionTier)
+        // Enhanced 只给 Large 及以上档位，Expanded 仍是 Normal。
+        assertEquals(MotionTier.Normal, profile.motionTier)
         assertEquals(true, profile.isTablet)
     }
 
