@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Bili X 推送前护栏：先同步远端，避免同样的修复在两边各做一遍。
+# 只检查本次要推的分支，标签和新分支不拦。
+# 跳过联网检查：BILI_HOOKS_SKIP_FETCH=1 git push
+# 绕过：git push --no-verify
+set -o pipefail
+
+remote=${1:-origin}
+if [[ ${BILI_HOOKS_SKIP_FETCH:-0} != 1 ]]; then
+  git fetch --quiet "$remote" 2>/dev/null || true
+fi
+
+zero=0000000000000000000000000000000000000000
+blocked=0
+checked=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -n ${local_ref:-} ]] || continue
+  case $local_ref in
+    refs/tags/*) continue ;;
+  esac
+  [[ ${local_sha:-} == "$zero" ]] && continue
+  [[ ${remote_sha:-} == "$zero" ]] && continue
+
+  # 用刚 fetch 到的远端引用，stdin 里的值可能是联网前的旧状态。
+  track="refs/remotes/$remote/${remote_ref#refs/heads/}"
+  if git rev-parse --verify --quiet "$track" >/dev/null; then
+    remote_sha=$(git rev-parse "$track")
+  fi
+
+  behind=$(git rev-list --count "$local_sha..$remote_sha")
+  ahead=$(git rev-list --count "$remote_sha..$local_sha")
+
+  dup=$(comm -12 <(git log --format=%s "$remote_sha..$local_sha" | sort -u) <(git log --format=%s "$local_sha..$remote_sha" | sort -u))
+  if [[ -n $dup ]]; then
+    printf "  [警告] %s：远端有同名提交，可能重复劳动：\n" "$local_ref" >&2
+    printf "%s\n" "$dup" | sed "s/^/         /" >&2
+  fi
+
+  if (( behind > 0 )); then
+    printf "  [拦截] %s 落后远端 %s 个提交，远端可能已有同样的修复。\n" "$local_ref" "$behind" >&2
+    printf "         先同步：git pull --rebase\n" >&2
+    printf "         确认无误可绕过：git push --no-verify\n" >&2
+    blocked=1
+  fi
+  if (( ahead > 5 )); then
+    printf "  [警告] %s 一次推送 %s 个提交，确认都是要发布的。\n" "$local_ref" "$ahead" >&2
+  fi
+  checked=1
+done
+
+if (( blocked == 1 )); then
+  exit 1
+fi
+if (( checked == 0 )); then
+  printf "  [提示] 本次没有需要检查的分支推送，跳过同步检查。\n" >&2
+fi
+exit 0

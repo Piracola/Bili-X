@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Bili X 提交前护栏：空白错误、临时文件、混合提交、批量改动提醒。
+# 启用：scripts/install-git-hooks.ps1（Windows）或 scripts/install-git-hooks.sh（Git Bash / Linux / macOS）
+# 绕过：git commit --no-verify
+set -o pipefail
+
+blocked=0
+block() { printf "  [拦截] %s\n" "$1" >&2; blocked=1; }
+warn() { printf "  [警告] %s\n" "$1" >&2; }
+
+# core.quotePath=false：否则中文路径会被转义成八进制，下面的路径判断全部失效。
+staged_names() { git -c core.quotePath=false diff --cached --name-only --diff-filter="$1"; }
+
+staged=()
+while IFS= read -r line; do staged+=("$line"); done < <(staged_names ACMRD)
+(( ${#staged[@]} > 0 )) || exit 0
+count=${#staged[@]}
+
+# 1. 空白错误与冲突标记（对应 AGENTS.md 的 git diff --cached --check）
+ws=$(git diff --cached --check)
+if [[ -n $ws ]]; then
+  block "暂存区有空白错误或冲突标记："
+  printf "%s\n" "$ws" | head -20 | sed "s/^/         /" >&2
+fi
+
+# 2. 新增的临时文件
+tmp_re="\.(log|tmp|bak|orig|rej|patch|diff)$"
+added=()
+while IFS= read -r line; do added+=("$line"); done < <(staged_names A)
+for f in ${added[@]+"${added[@]}"}; do
+  [[ $f =~ $tmp_re ]] && block "临时文件不应提交：$f"
+  [[ $f == scripts/*.csv ]] && warn "新增 $f：确认是应入库的生成产物，不是临时映射表。"
+done
+
+# 3. 工作区里未跟踪的临时文件（提交前确认是删除还是入库）
+untracked=()
+while IFS= read -r line; do untracked+=("$line"); done < <(git -c core.quotePath=false ls-files --others --exclude-standard)
+for f in ${untracked[@]+"${untracked[@]}"}; do
+  if [[ $f =~ $tmp_re || $f == scripts/*.csv ]]; then
+    warn "工作区有未跟踪的临时文件：$f（确认是删除还是入库）"
+  fi
+done
+
+# 4. 依赖升级与大批量改动混在一起（只数非依赖文件，纯依赖升级不会被拦）
+dep_re="(^|/)(build\.gradle\.kts|settings\.gradle\.kts|gradle\.properties|libs\.versions\.toml)$"
+dep=0
+bulk=0
+drawable=0
+script=0
+for f in "${staged[@]}"; do
+  if [[ $f =~ $dep_re ]]; then
+    dep=1
+  else
+    bulk=$((bulk + 1))
+  fi
+  [[ $f == app/src/main/res/drawable/* ]] && drawable=$((drawable + 1))
+  [[ $f == scripts/*.py ]] && script=1
+done
+
+deleted=0
+while IFS= read -r line; do deleted=$((deleted + 1)); done < <(staged_names D)
+
+if (( dep == 1 && bulk >= 50 )); then
+  block "依赖升级与大批量改动（$bulk 个非依赖文件）在同一个提交里，出问题无法二分定位。请拆成两个提交。"
+fi
+if (( drawable >= 10 && script == 1 )); then
+  warn "同时改了 $drawable 个 drawable 和 scripts/ 下的脚本：脚本若是逻辑修复，请单独提交。"
+fi
+
+# 5. 批量改动提醒（与 AGENTS.md 的 50 个文件阈值一致）
+if (( bulk >= 50 || deleted >= 50 )); then
+  warn "本次改动 $count 个文件（其中删除 $deleted 个）：确认已盘点将被覆盖或删除的现有资产，并先在小范围试点验证过。"
+fi
+
+if (( blocked == 1 )); then
+  printf "\n提交被拦截。修掉上面问题后重试；确需绕过用 git commit --no-verify。\n" >&2
+  exit 1
+fi
+exit 0
