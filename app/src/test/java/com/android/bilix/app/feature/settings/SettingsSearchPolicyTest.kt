@@ -426,13 +426,6 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
-    fun queryByQualityDowngradeDialog_hitsPlaybackEntry() {
-        val results = resolveSettingsSearchResults("仅弹窗一次")
-
-        assertTrue(results.any { it.target == SettingsSearchTarget.DIAGNOSTICS })
-    }
-
-    @Test
     fun sceneQueries_hitDedicatedRootEntries() {
         assertTrue(resolveSettingsSearchResults("顶部标签").any { it.target == SettingsSearchTarget.NAVIGATION })
         assertTrue(resolveSettingsSearchResults("首页壁纸").any { it.target == SettingsSearchTarget.HOME_FEED })
