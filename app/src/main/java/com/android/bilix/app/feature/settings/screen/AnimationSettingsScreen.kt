@@ -74,6 +74,7 @@ private fun localizedAnimationSettingTitle(settingId: String): String {
             "animation.foldable_unfold_effect_enabled" -> R.string.animation_title_foldable_unfold
             "animation.foldable_unfold_effect_intensity" -> R.string.animation_title_foldable_unfold_intensity
             "animation.foldable_unfold_effect_mode" -> R.string.animation_title_foldable_unfold_mode
+            "animation.foldable_unfold_diagnostics" -> R.string.animation_title_foldable_unfold_diagnostics
             "animation.global_drag_feedback_enabled" -> R.string.animation_title_drag_feedback
             "animation.haptic_feedback_enabled" -> R.string.animation_title_haptic
             HAPTIC_TEXTURE_SETTING_ID -> R.string.animation_title_haptic_texture
@@ -885,6 +886,18 @@ fun AnimationSettingsContent(
                                         null
                                     },
                                 )
+                                if (developerModeEnabled) {
+                                    AppPreferenceDivider()
+                                    SettingsItemAnchor("animation.foldable_unfold_diagnostics") {
+                                        AppPreference(
+                                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
+                                            title = localizedAnimationSettingTitle("animation.foldable_unfold_diagnostics"),
+                                            subtitle = rememberFoldableDiagnosticsEntrySubtitle(),
+                                            onClick = { showFoldableDiagnosticsSheet = true },
+                                            iconTint = AppContentColors.secondaryText(),
+                                        )
+                                    }
+                                }
                             }
                         }
                         AppPreferenceDivider()
