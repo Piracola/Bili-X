@@ -121,10 +121,10 @@ internal fun resolveDefaultPlayerDiagnosticLoggingEnabled(isDebugBuild: Boolean)
 internal val DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED: Boolean =
     resolveDefaultPlayerDiagnosticLoggingEnabled(BuildConfig.DEBUG)
 
-enum class LiquidGlassMode(val value: Int, val label: String) {
-    CLEAR(0, "通透玻璃"),
-    BALANCED(1, "平衡"),
-    FROSTED(2, "柔和磨砂");
+enum class LiquidGlassMode {
+    CLEAR,
+    BALANCED,
+    FROSTED
 }
 
 /** 长按倍速提示整体缩放（0.8×–1.5×，默认 1.0×）。 */
