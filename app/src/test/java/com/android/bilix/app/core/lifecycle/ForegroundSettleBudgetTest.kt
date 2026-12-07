@@ -1,6 +1,6 @@
 package com.android.bilix.app.core.lifecycle
 
-import com.android.bilix.app.app.startup.STARTUP_STABLE_FOREGROUND_MS
+import com.android.bilix.app.app.STARTUP_STABLE_FOREGROUND_MS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
