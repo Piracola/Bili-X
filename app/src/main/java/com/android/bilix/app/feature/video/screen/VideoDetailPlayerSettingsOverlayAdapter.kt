@@ -10,6 +10,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.store.SettingsManager
+import com.android.bilix.app.core.ui.AppAlertDialog
+import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.feature.video.danmaku.DanmakuManager
 import com.android.bilix.app.feature.video.ui.section.resolveVideoPlayerDanmakuSettingsScope
 import com.android.bilix.app.feature.video.ui.section.LocalUseTabletDanmakuStyle
@@ -24,6 +27,20 @@ internal fun VideoDetailPlayerSettingsOverlayAdapter(
     danmakuManager: DanmakuManager,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // 初始画质没能拿到时的一次性说明；只保留说明，不含已删除的画质切换失败开关。
+    val initialQualityNotice by viewModel.initialQualityNotice.collectAsStateWithLifecycle()
+    initialQualityNotice?.let { notice ->
+        AppAlertDialog(
+            onDismissRequest = { viewModel.dismissInitialQualityNotice() },
+            title = { AppText(notice.title) },
+            text = { AppText(notice.message) },
+            confirmButton = {
+                AppTextButton(onClick = { viewModel.dismissInitialQualityNotice() }) {
+                    AppText("知道了")
+                }
+            },
+        )
+    }
     val useTabletDanmakuStyle = LocalUseTabletDanmakuStyle.current
     val activeDanmakuScope = remember(isFullscreenMode, isPortraitFullscreen, useTabletDanmakuStyle) {
         resolveVideoPlayerDanmakuSettingsScope(

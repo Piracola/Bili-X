@@ -995,6 +995,77 @@ internal fun resolvePlaybackIntentForSourceReplacement(
     return playWhenReady || isPlaying
 }
 
+/** 初始画质没能拿到时给用户的一次性说明；不承载已被删除的画质切换失败开关。 */
+internal enum class InitialQualityUnavailableReason {
+    DATA_SAVER,
+    LOGIN_REQUIRED,
+    VIP_REQUIRED,
+    SERVER_DOWNGRADED,
+}
+
+internal data class InitialQualityNotice(
+    val title: String,
+    val message: String,
+)
+
+internal fun resolveInitialQualityWarningTarget(
+    requestedQualityId: Int,
+    isLoggedIn: Boolean,
+    isVip: Boolean,
+    resolvedTargetQuality: Int? = null,
+    dataSaverLimited: Boolean = false
+): Int {
+    if (!dataSaverLimited) {
+        resolvedTargetQuality?.takeIf { it > 0 }?.let { return it }
+    }
+    if (requestedQualityId < 127) return requestedQualityId
+    return when {
+        isVip -> 120
+        isLoggedIn -> 80
+        else -> 64
+    }
+}
+
+internal fun resolveInitialQualityUnavailableReason(
+    requestedQualityId: Int,
+    actualQualityId: Int,
+    isLoggedIn: Boolean,
+    isVip: Boolean,
+    dataSaverLimited: Boolean
+): InitialQualityUnavailableReason? {
+    if (dataSaverLimited && requestedQualityId > 32) {
+        return InitialQualityUnavailableReason.DATA_SAVER
+    }
+    if (requestedQualityId < 80 || actualQualityId >= requestedQualityId) {
+        return null
+    }
+    if (requestedQualityId >= 112 && !isVip) {
+        return InitialQualityUnavailableReason.VIP_REQUIRED
+    }
+    if (requestedQualityId >= 80 && !isLoggedIn) {
+        return InitialQualityUnavailableReason.LOGIN_REQUIRED
+    }
+    return InitialQualityUnavailableReason.SERVER_DOWNGRADED
+}
+
+internal fun shouldShowInitialQualityNotice(
+    unavailableReason: InitialQualityUnavailableReason?,
+    premiumAutoUpgradeScheduled: Boolean
+): Boolean = unavailableReason != null && !premiumAutoUpgradeScheduled
+
+internal fun resolveInitialQualityNoticeMessage(
+    requestedQualityLabel: String,
+    reason: InitialQualityUnavailableReason
+): String = when (reason) {
+    InitialQualityUnavailableReason.DATA_SAVER ->
+        "本次加载受省流量模式限制，已按 480P 请求。关闭应用内的省流量模式后，可在播放器中重新选择 $requestedQualityLabel。"
+    InitialQualityUnavailableReason.LOGIN_REQUIRED ->
+        "$requestedQualityLabel 需要有效登录 Cookie，当前取流接口没有通过登录鉴权，所以服务端只返回了低画质。"
+    InitialQualityUnavailableReason.VIP_REQUIRED ->
+        "$requestedQualityLabel 属于大会员画质，当前账号不是大会员，已自动使用可播放的较低画质。"
+    InitialQualityUnavailableReason.SERVER_DOWNGRADED ->
+        "服务端没有返回 $requestedQualityLabel 的可播放轨道，可能是该分P不支持、接口临时降档或当前 Cookie 已失效。"
+}
 internal fun shouldBlockPremiumQualitySwitchDuringCooldown(
     requestedQualityId: Int,
     cacheContainsRequestedQuality: Boolean,
@@ -1403,6 +1474,24 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     private var recoveryQualityAttempted = false
     private val _playbackRecoveryUpdate = MutableStateFlow<PlaybackRecoveryUpdate?>(null)
     internal val playbackRecoveryUpdate = _playbackRecoveryUpdate.asStateFlow()
+    // 初始画质没拿到时的说明，每次加载最多提示一次，用户点掉即消失。
+    private val _initialQualityNotice = MutableStateFlow<InitialQualityNotice?>(null)
+    val initialQualityNotice: StateFlow<InitialQualityNotice?> = _initialQualityNotice.asStateFlow()
+
+    fun dismissInitialQualityNotice() {
+        _initialQualityNotice.value = null
+    }
+
+    private fun showInitialQualityNotice(
+        requestedQualityId: Int,
+        reason: InitialQualityUnavailableReason
+    ) {
+        val label = if (requestedQualityId > 0) qualityManager.getQualityLabel(requestedQualityId) else "自动"
+        _initialQualityNotice.value = InitialQualityNotice(
+            title = "未能使用 $label",
+            message = resolveInitialQualityNoticeMessage(requestedQualityLabel = label, reason = reason),
+        )
+    }
     private var playbackStallRecoveryJob: Job? = null
     private var playbackStallRecoveryFirstFrameRendered = false
     private var playbackStallRecoveryMediaKey = ""
@@ -4591,6 +4680,34 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                             isDolbyVisionSupported = isDolbyVisionSupported,
                             initialQuality = result.quality
                         )
+
+                        // 初始画质没能拿到时给一次说明；后台自动升级在途时不提前判失败。
+                        val requestedQualityForNotice = if (autoHighestQualityEnabledForLoad) {
+                            defaultQuality
+                        } else {
+                            storedQualityForWarning
+                        }
+                        val initialQualityNoticeTarget = resolveInitialQualityWarningTarget(
+                            requestedQualityId = requestedQualityForNotice,
+                            isLoggedIn = result.isLoggedIn,
+                            isVip = result.isVip,
+                            resolvedTargetQuality = result.resolvedTargetQuality,
+                            dataSaverLimited = dataSaverLimitedQuality
+                        )
+                        resolveInitialQualityUnavailableReason(
+                            requestedQualityId = initialQualityNoticeTarget,
+                            actualQualityId = result.quality,
+                            isLoggedIn = result.isLoggedIn,
+                            isVip = result.isVip,
+                            dataSaverLimited = dataSaverLimitedQuality
+                        )?.let { reason ->
+                            if (shouldShowInitialQualityNotice(reason, premiumAutoUpgradeScheduled)) {
+                                showInitialQualityNotice(
+                                    requestedQualityId = initialQualityNoticeTarget,
+                                    reason = reason,
+                                )
+                            }
+                        }
 
                         maybeEmitResumePlaybackSuggestion(
                             requestCid = playbackRequest.cid,
