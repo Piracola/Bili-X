@@ -1476,9 +1476,9 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     internal val playbackRecoveryUpdate = _playbackRecoveryUpdate.asStateFlow()
     // 初始画质没拿到时的说明，每次加载最多提示一次，用户点掉即消失。
     private val _initialQualityNotice = MutableStateFlow<InitialQualityNotice?>(null)
-    val initialQualityNotice: StateFlow<InitialQualityNotice?> = _initialQualityNotice.asStateFlow()
+    internal val initialQualityNotice: StateFlow<InitialQualityNotice?> = _initialQualityNotice.asStateFlow()
 
-    fun dismissInitialQualityNotice() {
+    internal fun dismissInitialQualityNotice() {
         _initialQualityNotice.value = null
     }
 
