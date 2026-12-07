@@ -1114,7 +1114,7 @@ private fun VideoPlayerOverlayContent(
         player.playbackState,
         player.playWhenReady,
         player.isPlaying,
-        debugInfo.bandwidthEstimate
+        // 带宽估算不再常订阅，加载层不显示带宽文案。
     ) {
         resolveCenterLoadingUiState(
             isBuffering = isBuffering,
@@ -1125,7 +1125,7 @@ private fun VideoPlayerOverlayContent(
             playWhenReady = player.playWhenReady,
             isPlaying = player.isPlaying,
             playbackState = player.playbackState,
-            bandwidthEstimate = debugInfo.bandwidthEstimate
+            bandwidthEstimate = "",
         )
     }
     val themePrimary = AppContentColors.accent()
@@ -1333,7 +1333,7 @@ private fun VideoPlayerOverlayContent(
         if (showPlayerInformation) {
             PiliPlaybackInformationDialog(
                 player = player,
-                debugInfo = debugInfo,
+                debugInfo = state.playbackInfoProvider?.invoke() ?: debugInfo,
                 videoUrl = currentVideoUrl,
                 audioUrl = currentAudioUrl,
                 onDismiss = { showPlayerInformation = false },

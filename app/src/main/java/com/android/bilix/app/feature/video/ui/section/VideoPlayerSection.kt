@@ -44,6 +44,7 @@ import com.android.bilix.app.feature.video.ui.overlay.FullscreenDoubleTapAction
 import com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlay
 import com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlayState
 import com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlayActions
+import com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo
 import com.android.bilix.app.feature.video.ui.overlay.SubtitleControlUiState
 import com.android.bilix.app.feature.video.ui.overlay.hotDanmakuBarMinHeightPx
 import com.android.bilix.app.feature.video.ui.overlay.nextFullscreenSeekFeedbackEvent
@@ -283,7 +284,9 @@ import dev.chrisbanes.haze.HazeState
 import com.android.bilix.app.core.ui.blur.hazeSourceCompat
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -880,6 +883,17 @@ internal fun VideoPlayerSection(
         }
     }
 }
+
+/**
+ * 软件解码过载横幅只依赖这三个解码字段；其余调试字段改走播放信息弹窗的按需快照，
+ * 避免带宽估算这类高频变化把整段播放浮层一起重组。
+ */
+private fun PlaybackDebugInfo.softwareDecodeOverloadSignal(): PlaybackDebugInfo =
+    PlaybackDebugInfo(
+        videoDecoder = videoDecoder,
+        videoDecoderType = videoDecoderType,
+        videoDecoderDropWarning = videoDecoderDropWarning,
+    )
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
@@ -5477,10 +5491,16 @@ private fun VideoPlayerSectionContent(
             )
             // 此闭包只渲染控制栏。新增覆盖层放在闭包外，避免扩大捕获范围并触发上面的 DEX 寄存器问题。
             val renderVideoPlayerOverlay: @Composable () -> Unit = {
-                // Read diagnostics in this restart scope so updates do not invalidate the
-                // surface, cover, subtitles, and gesture setup in the parent player.
-                val debugInfo by playerState.debugInfo.collectAsStateWithLifecycle(
-                    initialValue = com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo(),
+                // 只订阅软件解码过载横幅要用的三个解码字段：带宽估算等高频字段不再让整段浮层重组。
+                val decoderOverloadSignalFlow = remember(playerState) {
+                    playerState.debugInfo
+                        .map { it.softwareDecodeOverloadSignal() }
+                        .distinctUntilChanged()
+                }
+                val decoderOverloadSignal by decoderOverloadSignalFlow.collectAsStateWithLifecycle(
+                    initialValue = remember(playerState) {
+                        playerState.debugInfo.value.softwareDecodeOverloadSignal()
+                    },
                 )
                 val displayedCommentCount by remember(
                     state.commentStateHandle, uiState.info.aid, uiState.info.stat.reply,
@@ -5513,7 +5533,9 @@ private fun VideoPlayerSectionContent(
                     // 🔒 [新增] 屏幕锁定
                     isScreenLocked = isScreenLocked,
                     //  [关键] 传入设置状态和调试信息
-                    debugInfo = debugInfo,
+                    debugInfo = decoderOverloadSignal,
+                    // 播放信息弹窗打开时才取完整快照，避免为它常开高频订阅。
+                    playbackInfoProvider = { playerState.debugInfo.value },
                     playerViewportSize = measuredPlayerViewportSize.value,
                     viewportWidthDpOverride = uiLayoutWidthDp,
                     hasPendingSeekResume = pendingSeekPosition != null,

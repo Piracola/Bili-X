@@ -51,6 +51,11 @@ data class VideoPlayerOverlayState(
     val currentAudioUrl: String = "",
     val isScreenLocked: Boolean = false,
     val debugInfo: PlaybackDebugInfo = PlaybackDebugInfo(),
+    /**
+     * debugInfo 只承载软件解码过载横幅要用的解码器名称、类型与掉帧告警；其余字段由这里
+     * 按需取快照，避免带宽估算等高频调试数据让整段播放浮层持续重组。
+     */
+    val playbackInfoProvider: (() -> PlaybackDebugInfo)? = null,
     val playerViewportSize: IntSize = IntSize.Zero,
     val viewportWidthDpOverride: Int? = null,
     val hasPendingSeekResume: Boolean = false,
