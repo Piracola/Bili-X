@@ -2,7 +2,7 @@ name: Build
 
 on:
   # fork 上推 main 由 Verify.yml 负责编译验证；这里只保留标签发布与手动触发，
-  # 免得每次 push main 都跑一趟缺 FCM/签名密钥、build 作业注定跳过的构建。
+  # 出包走 workflow_dispatch(build_type=release)，不随每次 push main 触发。
   push:
     tags:
       - 'v*'
@@ -40,43 +40,61 @@ jobs:
       contents: read
       packages: read
 
-  check-fcm:
+  check-requirements:
+    name: Check build prerequisites
     runs-on: ubuntu-latest
+    # 这一步只做存在性判断，不需要工作流级的 contents: write / id-token / attestations。
+    permissions:
+      contents: read
     outputs:
       has_fcm: ${{ steps.check.outputs.has_fcm }}
+      build_type: ${{ steps.check.outputs.build_type }}
     steps:
-      - name: Check FCM configuration
+      - name: Check FCM and signing configuration
         id: check
+        env:
+          FCM: ${{ secrets.FCM }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -n "${{ secrets.FCM }}" ]; then
+          if [ -n "$FCM" ]; then
             echo "FCM secret is configured"
             echo "has_fcm=true" >> $GITHUB_OUTPUT
           else
-            echo "❌ FCM secret is not configured. Workflow will not run."
+            echo "FCM secret is not configured; release builds will skip google-services.json."
             echo "has_fcm=false" >> $GITHUB_OUTPUT
+          fi
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            echo "Release signing secrets are configured"
+          else
+            echo "Release signing secrets are missing; a release build will stop at the signing step."
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "build_type=${{ github.event.inputs.build_type }}" >> $GITHUB_OUTPUT
+          else
+            # push/tag 一律编译正式版：dev 包名的 google-services 客户端不在 FCM 密钥里。
+            echo "build_type=release" >> $GITHUB_OUTPUT
           fi
   
   build:
     runs-on: ubuntu-latest
-    needs: [quality-guards, check-fcm]
-    if: needs.check-fcm.outputs.has_fcm == 'true'
+    needs: [quality-guards, check-requirements]
+    # release 只要签名四件套就能跑，FCM 只决定是否写 google-services.json；
+    # dev 仍然必须有 FCM（dev 包名的 google-services 客户端不在 FCM 密钥里）。
+    # !cancelled() 是必需的：job 级 if 默认隐含 success()，而 quality-guards 里有改动前
+    # 就存在的基线失败用例（PerfGuard 的 BlurRenderEffectCacheTest），不加它 build 会被
+    # 前置作业连带跳过、照样出不了包。用 !cancelled() 而不是 always()：运行被取消时
+    # （concurrency 的 cancel-in-progress）不该再起构建、更不该上传 Release 产物。
+    # 质量结论仍照常显示在同一轮运行里。
+    if: ${{ !cancelled() && needs.check-requirements.result == 'success' && (needs.check-requirements.outputs.build_type == 'release' || needs.check-requirements.outputs.has_fcm == 'true') }}
     env:
       NATIVE_TARGET: "arm64-v8a"
     steps:
       - name: ⬇️ Checkout Repository
         uses: actions/checkout@v4
-      
-      - name: Set Build Type
-        id: set_build_type
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "build_type=${{ github.event.inputs.build_type }}" >> $GITHUB_OUTPUT
-          else
-            # push 一律编译正式版：dev 包名的 google-services 客户端不在 FCM 密钥里。
-            echo "build_type=release" >> $GITHUB_OUTPUT
-          fi
-          echo "构建类型已设置"
-  
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -98,12 +116,16 @@ jobs:
         run: chmod +x gradlew
         
       - name: Set Up FCM Config
+        # FCM 缺失时不写 google-services.json：云端包不带 Firebase 配置，与手机现装那份一致。
+        if: needs.check-requirements.outputs.has_fcm == 'true'
+        env:
+          FCM: ${{ secrets.FCM }}
         run: |
           cd ./app
-          echo "${{ secrets.FCM }}" | base64 -d > google-services.json
+          printf '%s' "$FCM" | base64 -d > google-services.json
 
       - name: Configure release signing
-        if: steps.set_build_type.outputs.build_type == 'release'
+        if: needs.check-requirements.outputs.build_type == 'release'
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           BILI_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -138,7 +160,7 @@ jobs:
             "-Pbili.build.workflowRunUrl=${BILI_BUILD_WORKFLOW_RUN_URL}"
             "-Pbili.build.releaseTag=${BILI_BUILD_RELEASE_TAG}"
           )
-          if [ "${{ steps.set_build_type.outputs.build_type }}" = "release" ]; then
+          if [ "${{ needs.check-requirements.outputs.build_type }}" = "release" ]; then
             ./gradlew "${COMMON_ARGS[@]}" -Pbili.firebase.uploadMapping=true assembleRelease
           else
             ./gradlew "${COMMON_ARGS[@]}" assembleDev
@@ -146,7 +168,7 @@ jobs:
   
       # Keep mapping outside public release assets; upload even if Firebase upload fails.
       - name: Preserve release mapping
-        if: always() && steps.set_build_type.outputs.build_type == 'release'
+        if: always() && needs.check-requirements.outputs.build_type == 'release'
         uses: actions/upload-artifact@v4
         with:
           name: crashlytics-mapping-${{ github.sha }}
@@ -157,7 +179,7 @@ jobs:
       - name: Collect release evidence
         id: collect_release_assets
         run: |
-          APK_DIR="${{ github.workspace }}/app/build/outputs/bilix/${{ steps.set_build_type.outputs.build_type }}"
+          APK_DIR="${{ github.workspace }}/app/build/outputs/bilix/${{ needs.check-requirements.outputs.build_type }}"
           APK_FILES=$(find "$APK_DIR" -maxdepth 1 -name "BiliX-*.apk" -type f)
           if [ -z "$APK_FILES" ]; then
             echo "No APK files found"
@@ -224,14 +246,14 @@ jobs:
 
       - name: Generate artifact attestation
         id: attest_release
-        if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v') && steps.set_build_type.outputs.build_type == 'release'
+        if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v') && needs.check-requirements.outputs.build_type == 'release'
         uses: actions/attest-build-provenance@v3
         with:
           subject-checksums: ${{ github.workspace }}/build/release-evidence/checksums.txt
           show-summary: true
 
       - name: Collect attestation evidence
-        if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v') && steps.set_build_type.outputs.build_type == 'release'
+        if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v') && needs.check-requirements.outputs.build_type == 'release'
         env:
           DIST_DIR: ${{ github.workspace }}/build/release-evidence
           ATTESTATION_URL: ${{ steps.attest_release.outputs.attestation-url }}
@@ -271,7 +293,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release Assets
-        if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v') && steps.set_build_type.outputs.build_type == 'release'
+        if: env.GITHUB_APK_DISTRIBUTION_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v') && needs.check-requirements.outputs.build_type == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
@@ -306,10 +328,11 @@ jobs:
 
   skipped-due-to-no-fcm:
     runs-on: ubuntu-latest
-    needs: check-fcm
-    if: needs.check-fcm.outputs.has_fcm == 'false'
+    needs: check-requirements
+    # release 不再看 FCM；只有 dev 构建在缺 FCM 时才会走到这里。
+    if: needs.check-requirements.outputs.build_type != 'release' && needs.check-requirements.outputs.has_fcm != 'true'
     steps:
       - name: Workflow Skipped
         run: |
-          echo "❌ Workflow skipped because FCM secret is not configured."
-          echo "Please configure the FCM secret in the repository settings."
+          echo "❌ dev 构建需要 FCM secret，但它没有配置，所以这次没有编译。"
+          echo "release 构建不受此限制：配好签名四件套即可出包。"
