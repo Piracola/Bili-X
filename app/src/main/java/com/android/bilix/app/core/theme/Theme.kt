@@ -1,4 +1,3 @@
-// 文件路径: core/theme/Theme.kt
 package com.android.bilix.app.core.theme
 
 import android.app.WallpaperManager
@@ -61,7 +60,6 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 // --- 扩展颜色定义 ---
 private val LightSurfaceVariant = Color(0xFFF1F2F3)
 
-//  [优化] 根据主题色索引生成配色方案
 private fun createDarkColorScheme(primaryColor: Color) = darkColorScheme(
     primary = primaryColor,
     onPrimary = White,
@@ -1099,7 +1097,6 @@ fun PureBiliBiliTheme(
         )
     }
 
-    //  [新增] 动态设置状态栏图标颜色
     val view = LocalView.current
     val themeDefaultLightBars = materialColorScheme.background.luminance() > 0.5f
     if (!view.isInEditMode) {

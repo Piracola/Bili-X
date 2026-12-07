@@ -1,4 +1,3 @@
-// 文件路径: core/util/WindowSizeUtils.kt
 package com.android.bilix.app.core.util
 
 import android.app.Activity
@@ -572,9 +571,7 @@ fun isTabletDevice(): Boolean {
     return windowSizeClass.isTabletDevice
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
 // 🖥️ 平板端深度适配工具
-// ═══════════════════════════════════════════════════════════════════════════
 
 /**
  * 📏 响应式间距数据类

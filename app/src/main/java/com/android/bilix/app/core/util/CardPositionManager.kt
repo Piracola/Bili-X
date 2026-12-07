@@ -197,15 +197,11 @@ object CardPositionManager {
         private set
     
     /**
-     *  [新增] 是否正在切换分类
      * 用于跳过首页卡片的入场动画，避免切换标签时出现收缩效果
      */
     @Volatile
     var isSwitchingCategory: Boolean = false
     
-    /**
-     *  [新增] 屏幕密度，用于计算 dp 到 px
-     */
     var lastScreenDensity: Float = 3f
         private set
 
@@ -244,11 +240,9 @@ object CardPositionManager {
         lastRecordedScreenWidth = screenWidth
         lastRecordedScreenHeight = screenHeight
         isSingleColumnCard = isSingleColumn
-        //  [修复] 计算可见区域的底边界（屏幕高度减去底部导航栏）
         val bottomBarHeightPx = bottomBarHeightDp * density
         val visibleBottomPx = screenHeight - bottomBarHeightPx
         
-        //  [修复] 计算卡片可见部分的中心点
         // 如果卡片底部被导航栏遮挡，使用可见部分的中心
         val visibleTop = bounds.top
         val visibleBottom = bounds.bottom.coerceAtMost(visibleBottomPx)
@@ -431,7 +425,6 @@ object CardPositionManager {
         get() = (lastClickedCardCenter?.x ?: 0.5f) < 0.5f
     
     /**
-     *  [新增] 判断卡片是否完全可见（没有被顶部 header 遮挡）
      * Header 高度约为 156dp，如果卡片顶部在这个区域内，则认为被遮挡
      * 被遮挡的卡片应该禁用共享元素过渡
      */
