@@ -1,10 +1,6 @@
 package com.android.bilix.app.feature.video.ui.components
 
-import com.android.bilix.app.core.ui.components.appHorizontalScroll as horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -29,8 +25,6 @@ import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.outlined.Edit
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
-import com.android.bilix.app.core.ui.components.AppFilterChip
-import com.android.bilix.app.core.ui.components.AppText
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

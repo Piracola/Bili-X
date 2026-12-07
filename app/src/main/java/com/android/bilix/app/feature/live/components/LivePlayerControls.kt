@@ -96,7 +96,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.android.bilix.app.feature.live.rememberLiveChromePalette
-import com.android.bilix.app.feature.live.resolveLivePlayerControlVisualSpec
 import com.android.bilix.app.feature.video.ui.overlay.PlayerGlassIconButtonSize
 import com.android.bilix.app.feature.video.ui.overlay.PlayerControlGlassDock
 import com.android.bilix.app.feature.video.ui.overlay.PlayerControlsBackdropHost

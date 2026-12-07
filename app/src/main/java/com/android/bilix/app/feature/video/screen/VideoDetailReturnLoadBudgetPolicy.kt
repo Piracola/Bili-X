@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.ui.transition.VideoCardReturnCoverOwnership
-import com.android.bilix.app.core.ui.transition.VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_END
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionVisualTimeline
 
 /**

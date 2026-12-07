@@ -1,10 +1,5 @@
 package com.android.bilix.app.feature.search
 
-import com.android.bilix.app.core.network.NetworkModule
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.Request
-
 private val opusRedirectPattern = Regex("""(?:^|/)opus/(\d+)(?:[/?#]|$)""")
 
 internal sealed interface ArticleNavigationTarget {

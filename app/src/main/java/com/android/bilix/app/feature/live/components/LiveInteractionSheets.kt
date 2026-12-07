@@ -35,12 +35,10 @@ import com.android.bilix.app.core.ui.components.AppAssistChip
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.components.AppInputChip
 import com.android.bilix.app.core.ui.rememberAppClearIcon
-import androidx.compose.material3.ExperimentalMaterial3Api
 import com.android.bilix.app.core.ui.components.AppFilterChip
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import androidx.compose.material3.MaterialTheme
-import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.components.AppOutlinedTextField
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppText

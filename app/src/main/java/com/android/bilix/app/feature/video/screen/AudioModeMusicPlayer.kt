@@ -16,7 +16,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,7 +41,6 @@ import com.android.bilix.app.feature.audio.player.MusicQueueItemUi
 import com.android.bilix.app.feature.audio.screen.MusicPlayerContent
 import com.android.bilix.app.feature.audio.viewmodel.MusicViewModel
 import com.android.bilix.app.feature.video.player.MiniPlayerManager
-import com.android.bilix.app.core.store.PlayHistoryEntry
 import com.android.bilix.app.core.store.PlayHistoryStore
 import com.android.bilix.app.core.store.PlayLastSession
 import com.android.bilix.app.feature.video.player.PlaylistItem

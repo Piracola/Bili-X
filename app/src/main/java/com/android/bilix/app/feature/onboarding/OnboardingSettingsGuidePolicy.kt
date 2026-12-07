@@ -1,11 +1,8 @@
 package com.android.bilix.app.feature.onboarding
 
-import android.content.Context
 import com.android.bilix.app.core.store.BottomBarSearchAutoExpandMode
 import com.android.bilix.app.core.store.HomeTopLayoutOrder
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.core.store.SkeletonSettingsStore
-import com.android.bilix.app.core.store.applyOnboardingRecommendedUiStyle
 
 enum class OnboardingSettingsProfile(
     val title: String,
