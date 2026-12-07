@@ -111,9 +111,6 @@ data class SettingsUiState(
     val sponsorBlockAutoSkip: Boolean = true,
     // [新增] 触感反馈
     val hapticFeedbackEnabled: Boolean = true,
-    val topBarLiquidGlassEnabled: Boolean = false,
-    val homeSearchLiquidGlassEnabled: Boolean = false,
-    val bottomBarLiquidGlassEnabled: Boolean = true,
     val bottomBarSearchEnabled: Boolean = false,
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode =
         BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP,
@@ -171,9 +168,6 @@ data class ExtraSettings(
     val cardAnimationEnabled: Boolean,
     val cardTransitionEnabled: Boolean,
     val hapticFeedbackEnabled: Boolean, // [Restored]
-    val topBarLiquidGlassEnabled: Boolean = false,
-    val homeSearchLiquidGlassEnabled: Boolean = false,
-    val bottomBarLiquidGlassEnabled: Boolean = true,
     val bottomBarSearchEnabled: Boolean = false,
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode =
         BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP,
@@ -243,9 +237,6 @@ private data class BaseSettings(
     val cardAnimationEnabled: Boolean, //  卡片进场动画
     val cardTransitionEnabled: Boolean, //  卡片过渡动画
     val hapticFeedbackEnabled: Boolean, // [新增]
-    val topBarLiquidGlassEnabled: Boolean,
-    val homeSearchLiquidGlassEnabled: Boolean,
-    val bottomBarLiquidGlassEnabled: Boolean,
     val bottomBarSearchEnabled: Boolean,
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode,
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode,
@@ -422,9 +413,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getCardAnimationEnabled(context).asAnyFlow(), // [Restored]
         SettingsManager.getCardTransitionEnabled(context).asAnyFlow(),
         SettingsManager.getHapticFeedbackEnabled(context).asAnyFlow(), // [新增]
-        SettingsManager.getTopBarLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getHomeSearchLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getBottomBarLiquidGlassEnabled(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchEnabled(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchAutoExpandMode(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchLayoutMode(context).asAnyFlow(),
@@ -440,17 +428,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val cardAnimation = values[3] as Boolean
         val cardTransition = values[4] as Boolean
         val hapticFeedback = values[5] as Boolean
-        val topBarLiquidGlass = values[6] as Boolean
-        val homeSearchLiquidGlass = values[7] as Boolean
-        val bottomBarLiquidGlass = values[8] as Boolean
-        val bottomBarSearch = values[9] as Boolean
-        val bottomBarSearchAutoExpandMode = values[10] as BottomBarSearchAutoExpandMode
-        val bottomBarSearchLayoutMode = values[11] as BottomBarSearchLayoutMode
-        val androidNativeLiquidGlass = values[12] as Boolean
-        val tabletUseSidebar = values[13] as Boolean
-        val headerCollapse = values[14] as Boolean
-        val gridColumnCount = values[15] as Int
-        val homeFeedCardWidthPreset = values[16] as HomeFeedCardWidthPreset
+        val bottomBarSearch = values[6] as Boolean
+        val bottomBarSearchAutoExpandMode = values[7] as BottomBarSearchAutoExpandMode
+        val bottomBarSearchLayoutMode = values[8] as BottomBarSearchLayoutMode
+        val androidNativeLiquidGlass = values[9] as Boolean
+        val tabletUseSidebar = values[10] as Boolean
+        val headerCollapse = values[11] as Boolean
+        val gridColumnCount = values[12] as Int
+        val homeFeedCardWidthPreset = values[13] as HomeFeedCardWidthPreset
         
         data class Ui2(
             val f: Boolean,
@@ -459,9 +444,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val ca: Boolean,
             val ct: Boolean,
             val h: Boolean,
-            val tlg: Boolean,
-            val hslg: Boolean,
-            val blg: Boolean,
             val bbs: Boolean,
             val bbsam: BottomBarSearchAutoExpandMode,
             val bbslm: BottomBarSearchLayoutMode,
@@ -478,9 +460,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             cardAnimation,
             cardTransition,
             hapticFeedback,
-            topBarLiquidGlass,
-            homeSearchLiquidGlass,
-            bottomBarLiquidGlass,
             bottomBarSearch,
             bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode,
@@ -513,9 +492,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             cardAnimationEnabled = ui2.ca,
             cardTransitionEnabled = ui2.ct,
             hapticFeedbackEnabled = ui2.h, // [新增]
-            topBarLiquidGlassEnabled = ui2.tlg,
-            homeSearchLiquidGlassEnabled = ui2.hslg,
-            bottomBarLiquidGlassEnabled = ui2.blg,
             bottomBarSearchEnabled = ui2.bbs,
             bottomBarSearchAutoExpandMode = ui2.bbsam,
             bottomBarSearchLayoutMode = ui2.bbslm,
@@ -612,9 +588,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             cardAnimationEnabled = extra.cardAnimationEnabled,
             cardTransitionEnabled = extra.cardTransitionEnabled,
             hapticFeedbackEnabled = extra.hapticFeedbackEnabled, // [新增]
-            topBarLiquidGlassEnabled = extra.topBarLiquidGlassEnabled,
-            homeSearchLiquidGlassEnabled = extra.homeSearchLiquidGlassEnabled,
-            bottomBarLiquidGlassEnabled = extra.bottomBarLiquidGlassEnabled,
             bottomBarSearchEnabled = extra.bottomBarSearchEnabled,
             bottomBarSearchAutoExpandMode = extra.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = extra.bottomBarSearchLayoutMode,
@@ -675,9 +648,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             cardAnimationEnabled = settings.cardAnimationEnabled,
             cardTransitionEnabled = settings.cardTransitionEnabled,
             hapticFeedbackEnabled = settings.hapticFeedbackEnabled, // [新增]
-            topBarLiquidGlassEnabled = settings.topBarLiquidGlassEnabled,
-            homeSearchLiquidGlassEnabled = settings.homeSearchLiquidGlassEnabled,
-            bottomBarLiquidGlassEnabled = settings.bottomBarLiquidGlassEnabled,
             bottomBarSearchEnabled = settings.bottomBarSearchEnabled,
             bottomBarSearchAutoExpandMode = settings.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = settings.bottomBarSearchLayoutMode,
@@ -962,14 +932,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun toggleHeaderCollapse(value: Boolean) { viewModelScope.launch { SettingsManager.setHeaderCollapseEnabled(context, value) } }
     fun toggleBottomBarBlur(value: Boolean) {
         viewModelScope.launch {
-            val resolved = resolveBottomBarBlurToggleState(
-                enableBottomBarBlur = value,
-                currentLiquidGlassEnabled = state.value.bottomBarLiquidGlassEnabled
-            )
+            val resolved = resolveBottomBarBlurToggleState(enableBottomBarBlur = value)
             SettingsManager.setBottomBarVisualEffects(
                 context = context,
                 blurEnabled = resolved.bottomBarBlurEnabled,
-                liquidGlassEnabled = resolved.liquidGlassEnabled
             )
         }
     }

@@ -79,10 +79,12 @@ class HomeVisualDefaultsMigrationTest {
 
         val preferences = context.settingsDataStore.data.first()
         assertEquals(false, preferences[booleanPreferencesKey("bottom_bar_floating")])
+        // 分区玻璃键已删：写入旧库的值应保持原样，不得被迁移回写。
         assertEquals(false, preferences[booleanPreferencesKey("liquid_glass_enabled")])
         assertEquals(false, preferences[booleanPreferencesKey("bottom_bar_liquid_glass_enabled")])
         assertEquals(false, preferences[booleanPreferencesKey("top_bar_liquid_glass_enabled")])
         assertEquals(false, preferences[booleanPreferencesKey("home_search_liquid_glass_enabled")])
+
         assertEquals(false, preferences[booleanPreferencesKey("header_blur_enabled")])
         assertEquals(
             "PROFILE,HOME,DYNAMIC,HISTORY,LISTEN_VIDEO",

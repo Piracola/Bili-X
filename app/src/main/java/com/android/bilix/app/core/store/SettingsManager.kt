@@ -1519,10 +1519,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         intPreferencesKey("common_list_header_collapse_mode")
     private val KEY_HOME_TOP_LAYOUT_ORDER = intPreferencesKey("home_top_layout_order")
     private val KEY_BOTTOM_BAR_BLUR_ENABLED = booleanPreferencesKey("bottom_bar_blur_enabled")
-    private val KEY_TOP_BAR_LIQUID_GLASS_ENABLED = booleanPreferencesKey("top_bar_liquid_glass_enabled")
-    private val KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED =
-        booleanPreferencesKey("home_search_liquid_glass_enabled")
-    private val KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED = booleanPreferencesKey("bottom_bar_liquid_glass_enabled")
     private val KEY_BOTTOM_BAR_SEARCH_ENABLED = booleanPreferencesKey("bottom_bar_search_enabled")
     // internal 供纯单测校验偏好键的默认值与读写映射，不对外暴露 UI。
     internal val KEY_BOTTOM_BAR_SEARCH_PANEL_ENABLED =
@@ -1544,8 +1540,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     private fun resolveLiquidGlassMasterEnabled(preferences: Preferences): Boolean =
         preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: DEFAULT_LIQUID_GLASS_MASTER_ENABLED
-    //  Legacy shared Liquid Glass toggle, kept as migration fallback.
-    private val KEY_LIQUID_GLASS_ENABLED = booleanPreferencesKey("liquid_glass_enabled")
     
     //  [新增] 模糊强度 (ULTRA_THIN, THIN, THICK)
     private val KEY_BLUR_INTENSITY = stringPreferencesKey("blur_intensity")
@@ -1747,7 +1741,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             ?: HomeHeaderCollapseMode.fromLegacyBoolean(
                 preferences[KEY_HEADER_COLLAPSE_ENABLED] ?: true
             )
-        val legacyLiquidGlassEnabled = preferences[KEY_LIQUID_GLASS_ENABLED] ?: false
         return HomeSettings(
             displayMode = preferences[KEY_DISPLAY_MODE] ?: 0,
             isBottomBarFloating = preferences[KEY_BOTTOM_BAR_FLOATING] ?: false,
@@ -1768,11 +1761,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             isHeaderBlurEnabled = headerBlurMode != HomeHeaderBlurMode.ALWAYS_OFF,
             headerBlurMode = headerBlurMode,
             isBottomBarBlurEnabled = preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] ?: false,
-            isTopBarLiquidGlassEnabled = preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] ?: false,
-            isHomeSearchLiquidGlassEnabled =
-                preferences[KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED]
-                    ?: (preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] ?: false),
-            isBottomBarLiquidGlassEnabled = preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] ?: legacyLiquidGlassEnabled,
+            // 分区液态玻璃键已删除，三个 HomeSettings 字段恒走默认平面。
+            isTopBarLiquidGlassEnabled = false,
+            isHomeSearchLiquidGlassEnabled = false,
+            isBottomBarLiquidGlassEnabled = false,
             isBottomBarSearchEnabled = preferences[KEY_BOTTOM_BAR_SEARCH_ENABLED] ?: preferences.usesSideDockSearchDefaults(),
             bottomBarSearchInsideDock = preferences[KEY_BOTTOM_BAR_SEARCH_INSIDE_DOCK] ?: false,
             keepHomeTopSearchWithBottomSearch = preferences[KEY_KEEP_HOME_TOP_SEARCH] ?: preferences.usesSideDockSearchDefaults(),
@@ -5004,65 +4996,13 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setBottomBarVisualEffects(
         context: Context,
-        blurEnabled: Boolean,
-        liquidGlassEnabled: Boolean
+        blurEnabled: Boolean
     ) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] = blurEnabled
-            preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] = liquidGlassEnabled
         }
     }
     
-    //  [New] --- Liquid Glass Effect ---
-
-    fun getLiquidGlassEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            val legacy = preferences[KEY_LIQUID_GLASS_ENABLED] ?: true
-            val bottom = preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] ?: legacy
-            bottom
-        }
-
-    suspend fun setLiquidGlassEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIQUID_GLASS_ENABLED] = value
-            preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] = value
-        }
-    }
-
-    fun getTopBarLiquidGlassEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] ?: false
-        }
-
-    suspend fun setTopBarLiquidGlassEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] = value
-        }
-    }
-
-    fun getHomeSearchLiquidGlassEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED]
-                ?: (preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] ?: false)
-        }
-
-    suspend fun setHomeSearchLiquidGlassEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED] = value
-        }
-    }
-
-    fun getBottomBarLiquidGlassEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] ?: (preferences[KEY_LIQUID_GLASS_ENABLED] ?: false)
-        }
-
-    suspend fun setBottomBarLiquidGlassEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] = value
-        }
-    }
-
     private fun Preferences.usesSideDockSearchDefaults(): Boolean =
         PhoneDockPlacement.fromValue(this[phoneDockPlacementPreferencesKey]) != PhoneDockPlacement.Horizontal
 
@@ -9721,21 +9661,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             StringShareablePreferenceDefinition(KEY_DYNAMIC_TAB_VISIBLE_TABS, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_HEADER_BLUR_ENABLED, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_BOTTOM_BAR_BLUR_ENABLED, SettingsShareSection.APPEARANCE),
-            BooleanShareablePreferenceDefinition(
-                KEY_TOP_BAR_LIQUID_GLASS_ENABLED,
-                SettingsShareSection.APPEARANCE,
-            ),
-            BooleanShareablePreferenceDefinition(
-                KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED,
-                SettingsShareSection.APPEARANCE,
-            ),
-            BooleanShareablePreferenceDefinition(KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(
                 KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED,
                 SettingsShareSection.APPEARANCE
             ),
-            BooleanShareablePreferenceDefinition(KEY_LIQUID_GLASS_ENABLED, SettingsShareSection.APPEARANCE),
             StringShareablePreferenceDefinition(KEY_BLUR_INTENSITY, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_DISPLAY_MODE, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_GRID_COLUMN_COUNT, SettingsShareSection.APPEARANCE),

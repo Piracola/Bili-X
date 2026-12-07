@@ -4,7 +4,6 @@ import java.io.File
 import com.android.bilix.app.core.store.HomeSettings
 import com.android.bilix.app.core.store.resolveEffectiveHomeSettings
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -20,66 +19,9 @@ class VisualEffectTogglePolicyTest {
     }
 
     @Test
-    fun `enabling bottom bar blur disables liquid glass`() {
-        val result = resolveBottomBarBlurToggleState(
-            enableBottomBarBlur = true,
-            currentLiquidGlassEnabled = true
-        )
-
-        assertTrue(result.bottomBarBlurEnabled)
-        assertFalse(result.liquidGlassEnabled)
-    }
-
-    @Test
-    fun `disabling bottom bar blur keeps liquid glass disabled when user already turned it off`() {
-        val result = resolveBottomBarBlurToggleState(
-            enableBottomBarBlur = false,
-            currentLiquidGlassEnabled = false
-        )
-
-        assertFalse(result.bottomBarBlurEnabled)
-        assertFalse(result.liquidGlassEnabled)
-    }
-
-    @Test
-    fun `disabling bottom bar blur keeps liquid glass enabled when it was already on`() {
-        val result = resolveBottomBarBlurToggleState(
-            enableBottomBarBlur = false,
-            currentLiquidGlassEnabled = true
-        )
-
-        assertFalse(result.bottomBarBlurEnabled)
-        assertTrue(result.liquidGlassEnabled)
-    }
-
-    @Test
-    fun `enabling liquid glass disables bottom bar blur`() {
-        val result = resolveLiquidGlassToggleState(
-            enableLiquidGlass = true,
-            currentBottomBarBlurEnabled = true
-        )
-        assertTrue(result.liquidGlassEnabled)
-        assertFalse(result.bottomBarBlurEnabled)
-    }
-
-    @Test
-    fun `disabling liquid glass keeps bottom bar blur disabled when user already turned it off`() {
-        val result = resolveLiquidGlassToggleState(
-            enableLiquidGlass = false,
-            currentBottomBarBlurEnabled = false
-        )
-        assertFalse(result.liquidGlassEnabled)
-        assertFalse(result.bottomBarBlurEnabled)
-    }
-
-    @Test
-    fun `disabling liquid glass keeps bottom bar blur enabled when it was already on`() {
-        val result = resolveLiquidGlassToggleState(
-            enableLiquidGlass = false,
-            currentBottomBarBlurEnabled = true
-        )
-        assertFalse(result.liquidGlassEnabled)
-        assertTrue(result.bottomBarBlurEnabled)
+    fun `bottom bar blur toggles alone after the liquid glass switch is removed`() {
+        assertTrue(resolveBottomBarBlurToggleState(enableBottomBarBlur = true).bottomBarBlurEnabled)
+        assertFalse(resolveBottomBarBlurToggleState(enableBottomBarBlur = false).bottomBarBlurEnabled)
     }
 
     @Test
@@ -116,7 +58,7 @@ class VisualEffectTogglePolicyTest {
     }
 
     @Test
-    fun `bottom bar visual effects are persisted together with matching defaults`() {
+    fun `bottom bar visual effects only persist blur after liquid glass keys are removed`() {
         val sourceFile = listOf(
             File("app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt"),
             File("src/main/java/com/android/bilix/app/core/store/SettingsManager.kt")
@@ -126,12 +68,10 @@ class VisualEffectTogglePolicyTest {
 
         assertTrue(source.contains("fun setBottomBarVisualEffects("))
         assertTrue(source.contains("preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] = blurEnabled"))
-        assertTrue(source.contains("preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] = liquidGlassEnabled"))
-        assertTrue(
-            source.contains(
-                "preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] ?: " +
-                    "(preferences[KEY_LIQUID_GLASS_ENABLED] ?: false)"
-            )
-        )
+        // 4 个分区液态玻璃键已删除：写入路径与读取回退都不该再出现在源码里。
+        assertFalse(source.contains("KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED"))
+        assertFalse(source.contains("KEY_TOP_BAR_LIQUID_GLASS_ENABLED"))
+        assertFalse(source.contains("KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED"))
+        assertFalse(source.contains("KEY_LIQUID_GLASS_ENABLED"))
     }
 }
