@@ -12922,7 +12922,6 @@ PLcom/android/bilix/app/core/network/grpc/ProtoWire;->stringValue(Lcom/android/b
 PLcom/android/bilix/app/core/network/grpc/ProtoWire;->unframe([B)[B
 PLcom/android/bilix/app/core/performance/ProcessMemoryOverlayKt$$ExternalSyntheticLambda1;-><init>(ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;II)V
 PLcom/android/bilix/app/core/performance/ProcessMemoryOverlayKt;->ProcessMemoryOverlayHost$lambda$2(Landroidx/compose/runtime/State;)Z
-PLcom/android/bilix/app/core/player/PlaybackProgressManager;->buildProgressKey(Ljava/lang/String;J)Ljava/lang/String;
 PLcom/android/bilix/app/core/player/PlaybackProgressManager;->getCachedPosition(Ljava/lang/String;J)J
 PLcom/android/bilix/app/core/plugin/BuiltinPluginRegistry$awaitPluginReady$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/plugin/BuiltinPluginRegistry$register$1;-><init>(Lcom/android/bilix/app/core/plugin/BuiltinPluginRegistry;Lkotlin/coroutines/Continuation;)V
@@ -14453,7 +14452,6 @@ PLcom/android/bilix/app/feature/plugin/SponsorBlockConfigStoreKt$sponsorBlockFee
 PLcom/android/bilix/app/feature/plugin/SponsorBlockConfigStoreKt$sponsorBlockFeedBadgeEnabledFlow$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 PLcom/android/bilix/app/feature/plugin/SponsorBlockConfigStoreKt;-><clinit>()V
 PLcom/android/bilix/app/feature/plugin/SponsorBlockConfigStoreKt;->SponsorBlockConfigJson$lambda$0(Lkotlinx/serialization/json/JsonBuilder;)Lkotlin/Unit;
-PLcom/android/bilix/app/feature/plugin/SponsorBlockConfigStoreKt;->sponsorBlockFeedBadgeEnabledFlow(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/feature/plugin/SponsorBlockPlugin;-><clinit>()V
 PLcom/android/bilix/app/feature/plugin/SponsorBlockPlugin;-><init>()V
 PLcom/android/bilix/app/feature/plugin/SponsorBlockPlugin;->getId()Ljava/lang/String;
@@ -30353,7 +30351,6 @@ SPLcom/android/bilix/app/MainActivity;->handleIntent(Landroid/content/Intent;)V
 SPLcom/android/bilix/app/MainActivity;->isInAudioModeRoute()Z
 SPLcom/android/bilix/app/MainActivity;->isInPipMode()Z
 SPLcom/android/bilix/app/MainActivity;->isInVideoDetail()Z
-SPLcom/android/bilix/app/MainActivity;->maybeReportFullyDrawn()V
 SPLcom/android/bilix/app/MainActivity;->onCreate$lambda$2(ZLkotlin/jvm/internal/Ref$BooleanRef;J)Z
 SPLcom/android/bilix/app/MainActivity;->onCreate$lambda$7$1(Landroidx/compose/runtime/MutableState;)Lcom/android/bilix/app/feature/settings/AppUpdateCheckResult;
 SPLcom/android/bilix/app/MainActivity;->onCreate$lambda$7$10(Landroidx/compose/runtime/MutableState;)Ljava/lang/String;
@@ -30408,11 +30405,7 @@ SPLcom/android/bilix/app/MainActivity;->setCurrentWindowMetrics(Landroidx/window
 SPLcom/android/bilix/app/MainActivity;->setMaximumWindowMetrics(Landroidx/window/layout/WindowMetrics;)V
 SPLcom/android/bilix/app/MainActivityKt$$ExternalSyntheticTypeSwitchClass0;->m(II)I
 SPLcom/android/bilix/app/MainActivityKt;-><clinit>()V
-SPLcom/android/bilix/app/MainActivityKt;->customSplashExtraBlurDp(F)F
 SPLcom/android/bilix/app/MainActivityKt;->customSplashFadeDurationMs()I
-SPLcom/android/bilix/app/MainActivityKt;->customSplashFadeProgress(F)F
-SPLcom/android/bilix/app/MainActivityKt;->customSplashOverlayScale(F)F
-SPLcom/android/bilix/app/MainActivityKt;->customSplashOverlayScrimAlpha(F)F
 SPLcom/android/bilix/app/MainActivityKt;->customSplashShouldRender(ZF)Z
 SPLcom/android/bilix/app/MainActivityKt;->isPlaybackRouteActive(ZZ)Z
 SPLcom/android/bilix/app/MainActivityKt;->resolveLaunchIconResId(Landroid/content/Context;Landroid/content/Intent;Landroid/content/pm/ActivityInfo;)I
@@ -30422,7 +30415,6 @@ SPLcom/android/bilix/app/MainActivityKt;->resolveSplashIconResIdForComponentClas
 SPLcom/android/bilix/app/MainActivityKt;->resolveSplashWallpaperAlignmentBias(ZFF)F
 SPLcom/android/bilix/app/MainActivityKt;->resolveSplashWallpaperUriForLaunch(ZLjava/lang/String;Ljava/util/List;J)Ljava/lang/String;
 SPLcom/android/bilix/app/MainActivityKt;->shouldEnableSplashFlyoutAnimation(IZZ)Z
-SPLcom/android/bilix/app/MainActivityKt;->shouldKeepSystemSplashForPreload(Z)Z
 SPLcom/android/bilix/app/MainActivityKt;->shouldLogWarmResume(ZZ)Z
 SPLcom/android/bilix/app/MainActivityKt;->shouldReadCustomSplashPreferences()Z
 SPLcom/android/bilix/app/MainActivityKt;->shouldRefreshMainActivitySystemThemeSnapshot(ZZ)Z
@@ -30431,7 +30423,6 @@ SPLcom/android/bilix/app/MainActivityKt;->shouldRunColdStartSplash(Z)Z
 SPLcom/android/bilix/app/MainActivityKt;->shouldShowCustomSplashOverlay(ZLjava/lang/String;)Z
 SPLcom/android/bilix/app/MainActivityKt;->shouldShowPendingCrashLogPrompt(ZZ)Z
 SPLcom/android/bilix/app/MainActivityKt;->shouldStartLocalProxyOnAppLaunch()Z
-SPLcom/android/bilix/app/MainActivityKt;->splashMaxKeepOnScreenMs()J
 SPLcom/android/bilix/app/MainActivityLauncherEntry$$ExternalSyntheticLambda0;-><init>()V
 SPLcom/android/bilix/app/MainActivityLauncherEntry;-><clinit>()V
 SPLcom/android/bilix/app/MainActivityLauncherEntry;-><init>()V
@@ -30885,7 +30876,6 @@ SPLcom/android/bilix/app/core/network/NetworkModule;->json$lambda$0(Lkotlinx/ser
 SPLcom/android/bilix/app/core/network/NetworkModule;->messageApi_delegate$lambda$0()Lcom/android/bilix/app/core/network/MessageApi;
 SPLcom/android/bilix/app/core/network/NetworkModule;->okHttpClient_delegate$lambda$0$0(Lokhttp3/Call;)Lokhttp3/EventListener;
 SPLcom/android/bilix/app/core/network/NetworkModule;->okHttpClient_delegate$lambda$0()Lokhttp3/OkHttpClient;
-SPLcom/android/bilix/app/core/network/NetworkModule;->prewarmCoreHosts(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/network/NetworkModule;->registerDnsInvalidationOnNetworkChange(Landroid/content/Context;)V
 SPLcom/android/bilix/app/core/network/NetworkModule;->resolveAndroidHdLoginAppKeyHeader(Ljava/lang/String;)Ljava/lang/String;
 SPLcom/android/bilix/app/core/network/NetworkModule;->resolveHttpCacheDirectory(Ljava/lang/String;)Ljava/io/File;
@@ -31625,7 +31615,6 @@ SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarLiquidGlassPreset
 SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarScrollCompactEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarSearchAutoExpandMode()Lcom/android/bilix/app/core/store/BottomBarSearchAutoExpandMode;
 SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarSearchLayoutMode()Lcom/android/bilix/app/core/store/BottomBarSearchLayoutMode;
-SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomDockGlassEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getCardAnimationEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getCardRemovalDissolveMode()Lcom/android/bilix/app/core/store/CardRemovalDissolveMode;
 SPLcom/android/bilix/app/core/store/HomeSettings;->getCardTransitionEnabled()Z
@@ -31655,8 +31644,6 @@ SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeHeroCarouselAutoplayEn
 SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeHeroCarouselEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeRefreshTipVisible()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeRefreshUndoVisible()Z
-SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeSearchGlassEnabled()Z
-SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeTopGlassEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeTopLayoutOrder()Lcom/android/bilix/app/core/store/HomeTopLayoutOrder;
 SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeTopRightAction()Lcom/android/bilix/app/core/store/HomeTopRightAction;
 SPLcom/android/bilix/app/core/store/HomeSettings;->getHomeWallpaperEffectMode()Lcom/android/bilix/app/core/store/HomeWallpaperEffectMode;
@@ -32203,22 +32190,16 @@ SPLcom/android/bilix/app/core/store/SettingsManager;->resolveOrderedVisibleBotto
 SPLcom/android/bilix/app/core/store/SettingsManager;->toAppUpdateMirrorPreference(Landroidx/datastore/preferences/core/Preferences;)Lcom/android/bilix/app/core/network/policy/GithubMirrorSettings;
 SPLcom/android/bilix/app/core/store/SettingsManagerKt$WhenMappings;-><clinit>()V
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;-><clinit>()V
-SPLcom/android/bilix/app/core/store/SettingsManagerKt;->getDEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED()Z
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->getSettingsDataStore(Landroid/content/Context;)Landroidx/datastore/core/DataStore;
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->mapAppNavigationSettingsFromPreferences(Landroidx/datastore/preferences/core/Preferences;Z)Lcom/android/bilix/app/core/store/AppNavigationSettings;
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->mapHomeSettingsFromPreferences(Landroidx/datastore/preferences/core/Preferences;)Lcom/android/bilix/app/core/store/HomeSettings;
-SPLcom/android/bilix/app/core/store/SettingsManagerKt;->normalizeLiquidGlassProgress(F)F
-SPLcom/android/bilix/app/core/store/SettingsManagerKt;->normalizeLiquidGlassStrength(F)F
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->normalizeLongPressSpeedHintAlpha(F)F
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->normalizeLongPressSpeedHintScale(F)F
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveAutoExitFullscreenMode(Ljava/lang/Integer;Ljava/lang/Boolean;)Lcom/android/bilix/app/core/store/AutoExitFullscreenMode;
-SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveDefaultPlayerDiagnosticLoggingEnabled(Z)Z
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveHomeCardFrostedGlassEnabled(Ljava/lang/Boolean;Ljava/lang/Boolean;)Z
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveHomeHeaderBlurEnabled(Lcom/android/bilix/app/core/store/HomeHeaderBlurMode;)Z
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveHomeHeaderBlurModePreference(Ljava/lang/Integer;Ljava/lang/Boolean;)Lcom/android/bilix/app/core/store/HomeHeaderBlurMode;
-SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveLiquidGlassStrengthFromProgress(F)F
 SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveListenVideoBottomTabMigration(Ljava/util/List;Ljava/util/Set;Z)Lcom/android/bilix/app/core/store/BottomTabMigrationResult;
-SPLcom/android/bilix/app/core/store/SettingsManagerKt;->resolveStoredLiquidGlassProgress(Ljava/lang/Float;Ljava/lang/Integer;Ljava/lang/Float;Ljava/lang/Integer;)F
 SPLcom/android/bilix/app/core/store/SplashWallpaperHistoryPolicyKt;->decodeSplashWallpaperHistory(Ljava/lang/String;)Ljava/util/List;
 SPLcom/android/bilix/app/core/store/SplashWallpaperScalePolicyKt;->resolveSplashWallpaperScale(ZFF)F
 SPLcom/android/bilix/app/core/store/SplashWallpaperScalePolicyKt;->sanitizeSplashWallpaperScale(F)F
@@ -32430,8 +32411,6 @@ SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStore;->mapFrom
 SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStore;->observe(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;-><clinit>()V
 SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->getBottomBarItemLabelsPreferencesKey()Landroidx/datastore/preferences/core/Preferences$Key;
-SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->getLiquidIndicatorDynamicLengthPreferencesKey()Landroidx/datastore/preferences/core/Preferences$Key;
-SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->getLiquidIndicatorWobblePreferencesKey()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->getMiuixPredictiveBackMaxProgressPercentPreferencesKey()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->parseBottomBarItemLabels(Ljava/lang/String;)Ljava/util/Map;
 SPLcom/android/bilix/app/core/store/player/PlayerSettingsStore;-><clinit>()V
@@ -35039,13 +35018,11 @@ SPLcom/android/bilix/app/data/repository/VideoRepository;->getHomeVideosInternal
 SPLcom/android/bilix/app/data/repository/VideoRepository;->getNavInfo-IoAF18A(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/data/repository/VideoRepository;->getSubtitleCueCacheStats()Lcom/android/bilix/app/data/repository/SubtitleCueCacheStats;
 SPLcom/android/bilix/app/data/repository/VideoRepository;->init(Landroid/content/Context;)V
-SPLcom/android/bilix/app/data/repository/VideoRepository;->isHomeDataReady()Z
 SPLcom/android/bilix/app/data/repository/VideoRepository;->preloadHomeData$default(Lcom/android/bilix/app/data/repository/VideoRepository;Lkotlinx/coroutines/CoroutineScope;ILjava/lang/Object;)V
 SPLcom/android/bilix/app/data/repository/VideoRepository;->preloadHomeData(Lkotlinx/coroutines/CoroutineScope;)V
 SPLcom/android/bilix/app/data/repository/VideoRepositoryKt;->buildHomeWebFeedParams(II)Ljava/util/Map;
 SPLcom/android/bilix/app/data/repository/VideoRepositoryKt;->resolveHomeFeedWbiKeys(Lkotlin/Pair;Lcom/android/bilix/app/data/model/response/WbiImg;)Lkotlin/Pair;
 SPLcom/android/bilix/app/data/repository/VideoRepositoryKt;->shouldPrimeBuvidForHomePreload(Lcom/android/bilix/app/core/store/SettingsManager$FeedApiType;)Z
-SPLcom/android/bilix/app/data/repository/VideoRepositoryKt;->shouldReportHomeDataReadyForSplash(ZZ)Z
 SPLcom/android/bilix/app/data/repository/VideoRepositoryKt;->shouldReuseInFlightPreloadForHomeRequest(IZZ)Z
 SPLcom/android/bilix/app/data/repository/VideoRepositoryKt;->shouldStartHomePreload(ZZ)Z
 SPLcom/android/bilix/app/feature/agreement/UserAgreementGateKt$$ExternalSyntheticLambda2;-><init>(ZLandroidx/compose/animation/core/FiniteAnimationSpec;Landroidx/compose/animation/core/FiniteAnimationSpec;)V
@@ -36374,7 +36351,6 @@ SPLcom/android/bilix/app/feature/home/HomeViewModel;->todayWatchMode$lambda$0(Lc
 SPLcom/android/bilix/app/feature/home/HomeViewModel;->todayWatchPlan$lambda$0(Lcom/android/bilix/app/feature/home/HomeUiState;)Lcom/android/bilix/app/feature/home/TodayWatchPlan;
 SPLcom/android/bilix/app/feature/home/HomeViewModel;->todayWatchPluginEnabled$lambda$0(Lcom/android/bilix/app/feature/home/HomeUiState;)Z
 SPLcom/android/bilix/app/feature/home/HomeViewModel;->updateCategoryState(Lcom/android/bilix/app/feature/home/HomeCategory;Lkotlin/jvm/functions/Function1;)V
-SPLcom/android/bilix/app/feature/home/HomeViewModel;->updateFeedGridColumns(I)V
 SPLcom/android/bilix/app/feature/home/HomeViewModel;->user$lambda$0(Lcom/android/bilix/app/feature/home/HomeUiState;)Lcom/android/bilix/app/feature/home/UserState;
 SPLcom/android/bilix/app/feature/home/HomeViewModelKt$WhenMappings;-><clinit>()V
 SPLcom/android/bilix/app/feature/home/HomeViewModelKt;->access$toUiMode(Lcom/android/bilix/app/feature/plugin/TodayWatchPluginMode;)Lcom/android/bilix/app/feature/home/TodayWatchMode;
@@ -37840,7 +37816,6 @@ SPLcom/android/bilix/app/feature/home/components/LiquidGlassTuning;->getSaturati
 SPLcom/android/bilix/app/feature/home/components/LiquidGlassTuning;->getShellChromaticAberrationAmount()F
 SPLcom/android/bilix/app/feature/home/components/LiquidGlassTuning;->getSurfaceAlpha()F
 SPLcom/android/bilix/app/feature/home/components/LiquidGlassTuningKt;->lerp(FFF)F
-SPLcom/android/bilix/app/feature/home/components/LiquidGlassTuningKt;->midpointLerp(FFFF)F
 SPLcom/android/bilix/app/feature/home/components/LiquidGlassTuningKt;->resolveLiquidGlassIndicatorChromaticAberration(Lcom/android/bilix/app/feature/home/components/LiquidGlassTuning;)F
 SPLcom/android/bilix/app/feature/home/components/MaterialBackdropBlurKt$$ExternalSyntheticLambda0;-><init>(Lcom/android/bilix/app/feature/home/components/LiquidGlassTuning;Lcom/android/bilix/app/core/ui/transition/BlurRenderEffectCache;)V
 SPLcom/android/bilix/app/feature/home/components/MaterialBackdropBlurKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
