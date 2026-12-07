@@ -1123,15 +1123,6 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
         }
     }
 
-    /** Enqueue the currently loaded course episode in the existing offline manager. */
-    fun downloadCurrentEpisode(context: Context) {
-        val state = _uiState.value as? BangumiPlayerState.Success ?: return
-        downloadEpisodeWithQuality(
-            qualityId = state.quality,
-            options = DownloadOptions(),
-        )
-    }
-
     fun downloadEpisodeWithQuality(
         qualityId: Int,
         options: DownloadOptions = DownloadOptions(),

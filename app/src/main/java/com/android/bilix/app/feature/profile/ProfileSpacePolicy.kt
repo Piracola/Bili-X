@@ -235,12 +235,6 @@ fun resolveProfileSpaceWallpaperChromePalette(
     )
 }
 
-private fun calculateProfileSpaceContrast(foreground: Color, background: Color): Float {
-    val lighter = maxOf(foreground.luminance(), background.luminance())
-    val darker = minOf(foreground.luminance(), background.luminance())
-    return (lighter + 0.05f) / (darker + 0.05f)
-}
-
 fun resolveProfileSpaceHomeSections(
     favoriteFolders: List<FavFolder>,
     bangumiItems: List<FollowBangumiItem>,

@@ -248,11 +248,6 @@ private val PLUGIN_INSTALL_HTTPS_HOSTS = setOf(
     "plugins.bilipai.app"
 )
 
-internal fun resolveDrawableAspectRatio(width: Int, height: Int): Float? {
-    if (width <= 0 || height <= 0) return null
-    return width.toFloat() / height.toFloat()
-}
-
 internal fun resolveShortcutRoute(host: String): String? {
     return when (host) {
         "search" -> ScreenRoutes.Search.route

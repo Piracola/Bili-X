@@ -765,17 +765,6 @@ internal fun resolveDynamicCommentSortControlSpec(
     return DynamicCommentSortControlSpec(shared.itemWidthDp, shared.heightDp, shared.indicatorHeightDp)
 }
 
-internal fun hasDynamicCommentSortIndicatorScaleClearance(
-    containerHeightDp: Int,
-    indicatorHeightDp: Int,
-): Boolean {
-    val geometry = com.android.bilix.app.core.ui.resolveMatchedLiquidIndicatorGeometry(
-        dockHeightDp = containerHeightDp.toFloat(),
-        indicatorHeightDp = indicatorHeightDp.toFloat(),
-    )
-    return geometry.pressedHeightDp > containerHeightDp
-}
-
 /** Inline comments for dynamic detail, rendered by the detail screen's LazyColumn. */
 @Composable
 fun DynamicInlineCommentHeader(

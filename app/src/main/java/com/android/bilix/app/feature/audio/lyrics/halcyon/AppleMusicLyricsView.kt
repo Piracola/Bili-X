@@ -619,16 +619,6 @@ internal fun resolveAppleMusicLyricsTrailingPadding(
     return maxOf(minimumBottomPadding, requiredPadding)
 }
 
-internal fun resolveAppleMusicLyricsFocusOffset(
-    viewportHeightPx: Int,
-    focusOffsetRatio: Float,
-    itemHeightPx: Int
-): Int {
-    val preferredOffset = (viewportHeightPx * focusOffsetRatio.coerceIn(0f, 1f)).roundToInt()
-    val maximumOffset = (viewportHeightPx - itemHeightPx).coerceAtLeast(0)
-    return preferredOffset.coerceIn(0, maximumOffset)
-}
-
 internal fun resolveAppleMusicLyricsScrollTargetIndex(
     activeLyricIndex: Int,
     activeInterlude: AppleMusicInterlude?,

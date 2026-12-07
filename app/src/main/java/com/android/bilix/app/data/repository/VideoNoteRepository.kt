@@ -121,14 +121,6 @@ object VideoNoteRepository {
             }
         }
 
-    suspend fun getPublicNoteInfo(cvid: Long): Result<PublicVideoNoteInfoData> = withContext(Dispatchers.IO) {
-        runCatching {
-            val response = api.getPublicVideoNoteInfo(cvid)
-            if (response.code != 0) throw classifyApiError(response.code, response.message)
-            response.data ?: throw VideoNoteRepositoryError.ApiError(response.code, "公开笔记详情为空")
-        }
-    }
-
     private suspend fun loadPrivateNote(aid: Long): Pair<VideoNoteInfoData?, String?> {
         val listResponse = api.getPrivateVideoNoteIds(
             oid = aid,

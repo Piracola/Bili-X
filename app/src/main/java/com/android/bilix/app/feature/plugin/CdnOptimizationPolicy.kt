@@ -11,12 +11,6 @@ import java.security.MessageDigest
 internal const val CDN_PREFETCH_SAFE_BUFFER_MS = 15_000L
 internal const val CDN_PREFETCH_PROBE_BYTES = 32L * 1024L
 
-/** The normal profile never invents a CDN address; it only ranks playurl candidates. */
-enum class CdnOptimizationProfile {
-    SAFE_SIGNED,
-    LEGACY_EXPERIMENTAL
-}
-
 data class CdnAuthorizedCandidate(
     val url: String,
     val host: String = hostFromCdnUrl(url),

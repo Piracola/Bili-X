@@ -1550,12 +1550,6 @@ object VideoRepository {
         }
     }
 
-    suspend fun getTvCastPlayUrl(
-        aid: Long,
-        cid: Long,
-        qn: Int
-    ): String? = extractTvCastPlayableUrl(getTvCastPlayData(aid, cid, qn))
-
 
     private class EmptyPlayUrlPayloadException(val riskControl: Boolean) :
         IllegalStateException(if (riskControl) "播放接口需要安全校验，请稍后重试" else "播放接口未返回可用地址，请稍后重试")

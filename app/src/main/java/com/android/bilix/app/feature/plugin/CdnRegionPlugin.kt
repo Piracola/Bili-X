@@ -719,16 +719,6 @@ class CdnRegionPlugin : BuiltinPlugin, PlaybackCdnPlugin, CdnTransferControls {
         }
     }
 
-    private fun formatCdnLineDiagnostic(diagnostic: CdnLineDiagnostic): String {
-        return buildList {
-            diagnostic.latencyMs?.let { add("${it}ms") }
-            diagnostic.speedKbps?.let { add("${it}Kbps") }
-            add(diagnostic.statusLabel)
-            if (diagnostic.errorCount > 0) add("失败 ${diagnostic.errorCount}")
-            if (diagnostic.bufferingCount > 0) add("缓冲 ${diagnostic.bufferingCount}")
-        }.distinct().joinToString(" · ")
-    }
-
     @Composable
     private fun CdnCustomRuleEditor(
         index: Int,

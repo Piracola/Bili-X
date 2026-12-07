@@ -117,21 +117,6 @@ internal object Media3CastPlaybackController {
         }
     }
 
-    /**
-     * 为 MediaSessionService 构造统一管理本地 ExoPlayer 与远端 Google Cast 的 Media3 CastPlayer。
-     * 无 GMS Cast 运行环境时优雅回退返回原 localPlayer，不影响正常本地播放。
-     */
-    fun wrapSessionPlayerIfAvailable(context: Context, localPlayer: Player): Player {
-        return runCatching {
-            CastPlayer.Builder(context.applicationContext ?: context)
-                .setLocalPlayer(localPlayer)
-                .build()
-        }.getOrElse { error ->
-            Logger.d(TAG, "Media3 CastPlayer unavailable, keeping local player: ${error.message}")
-            localPlayer
-        }
-    }
-
     suspend fun cast(
         context: Context,
         routeId: String,

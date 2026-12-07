@@ -34,10 +34,4 @@ object FirstLaunchSetupStore {
             .apply()
     }
 
-    fun resetForReplay(context: Context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .remove(KEY_COMPLETED_VERSION)
-            .apply()
-    }
 }

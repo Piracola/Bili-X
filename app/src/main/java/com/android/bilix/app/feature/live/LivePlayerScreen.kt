@@ -627,15 +627,6 @@ private fun LiveRoomScreen(
         else showLiveFeedback("账号未登录")
     }
 
-    fun openRedPocket(info: LiveRedPocketInfo) {
-        val url = info.h5Url
-        if (url.isBlank()) {
-            showLiveFeedback("红包入口暂不可用")
-            return
-        }
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    }
-
     fun shareLiveToMessage() {
         showShareMessageSheet = true
     }
