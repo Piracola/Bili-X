@@ -109,11 +109,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * PiliPlus horizontal cards use a 16:10 cover.
- */
-internal const val RELATED_VIDEO_CARD_COVER_ASPECT_RATIO = 16f / 10f
-
 internal const val RELATED_VIDEO_GRID_COLUMNS = 1
 
 /**

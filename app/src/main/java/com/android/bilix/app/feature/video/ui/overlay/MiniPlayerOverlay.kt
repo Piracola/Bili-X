@@ -218,7 +218,6 @@ private fun MiniPlayerSessionOverlay(
             screenHeightDp = configuration.screenHeightDp,
         )
     }
-    val miniPlayerAspectRatio = adaptiveDimensions.aspectRatio
     val miniPlayerWidthDpEffective = adaptiveDimensions.widthDp
     val miniPlayerHeightDp = adaptiveDimensions.heightDp
     val miniPlayerWidth = miniPlayerWidthDpEffective.dp

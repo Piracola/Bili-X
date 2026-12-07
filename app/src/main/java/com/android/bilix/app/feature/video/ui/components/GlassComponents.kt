@@ -47,15 +47,3 @@ fun GlassCard(
         content = content
     )
 }
-
-/** Cover duration overlay. Matches the home feed shadow text, not a black capsule. */
-@Composable
-fun GlassDurationTag(
-    duration: String,
-    modifier: Modifier = Modifier
-) {
-    com.android.bilix.app.feature.home.components.cards.VideoCardCoverDurationText(
-        text = duration,
-        modifier = modifier,
-    )
-}

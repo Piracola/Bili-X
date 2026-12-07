@@ -214,9 +214,6 @@ fun resolveDanmakuSettingsPanelLayoutPolicy(
 ): DanmakuSettingsPanelLayoutPolicy {
     if (isFullscreen) {
         val availableWidthDp = (screenWidthDp - 24).coerceAtLeast(0)
-        // 模式保留入参兼容；横屏全屏统一收窄侧栏，不再铺半屏/全宽。
-        @Suppress("UNUSED_VARIABLE")
-        val ignoredMode = fullscreenWidthMode
         val resolvedWidth = (
             availableWidthDp * FULLSCREEN_DANMAKU_PANEL_WIDTH_FRACTION
             )

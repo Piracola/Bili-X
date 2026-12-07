@@ -216,13 +216,6 @@ internal fun Modifier.playerControlGlassSurface(
     )
 }
 
-/** A separate circular shell for inline transport controls. */
-@Composable
-internal fun Modifier.playerControlGlassCircularButton(): Modifier {
-    if (!LocalPlayerControlGlassEnabled.current) return this
-    return playerControlGlassSurface(LocalPlayerControlBackdrop.current, shape = CircleShape)
-}
-
 /** 竖屏相邻操作共用玻璃外壳；关闭分组时不增加布局或改变子控件参数。 */
 @Composable
 internal fun PlayerControlGlassGroup(

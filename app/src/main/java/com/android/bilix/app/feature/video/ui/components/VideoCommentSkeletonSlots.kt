@@ -10,8 +10,6 @@ import androidx.compose.ui.Modifier
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.skeleton.CommentListItemSkeleton
 
-/** 真实评论和临时骨架分开复用槽位，避免占位绘制状态带入实际内容。 */
-internal const val VIDEO_COMMENT_ITEM_CONTENT_TYPE = "video_comment_item"
 private const val VIDEO_COMMENT_SKELETON_CONTENT_TYPE = "video_comment_skeleton"
 
 private const val VIDEO_COMMENT_FADE_IN_MILLIS = 220

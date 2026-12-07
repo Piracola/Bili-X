@@ -50,8 +50,6 @@ fun FavoriteFolderSheet(
     source: AppGlassMenuSource? = LocalFavoriteFolderMenuAnchor.current?.source,
     onCreateFolder: (String, String, Boolean) -> Unit = { _, _, _ -> }
 ) {
-    @Suppress("UNUSED_VARIABLE")
-    val ignoredSource = source
     var showCreateDialog by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val sidePanel = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&

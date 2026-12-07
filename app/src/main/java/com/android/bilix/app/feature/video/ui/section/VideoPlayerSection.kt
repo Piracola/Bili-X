@@ -5998,7 +5998,6 @@ private fun VideoPlayerSectionContent(
 
     // [新增] 返回时的触感反馈
     val haptic = com.android.bilix.app.core.ui.rememberAppHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.PLAYER_GESTURES)
-    val hapticScope = rememberCoroutineScope()
 
     // 拦截系统返回事件 (仅在全屏时拦截：锁屏时提示先解锁，未锁屏时退出全屏；非全屏交给系统预测性返回)
     com.android.bilix.app.core.ui.LocalNavigationBackHandler(
