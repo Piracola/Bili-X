@@ -75,26 +75,6 @@ internal fun resolveStableLyricIndex(
     }
 }
 
-/**
- * Clamp word/line end times so karaoke fill cannot run past the next row.
- * Prevents "still singing" from bleeding into the following lyric.
- */
-internal fun normalizeLyricWordTiming(
-    words: List<com.android.bilix.app.feature.audio.lyrics.halcyon.LyricWord>,
-    lineEndMs: Long,
-): List<com.android.bilix.app.feature.audio.lyrics.halcyon.LyricWord> {
-    if (words.isEmpty()) return words
-    return words.mapIndexed { index, word ->
-        val nextStart = words.getOrNull(index + 1)?.startMs
-        val maxEnd = nextStart ?: lineEndMs
-        val end = minOf(
-            word.endMs.coerceAtLeast(word.startMs + 1L),
-            maxEnd.coerceAtLeast(word.startMs + 1L),
-        )
-        word.copy(endMs = end)
-    }
-}
-
 /** Chinese / Latin text does not need a phonetic under-line (Halcyon `needsPhoneticAnnotation`). */
 internal fun needsPhoneticAnnotation(text: String): Boolean {
     return text.any { char ->

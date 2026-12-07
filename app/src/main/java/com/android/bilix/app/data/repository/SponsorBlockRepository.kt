@@ -445,24 +445,4 @@ object SponsorBlockRepository {
         }
     }
     
-    /**
-     * 获取下一个即将到来的空降片段
-     * @param segments 片段列表
-     * @param currentPositionMs 当前播放位置（毫秒）
-     * @param lookAheadMs 提前多少毫秒提示
-     * @return 即将到来的片段，没有则返回 null
-     */
-    fun findUpcomingSegment(
-        segments: List<SponsorSegment>,
-        currentPositionMs: Long,
-        lookAheadMs: Long = 2000
-    ): SponsorSegment? {
-        val currentSeconds = currentPositionMs / 1000f
-        val lookAheadSeconds = lookAheadMs / 1000f
-        
-        return segments.find { segment ->
-            val timeToStart = segment.startTime - currentSeconds
-            timeToStart > 0 && timeToStart <= lookAheadSeconds
-        }
-    }
 }

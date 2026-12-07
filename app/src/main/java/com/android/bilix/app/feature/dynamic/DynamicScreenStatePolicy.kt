@@ -662,22 +662,6 @@ internal fun resolveDynamicActiveError(
     return if (selectedUserId != null) currentState.userError else currentState.error
 }
 
-internal fun resolveDynamicFeedStateForLoadStart(
-    currentState: DynamicUiState,
-    refresh: Boolean,
-    showLoading: Boolean
-): DynamicUiState {
-    val baseState = currentState.copy(
-        error = null,
-        errorSource = DynamicFeedErrorSource.NONE
-    )
-    return when {
-        refresh && showLoading -> baseState.copy(isLoading = true)
-        !refresh -> baseState.copy(isLoading = true)
-        else -> baseState
-    }
-}
-
 internal fun resolveDynamicFeedStateAfterSuccess(
     currentState: DynamicUiState,
     incomingItems: List<DynamicItem>,

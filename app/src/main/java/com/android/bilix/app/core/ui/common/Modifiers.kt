@@ -19,9 +19,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.hypot
 
-/** 列表场景长按复制默认超时：高于系统 ~400ms，降低滑动停留误触。 */
-internal const val LIST_LONG_PRESS_COPY_TIMEOUT_MS = 700L
-
 /**
  * 长按复制期间手指位移超过该倍数的 [touchSlop] 则取消复制（交给滚动）。
  */

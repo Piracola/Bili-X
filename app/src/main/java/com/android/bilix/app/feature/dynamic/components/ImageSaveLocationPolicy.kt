@@ -71,23 +71,3 @@ internal fun saveStreamToCustomImageSaveDirectory(
         true
     }.getOrDefault(false)
 }
-
-internal fun saveBitmapToCustomImageSaveDirectory(
-    context: Context,
-    bitmap: Bitmap,
-    fileName: String,
-    format: Bitmap.CompressFormat,
-    quality: Int,
-    mimeType: String
-): Boolean {
-    val bytes = ByteArrayOutputStream().use { output ->
-        if (!bitmap.compress(format, quality, output)) return false
-        output.toByteArray()
-    }
-    return saveBytesToCustomImageSaveDirectory(
-        context = context,
-        bytes = bytes,
-        fileName = fileName,
-        mimeType = mimeType
-    )
-}

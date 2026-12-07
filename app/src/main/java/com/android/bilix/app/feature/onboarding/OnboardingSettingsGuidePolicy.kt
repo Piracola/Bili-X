@@ -108,39 +108,3 @@ fun resolveOnboardingSettingsGuidePreset(
         )
     }
 }
-
-suspend fun applyOnboardingSettingsGuidePreset(
-    context: Context,
-    profile: OnboardingSettingsProfile
-) {
-    val preset = resolveOnboardingSettingsGuidePreset(profile)
-    applyOnboardingRecommendedUiStyle(context)
-    SettingsManager.setBottomBarFloating(context, preset.bottomBarFloating)
-    SettingsManager.setBottomBarLiquidGlassEnabled(context, preset.bottomBarLiquidGlassEnabled)
-    SettingsManager.setAndroidNativeLiquidGlassEnabled(
-        context,
-        preset.androidNativeLiquidGlassEnabled
-    )
-    SettingsManager.setBottomBarSearchEnabled(context, preset.bottomBarSearchEnabled)
-    SettingsManager.setTopTabLabelMode(context, preset.topTabLabelMode)
-    SettingsManager.setTopTabOrder(context, preset.topTabOrderIds)
-    SettingsManager.setTopTabVisibleTabs(context, preset.topTabVisibleIds)
-    SettingsManager.setHomeTopLayoutOrder(context, preset.homeTopLayoutOrder)
-    SettingsManager.setDataSaverMode(context, preset.dataSaverMode)
-    SettingsManager.setLowQualityHomeCoverInDataSaver(
-        context = context,
-        value = preset.lowQualityHomeCoverInDataSaver
-    )
-    SettingsManager.setCardTransitionEnabled(context, preset.cardTransitionEnabled)
-    // 三种首次引导方案共用轻量视觉配置；玻璃开关不改写 MD3 / Miuix 的组件样式。
-    SettingsManager.setLiveSurfaceCardTransitionEnabled(context, false)
-    SkeletonSettingsStore.setBreathingEnabled(context, false)
-    SettingsManager.setHeaderBlurEnabled(context, false)
-    SettingsManager.setBottomBarBlurEnabled(context, false)
-    SettingsManager.setVideoTransitionRealtimeBlurEnabled(context, false)
-    SettingsManager.setMiuixTransitionBlurEnabled(context, false)
-    SettingsManager.setCardAnimationEnabled(context, false)
-    SettingsManager.setUiEntranceAnimationEnabled(context, false)
-    SettingsManager.setHomeHeroCarouselEnabled(context, false)
-    SettingsManager.setHomeHeroCarouselAutoplayEnabled(context, false)
-}

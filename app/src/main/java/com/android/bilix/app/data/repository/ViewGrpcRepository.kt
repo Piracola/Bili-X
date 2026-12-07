@@ -53,30 +53,6 @@ internal object ViewGrpcRepository {
             }
         }
 
-    suspend fun getBgmRecommendVideos(
-        musicId: String,
-        aid: Long,
-        cid: Long,
-        page: Int = 1,
-        pageSize: Int = 5
-    ): Result<List<BgmRecommendVideo>> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val response = NetworkModule.api.getBgmRecommendList(
-                    musicId = musicId,
-                    aid = aid,
-                    cid = cid,
-                    pn = page,
-                    ps = pageSize
-                )
-                check(response.code == 0) { response.message.ifBlank { "推荐视频加载失败 (${response.code})" } }
-                response.data?.list.orEmpty()
-            }.onFailure { e ->
-                if (e is CancellationException) throw e
-                Logger.w(TAG, "BGM recommend API failed: ${e.message}")
-            }
-        }
-
     suspend fun getAllBgmRecommendVideos(musicId: String): Result<List<BgmRecommendVideo>> =
         withContext(Dispatchers.IO) {
             runCatching {

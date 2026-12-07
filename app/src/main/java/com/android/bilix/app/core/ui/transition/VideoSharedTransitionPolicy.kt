@@ -67,7 +67,6 @@ internal data class VideoHeroMotionSpec(
     val cancelSpatialSpec: Easing get() = VIDEO_CARD_SPATIAL_EASING
     val predictiveSeekSpec: Easing get() = LinearEasing
     val effectsEasing: Easing get() = LinearEasing // progress is already eased by the owner
-    val handoffTimeline get() = VideoCardTransitionVisualTimeline
     val commitStiffness: Float get() = stiffness(returnDurationMillis)
     val cancelStiffness: Float get() = stiffness(cancelDurationMillis)
 

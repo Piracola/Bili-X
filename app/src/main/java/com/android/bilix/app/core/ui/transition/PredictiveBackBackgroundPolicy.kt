@@ -72,8 +72,6 @@ internal fun resolvePredictiveBackGestureBlurProgress(
     backProgress: Float,
     routeTransition: BiliPaiNavRouteTransition? = null,
 ): Float {
-    @Suppress("UNUSED_PARAMETER")
-    val ignoredTransition = routeTransition
     val clamped = backProgress.coerceIn(0f, 1f)
     // 1:1 跟手线性渐变：手指拖出多少比例，底层模糊就线性退去多少；反向推回则等比恢复，手感丝滑连贯。
     return 1f - clamped

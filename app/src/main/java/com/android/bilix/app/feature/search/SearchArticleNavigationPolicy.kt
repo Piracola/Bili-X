@@ -43,28 +43,6 @@ internal fun resolveArticleNavigationTargetFromRedirect(
     return ArticleNavigationTarget.NativeArticle(articleId = articleId)
 }
 
-internal suspend fun resolveArticleWebUrl(articleId: Long): String? {
-    val fallbackUrl = buildArticleWebUrl(articleId) ?: return null
-    return withContext(Dispatchers.IO) {
-        runCatching {
-            val client = NetworkModule.okHttpClient.newBuilder()
-                .followRedirects(false)
-                .followSslRedirects(false)
-                .build()
-            val request = Request.Builder()
-                .url(fallbackUrl)
-                .method("HEAD", null)
-                .build()
-            client.newCall(request).execute().use { response ->
-                resolveArticleWebUrlFromRedirect(
-                    articleId = articleId,
-                    redirectUrl = response.header("Location")
-                )
-            }
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(fallbackUrl)
-    }
-}
-
 /** 原生入口只依赖已知内容 ID，不等待网页重定向。 */
 internal fun resolveArticleNavigationTarget(articleId: Long): ArticleNavigationTarget? {
     if (articleId <= 0L) return null

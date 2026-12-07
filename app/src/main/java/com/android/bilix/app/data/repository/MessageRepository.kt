@@ -638,17 +638,6 @@ object MessageRepository {
         }
     }
 
-    suspend fun sendShareMessage(
-        receiverId: Long,
-        receiverType: Int,
-        content: String,
-    ): Result<SendMessageData> = sendMessage(
-        receiverId = receiverId,
-        receiverType = receiverType,
-        msgType = 7,
-        content = content,
-    )
-
     suspend fun withdrawMessage(
         receiverId: Long,
         msgKey: Long,

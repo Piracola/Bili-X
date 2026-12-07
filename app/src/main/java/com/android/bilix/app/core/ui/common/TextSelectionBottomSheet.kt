@@ -305,19 +305,3 @@ fun TextSelectionBottomSheet(
     }
 }
 }
-
-/**
- * 兼容旧命名别名
- */
-@Composable
-fun CopySelectionBottomSheet(
-    text: String,
-    title: String? = null,
-    onDismiss: () -> Unit,
-) {
-    TextSelectionBottomSheet(
-        text = text,
-        title = title,
-        onDismiss = onDismiss,
-    )
-}
