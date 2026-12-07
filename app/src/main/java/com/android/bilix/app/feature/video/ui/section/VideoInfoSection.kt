@@ -716,11 +716,8 @@ fun VideoTitleWithDesc(
 
         // 各材质共用：在线人数紧跟发布时间，作为同一组参与流式测量。
         // AI/笔记独立占据统计区右侧，不能覆盖文字；窄窗口可将时间与人数整组换行。
-        val statsTextStyle = if (isMaterial3) {
-            MaterialTheme.typography.labelSmall
-        } else {
-            MaterialTheme.typography.labelMedium
-        }
+        // 2026-12-07 字号对齐：统计文字两套主题统一 labelSmall（11sp）。
+        val statsTextStyle = MaterialTheme.typography.labelSmall
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

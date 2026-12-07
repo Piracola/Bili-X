@@ -30,7 +30,7 @@ internal fun currentAppTextStyle(): TextStyle = LocalAppTextStyleOverride.curren
 
 /**
  * 为容器内未显式传 `style` 的 [AppText] 与原生 `Text` 同步提供槽位字阶，
- * 避免 Miuix 下回落到 17sp `main`。
+ * 避免 Miuix 下回落到 `main`（16sp，与 MD3 bodyLarge 一致）。
  */
 @Composable
 fun ProvideAppTextStyle(
@@ -50,34 +50,26 @@ fun ProvideAppTextStyle(
 }
 
 internal fun resolveCompactChipBaseTextStyle(
-    uiStyle: AppUiStyle,
     typography: androidx.compose.material3.Typography,
-): TextStyle = when (uiStyle) {
-    AppUiStyle.MIUIX -> typography.bodySmall
-    AppUiStyle.MATERIAL3 -> typography.labelLarge
-}
+): TextStyle = typography.labelLarge
 
 /**
- * 紧凑标签/筛选芯片的基准字阶：
- * Miuix 的 `labelLarge` 对应 17sp `button`，而紧凑芯片与轮廓标签应走 `body2`（14sp）；
- * Material 3 保留标准 `labelLarge`（14sp）。
+ * 紧凑标签/筛选芯片的基准字阶：两套主题统一使用 14sp `labelLarge`。
+ * （2026-12-07 字号对齐后 Miuix 的 `labelLarge` 不再对应 17sp `button`。）
  */
 @Composable
 @ReadOnlyComposable
 fun appCompactChipBaseTextStyle(): TextStyle = resolveCompactChipBaseTextStyle(
-    uiStyle = LocalAppUiStyle.current,
     typography = MaterialTheme.typography,
 )
 
 /**
  * 面板/设置分组小标题及紧凑胶囊的基准字阶：
- * 与 [appCompactChipBaseTextStyle] 共用同一套材质语义映射（Miuix 14sp `body2`/`subtitle`、
- * Material 3 14sp `labelLarge`），避免在 Miuix 下落入 17sp `button`。
+ * 与 [appCompactChipBaseTextStyle] 共用同一套语义映射（两套主题均为 14sp `labelLarge`）。
  */
 @Composable
 @ReadOnlyComposable
 fun appSectionLabelTextStyle(): TextStyle = resolveCompactChipBaseTextStyle(
-    uiStyle = LocalAppUiStyle.current,
     typography = MaterialTheme.typography,
 )
 

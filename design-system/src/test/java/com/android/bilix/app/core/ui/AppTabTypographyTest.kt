@@ -1,16 +1,16 @@
 package com.android.bilix.app.core.ui
 
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.BiliMiuixTypography
 import com.android.bilix.app.core.theme.Md3Typography
-import com.android.bilix.app.core.ui.components.AppTagChipSize
-import com.android.bilix.app.core.ui.components.resolveAppTagChipMetrics
+import com.android.bilix.app.core.theme.resolveMiuixTextStyles
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import top.yukonga.miuix.kmp.theme.TextStyles
 
 class AppTabTypographyTest {
     @Test
@@ -24,19 +24,44 @@ class AppTabTypographyTest {
     }
 
     @Test
-    fun `miuix primary tabs align with body1 while compact chips align with body2`() {
-        assertEquals(16.sp, BiliMiuixTypography.bodyMedium.fontSize)
-        assertEquals(13.sp, BiliMiuixTypography.labelMedium.fontSize)
-
-        val miuixChipBase = resolveCompactChipBaseTextStyle(AppUiStyle.MIUIX, BiliMiuixTypography)
-        val md3ChipBase = resolveCompactChipBaseTextStyle(AppUiStyle.MATERIAL3, Md3Typography)
-        assertEquals(14.sp, miuixChipBase.fontSize)
-        assertEquals(14.sp, md3ChipBase.fontSize)
-
-        val standardChipMetrics = resolveAppTagChipMetrics(AppTagChipSize.STANDARD)
-        assertTrue(
-            (miuixChipBase.fontSize * standardChipMetrics.fontScale).value < BiliMiuixTypography.bodySmall.fontSize.value,
-            "Miuix 标签字号必须小于正文 body2（14sp），避免继承 button 17sp 造成反超",
+    fun `miuix typography shares the md3 default scale`() {
+        // 2026-12-07 字号对齐：MIUI X 主题与 Android 原生主题共用同一套字号、行高、字距与字重。
+        val md3Slots = listOf(
+            Md3Typography.displayLarge, Md3Typography.displayMedium, Md3Typography.displaySmall,
+            Md3Typography.headlineLarge, Md3Typography.headlineMedium, Md3Typography.headlineSmall,
+            Md3Typography.titleLarge, Md3Typography.titleMedium, Md3Typography.titleSmall,
+            Md3Typography.bodyLarge, Md3Typography.bodyMedium, Md3Typography.bodySmall,
+            Md3Typography.labelLarge, Md3Typography.labelMedium, Md3Typography.labelSmall,
         )
+        val miuixSlots = listOf(
+            BiliMiuixTypography.displayLarge, BiliMiuixTypography.displayMedium,
+            BiliMiuixTypography.displaySmall,
+            BiliMiuixTypography.headlineLarge, BiliMiuixTypography.headlineMedium,
+            BiliMiuixTypography.headlineSmall,
+            BiliMiuixTypography.titleLarge, BiliMiuixTypography.titleMedium,
+            BiliMiuixTypography.titleSmall,
+            BiliMiuixTypography.bodyLarge, BiliMiuixTypography.bodyMedium,
+            BiliMiuixTypography.bodySmall,
+            BiliMiuixTypography.labelLarge, BiliMiuixTypography.labelMedium,
+            BiliMiuixTypography.labelSmall,
+        )
+        assertEquals(md3Slots.map { it.fontSize }, miuixSlots.map { it.fontSize })
+        assertEquals(md3Slots.map { it.lineHeight }, miuixSlots.map { it.lineHeight })
+        assertEquals(md3Slots.map { it.letterSpacing }, miuixSlots.map { it.letterSpacing })
+        assertEquals(md3Slots.map { it.fontWeight }, miuixSlots.map { it.fontWeight })
+
+        // Theme.kt 实际消费的入口：原生 Miuix 组件字阶同样必须一致。
+        val md3Roles = resolveMiuixTextStyles(AppUiStyle.MATERIAL3).roles()
+        val miuixRoles = resolveMiuixTextStyles(AppUiStyle.MIUIX).roles()
+        assertEquals(md3Roles.map { it.fontSize }, miuixRoles.map { it.fontSize })
+        assertEquals(md3Roles.map { it.lineHeight }, miuixRoles.map { it.lineHeight })
+
+        // 紧凑芯片统一走 labelLarge（14sp）。
+        assertEquals(14.sp, resolveCompactChipBaseTextStyle(BiliMiuixTypography).fontSize)
     }
+
+    private fun TextStyles.roles(): List<TextStyle> = listOf(
+        main, paragraph, body1, body2, button, footnote1, footnote2,
+        headline1, headline2, subtitle, title1, title2, title3, title4,
+    )
 }
