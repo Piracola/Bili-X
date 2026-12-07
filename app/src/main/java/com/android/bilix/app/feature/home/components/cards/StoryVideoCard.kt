@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -168,9 +167,7 @@ internal fun StoryVideoCard(
     val viewText = remember(video.stat.view) { FormatUtils.formatStat(video.stat.view.toLong()) }
     val danmakuText = remember(video.stat.danmaku) { FormatUtils.formatStat(video.stat.danmaku.toLong()) }
     val showDurationOnCover = homeDurationStyle == HomeDurationStyle.OVERLAY_TEXT_ONLY
-    val coverOverlayTextStyle = remember {
-        TextStyle(shadow = resolveVideoCardCoverOverlayTextShadow())
-    }
+    val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
     val scrollLitePolicy = remember {
         resolveStoryVideoCardScrollLiteVisualPolicy(
             scrollLiteModeEnabled = false
@@ -519,9 +516,7 @@ internal fun StoryVideoCard(
                 AppText(
                     text = durationText,
                     color = MediaContrastPalette.Foreground,
-                    style = contentTypography.coverBadge
-                        .copy(fontWeight = FontWeight.Medium)
-                        .merge(coverOverlayTextStyle),
+                    style = coverOverlayTextStyle,
                     maxLines = 1,
                     softWrap = false,
                     textAlign = TextAlign.Center,

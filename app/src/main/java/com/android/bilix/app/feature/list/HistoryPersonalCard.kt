@@ -40,8 +40,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
@@ -60,7 +58,6 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppLinearProgressIndicator
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.feedContentTypography
 import com.android.bilix.app.core.ui.skeleton.ContentSkeletonBlock
 import com.android.bilix.app.core.ui.skeleton.rememberContentSkeletonBlockColor
 import com.android.bilix.app.core.ui.skeleton.rememberContentSkeletonPulseState
@@ -77,7 +74,7 @@ import com.android.bilix.app.core.util.CardPositionManager
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.HistoryBusiness
 import com.android.bilix.app.data.model.response.HistoryItem
-import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayTextShadow
+import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoCardFrame
 import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
 import com.android.bilix.app.feature.personal.PersonalCardSelectMask
@@ -245,9 +242,7 @@ internal fun HistoryPersonalCard(
     }
     val triggerClick = contentContainer?.onClick ?: legacyTriggerClick
 
-    val coverOverlayTextStyle = remember {
-        TextStyle(shadow = resolveVideoCardCoverOverlayTextShadow())
-    }
+    val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
     val contentTypography = com.android.bilix.app.feature.home.components.cards.horizontalVideoCardTypography()
     val owner = video.owner.name.takeIf { it.isNotBlank() }
         ?: if (item.business == HistoryBusiness.PGC) "番剧" else "未知作者"
@@ -342,7 +337,7 @@ internal fun HistoryPersonalCard(
                 AppText(
                     text = resolveHistoryProgressLabel(item.progress, video.duration),
                     color = MediaContrastPalette.Foreground,
-                    style = contentTypography.coverBadge.merge(coverOverlayTextStyle),
+                    style = coverOverlayTextStyle,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
                 )
                 if (progressState.showProgressBar) {
@@ -393,9 +388,7 @@ internal fun HistoryPersonalCard(
             AppText(
                 text = resolveHistoryProgressLabel(progressState.progressSec, video.duration),
                 color = MediaContrastPalette.Foreground,
-                style = feedContentTypography().coverBadge
-                    .copy(fontWeight = FontWeight.Medium)
-                    .merge(coverOverlayTextStyle),
+                style = coverOverlayTextStyle,
                 maxLines = 1,
                 tapToCopyEnabled = false,
                 modifier = Modifier

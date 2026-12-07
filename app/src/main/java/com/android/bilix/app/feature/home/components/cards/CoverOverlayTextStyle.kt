@@ -10,9 +10,9 @@ import com.android.bilix.app.core.ui.feedContentTypography
 /*
  * 封面叠字（播放量 / 弹幕 / 时长 / 角标）的统一来源。
  *
- * 首页、动态页、空间页此前各写一套：首页走 feedContentTypography().coverBadge，
- * 动态页手拼 labelSmall.fontSize + Bold，空间页 labelSmall.merge(shadow)。
- * 三处都没有字号封顶，系统大字号下封面上的小字会被撑到吃掉省略号。
+ * 首页、动态页、空间页的封面叠字都从这里取（coverBadge 角色 + 轻阴影 + 字号封顶），
+ * 不再各自手拼 labelSmall 字号或单独套一层阴影；没有字号封顶时，
+ * 系统大字号下封面上的小字会被撑到吃掉省略号。
  *
  * 这里把「角色 + 轻阴影 + 字号封顶」收敛成一处，字形规则（tabular 数字、字重）
  * 仍由 design-tokens 的 FeedContentTextRoles.coverBadge 唯一维护。
@@ -63,17 +63,6 @@ internal fun resolveCoverOverlayTextStyle(base: TextStyle, fontScale: Float): Te
 internal fun rememberCoverOverlayTextStyle(withShadow: Boolean = true): TextStyle {
     val fontScale = LocalDensity.current.fontScale
     val base = feedContentTypography().coverBadge
-    return remember(base, fontScale, withShadow) {
-        val capped = resolveCoverOverlayTextStyle(base, fontScale)
-        if (withShadow) capped.copy(shadow = resolveVideoCardCoverOverlayTextShadow()) else capped
-    }
-}
-
-/** 封面统计行（播放 / 弹幕）：statistic 角色 + 封顶，可选轻阴影。 */
-@Composable
-internal fun rememberCoverStatisticTextStyle(withShadow: Boolean = true): TextStyle {
-    val fontScale = LocalDensity.current.fontScale
-    val base = feedContentTypography().statistic
     return remember(base, fontScale, withShadow) {
         val capped = resolveCoverOverlayTextStyle(base, fontScale)
         if (withShadow) capped.copy(shadow = resolveVideoCardCoverOverlayTextShadow()) else capped
