@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/LiveModels.kt
 package com.android.bilix.app.data.model.response
 
 import kotlinx.serialization.SerialName
@@ -11,7 +10,7 @@ import kotlinx.serialization.json.JsonNames
  * 从 ListModels.kt 拆分出来，提高代码可维护性
  */
 
-// --- 直播列表 Response ---
+// 直播列表 Response
 @Serializable
 data class LiveResponse(
     val code: Int = 0,
@@ -120,7 +119,7 @@ data class LiveRoom(
     }
 }
 
-// --- 直播播放 URL Response ---
+// 直播播放 URL Response
 @Serializable
 data class LivePlayUrlResponse(
     val code: Int = 0,
@@ -191,7 +190,7 @@ data class LiveQuality(
     val desc: String = ""
 )
 
-// --- 关注的直播 Response ---
+// 关注的直播 Response
 @Serializable
 data class FollowedLiveResponse(
     val code: Int = 0,
@@ -312,7 +311,7 @@ data class FollowedLiveRoom(
     }
 }
 
-// --- 直播分区列表 Response ---
+// 直播分区列表 Response
 @Serializable
 data class LiveAreaListResponse(
     val code: Int = 0,
@@ -412,7 +411,7 @@ data class LiveContributionMedalInfo(
     val level: Int = 0
 )
 
-// --- 直播间初始化/详情 Response ---
+// 直播间初始化/详情 Response
 @Serializable
 data class LiveRoomInitResponse(
     val code: Int = 0,

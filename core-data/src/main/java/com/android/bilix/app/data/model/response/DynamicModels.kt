@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/DynamicModels.kt
 package com.android.bilix.app.data.model.response
 
 import kotlinx.serialization.SerialName
@@ -26,7 +25,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * API: x/polymer/web-dynamic/v1/feed/all
  */
 
-// --- 顶层响应 ---
+// 顶层响应
 @Serializable
 data class DynamicFeedResponse(
     val code: Int = 0,
@@ -175,7 +174,7 @@ data class TopicDynamicCardItem(
     val topicType: String = ""
 )
 
-// --- 动态卡片 ---
+// 动态卡片
 @Serializable
 data class DynamicItem(
     val id_str: String = "",
@@ -185,7 +184,7 @@ data class DynamicItem(
     @Serializable(with = DynamicModulesFlexibleSerializer::class)
     val modules: DynamicModules = DynamicModules(),
     val orig: DynamicItem? = null,  //  转发动态的原始内容
-    val basic: DynamicBasic? = null  //  [新增] 评论区参数
+    val basic: DynamicBasic? = null  // 评论区参数
 )
 
 object DynamicModulesFlexibleSerializer : KSerializer<DynamicModules> {
@@ -888,7 +887,7 @@ object DynamicModulesFlexibleSerializer : KSerializer<DynamicModules> {
 
 }
 
-//  [新增] 动态基础信息 - 包含评论区参数
+// 动态基础信息 - 包含评论区参数
 @Serializable
 data class DynamicBasic(
     val comment_id_str: String = "",   // 评论区 oid
@@ -896,7 +895,7 @@ data class DynamicBasic(
     val rid_str: String = ""           // 资源 id
 )
 
-// --- 动态模块集合 ---
+// 动态模块集合
 @Serializable
 data class DynamicModules(
     val module_author: DynamicAuthorModule? = null,
@@ -952,7 +951,7 @@ data class DynamicDisputeModule(
     val jump_url: String = ""
 )
 
-// --- 评论互动设置（评论精选 / 评论开关） ---
+// 评论互动设置（评论精选 / 评论开关）
 // API: x/v2/reply/subject/interaction-status
 @Serializable
 data class ReplyInteractionResponse(
@@ -1004,7 +1003,7 @@ data class DynamicAuthorUpdateItem(
     @SerialName("has_update") val hasUpdate: Boolean? = null
 )
 
-// --- 关注 UP 列表（含未读标记，供 UP 列表红点） ---
+// 关注 UP 列表（含未读标记，供 UP 列表红点）
 // API: dynamic_svr/v1/dynamic_svr/w_dyn_uplist
 @Serializable
 data class UplistResponse(
@@ -1036,7 +1035,7 @@ data class UplistUserInfo(
     val face: String = ""
 )
 
-// --- 发布纯文本动态响应（防 shadow-ban 校验用） ---
+// 发布纯文本动态响应（防 shadow-ban 校验用）
 // API: dynamic_svr/v1/dynamic_svr/create
 @Serializable
 data class DynamicCreateResponse(
@@ -1085,7 +1084,7 @@ data class DynamicThreePointParams(
     val type: Int = 0
 )
 
-// --- 作者模块 ---
+// 作者模块
 @Serializable
 data class DynamicAuthorModule(
     val mid: Long = 0,
@@ -1133,7 +1132,7 @@ data class DynamicDecorationFan(
     val displayNumber: String get() = num_str?.takeIf { it.isNotBlank() } ?: num_desc.orEmpty()
 }
 
-// --- 内容模块 ---
+// 内容模块
 @Serializable
 data class DynamicContentModule(
     val desc: DynamicDesc? = null,
@@ -1371,7 +1370,7 @@ data class EmojiInfo(
     val text: String = ""
 )
 
-// --- 主要内容 (视频/图片/直播/图文) ---
+// 主要内容 (视频/图片/直播/图文)
 @Serializable
 data class DynamicMajor(
     val type: String = "", // MAJOR_TYPE_ARCHIVE, MAJOR_TYPE_DRAW, MAJOR_TYPE_LIVE_RCMD, MAJOR_TYPE_OPUS, MAJOR_TYPE_NONE
@@ -1381,8 +1380,8 @@ data class DynamicMajor(
     val draw: DrawMajor? = null, // 图片
     val live_rcmd: LiveRcmdMajor? = null, //  直播推荐
     val live: LiveMajor? = null, // DYNAMIC_TYPE_LIVE
-    val opus: OpusMajor? = null, //  [新增] 图文动态 (新版格式)
-    val ugc_season: UgcSeasonMajor? = null, // [新增] 合集
+    val opus: OpusMajor? = null, // 图文动态 (新版格式)
+    val ugc_season: UgcSeasonMajor? = null, // 合集
     val medialist: MedialistMajor? = null,
     val courses: CoursesMajor? = null,
     val subscription_new: SubscriptionNewMajor? = null,
@@ -1392,7 +1391,7 @@ data class DynamicMajor(
     val upower_common: UpowerCommonMajor? = null
 )
 
-//  [新增] 图文动态 (MAJOR_TYPE_OPUS) - B站新版图文格式
+// 图文动态 (MAJOR_TYPE_OPUS) - B站新版图文格式
 @Serializable
 data class OpusMajor(
     val jump_url: String = "",
@@ -1578,7 +1577,7 @@ data class LiveRcmdMajor(
     val content: String = "" // JSON string，需要解析
 )
 
-//  [新增] 合集/剧集 (MAJOR_TYPE_UGC_SEASON)
+// 合集/剧集 (MAJOR_TYPE_UGC_SEASON)
 @Serializable
 data class UgcSeasonMajor(
     @Serializable(with = FlexibleLongSerializer::class)
@@ -1595,7 +1594,7 @@ data class UgcSeasonMajor(
     val stat: UgcSeasonStat = UgcSeasonStat(),
     val archive: ArchiveMajor? = null, // 播放第一集或最新一集
     @Serializable(with = FlexibleLongSerializer::class)
-    val mid: Long = 0 // [新增] UP主真实mid
+    val mid: Long = 0 // UP主真实mid
 )
 
 @Serializable
@@ -1670,7 +1669,7 @@ data class ArticleMajor(
     val label: String = ""
 )
 
-// --- 统计模块 ---
+// 统计模块
 @Serializable
 data class DynamicStatModule(
     val comment: StatItem = StatItem(),
@@ -1695,7 +1694,7 @@ data class StatItem(
     val status: Boolean = false,
 )
 
-// --- 动态类型枚举 ---
+// 动态类型枚举
 enum class DynamicType(val apiValue: String) {
     VIDEO("DYNAMIC_TYPE_AV"),
     PGC("DYNAMIC_TYPE_PGC"),
@@ -1703,8 +1702,8 @@ enum class DynamicType(val apiValue: String) {
     WORD("DYNAMIC_TYPE_WORD"),
     FORWARD("DYNAMIC_TYPE_FORWARD"),
     LIVE("DYNAMIC_TYPE_LIVE_RCMD"),
-    OPUS("DYNAMIC_TYPE_DRAW"),  //  [新增] 图文动态 (使用 DRAW 类型，但 major 为 opus)
-    UGC_SEASON("DYNAMIC_TYPE_UGC_SEASON"), // [新增] 合集/剧集
+    OPUS("DYNAMIC_TYPE_DRAW"),  // 图文动态 (使用 DRAW 类型，但 major 为 opus)
+    UGC_SEASON("DYNAMIC_TYPE_UGC_SEASON"), // 合集/剧集
     UNKNOWN("UNKNOWN");
     
     companion object {

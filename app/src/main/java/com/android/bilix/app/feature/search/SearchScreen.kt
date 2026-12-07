@@ -1420,7 +1420,7 @@ fun SearchScreen(
                 hasBackdrop = searchChromeBackdrop != null,
             ) && !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
             val searchFadeActive = appThemeConfig.progressiveTopFadeEnabled && !headerBlurEnabled
-            // --- 列表内容层 ---
+            // 列表内容层
             if (state.showResults) {
                 AppScaffold(
                     modifier = Modifier

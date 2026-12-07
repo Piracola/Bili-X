@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-// ==================== 未读私信数 ====================
+// 未读私信数
 
 @Serializable
 data class MessageUnreadResponse(
@@ -33,7 +33,7 @@ data class MessageUnreadData(
     val custom_unread: Int = 0        // 未读客服消息数
 )
 
-// ==================== 会话列表 ====================
+// 会话列表
 
 @Serializable
 data class SessionListResponse(
@@ -179,7 +179,7 @@ data class MessageSessionPushData(
     val show_push_setting: Int = 0
 )
 
-// ==================== 私信消息记录 ====================
+// 私信消息记录
 
 @Serializable
 data class MessageHistoryResponse(
@@ -225,7 +225,7 @@ data class EmoteInfo(
     val size: Int = 1                   // 表情尺寸：1=小, 2=大
 )
 
-// ==================== 发送私信 ====================
+// 发送私信
 
 @Serializable
 data class SendMessageResponse(
@@ -250,7 +250,7 @@ data class KeyHitInfo(
     val rule_id: Int = 0
 )
 
-// ==================== 消息中心顶部未读 ====================
+// 消息中心顶部未读
 
 @Serializable
 data class MessageFeedUnreadResponse(
@@ -270,7 +270,7 @@ data class MessageFeedUnreadData(
     val sysMsg: Int = 0
 )
 
-// ==================== 回复我的 / @我 / 收到的赞 ====================
+// 回复我的 / @我 / 收到的赞
 
 @Serializable
 data class MessageFeedCursor(
@@ -469,7 +469,7 @@ data class MessageFeedLikeContent(
     val nativeUri: String = ""
 )
 
-// ==================== 系统通知 ====================
+// 系统通知
 
 @Serializable
 data class SystemNoticeResponse(

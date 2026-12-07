@@ -75,7 +75,7 @@ data class PollData(
     val message: String = ""
 )
 
-// ==========  TV 端登录响应模型 ==========
+// TV 端登录响应模型
 
 // TV 端二维码申请响应
 @Serializable
@@ -138,7 +138,7 @@ data class TvTokenRefreshResponse(
     val data: TvTokenRefreshData? = null
 )
 
-//  [新增] Token 刷新数据
+// Token 刷新数据
 @Serializable
 data class TvTokenRefreshData(
     val mid: Long = 0,

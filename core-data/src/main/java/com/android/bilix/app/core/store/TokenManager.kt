@@ -1,4 +1,3 @@
-// 文件路径: core/store/TokenManager.kt
 package com.android.bilix.app.core.store
 
 import android.content.Context
@@ -127,14 +126,14 @@ object TokenManager {
     }
 
 
-    //  [新增] SharedPreferences 备份，解决冷启动时 DataStore 异步加载慢导致 ApiClient 无 Cookie 的问题
+    // SharedPreferences 备份，解决冷启动时 DataStore 异步加载慢导致 ApiClient 无 Cookie 的问题
     private const val SP_NAME = "token_backup_sp"
     private const val SP_KEY_SESS = "sessdata_backup"
     private const val SP_KEY_BUVID = "buvid3_backup"
     private const val SP_KEY_CSRF = "bili_jct_backup"  //  新增 CSRF 持久化
     private const val SP_KEY_MID = "mid_backup"        //  新增 MID 持久化
-    private const val SP_KEY_ACCESS_TOKEN = "access_token_backup"  //  [新增] APP access_token
-    private const val SP_KEY_REFRESH_TOKEN = "refresh_token_backup"  //  [新增] APP refresh_token
+    private const val SP_KEY_ACCESS_TOKEN = "access_token_backup"  // APP access_token
+    private const val SP_KEY_REFRESH_TOKEN = "refresh_token_backup"  // APP refresh_token
     private const val SP_KEY_ACCESS_TOKEN_PLATFORM = "access_token_platform_backup"
 
     const val ACCESS_TOKEN_PLATFORM_TV = "tv"
@@ -145,31 +144,31 @@ object TokenManager {
     var sessDataCache: String? = null
         private set
 
-    //  [修复]：移除了 private set，允许 ApiClient 生成临时 ID 后写入
+    // 移除了 private set，允许 ApiClient 生成临时 ID 后写入
     @Volatile
     var buvid3Cache: String? = null
         get() = com.android.bilix.app.core.network.AccountCookieStore.cachedCookie(sessDataCache, "buvid3") ?: field
     
-    //  [新增] VIP 状态缓存 (1=有效大会员, 0=非VIP)
+    // VIP 状态缓存 (1=有效大会员, 0=非VIP)
     @Volatile
     var isVipCache: Boolean = false
     
-    //  [新增] CSRF Token 缓存 (bili_jct)
+    // CSRF Token 缓存 (bili_jct)
     @Volatile
     var csrfCache: String? = null
         get() = com.android.bilix.app.core.network.AccountCookieStore.cachedCookie(sessDataCache, "bili_jct") ?: field
     
-    //  [新增] 用户 MID 缓存
+    // 用户 MID 缓存
     @Volatile
     var midCache: Long? = null
         private set
     
-    //  [新增] APP access_token - 用于调用 APP API 获取高画质视频流
+    // APP access_token - 用于调用 APP API 获取高画质视频流
     @Volatile
     var accessTokenCache: String? = null
         private set
     
-    //  [新增] APP refresh_token - 用于刷新 access_token
+    // APP refresh_token - 用于刷新 access_token
     @Volatile
     var refreshTokenCache: String? = null
         private set
@@ -214,7 +213,7 @@ object TokenManager {
                     val dsSess = prefs[SESSDATA_KEY]?.let(SessionStorageCipher::decrypt)
                     val dsBuvid = prefs[BUVID3_KEY]?.let(SessionStorageCipher::decrypt)
 
-                    // 更新内存 -  [修复] 只有 DataStore 有值时才更新，避免覆盖 SP 的备份值
+                    // 更新内存 - 只有 DataStore 有值时才更新，避免覆盖 SP 的备份值
                     if (!dsSess.isNullOrEmpty() && dsSess != sessDataCache) {
                         synchronized(this@TokenManager) {
                             sessDataCache = dsSess
@@ -294,7 +293,7 @@ object TokenManager {
         )
     }
     
-    //  [新增] 保存 CSRF Token
+    // 保存 CSRF Token
     suspend fun saveCsrf(context: Context, csrf: String) {
         val normalized = csrf.trim()
         synchronized(this) { csrfCache = normalized.ifBlank { null } }
@@ -340,7 +339,7 @@ object TokenManager {
         accountIdentity.value
     }
     
-    //  [新增] 保存 APP access_token 和 refresh_token - 高画质鉴权登录后调用
+    // 保存 APP access_token 和 refresh_token - 高画质鉴权登录后调用
     suspend fun saveAccessToken(
         context: Context,
         accessToken: String,
@@ -505,7 +504,7 @@ object TokenManager {
                 csrfCache = null
                 midCache = null
                 isVipCache = false
-                accessTokenCache = null  //  [新增] 清除 access_token
+                accessTokenCache = null  // 清除 access_token
                 refreshTokenCache = null
                 accessTokenPlatformCache = ACCESS_TOKEN_PLATFORM_TV
                 lastNotificationPreferences = null

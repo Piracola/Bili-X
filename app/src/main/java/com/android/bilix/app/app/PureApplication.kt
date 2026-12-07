@@ -704,7 +704,6 @@ class PureApplication : Application(), SingletonImageLoader.Factory, ComponentCa
     }
     
     // 响应系统内存警告
-    //
     // 关键取舍：UI_HIDDEN 只代表「用户切到桌面/多任务」，不是内存吃紧。此处不再清理任何缓存
     // ——后台预算收敛由 backgroundImageTrimListener 统一负责。否则用户切回前台时，封面要重新
     // 磁盘解码、代表色要重新聚类、请求要重新握手，正好和底栏切页动画抢主线程。

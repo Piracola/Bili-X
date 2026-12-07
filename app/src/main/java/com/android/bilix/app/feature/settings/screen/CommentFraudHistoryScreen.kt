@@ -404,7 +404,7 @@ private fun CommentFraudItemCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
 
-            // --- 顶部信息栏：发送时间 + 源ID/BV号 + 检测状态 ---
+            // 顶部信息栏：发送时间 + 源ID/BV号 + 检测状态
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -445,7 +445,7 @@ private fun CommentFraudItemCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // --- 评论正文内容 (点击复制/展开) ---
+            // 评论正文内容 (点击复制/展开)
             AppText(
                 text = record.message,
                 style = MaterialTheme.typography.bodyMedium,
@@ -453,7 +453,7 @@ private fun CommentFraudItemCard(
                 modifier = Modifier.clickable { onCopyMessage() }
             )
 
-            // --- 展开后的全息元数据区块 ---
+            // 展开后的全息元数据区块
             if (isExpanded) {
                 Spacer(modifier = Modifier.height(14.dp))
                 AppHorizontalDivider()
@@ -502,7 +502,7 @@ private fun CommentFraudItemCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // --- 底部操作栏：复检、Scheme、移除、删评 + 【无字收起图标】 ---
+            // 底部操作栏：复检、Scheme、移除、删评 + 【无字收起图标】
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),

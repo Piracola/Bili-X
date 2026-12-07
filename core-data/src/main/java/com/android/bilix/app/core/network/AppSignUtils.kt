@@ -1,4 +1,3 @@
-// 文件路径: core/network/AppSignUtils.kt
 package com.android.bilix.app.core.network
 
 import java.net.URLEncoder

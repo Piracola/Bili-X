@@ -1351,7 +1351,7 @@ class MainActivity : AppCompatActivity() {
         // 处理 deep link 或分享意图
         handleIntent(intent)
         
-        // --- 📺 DLNA Service Init ---
+        // DLNA Service Init
         // Android 12+ 需要运行时权限
         // requestDlnaPermissionsAndBind()
         

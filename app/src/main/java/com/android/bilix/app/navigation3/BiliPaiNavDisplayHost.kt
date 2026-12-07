@@ -599,7 +599,6 @@ internal fun BiliPaiNavDisplayHost(
     // 每层都读 visualDepth 且该函数会推进状态机。这里每帧只在这里打一次帧序号，
     // 让同帧内的重复读取走帧内记忆（见 MiuixVideoCardTransitionProgress.visualDepthMemoized），
     // 避免状态机同帧被推进多次。
-    //
     // 只在**会动**的相位打拍：OPENING / RETURNING 才有逐帧插值。HELD 是稳态（用户正在看
     // 详情），此时不持有帧回调，避免长时间播放期间空转。帧序号跨帧单调递增，因此每次进入
     // 活动相位都从新序号开始，不会命中上一段的缓存。

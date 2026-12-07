@@ -263,7 +263,7 @@ class LikedVideosViewModelFactory(
     }
 }
 
-// --- 历史记录 ViewModel (支持游标分页加载) ---
+// 历史记录 ViewModel (支持游标分页加载)
 class HistoryViewModel(application: Application) : BaseListViewModel(application, "历史记录") {
     private var isPageActive = false
     private var startupLoadsActivated = false
@@ -804,7 +804,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
     }
 }
 
-// --- 收藏 ViewModel (支持分页加载所有收藏夹) ---
+// 收藏 ViewModel (支持分页加载所有收藏夹)
 class FavoriteViewModel(application: Application) : BaseListViewModel(application, "我的收藏") {
     private var startupLoadsActivated = false
     private var isPageActive = false

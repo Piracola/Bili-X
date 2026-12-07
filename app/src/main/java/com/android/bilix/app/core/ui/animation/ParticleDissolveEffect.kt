@@ -124,7 +124,7 @@ fun Modifier.jiggleOnDissolve(
         isCurrentCardDissolving = isCurrentCardDissolving
     )
     
-    // 🚀 [关键优化] 不抖动时直接返回，不创建任何动画对象
+    // 不抖动时直接返回，不创建任何动画对象
     if (!shouldJiggle || !animationGate.active) return observedModifier
     
     val infiniteTransition = rememberInfiniteTransition(label = "jiggle")

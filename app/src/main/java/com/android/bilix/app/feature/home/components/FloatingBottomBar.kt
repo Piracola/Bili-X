@@ -2,14 +2,12 @@
 // Miuix-aligned helpers.
 // Drag/press/highlight use the local DampedDragAnimation + InteractiveHighlight — not
 // the design-system damped-drag state stack used by top tabs / segmented controls.
-//
 // Three layers:
 //   Box (caller owns width; do not force IntrinsicSize.Min or fillMaxWidth)
 //   ├─ Base Row (unselected)     // dropShadow + drawBackdrop(vibrancy+blur+lens) + shellHeight
 //   ├─ Foreground Row (active)   // alpha=0 + replayed capture + drawBackdrop + indicatorHeight
 //   └─ Moving indicator Box      // combinedBackdrop + lens(depth, chromatic) + innerShadow
 // Segmented controls share the same captured content, lens and dispersion as the home dock.
-//
 // BiliPai-only knobs: nullable backdrop, shellHeight / indicatorHeight parameters.
 package com.android.bilix.app.feature.home.components
 

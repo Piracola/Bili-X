@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/FavoriteModels.kt
 package com.android.bilix.app.data.model.response
 
 import kotlinx.serialization.Serializable
@@ -15,7 +14,7 @@ enum class FavFolderSource {
     SUBSCRIBED
 }
 
-// --- 收藏夹列表响应 ---
+// 收藏夹列表响应
 @Serializable
 data class FavFolderResponse(
     val code: Int = 0,
@@ -23,7 +22,7 @@ data class FavFolderResponse(
     val data: FavFolderList? = null
 )
 
-// --- 收藏夹内容响应 (支持分页) ---
+// 收藏夹内容响应 (支持分页)
 @Serializable
 data class FavoriteResourceResponse(
     val code: Int = 0,
@@ -82,7 +81,7 @@ data class FavFolder(
     val source: FavFolderSource = FavFolderSource.OWNED
 )
 
-// --- 收藏夹内容单项 ---
+// 收藏夹内容单项
 @Serializable
 data class FavoriteData(
     val id: Long = 0,
@@ -128,7 +127,7 @@ data class FavoriteData(
         val resolvedBvid = bvid.ifBlank { bv_id }
         return VideoItem(
             id = id,
-            aid = id, // [Fix] FavoriteData.id is equivalent to aid, required for removing favorite
+            aid = id, // FavoriteData.id is equivalent to aid, required for removing favorite
             bvid = resolvedBvid,
             cid = ugc?.first_cid ?: 0L,
             title = title,
@@ -166,7 +165,7 @@ data class CntInfo(
     val collect: Int = 0
 )
 
-// --- 稍后再看 Response ---
+// 稍后再看 Response
 @Serializable
 data class WatchLaterResponse(
     val code: Int = 0,

@@ -193,7 +193,7 @@ data class VideoItem(
     val bvid: String = "",
     val dynamicId: String = "", // Home Follow 动态卡片跳转详情用
     val trackId: String = "", // 推荐流卡片追踪 ID（负反馈上报用）
-    val aid: Long = 0,   // [修复] 新增 aid 字段，移动端推荐流可能只返回 aid
+    val aid: Long = 0,   // 新增 aid 字段，移动端推荐流可能只返回 aid
     val cid: Long = 0,   //  明确的 CID 字段，用于播放
     val title: String = "",
     val searchHighlightedTitle: String = "",
@@ -379,13 +379,13 @@ data class RecommendItem(
     val stat: RecommendStat? = null,
     val tid: Int = 0,
     val tname: String = "",
-    //  [新增] 视频尺寸信息 (用于判断竖屏视频)
+    // 视频尺寸信息 (用于判断竖屏视频)
     val dimension: Dimension? = null,
     @SerialName("charging_pay") val chargingPay: WatchLaterChargingPay? = null,
     @SerialName("pgc_label") val pgcLabel: String? = null,
     val badges: List<VideoContentBadge> = emptyList(),
     val rights: VideoRights? = null,
-    //  [新增] 是否已关注该 UP 主(推荐流过滤已关注豁免用; 接口返回 0/1 整数)
+    // 是否已关注该 UP 主(推荐流过滤已关注豁免用; 接口返回 0/1 整数)
     @SerialName("is_followed")
     @Serializable(with = FlexibleBooleanSerializer::class)
     val isFollowed: Boolean = false,
@@ -437,7 +437,7 @@ data class RecommendItem(
             navigationUrl = uri.orEmpty(),
             episodeId = episode,
             dynamicId = dynamic,
-            aid = if (type == "av") id else 0L,  // [修复] 填充 aid (id 通常就是 aid)
+            aid = if (type == "av") id else 0L,  // 填充 aid (id 通常就是 aid)
             cid = if (type == "av") cid ?: 0L else 0L,
             title = title ?: "",
             pic = pic ?: "",
@@ -668,7 +668,7 @@ data class DynamicRegionItem(
         return VideoItem(
             id = cid,
             bvid = bvid,
-            aid = aid,  // [修复] 使用实际的 aid 字段
+            aid = aid,  // 使用实际的 aid 字段
             cid = cid,
             title = title,
             pic = pic,
@@ -794,7 +794,7 @@ data class MobileFeedItem(
         val type = recommendationType
         val episode = if (type == "bangumi") recommendationEpisodeId(param, uri) else 0L
         val dynamic = if (type == "picture") recommendationDynamicId(param, uri) else ""
-        // [修复] 改进 bvid 提取逻辑
+        // 改进 bvid 提取逻辑
         // 1. 优先从 uri 提取 (格式: bilibili://video/BV1xxx)
         // 2. 如果 param 以 "BV" 开头，使用 param
         // 3. 否则 bvid 置空，依赖 aid 回退
@@ -805,7 +805,7 @@ data class MobileFeedItem(
             ?: param.takeIf { it.startsWith("BV") }
             ?: ""
         
-        // [修复] 获取 aid：优先使用 playerArgs.aid，其次 args.aid，最后尝试解析 param
+        // 获取 aid：优先使用 playerArgs.aid，其次 args.aid，最后尝试解析 param
         val extractedAid = playerArgs?.aid 
             ?: args?.aid 
             ?: param.toLongOrNull() 
@@ -825,7 +825,7 @@ data class MobileFeedItem(
             episodeId = episode,
             dynamicId = dynamic,
             trackId = trackId,
-            aid = if (type == "av") extractedAid else 0L,  // [修复] 填充 aid，用于 bvid 为空时的回退
+            aid = if (type == "av") extractedAid else 0L,  // 填充 aid，用于 bvid 为空时的回退
             cid = if (type == "av") playerArgs?.cid ?: 0L else 0L,
             title = title,
             pic = cover,

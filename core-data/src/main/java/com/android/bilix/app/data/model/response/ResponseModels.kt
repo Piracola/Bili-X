@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/ResponseModels.kt
 // 1. 强制压制 InternalSerializationApi 报错
 @file:OptIn(
     kotlinx.serialization.InternalSerializationApi::class,
@@ -53,16 +52,16 @@ data class ReplyData(
     val replies: List<ReplyItem>? = emptyList(),
     //  二级评论详情接口会返回根评论，里面的 rcount 可作为详情页数量兜底。
     val root: ReplyItem? = null,
-    //  [新增] 置顶评论列表 (WBI API)
+    // 置顶评论列表 (WBI API)
     @SerialName("top_replies")
     val topReplies: List<ReplyItem>? = null,
-    //  [新增] 热门评论列表
+    // 热门评论列表
     val hots: List<ReplyItem>? = null,
-    //  [新增] WBI API 置顶信息（top.upper/admin/vote）
+    // WBI API 置顶信息（top.upper/admin/vote）
     val top: ReplyTop? = null,
-    //  [新增] UP主信息（包含 UP 置顶评论）
+    // UP主信息（包含 UP 置顶评论）
     val upper: ReplyUpper? = null,
-    //  [新增] 评论输入控制（占位文案/图片上传开关）
+    // 评论输入控制（占位文案/图片上传开关）
     val control: ReplyPageControl? = null,
     @SerialName("vote_card")
     val voteCard: ReplyVoteCard? = null,
@@ -91,7 +90,7 @@ data class ReplyData(
             currentSize >= page.count || page.count == 0
         }
     }
-    //  [新增] 获取置顶评论（WBI 和旧版 API 兼容）
+    // 获取置顶评论（WBI 和旧版 API 兼容）
     fun collectTopReplies(): List<ReplyItem> {
         val result = mutableListOf<ReplyItem>()
         // WBI API: data.top.upper/admin/vote
@@ -160,7 +159,7 @@ data class ReplyConfig(
     val showUpFlag: Boolean = false
 )
 
-//  [新增] UP 主信息
+// UP 主信息
 @Serializable
 data class ReplyUpper(
     val mid: Long = 0,
@@ -209,10 +208,10 @@ data class ReplyItem(
     val like: Int = 0,
     val ctime: Long = 0,
     
-    // [新增] 当前用户是否已点赞: 0=未点赞, 1=已点赞
+    // 当前用户是否已点赞: 0=未点赞, 1=已点赞
     val action: Int = 0,
 
-    //  核心修复：给对象类型加上默认值 = ReplyMember()
+    // 给对象类型加上默认值 = ReplyMember()
     // 遇到被删除用户或特殊评论时，member 字段可能缺失或为 null，不加默认值会导致整个列表解析崩溃
     @Serializable(with = ReplyMemberOrDefaultSerializer::class)
     val member: ReplyMember = ReplyMember(),
@@ -227,11 +226,11 @@ data class ReplyItem(
     @SerialName("up_action")
     val upAction: ReplyUpAction? = null,
     
-    // [新增] 评论控制信息（IP属地等）
+    // 评论控制信息（IP属地等）
     @SerialName("reply_control")
     val replyControl: ReplyControl? = null,
 
-    // [新增] 隐身评论标记（数据存在但前端不展示，可能被 UP 拉黑）
+    // 隐身评论标记（数据存在但前端不展示，可能被 UP 拉黑）
     @Serializable(with = FlexibleBooleanSerializer::class)
     @SerialName("invisible")
     val invisible: Boolean = false,
@@ -243,7 +242,7 @@ data class ReplyItem(
     @SerialName("note_cvid_str")
     val noteCvidStr: String = "",
 
-    // [新增] 评论类型 (1=视频, 11=动态, 17=专栏...)，用于翻译接口
+    // 评论类型 (1=视频, 11=动态, 17=专栏...)，用于翻译接口
     @Serializable(with = FlexibleIntSerializer::class)
     @SerialName("type")
     val replyType: Int = 1,
@@ -708,7 +707,7 @@ data class ReplyEmote(
     val url: String = ""
 )
 
-// [新增] 发送评论响应
+// 发送评论响应
 @Serializable
 data class AddReplyResponse(
     val code: Int = 0,
@@ -741,7 +740,7 @@ data class UploadCommentImageData(
     @SerialName("img_size") val imgSize: Float = 0f
 )
 
-// [新增] 评论控制信息（IP属地等）
+// 评论控制信息（IP属地等）
 @Serializable
 data class ReplyControl(
     val location: String = "",  // IP 属地，如 "IP属地：北京"
@@ -754,11 +753,11 @@ data class ReplyControl(
     @Serializable(with = FlexibleBooleanSerializer::class)
     @SerialName("support_share")
     val supportShare: Boolean = true,
-    // [新增] 翻译开关 (0=未指定, 1=不支持, 2=显示翻译, 3=显示原文)
+    // 翻译开关 (0=未指定, 1=不支持, 2=显示翻译, 3=显示原文)
     @Serializable(with = FlexibleIntSerializer::class)
     @SerialName("translation_switch")
     val translationSwitch: Int = 0,
-    // [新增] 充电专属评论描述，非空即为充电专属评论
+    // 充电专属评论描述，非空即为充电专属评论
     @SerialName("charged_desc")
     val chargedDesc: String = ""
 )

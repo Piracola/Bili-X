@@ -156,7 +156,7 @@ data class SearchEsportsBlock(
     val contest: List<MatchContestInfo> = emptyList()
 )
 
-//  [新增] 分类搜索响应 (search/type API)
+// 分类搜索响应 (search/type API)
 @Serializable
 data class SearchTypeResponse(
     val code: Int = 0,
@@ -189,11 +189,11 @@ data class SearchVideoItem(
     val video_review: Int = 0,
     @Serializable(with = FlexibleStringSerializer::class)
     val duration: String = "",
-    //  新增：发布时间戳（秒）
-    //  新增：发布时间戳（秒）
+    // 发布时间戳（秒）
+    // 发布时间戳（秒）
     @Serializable(with = FlexibleLongSerializer::class)
     val pubdate: Long = 0,
-    //  [修复] 添加 mid 字段，用于屏蔽过滤
+    // 添加 mid 字段，用于屏蔽过滤
     @Serializable(with = FlexibleLongSerializer::class)
     val mid: Long = 0,
     // 视频分区 id，外部歌单匹配时用于过滤不相关分区
@@ -379,7 +379,7 @@ private fun normalizeImageUrlCandidate(raw: String?): String? {
     }
 }
 
-//  [新增] UP主搜索响应模型
+// UP主搜索响应模型
 @Serializable
 data class SearchUpResponse(
     val code: Int = 0,
