@@ -887,17 +887,17 @@ fun AnimationSettingsContent(
                                         null
                                     },
                                 )
-                            }
-                            if (developerModeEnabled) {
-                                AppPreferenceDivider()
-                                SettingsItemAnchor("animation.foldable_unfold_diagnostics") {
-                                    AppPreference(
-                                        icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
-                                        title = localizedAnimationSettingTitle("animation.foldable_unfold_diagnostics"),
-                                        subtitle = rememberFoldableDiagnosticsEntrySubtitle(),
-                                        onClick = { showFoldableDiagnosticsSheet = true },
-                                        iconTint = AppContentColors.secondaryText(),
-                                    )
+                                if (developerModeEnabled) {
+                                    AppPreferenceDivider()
+                                    SettingsItemAnchor("animation.foldable_unfold_diagnostics") {
+                                        AppPreference(
+                                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
+                                            title = localizedAnimationSettingTitle("animation.foldable_unfold_diagnostics"),
+                                            subtitle = rememberFoldableDiagnosticsEntrySubtitle(),
+                                            onClick = { showFoldableDiagnosticsSheet = true },
+                                            iconTint = AppContentColors.secondaryText(),
+                                        )
+                                    }
                                 }
                             }
                         }

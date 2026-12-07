@@ -126,17 +126,13 @@ internal open class HiResCompatibleRenderersFactory(
                     com.android.bilix.app.core.player.waveform.AudioWaveformSource.isAnalysisRequested()
             },
         )
-        val monoAudioSink = com.android.bilix.app.core.player.audio.MonoDownmixAudioSink(
-            delegate = waveformAudioSink,
-            enabled = { cachedMonoAudioEnabled },
-        )
         val firstAudioRendererIndex = out.size
         super.buildAudioRenderers(
             context,
             extensionRendererMode,
             mediaCodecSelector,
             enableDecoderFallback,
-            monoAudioSink,
+            waveformAudioSink,
             eventHandler,
             eventListener,
             out
@@ -146,7 +142,7 @@ internal open class HiResCompatibleRenderersFactory(
             codecAdapterFactory = codecAdapterFactory,
             mediaCodecSelector = mediaCodecSelector,
             enableDecoderFallback = enableDecoderFallback,
-            audioSink = monoAudioSink,
+            audioSink = waveformAudioSink,
             eventHandler = eventHandler,
             eventListener = eventListener,
             firstAudioRendererIndex = firstAudioRendererIndex,
@@ -161,14 +157,9 @@ internal open class HiResCompatibleRenderersFactory(
         @Volatile
         private var cachedAudioSpectrumEnabled: Boolean = false
         @Volatile
-        private var cachedMonoAudioEnabled: Boolean = false
-        @Volatile
         private var cachedAudioSyncOffsets: Map<String, Int> = emptyMap()
         private val spectrumListenerRegistered = AtomicBoolean(false)
 
-        fun updateMonoAudioEnabled(enabled: Boolean) {
-            cachedMonoAudioEnabled = enabled
-        }
 
         fun updateAudioSyncOffsets(offsets: Map<String, Int>) {
             cachedAudioSyncOffsets = offsets

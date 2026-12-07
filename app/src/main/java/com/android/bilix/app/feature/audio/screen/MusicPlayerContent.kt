@@ -561,23 +561,9 @@ internal fun MusicPlayerContent(
     val musicAudioAmplification by remember(context) {
         com.android.bilix.app.core.store.player.PiliPlayerMenuStore.amplification(context)
     }.collectAsStateWithLifecycle(initialValue = 1f)
-    val musicMonoAudioEnabled by remember(context) {
-        com.android.bilix.app.core.store.player.PiliPlayerMenuStore.monoAudioEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = false)
-    val musicBluetoothSafeGainEnabled by remember(context) {
-        com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothSafeGainEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = true)
-    val musicBluetoothDisconnectRewindEnabled by remember(context) {
-        com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothDisconnectRewindEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = true)
     val musicBluetoothHeadphoneHiResEnabled by remember(context) {
         com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
     }.collectAsStateWithLifecycle(initialValue = false)
-    val musicBluetoothMediaButtonBehavior by remember(context) {
-        com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothMediaButtonBehavior(context)
-    }.collectAsStateWithLifecycle(
-        initialValue = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK
-    )
     val musicDeviceProfileKey = remember(audioOutputDevice) { audioOutputDevice.profileStorageKey() }
     val musicAudioEffectPreset = key(audioOutputDevice) {
         remember(context, musicDeviceProfileKey) {
@@ -593,14 +579,12 @@ internal fun MusicPlayerContent(
             } else kotlinx.coroutines.flow.flowOf(0)
         }.collectAsStateWithLifecycle(initialValue = 0).value
     }
-    val musicAudioOutputChipLabel = remember(audioOutputDevice, musicAudioEffectPreset, musicMonoAudioEnabled) {
+    val musicAudioOutputChipLabel = remember(audioOutputDevice, musicAudioEffectPreset) {
         val base = audioOutputDevice.productName.ifBlank { audioOutputDevice.kind.label }
         buildList {
             add(base)
             if (musicAudioEffectPreset != com.android.bilix.app.core.player.audio.PlayerAudioEffectPreset.OFF) {
                 add(musicAudioEffectPreset.label)
-            } else if (musicMonoAudioEnabled) {
-                add("单耳")
             }
         }.joinToString(" · ")
     }
@@ -2334,34 +2318,10 @@ internal fun MusicPlayerContent(
             },
             spatialAudioBadge = spatialAudioStatus.formatBadge(),
             audioOutputBadge = audioOutputDevice.formatBadge(),
-            monoAudioEnabled = musicMonoAudioEnabled,
-            onMonoAudioEnabledChange = { enabled ->
-                settingsScope.launch {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setMonoAudioEnabled(context, enabled)
-                }
-            },
-            bluetoothSafeGainEnabled = musicBluetoothSafeGainEnabled,
-            onBluetoothSafeGainEnabledChange = { enabled ->
-                settingsScope.launch {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setBluetoothSafeGainEnabled(context, enabled)
-                }
-            },
-            bluetoothDisconnectRewindEnabled = musicBluetoothDisconnectRewindEnabled,
-            onBluetoothDisconnectRewindEnabledChange = { enabled ->
-                settingsScope.launch {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setBluetoothDisconnectRewindEnabled(context, enabled)
-                }
-            },
             bluetoothHeadphoneHiResPolicyEnabled = musicBluetoothHeadphoneHiResEnabled,
             onBluetoothHeadphoneHiResPolicyEnabledChange = { enabled ->
                 settingsScope.launch {
                     com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setBluetoothHeadphoneHiResPolicyEnabled(context, enabled)
-                }
-            },
-            bluetoothMediaButtonBehavior = musicBluetoothMediaButtonBehavior,
-            onBluetoothMediaButtonBehaviorChange = { behavior ->
-                settingsScope.launch {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setBluetoothMediaButtonBehavior(context, behavior)
                 }
             },
             audioSyncOffsetMs = musicAudioSyncOffsetMs,

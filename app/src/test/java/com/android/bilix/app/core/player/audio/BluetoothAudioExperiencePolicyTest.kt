@@ -20,7 +20,6 @@ class BluetoothAudioExperiencePolicyTest {
                 previous = speaker,
                 current = a2dp,
                 currentAmplification = 2.0f,
-                safeGainEnabled = true,
             )
         )
         assertFalse(
@@ -28,7 +27,6 @@ class BluetoothAudioExperiencePolicyTest {
                 previous = speaker,
                 current = a2dp,
                 currentAmplification = 1.0f,
-                safeGainEnabled = true,
             )
         )
         assertTrue(
@@ -36,15 +34,6 @@ class BluetoothAudioExperiencePolicyTest {
                 previous = a2dp,
                 current = leAudio,
                 currentAmplification = 2.0f,
-                safeGainEnabled = true,
-            )
-        )
-        assertFalse(
-            shouldResetAmplificationForRouteTransition(
-                previous = speaker,
-                current = a2dp,
-                currentAmplification = 2.0f,
-                safeGainEnabled = false,
             )
         )
     }
@@ -140,9 +129,8 @@ class BluetoothAudioExperiencePolicyTest {
     }
 
     @Test
-    fun monoAudioDisablesHardwareOffloadAndCommutePresetRoundTrips() {
-        assertTrue(shouldEnableBackgroundAudioOffload(1.0f, PlayerAudioEffectPreset.OFF, 1.0f, monoAudioEnabled = false))
-        assertFalse(shouldEnableBackgroundAudioOffload(1.0f, PlayerAudioEffectPreset.OFF, 1.0f, monoAudioEnabled = true))
+    fun backgroundOffloadAllowsPlainPlaybackAndCommutePresetRoundTrips() {
+        assertTrue(shouldEnableBackgroundAudioOffload(1.0f, PlayerAudioEffectPreset.OFF, 1.0f))
         assertEquals(
             PlayerAudioEffectPreset.COMMUTE_VOICE,
             PlayerAudioEffectPreset.fromStorageKey(PlayerAudioEffectPreset.COMMUTE_VOICE.storageKey),

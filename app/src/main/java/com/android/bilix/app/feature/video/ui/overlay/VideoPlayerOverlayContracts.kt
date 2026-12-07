@@ -14,11 +14,9 @@ import com.android.bilix.app.plugin.sdk.CdnLineDiagnostic
 import com.android.bilix.app.feature.video.playback.audio.AudioQualityOption
 import com.android.bilix.app.feature.video.progress.PbpRidgeSample
 import com.android.bilix.app.plugin.sdk.VideoEnhancementAlgorithm
-import com.android.bilix.app.core.store.player.PlayerSettingsStore
 import com.android.bilix.app.feature.anime4k.Anime4KBypassReason
 import com.android.bilix.app.plugin.sdk.Anime4KPreset
 import com.android.bilix.app.plugin.sdk.DEFAULT_FSR_SHARPNESS
-import com.android.bilix.app.feature.video.playback.session.PendingPlaybackUserAction
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -52,15 +50,15 @@ data class VideoPlayerOverlayState(
     val currentVideoUrl: String = "",
     val currentAudioUrl: String = "",
     val isScreenLocked: Boolean = false,
-    val insightMode: PlayerSettingsStore.PlayerInsightMode = PlayerSettingsStore.PlayerInsightMode.OFF,
     val debugInfo: PlaybackDebugInfo = PlaybackDebugInfo(),
+    /**
+     * debugInfo 只承载软件解码过载横幅要用的解码器名称、类型与掉帧告警；其余字段由这里
+     * 按需取快照，避免带宽估算等高频调试数据让整段播放浮层持续重组。
+     */
+    val playbackInfoProvider: (() -> PlaybackDebugInfo)? = null,
     val playerViewportSize: IntSize = IntSize.Zero,
     val viewportWidthDpOverride: Int? = null,
-    val diagnosticEvents: List<String> = emptyList(),
-    val pendingUserAction: PendingPlaybackUserAction? = null,
     val hasPendingSeekResume: Boolean = false,
-    val playerDiagnosticLoggingEnabled: Boolean = true,
-    val realResolution: String = "",
     val isQualitySwitching: Boolean = false,
     val isBuffering: Boolean = false,
     /** section 起播加载层正在显示时，控制层不重复显示缓冲。 */

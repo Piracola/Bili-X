@@ -46,10 +46,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.android.bilix.app.R
-import com.android.bilix.app.core.store.DEFAULT_DASH_SEGMENT_REQUESTS_ENABLED
-import com.android.bilix.app.core.store.DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED
-import com.android.bilix.app.core.store.DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED
-import com.android.bilix.app.core.store.DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED
 import com.android.bilix.app.core.store.DEFAULT_PLAYBACK_SPEED_OPTIONS
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.store.LONG_PRESS_SPEED_HINT_ALPHA_MAX
@@ -98,7 +94,7 @@ import com.android.bilix.app.core.ui.ContainerLevel
 enum class PlaybackSettingsPage(val title: String) {
     PLAYBACK(settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title),
     FULLSCREEN("全屏与手势"), COMMENTS("评论与内容"),
-    DECODER("视频解码"), DIAGNOSTICS("播放器诊断")
+    DECODER("视频解码")
 }
 
 @Composable
@@ -211,22 +207,11 @@ fun PlaybackSettingsContent(
     val loudnessNormalizationEnabled = playbackPreferences.loudnessNormalizationEnabled
     val audioSpectrumEnabled = playbackPreferences.audioSpectrumEnabled
     val startupAutoPlayEnabled = playbackPreferences.startupAutoPlayEnabled
-    val playerDiagnosticLoggingEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlayerDiagnosticLoggingEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED)
-    val playerInsightMode by remember(context) { SettingsManager.getPlayerInsightMode(context) }
-        .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.getPlayerInsightModeSync(context) })
-    val dashSegmentRequestsEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDashSegmentRequestsEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_DASH_SEGMENT_REQUESTS_ENABLED)
-    val qualitySwitchFailureDialogEnabled by remember(context) { SettingsManager.getQualitySwitchFailureDialogEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED)
-    val qualitySwitchFailureDialogOnceEnabled by remember(context) { SettingsManager.getQualitySwitchFailureDialogOnceEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED)
     val playbackSpeedOptions by remember(context) { SettingsManager.getPlaybackSpeedOptions(context) }
         .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYBACK_SPEED_OPTIONS)
     val longPressSpeed = playerConfiguration.longPressSpeed
     val defaultPlaybackSpeed by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDefaultPlaybackSpeed(context) }.collectAsStateWithLifecycle(initialValue = 1.0f)
-    val rememberLastPlaybackSpeed by remember(context) { com.android.bilix.app.core.store.SettingsManager.getRememberLastPlaybackSpeed(context) }.collectAsStateWithLifecycle(initialValue = false)
-    val longPressSpeedHintHidden = playerConfiguration.longPressSpeedHintHidden
+     val longPressSpeedHintHidden = playerConfiguration.longPressSpeedHintHidden
     val longPressSpeedHintScale = playerConfiguration.longPressSpeedHintScale
     val longPressSpeedHintAlpha = playerConfiguration.longPressSpeedHintAlpha
     val videoCodecPreference = playbackPreferences.videoCodecPreference
@@ -432,26 +417,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                 Box(modifier = Modifier.entrance()) {
                     val scope = rememberCoroutineScope()
                     AppPreferenceGroup {
-                                SettingsItemAnchor("playback.remember_last_playback_speed") {
-                                    AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.REMEMBER_PLAYBACK_SPEED),
-                                title = playbackSettingTitle("playback.remember_last_playback_speed"),
-                                subtitle = if (rememberLastPlaybackSpeed) {
-                                    "新视频沿用上次手动选择的倍速"
-                                } else {
-                                    "关闭时将使用默认播放速度"
-                                },
-                                checked = rememberLastPlaybackSpeed,
-                                onCheckedChange = {
-                                    scope.launch {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setRememberLastPlaybackSpeed(context, it)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                                }
-                        AppPreferenceDivider()
                         val longPressSpeedSlideMode by remember(context) {
                             SettingsManager.getLongPressSpeedSlideMode(context)
                         }.collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.LongPressSpeedSlideMode.PRESETS)
@@ -491,65 +456,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             )
                             LongPressSlideSpeedLivePreview(mode = longPressSpeedSlideMode)
                         }
-                        AppPreferenceDivider()
-                        val longPressSpeedLockEnabled by remember(context) {
-                            SettingsManager.getLongPressSpeedLockEnabled(context)
-                        }.collectAsStateWithLifecycle(
-                            initialValue = remember(context) { SettingsManager.getLongPressSpeedLockEnabledSync(context) }
-                        )
-                        SettingsItemAnchor("playback.long_press_speed_lock_enabled") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.FULLSCREEN_LOCK),
-                                title = playbackSettingTitle("playback.long_press_speed_lock_enabled"),
-                                subtitle = "长按倍速后向下滑动锁定当前倍速，松手继续保持加速",
-                                checked = longPressSpeedLockEnabled,
-                                onCheckedChange = { enabled ->
-                                    scope.launch { SettingsManager.setLongPressSpeedLockEnabled(context, enabled) }
-                                },
-                                iconTint = AppContentColors.secondaryText(),
-                            )
-                        }
-                        AppPreferenceDivider()
-                        val longPressSpeedLockFeedbackEnabled by remember(context) {
-                            SettingsManager.getLongPressSpeedLockFeedbackEnabled(context)
-                        }.collectAsStateWithLifecycle(
-                            initialValue = remember(context) { SettingsManager.getLongPressSpeedLockFeedbackEnabledSync(context) }
-                        )
-                        SettingsItemAnchor("playback.long_press_speed_lock_feedback_enabled") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.LONG_PRESS_SPEED_LOCK_FEEDBACK),
-                                title = playbackSettingTitle("playback.long_press_speed_lock_feedback_enabled"),
-                                subtitle = if (longPressSpeedLockFeedbackEnabled) {
-                                    "锁定或解除倍速锁定时显示底部提示气泡"
-                                } else {
-                                    "锁定或解除倍速锁定时静默生效，不弹出提示气泡"
-                                },
-                                checked = longPressSpeedLockFeedbackEnabled,
-                                onCheckedChange = { enabled ->
-                                    scope.launch {
-                                        SettingsManager.setLongPressSpeedLockFeedbackEnabled(context, enabled)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText(),
-                            )
-                        }
-                        AppPreferenceDivider()
-                        val twoFingerVerticalSpeedEnabled by remember(context) {
-                            SettingsManager.getTwoFingerVerticalSpeedEnabled(context)
-                        }.collectAsStateWithLifecycle(initialValue = false)
-                        SettingsItemAnchor("playback.two_finger_vertical_speed_enabled") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.LONG_PRESS_SPEED_SLIDE),
-                                title = playbackSettingTitle("playback.two_finger_vertical_speed_enabled"),
-                                subtitle = "全屏未放大时双指上下滑动调速，放大后双指拖动画面",
-                                checked = twoFingerVerticalSpeedEnabled,
-                                onCheckedChange = { enabled ->
-                                    scope.launch { SettingsManager.setTwoFingerVerticalSpeedEnabled(context, enabled) }
-                                },
-                                iconTint = AppContentColors.secondaryText(),
-                            )
-                        }
-                        AppPreferenceDivider()
+                           AppPreferenceDivider()
                         SettingsItemAnchor("playback.long_press_speed_hint_hidden") {
                             AppSwitchPreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.LONG_PRESS_SPEED_HINT),
@@ -1034,71 +941,9 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         iconTint = AppContentColors.secondaryText()
                     )
                 }
-                val bluetoothMonoAudioEnabled by remember(context) {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.monoAudioEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = false)
-                val bluetoothSafeGainEnabled by remember(context) {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothSafeGainEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = true)
-                val bluetoothDisconnectRewindEnabled by remember(context) {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothDisconnectRewindEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = true)
                 val bluetoothHeadphoneHiResPolicyEnabled by remember(context) {
                     com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
                 }.collectAsStateWithLifecycle(initialValue = false)
-                val bluetoothMediaButtonBehavior by remember(context) {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothMediaButtonBehavior(context)
-                }.collectAsStateWithLifecycle(
-                    initialValue = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK
-                )
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.bluetooth_mono_audio_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BLUETOOTH_MONO_AUDIO),
-                        title = playbackSettingTitle("playback.bluetooth_mono_audio_enabled"),
-                        subtitle = "只戴一只耳机时实时合并左右声道，避免分轨人声缺失",
-                        checked = bluetoothMonoAudioEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.player.PiliPlayerMenuStore
-                                    .setMonoAudioEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.bluetooth_safe_gain_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BLUETOOTH_SAFE_GAIN),
-                        title = playbackSettingTitle("playback.bluetooth_safe_gain_enabled"),
-                        subtitle = "连接蓝牙或有线耳机时自动将高于 100% 的软件增益重置为 100%",
-                        checked = bluetoothSafeGainEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.player.PiliPlayerMenuStore
-                                    .setBluetoothSafeGainEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.bluetooth_disconnect_rewind_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BLUETOOTH_DISCONNECT_REWIND),
-                        title = playbackSettingTitle("playback.bluetooth_disconnect_rewind_enabled"),
-                        subtitle = "蓝牙断连后 10 分钟内续播自动回退 2.5 秒并柔和淡入（含后台听视频）",
-                        checked = bluetoothDisconnectRewindEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.player.PiliPlayerMenuStore
-                                    .setBluetoothDisconnectRewindEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
                 AppPreferenceDivider()
                 SettingsItemAnchor("playback.bluetooth_headphone_hires_policy_enabled") {
                     AppSwitchPreference(
@@ -1110,36 +955,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             settingsScope.launch {
                                 com.android.bilix.app.core.store.player.PiliPlayerMenuStore
                                     .setBluetoothHeadphoneHiResPolicyEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.bluetooth_media_button_behavior") {
-                    SettingsSingleChoicePreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BLUETOOTH_MEDIA_BUTTON),
-                        title = playbackSettingTitle("playback.bluetooth_media_button_behavior"),
-                        subtitle = bluetoothMediaButtonBehavior.description,
-                        options = listOf(
-                            AppSegmentOption(
-                                com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
-                                "切曲",
-                            ),
-                            AppSegmentOption(
-                                com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.SMART_VIDEO_SEEK,
-                                "智能",
-                            ),
-                            AppSegmentOption(
-                                com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.SEEK_15S,
-                                "快进退15s",
-                            ),
-                        ),
-                        selectedValue = bluetoothMediaButtonBehavior,
-                        onSelectionChange = { behavior ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.player.PiliPlayerMenuStore
-                                    .setBluetoothMediaButtonBehavior(context, behavior)
                             }
                         },
                         iconTint = AppContentColors.secondaryText(),
@@ -1486,22 +1301,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         }
                     }
                 }
-            }
-
-            if (page == PlaybackSettingsPage.PLAYBACK || page == PlaybackSettingsPage.DIAGNOSTICS) {
-            item(key = SettingsSearchFocusIds.PLAYBACK_DEBUG + "_title") {
-                Box(modifier = Modifier.entrance()) {
-                    AppPreferenceSectionTitle("诊断")
-                }
-            }
-            item(key = SettingsSearchFocusIds.PLAYBACK_DEBUG) {
-                Box(modifier = Modifier.entrance()) {
-                    val scope = rememberCoroutineScope()
-                    PlaybackDiagnosticsSection()
-                }
-            }
-
-            //  网络与画质
             }
 
             if (page == PlaybackSettingsPage.PLAYBACK) {
@@ -2813,8 +2612,6 @@ private fun LazyListScope.miniPlayerPreferenceGroup(
 
 internal enum class PlaybackFullscreenGroup(private vararg val settingIds: String) {
     DOUBLE_TAP(
-        "playback.seek_forward_seconds",
-        "playback.seek_backward_seconds",
         "playback.double_tap_jump_ahead_enabled",
         "playback.two_finger_chapter_skip_enabled",
     ),
@@ -2888,7 +2685,6 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
     PROGRESS(
         "playback.chapter_display_mode",
         "playback.bottom_progress_behavior",
-        "playback.progress_peak_danmaku_enabled",
         "playback.progress_fine_scrubbing_enabled",
         "playback.progress_snap_and_origin_cancel_enabled",
         "playback.progress_relative_drag_enabled",
@@ -3115,45 +2911,6 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
                 )
             }
             if (doubleTapSeekEnabled) {
-                val doubleTapSeekOptions = listOf(
-                    AppSegmentOption(5, "5秒"),
-                    AppSegmentOption(10, "10秒"),
-                    AppSegmentOption(15, "15秒"),
-                    AppSegmentOption(30, "30秒"),
-                    AppSegmentOption(60, "60秒")
-                )
-                AppPreferenceDivider()
-SettingsItemAnchor("playback.seek_forward_seconds") {
-                SettingsSingleChoicePreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SEEK_FORWARD),
-                    title = settingItemTitle("playback.seek_forward_seconds"),
-                    subtitle = "调整右侧双击快进幅度",
-                    options = doubleTapSeekOptions,
-                    selectedValue = seekForwardSeconds,
-                    onSelectionChange = { seconds ->
-                        scope.launch {
-                            com.android.bilix.app.core.store.SettingsManager
-                                .setSeekForwardSeconds(context, seconds)
-                        }
-                    }
-                )
-}
-                AppPreferenceDivider()
-SettingsItemAnchor("playback.seek_backward_seconds") {
-                SettingsSingleChoicePreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SEEK_BACKWARD),
-                    title = settingItemTitle("playback.seek_backward_seconds"),
-                    subtitle = "调整左侧双击后退幅度",
-                    options = doubleTapSeekOptions,
-                    selectedValue = seekBackwardSeconds,
-                    onSelectionChange = { seconds ->
-                        scope.launch {
-                            com.android.bilix.app.core.store.SettingsManager
-                                .setSeekBackwardSeconds(context, seconds)
-                        }
-                    }
-                )
-}
                 val doubleTapJumpAheadEnabled by remember(context) {
                     SettingsManager.getDoubleTapJumpAheadEnabled(context)
                 }.collectAsStateWithLifecycle(initialValue = true)
@@ -4223,8 +3980,6 @@ SettingsItemAnchor("playback.app_screenshot_capture_mode") {
             .collectAsStateWithLifecycle(initialValue = ChapterDisplayMode.WITH_CONTROLS)
         val bottomProgressBehavior by remember(context) { com.android.bilix.app.core.store.SettingsManager.getBottomProgressBehavior(context) }
             .collectAsStateWithLifecycle(initialValue = BottomProgressBehavior.ALWAYS_HIDE)
-        val progressPeakDanmakuEnabled by remember(context) { SettingsManager.getProgressPeakDanmakuEnabled(context) }
-            .collectAsStateWithLifecycle(initialValue = false)
         val progressFineScrubbingEnabled by remember(context) { SettingsManager.getProgressFineScrubbingEnabled(context) }
             .collectAsStateWithLifecycle(initialValue = true)
         val progressSnapAndOriginCancelEnabled by remember(context) { SettingsManager.getProgressSnapAndOriginCancelEnabled(context) }
@@ -4266,25 +4021,6 @@ SettingsItemAnchor("playback.bottom_progress_behavior") {
             }
         )
 }
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.progress_peak_danmaku_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESS_PEAK_DANMAKU),
-                title = playbackSettingTitle("playback.progress_peak_danmaku_enabled"),
-                subtitle = if (progressPeakDanmakuEnabled) {
-                    "在进度条上标出弹幕集中的位置"
-                } else {
-                    "进度条不显示弹幕热度"
-                },
-                checked = progressPeakDanmakuEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setProgressPeakDanmakuEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.progress_fine_scrubbing_enabled") {
             AppSwitchPreference(
@@ -4359,7 +4095,6 @@ private fun PlaybackSectionQuickJumpBar(
             SettingsSearchFocusIds.PLAYBACK_INTERACTION to "字幕与连播",
             SettingsSearchFocusIds.PLAYBACK_COMMENTS to "互动与评论",
             SettingsSearchFocusIds.PLAYBACK_FULLSCREEN to "全屏与手势",
-            SettingsSearchFocusIds.PLAYBACK_DEBUG to "诊断",
         )
     }
     Row(
@@ -4384,117 +4119,6 @@ private fun PlaybackSectionQuickJumpBar(
             }
         }
     }
-}
-
-@Composable
-internal fun PlaybackDiagnosticsSection() {
-    val context = LocalContext.current
-    val playbackInsightScope = rememberCoroutineScope()
-    val scope = playbackInsightScope
-    val playerInsightMode by remember(context) { SettingsManager.getPlayerInsightMode(context) }
-        .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.getPlayerInsightModeSync(context) })
-    val playerDiagnosticLoggingEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlayerDiagnosticLoggingEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED)
-    val dashSegmentRequestsEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDashSegmentRequestsEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_DASH_SEGMENT_REQUESTS_ENABLED)
-    val qualitySwitchFailureDialogEnabled by remember(context) { SettingsManager.getQualitySwitchFailureDialogEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED)
-    val qualitySwitchFailureDialogOnceEnabled by remember(context) { SettingsManager.getQualitySwitchFailureDialogOnceEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED)
-    AppPreferenceGroup {
-SettingsItemAnchor("playback.player_insight_mode") {
-                            SettingsSingleChoicePreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYER_STATS),
-                            title = settingItemTitle("playback.player_insight_mode"),
-                            subtitle = when (playerInsightMode) {
-                                PlayerSettingsStore.PlayerInsightMode.OFF -> "不显示播放状态信息"
-                                PlayerSettingsStore.PlayerInsightMode.SMART -> "打开控制栏时显示；发生掉帧或软件解码时保持可见"
-                                PlayerSettingsStore.PlayerInsightMode.ALWAYS -> "始终显示编码、码率、掉帧等播放信息"
-                            },
-                            options = listOf(
-                                AppSegmentOption(PlayerSettingsStore.PlayerInsightMode.OFF, "关闭"),
-                                AppSegmentOption(PlayerSettingsStore.PlayerInsightMode.SMART, "智能显示"),
-                                AppSegmentOption(PlayerSettingsStore.PlayerInsightMode.ALWAYS, "始终显示"),
-                            ),
-                            selectedValue = playerInsightMode,
-                            onSelectionChange = { mode ->
-                                playbackInsightScope.launch {
-                                    SettingsManager.setPlayerInsightMode(context, mode)
-                                }
-                            },
-                            iconTint = AppContentColors.secondaryText(),
-                        )
-}
-                        AppPreferenceDivider()
-                            SettingsItemAnchor("playback.player_diagnostic_logging_enabled") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYER_DIAGNOSTIC_LOGS),
-                                title = playbackSettingTitle("playback.player_diagnostic_logging_enabled"),
-                                subtitle = "遇到黑屏、卡顿或无响应时记录排查信息；反馈问题后可关闭",
-                                checked = playerDiagnosticLoggingEnabled,
-                                onCheckedChange = {
-                                    scope.launch {
-                                        SettingsManager.setPlayerDiagnosticLoggingEnabled(context, it)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                            }
-                        AppPreferenceDivider()
-                            SettingsItemAnchor("playback.dash_segment_requests_enabled") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SEGMENT_LOADING_COMPATIBILITY),
-                                title = playbackSettingTitle("playback.dash_segment_requests_enabled"),
-                                subtitle = if (dashSegmentRequestsEnabled) {
-                                    "用于部分视频的分段加载；若出现无法播放或卡住，请关闭此项"
-                                } else {
-                                    "默认关闭，使用兼容性更好的常规加载方式"
-                                },
-                                checked = dashSegmentRequestsEnabled,
-                                onCheckedChange = {
-                                    scope.launch {
-                                        SettingsManager.setDashSegmentRequestsEnabled(context, it)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                            }
-                        AppPreferenceDivider()
-                            SettingsItemAnchor("playback.quality_switch_failure_dialog_enabled") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.QUALITY_WARNING),
-                                title = playbackSettingTitle("playback.quality_switch_failure_dialog_enabled"),
-                                subtitle = "仅画质切换失败或权限异常时提示",
-                                checked = qualitySwitchFailureDialogEnabled,
-                                onCheckedChange = { enabled ->
-                                    scope.launch {
-                                        SettingsManager.setQualitySwitchFailureDialogEnabled(context, enabled)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                            }
-                        AppPreferenceDivider()
-                            SettingsItemAnchor("playback.quality_switch_failure_dialog_once_enabled") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.QUALITY_WARNING_ONCE),
-                                title = playbackSettingTitle("playback.quality_switch_failure_dialog_once_enabled"),
-                            enabled = qualitySwitchFailureDialogEnabled,
-                                subtitle = if (qualitySwitchFailureDialogEnabled) {
-                                    "首次提醒后不再弹出；关闭此项会重新计数"
-                                } else {
-                                    "开启画质切换失败时提示后生效"
-                                },
-                                checked = qualitySwitchFailureDialogOnceEnabled,
-                                onCheckedChange = { enabled ->
-                                    scope.launch {
-                                        SettingsManager.setQualitySwitchFailureDialogOnceEnabled(context, enabled)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                            }
-                    }
 }
 
 @Composable

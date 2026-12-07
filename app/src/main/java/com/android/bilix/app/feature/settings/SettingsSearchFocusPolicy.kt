@@ -15,7 +15,6 @@ object SettingsSearchFocusIds {
     const val PLAYBACK_SPEED = "playback_speed"
     const val PLAYBACK_MINI_PLAYER = "playback_mini_player"
     const val PLAYBACK_GESTURE = "playback_gesture"
-    const val PLAYBACK_DEBUG = "playback_debug"
     const val PLAYBACK_INTERACTION = "playback_interaction"
     const val PLAYBACK_COMMENTS = "playback_comments"
     const val PLAYBACK_FULLSCREEN = "playback_fullscreen"
@@ -181,7 +180,6 @@ internal val playbackSettingsSectionKeys = listOf(
     SettingsSearchFocusIds.PLAYBACK_DECODER,
     SettingsSearchFocusIds.PLAYBACK_SPEED,
     SettingsSearchFocusIds.PLAYBACK_MINI_PLAYER,
-    SettingsSearchFocusIds.PLAYBACK_DEBUG,
     SettingsSearchFocusIds.PLAYBACK_NETWORK,
     SettingsSearchFocusIds.PLAYBACK_DATA_SAVER,
     SettingsSearchFocusIds.PLAYBACK_INTERACTION,
@@ -200,7 +198,6 @@ internal fun resolvePlaybackSettingsItemScrollIndex(
         PlaybackSettingsPage.FULLSCREEN -> listOf(SettingsSearchFocusIds.PLAYBACK_FULLSCREEN)
         PlaybackSettingsPage.COMMENTS -> listOf(SettingsSearchFocusIds.PLAYBACK_COMMENTS)
         PlaybackSettingsPage.DECODER -> listOf(SettingsSearchFocusIds.PLAYBACK_DECODER)
-        PlaybackSettingsPage.DIAGNOSTICS -> listOf(SettingsSearchFocusIds.PLAYBACK_DEBUG)
     }
     val section = resolveSettingsItemScrollKey(settingId) ?: when (focusId) {
         SettingsSearchFocusIds.PLAYBACK_GESTURE -> SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
@@ -283,10 +280,7 @@ internal fun resolveSettingsSceneDetailFocus(
         target = SettingsSearchTarget.PLAYBACK,
         focusId = SettingsSearchFocusIds.PLAYBACK_COMMENTS
     )
-    SettingsSearchTarget.DIAGNOSTICS -> SettingsSceneDetailFocus(
-        target = SettingsSearchTarget.PLAYBACK,
-        focusId = SettingsSearchFocusIds.PLAYBACK_DEBUG
-    )
+    SettingsSearchTarget.DIAGNOSTICS,
     SettingsSearchTarget.DATA_BACKUP,
     SettingsSearchTarget.PRIVACY_PERMISSION,
     SettingsSearchTarget.MESSAGE_NOTIFICATION,

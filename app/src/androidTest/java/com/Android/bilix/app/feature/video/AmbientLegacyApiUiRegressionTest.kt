@@ -41,7 +41,7 @@ class AmbientLegacyApiUiRegressionTest {
             controller.run(source, 160, 90) {
                 AmbientRunPolicy(
                     active = true, glow = true, playing = false,
-                    saving = false, refreshGeneration = 0, diagnosticLogging = false,
+                    saving = false, refreshGeneration = 0,
                 )
             }
         }

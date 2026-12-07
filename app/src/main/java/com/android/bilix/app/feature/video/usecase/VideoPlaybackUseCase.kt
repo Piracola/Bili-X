@@ -16,7 +16,6 @@ import androidx.media3.exoplayer.dash.DashMediaSource
 import com.android.bilix.app.core.cooldown.CooldownStatus
 import com.android.bilix.app.core.cooldown.PlaybackCooldownManager
 import com.android.bilix.app.core.network.NetworkModule
-import com.android.bilix.app.core.store.PlayerSettingsCache
 import com.android.bilix.app.core.player.PlaybackMediaCache
 import com.android.bilix.app.core.util.Logger
 import com.android.bilix.app.data.model.VideoLoadError
@@ -39,8 +38,6 @@ import com.android.bilix.app.data.repository.vipVideoQualityIds
 import com.android.bilix.app.core.player.PlaybackProgressManager
 import com.android.bilix.app.core.player.resolvePlaybackCompletionPositionMs
 import com.android.bilix.app.feature.video.controller.QualityManager
-import com.android.bilix.app.feature.video.playback.session.PlaybackUserActionTracker
-import com.android.bilix.app.feature.video.ui.overlay.PlaybackUserActionType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -250,17 +247,13 @@ internal fun playPlayerFromUserAction(player: Player) {
         Logger.d("VideoPlaybackUseCase", "USER_DBG playPlayerFromUserAction restart from beginning")
         player.seekTo(0L)
     }
-    playPlayerForUserIntent(player, trackUserAction = true)
+    playPlayerForUserIntent(player)
 }
 
 internal fun pausePlayerFromUserAction(player: Player) {
     Logger.d("VideoInputTrace") {
         "pause_callback state=${player.playbackState} playing=${player.isPlaying} playWhenReady=${player.playWhenReady}"
     }
-    PlaybackUserActionTracker.recordAction(
-        player = player,
-        type = PlaybackUserActionType.PAUSE
-    )
     player.pause()
 }
 
@@ -283,15 +276,8 @@ internal fun applyPlaybackButtonUserAction(
 
 private fun playPlayerForUserIntent(
     player: Player,
-    trackUserAction: Boolean,
     ensurePlayWhenReady: Boolean = true
 ) {
-    if (trackUserAction) {
-        PlaybackUserActionTracker.recordAction(
-            player = player,
-            type = PlaybackUserActionType.PLAY
-        )
-    }
     Logger.d(
         "VideoPlaybackUseCase",
         "USER_DBG playPlayerFromUserAction before: " +
@@ -360,7 +346,6 @@ internal fun seekPlayerFromUserAction(
     if (shouldResume) {
         playPlayerForUserIntent(
             player = player,
-            trackUserAction = false,
             ensurePlayWhenReady = false
         )
     }
@@ -860,7 +845,7 @@ class VideoPlaybackUseCase(
         val player = exoPlayer ?: return
         com.android.bilix.app.core.player.PlayerVolumeController.applyPreferredVolume(player)
 
-        val dashSegmentRequestsEnabled = resolveDashSegmentRequestsEnabled()
+        val dashSegmentRequestsEnabled = false
         val finalSource = if (
             shouldUseAdaptiveDashPlayback(
                 adaptiveDashSource = adaptiveDashSource,
@@ -1418,11 +1403,6 @@ class VideoPlaybackUseCase(
             upstreamFactory = upstreamFactory,
             cacheKeysByUrl = cdnCacheKeysByUrl
         )
-    }
-
-    private fun resolveDashSegmentRequestsEnabled(): Boolean {
-        val context = appContext ?: NetworkModule.appContext ?: return true
-        return PlayerSettingsCache.isDashSegmentRequestsEnabled(context)
     }
 
     private fun getValidVideoUrl(dashVideo: DashVideo?, playData: PlayUrlData): String {

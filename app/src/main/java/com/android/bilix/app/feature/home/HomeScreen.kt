@@ -931,8 +931,7 @@ internal fun HomeScreen(
             androidNativeLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
             cardAnimationEnabled = baseCardAnimationEnabled,
             cardTransitionEnabled = baseCardTransitionEnabled,
-            isDataSaverActive = baseIsDataSaverActive,
-            smartVisualGuardEnabled = false
+            isDataSaverActive = baseIsDataSaverActive
         )
     }
     val isHeaderBlurEnabled = homePerformanceConfig.headerBlurEnabled
@@ -2729,7 +2728,6 @@ internal fun HomeScreen(
                                          cardTransitionEnabled = cardTransitionEnabled,
                                          isReturningFromVideoDetail = isReturningFromVideoDetail,
                                          isQuickReturningFromVideoDetail = isQuickReturningFromVideoDetail,
-                                         smartVisualGuardEnabled = false,
                                          isDataSaverActive = isDataSaverActive,
                                          preferLowQualityCover = homeSettings.lowQualityHomeCoverInDataSaver,
                                          compactStatsOnCover = homeSettings.compactVideoStatsOnCover,

@@ -24,11 +24,6 @@ internal data class BackgroundAudioEffectPreferences(
     val preset: PlayerAudioEffectPreset = PlayerAudioEffectPreset.OFF,
     val amplification: Float = 1f,
     val devicePresets: Map<String, PlayerAudioEffectPreset> = emptyMap(),
-    val bluetoothSafeGainEnabled: Boolean = true,
-    val monoAudioEnabled: Boolean = false,
-    val bluetoothDisconnectRewindEnabled: Boolean = true,
-    val bluetoothMediaButtonBehavior: com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior =
-        com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
 )
 
 /** 主进程读取设置，音频进程只读镜像，避免跨进程同时打开单进程设置 DataStore。 */
@@ -38,11 +33,7 @@ internal object SystemMediaPreferences {
     private val audioEffectPresetKey = stringPreferencesKey("audio_effect_preset")
     private val audioAmplificationKey = floatPreferencesKey("audio_amplification")
     private val devicePresetsKey = stringPreferencesKey("device_audio_presets")
-    private val bluetoothSafeGainKey = booleanPreferencesKey("bt_safe_gain_enabled")
     private val devicePresetsSerializer = MapSerializer(String.serializer(), String.serializer())
-    private val monoAudioEnabledKey = booleanPreferencesKey("mono_audio_enabled")
-    private val bluetoothDisconnectRewindKey = booleanPreferencesKey("bt_disconnect_rewind_enabled")
-    private val bluetoothMediaButtonBehaviorKey = stringPreferencesKey("bt_media_button_behavior")
     private val headphoneHiResPolicyKey = booleanPreferencesKey("bt_headphone_hires_policy_enabled")
     private val superIslandMediaShareKey = booleanPreferencesKey("super_island_media_share_enabled")
 
@@ -56,26 +47,14 @@ internal object SystemMediaPreferences {
         ) { locked, privacy, accountMid, preset, amplification ->
             AudioMirrorSnapshot(locked, privacy, accountMid, preset, amplification)
         }
-        combine(
-            baseFlow,
-            SettingsManager.getSuperIslandMediaShareEnabled(context),
-            PiliPlayerMenuStore.monoAudioEnabled(context),
-            PiliPlayerMenuStore.bluetoothDisconnectRewindEnabled(context),
-            PiliPlayerMenuStore.bluetoothMediaButtonBehavior(context),
-        ) { mirror, superIslandShare, monoEnabled, disconnectRewind, mediaButtonBehavior ->
-            mirror.copy(
-                superIslandMediaShareEnabled = superIslandShare,
-                monoAudioEnabled = monoEnabled,
-                bluetoothDisconnectRewindEnabled = disconnectRewind,
-                bluetoothMediaButtonBehavior = mediaButtonBehavior,
-            )
-        }.combine(PiliPlayerMenuStore.deviceAudioEffectPresets(context)) { mirror, presets ->
-            mirror.copy(devicePresets = presets)
-        }.combine(PiliPlayerMenuStore.bluetoothSafeGainEnabled(context)) { mirror, enabled ->
-            mirror.copy(bluetoothSafeGainEnabled = enabled)
-        }.combine(PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)) { mirror, enabled ->
-            mirror.copy(headphoneHiResPolicyEnabled = enabled)
-        }.distinctUntilChanged()
+        baseFlow
+            .combine(SettingsManager.getSuperIslandMediaShareEnabled(context)) { mirror, superIslandShare ->
+                mirror.copy(superIslandMediaShareEnabled = superIslandShare)
+            }.combine(PiliPlayerMenuStore.deviceAudioEffectPresets(context)) { mirror, presets ->
+                mirror.copy(devicePresets = presets)
+            }.combine(PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)) { mirror, enabled ->
+                mirror.copy(headphoneHiResPolicyEnabled = enabled)
+            }.distinctUntilChanged()
             .collect { mirror ->
                 MultiProcessPreferences.get(context, "system_media_preferences").edit {
                     it[libraryProtectionKey] = mirror.locked
@@ -85,10 +64,6 @@ internal object SystemMediaPreferences {
                     it[devicePresetsKey] = Json.encodeToString(
                         devicePresetsSerializer, mirror.devicePresets.mapValues { entry -> entry.value.storageKey },
                     )
-                    it[bluetoothSafeGainKey] = mirror.bluetoothSafeGainEnabled
-                    it[monoAudioEnabledKey] = mirror.monoAudioEnabled
-                    it[bluetoothDisconnectRewindKey] = mirror.bluetoothDisconnectRewindEnabled
-                    it[bluetoothMediaButtonBehaviorKey] = mirror.bluetoothMediaButtonBehavior.storageKey
                     it[headphoneHiResPolicyKey] = mirror.headphoneHiResPolicyEnabled
                     it[superIslandMediaShareKey] = mirror.superIslandMediaShareEnabled
                 }
@@ -106,11 +81,6 @@ internal object SystemMediaPreferences {
         val preset: PlayerAudioEffectPreset,
         val amplification: Float,
         val devicePresets: Map<String, PlayerAudioEffectPreset> = emptyMap(),
-        val bluetoothSafeGainEnabled: Boolean = true,
-        val monoAudioEnabled: Boolean = false,
-        val bluetoothDisconnectRewindEnabled: Boolean = true,
-        val bluetoothMediaButtonBehavior: com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior =
-            com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
         val superIslandMediaShareEnabled: Boolean = true,
         val headphoneHiResPolicyEnabled: Boolean = false,
     )
@@ -133,11 +103,6 @@ internal object SystemMediaPreferences {
                 devicePresets = prefs[devicePresetsKey]?.let { encoded ->
                     runCatching { Json.decodeFromString(devicePresetsSerializer, encoded) }.getOrNull()
                 }.orEmpty().mapValues { PlayerAudioEffectPreset.fromStorageKey(it.value) },
-                bluetoothSafeGainEnabled = prefs[bluetoothSafeGainKey] ?: true,
-                monoAudioEnabled = prefs[monoAudioEnabledKey] ?: false,
-                bluetoothDisconnectRewindEnabled = prefs[bluetoothDisconnectRewindKey] ?: true,
-                bluetoothMediaButtonBehavior = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior
-                    .fromStorageKey(prefs[bluetoothMediaButtonBehaviorKey]),
             )
         }.distinctUntilChanged()
 

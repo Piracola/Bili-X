@@ -44,6 +44,7 @@ import com.android.bilix.app.feature.video.ui.overlay.FullscreenDoubleTapAction
 import com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlay
 import com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlayState
 import com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlayActions
+import com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo
 import com.android.bilix.app.feature.video.ui.overlay.SubtitleControlUiState
 import com.android.bilix.app.feature.video.ui.overlay.hotDanmakuBarMinHeightPx
 import com.android.bilix.app.feature.video.ui.overlay.nextFullscreenSeekFeedbackEvent
@@ -283,7 +284,9 @@ import dev.chrisbanes.haze.HazeState
 import com.android.bilix.app.core.ui.blur.hazeSourceCompat
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -881,6 +884,17 @@ internal fun VideoPlayerSection(
     }
 }
 
+/**
+ * 软件解码过载横幅只依赖这三个解码字段；其余调试字段改走播放信息弹窗的按需快照，
+ * 避免带宽估算这类高频变化把整段播放浮层一起重组。
+ */
+private fun PlaybackDebugInfo.softwareDecodeOverloadSignal(): PlaybackDebugInfo =
+    PlaybackDebugInfo(
+        videoDecoder = videoDecoder,
+        videoDecoderType = videoDecoderType,
+        videoDecoderDropWarning = videoDecoderDropWarning,
+    )
+
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 private fun VideoPlayerSectionContent(
@@ -1138,13 +1152,6 @@ private fun VideoPlayerSectionContent(
             }
         }
     }
-
-    val playerInsightMode by remember(context) {
-        com.android.bilix.app.core.store.SettingsManager.getPlayerInsightMode(context)
-    }.collectAsStateWithLifecycle(
-            initialValue = remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlayerInsightModeSync(context) },
-            lifecycle = lifecycleOwner.lifecycle
-        )
 
     val playbackSpeedOptions by remember(context) {
         SettingsManager.getPlaybackSpeedOptions(context)
@@ -4023,10 +4030,6 @@ private fun VideoPlayerSectionContent(
             currentQualityId = currentQualityId,
             colorTransfer = videoInputFormat?.colorInfo?.colorTransfer ?: 0
         )
-        // 诊断日志开关变化频率极低；在此局部收集，只影响本区域的重组。
-        val playerDiagnosticLoggingEnabled by remember(context) {
-            SettingsManager.getPlayerDiagnosticLoggingEnabled(context)
-        }.collectAsStateWithLifecycle(initialValue = true)
         val currentVideoInfo = (uiState as? VideoPlaybackUiState.Success)?.info
         val miniPlayerMotion = com.android.bilix.app.feature.video.ui.overlay.LocalVideoMiniPlayerMotion.current
         val returnFrameCapture = miniPlayerMotion
@@ -4072,7 +4075,6 @@ private fun VideoPlayerSectionContent(
                 playerVisualWorkActive && hasCurrentOutputFrame &&
                 currentVideoInfo != null && currentVideoInfo.bvid == bvid &&
                 currentVideoInfo.cid == statusBarBackdrop.targetCid,
-            diagnosticLogging = playerDiagnosticLoggingEnabled,
             statusBarCollapseProgress = statusBarBackdrop?.collapseProgress,
             statusBarFrame = statusBarBackdrop?.ambientFrame,
         )
@@ -5489,24 +5491,17 @@ private fun VideoPlayerSectionContent(
             )
             // 此闭包只渲染控制栏。新增覆盖层放在闭包外，避免扩大捕获范围并触发上面的 DEX 寄存器问题。
             val renderVideoPlayerOverlay: @Composable () -> Unit = {
-                // Read diagnostics in this restart scope so updates do not invalidate the
-                // surface, cover, subtitles, and gesture setup in the parent player.
-                // 仅在开启播放洞察模式时订阅高频 debugInfo，避免带宽估算/丢帧回调导致整个播放浮层持续重组。
-                val debugInfoFlow = remember(playerState, playerInsightMode) {
-                    if (playerInsightMode != com.android.bilix.app.core.store.player.PlayerSettingsStore.PlayerInsightMode.OFF) {
-                        playerState.debugInfo
-                    } else {
-                        kotlinx.coroutines.flow.emptyFlow()
-                    }
+                // 只订阅软件解码过载横幅要用的三个解码字段：带宽估算等高频字段不再让整段浮层重组。
+                val decoderOverloadSignalFlow = remember(playerState) {
+                    playerState.debugInfo
+                        .map { it.softwareDecodeOverloadSignal() }
+                        .distinctUntilChanged()
                 }
-                val debugInfo by debugInfoFlow.collectAsStateWithLifecycle(
-                    initialValue = com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo(),
+                val decoderOverloadSignal by decoderOverloadSignalFlow.collectAsStateWithLifecycle(
+                    initialValue = remember(playerState) {
+                        playerState.debugInfo.value.softwareDecodeOverloadSignal()
+                    },
                 )
-                val diagnosticEvents by playerState.diagnosticEvents.collectAsStateWithLifecycle()
-                val pendingUserAction by playerState.pendingUserAction.collectAsStateWithLifecycle()
-                val playerDiagnosticLoggingEnabled by remember(context) {
-                    SettingsManager.getPlayerDiagnosticLoggingEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = true)
                 val displayedCommentCount by remember(
                     state.commentStateHandle, uiState.info.aid, uiState.info.stat.reply,
                 ) {
@@ -5538,14 +5533,12 @@ private fun VideoPlayerSectionContent(
                     // 🔒 [新增] 屏幕锁定
                     isScreenLocked = isScreenLocked,
                     //  [关键] 传入设置状态和调试信息
-                    insightMode = playerInsightMode,
-                    debugInfo = debugInfo,
+                    debugInfo = decoderOverloadSignal,
+                    // 播放信息弹窗打开时才取完整快照，避免为它常开高频订阅。
+                    playbackInfoProvider = { playerState.debugInfo.value },
                     playerViewportSize = measuredPlayerViewportSize.value,
                     viewportWidthDpOverride = uiLayoutWidthDp,
-                    diagnosticEvents = diagnosticEvents,
-                    pendingUserAction = pendingUserAction,
                     hasPendingSeekResume = pendingSeekPosition != null,
-                    playerDiagnosticLoggingEnabled = playerDiagnosticLoggingEnabled,
                     //  [新增] 传入清晰度切换状态和会员状态
                     isQualitySwitching = uiState.isQualitySwitching,
                     isBuffering = isBuffering,
