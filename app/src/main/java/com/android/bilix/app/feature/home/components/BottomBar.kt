@@ -4052,6 +4052,8 @@ private fun RowScope.MiuixDockedBottomBarItem(
                 text = label,
                 color = contentColor,
                 textAlign = TextAlign.Center,
+                // 与浮动 dock 同一个行盒策略：单行标签的行盒贴近字形，固定高度槽位里不被行高留白撑开。
+                style = appTextStyleWithLineHeightStyle(DockLabelLineHeightStyle),
                 fontSize = labelFontSize ?: if (textOnly) {
                     MaterialTheme.typography.labelMedium.fontSize
                 } else {

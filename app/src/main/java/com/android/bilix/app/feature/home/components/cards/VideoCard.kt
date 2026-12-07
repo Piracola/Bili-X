@@ -847,14 +847,15 @@ internal fun ElegantVideoCard(
     val durationText = cardTexts.durationText
     val primaryStatText = cardTexts.primaryStatText
     val secondaryStatText = cardTexts.secondaryStatText
-    val durationBadgeMinWidth = remember(durationText) {
+    val fontScale = LocalDensity.current.fontScale
+    val durationBadgeMinWidth = remember(durationText, fontScale) {
         resolveVideoCardDurationBadgeMinWidthDp(
             durationText = durationText,
-            style = durationBadgeStyle
+            style = durationBadgeStyle,
+            fontScale = fontScale
         ).dp
     }
     // 时长作为统计行 pill（闹钟图标 + 文本）时的最小宽度预算，供封面统计行自适应让位。
-    val fontScale = LocalDensity.current.fontScale
     val durationStatMinWidthDp = remember(durationText, fontScale) {
         resolveVideoCardDurationStatMinWidthDp(durationText, fontScale)
     }
