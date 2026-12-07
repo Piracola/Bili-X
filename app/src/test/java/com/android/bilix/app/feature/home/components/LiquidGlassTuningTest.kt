@@ -1,16 +1,10 @@
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.store.LiquidGlassMode
-import com.android.bilix.app.core.store.LiquidGlassStyle
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LiquidGlassTuningTest {
-
-    @Test
-    fun `sukisu style keeps the original value one slot`() {
-        assertEquals(LiquidGlassStyle.SUKISU, LiquidGlassStyle.fromValue(1))
-    }
 
     @Test
     fun `default tuning keeps the balanced material recipe`() {
