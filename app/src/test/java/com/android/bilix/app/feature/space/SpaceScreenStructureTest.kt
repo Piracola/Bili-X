@@ -88,7 +88,7 @@ class SpaceScreenStructureTest {
             .substringBefore("private fun SpaceAggregateMediaCard(")
 
         assertTrue(cardSource.contains("Brush.verticalGradient"))
-        assertTrue(cardSource.contains("resolveVideoCardCoverOverlayTextShadow"))
+        assertTrue(cardSource.contains("rememberCoverOverlayTextStyle"))
         assertTrue(cardSource.contains("HorizontalVideoStatRow("))
         assertFalse(cardSource.contains("color = Color.Black.copy(alpha = 0.72f)"))
         assertTrue(source.contains("VideoCardCoverDurationText("))

@@ -117,7 +117,7 @@ class AppDisplayPolicyTest {
     }
 
     @Test
-    fun `miuix native titles stay compact with md3 baseline`() {
+    fun `miuix native titles reuse their material base roles`() {
         val textStyles = Md3Typography.toMiuixTextStyles()
 
         assertEquals(Md3Typography.bodyLarge, textStyles.main)
@@ -125,11 +125,26 @@ class AppDisplayPolicyTest {
         assertEquals(Md3Typography.bodySmall, textStyles.body2)
         assertEquals(Md3Typography.labelLarge, textStyles.button)
         assertEquals(Md3Typography.titleMedium, textStyles.headline1)
+
+        // 四个标题角色不再自写字阶，字号与行高直接跟随各自的 Material 基础角色。
+        assertEquals(Md3Typography.headlineLarge.fontSize, textStyles.title1.fontSize)
+        assertEquals(Md3Typography.headlineLarge.lineHeight, textStyles.title1.lineHeight)
+        assertEquals(Md3Typography.headlineSmall.fontSize, textStyles.title2.fontSize)
+        assertEquals(Md3Typography.headlineSmall.lineHeight, textStyles.title2.lineHeight)
+        // title3 供应 miuix TopAppBar / SmallTopAppBar 的标题；本批不允许任何角色变大，
+        // 故字号与行高钳在改前取值（titleLarge 是 22sp/28sp）。
+        assertEquals(20.sp, textStyles.title3.fontSize)
+        assertEquals(26.sp, textStyles.title3.lineHeight)
+        assertEquals(Md3Typography.titleMedium.fontSize, textStyles.title4.fontSize)
+        assertEquals(Md3Typography.titleMedium.lineHeight, textStyles.title4.lineHeight)
+
+        // 仍是递减序列；确认弹窗标题（title4）从旧 18sp 收到 16sp，最大的 title1 仍是 32sp。
         assertEquals(32.sp, textStyles.title1.fontSize)
         assertEquals(24.sp, textStyles.title2.fontSize)
-        assertEquals(20.sp, textStyles.title3.fontSize)
-        assertEquals(18.sp, textStyles.title4.fontSize)
-        assertEquals(38.sp, textStyles.title1.lineHeight)
+        assertEquals(16.sp, textStyles.title4.fontSize)
+        assertTrue(textStyles.title1.fontSize > textStyles.title2.fontSize)
+        assertTrue(textStyles.title2.fontSize > textStyles.title3.fontSize)
+        assertTrue(textStyles.title3.fontSize > textStyles.title4.fontSize)
         assertEquals(40.sp, textStyles.scaled(1.25f).title1.fontSize)
     }
 }

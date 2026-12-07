@@ -16,22 +16,33 @@ class VideoCardCoverOverlayTextPolicyTest {
     }
 
     @Test
-    fun elegantVideoCardAppliesCoverOverlayTextShadow() {
+    fun elegantVideoCardAppliesSharedCoverOverlayStyle() {
         val source = File(
             "src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt"
         ).readText()
-        assertTrue(source.contains("resolveVideoCardCoverOverlayTextShadow()"))
+        assertTrue(source.contains("rememberCoverOverlayTextStyle()"))
         assertTrue(source.contains("style = coverOverlayTextStyle"))
+        // 阴影与字号封顶都收敛到共用解析里，页面内不再各取一份 shadow。
+        assertFalse(source.contains("TextStyle(shadow = coverOverlayTextShadow)"))
     }
 
     @Test
-    fun coverDurationTextUsesSharedOverlayShadow() {
+    fun coverDurationTextUsesSharedOverlayStyle() {
         val source = File(
             "src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCardCoverDurationText.kt"
         ).readText()
-        assertTrue(source.contains("resolveVideoCardCoverOverlayTextShadow()"))
-        assertTrue(source.contains("feedContentTypography().coverBadge"))
+        assertTrue(source.contains("rememberCoverOverlayTextStyle()"))
         assertFalse(source.contains("Color.Black.copy"))
         assertFalse(source.contains("AppSurface("))
+    }
+
+    @Test
+    fun sharedOverlayStyleOwnsShadowAndCappedSize() {
+        val source = File(
+            "src/main/java/com/android/bilix/app/feature/home/components/cards/CoverOverlayTextStyle.kt"
+        ).readText()
+        assertTrue(source.contains("resolveVideoCardCoverOverlayTextShadow()"))
+        assertTrue(source.contains("feedContentTypography().coverBadge"))
+        assertTrue(source.contains("COVER_OVERLAY_FONT_SCALE_CAP"))
     }
 }

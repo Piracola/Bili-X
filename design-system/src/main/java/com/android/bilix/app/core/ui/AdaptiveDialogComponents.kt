@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -326,11 +325,21 @@ internal fun AdaptiveAlertDialog(
                 return@popupScene
             }
             AppAlertDialogRenderer.MATERIAL_ALERT -> {
+                // 四条渲染路径（MD3 / MIUI X 自绘 / MIUI X 原生 / 液态玻璃）一律取 titleMedium：
+                // 16sp、24sp 行高，字重跟随全局字重档位，不硬写任何字重。
+                // MD3 的标题槽默认是 headlineSmall 的派生值（库内钳到 20sp / 26sp），这里压到同一角色才对得上 MIUI X。
+                val md3TitleContent: (@Composable () -> Unit)? = title?.let { rawTitle ->
+                    @Composable {
+                        ProvideAppTextStyle(
+                            style = MaterialTheme.typography.titleMedium
+                        ) { rawTitle() }
+                    }
+                }
                 AlertDialog(
                     onDismissRequest = onDismissRequest,
                     modifier = nativeBackModifier,
                     icon = icon,
-                    title = title,
+                    title = md3TitleContent,
                     text = text,
                     confirmButton = {
                         nativeBackHandler()
@@ -386,9 +395,7 @@ private fun MiuixAlertDialogBody(
                 contentAlignment = Alignment.Center
             ) {
                 ProvideAppTextStyle(
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    )
+                    style = MaterialTheme.typography.titleMedium
                 ) {
                     title()
                 }
@@ -454,7 +461,7 @@ private fun NativeMiuixAlertDialogBody(
         }
         title?.let {
             NativeMiuixDialogTextSlot(
-                style = typography.title4.copy(fontWeight = FontWeight.Medium),
+                style = typography.title4,
                 color = top.yukonga.miuix.kmp.layout.DialogDefaults.titleColor(),
                 content = it,
             )

@@ -70,9 +70,9 @@ internal fun AppGlassAlertDialogBody(
                     .padding(bottom = if (text != null) 8.dp else 18.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                // 2026-12-07 字号对齐：标题两套主题统一 titleMedium（16sp）。
+                // 2026-12-07 字号对齐：标题两套主题统一 titleMedium（16sp）；
+                // 字重不再硬写 SemiBold，跟随全局字重档位，与 MD3 / MIUI X 另两条路径一致。
                 val titleBaseStyle = MaterialTheme.typography.titleMedium
-                    .copy(fontWeight = FontWeight.SemiBold)
                 ProvideAppTextStyle(
                     titleBaseStyle.copy(
                         textAlign = TextAlign.Center,

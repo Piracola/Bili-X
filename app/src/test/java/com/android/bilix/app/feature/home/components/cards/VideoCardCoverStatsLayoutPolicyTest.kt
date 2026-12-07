@@ -13,6 +13,18 @@ class VideoCardCoverStatsLayoutPolicyTest {
     }
 
     @Test
+    fun `primary stat badge width follows the capped overlay font size`() {
+        val normal = resolveVideoCardPrimaryStatBadgeMinWidthDp("6.2万", fontScale = 1f)
+        val large = resolveVideoCardPrimaryStatBadgeMinWidthDp("6.2万", fontScale = 2f)
+        val huge = resolveVideoCardPrimaryStatBadgeMinWidthDp("6.2万", fontScale = 3f)
+
+        assertEquals(58f, normal, 0.0001f)
+        assertEquals(58f * 1.15f, large, 0.0001f)
+        // 封顶后不再继续增长。
+        assertEquals(large, huge, 0.0001f)
+    }
+
+    @Test
     fun `primary stat badge expands for longer formatted counts`() {
         val width = resolveVideoCardPrimaryStatBadgeMinWidthDp("123.4万")
 
@@ -84,6 +96,16 @@ class VideoCardCoverStatsLayoutPolicyTest {
     fun `duration stat pill expands width for hh mm ss text`() {
         assertEquals(60f, resolveVideoCardDurationStatMinWidthDp("12:34"), 0.0001f)
         assertEquals(68f, resolveVideoCardDurationStatMinWidthDp("1:25:10"), 0.0001f)
+    }
+
+    @Test
+    fun `duration stat pill width follows the capped overlay font size`() {
+        val large = resolveVideoCardDurationStatMinWidthDp("12:34", fontScale = 2f)
+        val huge = resolveVideoCardDurationStatMinWidthDp("12:34", fontScale = 3f)
+
+        assertEquals(60f * 1.15f, large, 0.0001f)
+        // 封顶后不再继续增长。
+        assertEquals(large, huge, 0.0001f)
     }
 
     @Test

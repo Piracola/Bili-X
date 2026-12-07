@@ -49,13 +49,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
@@ -79,7 +77,8 @@ import com.android.bilix.app.core.ui.transition.shouldUseVideoCardShellSharedBou
 import com.android.bilix.app.core.ui.transition.videoCardSourceBoundsInRoot
 import com.android.bilix.app.core.ui.transition.withMeasuredCoverDecodeSize
 import com.android.bilix.app.core.util.CardPositionManager
-import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayTextShadow
+import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
+import com.android.bilix.app.feature.home.components.cards.rememberCoverStatisticTextStyle
 import com.android.bilix.app.feature.home.components.cards.videoCardShellReturnChromeAlpha
 import com.android.bilix.app.feature.home.components.cards.videoCardShellReturnCoverAlpha
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
@@ -299,9 +298,9 @@ private fun VideoCardLargeCover(
             .clip(coverShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        val coverOverlayTextStyle = remember {
-            TextStyle(shadow = resolveVideoCardCoverOverlayTextShadow())
-        }
+        // 封面叠字与首页 / 空间页共用同一样式来源（coverBadge + 1.15 封顶 + 轻阴影）。
+        val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
+        val coverPillTextStyle = rememberCoverOverlayTextStyle(withShadow = false)
         if (coverUrl.isNotEmpty()) {
             PageAwareAsyncImage(
                 model = coverRequest,
@@ -323,8 +322,7 @@ private fun VideoCardLargeCover(
             ) {
                 AppText(
                     text = badgeText,
-                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                    fontWeight = FontWeight.Bold,
+                    style = coverPillTextStyle,
                     color = AppContentColors.onAccent()
                 )
             }
@@ -360,9 +358,7 @@ private fun VideoCardLargeCover(
                     AppText(
                         text = archive.duration_text,
                         color = MediaContrastPalette.Foreground,
-                        style = feedContentTypography().coverBadge
-                            .copy(fontWeight = FontWeight.Medium)
-                            .merge(coverOverlayTextStyle),
+                        style = coverOverlayTextStyle,
                         maxLines = 1,
                         tapToCopyEnabled = false,
                     )
@@ -373,6 +369,7 @@ private fun VideoCardLargeCover(
                     playText = archive.stat.play,
                     danmakuText = archive.stat.danmaku,
                     contentColor = MediaContrastPalette.Foreground,
+                    textStyle = rememberCoverStatisticTextStyle(),
                     singleLine = true,
                 )
             }
@@ -399,11 +396,13 @@ private fun VideoCardLargeInfo(
     publishTs: Long,
     titleModifier: Modifier = Modifier
 ) {
+    // 与首页同一组字阶角色：标题取 title（bodyMedium + 1.38 行高），
+    // 合集名压在标题上方仍用 title，合集内视频名降到 author 角色，不再手拼 fontSize + lineHeight。
+    val contentTypography = feedContentTypography()
     if (isCollection && collectionTitle.isNotBlank()) {
         AppText(
             text = collectionTitle,
-            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-            fontWeight = FontWeight.Bold,
+            style = contentTypography.title,
             maxLines = videoCardTitleMaxLines(),
             overflow = videoCardTitleOverflow(),
             color = AppContentColors.primaryText()
@@ -411,7 +410,7 @@ private fun VideoCardLargeInfo(
         Spacer(modifier = Modifier.height(AppSpacingTokens.Micro))
         AppText(
             text = archive.title,
-            fontSize = MaterialTheme.typography.labelMedium.fontSize,
+            style = contentTypography.author,
             maxLines = videoCardTitleMaxLines(),
             overflow = videoCardTitleOverflow(),
             color = AppContentColors.secondaryText(),
@@ -420,11 +419,9 @@ private fun VideoCardLargeInfo(
     } else {
         AppText(
             text = archive.title,
-            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-            fontWeight = FontWeight.Bold,
+            style = contentTypography.title,
             maxLines = videoCardTitleMaxLines(),
             overflow = videoCardTitleOverflow(),
-            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
             color = AppContentColors.primaryText(),
             modifier = titleModifier
         )
@@ -437,7 +434,7 @@ private fun VideoCardLargeMetaText(
 ) {
     AppText(
         text = text,
-        fontSize = MaterialTheme.typography.labelSmall.fontSize,
+        style = feedContentTypography().statistic,
         color = MediaContrastPalette.Foreground,
         maxLines = 1
     )
