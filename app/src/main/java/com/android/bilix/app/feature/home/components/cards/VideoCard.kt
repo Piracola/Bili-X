@@ -863,6 +863,11 @@ internal fun ElegantVideoCard(
     val coverOverlayTextStyle = remember(coverOverlayTextShadow) {
         TextStyle(shadow = coverOverlayTextShadow)
     }
+    // 统计行宽度固定，不随系统字体放大；否则三项挤不下时播放量会被截断。
+    val coverStatsFontSize = resolveVideoCardCoverStatsFontSize(
+        baseSp = MaterialTheme.typography.labelSmall.fontSize.value,
+        density = LocalDensity.current,
+    )
     val showDurationOutside = homeDurationStyle == HomeDurationStyle.OUTSIDE_COVER
     val inlinePillBaseColor = AppSurfaceTokens.cardContainer()
     val wallpaperHazeState = LocalWallpaperHazeState.current
@@ -1896,7 +1901,7 @@ internal fun ElegantVideoCard(
                                     text = primaryStatText,
                                     modifier = Modifier.weight(1f, fill = false),
                                     color = MediaContrastPalette.Foreground.copy(alpha = 0.94f),
-                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                    fontSize = coverStatsFontSize,
                                     fontWeight = FontWeight.Medium,
                                     style = coverOverlayTextStyle,
                                     maxLines = 1,
@@ -1925,7 +1930,7 @@ internal fun ElegantVideoCard(
                                         text = secondaryStatText,
                                         modifier = Modifier.weight(1f, fill = false),
                                         color = MediaContrastPalette.Foreground.copy(alpha = 0.90f),
-                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                        fontSize = coverStatsFontSize,
                                         fontWeight = FontWeight.Medium,
                                         style = coverOverlayTextStyle,
                                         maxLines = 1,
@@ -1954,7 +1959,7 @@ internal fun ElegantVideoCard(
                                         text = onlineCount,
                                         modifier = Modifier.weight(1f, fill = false),
                                         color = MediaContrastPalette.Foreground.copy(alpha = 0.90f),
-                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                        fontSize = coverStatsFontSize,
                                         fontWeight = FontWeight.Medium,
                                         style = coverOverlayTextStyle,
                                         maxLines = 1,
@@ -1985,7 +1990,7 @@ internal fun ElegantVideoCard(
                                 AppText(
                                     text = durationText,
                                     color = MediaContrastPalette.Foreground.copy(alpha = 0.90f),
-                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                    fontSize = coverStatsFontSize,
                                     fontWeight = FontWeight.Medium,
                                     style = coverOverlayTextStyle,
                                     maxLines = 1,
@@ -2000,7 +2005,7 @@ internal fun ElegantVideoCard(
                             AppText(
                                 text = durationText,
                                 color = MediaContrastPalette.Foreground,
-                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                fontSize = coverStatsFontSize,
                                 fontWeight = FontWeight.Medium,
                                 style = coverOverlayTextStyle,
                                 maxLines = 1,
