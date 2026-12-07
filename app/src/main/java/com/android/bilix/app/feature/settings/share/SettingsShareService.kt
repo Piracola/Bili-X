@@ -6,13 +6,16 @@ import android.net.Uri
 import android.os.Build
 import android.util.DisplayMetrics
 import androidx.core.content.FileProvider
+import androidx.datastore.preferences.core.Preferences
 import com.android.bilix.app.BuildConfig
+import com.android.bilix.app.core.store.KEY_THEME_SELECTION
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.core.store.settingsDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.time.Instant
 
@@ -21,6 +24,39 @@ private const val DEFAULT_PROFILE_ASSET = "default_settings_profile.json"
 private const val DEFAULT_PROFILE_PREFS = "settings_profile_defaults"
 private const val DEFAULT_PROFILE_APPLIED_KEY = "bundled_default_applied_v1"
 private val PRIVATE_DEFAULT_PROFILE_KEYS = setOf("home_wallpaper_uri")
+
+/**
+ * 启动期迁移会抢在首启档案之前写进设置库的键：
+ * - theme_selection_v1：ThemeSelectionStore.ensureThemeSelectionMigrated（组合期首次读主题即写）
+ * - listen_video_bottom_tab_migration_complete：NavigationSettingsStore.ensureListenVideoBottomTabMigration
+ * - recommend_keep_old_content：ContentDisplayPreferences.keepRecommend（onStart 里补写一次）
+ * - update_highlights_last_version / update_highlights_pending_ids / update_highlights_handled_ids：
+ *   UpdateHighlightsStore.prepare（UpdateHighlightsHost 首帧组合时无条件跑一次）
+ * 只有这些键时仍按全新安装处理；出现任何其它键都说明用户已经改过设置，档案必须整体跳过。
+ * 新增启动期写库者时必须同步这里，并扩 BundledDefaultFreshStoreTest 的漂移守卫。
+ */
+private val STARTUP_MIGRATION_KEYS = setOf(
+    KEY_THEME_SELECTION.name,
+    "listen_video_bottom_tab_migration_complete",
+    "recommend_keep_old_content",
+    "update_highlights_last_version",
+    "update_highlights_pending_ids",
+    "update_highlights_handled_ids",
+)
+
+/**
+ * 全新安装判定，必须在写入档案的同一个 DataStore 事务里调用：
+ * 存储里的每个键都要是启动期迁移键；迁移键若与档案同键，值必须与档案一致
+ * （主题迁移在新装时写 MATERIAL3，与档案相同；被改成别的值就说明用户选过）。
+ */
+internal fun isFreshSettingsStore(
+    preferences: Preferences,
+    profileSettings: Map<String, JsonElement>,
+): Boolean = preferences.asMap().entries.all { (key, value) ->
+    if (key.name !in STARTUP_MIGRATION_KEYS) return@all false
+    val profileValue = profileSettings[key.name] ?: return@all true
+    profileValue is JsonPrimitive && profileValue.content == value.toString()
+}
 
 interface SettingsShareServiceContract {
     suspend fun exportToUri(
@@ -47,7 +83,15 @@ interface SettingsShareServiceContract {
         Result.failure(UnsupportedOperationException("恢复配置不可用"))
 }
 
-class SettingsShareService(private val context: Context) : SettingsShareServiceContract {
+class SettingsShareService(
+    private val context: Context,
+    /** 内置档案来源；测试可替换，避免依赖 assets。 */
+    private val bundledProfileJson: () -> String = {
+        context.assets.open(DEFAULT_PROFILE_ASSET).use { input ->
+            input.bufferedReader(Charsets.UTF_8).readText()
+        }
+    },
+) : SettingsShareServiceContract {
 
     private val json = Json {
         prettyPrint = true
@@ -68,24 +112,30 @@ class SettingsShareService(private val context: Context) : SettingsShareServiceC
                 .getBoolean(DEFAULT_PROFILE_APPLIED_KEY, false)
     }
 
-    /** Applies the bundled profile once, only for a genuinely new settings store. */
+    /** Applies the bundled profile once, only for a store that holds nothing but startup-migration keys. */
     suspend fun applyBundledDefaultIfNeeded(): Result<Boolean> = withContext(Dispatchers.IO) {
         runCatching {
             val marker = context.getSharedPreferences(DEFAULT_PROFILE_PREFS, Context.MODE_PRIVATE)
             if (marker.getBoolean(DEFAULT_PROFILE_APPLIED_KEY, false)) return@runCatching false
-            if (context.settingsDataStore.data.first().asMap().isNotEmpty()) {
+            val profile = decodeProfile(bundledProfileJson())
+            val settings = flattenSettingsShareSections(profile.sections)
+                .filterKeys { it !in PRIVATE_DEFAULT_PROFILE_KEYS }
+            // 资格判断与写入放在同一个事务里：启动期迁移可能抢在档案之前写键，
+            // 用户也可能在窗口期内改了设置，两种情况都不能被晚到的档案覆盖。
+            var freshInstall = false
+            SettingsManager.applyShareableSettingsSnapshot(
+                context = context,
+                settings = settings,
+                applyOnlyIf = { preferences ->
+                    freshInstall = isFreshSettingsStore(preferences, settings)
+                    freshInstall
+                },
+            )
+            if (!freshInstall) {
                 marker.edit().putBoolean(DEFAULT_PROFILE_APPLIED_KEY, true).apply()
                 return@runCatching false
             }
-            val profile = context.assets.open(DEFAULT_PROFILE_ASSET).use { input ->
-                decodeProfile(input.bufferedReader(Charsets.UTF_8).readText())
-            }
-            SettingsManager.applyShareableSettingsSnapshot(
-                context = context,
-                settings = flattenSettingsShareSections(profile.sections)
-                    .filterKeys { it !in PRIVATE_DEFAULT_PROFILE_KEYS },
-            )
-            // 内置配置只应用于空设置库；同步播放器的影子缓存，避免设置页与首播行为不一致。
+            // 内置配置只应用于全新安装的设置库；同步播放器的影子缓存，避免设置页与首播行为不一致。
             SettingsManager.setClickToPlay(context, SettingsManager.getClickToPlay(context).first())
             SettingsManager.setAutoPlay(context, SettingsManager.getAutoPlay(context).first())
             SettingsManager.setResumePlaybackPromptEnabled(
