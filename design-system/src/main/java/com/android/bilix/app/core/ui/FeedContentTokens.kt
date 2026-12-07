@@ -26,7 +26,7 @@ fun feedContentTypography(
     val bodyMedium = MaterialTheme.typography.bodyMedium
     val author = MaterialTheme.typography.labelMedium
     // 行高倍数、字重与 tabular 数字等规则在 design-tokens 的 FeedContentTextRoles 唯一维护，
-    // TV 卡片用 tv-material 字阶装配同一规则；此处只保留手机 Material 字阶。
+    // 此处只保留手机 Material 字阶。
     // 2026-12-07 字号对齐：统计/角标两套主题统一 labelSmall，不再按主题分档。
     val statisticBase = MaterialTheme.typography.labelSmall
     val badgeBase = MaterialTheme.typography.labelSmall

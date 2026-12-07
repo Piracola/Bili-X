@@ -18,9 +18,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import java.io.File
 
@@ -129,25 +126,9 @@ object CacheUtils {
         val networkCache: Long get() = httpCache + playbackMediaCache
         /** 与清理操作一致的、实际可回收磁盘字节数；不混入运行时内存估算。 */
         val reclaimableDiskSize: Long get() = imageDiskCache + networkCache + otherCache
-        val totalSize: Long get() = reclaimableDiskSize + memoryCache
         
         fun format(): String = formatSize(reclaimableDiskSize.toDouble())
         
-        fun formatBreakdown(): String = buildString {
-            append("图片: ${formatSize(imageCache.toDouble())}")
-            append(" | 网络: ${formatSize(networkCache.toDouble())}")
-            append(" | 其他: ${formatSize(otherCache.toDouble())}")
-            if (memoryCache > 0) {
-                append(" | 内存: ${formatSize(memoryCache.toDouble())}")
-            }
-        }
-    }
-
-    /**
-     *  获取总缓存大小（格式化字符串）
-     */
-    suspend fun getTotalCacheSize(context: Context): String = withContext(Dispatchers.IO) {
-        getCacheBreakdown(context).format()
     }
 
     /**
@@ -209,13 +190,6 @@ object CacheUtils {
             playUrlMemoryCache = playUrlMemoryCache,
             subtitleDanmakuMemoryCache = subtitleDanmakuMemoryCache
         )
-    }
-
-    /**
-     *  清除所有缓存（优化顺序，避免冲突）
-     */
-    suspend fun clearAllCache(context: Context): Result<Unit> = withContext(Dispatchers.IO) {
-        clearCache(context, CacheClearTarget.entries.toSet())
     }
 
     /** 已完成的清理类别数；不将估算字节数当作删除进度。回调在调用方指定的调度器上执行。 */
@@ -291,137 +265,6 @@ object CacheUtils {
             Result.failure(error)
         }
     }
-
-    /**
-     *  清除缓存并返回进度 Flow
-     */
-    fun clearAllCacheWithProgress(context: Context): Flow<ClearProgress> = flow {
-        emit(ClearProgress(0, "正在清除内存缓存..."))
-        
-        // 内存缓存
-        context.imageLoader.memoryCache?.clear()
-        PlayUrlCache.clear()
-        VideoRepository.clearVideoDetailCaches()
-        VideoRepository.clearSubtitleCueCache()
-        DanmakuRepository.clearDanmakuCache()
-        emit(ClearProgress(20, "内存缓存已清除"))
-        
-        // 磁盘缓存
-        emit(ClearProgress(30, "正在清除图片缓存..."))
-        context.imageLoader.diskCache?.clear()
-        emit(ClearProgress(50, "图片缓存已清除"))
-        
-        emit(ClearProgress(60, "正在清除网络缓存..."))
-        try {
-            com.android.bilix.app.core.network.NetworkModule.okHttpClient.cache?.evictAll()
-            PlaybackMediaCache.clear(context)
-        } catch (_: Exception) {}
-        emit(ClearProgress(70, "网络缓存已清除"))
-        
-        // 文件缓存
-        emit(ClearProgress(80, "正在清除临时文件..."))
-        context.cacheDir?.let { clearDirContentsSelective(it, listOf("image_cache", "okhttp", "playback_media_cache")) }
-        context.externalCacheDir?.let { clearDirContents(it) }
-        emit(ClearProgress(90, "临时文件已清除"))
-        
-        // 应用缓存
-        FollowingCacheStore.clear(context)
-        com.android.bilix.app.core.network.WbiKeyManager.invalidateCache()
-        PlaybackCooldownManager.clearAll()
-        Logger.clearPrivateLogArtifacts(context)
-        
-        emit(ClearProgress(100, "清理完成"))
-    }.flowOn(Dispatchers.IO)
-
-    /**
-     * 清理进度数据类
-     */
-    data class ClearProgress(
-        val percent: Int,
-        val message: String
-    )
-    
-    /**
-     *  清除缓存并返回进度 Flow (增强版 - 支持动画)
-     * 返回已清理的字节数和总字节数
-     */
-    data class ClearProgressV2(
-        val cleared: Long,       // 已清理字节数
-        val total: Long,         // 总字节数
-        val isComplete: Boolean, // 是否完成
-        val message: String      // 状态消息
-    ) {
-        fun formatCleared(): String = formatSizeStatic(cleared.toDouble())
-        
-        companion object {
-            private fun formatSizeStatic(size: Double): String {
-                val kiloByte = size / 1024
-                if (kiloByte < 1) return "0 KB"
-                val megaByte = kiloByte / 1024
-                if (megaByte < 1) return String.format("%.1f KB", kiloByte)
-                val gigaByte = megaByte / 1024
-                if (gigaByte < 1) return String.format("%.1f MB", megaByte)
-                return String.format("%.2f GB", gigaByte)
-            }
-        }
-    }
-
-    fun clearAllCacheWithProgressV2(context: Context): Flow<ClearProgressV2> = flow {
-        // 首先获取总大小
-        val breakdown = getCacheBreakdown(context)
-        val totalSize = breakdown.totalSize
-        var clearedSize = 0L
-        
-        emit(ClearProgressV2(0, totalSize, false, "正在清除内存缓存..."))
-        
-        // 内存缓存
-        val memorySize = breakdown.memoryCache
-        context.imageLoader.memoryCache?.clear()
-        PlayUrlCache.clear()
-        VideoRepository.clearVideoDetailCaches()
-        VideoRepository.clearSubtitleCueCache()
-        DanmakuRepository.clearDanmakuCache()
-        clearedSize += memorySize
-        emit(ClearProgressV2(clearedSize, totalSize, false, "内存缓存已清除"))
-        kotlinx.coroutines.delay(100)
-        
-        // 磁盘图片缓存
-        emit(ClearProgressV2(clearedSize, totalSize, false, "正在清除图片缓存..."))
-        val imageSize = breakdown.imageCache
-        context.imageLoader.diskCache?.clear()
-        clearedSize += imageSize
-        emit(ClearProgressV2(clearedSize, totalSize, false, "图片缓存已清除"))
-        kotlinx.coroutines.delay(100)
-        
-        // 网络缓存
-        emit(ClearProgressV2(clearedSize, totalSize, false, "正在清除网络缓存..."))
-        val httpSize = breakdown.networkCache
-        try {
-            com.android.bilix.app.core.network.NetworkModule.okHttpClient.cache?.evictAll()
-            PlaybackMediaCache.clear(context)
-        } catch (_: Exception) {}
-        clearedSize += httpSize
-        emit(ClearProgressV2(clearedSize, totalSize, false, "网络缓存已清除"))
-        kotlinx.coroutines.delay(100)
-        
-        // 文件缓存
-        emit(ClearProgressV2(clearedSize, totalSize, false, "正在清除临时文件..."))
-        val otherSize = breakdown.otherCache
-        context.cacheDir?.let { clearDirContentsSelective(it, listOf("image_cache", "okhttp", "playback_media_cache")) }
-        context.externalCacheDir?.let { clearDirContents(it) }
-        clearedSize += otherSize
-        emit(ClearProgressV2(clearedSize, totalSize, false, "临时文件已清除"))
-        kotlinx.coroutines.delay(100)
-        
-        // 应用缓存
-        FollowingCacheStore.clear(context)
-        FavoriteFolderCoverCache.clear(context)
-        com.android.bilix.app.core.network.WbiKeyManager.invalidateCache()
-        PlaybackCooldownManager.clearAll()
-        Logger.clearPrivateLogArtifacts(context)
-        
-        emit(ClearProgressV2(totalSize, totalSize, true, "清理完成"))
-    }.flowOn(Dispatchers.IO)
 
     /**
      *  使用 walkTopDown 惰性序列快速计算目录大小

@@ -6,8 +6,8 @@ import com.android.bilix.app.data.model.response.ReplyItem
 
 /**
  * 评论分页与楼中楼计数的纯判定规则。原实现位于手机端 VideoCommentViewModel /
- * CommentPaginationPolicy / SubReplySortPolicy，TV 评论阅读消费同一判定，
- * 故下沉共享；手机端原包通过同签名委托保留入口。
+ * CommentPaginationPolicy / SubReplySortPolicy，故下沉共享；
+ * 手机端原包通过同签名委托保留入口。
  */
 enum class SubReplySortMode(val apiMode: Int, val label: String) {
     TIME(2, "按时间"),

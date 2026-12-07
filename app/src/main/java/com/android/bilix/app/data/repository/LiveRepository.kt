@@ -106,11 +106,6 @@ enum class LiveSearchType(val apiValue: String) {
     USER("user"),
 }
 
-data class LiveHeartbeatSession(
-    val roomId: Long,
-    val nextIntervalSec: Int = DEFAULT_LIVE_HEARTBEAT_INTERVAL_SEC
-)
-
 data class LiveDanmakuColorOption(
     val name: String,
     val color: Int,
@@ -938,20 +933,6 @@ object LiveRepository {
             Result.failure(e)
         }
     }
-
-    suspend fun getAreaRooms(
-        parentAreaId: Int,
-        areaId: Int = 0,
-        page: Int = 1,
-        sortType: String = "online",
-        areaTitle: String = ""
-    ): Result<List<LiveRoom>> = getAreaRoomsPage(
-        parentAreaId = parentAreaId,
-        areaId = areaId,
-        page = page,
-        sortType = sortType,
-        areaTitle = areaTitle
-    ).map { it.rooms }
 
     suspend fun getAreaRoomsPage(
         parentAreaId: Int,
@@ -1799,19 +1780,6 @@ object LiveRepository {
             if (e is CancellationException) throw e
             // 进房上报失败静默处理
             Result.failure(e)
-        }
-    }
-
-    /**
-     * 获取直播弹幕表情
-     * 返回: Map<关键词, 图片URL>
-     */
-    suspend fun getEmoticons(roomId: Long): Result<Map<String, String>> {
-        return getLiveEmoticonPackages(roomId).map { packages ->
-            packages
-                .flatMap { it.items }
-                .filter { it.emoji.isNotBlank() && it.url.isNotBlank() }
-                .associate { it.emoji to it.url }
         }
     }
 

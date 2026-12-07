@@ -971,7 +971,7 @@ object VideoRepository {
         }
     }
     
-    //  [新增] 热门视频（下沉 core-data/VideoCatalogRepository，两端消费同一实现）
+    //  [新增] 热门视频（下沉 core-data/VideoCatalogRepository）
     suspend fun getPopularVideos(page: Int = 1): Result<List<VideoItem>> =
         VideoCatalogRepository.getPopularVideos(page).also { prefetchVerticalFlagsForVideos(it.getOrNull().orEmpty()) }
 
@@ -988,7 +988,7 @@ object VideoRepository {
     suspend fun getWeeklyMustWatchVideos(number: Int? = null): Result<List<VideoItem>> =
         VideoCatalogRepository.getWeeklyMustWatchVideos(number).also { prefetchVerticalFlagsForVideos(it.getOrNull().orEmpty()) }
 
-    //  [新增] 分区视频（按分类 ID 获取视频；下沉后两端消费同一实现）
+    //  [新增] 分区视频（按分类 ID 获取视频；下沉至 core-data/VideoCatalogRepository）
     suspend fun getRegionVideos(tid: Int, page: Int = 1): Result<List<VideoItem>> =
         VideoCatalogRepository.getRegionVideos(tid, page).also { prefetchVerticalFlagsForVideos(it.getOrNull().orEmpty()) }
     

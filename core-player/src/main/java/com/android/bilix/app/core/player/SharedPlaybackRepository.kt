@@ -20,14 +20,10 @@ data class SharedPlaybackRequest(
     val aid: Long = 0,
     val cid: Long = 0,
     val quality: Int = 64,
-    val startPositionMs: Long? = null,
-    val audioQuality: Int = -1,
     val audioLanguage: String? = null,
 )
 
-class PlaybackLoadException(val info: ViewInfo, cause: Throwable) : Exception(cause.message, cause)
-
-data class LoadedPlayback(val info: ViewInfo, val streams: PlayUrlData, val serverPositionMs: Long? = null)
+data class LoadedPlayback(val info: ViewInfo, val streams: PlayUrlData)
 
 object SharedPlaybackRepository {
     suspend fun load(
@@ -37,19 +33,8 @@ object SharedPlaybackRepository {
     ): Result<LoadedPlayback> = withContext(Dispatchers.IO) {
         try {
             val info = SharedContentRepository.detail(request.bvid, request.aid, request.cid).getOrThrow()
-            val streams = try {
-                loadStreams(info.bvid, info.cid, request.quality, request.audioLanguage, allowTokenRefresh, usePlaybackAccount)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                throw PlaybackLoadException(info, error)
-            }
-            val history = com.android.bilix.app.data.repository.HistoryRepository
-                .getPlaybackHistory(info.bvid, info.cid)
-                .onFailure { com.android.bilix.app.core.network.CoreDataLog.w("SharedPlayback", "播放历史读取失败: ${it.message}") }
-                .getOrNull()
-            Result.success(LoadedPlayback(info, streams,
-                history?.resumePositionMs(info.cid)))
+            val streams = loadStreams(info.bvid, info.cid, request.quality, request.audioLanguage, allowTokenRefresh, usePlaybackAccount)
+            Result.success(LoadedPlayback(info, streams))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

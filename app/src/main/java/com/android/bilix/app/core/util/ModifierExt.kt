@@ -28,82 +28,6 @@ fun Modifier.shimmerEffect(): Modifier = composed {
     this.then(animationGate.modifier).skeletonBackground(color)
 }
 
-// =============================================================================
-//  [问题2修复] 防抖点击 - 防止快速点击导致双重导航
-// =============================================================================
-
-/**
- *  防抖点击 Modifier
- * 
- * 防止快速连续点击导致多次导航，用于解决以下问题：
- * - 快速点击动态会出现两个二级页面
- * - 网络延迟时重复点击导致多次请求
- * 
- * @param debounceTime 防抖时间间隔（毫秒），默认 500ms
- * @param onClick 点击回调
- */
-fun Modifier.debounceClickable(
-    debounceTime: Long = 500L,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-): Modifier = composed {
-    var lastClickTime by remember { mutableLongStateOf(0L) }
-    
-    this.clickable(enabled = enabled) {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastClickTime > debounceTime) {
-            lastClickTime = currentTime
-            onClick()
-        }
-    }
-}
-
-/**
- *  防抖点击函数（用于非 Modifier 场景）
- * 
- * @param debounceTime 防抖时间间隔（毫秒），默认 500ms
- * @param action 要执行的操作
- * @return 包装后的防抖函数
- */
-@Composable
-fun rememberDebounceClick(
-    debounceTime: Long = 500L,
-    action: () -> Unit
-): () -> Unit {
-    var lastClickTime by remember { mutableLongStateOf(0L) }
-    
-    return {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastClickTime > debounceTime) {
-            lastClickTime = currentTime
-            action()
-        }
-    }
-}
-
-/**
- *  防抖回调函数（用于带参数的回调）
- * 
- * @param debounceTime 防抖时间间隔（毫秒），默认 500ms
- * @param action 要执行的操作
- * @return 包装后的防抖函数
- */
-@Composable
-fun <T> rememberDebounceCallback(
-    debounceTime: Long = 500L,
-    action: (T) -> Unit
-): (T) -> Unit {
-    var lastClickTime by remember { mutableLongStateOf(0L) }
-    
-    return { param: T ->
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastClickTime > debounceTime) {
-            lastClickTime = currentTime
-            action(param)
-        }
-    }
-}
-
 /**
  * 视频网格骨架（历史列表等）。
  * 使用与首页一致的绘制阶段扫光，保留封面尺寸。
@@ -236,24 +160,6 @@ fun rememberHapticFeedback(
             } else {
                 com.android.bilix.app.core.ui.AppActionHaptics.suppressCurrentActionFeedback()
             }
-        }
-    }
-}
-
-/**
- *  带涟漪效果的触觉点击 (Material 3 风格)
- */
-fun Modifier.hapticClickable(
-    hapticType: HapticType = HapticType.LIGHT,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-): Modifier = composed {
-    val haptic = rememberHapticFeedback()
-    
-    this.clickable(enabled = enabled) {
-        com.android.bilix.app.core.ui.AppActionHaptics.runAction {
-            onClick()
-            haptic(hapticType)
         }
     }
 }

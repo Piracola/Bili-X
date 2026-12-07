@@ -36,7 +36,7 @@ class BiliGrpcException(
         if (httpCode in 200..299 && grpcStatus == "2") grpcMessage?.toIntOrNull() else null
 }
 
-// gRPC 直连客户端为共享网络能力，手机与 TV 的评论、私信分享均通过它调用。
+// gRPC 直连客户端为共享网络能力，评论、私信分享均通过它调用。
 object BiliGrpcClient {
     private const val USER_AGENT =
         "Mozilla/5.0 BiliDroid/2.0.1 (bbcallen@gmail.com) os/android model/android_hd mobi_app/android_hd build/2001100 channel/master innerVer/2001100 osVer/15 network/2"

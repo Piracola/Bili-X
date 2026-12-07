@@ -1256,13 +1256,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
     @Volatile
     private var pendingForegroundSurfaceRecovery = false
 
-    /**
-     * 前台恢复时是否需要强制重绑 surface。
-     * 短后台轻量模式未拆视频链路时为 false，避免固定顿一下。
-     */
-    val needsForegroundSurfaceRecovery: Boolean
-        get() = pendingForegroundSurfaceRecovery
-
     fun consumeForegroundSurfaceRecoveryNeed(): Boolean {
         val need = pendingForegroundSurfaceRecovery
         pendingForegroundSurfaceRecovery = false
@@ -2105,10 +2098,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
     val player: ExoPlayer?
         get() = _externalPlayer ?: _player
     
-    //  [修复2] 检查是否有外部播放器
-    val hasExternalPlayer: Boolean
-        get() = _externalPlayer != null
-
     /**
      * 判断指定 player 是否仍由 MiniPlayerManager 持有。
      * 仅用于销毁阶段的身份校验，避免误保留旧实例。
@@ -2897,15 +2886,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
     }
     
-    /**
-     * 判断小窗功能是否完全关闭
-     * 🔄 [简化] 现在只有 OFF 和 SYSTEM_PIP，OFF 模式下返回 false（因为支持后台播放）
-     */
-    fun isMiniPlayerDisabled(): Boolean {
-        // 两种模式都支持某种形式的后台播放，所以不再"完全关闭"
-        return false
-    }
-
 
     /**
      * 初始化播放器（如果尚未初始化）

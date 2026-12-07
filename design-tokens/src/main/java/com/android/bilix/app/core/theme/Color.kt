@@ -33,7 +33,6 @@ val DarkBackground = Color(0xFF0D0D0D)     // 深黑背景
 val DarkSurface = Color(0xFF1A1A1A)        // 卡片/表面颜色
 val DarkSurfaceVariant = Color(0xFF262626) // 次级表面 (分隔区域)
 val DarkSurfaceElevated = Color(0xFF2D2D2D) // 抬高的表面 (弹窗、悬浮)
-val BiliPinkDark = Color(0xFFFF85A2)       // 深色模式下更亮的粉色
 val TextPrimaryDark = Color(0xFFE8E8E8)    // 主要文字 (柔和白)
 val TextSecondaryDark = Color(0xFFB0B0B0)  // 次要文字 (中灰)
 val TextTertiaryDark = Color(0xFF707070)   // 辅助文字 (深灰)
