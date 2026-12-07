@@ -1,6 +1,7 @@
 name: QualityChecks
 
-# PRs run this workflow directly; pushes/build dispatches call it from Build once.
+# PRs run this workflow directly; tag builds and manual dispatches call it from Build once.
+# Fork 上推 main 不再经过 Build，改由 Verify.yml 只做编译验证。
 on:
   pull_request:
   workflow_call:
