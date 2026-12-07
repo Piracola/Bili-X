@@ -46,12 +46,6 @@ internal fun resolveRawCrashTraceFile(baseDir: File): File =
 internal fun resolveCrashSnapshotMarkerFile(baseDir: File): File =
     File(resolveLogPersistenceDir(baseDir), CRASH_SNAPSHOT_MARKER_FILE_NAME)
 
-internal fun resolvePlayerDiagnosticExportFileName(
-    exportedAtMillis: Long
-): String {
-    val formatter = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault())
-    return "player_diagnostic_${formatter.format(Date(exportedAtMillis))}.txt"
-}
 
 internal fun shouldEnableVerboseRuntimeLogs(
     isDebugBuild: Boolean,
@@ -496,20 +490,6 @@ object Logger {
         }
     }
 
-    fun exportPlayerDiagnostic(
-        context: Context,
-        content: String,
-        exportedAtMillis: Long = System.currentTimeMillis()
-    ): String? {
-        init(context)
-        val fileName = resolvePlayerDiagnosticExportFileName(exportedAtMillis)
-        return LogCollector.saveTextArtifact(
-            context = context,
-            fileName = fileName,
-            content = content,
-            replaceExisting = false
-        )
-    }
 }
 
 /** Immutable patterns are shared across logging threads; replacement order stays in sanitizeMessage. */

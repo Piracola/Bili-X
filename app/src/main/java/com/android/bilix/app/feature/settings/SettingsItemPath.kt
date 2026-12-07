@@ -19,7 +19,6 @@ internal fun settingItemPath(item: PlaybackSettingItem): String {
         SettingsSearchFocusIds.PLAYBACK_MINI_PLAYER -> "小窗与后台"
         SettingsSearchFocusIds.PLAYBACK_NETWORK -> "网络与画质"
         SettingsSearchFocusIds.PLAYBACK_DATA_SAVER -> "省流量"
-        SettingsSearchFocusIds.PLAYBACK_DEBUG -> "播放器"
         SettingsSearchFocusIds.PLAYBACK_INTERACTION -> "字幕与连播"
         SettingsSearchFocusIds.PLAYBACK_COMMENTS -> "互动与评论"
         SettingsSearchFocusIds.PLAYBACK_FULLSCREEN -> "全屏与手势"

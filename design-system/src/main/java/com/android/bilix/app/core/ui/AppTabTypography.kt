@@ -23,8 +23,7 @@ fun appTabLabelFontSize(requested: TextUnit = TextUnit.Unspecified): TextUnit = 
 )
 
 /**
- * 主/次级页面标签栏字号：
- * Miuix 对齐原生 `TabRow` 的 `body1`（16sp），Material 3 对齐 `bodyMedium`（14sp），
+ * 主/次级页面标签栏字号：两套主题统一取 `bodyMedium`（14sp），
  * 并保留液态玻璃下的材质独立性。
  */
 @Composable

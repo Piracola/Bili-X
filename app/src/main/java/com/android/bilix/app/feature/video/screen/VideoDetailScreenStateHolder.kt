@@ -174,7 +174,6 @@ import com.android.bilix.app.feature.video.viewmodel.VideoEngagementEvent
 import com.android.bilix.app.feature.video.viewmodel.VideoSupplementViewModel
 import com.android.bilix.app.feature.video.viewmodel.toEngagementSeed
 import com.android.bilix.app.feature.video.viewmodel.toSupplementSeed
-import com.android.bilix.app.feature.video.viewmodel.QualitySwitchFailureDialogState
 import com.android.bilix.app.feature.video.viewmodel.CommentUiState
 import com.android.bilix.app.feature.video.viewmodel.VideoCommentViewModel
 import com.android.bilix.app.feature.video.danmaku.rememberDanmakuManager

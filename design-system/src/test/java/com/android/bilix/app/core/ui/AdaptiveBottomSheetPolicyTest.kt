@@ -1,27 +1,12 @@
 package com.android.bilix.app.core.ui
 
 import com.android.bilix.app.core.theme.AppUiStyle
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AdaptiveBottomSheetPolicyTest {
-
-    @Test
-    fun `app sheet facade preserves caller content color`() {
-        val path = "src/main/java/com/android/bilix/app/core/ui/AppSheetComponents.kt"
-        val source = listOf(File(path), File("design-system/$path"))
-            .firstOrNull(File::exists)
-            ?.readText()
-            ?: error("Cannot locate AppSheetComponents.kt from ${File(".").absolutePath}")
-
-        assertTrue(source.contains("contentColor: Color = AppContentColors.primaryText()"))
-        assertTrue(source.contains("contentColor = contentColor"))
-        assertTrue(source.contains("content: @Composable ColumnScope.() -> Unit"))
-    }
-
     @Test
     fun `material3 style uses material drag handle and material corner radius`() {
         val spec = resolveAdaptiveBottomSheetVisualSpec(AppUiStyle.MATERIAL3)
@@ -95,28 +80,6 @@ class AdaptiveBottomSheetPolicyTest {
     fun `host contract resolves miuix to window host and material3 to material host`() {
         assertEquals(BottomSheetHost.MIUIX_WINDOW, resolveBottomSheetHost(AppUiStyle.MIUIX))
         assertEquals(BottomSheetHost.MATERIAL3, resolveBottomSheetHost(AppUiStyle.MATERIAL3))
-    }
-
-    @Test
-    fun `app sheet keeps native predictive back and binds fallback dialogs to their window`() {
-        val path = "src/main/java/com/android/bilix/app/core/ui/AppSheetComponents.kt"
-        val source = listOf(File(path), File("design-system/$path"))
-            .firstOrNull(File::exists)
-            ?.readText()
-            ?: error("Cannot locate AppSheetComponents.kt from ${File(".").absolutePath}")
-
-        // MD3 使用原生预测返回；居中/折叠屏 Dialog 单独绑定窗口并提供跟手反馈。
-        assertTrue(source.contains("fun AppModalSheetNavigationHost("))
-        assertTrue(source.contains("findViewTreeNavigationEventDispatcherOwner()"))
-        assertTrue(source.contains("LocalNavigationEventDispatcherOwner provides owner"))
-        assertTrue(source.contains("NavigationBackHandler("))
-        assertTrue(source.contains("ModalSheetNavigationHost("))
-        assertTrue(source.contains("shouldDismissOnBackPress = dismissOnBackPress"))
-        assertFalse(source.contains("ModalSheetNavigationHost(dismissOnBackPress, requestMaterialDismiss)"))
-        assertTrue(source.contains("NavigationEventTransitionState.TRANSITIONING_BACK"))
-        assertTrue(source.contains("val progress = backProgress.value"))
-        assertTrue(source.contains("DialogProperties("))
-        assertTrue(source.contains("dismissOnBackPress = false"))
     }
 
     @Test

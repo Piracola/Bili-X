@@ -94,23 +94,23 @@ class SettingsSearchFocusPolicyTest {
         assertEquals(6, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.audio_now_playing_bar_delete_button"))
         assertEquals(7, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.music_lyrics_ui_style"))
         assertEquals(8, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.audio_mode_auto_pip_enabled"))
-        assertEquals(12, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_NETWORK, null))
-        assertEquals(18, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_COMMENTS, null))
+        assertEquals(10, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_NETWORK, null))
+        assertEquals(16, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_COMMENTS, null))
     }
 
     @Test
     fun fullscreenSearchLocatesOffscreenItemsInBothPlaybackPages() {
         val focusId = SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
-        assertEquals(20, resolvePlaybackSettingsItemScrollIndex(PlaybackSettingsPage.PLAYBACK, focusId, null))
+        assertEquals(18, resolvePlaybackSettingsItemScrollIndex(PlaybackSettingsPage.PLAYBACK, focusId, null))
         assertEquals(1, resolvePlaybackSettingsItemScrollIndex(PlaybackSettingsPage.FULLSCREEN, focusId, null))
-        assertEquals(22, resolvePlaybackSettingsItemScrollIndex(
+        assertEquals(20, resolvePlaybackSettingsItemScrollIndex(
             PlaybackSettingsPage.PLAYBACK, focusId, "playback.set_system_brightness_enabled"
         ))
         assertEquals(10, resolvePlaybackSettingsItemScrollIndex(
-            PlaybackSettingsPage.FULLSCREEN, focusId, "playback.progress_peak_danmaku_enabled"
+            PlaybackSettingsPage.FULLSCREEN, focusId, "playback.progress_fine_scrubbing_enabled"
         ))
         assertNull(resolvePlaybackSettingsItemScrollIndex(
-            PlaybackSettingsPage.COMMENTS, focusId, "playback.progress_peak_danmaku_enabled"
+            PlaybackSettingsPage.COMMENTS, focusId, "playback.progress_fine_scrubbing_enabled"
         ))
     }
 
@@ -181,26 +181,19 @@ class SettingsSearchFocusPolicyTest {
             ),
             resolveSettingsSceneDetailFocus(SettingsSearchTarget.INTERACTION_COMMENT)
         )
-        assertEquals(
-            SettingsSceneDetailFocus(
-                target = SettingsSearchTarget.PLAYBACK,
-                focusId = SettingsSearchFocusIds.PLAYBACK_DEBUG
-            ),
-            resolveSettingsSceneDetailFocus(SettingsSearchTarget.DIAGNOSTICS)
-        )
     }
 
     @Test
     fun playbackScrollIndexAccountsForNearbyHandoffSectionWhenEnabled() {
         val withoutNearby = resolvePlaybackSettingsItemScrollIndex(
             page = PlaybackSettingsPage.PLAYBACK,
-            focusId = SettingsSearchFocusIds.PLAYBACK_DEBUG,
+            focusId = SettingsSearchFocusIds.PLAYBACK_NETWORK,
             settingId = null,
             includeNearbyHandoff = false,
         )
         val withNearby = resolvePlaybackSettingsItemScrollIndex(
             page = PlaybackSettingsPage.PLAYBACK,
-            focusId = SettingsSearchFocusIds.PLAYBACK_DEBUG,
+            focusId = SettingsSearchFocusIds.PLAYBACK_NETWORK,
             settingId = null,
             includeNearbyHandoff = true,
         )

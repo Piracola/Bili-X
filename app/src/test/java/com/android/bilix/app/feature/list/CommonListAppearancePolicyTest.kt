@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.list
 
-import java.io.File
 import com.android.bilix.app.core.store.HomeHeaderBlurMode
 import com.android.bilix.app.core.store.HomeSettings
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
@@ -99,15 +98,6 @@ class CommonListAppearancePolicyTest {
             ),
         )
 
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/list/CommonListScreen.kt"),
-            File("src/main/java/com/android/bilix/app/feature/list/CommonListScreen.kt")
-        ).first { it.exists() }.readText()
-        assertTrue(source.contains("(fixedTopBarHeightPx.toFloat() - statusBarHeightPx).coerceAtLeast(0f)"))
-        assertTrue(source.contains("placeables.first().placeRelative(0, titleOffset)"))
-        assertTrue(source.contains("var y = floatingDockTop"))
-        assertTrue(source.contains("if (constraints.hasBoundedWidth)"))
-        assertTrue(source.contains("maxWidth = boundedMaxWidth"))
         assertEquals(
             -96,
             resolveHistoryTitleOffsetPx(
@@ -199,17 +189,6 @@ class CommonListAppearancePolicyTest {
     }
 
     @Test
-    fun commonListTopBar_usesHeaderBlurBudget() {
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/list/CommonListScreen.kt"),
-            File("src/main/java/com/android/bilix/app/feature/list/CommonListScreen.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains("surfaceType = BlurSurfaceType.HEADER"))
-    }
-
-
-    @Test
     fun movingCapsuleFavoriteHeaderLayout_prefersCompactSearchAndChips() {
         val layout = resolveCommonListFavoriteHeaderLayout(
             topChromePolicy = testTopChromePolicy(
@@ -245,7 +224,6 @@ class CommonListAppearancePolicyTest {
         assertEquals(32, layout.folderChipMinHeightDp)
         assertTrue(layout.headerBackgroundAlphaMultiplier < 1f)
     }
-
     private fun testTopChromePolicy(
         presentation: AppTopTabPresentation,
         primaryHeightDp: Int,

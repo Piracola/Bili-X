@@ -238,7 +238,9 @@ fun Typography.withFontWeight(fontWeight: FontWeight?): Typography {
 /**
  * Maps Miuix-native component roles onto the app's Material typography contract.
  * This keeps native Miuix controls visually consistent with neighboring MD3-backed content.
- * Native title roles use a compact 32/24/20/18sp scale, independent of Material display roles.
+ * Native title roles take their Material base roles directly (headlineLarge / headlineSmall /
+ * titleLarge / titleMedium). No separate size or line-height scale is kept here, so the dialogs
+ * and lists that consume these roles no longer jump when the theme changes.
  * Apply user font scaling/family/weight to the resulting TextStyles after this conversion.
  */
 fun Typography.toMiuixTextStyles(): TextStyles = defaultTextStyles(
@@ -251,11 +253,17 @@ fun Typography.toMiuixTextStyles(): TextStyles = defaultTextStyles(
     footnote2 = labelSmall,
     headline1 = titleMedium,
     headline2 = titleSmall,
-    subtitle = labelLarge.copy(fontWeight = FontWeight.Bold),
-    title1 = headlineLarge.copy(fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Medium),
-    title2 = headlineSmall.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium),
+    // 分区标题字距归零：MD3 的分区标题显式用 0sp，原生 Miuix SmallTitle 取 subtitle，
+    // 两条路径同值后才不会在切换主题时出现字距跳变。
+    subtitle = labelLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
+    // 字号与行高直接取各自的 Material 基础角色，不再硬写独立字阶；字重仍由组件层决定。
+    title1 = headlineLarge.copy(fontWeight = FontWeight.Medium),
+    title2 = headlineSmall.copy(fontWeight = FontWeight.Medium),
+    // title3 供原生 Miuix TopAppBar / SmallTopAppBar 使用。titleLarge 基础角色为 22sp/28sp，
+    // 直接沿用会让所有 MIUI X 顶部栏标题变大，因此本批保留原有的 20sp/26sp 钳制；
+    // 22sp 对齐留待真机对照后另批处理。
     title3 = titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
-    title4 = titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+    title4 = titleMedium.copy(fontWeight = FontWeight.Medium),
 )
 
 fun TextStyles.scaled(multiplier: Float): TextStyles {

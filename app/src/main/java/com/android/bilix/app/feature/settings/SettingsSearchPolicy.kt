@@ -214,11 +214,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "详细日志",
             "性能诊断",
             "隐私脱敏",
-            "播放器诊断日志",
-            "画质降档诊断弹窗",
-            "降档弹窗",
-            "仅提示一次",
-            "仅弹窗一次",
             "导出日志",
             "日志",
         )
@@ -358,12 +353,7 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "定向流量",
             "b站定向流量",
             "详细统计信息",
-            "播放器诊断日志",
-            "画质降档诊断弹窗",
-            "降档弹窗",
             "高画质不可用弹窗",
-            "仅提示一次",
-            "仅弹窗一次",
             "点击视频直接播放",
             "视频简介",
             "默认展开视频简介",
@@ -781,8 +771,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "全屏滑动返回",
             "页面内右滑返回",
             "用当前画面过渡",
-            "玻璃形变",
-            "文字对比度",
             "页面切换动画",
             "淡入淡出",
             "四向滑动",
@@ -896,15 +884,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
         aliases = listOf("省流量", "省流量模式", "节省流量"),
         focusId = SettingsSearchFocusIds.PLAYBACK_DATA_SAVER
-    ),
-    SettingsSearchEntry(
-        settingId = "legacy.055",
-        target = SettingsSearchTarget.PLAYBACK,
-        title = "播放信息与问题记录",
-        subtitle = "显示播放状态并记录黑屏、卡顿等问题的排查信息",
-        section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-        aliases = listOf("记录播放问题", "播放器诊断 / 统计信息", "播放器诊断日志", "详细统计信息", "调试", "日志"),
-        focusId = SettingsSearchFocusIds.PLAYBACK_DEBUG
     ),
     SettingsSearchEntry(
         settingId = "legacy.056",
@@ -1125,7 +1104,6 @@ internal fun resolveSettingsSearchResults(
                         SettingsSearchFocusIds.PLAYBACK_NETWORK -> "网络与画质"
                         SettingsSearchFocusIds.PLAYBACK_DATA_SAVER -> "省流量"
                         SettingsSearchFocusIds.PLAYBACK_DECODER -> "视频解码"
-                        SettingsSearchFocusIds.PLAYBACK_DEBUG -> "播放器诊断"
                         "animation_glass" -> "液态玻璃与磨砂"
                         else -> null
                     }

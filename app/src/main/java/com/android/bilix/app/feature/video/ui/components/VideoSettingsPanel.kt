@@ -346,15 +346,6 @@ internal fun VideoSettingsPanel(
     spatialAudioBadge: String? = null,
     audioOutputBadge: String? = null,
     audioOutputIdentity: String? = null,
-    monoAudioEnabled: Boolean = false,
-    onMonoAudioEnabledChange: ((Boolean) -> Unit)? = null,
-    bluetoothSafeGainEnabled: Boolean = true,
-    onBluetoothSafeGainEnabledChange: ((Boolean) -> Unit)? = null,
-    bluetoothDisconnectRewindEnabled: Boolean = true,
-    onBluetoothDisconnectRewindEnabledChange: ((Boolean) -> Unit)? = null,
-    bluetoothMediaButtonBehavior: com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior =
-        com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
-    onBluetoothMediaButtonBehaviorChange: ((com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior) -> Unit)? = null,
     audioSyncOffsetMs: Int = 0,
     onAudioSyncOffsetMsChange: ((Int) -> Unit)? = null,
     bluetoothHeadphoneHiResPolicyEnabled: Boolean = false,
@@ -372,9 +363,6 @@ internal fun VideoSettingsPanel(
     onCdnServiceSelected: ((Int) -> Unit)? = null,
     chapterDisplayMode: ChapterDisplayMode = ChapterDisplayMode.WITH_CONTROLS,
     onChapterDisplayModeChange: ((ChapterDisplayMode) -> Unit)? = null,
-    // 两种方向与材质共用已有的诊断显示设置；未接入的调用方不显示此入口。
-    playerDiagnosticsEnabled: Boolean = false,
-    onPlayerDiagnosticsChange: ((Boolean) -> Unit)? = null,
     uiStyle: AppUiStyle = LocalAppUiStyle.current,
     customizeFullscreenMoreMenu: Boolean = false,
     menuConfiguration: PlayerMenuConfiguration? = null,
@@ -481,10 +469,6 @@ internal fun VideoSettingsPanel(
 
     val canOpenAudioDialog = onPlayerVolumeChange != null ||
         onAudioEffectPresetChange != null ||
-        onMonoAudioEnabledChange != null ||
-        onBluetoothSafeGainEnabledChange != null ||
-        onBluetoothDisconnectRewindEnabledChange != null ||
-        onBluetoothMediaButtonBehaviorChange != null ||
         onAudioSyncOffsetMsChange != null
 
     if (showPlayerVolumeDialog && canOpenAudioDialog) key(audioOutputIdentity) {
@@ -495,16 +479,8 @@ internal fun VideoSettingsPanel(
             onAudioEffectPresetChange = onAudioEffectPresetChange,
             spatialAudioBadge = spatialAudioBadge,
             audioOutputBadge = audioOutputBadge,
-            monoAudioEnabled = monoAudioEnabled,
-            onMonoAudioEnabledChange = onMonoAudioEnabledChange,
-            bluetoothSafeGainEnabled = bluetoothSafeGainEnabled,
-            onBluetoothSafeGainEnabledChange = onBluetoothSafeGainEnabledChange,
-            bluetoothDisconnectRewindEnabled = bluetoothDisconnectRewindEnabled,
-            onBluetoothDisconnectRewindEnabledChange = onBluetoothDisconnectRewindEnabledChange,
             bluetoothHeadphoneHiResPolicyEnabled = bluetoothHeadphoneHiResPolicyEnabled,
             onBluetoothHeadphoneHiResPolicyEnabledChange = onBluetoothHeadphoneHiResPolicyEnabledChange,
-            bluetoothMediaButtonBehavior = bluetoothMediaButtonBehavior,
-            onBluetoothMediaButtonBehaviorChange = onBluetoothMediaButtonBehaviorChange,
             audioSyncOffsetMs = audioSyncOffsetMs,
             onAudioSyncOffsetMsChange = onAudioSyncOffsetMsChange,
             onDismiss = { showPlayerVolumeDialog = false },
@@ -592,9 +568,6 @@ internal fun VideoSettingsPanel(
                         ) {
                             add(audioEffectPreset.label)
                         }
-                        if (monoAudioEnabled) {
-                            add("单耳")
-                        }
                         com.android.bilix.app.core.player.audio.formatBluetoothAvSyncBadge(audioSyncOffsetMs)?.let(::add)
                         if (!spatialAudioBadge.isNullOrBlank()) {
                             add(spatialAudioBadge)
@@ -659,11 +632,6 @@ internal fun VideoSettingsPanel(
                 }
                 onShowPlaybackInfo?.let { action ->
                     put(PLAYBACK_INFO) { PlayerSettingsRow(PLAYBACK_INFO.title) { dismissWithAction(action) } }
-                }
-                onPlayerDiagnosticsChange?.let { change ->
-                    put(DIAGNOSTICS) {
-                        PlayerSettingsToggleRow(DIAGNOSTICS.title, playerDiagnosticsEnabled, change)
-                    }
                 }
                 onReport?.let { action ->
                     put(REPORT) { PlayerSettingsRow(REPORT.title) { dismissWithAction(action) } }

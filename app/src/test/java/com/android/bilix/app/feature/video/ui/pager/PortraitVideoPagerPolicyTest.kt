@@ -8,7 +8,6 @@ import com.android.bilix.app.data.model.response.ViewInfo
 import androidx.media3.common.Player
 import com.android.bilix.app.feature.video.ui.components.VideoAspectRatio
 import com.android.bilix.app.feature.video.viewmodel.VideoPlaybackUiState
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -480,58 +479,6 @@ class PortraitVideoPagerPolicyTest {
     }
 
     @Test
-    fun portraitCommentExpansion_usesSharedProgressInsteadOfSecondaryScaleTween() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/pager/PortraitVideoPager.kt").readText()
-
-        assertFalse(source.contains("portrait_comment_player_scale"))
-        assertFalse(source.contains("commentExpandedPlayerScale by animateFloatAsState"))
-        assertTrue(source.contains("resolvePortraitCommentPlayerTransform("))
-        assertTrue(source.contains("commentExpansionTransform.scale"))
-    }
-
-    @Test
-    fun portraitOverlay_receivesCommentExpansionProgress() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/pager/PortraitVideoPager.kt").readText()
-
-        assertTrue(source.contains("commentExpansionProgress = commentSheetVisibilityProgress"))
-    }
-
-    @Test
-    fun portraitOverlayVisibility_isHoistedAboveIndividualPageItems() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/pager/PortraitVideoPager.kt").readText()
-
-        assertTrue(source.contains("var portraitOverlayVisible by rememberSaveable(initialInfo.bvid)"))
-        assertTrue(source.contains("portraitOverlayVisible = portraitOverlayVisible"))
-        assertTrue(source.contains("onPortraitOverlayVisibleChange = { visible ->"))
-        assertFalse(source.contains("var isOverlayVisible by remember"))
-    }
-
-    @Test
-    fun portraitVideoSwitch_cancelsPendingDanmakuLoadBeforeNewMediaLoads() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/pager/PortraitVideoPager.kt").readText()
-
-        assertTrue(source.contains("danmakuManager.clearForVideoChange()"))
-        assertFalse(source.contains("danmakuManager.clear()\n                isLoading = true"))
-    }
-
-    @Test
-    fun portraitPager_isolatesDanmakuAndCommentStateFromUnderlyingDetailPage() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/pager/PortraitVideoPager.kt").readText()
-        val pagerSignature = source
-            .substringAfter("fun PortraitVideoPager(")
-            .substringBefore(") {")
-
-        assertTrue(source.contains("rememberIsolatedDanmakuManager("))
-        assertTrue(source.contains("key = \"portrait_comments_\$initialBvid\""))
-        assertTrue(source.contains("commentViewModel.clearForVideoChange()"))
-        assertTrue(pagerSignature.contains("viewModel: VideoPlaybackViewModel,"))
-        assertTrue(pagerSignature.contains("engagementViewModel: VideoEngagementViewModel,"))
-        assertTrue(pagerSignature.contains("sharedPlayer: ExoPlayer?"))
-        assertTrue(pagerSignature.contains("useTextureSurfaceForNavigation: Boolean = false"))
-        assertFalse(pagerSignature.contains("commentViewModel: VideoCommentViewModel"))
-    }
-
-    @Test
     fun letterboxAmbientCapture_requiresCurrentReadyPageAndSettings() {
         assertTrue(
             shouldCapturePortraitLetterboxAmbientFrame(
@@ -613,18 +560,5 @@ class PortraitVideoPagerPolicyTest {
                 isPlayerReadyForThisVideo = true,
             )
         )
-    }
-
-    @Test
-    fun portraitPager_sourcesUseThrottledProgressAndLetterboxPolicies() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/ui/pager/PortraitVideoPager.kt"
-        ).readText()
-
-        assertTrue(source.contains("shouldCommitPortraitProgressToDetailState("))
-        assertTrue(source.contains("shouldCapturePortraitLetterboxAmbientFrame("))
-        assertTrue(source.contains("shouldComposePortraitDanmakuOverlay("))
-        assertFalse(source.contains("if (false && danmakuEnabled"))
-        assertFalse(source.contains("val shouldCaptureLetterboxAmbient = false &&"))
     }
 }

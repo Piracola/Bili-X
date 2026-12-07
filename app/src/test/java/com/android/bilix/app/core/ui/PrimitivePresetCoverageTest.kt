@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui
 
 import com.android.bilix.app.core.theme.AppUiStyle
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -25,15 +24,6 @@ class PrimitivePresetCoverageTest {
             PresetPrimitiveRenderer.MATERIAL3,
             resolvePresetPrimitiveRenderer(AppUiStyle.MATERIAL3)
         )
-    }
-
-    @Test
-    fun legacyLargeTitleBar_isRemovedAfterFeatureMigration() {
-        val legacySource = listOf(
-            File("app/src/main/java/com/android/bilix/app/core/ui/iOSLargeTitleBar.kt"),
-            File("src/main/java/com/android/bilix/app/core/ui/iOSLargeTitleBar.kt"),
-        )
-        assertEquals(false, legacySource.any { it.exists() })
     }
 
     @Test

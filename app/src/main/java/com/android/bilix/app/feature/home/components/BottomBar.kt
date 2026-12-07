@@ -136,8 +136,6 @@ import com.android.bilix.app.core.ui.components.appGlassMenuAvailable
 import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced
 import com.android.bilix.app.core.ui.popup.PopupAnchorOverlap
 import com.android.bilix.app.core.ui.popup.resolveAppGlassSurfaceColor
-import com.android.bilix.app.core.util.Logger
-import com.android.bilix.app.feature.search.BOTTOM_SUGGEST_DIAG_TAG
 import com.android.bilix.app.feature.search.BottomBarSearchPanelViewModel
 import com.android.bilix.app.feature.search.SearchSuggestionList
 import com.android.bilix.app.feature.search.SearchSuggestionUiModel
@@ -554,9 +552,9 @@ internal fun resolveBiliPaiBottomBarSearchFieldExpanded(
 /**
  * 「底栏搜索联想」开启后，点底栏搜索必须在原位展开胶囊输入框，而不是跳搜索页。
  *
- * 真机日志佐证：旧逻辑在默认 FULL_DOCK 模式下让点击走 `onSearchClick()` 进入
- * SearchScreen，输入发生在搜索页顶层输入框，底栏胶囊从未进入输入态，
- * 因此 BottomSuggestDiag 的 input/gate/path 链路一条都不会出现。
+ * 旧逻辑在默认 FULL_DOCK 模式下让点击走 `onSearchClick()` 进入 SearchScreen，
+ * 输入发生在搜索页顶层输入框，底栏胶囊从未进入输入态，
+ * 因此底栏联想的输入 / 门控 / 显示链路一条都不会出现。
  */
 internal fun resolveBottomBarSearchExpansionOverrideOnSuggestionClick(
     suggestionEnabled: Boolean,
@@ -3627,6 +3625,17 @@ private fun MiuixBottomBar(
                 )
             )
 
+            // docked「图标 + 文字」标签与浮动 dock 共用同一组字阶函数：
+            // 取当前主题 labelSmall，并在 fontScale 超过 1.15 后封顶（行高同样封顶）。
+            val dockedIconAndTextLabelFontSize = resolveBottomBarIconAndTextLabelFontSize(
+                fontScale = LocalDensity.current.fontScale,
+                typography = MaterialTheme.typography,
+            )
+            val dockedIconAndTextLabelLineHeight = resolveBottomBarIconAndTextLabelLineHeight(
+                fontScale = LocalDensity.current.fontScale,
+                typography = MaterialTheme.typography,
+            )
+
             bottomBarVisibleItems.forEachIndexed { index, item ->
                 val itemLabel = resolveBottomNavItemLabel(item, itemLabels)
                 val itemSelected = !isSearchSelected && currentItem == item
@@ -3693,11 +3702,18 @@ private fun MiuixBottomBar(
                         unselectedColor = nativeBarItemColors?.unselectedContent ?: skinItemColors.unselectedColor,
                         labelScrimColor = skinItemColors.labelScrimColor,
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
-                        // 12sp 只补偿本次从 miuix 原生项改走自定义绘制的「图标 + 文字」项；皮肤项沿用原字号。
+                        // 「图标 + 文字」项走与浮动 dock 同一组字阶；皮肤项沿用原字号。
                         labelFontSize = if (
                             showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
                         ) {
-                            resolveBottomBarIconAndTextLabelFontSize()
+                            dockedIconAndTextLabelFontSize
+                        } else {
+                            null
+                        },
+                        labelLineHeight = if (
+                            showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
+                        ) {
+                            dockedIconAndTextLabelLineHeight
                         } else {
                             null
                         },
@@ -3753,7 +3769,12 @@ private fun MiuixBottomBar(
                         labelScrimColor = skinItemColors.labelScrimColor,
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
                         labelFontSize = if (showIcon && showText && skinItemColors.labelScrimAlpha <= 0f) {
-                            resolveBottomBarIconAndTextLabelFontSize()
+                            dockedIconAndTextLabelFontSize
+                        } else {
+                            null
+                        },
+                        labelLineHeight = if (showIcon && showText && skinItemColors.labelScrimAlpha <= 0f) {
+                            dockedIconAndTextLabelLineHeight
                         } else {
                             null
                         },
@@ -3938,7 +3959,8 @@ private fun RowScope.MiuixDockedBottomBarItem(
     indicatorColor: Color = Color.Transparent,
     skinIconPath: String? = null,
     reminderBadgeText: String? = null,
-    labelFontSize: TextUnit? = null
+    labelFontSize: TextUnit? = null,
+    labelLineHeight: TextUnit? = null
 ) {
     // selectable 同时提供按压态、键盘焦点、无障碍点击与 Role.Tab 选中语义，
     // 比手写 detectTapGestures 更完整；按压反馈沿用原有的颜色淡出。
@@ -4035,6 +4057,7 @@ private fun RowScope.MiuixDockedBottomBarItem(
                 } else {
                     MaterialTheme.typography.labelSmall.fontSize
                 },
+                lineHeight = labelLineHeight ?: TextUnit.Unspecified,
                 fontWeight = if (iconAndText) {
                     resolveBottomBarIconAndTextLabelWeight(selected)
                 } else if (selected) {
@@ -4933,16 +4956,9 @@ private fun BiliPaiFloatingBottomBarChrome(
                     layoutState = searchLayoutState,
                     expanded = visualSearchExpanded,
                     suggestionExpanded = suggestionExpanded,
-                    searchLayoutMode = bottomBarSearchLayoutMode,
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     onCompactClick = {
-                        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                            "stage=click, enabled=$bottomBarSearchSuggestionEnabled, " +
-                                "inline=$inlineSuggestionSearch, " +
-                                "effExpanded=$effectiveSearchExpanded, " +
-                                "mode=$bottomBarSearchLayoutMode"
-                        }
                         val suggestionOverride =
                             resolveBottomBarSearchExpansionOverrideOnSuggestionClick(
                                 suggestionEnabled = bottomBarSearchSuggestionEnabled,
@@ -5422,7 +5438,6 @@ private fun BiliPaiBottomBarSearchSlot(
     expanded: Boolean,
     /** 联想门控展开态（胶囊真实输入展开态），与布局模式无关。 */
     suggestionExpanded: Boolean,
-    searchLayoutMode: BottomBarSearchLayoutMode,
     query: String,
     onQueryChange: (String) -> Unit,
     onCompactClick: () -> Unit,
@@ -5462,8 +5477,6 @@ private fun BiliPaiBottomBarSearchSlot(
         sdkInt = Build.VERSION.SDK_INT,
         lowBlurBudgetForced = lowBlurBudgetForced,
     )
-    val glassActive = surfaceMode == SearchSuggestionSurfaceMode.LIQUID_GLASS
-    val glassMenuAvailable = appGlassMenuAvailable()
     val shouldShow = shouldShowBottomBarSuggestions(
         suggestionEnabled = suggestionEnabled,
         expanded = suggestionExpanded,
@@ -5472,29 +5485,6 @@ private fun BiliPaiBottomBarSearchSlot(
     )
     val hasSuggestions = suggestions.isNotEmpty()
     val showSuggestions = shouldShow && hasSuggestions
-
-    // 临时真机诊断：门控四个入参 + 数据态 + 最终判据。不要在日志里写 query 原文。
-    LaunchedEffect(
-        suggestionEnabled,
-        suggestionExpanded,
-        expanded,
-        query,
-        suggestionDismissed,
-        hasSuggestions,
-        suggestions.size,
-        surfaceMode,
-        glassActive,
-        glassMenuAvailable,
-        searchLayoutMode,
-    ) {
-        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-            "stage=gate, enabled=$suggestionEnabled, effExpanded=$suggestionExpanded, " +
-                "visExpanded=$expanded, mode=$searchLayoutMode, " +
-                "qLen=${query.length}, qBlank=${query.isBlank()}, dismissed=$suggestionDismissed, " +
-                "hasSuggestions=$hasSuggestions, size=${suggestions.size}, show=$showSuggestions, " +
-                "surface=$surfaceMode, glassActive=$glassActive, menuAvail=$glassMenuAvailable"
-        }
-    }
 
     LaunchedEffect(suggestionExpanded, suggestionEnabled) {
         if (!suggestionExpanded || !suggestionEnabled) {
@@ -5515,12 +5505,6 @@ private fun BiliPaiBottomBarSearchSlot(
             expanded = expanded,
             query = query,
             onQueryChange = { next ->
-                // 临时真机诊断：输入到达 + 此刻各门控量的快照。
-                Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                    "stage=input, enabled=$suggestionEnabled, qLen=${next.length}, " +
-                        "qBlank=${next.isBlank()}, effExpanded=$suggestionExpanded, " +
-                        "visExpanded=$expanded, mode=$searchLayoutMode, surface=$surfaceMode"
-                }
                 onQueryChange(next)
                 suggestionDismissed = false
                 if (suggestionEnabled) viewModel.updateQuery(next) else viewModel.clear()
@@ -5593,13 +5577,6 @@ internal fun BottomBarSuggestionOverlay(
 ) {
     val density = LocalDensity.current
     val bounds = capsuleBounds
-    if (show && (bounds == null || bounds.width <= 0f || bounds.height <= 0f)) {
-        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-            "stage=anchorBlocked, boundsNull=${bounds == null}, " +
-                "boundsW=${bounds?.width ?: 0f}, boundsH=${bounds?.height ?: 0f}, " +
-                "size=${suggestions.size}"
-        }
-    }
     if (!show || bounds == null || bounds.width <= 0f || bounds.height <= 0f) return
     val fieldWidth = with(density) { bounds.width.toDp() }
     val gapPx = with(density) { BottomBarSuggestionGap.toPx() }
@@ -5652,14 +5629,6 @@ internal fun BottomBarSuggestionOverlay(
         )
     } else {
         false
-    }
-    Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-        "stage=path, glassActive=$glassActive, menuAvail=$glassMenuAvailable, " +
-            "hostAvailable=$hostAvailable, surface=$surfaceMode, " +
-            "bounds=${bounds.width.roundToInt()}x${bounds.height.roundToInt()}" +
-            "@${bounds.left.roundToInt()},${bounds.top.roundToInt()}, " +
-            "takenOver=$takenOver, path=${if (takenOver) "AppGlassMenu" else "Inline"}, " +
-            "size=${suggestions.size}"
     }
     if (!takenOver) {
         // 兜底必须离开底栏壳体的组合：FloatingBottomBar 的玻璃外壳会裁剪子内容，

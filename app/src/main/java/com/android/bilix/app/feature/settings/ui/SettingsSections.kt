@@ -504,7 +504,6 @@ internal fun SettingsRootCategoryContent(
                         onExportLogsClick = actions.onExportLogsClick,
                     )
                 }
-                SettingsDetailGroup(title = "播放器") { PlaybackDiagnosticsSection() }
             }
             SettingsRootCategory.APPEARANCE_THEME -> {
                 SettingsRootCategoryEntranceSection {
@@ -894,25 +893,6 @@ private fun SettingsAboutCategoryContent(
                     onAnalyticsChange = actions.onAnalyticsChange,
                     onEnhancedDiagnosticLoggingChange = actions.onEnhancedDiagnosticLoggingChange,
                     onExportLogsClick = actions.onExportLogsClick,
-                )
-                if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                } else {
-                    SettingsAdaptiveDivider()
-                }
-                SettingsDetailEntrySection(
-                    entries = listOf(
-                        SettingsDetailEntry(
-                            target = SettingsSearchTarget.DIAGNOSTICS,
-                            title = "播放器诊断",
-                            value = "出现黑屏、卡顿或画质切换失败时用于排查问题",
-                            openFocus = SettingsSceneDetailFocus(
-                                SettingsSearchTarget.PLAYBACK,
-                                SettingsSearchFocusIds.PLAYBACK_DEBUG,
-                            ),
-                            onClick = actions.onPlaybackClick,
-                        ),
-                    ),
                 )
             }
         }

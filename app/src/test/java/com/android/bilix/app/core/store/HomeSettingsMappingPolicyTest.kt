@@ -4,10 +4,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_MAX_MILLIS
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_MIN_MILLIS
-import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeed
 import com.android.bilix.app.core.theme.UiPreset
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -76,12 +72,6 @@ class HomeSettingsMappingPolicyTest {
         assertFalse(result.cardAnimationEnabled)
         assertFalse(result.cardTransitionEnabled)
         assertEquals(CardRemovalDissolveMode.STANDARD, result.cardRemovalDissolveMode)
-        assertEquals(VideoSharedTransitionSpeed.STANDARD, result.videoSharedTransitionSpeed)
-        assertEquals(
-            VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS,
-            result.videoSharedTransitionCustomDurationMillis
-        )
-        assertFalse(result.smartVisualGuardEnabled)
         assertFalse(result.compactVideoStatsOnCover)
         assertEquals(HomeFeedCardStyle.CURRENT, result.homeFeedCardStyle)
         assertEquals(HomeDurationStyle.OUTSIDE_COVER, result.homeDurationStyle)
@@ -133,9 +123,7 @@ class HomeSettingsMappingPolicyTest {
             intPreferencesKey("common_list_header_collapse_mode") to
                 CommonListHeaderCollapseMode.SHOW_AT_TOP_ONLY.value,
             booleanPreferencesKey("bottom_bar_blur_enabled") to false,
-            booleanPreferencesKey("top_bar_liquid_glass_enabled") to true,
-            booleanPreferencesKey("home_search_liquid_glass_enabled") to false,
-            booleanPreferencesKey("bottom_bar_liquid_glass_enabled") to false,
+
             booleanPreferencesKey("bottom_bar_search_enabled") to true,
             booleanPreferencesKey("list_scoped_search_enabled") to true,
             intPreferencesKey("bottom_bar_search_auto_expand_mode") to BottomBarSearchAutoExpandMode.DISABLED.value,
@@ -147,9 +135,6 @@ class HomeSettingsMappingPolicyTest {
             booleanPreferencesKey("card_animation_enabled") to true,
             booleanPreferencesKey("card_transition_enabled") to false,
             booleanPreferencesKey("card_removal_dissolve_quick") to true,
-            intPreferencesKey("video_shared_transition_speed") to VideoSharedTransitionSpeed.CUSTOM.value,
-            intPreferencesKey("video_shared_transition_custom_duration_millis") to 620,
-            booleanPreferencesKey("smart_visual_guard_enabled") to false,
             booleanPreferencesKey("compact_video_stats_on_cover") to false,
             booleanPreferencesKey("home_video_duration_badges_visible") to false,
             intPreferencesKey("home_wallpaper_effect_mode") to HomeWallpaperEffectMode.STRONG_BLUR.value,
@@ -181,7 +166,8 @@ class HomeSettingsMappingPolicyTest {
         )
         assertTrue(result.isHeaderCollapseEnabled)
         assertFalse(result.isBottomBarBlurEnabled)
-        assertTrue(result.isTopBarLiquidGlassEnabled)
+        // 三个分区液态玻璃键已删除：即便旧数据里写过 true，也一律走默认平面。
+        assertFalse(result.isTopBarLiquidGlassEnabled)
         assertFalse(result.isHomeSearchLiquidGlassEnabled)
         assertFalse(result.isBottomBarLiquidGlassEnabled)
         assertTrue(result.isBottomBarSearchEnabled)
@@ -194,9 +180,6 @@ class HomeSettingsMappingPolicyTest {
         assertTrue(result.cardAnimationEnabled)
         assertFalse(result.cardTransitionEnabled)
         assertEquals(CardRemovalDissolveMode.QUICK, result.cardRemovalDissolveMode)
-        assertEquals(VideoSharedTransitionSpeed.CUSTOM, result.videoSharedTransitionSpeed)
-        assertEquals(620, result.videoSharedTransitionCustomDurationMillis)
-        assertFalse(result.smartVisualGuardEnabled)
         assertFalse(result.compactVideoStatsOnCover)
         assertEquals(HomeFeedCardStyle.OFFICIAL, result.homeFeedCardStyle)
         assertEquals(HomeDurationStyle.HIDDEN, result.homeDurationStyle)
@@ -222,47 +205,18 @@ class HomeSettingsMappingPolicyTest {
     }
 
     @Test
-    fun invalidVideoSharedTransitionSpeedFallsBackToStandard() {
+    fun removedLiquidGlassKeysAreIgnoredInsteadOfFallingBack() {
         val prefs = mutablePreferencesOf(
-            intPreferencesKey("video_shared_transition_speed") to 99
+            booleanPreferencesKey("top_bar_liquid_glass_enabled") to true,
+            booleanPreferencesKey("home_search_liquid_glass_enabled") to true,
+            booleanPreferencesKey("bottom_bar_liquid_glass_enabled") to true,
         )
 
         val result = mapHomeSettingsFromPreferences(prefs)
 
-        assertEquals(VideoSharedTransitionSpeed.STANDARD, result.videoSharedTransitionSpeed)
-    }
-
-    @Test
-    fun videoSharedTransitionCustomDurationIsClamped() {
-        val lowPrefs = mutablePreferencesOf(
-            intPreferencesKey("video_shared_transition_custom_duration_millis") to 120
-        )
-        val highPrefs = mutablePreferencesOf(
-            intPreferencesKey("video_shared_transition_custom_duration_millis") to 1200
-        )
-
-        assertEquals(
-            VIDEO_SHARED_TRANSITION_CUSTOM_MIN_MILLIS,
-            mapHomeSettingsFromPreferences(lowPrefs).videoSharedTransitionCustomDurationMillis
-        )
-        assertEquals(
-            VIDEO_SHARED_TRANSITION_CUSTOM_MAX_MILLIS,
-            mapHomeSettingsFromPreferences(highPrefs).videoSharedTransitionCustomDurationMillis
-        )
-    }
-
-    @Test
-    fun homeSearchLiquidGlassFallsBackToTopDockPreferenceUntilConfigured() {
-        val fallbackPrefs = mutablePreferencesOf(
-            booleanPreferencesKey("top_bar_liquid_glass_enabled") to true
-        )
-        val overriddenPrefs = mutablePreferencesOf(
-            booleanPreferencesKey("top_bar_liquid_glass_enabled") to true,
-            booleanPreferencesKey("home_search_liquid_glass_enabled") to false
-        )
-
-        assertTrue(mapHomeSettingsFromPreferences(fallbackPrefs).isHomeSearchLiquidGlassEnabled)
-        assertFalse(mapHomeSettingsFromPreferences(overriddenPrefs).isHomeSearchLiquidGlassEnabled)
+        assertFalse(result.isTopBarLiquidGlassEnabled)
+        assertFalse(result.isHomeSearchLiquidGlassEnabled)
+        assertFalse(result.isBottomBarLiquidGlassEnabled)
     }
 
     @Test
@@ -424,27 +378,13 @@ class HomeSettingsMappingPolicyTest {
     }
 
     @Test
-    fun legacySharedLiquidGlassToggle_backfillsBottomSwitchOnly() {
-        val prefs = mutablePreferencesOf(
-            booleanPreferencesKey("liquid_glass_enabled") to false
+    fun legacySharedLiquidGlassToggle_noLongerBackfillsAnything() {
+        val enabled = mapHomeSettingsFromPreferences(
+            mutablePreferencesOf(booleanPreferencesKey("liquid_glass_enabled") to true)
         )
 
-        val result = mapHomeSettingsFromPreferences(prefs)
-
-        assertFalse(result.isTopBarLiquidGlassEnabled)
-        assertFalse(result.isBottomBarLiquidGlassEnabled)
-    }
-
-    @Test
-    fun legacySharedLiquidGlassToggle_trueStillBackfillsBottomSwitch() {
-        val prefs = mutablePreferencesOf(
-            booleanPreferencesKey("liquid_glass_enabled") to true
-        )
-
-        val result = mapHomeSettingsFromPreferences(prefs)
-
-        assertFalse(result.isTopBarLiquidGlassEnabled)
-        assertTrue(result.isBottomBarLiquidGlassEnabled)
+        assertFalse(enabled.isTopBarLiquidGlassEnabled)
+        assertFalse(enabled.isBottomBarLiquidGlassEnabled)
     }
 
     @Test

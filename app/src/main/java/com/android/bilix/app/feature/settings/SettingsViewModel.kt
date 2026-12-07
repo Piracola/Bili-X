@@ -23,8 +23,6 @@ import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.blur.BlurIntensity
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS
-import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeed
 import com.android.bilix.app.core.util.CacheClearTarget
 import com.android.bilix.app.core.util.CacheUtils
 import com.android.bilix.app.core.theme.SeedPaletteStyle
@@ -95,10 +93,7 @@ data class SettingsUiState(
     val displayMode: Int = 0,
     val cardAnimationEnabled: Boolean = false,     //  卡片进场动画（默认关闭）
     val cardTransitionEnabled: Boolean = false,    //  卡片过渡动画（默认关闭）
-    val videoSharedTransitionSpeed: VideoSharedTransitionSpeed = VideoSharedTransitionSpeed.STANDARD,
-    val videoSharedTransitionCustomDurationMillis: Int =
-        VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS,
-    val smartVisualGuardEnabled: Boolean = false, // 智能流畅优先已下线
+
     val cacheSize: String = "计算中…",
     val cacheBreakdown: CacheUtils.CacheBreakdown? = null,  //  详细缓存统计
     val installedApkSha256: String? = null,
@@ -116,9 +111,6 @@ data class SettingsUiState(
     val sponsorBlockAutoSkip: Boolean = true,
     // 触感反馈
     val hapticFeedbackEnabled: Boolean = true,
-    val topBarLiquidGlassEnabled: Boolean = false,
-    val homeSearchLiquidGlassEnabled: Boolean = false,
-    val bottomBarLiquidGlassEnabled: Boolean = true,
     val bottomBarSearchEnabled: Boolean = false,
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode =
         BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP,
@@ -175,13 +167,7 @@ data class ExtraSettings(
     val displayMode: Int,
     val cardAnimationEnabled: Boolean,
     val cardTransitionEnabled: Boolean,
-    val videoSharedTransitionSpeed: VideoSharedTransitionSpeed,
-    val videoSharedTransitionCustomDurationMillis: Int,
-    val smartVisualGuardEnabled: Boolean,
     val hapticFeedbackEnabled: Boolean,
-    val topBarLiquidGlassEnabled: Boolean = false,
-    val homeSearchLiquidGlassEnabled: Boolean = false,
-    val bottomBarLiquidGlassEnabled: Boolean = true,
     val bottomBarSearchEnabled: Boolean = false,
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode =
         BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP,
@@ -250,13 +236,7 @@ private data class BaseSettings(
     val displayMode: Int, //  新增
     val cardAnimationEnabled: Boolean, //  卡片进场动画
     val cardTransitionEnabled: Boolean, //  卡片过渡动画
-    val videoSharedTransitionSpeed: VideoSharedTransitionSpeed,
-    val videoSharedTransitionCustomDurationMillis: Int,
-    val smartVisualGuardEnabled: Boolean,
     val hapticFeedbackEnabled: Boolean,
-    val topBarLiquidGlassEnabled: Boolean,
-    val homeSearchLiquidGlassEnabled: Boolean,
-    val bottomBarLiquidGlassEnabled: Boolean,
     val bottomBarSearchEnabled: Boolean,
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode,
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode,
@@ -432,13 +412,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getDisplayMode(context).asAnyFlow(),
         SettingsManager.getCardAnimationEnabled(context).asAnyFlow(),
         SettingsManager.getCardTransitionEnabled(context).asAnyFlow(),
-        SettingsManager.getVideoSharedTransitionSpeed(context).asAnyFlow(),
-        SettingsManager.getVideoSharedTransitionCustomDurationMillis(context).asAnyFlow(),
-        SettingsManager.getSmartVisualGuardEnabled(context).asAnyFlow(),
         SettingsManager.getHapticFeedbackEnabled(context).asAnyFlow(),
-        SettingsManager.getTopBarLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getHomeSearchLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getBottomBarLiquidGlassEnabled(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchEnabled(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchAutoExpandMode(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchLayoutMode(context).asAnyFlow(),
@@ -453,21 +427,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val displayMode = values[2] as Int
         val cardAnimation = values[3] as Boolean
         val cardTransition = values[4] as Boolean
-        val videoSharedTransitionSpeed = values[5] as VideoSharedTransitionSpeed
-        val videoSharedTransitionCustomDurationMillis = values[6] as Int
-        val smartVisualGuard = values[7] as Boolean
-        val hapticFeedback = values[8] as Boolean
-        val topBarLiquidGlass = values[9] as Boolean
-        val homeSearchLiquidGlass = values[10] as Boolean
-        val bottomBarLiquidGlass = values[11] as Boolean
-        val bottomBarSearch = values[12] as Boolean
-        val bottomBarSearchAutoExpandMode = values[13] as BottomBarSearchAutoExpandMode
-        val bottomBarSearchLayoutMode = values[14] as BottomBarSearchLayoutMode
-        val androidNativeLiquidGlass = values[15] as Boolean
-        val tabletUseSidebar = values[16] as Boolean
-        val headerCollapse = values[17] as Boolean
-        val gridColumnCount = values[18] as Int
-        val homeFeedCardWidthPreset = values[19] as HomeFeedCardWidthPreset
+        val hapticFeedback = values[5] as Boolean
+        val bottomBarSearch = values[6] as Boolean
+        val bottomBarSearchAutoExpandMode = values[7] as BottomBarSearchAutoExpandMode
+        val bottomBarSearchLayoutMode = values[8] as BottomBarSearchLayoutMode
+        val androidNativeLiquidGlass = values[9] as Boolean
+        val tabletUseSidebar = values[10] as Boolean
+        val headerCollapse = values[11] as Boolean
+        val gridColumnCount = values[12] as Int
+        val homeFeedCardWidthPreset = values[13] as HomeFeedCardWidthPreset
         
         data class Ui2(
             val f: Boolean,
@@ -475,13 +443,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val d: Int,
             val ca: Boolean,
             val ct: Boolean,
-            val vsts: VideoSharedTransitionSpeed,
-            val vstcdm: Int,
-            val svg: Boolean,
             val h: Boolean,
-            val tlg: Boolean,
-            val hslg: Boolean,
-            val blg: Boolean,
             val bbs: Boolean,
             val bbsam: BottomBarSearchAutoExpandMode,
             val bbslm: BottomBarSearchLayoutMode,
@@ -497,13 +459,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             displayMode,
             cardAnimation,
             cardTransition,
-            videoSharedTransitionSpeed,
-            videoSharedTransitionCustomDurationMillis,
-            smartVisualGuard,
             hapticFeedback,
-            topBarLiquidGlass,
-            homeSearchLiquidGlass,
-            bottomBarLiquidGlass,
             bottomBarSearch,
             bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode,
@@ -535,13 +491,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             displayMode = ui2.d,
             cardAnimationEnabled = ui2.ca,
             cardTransitionEnabled = ui2.ct,
-            videoSharedTransitionSpeed = ui2.vsts,
-            videoSharedTransitionCustomDurationMillis = ui2.vstcdm,
-            smartVisualGuardEnabled = ui2.svg,
             hapticFeedbackEnabled = ui2.h,
-            topBarLiquidGlassEnabled = ui2.tlg,
-            homeSearchLiquidGlassEnabled = ui2.hslg,
-            bottomBarLiquidGlassEnabled = ui2.blg,
             bottomBarSearchEnabled = ui2.bbs,
             bottomBarSearchAutoExpandMode = ui2.bbsam,
             bottomBarSearchLayoutMode = ui2.bbslm,
@@ -637,14 +587,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             displayMode = extra.displayMode,
             cardAnimationEnabled = extra.cardAnimationEnabled,
             cardTransitionEnabled = extra.cardTransitionEnabled,
-            videoSharedTransitionSpeed = extra.videoSharedTransitionSpeed,
-            videoSharedTransitionCustomDurationMillis =
-                extra.videoSharedTransitionCustomDurationMillis,
-            smartVisualGuardEnabled = extra.smartVisualGuardEnabled,
             hapticFeedbackEnabled = extra.hapticFeedbackEnabled,
-            topBarLiquidGlassEnabled = extra.topBarLiquidGlassEnabled,
-            homeSearchLiquidGlassEnabled = extra.homeSearchLiquidGlassEnabled,
-            bottomBarLiquidGlassEnabled = extra.bottomBarLiquidGlassEnabled,
             bottomBarSearchEnabled = extra.bottomBarSearchEnabled,
             bottomBarSearchAutoExpandMode = extra.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = extra.bottomBarSearchLayoutMode,
@@ -704,14 +647,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             displayMode = settings.displayMode,
             cardAnimationEnabled = settings.cardAnimationEnabled,
             cardTransitionEnabled = settings.cardTransitionEnabled,
-            videoSharedTransitionSpeed = settings.videoSharedTransitionSpeed,
-            videoSharedTransitionCustomDurationMillis =
-                settings.videoSharedTransitionCustomDurationMillis,
-            smartVisualGuardEnabled = settings.smartVisualGuardEnabled,
             hapticFeedbackEnabled = settings.hapticFeedbackEnabled,
-            topBarLiquidGlassEnabled = settings.topBarLiquidGlassEnabled,
-            homeSearchLiquidGlassEnabled = settings.homeSearchLiquidGlassEnabled,
-            bottomBarLiquidGlassEnabled = settings.bottomBarLiquidGlassEnabled,
             bottomBarSearchEnabled = settings.bottomBarSearchEnabled,
             bottomBarSearchAutoExpandMode = settings.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = settings.bottomBarSearchLayoutMode,
@@ -996,14 +932,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun toggleHeaderCollapse(value: Boolean) { viewModelScope.launch { SettingsManager.setHeaderCollapseEnabled(context, value) } }
     fun toggleBottomBarBlur(value: Boolean) {
         viewModelScope.launch {
-            val resolved = resolveBottomBarBlurToggleState(
-                enableBottomBarBlur = value,
-                currentLiquidGlassEnabled = state.value.bottomBarLiquidGlassEnabled
-            )
+            val resolved = resolveBottomBarBlurToggleState(enableBottomBarBlur = value)
             SettingsManager.setBottomBarVisualEffects(
                 context = context,
                 blurEnabled = resolved.bottomBarBlurEnabled,
-                liquidGlassEnabled = resolved.liquidGlassEnabled
             )
         }
     }
@@ -1027,23 +959,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun setVideoSharedTransitionSpeed(speed: VideoSharedTransitionSpeed) {
-        viewModelScope.launch {
-            SettingsManager.setVideoSharedTransitionSpeed(context, speed)
-        }
-    }
-
-    fun setVideoSharedTransitionCustomDurationMillis(durationMillis: Int) {
-        viewModelScope.launch {
-            SettingsManager.setVideoSharedTransitionCustomDurationMillis(context, durationMillis)
-        }
-    }
-
-    fun toggleSmartVisualGuard(value: Boolean) {
-        viewModelScope.launch {
-            SettingsManager.setSmartVisualGuardEnabled(context, value)
-        }
-    }
     
     // 首页展示模式
     fun setDisplayMode(mode: Int) { 

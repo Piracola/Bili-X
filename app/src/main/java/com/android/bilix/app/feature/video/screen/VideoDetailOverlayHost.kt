@@ -150,7 +150,6 @@ import com.android.bilix.app.feature.video.viewmodel.VideoEngagementEvent
 import com.android.bilix.app.feature.video.viewmodel.VideoSupplementViewModel
 import com.android.bilix.app.feature.video.viewmodel.toEngagementSeed
 import com.android.bilix.app.feature.video.viewmodel.toSupplementSeed
-import com.android.bilix.app.feature.video.viewmodel.QualitySwitchFailureDialogState
 import com.android.bilix.app.feature.video.viewmodel.CommentUiState
 import com.android.bilix.app.feature.video.viewmodel.VideoCommentViewModel
 import com.android.bilix.app.feature.video.state.VideoPlayerState
@@ -369,131 +368,6 @@ internal fun VideoDetailCompletionKeepsakeHost(
             onDismiss = viewModel::dismissCompletionKeepsake,
         )
     }
-}
-
-@Composable
-internal fun VideoDetailQualitySwitchFailureDialog(
-    context: Context,
-    viewModel: VideoPlaybackViewModel,
-    qualitySwitchFailureDialog: QualitySwitchFailureDialogState?,
-    qualitySwitchFailureDialogEnabled: Boolean,
-    qualitySwitchFailureDialogOnceEnabled: Boolean,
-    qualitySwitchFailureDialogShown: Boolean,
-    playerDiagnosticLoggingEnabled: Boolean,
-    qualitySwitchDialogScope: CoroutineScope
-) {
-    LaunchedEffect(
-        qualitySwitchFailureDialog?.requestedQualityId,
-        qualitySwitchFailureDialogEnabled,
-        qualitySwitchFailureDialogOnceEnabled,
-        qualitySwitchFailureDialogShown
-    ) {
-        val dialog = qualitySwitchFailureDialog ?: return@LaunchedEffect
-        val shouldSuppressDialog = !qualitySwitchFailureDialogEnabled ||
-            (qualitySwitchFailureDialogOnceEnabled && qualitySwitchFailureDialogShown)
-        if (shouldSuppressDialog) {
-            viewModel.dismissQualitySwitchFailureDialog()
-        }
-    }
-
-    qualitySwitchFailureDialog
-        ?.takeIf {
-            qualitySwitchFailureDialogEnabled &&
-                !(qualitySwitchFailureDialogOnceEnabled && qualitySwitchFailureDialogShown)
-        }
-        ?.let { dialog ->
-            var onceForCurrentDialog by remember(dialog) {
-                mutableStateOf(qualitySwitchFailureDialogOnceEnabled)
-            }
-            LaunchedEffect(qualitySwitchFailureDialogOnceEnabled) {
-                onceForCurrentDialog = qualitySwitchFailureDialogOnceEnabled
-            }
-
-            fun dismissQualitySwitchFailureDialogAfterUserChoice() {
-                qualitySwitchDialogScope.launch {
-                    if (onceForCurrentDialog) {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .markQualitySwitchFailureDialogShown(context)
-                    }
-                    viewModel.dismissQualitySwitchFailureDialog()
-                }
-            }
-
-            AppAlertDialog(
-                onDismissRequest = { dismissQualitySwitchFailureDialogAfterUserChoice() },
-                title = { AppText(dialog.title) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        AppText(dialog.message)
-                        AppTextButton(
-                            onClick = {
-                                qualitySwitchDialogScope.launch {
-                                    com.android.bilix.app.core.store.SettingsManager
-                                        .setPlayerDiagnosticLoggingEnabled(
-                                            context,
-                                            !playerDiagnosticLoggingEnabled
-                                        )
-                                }
-                            },
-                            contentPadding = PaddingValues(0.dp)
-                        ) {
-                            AppText(
-                                if (playerDiagnosticLoggingEnabled) {
-                                    "关闭诊断日志"
-                                } else {
-                                    "开启诊断日志"
-                                }
-                            )
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable {
-                                    val nextValue = !onceForCurrentDialog
-                                    onceForCurrentDialog = nextValue
-                                    qualitySwitchDialogScope.launch {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setQualitySwitchFailureDialogOnceEnabled(context, nextValue)
-                                    }
-                                },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AppText(
-                                text = "仅提示一次",
-                                modifier = Modifier.weight(1f),
-                                tapToCopyEnabled = false
-                            )
-                            AppCheckbox(
-                                checked = onceForCurrentDialog,
-                                onCheckedChange = { checked ->
-                                    onceForCurrentDialog = checked
-                                    qualitySwitchDialogScope.launch {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setQualitySwitchFailureDialogOnceEnabled(context, checked)
-                                    }
-                                }
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
-                    AppTextButton(
-                        onClick = {
-                            com.android.bilix.app.core.util.LogCollector.exportAndShare(context)
-                            dismissQualitySwitchFailureDialogAfterUserChoice()
-                        }
-                    ) {
-                        AppText("导出日志")
-                    }
-                },
-                dismissButton = {
-                    AppTextButton(onClick = { dismissQualitySwitchFailureDialogAfterUserChoice() }) {
-                        AppText("关闭")
-                    }
-                }
-            )
-        }
 }
 
 @Composable

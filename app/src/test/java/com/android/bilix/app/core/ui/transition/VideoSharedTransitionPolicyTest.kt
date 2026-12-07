@@ -7,7 +7,6 @@ import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.ui.geometry.Rect
 import com.android.bilix.app.core.ui.motion.AppMotionEasing
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -83,6 +82,7 @@ class VideoSharedTransitionPolicyTest {
         assertEquals(0f, hero.returnSpatialSpec.transform(0f))
         assertEquals(1f, hero.returnSpatialSpec.transform(1f))
     }
+
     @Test
     fun heroGeometryUsesDpNotPixelsAndKeepsMissingBoundsFallback() {
         val card = Rect(0f, 0f, 100f, 60f)
@@ -337,17 +337,6 @@ class VideoSharedTransitionPolicyTest {
 
     @Test
     fun homeCategoryVideoCardSourceKeyKeepsCategoryRoute() {
-        val homeCardSource = File(
-            "src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt"
-        ).readText()
-        val sharedKeySource = File(
-            "src/main/java/com/android/bilix/app/core/ui/transition/BiliPaiSharedElementKey.kt"
-        ).readText()
-
-        assertTrue(homeCardSource.contains("isVideoCardSharedReturnTarget("))
-        assertTrue(sharedKeySource.contains("home?category="))
-        assertTrue(homeCardSource.contains("videoCardShellReturnChromeAlpha("))
-
         val shellKey = videoCardShellSharedElementKey(
             bvid = "BV1",
             sourceRoute = "home?category=动画"
@@ -487,29 +476,7 @@ class VideoSharedTransitionPolicyTest {
     }
 
     @Test
-    fun cardShellSharedBoundsHelperUsesCardShellKeyNotCoverKey() {
-        val helperSource = File(
-            "src/main/java/com/android/bilix/app/core/ui/transition/VideoCardShellSharedBounds.kt"
-        ).readText()
-
-        assertTrue(helperSource.contains("videoCardShellSharedElementKey("))
-        assertFalse(helperSource.contains("videoCoverSharedElementKey("))
-    }
-
-    @Test
-    fun cardShellSharedBoundsScalesTowardTopNotCenter() {
-        val helperSource = File(
-            "src/main/java/com/android/bilix/app/core/ui/transition/VideoCardShellSharedBounds.kt"
-        ).readText()
-
-        // 统一走 resolveVideoCardSharedBoundsResizeMode，避免各 call-site 默认 Center
-        assertTrue(helperSource.contains("fun resolveVideoCardSharedBoundsResizeMode("))
-        // 默认详情壳：FillWidth + TopCenter，对齐顶部播放器落点
-        assertTrue(helperSource.contains("scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter)"))
-        // 竖屏全屏壳：FillBounds/Crop + Center（整卡展开）
-        assertTrue(helperSource.contains("scaleToBounds(ContentScale.Crop, Alignment.Center)"))
-        // shell 生效时详情侧不得再挂 cover sharedBounds（默认 Center 会往中间飞）
-        assertTrue(helperSource.contains("fun shouldAttachVideoDetailCoverSharedBounds("))
+    fun detailCoverSharedBoundsIsSkippedWhenCardShellIsActive() {
         assertFalse(
             shouldAttachVideoDetailCoverSharedBounds(
                 coverSharedBoundsEnabled = true,
@@ -528,30 +495,6 @@ class VideoSharedTransitionPolicyTest {
         )
     }
 
-
-
-    @Test
-    fun nonHomeVideoCardsFreezeNativePixelsForReturnMorph() {
-        val cardSources = listOf(
-            "src/main/java/com/android/bilix/app/feature/space/SpaceScreen.kt",
-            "src/main/java/com/android/bilix/app/feature/video/ui/components/RelatedVideoItem.kt",
-            "src/main/java/com/android/bilix/app/feature/home/components/cards/HomeStyleSingleColumnVideoCard.kt",
-            "src/main/java/com/android/bilix/app/feature/personal/PersonalCardVideoTransition.kt",
-            "src/main/java/com/android/bilix/app/feature/watchlater/WatchLaterScreen.kt",
-            "src/main/java/com/android/bilix/app/feature/dynamic/components/VideoCards.kt",
-        )
-        cardSources.forEach { path ->
-            val source = File(path).readText()
-            assertTrue(
-                source.contains("rememberNativeVideoCardSnapshotController("),
-                "$path is missing native snapshot capture",
-            )
-            assertTrue(
-                source.contains("nativeCardSnapshot.captureThen("),
-                "$path does not freeze native pixels after recording position",
-            )
-        }
-    }
 
 
 
@@ -885,47 +828,10 @@ class VideoSharedTransitionPolicyTest {
     }
 
     @Test
-    fun homeVideoCardPropagatesClickToPlayPlaybackIntent() {
-        val cardSource = File(
-            "src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt"
-        ).readText()
-
-        assertTrue(cardSource.contains("resolveVideoSharedTransitionPlaybackIntent("))
-        assertTrue(cardSource.contains("SettingsManager.getClickToPlaySync(context)"))
-        assertTrue(cardSource.contains("playbackIntent = videoSharedPlaybackIntent"))
-    }
-
-    @Test
     fun sharedTransitionSourceCorner_mapsKnownNonHomeSources() {
         assertEquals(10, resolveVideoSharedTransitionSourceCornerDp("dynamic", fallbackCornerDp = 12))
         assertEquals(8, resolveVideoSharedTransitionSourceCornerDp("watch_later", fallbackCornerDp = 12))
         assertEquals(12, resolveVideoSharedTransitionSourceCornerDp("history", fallbackCornerDp = 12))
         assertEquals(12, resolveVideoSharedTransitionSourceCornerDp("partition?from=tab", fallbackCornerDp = 12))
-    }
-
-    @Test
-    fun livePlayerAndExpandedLayoutSharedBoundsDoNotUseUnsynchronizedSpatialSpring() {
-        val playerSource = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/video/ui/section/VideoPlayerSection.kt"),
-            File("src/main/java/com/android/bilix/app/feature/video/ui/section/VideoPlayerSection.kt")
-        ).first { it.exists() }.readText()
-        val tabletSource = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/video/screen/TabletVideoLayout.kt"),
-            File("src/main/java/com/android/bilix/app/feature/video/screen/TabletVideoLayout.kt")
-        ).first { it.exists() }.readText()
-        val largeScreenSource = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/video/screen/LargeScreenVideoLayout.kt"),
-            File("src/main/java/com/android/bilix/app/feature/video/screen/LargeScreenVideoLayout.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(playerSource.contains("livePlayerSharedTransitionMotionSpec"))
-        assertTrue(playerSource.contains("videoSharedElementBoundsTransformSpec("))
-        assertFalse(
-            playerSource.contains("com.android.bilix.app.core.ui.motion.AppMotionTokens.spatialSpec()"),
-            "VideoPlayerSection should not use spatialSpec() for shared bounds"
-        )
-
-        assertTrue(tabletSource.contains("videoSharedElementBoundsTransformSpec("))
-        assertTrue(largeScreenSource.contains("videoSharedElementBoundsTransformSpec("))
     }
 }

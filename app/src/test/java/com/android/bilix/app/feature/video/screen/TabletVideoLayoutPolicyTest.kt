@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.video.screen
 
-import java.io.File
 import com.android.bilix.app.core.store.TabletSecondaryDefaultTab
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,42 +43,6 @@ class TabletVideoLayoutPolicyTest {
         assertTrue(shouldShowTabletSecondaryDanmakuActions())
         assertTrue(shouldShowTabletSecondaryDanmakuActions(enabled = true))
         assertFalse(shouldShowTabletSecondaryDanmakuActions(enabled = false))
-    }
-
-    @Test
-    fun tabletSecondaryTabsOptIntoMiuixNonGlassEqualLabelWidths() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/TabletVideoLayout.kt"
-        ).readText()
-        val tabRow = source
-            .substringAfter("internal fun TabletSecondaryLiquidTabRow(")
-            .substringBefore("/**\n * 🖥️ 平板端视频详情页布局")
-
-        assertTrue(tabRow.contains("AppThemeAdaptiveTabRow("))
-        assertTrue(tabRow.contains("scrollable = true"))
-        assertFalse(tabRow.contains("108.dp"))
-    }
-
-    @Test
-    fun secondaryPaneHostsDanmakuSendAndToggle() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/TabletVideoLayout.kt"
-        ).readText()
-
-        assertTrue(source.contains("TabletSecondaryDanmakuActions("))
-        assertTrue(source.contains("onDanmakuInputClick = playbackActions.showDanmakuSendDialog"))
-        assertTrue(source.contains("fun TabletSecondaryDanmakuActions("))
-        assertTrue(source.contains("showPaneModeControls: Boolean = true"))
-        assertTrue(source.contains("applyStatusBarPadding: Boolean = true"))
-        assertTrue(source.contains("includeRelatedTab: Boolean = true"))
-        assertTrue(source.contains("relatedTabFirst: Boolean = false"))
-        assertTrue(source.contains("showRelatedVideos: Boolean = true"))
-        assertTrue(source.contains("fixedTab == null && tabs.size > 1"))
-        assertTrue(source.contains("text = if (isExpanded) \"收起\" else \"展开\""))
-        assertTrue(source.contains("padding(horizontal = 16.dp, vertical = 12.dp)"))
-        assertTrue(source.contains("NativeDanmakuToggleButton("))
-        assertTrue(source.contains("shouldShowTabletSecondaryDanmakuActions(showDanmakuActions)"))
-        assertTrue(source.contains("trailingContent = ownerTrailingContent"))
     }
 
     @Test

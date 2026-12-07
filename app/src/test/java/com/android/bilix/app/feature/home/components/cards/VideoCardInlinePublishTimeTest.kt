@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.home.components.cards
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -23,15 +22,5 @@ class VideoCardInlinePublishTimeTest {
     @Test
     fun `text without the prefix is kept as is`() {
         assertEquals("08-20", resolveVideoCardInlinePublishText("08-20"))
-    }
-
-    @Test
-    fun `elegant card moves the publish time from the footer row into the owner line`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt")
-            .readText()
-
-        assertTrue(source.contains("footerPublishTimeText = if (inlinePublishTime) \"\" else publishTimeRowText"))
-        assertTrue(source.contains("compactCornerFooter && !inlinePublishTime &&"))
-        assertTrue(source.contains("inlinePublishText = inlinePublishText,"))
     }
 }

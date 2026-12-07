@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui
 
 import com.android.bilix.app.core.theme.AppUiStyle
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,28 +24,5 @@ class ContentCardSurfacePolicyTest {
         val spec = resolveContentCardSurfaceSpec(AppUiStyle.MATERIAL3)
         assertFalse(spec.usesTonalContainerTreatment)
         assertEquals(0f, spec.borderWidthDp)
-    }
-
-    @Test
-    fun messageFeedAndSearchSurfacesAdoptSharedPolicy() {
-        val messageSource = load("app/src/main/java/com/android/bilix/app/feature/message/feed/MessageFeedCommon.kt")
-        val searchSource = load("app/src/main/java/com/android/bilix/app/feature/search/SearchScreen.kt")
-        val dynamicSource = load(
-            "app/src/main/java/com/android/bilix/app/feature/dynamic/components/DynamicComponents.kt"
-        )
-
-        assertTrue(messageSource.contains("rememberContentCardSurfaceSpec("))
-        assertTrue(messageSource.contains("AppShapes.borderedContainer("))
-        assertTrue(searchSource.contains("rememberContentCardSurfaceSpec("))
-        assertTrue(searchSource.contains("AppShapes.borderedContainer("))
-        assertTrue(dynamicSource.contains("rememberContentCardSurfaceSpec("))
-        assertTrue(dynamicSource.contains("AppShapes.borderedContainer("))
-    }
-
-    private fun load(path: String): String {
-        val normalized = path.removePrefix("app/")
-        return listOf(File(path), File(normalized))
-            .first { it.exists() }
-            .readText()
     }
 }

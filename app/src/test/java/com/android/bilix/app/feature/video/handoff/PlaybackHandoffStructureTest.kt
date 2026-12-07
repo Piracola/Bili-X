@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.video.handoff
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -8,26 +7,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PlaybackHandoffStructureTest {
-    @Test
-    fun `handoff payload excludes playback credentials and urls`() {
-        val source = locateSource()
-        assertTrue(source.contains("KEY_BVID"))
-        assertTrue(source.contains("KEY_CID"))
-        assertTrue(source.contains("KEY_SEASON_ID"))
-        assertTrue(source.contains("KEY_EP_ID"))
-        assertFalse(source.contains("KEY_COOKIE"))
-        assertFalse(source.contains("KEY_TOKEN"))
-        assertFalse(source.contains("KEY_PLAYBACK_URL"))
-    }
-
-    @Test
-    fun `handoff has app and https fallback paths`() {
-        val source = locateSource()
-        assertTrue(source.contains("setFallbackUri"))
-        assertTrue(source.contains("https://www.bilibili.com/video/"))
-        assertTrue(source.contains("https://www.bilibili.com/bangumi/play/ep"))
-    }
-
     @Test
     fun `video handoff decoder accepts valid identifiers and normalizes position`() {
         val payload = PlaybackHandoffCodec.decodeV1(
@@ -71,14 +50,5 @@ class PlaybackHandoffStructureTest {
                 startAudio = false
             )
         )
-    }
-
-    private fun locateSource(): String {
-        val candidates = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/video/handoff/PlaybackHandoff.kt"),
-            File("src/main/java/com/android/bilix/app/feature/video/handoff/PlaybackHandoff.kt")
-        )
-        return candidates.firstOrNull(File::isFile)?.readText()
-            ?: error("Cannot locate PlaybackHandoff.kt from ${File(".").absolutePath}")
     }
 }

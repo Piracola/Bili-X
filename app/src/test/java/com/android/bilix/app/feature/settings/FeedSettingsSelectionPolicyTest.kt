@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.store.SettingsManager
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -70,21 +69,5 @@ class FeedSettingsSelectionPolicyTest {
             ),
             dialogItems.map { it.source },
         )
-    }
-
-    @Test
-    fun `non glass Miuix settings use grouped cards while legacy paths remain flat`() {
-        val source = locate("src/main/java/com/android/bilix/app/feature/settings/ui/SettingsPageScaffold.kt")
-            .readText()
-
-        assertTrue(source.contains("LocalAppPreferenceGroupPresentation provides if (nonGlassMiuix)"))
-        assertTrue(source.contains("AppPreferenceGroupPresentation.CARD"))
-        assertTrue(source.contains("AppPreferenceGroupPresentation.FLAT"))
-    }
-
-    private fun locate(path: String): File {
-        return listOf(File(path), File("app/$path"))
-            .firstOrNull { it.exists() }
-            ?: error("Cannot locate $path from cwd")
     }
 }

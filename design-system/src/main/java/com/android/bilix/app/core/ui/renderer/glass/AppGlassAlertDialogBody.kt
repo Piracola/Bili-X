@@ -23,8 +23,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.ProvideAppTextStyle
 import com.android.bilix.app.core.ui.components.ProvideAppActionContentColor
@@ -65,7 +63,6 @@ internal fun AppGlassAlertDialogBody(
                 ProvideAppActionContentColor(primaryText, icon)
             }
         }
-        val isMiuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
         if (title != null) {
             Box(
                 modifier = Modifier
@@ -73,11 +70,9 @@ internal fun AppGlassAlertDialogBody(
                     .padding(bottom = if (text != null) 8.dp else 18.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                val titleBaseStyle = if (isMiuix) {
-                    MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
-                } else {
-                    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-                }
+                // 2026-12-07 字号对齐：标题两套主题统一 titleMedium（16sp）；
+                // 字重不再硬写 SemiBold，跟随全局字重档位，与 MD3 / MIUI X 另两条路径一致。
+                val titleBaseStyle = MaterialTheme.typography.titleMedium
                 ProvideAppTextStyle(
                     titleBaseStyle.copy(
                         textAlign = TextAlign.Center,

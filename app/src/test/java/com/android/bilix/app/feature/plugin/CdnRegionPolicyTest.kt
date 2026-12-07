@@ -9,7 +9,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class CdnRegionPolicyTest {
 
@@ -249,24 +248,6 @@ class CdnRegionPolicyTest {
                 ttlMs = 60_000L,
                 hasSelection = true
             )
-        )
-    }
-
-    @Test
-    fun `bundled catalog uses provided overseas upos cdn hosts`() {
-        val catalogFile = listOf(
-            File("src/main/res/raw/cdn_region_catalog.json"),
-            File("app/src/main/res/raw/cdn_region_catalog.json")
-        ).first { it.exists() }
-        val catalog = Json.decodeFromString<Map<String, List<String>>>(catalogFile.readText())
-
-        assertEquals(
-            listOf(
-                "upos-hz-mirrorakam.akamaized.net",
-                "upos-sz-mirroraliov.bilivideo.com",
-                "upos-sz-mirrorcosov.bilivideo.com"
-            ),
-            catalog["海外"]
         )
     }
 

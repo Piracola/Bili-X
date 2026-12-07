@@ -1399,17 +1399,15 @@ private fun LightweightHomeTopTabs(
                 shellHeight = floatingDockHeight,
             )
             val activeTypography = MaterialTheme.typography
-            val activeUiStyle = com.android.bilix.app.core.theme.LocalAppUiStyle.current
             val floatingLabelFontSize = resolveFloatingDockLabelFontSize(
                 showIcon = showIcon,
                 showText = showText,
                 fontScale = density.fontScale,
                 typography = activeTypography,
             )
-            // MD3 原生纯文字顶栏在未开玻璃时略小，仅对非 Miuix 保留 +2sp 补偿；Miuix 直接使用原生 headline2 字阶。
+            // 纯文字顶栏在未开玻璃时统一 +2sp：两套主题字号已对齐，不再按主题分支补偿。
             val resolvedFloatingLabelFontSize = if (
                 !isLiquidGlassEnabled &&
-                activeUiStyle != com.android.bilix.app.core.theme.AppUiStyle.MIUIX &&
                 showText &&
                 !showIcon
             ) {

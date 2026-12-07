@@ -96,15 +96,6 @@ data class PiliPlayerMenuSession(
     val spatialAudioBadge: String? = null,
     val audioOutputBadge: String? = null,
     val audioOutputIdentity: String? = null,
-    val monoAudioEnabled: Boolean = false,
-    val onMonoAudioEnabledChange: ((Boolean) -> Unit)? = null,
-    val bluetoothSafeGainEnabled: Boolean = true,
-    val onBluetoothSafeGainEnabledChange: ((Boolean) -> Unit)? = null,
-    val bluetoothDisconnectRewindEnabled: Boolean = true,
-    val onBluetoothDisconnectRewindEnabledChange: ((Boolean) -> Unit)? = null,
-    val bluetoothMediaButtonBehavior: com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior =
-        com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
-    val onBluetoothMediaButtonBehaviorChange: ((com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior) -> Unit)? = null,
     val audioSyncOffsetMs: Int = 0,
     val onAudioSyncOffsetMsChange: ((Int) -> Unit)? = null,
     val bluetoothHeadphoneHiResPolicyEnabled: Boolean = false,
@@ -173,16 +164,8 @@ fun rememberPiliPlayerMenuSession(
             com.android.bilix.app.core.player.audio.AudioOutputRouteMonitor.current()
         }
     )
-    val monoAudioEnabled by remember(context) { PiliPlayerMenuStore.monoAudioEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val bluetoothSafeGainEnabled by remember(context) { PiliPlayerMenuStore.bluetoothSafeGainEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
-    val bluetoothDisconnectRewindEnabled by remember(context) { PiliPlayerMenuStore.bluetoothDisconnectRewindEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
     val bluetoothHeadphoneHiResPolicyEnabled by remember(context) { PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val bluetoothMediaButtonBehavior by remember(context) { PiliPlayerMenuStore.bluetoothMediaButtonBehavior(context) }
-        .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK)
     val currentDeviceProfileKey = remember(audioOutputDevice) { audioOutputDevice.profileStorageKey() }
     val audioEffectPreset = androidx.compose.runtime.key(audioOutputDevice) {
         remember(context, currentDeviceProfileKey) {
@@ -378,22 +361,6 @@ fun rememberPiliPlayerMenuSession(
             it == com.android.bilix.app.core.player.audio.AudioOutputDeviceInfo.UNKNOWN
         }?.formatBadge(),
         audioOutputIdentity = "${audioOutputDevice.kind}:${audioOutputDevice.deviceId}",
-        monoAudioEnabled = monoAudioEnabled,
-        onMonoAudioEnabledChange = { enabled ->
-            scope.launch { PiliPlayerMenuStore.setMonoAudioEnabled(context, enabled) }
-        },
-        bluetoothSafeGainEnabled = bluetoothSafeGainEnabled,
-        onBluetoothSafeGainEnabledChange = { enabled ->
-            scope.launch { PiliPlayerMenuStore.setBluetoothSafeGainEnabled(context, enabled) }
-        },
-        bluetoothDisconnectRewindEnabled = bluetoothDisconnectRewindEnabled,
-        onBluetoothDisconnectRewindEnabledChange = { enabled ->
-            scope.launch { PiliPlayerMenuStore.setBluetoothDisconnectRewindEnabled(context, enabled) }
-        },
-        bluetoothMediaButtonBehavior = bluetoothMediaButtonBehavior,
-        onBluetoothMediaButtonBehaviorChange = { behavior ->
-            scope.launch { PiliPlayerMenuStore.setBluetoothMediaButtonBehavior(context, behavior) }
-        },
         audioSyncOffsetMs = audioSyncOffsetMs,
         onAudioSyncOffsetMsChange = currentDeviceProfileKey?.let { deviceKey ->
             { offsetMs ->

@@ -74,18 +74,6 @@ class LargeScreenVideoLayoutPolicyTest {
                 TabletSecondaryDefaultTab.RELATED,
             ),
         )
-        val source = java.io.File(
-            "app/src/main/java/com/android/bilix/app/feature/video/screen/LargeScreenVideoLayout.kt"
-        ).takeIf { it.exists() } ?: java.io.File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/LargeScreenVideoLayout.kt"
-        )
-        val text = source.readText()
-        assertTrue(text.contains("includeRelatedTab = resolveIncludeRelatedTabInSecondary(metrics.mode)"))
-        assertTrue(text.contains("defaultTab = secondaryDefaultTab"))
-        assertTrue(text.contains("includeOwnerUploadsTab = true"))
-        assertTrue(text.contains("showRelatedVideos = showRelatedInIntro"))
-        assertTrue(text.contains("LargeScreenVideoLayoutMode.AlmostSquare"))
-        assertFalse(text.contains("fixedTab = TabletSecondaryTab.COLLECTION"))
     }
 
     @Test

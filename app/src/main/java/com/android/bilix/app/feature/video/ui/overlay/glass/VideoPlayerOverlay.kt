@@ -14,9 +14,7 @@ import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 import com.android.bilix.app.core.ui.components.AppDropdownMenu
 import com.android.bilix.app.core.ui.components.AppDropdownMenuItem
 import com.android.bilix.app.core.ui.isMiuixNonGlassEnabled
-import com.android.bilix.app.core.ui.performance.rememberPanelFrameRateLabel
 
-import android.content.ClipData
 import android.content.Context
 import android.os.Build
 import androidx.compose.animation.*
@@ -49,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,8 +123,6 @@ import com.android.bilix.app.feature.video.share.VideoSharePayload
 import com.android.bilix.app.feature.video.share.VideoShareSheetHost
 import com.android.bilix.app.feature.video.share.buildVideoSharePayload
 import com.android.bilix.app.core.util.WindowWidthSizeClass
-import com.android.bilix.app.core.util.Logger
-import com.android.bilix.app.core.util.NetworkUtils
 import com.android.bilix.app.feature.anime4k.Anime4KBypassReason
 import com.android.bilix.app.plugin.sdk.Anime4KPreset
 import com.android.bilix.app.plugin.sdk.DEFAULT_FSR_SHARPNESS
@@ -170,7 +165,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import com.android.bilix.app.feature.video.playback.session.PendingPlaybackUserAction
 import dev.chrisbanes.haze.HazeState
 import com.android.bilix.app.core.store.ChapterDisplayMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -459,15 +453,10 @@ private fun VideoPlayerOverlayContent(
     val currentAudioUrl = state.currentAudioUrl
     val isScreenLocked = state.isScreenLocked
     val onLockToggle = actions.onLockToggle
-    val insightMode = state.insightMode
     val debugInfo = state.debugInfo
     val playerViewportSize = state.playerViewportSize
     val viewportWidthDpOverride = state.viewportWidthDpOverride
-    val diagnosticEvents = state.diagnosticEvents
-    val pendingUserAction = state.pendingUserAction
     val hasPendingSeekResume = state.hasPendingSeekResume
-    val playerDiagnosticLoggingEnabled = state.playerDiagnosticLoggingEnabled
-    val realResolution = state.realResolution
     val isQualitySwitching = state.isQualitySwitching
     val isBuffering = state.isBuffering
     val hasRenderedFirstFrame = state.hasRenderedFirstFrame
@@ -650,6 +639,10 @@ private fun VideoPlayerOverlayContent(
     val onShowDanmakuPool = actions.onShowDanmakuPool
 
     var playerBoundsInWindow by remember(bvid, cid) { mutableStateOf<androidx.compose.ui.unit.IntRect?>(null) }
+    val visualWorkActive = com.android.bilix.app.core.ui.rememberVisualWorkActive()
+    // 可见性属于当前布局节点；媒体身份变化不会重新触发仍在视口内的可见性回调。
+    // 进度快照与采样会话仍在 rememberVideoPlayerOverlayProgress 内按媒体身份重建。
+    var progressInViewport by remember { mutableStateOf(false) }
     var showQualityMenu by remember { mutableStateOf(false) }
     var qualityMenuAnchor by remember { mutableStateOf<androidx.compose.ui.unit.IntRect?>(null) }
     var speedMenuAnchor by remember { mutableStateOf<androidx.compose.ui.unit.IntRect?>(null) }
@@ -755,219 +748,8 @@ private fun VideoPlayerOverlayContent(
     val topActionDockBounds = remember(isFullscreen, configuration.screenWidthDp, configuration.screenHeightDp) {
         mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
     }
-    var showInsightDetails by remember(player, bvid, cid) { mutableStateOf(false) }
-    val visualWorkActive = com.android.bilix.app.core.ui.rememberVisualWorkActive()
-    // 可见性属于当前布局节点；媒体身份变化不会重新触发仍在视口内的可见性回调。
-    // 进度快照与采样会话仍在 rememberVideoPlayerOverlayProgress 内按媒体身份重建。
-    var progressInViewport by remember { mutableStateOf(false) }
-    // The HUD needs only the existing decoder/error summary to decide whether it is visible.
-    // Network/display queries and formatted detail rows belong to the visible diagnostics.
-    val insightLevel = remember(debugInfo) {
-        resolvePlaybackInsightLevel(debugInfo)
-    }
-    val insightUiRequested = showInsightDetails || (insightMode != PlayerSettingsStore.PlayerInsightMode.OFF &&
-        shouldShowPlaybackInsightHud(
-            mode = insightMode,
-            hasMeasuredData = true,
-            controlsVisible = isVisible,
-            screenLocked = isScreenLocked,
-            level = insightLevel,
-        ))
-    val sampleInsightDetails = visualWorkActive && insightUiRequested
-    val effectiveDebugInfo = if (!sampleInsightDetails) debugInfo else remember(
-        debugInfo,
-        realResolution,
-        playerViewportSize,
-        currentVideoUrl,
-        currentCdnIndex,
-        cdnCount,
-        player.playbackState,
-        player.currentPosition,
-        player.bufferedPosition
-    ) {
-        val viewport = playerViewportSize
-            .takeIf { it.width > 0 && it.height > 0 }
-            ?.let { "${it.width} x ${it.height}" }
-            .orEmpty()
-        val cdnHost = runCatching { android.net.Uri.parse(currentVideoUrl).host.orEmpty() }
-            .getOrDefault("")
-        debugInfo.copy(
-            resolution = debugInfo.resolution.ifBlank { realResolution },
-            playerViewport = viewport,
-            cdnHost = cdnHost,
-            cdnIndex = "${currentCdnIndex + 1}/${cdnCount.coerceAtLeast(1)}",
-            networkType = NetworkUtils.getNetworkTypeLabel(context),
-            forwardBuffer = "${(player.bufferedPosition - player.currentPosition).coerceAtLeast(0L)} ms",
-        )
-    }
-    val panelFrameRateLabel = rememberPanelFrameRateLabel(active = sampleInsightDetails)
-    val debugRows = remember(sampleInsightDetails, effectiveDebugInfo, panelFrameRateLabel) {
-        if (!sampleInsightDetails) emptyList() else resolvePlaybackDebugRows(effectiveDebugInfo)
-            .plus(DebugStatRow("Panel rate", panelFrameRateLabel))
-            .filter { it.value.isNotBlank() }
-    }
-    val insightPresentation = remember(sampleInsightDetails, effectiveDebugInfo) {
-        if (sampleInsightDetails) resolvePlaybackInsightPresentation(effectiveDebugInfo)
-        else PlaybackInsightPresentation(
-            summary = "", level = PlaybackInsightLevel.UNAVAILABLE, statusText = "", sections = emptyMap(),
-        )
-    }
-    val insightPanelLayoutPolicy = remember(
-        configuration.screenWidthDp,
-        configuration.screenHeightDp
-    ) {
-        resolvePlaybackInsightPanelLayoutPolicy(
-            screenWidthDp = configuration.screenWidthDp,
-            screenHeightDp = configuration.screenHeightDp
-        )
-    }
     // 检测依据是当前播放面的真实首帧状态，诊断展示字符串缺省不代表黑屏。
     // 瞬时控件抑制与诊断门控分开：竖屏长期自管加载层，不能因此永久停掉诊断。
-    val playbackIssueMonitoringEnabled = playerDiagnosticLoggingEnabled && visualWorkActive &&
-        !state.isAudioOnly
-    var bufferingStartedAtMs by remember(player, bvid, cid) { mutableLongStateOf(0L) }
-    var waitingFirstFrameStartedAtMs by remember(player, bvid, cid) { mutableLongStateOf(0L) }
-    var playbackIssueSignal by remember(player, bvid, cid) { mutableStateOf<PlaybackIssueSignal?>(null) }
-    var dismissedPlaybackIssueTypes by remember(player, bvid, cid) {
-        mutableStateOf(setOf<PlaybackIssueType>())
-    }
-    val exportDiagnosticReport: (PlaybackIssueSignal?) -> String = remember(
-        player,
-        title,
-        videoTitle,
-        bvid,
-        cid,
-        effectiveDebugInfo,
-        realResolution,
-        playerViewportSize,
-        currentVideoUrl,
-        currentCdnIndex,
-        cdnCount,
-        diagnosticEvents,
-        pendingUserAction,
-        playerDiagnosticLoggingEnabled
-    ) {
-        { issue ->
-            val liveDebugInfo = effectiveDebugInfo.copy(
-                resolution = effectiveDebugInfo.resolution.ifBlank { realResolution },
-                playerViewport = playerViewportSize.takeIf { it.width > 0 && it.height > 0 }
-                    ?.let { "${it.width} x ${it.height}" }.orEmpty(),
-                cdnHost = runCatching { android.net.Uri.parse(currentVideoUrl).host.orEmpty() }.getOrDefault(""),
-                cdnIndex = "${currentCdnIndex + 1}/${cdnCount.coerceAtLeast(1)}",
-                networkType = NetworkUtils.getNetworkTypeLabel(context),
-                forwardBuffer = "${(player.bufferedPosition - player.currentPosition).coerceAtLeast(0L)} ms",
-            )
-            buildPlaybackDiagnosticReport(
-                title = videoTitle.ifBlank { title },
-                bvid = bvid,
-                cid = cid,
-                currentPositionMs = player.currentPosition,
-                bufferedPositionMs = player.bufferedPosition,
-                debugInfo = liveDebugInfo,
-                recentEvents = buildList {
-                    issue?.let { add("detectedIssue=${it.type}") }
-                    pendingUserAction?.let { action ->
-                        add(
-                            "pendingUserAction=${action.type} ageMs=${System.currentTimeMillis() - action.requestedAtMs}"
-                        )
-                    }
-                    addAll(diagnosticEvents)
-                }
-            )
-        }
-    }
-    LaunchedEffect(
-        player,
-        bvid,
-        cid,
-        playbackIssueMonitoringEnabled,
-        player.playbackState,
-        player.playWhenReady,
-        hasRenderedFirstFrame
-    ) {
-        if (!playbackIssueMonitoringEnabled) {
-            bufferingStartedAtMs = 0L
-            waitingFirstFrameStartedAtMs = 0L
-            playbackIssueSignal = null
-            return@LaunchedEffect
-        }
-        val now = System.currentTimeMillis()
-        bufferingStartedAtMs = when {
-            player.playbackState == Player.STATE_BUFFERING && player.playWhenReady ->
-                if (bufferingStartedAtMs == 0L) now else bufferingStartedAtMs
-            else -> 0L
-        }
-        waitingFirstFrameStartedAtMs = when {
-            player.playbackState == Player.STATE_READY &&
-                player.playWhenReady &&
-                !hasRenderedFirstFrame ->
-                if (waitingFirstFrameStartedAtMs == 0L) now else waitingFirstFrameStartedAtMs
-            else -> 0L
-        }
-        val currentSignal = resolvePlaybackIssueSignal(
-            playbackState = player.playbackState,
-            playWhenReady = player.playWhenReady,
-            firstFrameRendered = hasRenderedFirstFrame,
-            bufferingDurationMs = if (bufferingStartedAtMs > 0L) now - bufferingStartedAtMs else 0L,
-            waitingFirstFrameDurationMs = if (waitingFirstFrameStartedAtMs > 0L) {
-                now - waitingFirstFrameStartedAtMs
-            } else {
-                0L
-            }
-        )
-        if (currentSignal == null) {
-            playbackIssueSignal = null
-        }
-    }
-    LaunchedEffect(
-        player,
-        playbackIssueMonitoringEnabled,
-        hasRenderedFirstFrame,
-        bufferingStartedAtMs,
-        waitingFirstFrameStartedAtMs,
-        dismissedPlaybackIssueTypes,
-        pendingUserAction
-    ) {
-        if (!playbackIssueMonitoringEnabled) {
-            playbackIssueSignal = null
-            return@LaunchedEffect
-        }
-        while (isActive) {
-            val now = System.currentTimeMillis()
-            val playbackSignal = resolvePlaybackIssueSignal(
-                playbackState = player.playbackState,
-                playWhenReady = player.playWhenReady,
-                firstFrameRendered = hasRenderedFirstFrame,
-                bufferingDurationMs = if (bufferingStartedAtMs > 0L) now - bufferingStartedAtMs else 0L,
-                waitingFirstFrameDurationMs = if (waitingFirstFrameStartedAtMs > 0L) {
-                    now - waitingFirstFrameStartedAtMs
-                } else {
-                    0L
-                }
-            )
-            val actionSignal = pendingUserAction?.let { action ->
-                resolvePlaybackActionNoResponseSignal(
-                    actionType = action.type,
-                    actionAgeMs = now - action.requestedAtMs,
-                    hasPlayerResponded = false
-                )
-            }
-            val signal = actionSignal ?: playbackSignal
-            if (signal != null && signal.type !in dismissedPlaybackIssueTypes) {
-                playbackIssueSignal = signal
-            }
-            if (!shouldMonitorPlaybackIssues(
-                    diagnosticsEnabled = playbackIssueMonitoringEnabled,
-                    bufferingStartedAtMs = bufferingStartedAtMs,
-                    waitingFirstFrameStartedAtMs = waitingFirstFrameStartedAtMs,
-                    hasPendingUserAction = pendingUserAction != null
-                )
-            ) {
-                break
-            }
-            delay(1000)
-        }
-    }
     val overlaySettings by remember(context) {
         SettingsManager.getPlayerOverlaySettings(context)
     }.collectAsStateWithLifecycle(
@@ -997,7 +779,7 @@ private fun VideoPlayerOverlayContent(
     }
     val bottomProgressBehavior = overlaySettings.bottomProgressBehavior
     val playerControlVisibility = overlaySettings.playerControlVisibility
-    val progressPlacement = overlaySettings.progressPlacement
+    val progressPlacement = com.android.bilix.app.core.store.PlayerProgressPlacement.ABOVE_CONTROLS
     val displayedOnlineCount = remember(onlineCount, showOnlineCount) {
         resolveDisplayedOnlineCount(
             onlineCount = onlineCount,
@@ -1187,7 +969,7 @@ private fun VideoPlayerOverlayContent(
         player.playbackState,
         player.playWhenReady,
         player.isPlaying,
-        debugInfo.bandwidthEstimate
+        // 带宽估算不再常订阅，加载层不显示带宽文案。
     ) {
         resolveCenterLoadingUiState(
             isBuffering = isBuffering,
@@ -1198,7 +980,7 @@ private fun VideoPlayerOverlayContent(
             playWhenReady = player.playWhenReady,
             isPlaying = player.isPlaying,
             playbackState = player.playbackState,
-            bandwidthEstimate = debugInfo.bandwidthEstimate
+            bandwidthEstimate = "",
         )
     }
     val themePrimary = AppContentColors.accent()
@@ -1723,7 +1505,7 @@ private fun VideoPlayerOverlayContent(
         val showCenterPlaybackControl = centerPlaybackSupported && !hideCenterPlayback && showPlayerChrome &&
             (pluginPlaybackStatus.first || player.playbackState == Player.STATE_READY ||
                 player.playbackState == Player.STATE_BUFFERING || player.playbackState == Player.STATE_ENDED) &&
-            !isSeekScrubbing && !endDrawerVisible && !landscapeCommentPanelVisible && !showInsightDetails
+            !isSeekScrubbing && !endDrawerVisible && !landscapeCommentPanelVisible
         val tabletopUpperHeight = com.android.bilix.app.core.util.LocalTabletopVideoHostHeightDp.current
         if (centerPlaybackSupported) {
             com.android.bilix.app.feature.video.ui.overlay.CenterPlaybackControl(
@@ -1838,185 +1620,6 @@ private fun VideoPlayerOverlayContent(
                     end = 12.dp,
                 ),
         )
-
-        val showInsightHud = shouldShowPlaybackInsightHud(
-            mode = insightMode,
-            hasMeasuredData = debugRows.isNotEmpty(),
-            controlsVisible = isVisible,
-            screenLocked = isScreenLocked,
-            level = insightPresentation.level
-        )
-        if (showInsightHud) {
-            AppSurface(
-                onClick = { showInsightDetails = true },
-                color = if (isFullscreen) Color.Transparent else Color.Black.copy(alpha = 0.68f),
-                contentColor = Color.White,
-                shape = AppShapes.container(ContainerLevel.Dialog),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(
-                        top = overlayVisualPolicy.statsTopPaddingDp.dp,
-                        end = overlayVisualPolicy.statsEndPaddingDp.dp
-                    )
-                    .heightIn(min = 48.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(
-                                color = when (insightPresentation.level) {
-                                    PlaybackInsightLevel.LIVE -> MediaContrastPalette.Success
-                                    PlaybackInsightLevel.ATTENTION -> MediaContrastPalette.Warning
-                                    PlaybackInsightLevel.UNAVAILABLE -> MediaContrastPalette.SecondaryForeground
-                                },
-                                shape = CircleShape
-                            )
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        AppText(
-                            text = insightPresentation.summary,
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontSize = overlayVisualPolicy.statsFontSp.sp,
-                            maxLines = 1
-                        )
-                        AppText(
-                            text = insightPresentation.statusText,
-                            color = Color.White.copy(alpha = 0.7f),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = (overlayVisualPolicy.statsFontSp - 1f).coerceAtLeast(9f).sp
-                        )
-                    }
-                }
-            }
-        }
-
-        if (showInsightDetails) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(Color.Black.copy(alpha = 0.12f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { showInsightDetails = false }
-                    )
-            )
-            PlaybackInsightPanel(
-                presentation = insightPresentation,
-                presentationProvider = {
-                    val localProgress = progressState.value
-                    resolvePlaybackInsightPresentation(
-                        effectiveDebugInfo.copy(
-                            forwardBuffer = "${(localProgress.buffered - localProgress.current).coerceAtLeast(0L)} ms",
-                        )
-                    )
-                },
-                diagnosticEvents = diagnosticEvents,
-                onCopyReport = if (playerDiagnosticLoggingEnabled) {
-                    {
-                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
-                            as android.content.ClipboardManager
-                        clipboard.setPrimaryClip(
-                            ClipData.newPlainText(
-                                "Bili X Player Diagnostics",
-                                exportDiagnosticReport(null)
-                            )
-                        )
-                        android.widget.Toast.makeText(
-                            context,
-                            "播放器诊断已复制",
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                } else {
-                    null
-                },
-                onDismiss = { showInsightDetails = false },
-                hazeState = drawerHazeState,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(insightPanelLayoutPolicy.edgePaddingDp.dp)
-                    .width(insightPanelLayoutPolicy.widthDp.dp)
-                    .heightIn(max = insightPanelLayoutPolicy.maxHeightDp.dp)
-            )
-        }
-
-        if (playerDiagnosticLoggingEnabled) playbackIssueSignal?.let { signal ->
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(OverlayControlFadeSpec) + slideInVertically(OverlayControlSlideSpec) { -it / 2 },
-                exit = fadeOut(OverlayControlFadeSpec) + slideOutVertically(OverlayControlSlideSpec) { -it / 2 },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                AppSurface(
-                    shape = AppShapes.container(ContainerLevel.Card),
-                    color = Color.Black.copy(alpha = 0.82f),
-                    contentColor = Color.White,
-                    tonalElevation = 0.dp
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.padding(start = 14.dp, end = 4.dp)
-                    ) {
-                        AppText(
-                            text = signal.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        AppTextButton(
-                            onClick = {
-                                showInsightDetails = true
-                                dismissedPlaybackIssueTypes = dismissedPlaybackIssueTypes + signal.type
-                                playbackIssueSignal = null
-                            }
-                        ) {
-                            AppText("查看")
-                        }
-                        AppTextButton(
-                            onClick = {
-                                val savedPath = Logger.exportPlayerDiagnostic(
-                                    context = context,
-                                    content = exportDiagnosticReport(signal)
-                                )
-                                android.widget.Toast.makeText(
-                                    context,
-                                    if (savedPath != null) "已导出到: $savedPath" else "导出失败，请稍后重试",
-                                    if (savedPath != null) {
-                                        android.widget.Toast.LENGTH_LONG
-                                    } else {
-                                        android.widget.Toast.LENGTH_SHORT
-                                    }
-                                ).show()
-                                dismissedPlaybackIssueTypes = dismissedPlaybackIssueTypes + signal.type
-                                playbackIssueSignal = null
-                            }
-                        ) {
-                            AppText("导出")
-                        }
-                        AppIconButton(
-                            onClick = {
-                                dismissedPlaybackIssueTypes = dismissedPlaybackIssueTypes + signal.type
-                                playbackIssueSignal = null
-                            }
-                        ) {
-                            AppIcon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = "关闭卡顿提示"
-                            )
-                        }
-                    }
-                }
-            }
-        }
 
         val glassCenterIndicatorHostModifier = if (tabletopUpperHeight != null) {
             Modifier.align(Alignment.TopCenter).fillMaxWidth().height(tabletopUpperHeight)
@@ -2303,16 +1906,6 @@ private fun VideoPlayerOverlayContent(
 
         if (showVideoSettings) {
             VideoSettingsPanel(
-                playerDiagnosticsEnabled = insightMode != PlayerSettingsStore.PlayerInsightMode.OFF,
-                onPlayerDiagnosticsChange = { enabled ->
-                    if (!enabled) showInsightDetails = false
-                    scope.launch {
-                        SettingsManager.setPlayerInsightMode(
-                            context,
-                            if (enabled) PlayerSettingsStore.PlayerInsightMode.ALWAYS else PlayerSettingsStore.PlayerInsightMode.OFF,
-                        )
-                    }
-                },
                 chapterDisplayMode = chapterDisplayMode,
                 onChapterDisplayModeChange = { mode ->
                     scope.launch { SettingsManager.setChapterDisplayMode(context, mode) }
@@ -2892,137 +2485,6 @@ private fun PortraitTopBar(
 }
 
 
-@Composable
-private fun PlaybackInsightPanel(
-    presentation: PlaybackInsightPresentation,
-    diagnosticEvents: List<String>,
-    onCopyReport: (() -> Unit)?,
-    onDismiss: () -> Unit,
-    hazeState: HazeState?,
-    modifier: Modifier = Modifier,
-    presentationProvider: (() -> PlaybackInsightPresentation)? = null,
-) {
-    val displayedPresentation = presentationProvider?.invoke() ?: presentation
-    val panelShape = AppShapes.container(ContainerLevel.Floating)
-    val realtimeHazeState = hazeState?.takeIf {
-        shouldAllowRuntimeShaderBackedHazeEffect(Build.VERSION.SDK_INT)
-    }
-    AppSurface(
-        modifier = modifier.then(
-            if (realtimeHazeState != null) {
-                Modifier.unifiedBlur(
-                    hazeState = realtimeHazeState,
-                    shape = panelShape,
-                    surfaceType = BlurSurfaceType.DRAWER_OR_SHEET
-                )
-            } else {
-                Modifier
-            }
-        ),
-        shape = panelShape,
-        color = MaterialTheme.colorScheme.surface.copy(
-            alpha = if (realtimeHazeState != null) 0.72f else 0.94f
-        ),
-        contentColor = AppContentColors.primaryText(),
-        tonalElevation = 0.dp,
-        border = BorderStroke(
-            width = 0.6.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-        )
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    AppText("播放器洞察", style = MaterialTheme.typography.titleMedium)
-                    AppText(
-                        displayedPresentation.statusText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = AppContentColors.secondaryText()
-                    )
-                }
-                if (onCopyReport != null) {
-                    AppTextButton(onClick = onCopyReport) {
-                        AppText("复制")
-                    }
-                }
-                AppIconButton(onClick = onDismiss) {
-                    AppIcon(
-                        imageVector = Icons.Outlined.Close,
-                        contentDescription = "关闭"
-                    )
-                }
-            }
-            AppHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-            LazyColumn(
-                modifier = Modifier.weight(1f, fill = false),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                displayedPresentation.sections.forEach { (section, rows) ->
-                    item(key = section.name) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AppText(
-                                section.title,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AppContentColors.accent()
-                            )
-                            rows.forEach { row ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    AppText(
-                                        row.label,
-                                        modifier = Modifier.weight(0.8f),
-                                        color = AppContentColors.secondaryText(),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                    AppText(
-                                        row.value,
-                                        modifier = Modifier.weight(1.2f),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontFamily = FontFamily.Monospace,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                if (onCopyReport != null && diagnosticEvents.isNotEmpty()) {
-                    item(key = "diagnostic-events") {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AppText(
-                                "诊断事件",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AppContentColors.accent()
-                            )
-                            diagnosticEvents.takeLast(6).asReversed().forEach { event ->
-                                AppText(
-                                    event,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// --- 11. 侧边栏抽屉 (Landscape End Drawer) ---
 @Composable
 fun LandscapeEndDrawer(
     visible: Boolean,

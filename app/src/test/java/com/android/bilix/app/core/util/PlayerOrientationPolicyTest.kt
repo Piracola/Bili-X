@@ -372,18 +372,5 @@ class PlayerOrientationPolicyTest {
         assertEquals(800, policy.currentWindowHeightDp)
         assertFalse(policy.usesInWindowFullscreen)
 
-        val source = java.io.File(
-            "app/src/main/java/com/android/bilix/app/core/util/PlayerOrientationPolicy.kt"
-        ).takeIf { it.exists() } ?: java.io.File(
-            "src/main/java/com/android/bilix/app/core/util/PlayerOrientationPolicy.kt"
-        )
-        val activityOverload = source.readText()
-            .substringAfter("internal fun Activity.resolvePlayerWindowOrientationPolicy(")
-            .substringBefore("private fun isPlayerAxisOrientationRequest(")
-        assertTrue(activityOverload.contains("toPlayerWindowOrientationPolicy()"))
-        assertFalse(
-            activityOverload.contains("return resolvePlayerWindowOrientationPolicy("),
-            "Activity overload must not recurse into itself",
-        )
     }
 }

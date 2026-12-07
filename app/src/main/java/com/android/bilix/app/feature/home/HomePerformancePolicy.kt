@@ -60,10 +60,8 @@ internal fun resolveHomePerformanceConfig(
     cardAnimationEnabled: Boolean,
     cardTransitionEnabled: Boolean,
     isDataSaverActive: Boolean,
-    smartVisualGuardEnabled: Boolean,
     normalPreloadAheadCount: Int = 5
 ): HomePerformanceConfig {
-    // Feature retired: keep parameter for compatibility, but never apply runtime smoothness downgrade.
     val shouldPrioritizeSmoothness = false
     val effectiveDataSaver = isDataSaverActive
     // 场景选择与总开关共同控制材质，关闭的场景保留原生模糊与布局策略。

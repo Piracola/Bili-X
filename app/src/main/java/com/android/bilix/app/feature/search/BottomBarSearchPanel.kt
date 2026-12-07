@@ -36,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.CommentWindowNavigation
 import com.android.bilix.app.core.ui.components.AppLiquidAwareSearchField
-import com.android.bilix.app.core.util.Logger
 import com.android.bilix.app.data.model.response.SearchSuggestTag
 import com.android.bilix.app.data.repository.SearchRepository
 import kotlinx.coroutines.Job
@@ -48,13 +47,6 @@ import kotlinx.coroutines.launch
 
 internal const val BOTTOM_BAR_SUGGEST_DEBOUNCE_MS: Long = 300L
 internal const val BOTTOM_BAR_SUGGEST_LIMIT: Int = 8
-
-/**
- * 底栏联想真机诊断固定 tag。临时手段：用户用 debug 包复现后导出 runtime.log，
- * 按 `BottomSuggestDiag` 过滤即可看到输入门控、数据加载与显示路径的完整链路；
- * 根因定位后是否保留由用户决定。
- */
-internal const val BOTTOM_SUGGEST_DIAG_TAG = "BottomSuggestDiag"
 
 /** 纯映射：保留官方建议顺序，过滤空词，最多展示 8 条。 */
 internal fun List<SearchSuggestTag>.toBottomBarSuggestions(): List<SearchSuggestionUiModel> =
@@ -85,11 +77,6 @@ internal class BottomBarSearchPanelViewModel(
         val nextGeneration = ++generation
         suggestJob?.cancel()
         val trimmed = rawQuery.trim()
-        // 临时真机诊断：只记长度/空白态，不把用户输入原文写进日志。
-        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-            "stage=input, gen=$nextGeneration, qLen=${rawQuery.length}, " +
-                "trimLen=${trimmed.length}, qBlank=${trimmed.isEmpty()}"
-        }
         // 任何新输入都先清空旧结果：空词直接收起，非空词等防抖结果再显示。
         _suggestions.value = emptyList()
         if (trimmed.isEmpty()) return
@@ -97,20 +84,11 @@ internal class BottomBarSearchPanelViewModel(
             delay(BOTTOM_BAR_SUGGEST_DEBOUNCE_MS)
             val result = loadSuggest(trimmed)
             val stale = nextGeneration != generation
-            // 过期结果依旧不能覆盖较新输入的结果，诊断只额外记录是否被采用。
+            // 过期结果依旧不能覆盖较新输入的结果。
             result.onSuccess { tags ->
                 if (!stale) _suggestions.value = tags.toBottomBarSuggestions()
-                Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                    "stage=result, ok=true, gen=$nextGeneration, stale=$stale, " +
-                        "raw=${tags.size}, applied=${!stale}, size=${_suggestions.value.size}"
-                }
-            }.onFailure { error ->
+            }.onFailure {
                 if (!stale) _suggestions.value = emptyList()
-                Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                    "stage=result, ok=false, gen=$nextGeneration, stale=$stale, " +
-                        "raw=0, applied=${!stale}, err=${error.javaClass.simpleName}, " +
-                        "size=${_suggestions.value.size}"
-                }
             }
         }
     }

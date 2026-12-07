@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.settings
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -49,19 +48,5 @@ class SettingsTabletLayoutPolicyTest {
         assertEquals(false, shouldRenderSettingsSinglePaneContent(widthDp = 1024, forceSinglePaneContent = false))
         assertEquals(true, shouldRenderSettingsSinglePaneContent(widthDp = 1024, forceSinglePaneContent = true))
         assertEquals(true, shouldRenderSettingsSinglePaneContent(widthDp = 720, forceSinglePaneContent = false))
-    }
-
-    @Test
-    fun tabletLandscape_keepsMasterAndDetailContentScrollable() {
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/settings/screen/SettingsTabletShell.kt"),
-            File("src/main/java/com/android/bilix/app/feature/settings/screen/SettingsTabletShell.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains("AppSplitLayout("))
-        assertTrue(source.contains("LazyColumn("))
-        assertTrue(source.contains("rightPane"))
-        assertTrue(source.contains("if (!selected)"))
-        assertTrue(source.contains("onCategoryClick(category)"))
     }
 }

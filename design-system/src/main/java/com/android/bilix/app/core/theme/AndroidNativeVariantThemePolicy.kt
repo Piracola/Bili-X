@@ -4,6 +4,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import com.android.bilix.app.core.ui.AppShapeTokens
+import top.yukonga.miuix.kmp.theme.TextStyles
 
 internal const val MD3_CORNER_RADIUS_SCALE = AppShapeTokens.MaterialCornerRadiusScale
 internal const val MIUIX_CORNER_RADIUS_SCALE = AppShapeTokens.MiuixCornerRadiusScale
@@ -71,6 +72,14 @@ fun resolveMaterialTypography(
     AppUiStyle.MIUIX -> BiliMiuixTypography
     AppUiStyle.MATERIAL3 -> Md3Typography
 }
+
+/**
+ * 原生 Miuix 组件字阶：两套主题都从各自的 Material 字阶桥接，
+ * 因此切主题时原生组件的字号、行高、字距与字重不再跳变（2026-12-07 对齐）。
+ */
+fun resolveMiuixTextStyles(
+    uiStyle: AppUiStyle,
+): TextStyles = resolveMaterialTypography(uiStyle).toMiuixTextStyles()
 
 fun resolveMaterialMotionScheme(
     uiStyle: AppUiStyle

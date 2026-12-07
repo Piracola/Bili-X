@@ -202,16 +202,12 @@ class BackgroundAudioService : MediaLibraryService() {
         }
         scope.launch {
             SystemMediaPreferences.observeAudioEffectPreferences(this@BackgroundAudioService).collect { prefs ->
-                if (prefs.amplification != audioEffectPrefs.amplification || !prefs.bluetoothSafeGainEnabled) {
-                    routeLimitedAmplification = !audioEffectPrefsLoaded && prefs.bluetoothSafeGainEnabled &&
+                if (prefs.amplification != audioEffectPrefs.amplification) {
+                    routeLimitedAmplification = !audioEffectPrefsLoaded &&
                         lastAudioOutputDevice.isHeadphoneLike && prefs.amplification > 1.01f
                 }
                 audioEffectPrefsLoaded = true
                 audioEffectPrefs = prefs
-                if (!prefs.bluetoothDisconnectRewindEnabled) bluetoothDisconnectRewindTracker.clear()
-                com.android.bilix.app.core.player.HiResCompatibleRenderersFactory.updateMonoAudioEnabled(
-                    prefs.monoAudioEnabled
-                )
                 applyAudioHardwarePipeline()
             }
         }
@@ -225,7 +221,7 @@ class BackgroundAudioService : MediaLibraryService() {
                     val previousDevice = lastAudioOutputDevice
                     lastAudioOutputDevice = currentDevice
                     if (com.android.bilix.app.core.player.audio.shouldResetAmplificationForRouteTransition(
-                            previousDevice, currentDevice, audioEffectPrefs.amplification, audioEffectPrefs.bluetoothSafeGainEnabled,
+                            previousDevice, currentDevice, audioEffectPrefs.amplification,
                         )
                     ) {
                         routeLimitedAmplification = true
@@ -441,7 +437,7 @@ class BackgroundAudioService : MediaLibraryService() {
                 val isNext = keyEvent.keyCode == android.view.KeyEvent.KEYCODE_MEDIA_NEXT
                 val navAction = com.android.bilix.app.core.player.audio.resolveBluetoothNavigationAction(
                     isNext = isNext,
-                    behavior = audioEffectPrefs.bluetoothMediaButtonBehavior,
+                    behavior = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
                     hasQueueNavigation = if (isNext) player.hasNextMediaItem() else player.hasPreviousMediaItem(),
                     isLiveMode = false,
                 )
@@ -1048,13 +1044,12 @@ class BackgroundAudioService : MediaLibraryService() {
             val now = android.os.SystemClock.elapsedRealtime()
             if (!playWhenReady) cancelSmoothResumeFadeIn()
             player.currentMediaItem?.let { item ->
-                if (!playWhenReady && audioEffectPrefs.bluetoothDisconnectRewindEnabled &&
+                if (!playWhenReady &&
                     reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY
                 ) {
                     bluetoothDisconnectRewindTracker.onNoisyPause(player, item, now)
                 } else if (playWhenReady &&
-                    bluetoothDisconnectRewindTracker.consumeIfWithinWindow(player, item, now) &&
-                    audioEffectPrefs.bluetoothDisconnectRewindEnabled
+                    bluetoothDisconnectRewindTracker.consumeIfWithinWindow(player, item, now)
                 ) {
                     if (player.isCurrentMediaItemSeekable) {
                         com.android.bilix.app.core.player.audio.resolveDisconnectRewindPositionMs(
@@ -1226,7 +1221,6 @@ class BackgroundAudioService : MediaLibraryService() {
             speed = player.playbackParameters.speed,
             preset = preset,
             amplification = amplification,
-            monoAudioEnabled = audioEffectPrefs.monoAudioEnabled,
         )
         val offloadPrefs = androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences.Builder()
             .setAudioOffloadMode(

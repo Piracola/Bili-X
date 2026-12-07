@@ -247,7 +247,7 @@ import com.android.bilix.app.core.ui.transition.VideoCardSourceCoverPresentation
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoCardFrame
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
 import com.android.bilix.app.feature.home.components.cards.VideoCardCoverDurationText
-import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayTextShadow
+import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
 import com.android.bilix.app.feature.home.components.resolveSharedBottomBarCapsuleShape
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.core.ui.AppSpacingTokens
@@ -4967,11 +4967,9 @@ private fun SpaceHomeVideoCard(
     }
     val cardCornerRadiusDp = AppShapes.containerCornerDp(ContainerLevel.Card).value.roundToInt()
     val coverShape = AppShapes.borderedMediaCover()
-    val coverOverlayTextStyle = remember {
-        androidx.compose.ui.text.TextStyle(
-            shadow = resolveVideoCardCoverOverlayTextShadow()
-        )
-    }
+    // 封面叠字统一走首页/动态页同一样式来源（coverBadge + 1.15 封顶 + 轻阴影）。
+    val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
+    val coverPillTextStyle = rememberCoverOverlayTextStyle(withShadow = false)
     val sharedTransitionReady = sharedTransitionKey != null &&
         sharedTransitionScope != null &&
         animatedVisibilityScope != null
@@ -5092,7 +5090,7 @@ private fun SpaceHomeVideoCard(
                     AppText(
                         text = badgeLabel,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = coverPillTextStyle,
                         color = AppContentColors.onAccent()
                     )
                 }
@@ -5118,7 +5116,7 @@ private fun SpaceHomeVideoCard(
                 AppText(
                     text = video.length,
                     color = Color.White,
-                    style = MaterialTheme.typography.labelSmall.merge(coverOverlayTextStyle),
+                    style = coverOverlayTextStyle,
                     maxLines = 1,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)

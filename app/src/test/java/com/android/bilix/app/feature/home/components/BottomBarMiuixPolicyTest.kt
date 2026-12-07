@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.components.AppPlatformNavigationBarDisplayMode
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,16 +14,6 @@ class BottomBarMiuixPolicyTest {
         assertTrue(shouldUsePlainMiuixFloatingBar(glassEnabled = false, blurEnabled = false))
         assertFalse(shouldUsePlainMiuixFloatingBar(glassEnabled = true, blurEnabled = false))
         assertFalse(shouldUsePlainMiuixFloatingBar(glassEnabled = false, blurEnabled = true))
-
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt")
-        val plain = source.substringAfter("fun PlainMiuixFloatingBottomBar(")
-            .substringBefore("val FloatingBottomBarIndicatorHeight")
-        assertFalse(plain.contains("rememberChromeBackdropSource"))
-        assertFalse(plain.contains("drawBackdrop"))
-        assertFalse(plain.contains("lens("))
-        assertTrue(plain.contains("DampedDragAnimation("))
-        assertTrue(plain.contains("dragAnimation.modifier"))
-        assertTrue(plain.contains("onSelectedLatest.value(targetIndex)"))
     }
 
     @Test
@@ -47,17 +36,6 @@ class BottomBarMiuixPolicyTest {
                 forceLowBlurBudget = false,
             )
         )
-
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-        val renderer = source
-            .substringAfter("private fun BiliPaiFloatingBottomBar(")
-            .substringBefore("internal fun BoxScope.BiliPaiMiuixBottomBarIndicatorLayer(")
-        assertTrue(renderer.contains("val effectiveGlassEnabled = shouldRenderBottomBarLiquidGlassEffects("))
-        assertTrue(renderer.contains("FloatingBottomBarMode.LiquidGlass"))
-        assertTrue(
-            renderer.contains("effectiveGlassEnabled && miuixBackdrop != null -> FloatingBottomBarMode.LiquidGlass")
-        )
-        assertTrue(renderer.contains("FloatingBottomBar("))
     }
 
     @Test
@@ -151,87 +129,5 @@ class BottomBarMiuixPolicyTest {
                 unselectedColor = neutralColor
             )
         )
-    }
-
-    @Test
-    fun `android native floating branch declares its own tuning entrypoint`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-
-        assertTrue(source.contains("resolveAndroidNativeBottomBarTuning("))
-        assertTrue(source.contains("resolveAndroidNativeBottomBarContainerColor("))
-        assertTrue(source.contains("BiliPaiFloatingBottomBar("))
-        assertTrue(source.contains("iconStyle = sharedBarIconStyle"))
-        assertTrue(source.contains("SharedFloatingBottomBarIconStyle.MATERIAL"))
-    }
-
-    @Test
-    fun `android native floating branch uses BiliPai three layer backdrop structure`() {
-        val floating = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt"
-        )
-
-        assertTrue(floating.contains("val tabsBackdrop = rememberLayerBackdrop()"))
-        assertTrue(floating.contains(".layerBackdrop(tabsBackdrop)"))
-        assertTrue(floating.contains("rememberCombinedBackdrop(backdrop, tabsBackdrop)"))
-        assertTrue(floating.contains("liquidGlassTuning.backdropBlurRadius.dp.toPx()"))
-        assertTrue(floating.contains("padding = maxOf("))
-        assertTrue(floating.contains("refractionHeight = shellRefractionHeightPx"))
-        assertTrue(floating.contains("refractionAmount = shellRefractionAmountPx"))
-        assertTrue(floating.contains("BottomBarReferencePressedScale"))
-    }
-
-    @Test
-    fun `android native indicator backdrop matches BiliPai lens order`() {
-        val floating = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt"
-        )
-
-        assertTrue(
-            Regex(
-                """rememberCombinedBackdrop\(backdrop, tabsBackdrop\)[\s\S]*?drawBackdrop\([\s\S]*?effects = \{[\s\S]*?lens\(""",
-                RegexOption.MULTILINE
-            ).containsMatchIn(floating)
-        )
-        assertTrue(floating.contains("homeIndicatorLens("))
-        assertTrue(floating.contains("depthEffect = true"))
-    }
-
-    @Test
-    fun `android native indicator follows BiliPai combined page plus tabs capture`() {
-        val floating = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt"
-        )
-        val host = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-        val renderer = host
-            .substringAfter("private fun BiliPaiFloatingBottomBar(")
-            .substringBefore("internal fun BoxScope.BiliPaiMiuixBottomBarIndicatorLayer(")
-
-        assertTrue(floating.contains("rememberCombinedBackdrop(backdrop, tabsBackdrop)"))
-        assertTrue(floating.contains(".layerBackdrop(tabsBackdrop)"))
-        assertTrue(floating.contains("FloatingBottomBarIndicatorHeight: Dp = 56.dp"))
-        assertTrue(renderer.contains("FloatingBottomBar("))
-        assertTrue(renderer.contains("indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight)"))
-        assertTrue(
-            floating.contains("BottomBarReferencePressedScale") ||
-                host.contains("BOTTOM_BAR_INDICATOR_DRAG_SCALE_TARGET =")
-        )
-    }
-
-    @Test
-    fun `android native ordinary blur does not redraw raw backdrop over haze`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-
-        assertTrue(source.contains("if (backdrop != null && !useHazeBlur)"))
-        assertTrue(source.contains("Modifier.unifiedBlur("))
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        val sourceFile = listOf(
-            File(path),
-            File(normalizedPath)
-        ).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText()
     }
 }

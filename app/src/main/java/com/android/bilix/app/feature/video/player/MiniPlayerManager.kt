@@ -1281,16 +1281,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
         emptyMap<String, com.android.bilix.app.core.player.audio.PlayerAudioEffectPreset>()
     @Volatile
     private var audioAmplification = 1f
-    @Volatile
-    private var monoAudioEnabled = false
-    @Volatile
-    private var bluetoothSafeGainEnabled = true
-    private var bluetoothGainPreferencesLoaded = false
-    @Volatile
-    private var bluetoothDisconnectRewindEnabled = true
-    @Volatile
-    private var bluetoothMediaButtonBehavior =
-        com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK
 
     private val resumeVolumeFadeController =
         com.android.bilix.app.feature.audio.player.PlayerVolumeFadeController()
@@ -1337,7 +1327,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
             preset = lastAudioOutputDevice.profileStorageKey()?.let(deviceAudioEffectPresets::get)
                 ?: defaultAudioEffectPreset,
             amplification = audioAmplification,
-            monoAudioEnabled = monoAudioEnabled,
         )
     }
 
@@ -1362,42 +1351,21 @@ class MiniPlayerManager private constructor(private val context: Context) :
     init {
         backgroundPlaybackUseCase.initWithContext(context)
         scope.launch {
-            combine(
-                com.android.bilix.app.core.store.player.PiliPlayerMenuStore.audioEffectPreset(context),
-                com.android.bilix.app.core.store.player.PiliPlayerMenuStore.monoAudioEnabled(context),
-                ::Pair,
-            ).collect { (preset, mono) ->
+            com.android.bilix.app.core.store.player.PiliPlayerMenuStore.audioEffectPreset(context).collect { preset ->
                 defaultAudioEffectPreset = preset
-                monoAudioEnabled = mono
-                HiResCompatibleRenderersFactory.updateMonoAudioEnabled(mono)
                 player?.let(::syncAudioOffloadForVideoDisabledPlayer)
             }
         }
         scope.launch {
-            combine(
-                com.android.bilix.app.core.store.player.PiliPlayerMenuStore.amplification(context),
-                com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothSafeGainEnabled(context),
-                ::Pair,
-            ).collect { (amplification, safeGain) ->
-                val firstLoad = !bluetoothGainPreferencesLoaded
-                bluetoothGainPreferencesLoaded = true
+            var gainPreferencesLoaded = false
+            com.android.bilix.app.core.store.player.PiliPlayerMenuStore.amplification(context).collect { amplification ->
+                val firstLoad = !gainPreferencesLoaded
+                gainPreferencesLoaded = true
                 audioAmplification = amplification
-                bluetoothSafeGainEnabled = safeGain
-                if (firstLoad && safeGain && lastAudioOutputDevice.isHeadphoneLike && amplification > 1.01f) {
+                if (firstLoad && lastAudioOutputDevice.isHeadphoneLike && amplification > 1.01f) {
                     resetAmplificationForCurrentOutput()
                 }
                 player?.let(::syncAudioOffloadForVideoDisabledPlayer)
-            }
-        }
-        scope.launch {
-            combine(
-                com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothDisconnectRewindEnabled(context),
-                com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothMediaButtonBehavior(context),
-                ::Pair,
-            ).collect { (disconnectRewind, mediaButtonBehavior) ->
-                bluetoothDisconnectRewindEnabled = disconnectRewind
-                if (!disconnectRewind) bluetoothDisconnectRewindTracker.clear()
-                bluetoothMediaButtonBehavior = mediaButtonBehavior
             }
         }
         scope.launch {
@@ -1420,9 +1388,8 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 lastAudioOutputDevice = currentDevice
                 player?.let(::syncAudioOffloadForVideoDisabledPlayer)
 
-                if (bluetoothGainPreferencesLoaded &&
-                    com.android.bilix.app.core.player.audio.shouldResetAmplificationForRouteTransition(
-                        previousDevice, currentDevice, audioAmplification, bluetoothSafeGainEnabled,
+                if (com.android.bilix.app.core.player.audio.shouldResetAmplificationForRouteTransition(
+                        previousDevice, currentDevice, audioAmplification,
                     )
                 ) {
                     resetAmplificationForCurrentOutput()
@@ -3572,7 +3539,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
                         val navAction = if (fromHardwareMediaButton) {
                             com.android.bilix.app.core.player.audio.resolveBluetoothNavigationAction(
                                 isNext = isNext,
-                                behavior = bluetoothMediaButtonBehavior,
+                                behavior = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
                                 hasQueueNavigation = if (isNext) remote.hasNextMediaItem() else remote.hasPreviousMediaItem(),
                                 isLiveMode = false,
                             )
@@ -3601,7 +3568,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 val navAction = if (fromHardwareMediaButton) {
                     com.android.bilix.app.core.player.audio.resolveBluetoothNavigationAction(
                         isNext = isNext,
-                        behavior = bluetoothMediaButtonBehavior,
+                        behavior = com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior.QUEUE_TRACK,
                         hasQueueNavigation = canNavigatePlaybackQueue(isNext),
                         isLiveMode = isLiveMode,
                     )
@@ -4040,13 +4007,12 @@ class MiniPlayerManager private constructor(private val context: Context) :
             }
             if (!playWhenReady) cancelSmoothResumeFadeIn()
             currentPlayer.currentMediaItem?.takeUnless { isLiveMode }?.let { item ->
-                if (!playWhenReady && bluetoothDisconnectRewindEnabled &&
+                if (!playWhenReady &&
                     reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY
                 ) {
                     bluetoothDisconnectRewindTracker.onNoisyPause(currentPlayer, item, now)
                 } else if (playWhenReady &&
-                    bluetoothDisconnectRewindTracker.consumeIfWithinWindow(currentPlayer, item, now) &&
-                    bluetoothDisconnectRewindEnabled
+                    bluetoothDisconnectRewindTracker.consumeIfWithinWindow(currentPlayer, item, now)
                 ) {
                     if (currentPlayer.isCurrentMediaItemSeekable) {
                         com.android.bilix.app.core.player.audio.resolveDisconnectRewindPositionMs(

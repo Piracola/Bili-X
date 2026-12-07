@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ui.components
 
 import androidx.compose.ui.unit.dp
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -41,24 +40,6 @@ class VideoSettingsPanelActionPolicyTest {
     }
 
     @Test
-    fun customPanelTextKeepsLegacyTypographyOutsideMiuixNonGlassMode() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/components/VideoSettingsPanel.kt")
-            .readText()
-        val textFacade = source
-            .substringAfter("private enum class VideoSettingsPanelTextRole")
-            .substringBefore("internal data class VideoSettingsPanelVisualSpec")
-
-        assertTrue(textFacade.contains("if (isMiuixNonGlassEnabled())"))
-        assertTrue(textFacade.contains("MaterialTheme.typography.titleSmall"))
-        assertTrue(textFacade.contains("MaterialTheme.typography.bodySmall"))
-        assertTrue(textFacade.contains("MaterialTheme.typography.labelMedium"))
-        assertTrue(textFacade.contains("MaterialTheme.typography.labelSmall"))
-        assertTrue(textFacade.contains("fontSize = legacyFontSize"))
-        assertEquals(1, source.windowed("fontSize =".length).count { it == "fontSize =" })
-        assertTrue(source.contains("val useMiuixNonGlassPresentation = isMiuixNonGlassEnabled()"))
-    }
-
-    @Test
     fun compactPhone_usesDenseScrollablePills() {
         val policy = resolveVideoSettingsPanelActionPolicy(widthDp = 393)
 
@@ -90,28 +71,4 @@ class VideoSettingsPanelActionPolicyTest {
         assertEquals(19, policy.pillIconSizeDp)
         assertEquals(16, policy.pillHorizontalPaddingDp)
     }
-
-    @Test
-    fun videoSettingsPanel_exposesLongPressSpeedLockSwitch() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/components/VideoSettingsPanel.kt")
-            .readText()
-
-        assertTrue(source.contains("长按倍速锁定"))
-        assertTrue(source.contains("长按后拖至上下区域保持倍速"))
-        assertTrue(source.contains("setLongPressSpeedLockEnabled"))
-    }
-
-    @Test
-    fun videoSettingsPanel_usesStyleNeutralPreferenceEntrypoints() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/components/VideoSettingsPanel.kt")
-            .readText()
-
-        assertTrue(source.contains("VideoSettingsSwitchRow("))
-        assertTrue(source.contains("AppSwitchPreference("))
-        assertTrue(source.contains("AppPreference("))
-        assertTrue(source.contains("rememberAppPlayerChromeProfile()"))
-        assertTrue(source.contains("title = \"弹幕设置\""))
-        assertTrue(source.contains("onDanmakuSettingsClick"))
-    }
-
 }

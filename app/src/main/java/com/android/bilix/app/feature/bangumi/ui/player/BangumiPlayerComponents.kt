@@ -347,7 +347,6 @@ fun BangumiPlayerView(
         transitioning = false,
         firstFrameReady = firstFrameReady,
         statusBar = immersiveStatusBarBackdropEnabled && !isFullscreen,
-        diagnosticLogging = false,
     )
 
     DisposableEffect(exoPlayer, cid) {

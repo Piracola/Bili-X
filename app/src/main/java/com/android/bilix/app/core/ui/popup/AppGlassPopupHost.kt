@@ -105,9 +105,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -1683,13 +1680,8 @@ private fun AppGlassChoicePopupCard(
                                 AppText(
                                     text = option.label,
                                     tapToCopyEnabled = false,
-                                    // 保持各主题原生菜单的字号和字重，玻璃只改变弹窗材质。
-                                    style = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                                        MaterialTheme.typography.bodyMedium
-                                    } else MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                                        FontWeight.Medium
-                                    } else null,
+                                    // 菜单项字号与字重统一取 bodyLarge；玻璃只改变弹窗材质。
+                                    style = MaterialTheme.typography.bodyLarge,
                                     color = AppContentColors.primaryText(),
                                 )
                                 option.description?.let { description ->

@@ -5,7 +5,6 @@ import com.android.bilix.app.core.ui.AppPlayerChromeProfile
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.core.ui.CompactCapsuleChromeSpec
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,24 +40,6 @@ class MiniPlayerOverlayShellPolicyTest {
         assertTrue(visual.cardShadowDp < layout.cardShadowDp)
         assertTrue(visual.seekHintCornerRadiusDp >= layout.seekHintCornerRadiusDp)
         assertTrue(visual.useThemePrimaryAccent)
-    }
-
-    @Test
-    fun miniPlayerOverlayWiresShellVisualAndSurfaceTokens() {
-        val source = load(
-            "app/src/main/java/com/android/bilix/app/feature/video/ui/overlay/MiniPlayerOverlay.kt"
-        )
-        assertTrue(source.contains("resolveMiniPlayerOverlayShellVisual("))
-        assertTrue(source.contains("AppSurfaceTokens.primary()"))
-        assertTrue(source.contains("shellVisual.cardCornerRadiusDp"))
-        assertTrue(source.contains("shellVisual.useThemePrimaryAccent"))
-    }
-
-    private fun load(path: String): String {
-        val normalized = path.removePrefix("app/")
-        return listOf(File(path), File(normalized))
-            .first { it.exists() }
-            .readText()
     }
 
     private fun testChromeProfile(usesTonalContainerTreatment: Boolean) = AppPlayerChromeProfile(

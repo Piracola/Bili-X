@@ -4024,7 +4024,6 @@ private fun VideoPageItem(
                 )
             }
         }
-        val diagnosticLoggingEnabled = portraitPlayerSettings.diagnosticLoggingEnabled
         val displayedCommentCount by remember(
             portraitCommentStateHandle, activeAid, bvid, portraitDetailInfo,
         ) {
@@ -4038,10 +4037,6 @@ private fun VideoPageItem(
         val portraitOverlayState = com.android.bilix.app.feature.video.ui.overlay.VideoPlayerOverlayState(
                 player = exoPlayer,
                 title = title,
-                playerDiagnosticLoggingEnabled = diagnosticLoggingEnabled && isCurrentPage &&
-                    isPlayerReadyForThisVideo && isPortraitPlaybackAllowed &&
-                    playerLifecycleState.isAtLeast(Lifecycle.State.RESUMED) &&
-                    !isInPipMode && !entryTransitionInProgress,
                 debugInfo = com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo(
                     firstFrame = if (hasRenderedFirstFrame) "rendered" else "",
                 ),

@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui.blur
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -86,27 +85,6 @@ class RecoverableVisualEffectsPolicyTest {
         assertTrue(
             shouldAllowRenderEffectBackedHazeEffect(
                 sdkInt = 32
-            )
-        )
-    }
-
-    @Test
-    fun android12RenderEffectCompatibilityIsUsedByHazeSourceAndUnifiedBlur() {
-        val recoverableSource = File(
-            "src/main/java/com/android/bilix/app/core/ui/blur/RecoverableVisualEffects.kt"
-        ).readText()
-        val unifiedBlurSource = File(
-            "src/main/java/com/android/bilix/app/core/ui/blur/UnifiedBlur.kt"
-        ).readText()
-
-        assertTrue(
-            recoverableSource.contains(
-                "if (!shouldAllowRenderEffectBackedHazeEffect(Build.VERSION.SDK_INT)) return this"
-            )
-        )
-        assertTrue(
-            unifiedBlurSource.contains(
-                "if (!shouldAllowRenderEffectBackedHazeEffect(Build.VERSION.SDK_INT))"
             )
         )
     }

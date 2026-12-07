@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.Offset
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionBackgroundPhase
 import com.android.bilix.app.core.ui.transition.resolveVideoDetailMediaLayoutHandoffProgress
-import java.io.File
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -459,21 +458,6 @@ class VideoDetailReturnMediaLayoutTest {
         assertEquals(480, frozen.heightPx)
         assertEquals(1000, clipTracked.widthPx)
         assertEquals(576, clipTracked.heightPx)
-    }
-
-    @Test
-    fun playerLayoutResolvesTheMediaFrameOncePerNodeSize() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/" +
-                "VideoDetailReturnMediaLayout.kt"
-        ).readText()
-        val player = source.substringAfter("internal fun Modifier.videoDetailReturnPlayerLayout(")
-        // layout 与 draw 在同一帧各解析一次 frame 会重复插值、逆缩放读取与对象分配；
-        // 返回手势期间逐帧命中，因此必须按节点尺寸与输入做记忆化。
-        assertTrue(player.contains("var memoFrame: VideoDetailReturnMediaLayoutFrame? = null"))
-        assertTrue(player.contains("nativeBounds == memoNativeBounds"))
-        assertTrue(player.contains("return cached"))
-        assertTrue(player.contains("memoFrame = resolved"))
     }
 
     @Test

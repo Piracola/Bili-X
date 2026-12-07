@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.R
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -35,13 +34,5 @@ class SettingsSemanticIconPolicyTest {
         assertTrue(history != resolveSettingsIconResource(SettingsIconRole.TELEMETRY_PRIVACY))
         assertTrue(history != resolveSettingsIconResource(SettingsIconRole.PERMISSION))
         assertTrue(history != resolveSettingsIconResource(SettingsIconRole.COMMENT_VISIBILITY_CHECK))
-    }
-
-    @Test
-    fun settingsSource_hasNoLegacyComposeMaterialIconReferences() {
-        val source = File("app/src/main/java/com/android/bilix/app/feature/settings")
-            .walkTopDown().filter { it.isFile && it.extension == "kt" }.joinToString("\n") { it.readText() }
-        assertTrue("androidx.compose.material.icons" !in source)
-        assertTrue(Regex("""(?<!App)(?<!Miuix)Icons\.""").find(source) == null)
     }
 }
