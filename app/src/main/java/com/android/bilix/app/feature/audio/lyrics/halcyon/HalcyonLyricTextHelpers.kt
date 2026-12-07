@@ -41,16 +41,6 @@ internal fun Char.isCjkChar(): Boolean =
         Character.UnicodeBlock.HANGUL_SYLLABLES,
     )
 
-internal fun Char.isCjkIdeograph(): Boolean =
-    Character.UnicodeBlock.of(this) in setOf(
-        Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS,
-        Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS_EXTENSION_A,
-        Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS_EXTENSION_B,
-        Character.UnicodeBlock.CJK_COMPATIBILITY_IDEOGRAPHS,
-    )
-
-internal fun String.hasCjk(): Boolean = any { it.isCjkChar() }
-
 /** Ported Halcyon `Char.isKanjiOrHangul`. */
 internal fun Char.isKanjiOrHangul(): Boolean =
     Character.UnicodeBlock.of(this) in setOf(
