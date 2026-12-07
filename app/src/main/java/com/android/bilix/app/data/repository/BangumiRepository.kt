@@ -1,4 +1,3 @@
-// 文件路径: data/repository/BangumiRepository.kt
 package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.core.network.NetworkModule
@@ -284,7 +283,7 @@ object BangumiRepository {
             )
             val response = api.getBangumiIndex(
                 seasonType = seasonType,
-                st = seasonType,  //  [修复] st 必须与 seasonType 相同
+                st = seasonType,  // st 必须与 seasonType 相同
                 page = page,
                 pageSize = pageSize,
                 order = requestFilter.order,
@@ -320,7 +319,7 @@ object BangumiRepository {
      */
     suspend fun getSeasonDetail(seasonId: Long = 0, epId: Long = 0): Result<BangumiDetail> = withContext(Dispatchers.IO) {
         try {
-            //  [修复] 使用 ResponseBody 自行解析，避免大型番剧导致 OOM
+            // 使用 ResponseBody 自行解析，避免大型番剧导致 OOM
             if (seasonId <= 0L && epId <= 0L) {
                 return@withContext Result.failure(Exception("参数错误: seasonId 和 epId 不能同时为空"))
             }
@@ -375,7 +374,7 @@ object BangumiRepository {
                 Result.failure(Exception("获取番剧详情失败: ${response.message}"))
             }
         } catch (e: OutOfMemoryError) {
-            //  [修复] 捕获 OOM 错误，给出更友好的提示
+            // 捕获 OOM 错误，给出更友好的提示
             android.util.Log.e("BangumiRepo", " getSeasonDetail OOM: 番剧数据过大，内存不足", e)
             System.gc() // 尝试触发 GC 回收内存
             Result.failure(Exception("加载失败：番剧数据过大，请稍后重试"))
@@ -800,7 +799,7 @@ object BangumiRepository {
     }
     
     /**
-     *  [新增] 获取番剧索引/列表（支持筛选）
+     *  获取番剧索引/列表（支持筛选）
      */
     suspend fun getBangumiIndexWithFilter(
         seasonType: Int = 1,
@@ -847,7 +846,7 @@ object BangumiRepository {
     }
     
     /**
-     *  [新增] 搜索番剧
+     * 搜索番剧
      */
     suspend fun searchBangumi(
         keyword: String,
@@ -902,7 +901,7 @@ object BangumiRepository {
     }
     
     /**
-     *  [新增] 获取我的追番列表
+     *  获取我的追番列表
      */
     suspend fun getMyFollowBangumi(
         type: Int = 1,  // 1=追番 2=追剧

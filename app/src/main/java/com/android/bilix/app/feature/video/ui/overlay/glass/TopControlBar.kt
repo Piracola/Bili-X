@@ -1,4 +1,3 @@
-// File: feature/video/ui/overlay/TopControlBar.kt
 package com.android.bilix.app.feature.video.ui.overlay.glass
 
 import com.android.bilix.app.feature.video.ui.components.favoriteFolderMenuSource

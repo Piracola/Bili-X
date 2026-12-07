@@ -41,7 +41,7 @@ internal fun createVideoDetailPlayer(context: Context): ExoPlayer {
         .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
         .build()
 
-    //  [性能优化] 使用 PlayerSettingsCache 直接从内存读取，避免 I/O
+    // 使用 PlayerSettingsCache 直接从内存读取，避免 I/O
     val seekFastEnabled = com.android.bilix.app.core.store.PlayerSettingsCache.isSeekFastEnabled(context)
     val miniPlayerMode = SettingsManager.getMiniPlayerModeSync(context)
     val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
@@ -72,7 +72,7 @@ internal fun createVideoDetailPlayer(context: Context): ExoPlayer {
         .setLoadControl(
             createVideoLoadControl(bufferPolicy)
         )
-        //  [性能优化] 快速 Seek：跳转到最近的关键帧而非精确位置
+        // 快速 Seek：跳转到最近的关键帧而非精确位置
         .setSeekParameters(
             if (seekFastEnabled) {
                 androidx.media3.exoplayer.SeekParameters.CLOSEST_SYNC

@@ -1763,7 +1763,7 @@ fun ReplyItemView(
 
     var showFreeCopyDialog by remember(item.rpid) { mutableStateOf(false) }
     var showReportDialog by remember(item.rpid) { mutableStateOf(false) }
-    // [新增] 评论翻译状态：结果由会话级 ReplyTranslationViewModel 缓存，开关只切换显示不重复请求。
+    // 评论翻译状态：结果由会话级 ReplyTranslationViewModel 缓存，开关只切换显示不重复请求。
     val replyTranslation = com.android.bilix.app.feature.video.viewmodel.LocalReplyTranslation.current
     val canTranslate = remember(item.replyControl?.translationSwitch, item.content.message, item.oid, item.rpid) {
         shouldOfferCommentTranslation(item.replyControl?.translationSwitch, item.content.message, item.oid, item.rpid)
@@ -1771,7 +1771,7 @@ fun ReplyItemView(
     val translationState = replyTranslation?.state(item)
     val translatedMessage = translationState?.takeIf { it.visible }?.text
     val isTranslating = replyTranslation?.isTranslating(item) == true
-    // [新增] 点踩折叠：已点踩的评论正文收起为一行，点击展开；取消点踩自动恢复
+    // 点踩折叠：已点踩的评论正文收起为一行，点击展开；取消点踩自动恢复
     var hatedBodyExpanded by remember(item.rpid, effectiveIsHated) { mutableStateOf(false) }
     val collapseHatedBody = effectiveIsHated && !hatedBodyExpanded
     var hatePromptHandled by remember(item.rpid) { mutableStateOf(false) }
@@ -2229,7 +2229,7 @@ fun ReplyItemView(
                         )
                     }
 
-                    // [新增] 翻译按钮 (胶囊样式)
+                    // 翻译按钮 (胶囊样式)
                     if (!collapseFilteredBody && canTranslate && replyTranslation != null) {
                         val isTranslated = translatedMessage != null
                         val translateLabel = if (isTranslating) "翻译中" else if (isTranslated) "原文" else "翻译"
@@ -2921,7 +2921,7 @@ internal fun ReplyVideoReferenceText(
 }
 
 /**
- *  [新增] 富文本评论组件
+ *  富文本评论组件
  * 支持：表情渲染、时间戳点击跳转
  */
 @Composable
@@ -3944,7 +3944,7 @@ private fun CommentPictureThumbnail(
 }
 
 //  评论图片网格组件 - 支持 GIF 动画
-//  [优化] 更新为匹配动态页面的视觉风格
+// 更新为匹配动态页面的视觉风格
 @Composable
 fun CommentPictures(
     pictures: List<ReplyPicture>,
@@ -3957,7 +3957,7 @@ fun CommentPictures(
     }
     val galleryRects = remember(imageUrls) { mutableMapOf<Int, Rect>() }
     val context = LocalContext.current
-    val totalCount = pictures.size  //  [优化] 保存总图片数用于角标显示
+    val totalCount = pictures.size  // 保存总图片数用于角标显示
     // 单图 Card / 九宫格 Field 的真实圆角不同，捕获时构造锚点供回位 morph 使用
     val singleImageCornerDp = AppShapes.containerCornerDp(ContainerLevel.Card).value
     val gridImageCornerDp = AppShapes.containerCornerDp(ContainerLevel.Field).value
@@ -3974,19 +3974,19 @@ fun CommentPictures(
         1 -> {
             // 单张图片：保持原始比例，限制最大尺寸
             val pic = pictures[0]
-            //  [优化] 更好的比例计算；比例规则下沉 core-data 后委托共享实现
+            // 更好的比例计算；比例规则下沉 core-data 后委托共享实现
             val aspectRatio = resolveCommentSinglePictureAspectRatio(pic)
             val imageRectState = com.android.bilix.app.feature.dynamic.components.rememberImagePreviewSourceRect()
             val sourceHidden = isImagePreviewSourceHidden(imageRectState.value, imageUrls.firstOrNull())
 
             Box(
                 modifier = Modifier
-                    .widthIn(max = 220.dp)  //  [优化] 增大最大宽度
+                    .widthIn(max = 220.dp)  // 增大最大宽度
                     .heightIn(max = 220.dp)
                     .testTag("${testTagPrefix}0")
                     .aspectRatio(aspectRatio)
                     .alpha(if (sourceHidden) 0f else 1f)
-                    .clip(AppShapes.container(ContainerLevel.Card))  //  [优化] 更大圆角 8dp → 12dp
+                    .clip(AppShapes.container(ContainerLevel.Card))  // 更大圆角 8dp → 12dp
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .onGloballyPositioned { coordinates ->
                         val bounds = coordinates.boundsInWindow()
@@ -4023,12 +4023,12 @@ fun CommentPictures(
         }
         else -> {
             // 多张图片：网格布局
-            val displayItems = remember(pictures) { pictures.take(9) }  //  [优化] 最多显示9张
+            val displayItems = remember(pictures) { pictures.take(9) }  // 最多显示9张
             // 列数规则下沉 core-data 后委托共享实现
             val columns = resolveCommentPictureGridColumns(displayItems.size)
             val rows = remember(displayItems, columns) { displayItems.chunked(columns) }
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {  //  [优化] 增加间距 4dp → 6dp
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {  // 增加间距 4dp → 6dp
                 rows.forEachIndexed { rowIndex, row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEachIndexed { colIndex, pic ->
@@ -4039,10 +4039,10 @@ fun CommentPictures(
 
                             Box(
                                 modifier = Modifier
-                                    .size(85.dp)  //  [优化] 增大尺寸 80dp → 85dp
+                                    .size(85.dp)  // 增大尺寸 80dp → 85dp
                                     .testTag("${testTagPrefix}$globalIndex")
                                     .alpha(if (sourceHidden) 0f else 1f)
-                                    .clip(AppShapes.container(ContainerLevel.Field))  //  [优化] 更大圆角 6dp → 10dp
+                                    .clip(AppShapes.container(ContainerLevel.Field))  // 更大圆角 6dp → 10dp
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .onGloballyPositioned { coordinates ->
                                         val bounds = coordinates.boundsInWindow()
@@ -4077,7 +4077,7 @@ fun CommentPictures(
                                     decodeSize = thumbnailDecodeSize,
                                 )
 
-                                //  [新增] 最后一张图片显示多图角标（如 +3）
+                                // 最后一张图片显示多图角标（如 +3）
                                 if (globalIndex == displayItems.size - 1 && totalCount > 9) {
                                     Box(
                                         modifier = Modifier

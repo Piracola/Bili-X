@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/overlay/AspectRatioPanel.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -146,4 +145,3 @@ fun AspectRatioPanel(
         }
     }
 }
-

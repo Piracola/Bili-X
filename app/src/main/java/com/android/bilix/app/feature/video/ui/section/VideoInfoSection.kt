@@ -1,4 +1,3 @@
-// File: feature/video/ui/section/VideoInfoSection.kt
 package com.android.bilix.app.feature.video.ui.section
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter

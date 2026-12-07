@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/DynamicTopBar.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -339,4 +338,3 @@ fun DynamicTopBarWithTabs(
     }
     }
 }
-

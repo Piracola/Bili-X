@@ -160,7 +160,7 @@ fun AppearanceSettingsScreen(
 
     val bottomContentPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    //  [修复] 设置导航栏透明，确保底部手势栏沉浸式效果
+    // 设置导航栏透明，确保底部手势栏沉浸式效果
     androidx.compose.runtime.DisposableEffect(Unit) {
         val window = (context as? android.app.Activity)?.window
         val originalNavBarColor = window?.let(::getWindowNavigationBarColor)
@@ -635,7 +635,7 @@ fun AppearanceSettingsContent(
         state = listState,
         modifier = modifier
             .fillMaxSize(),
-        // [Fix] 为可展开配置项增加安全底部留白，避免“小屏+展开”时显示不全
+        // 为可展开配置项增加安全底部留白，避免“小屏+展开”时显示不全
         contentPadding = PaddingValues(top = LocalSettingsTopContentPadding.current, bottom = contentBottomPadding)
     ) {
         if (contentMode == AppearanceSettingsContentMode.APPEARANCE) {
@@ -1186,7 +1186,7 @@ fun AppearanceSettingsContent(
                                     ),
                                 )
 
-                                //  [Redesign] Theme Color Grid - Strict 2 Rows x 5 Columns
+                                // Theme Color Grid - Strict 2 Rows x 5 Columns
                                 val spacing = 12.dp
 
                                 Column(

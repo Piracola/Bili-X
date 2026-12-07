@@ -1,4 +1,3 @@
-// 文件路径: feature/video/VideoPlayerOverlay.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.core.ui.components.rememberFollowActionWithConfirmation
@@ -1562,7 +1561,7 @@ private fun VideoPlayerOverlayContent(
             visible = isVisible,
             enter = fadeIn(OverlayChromeFadeSpec),
             exit = fadeOut(OverlayChromeFadeSpec),
-            //  [修复] align 必须在 AnimatedVisibility 的 modifier 上，而不是内部 Box 上
+            // align 必须在 AnimatedVisibility 的 modifier 上，而不是内部 Box 上
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .landscapeEndDrawerPadding(endDrawerReservedWidthProvider)
@@ -1666,10 +1665,10 @@ private fun VideoPlayerOverlayContent(
             visible = showPlayerChrome,
             enter = fadeIn(OverlayChromeFadeSpec),
             exit = fadeOut(OverlayChromeFadeSpec),
-            //  [修复] 确保 AnimatedVisibility 填充整个父容器
+            // 确保 AnimatedVisibility 填充整个父容器
             modifier = overlayContentModifier
         ) {
-            //  [修复] 使用 Box 分别定位顶部和底部控制栏
+            // 使用 Box 分别定位顶部和底部控制栏
             Box(modifier = Modifier.fillMaxSize()) {
                 val shortcutContent: (@Composable () -> Unit)? = if (topShortcutSelection != null && onTopShortcutClick != null) {
                     { PlayerTopShortcutButton(topShortcutSelection.icon, topShortcutSelection.entry.title, onTopShortcutClick) }
@@ -1977,7 +1976,7 @@ private fun VideoPlayerOverlayContent(
             Modifier.fillMaxSize()
         }
         Box(modifier = sideButtonsHostModifier) {
-            // --- 3.5 🔒 [新增] 屏幕锁定按钮 (仅全屏模式) ---
+            // --- 3.5 🔒 屏幕锁定按钮 (仅全屏模式) ---
             if (isFullscreen && (showFullscreenLockButton || isScreenLocked) && (!simplifiedPortraitChrome || isScreenLocked)) {
                 AnimatedVisibility(
                     visible = isVisible && !danmakuComposerVisible,  // 锁定后按控制栏状态自动隐藏
@@ -2375,7 +2374,7 @@ private fun VideoPlayerOverlayContent(
         }
 
 
-        // --- 7.  [新增] 倍速选择菜单 ---
+        // --- 7. 倍速选择菜单 ---
         if (showSpeedMenu) {
             val anchor = PlayerControlAnchor.SPEED.takeUnless { speedInMore }
             val source = anchor?.let { actionSources[it] }
@@ -2397,7 +2396,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 7.5  [新增] 视频比例选择菜单 ---
+        // --- 7.5 视频比例选择菜单 ---
         if (showRatioMenu) {
             CompositionLocalProvider(com.android.bilix.app.core.ui.components.LocalAppGlassMenuSource provides if (simplifiedPortraitChrome) null else actionSources[PlayerControlAnchor.RATIO]) {
                 AspectRatioMenu(
@@ -2413,7 +2412,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 8.  [新增] 弹幕设置面板 ---
+        // --- 8. 弹幕设置面板 ---
         if (showDanmakuSettings) {
             OverlayDanmakuSettingsHost(
                 isFullscreen = isFullscreen,
@@ -2430,7 +2429,7 @@ private fun VideoPlayerOverlayContent(
             )
         }
 
-        // --- 9.  [新增] 视频设置面板 ---
+        // --- 9. 视频设置面板 ---
         if (showCdnDiagnostics) {
             AppModalBottomSheet(
                 onDismissRequest = { showCdnDiagnostics = false },
@@ -2742,7 +2741,7 @@ private fun VideoPlayerOverlayContent(
                     cdnServiceLabels = menuSession.cdnServiceLabels,
                     currentCdnServiceIndex = menuSession.currentCdnServiceIndex,
                     onCdnServiceSelected = menuSession.onCdnServiceSelected,
-                    // [New] Codec & Audio
+                    // Codec & Audio
                     currentCodec = currentCodec,
                     playingVideoCodec = menuSession.playingVideoCodec,
                     availableCodecIds = state.availableCodecIds,
@@ -2772,7 +2771,7 @@ private fun VideoPlayerOverlayContent(
                     onVideoEnhancementAlgorithmChange = onVideoEnhancementAlgorithmChange,
                     onAnime4kPresetChange = onAnime4kPresetChange,
                     onFsrSharpnessChange = onFsrSharpnessChange,
-                    // [New] AI Audio
+                    // AI Audio
                     aiAudioInfo = aiAudioInfo,
                     currentAudioLang = currentAudioLang,
                     onAudioLangChange = { lang ->
@@ -2873,7 +2872,7 @@ private fun VideoPlayerOverlayContent(
         }
 
 
-        // --- 10. 📖 [新增] 章节列表面板 ---
+        // --- 10. 📖 章节列表面板 ---
         if (showChapterList && viewPoints.isNotEmpty()) {
             OverlayChapterListPanel(
                 viewPoints = viewPoints,
@@ -3008,7 +3007,7 @@ private fun VideoPlayerOverlayContent(
             )
         }
 
-        // --- 11. [新增] 侧边栏抽屉 ---
+        // --- 11. 侧边栏抽屉 ---
         // 恢复应用设定的组件风格，避免外层通用播放菜单的默认 MD3 主题覆写抽屉内的 Miuix 组件。
         com.android.bilix.app.feature.video.ui.components.PlayerNativeMenuTheme(settingsUiStyle) {
             LandscapeEndDrawer(

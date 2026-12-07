@@ -161,7 +161,7 @@ class SponsorBlockPlaybackSession : SponsorBlockSessionApi {
     override suspend fun onPositionUpdate(positionMs: Long): SkipAction? {
         if (segments.isEmpty()) return SkipAction.None
 
-        // [修复] 检测用户回拉进度条
+        // 检测用户回拉进度条
         // 增加防抖逻辑：如果是自动跳过后的 3 秒内，不进行回拉检测，且不更新 lastPositionMs（防止被异常值污染）
         val isGracePeriod = System.currentTimeMillis() - lastAutoSkipTime < 3000
 

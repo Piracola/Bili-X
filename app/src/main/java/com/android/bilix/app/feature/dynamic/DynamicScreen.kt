@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/DynamicScreen.kt
 package com.android.bilix.app.feature.dynamic
 
 import com.android.bilix.app.feature.dynamic.components.DynamicUserMenuAnchor
@@ -28,7 +27,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
-import kotlinx.coroutines.flow.distinctUntilChanged // [Fix] Missing import
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -183,7 +182,7 @@ fun DynamicScreen(
     onLoginClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     publishSkinDecoration: com.android.bilix.app.feature.home.components.DynamicPublishSkinDecoration? = null,
-    globalHazeState: dev.chrisbanes.haze.HazeState? = null  // [新增] 全局底栏模糊状态
+    globalHazeState: dev.chrisbanes.haze.HazeState? = null  // 全局底栏模糊状态
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -367,7 +366,7 @@ fun DynamicScreen(
         displayUsers.firstOrNull { it.uid == selectedUserId }?.name.orEmpty()
     }
 
-    //  [新增] 点赞/转发状态
+    // 点赞/转发状态
     val likedDynamics by viewModel.likedDynamics.collectAsStateWithLifecycle()
     val likeOverrides by viewModel.likeOverrides.collectAsStateWithLifecycle()
     var showRepostDialog by remember { mutableStateOf<String?>(null) }  // 存储要转发的动态ID
@@ -415,7 +414,7 @@ fun DynamicScreen(
             },
         )
     }
-    //  [新增] 动态 Feed 布局模式（瀑布流 / 列表）
+    // 动态 Feed 布局模式（瀑布流 / 列表）
     val refreshLocatorButtonVisible by remember(context) { SettingsManager.getRefreshLocatorButtonVisible(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val dynamicFeedLayoutMode by remember(context) { SettingsManager.getDynamicFeedLayoutMode(context) }
@@ -718,7 +717,7 @@ fun DynamicScreen(
         com.android.bilix.app.core.util.AnalyticsHelper.logScreenView("DynamicScreen")
     }
 
-    //  [修改] 加载更多 - 区分全部动态和用户动态
+    // 加载更多 - 区分全部动态和用户动态
     LaunchedEffect(
         shouldLoadMore,
         isCurrentPage,
@@ -737,7 +736,7 @@ fun DynamicScreen(
         }
     }
 
-    // [Feature] BottomBar Scroll Hiding for Dynamic Screen
+    // BottomBar Scroll Hiding for Dynamic Screen
     val setBottomBarVisible = com.android.bilix.app.core.ui.LocalSetBottomBarVisible.current
     val bottomBarChromeScrollOffset = LocalHomeScrollOffset.current
 
@@ -869,7 +868,7 @@ fun DynamicScreen(
                  // 移除光晕 Canvas，保持纯净背景
             }
 
-            //  [新增] 模式切换动画
+            // 模式切换动画
             val modeEnterFadeSpec = AppMotionTokens.emphasizedSpec<Float>()
             val modeExitFadeSpec = AppMotionTokens.standardSpec<Float>()
             val modeMotionEnabled = com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current &&
@@ -1558,7 +1557,7 @@ fun DynamicScreen(
         )
     }
 
-    //  [新增] 转发弹窗
+    // 转发弹窗
     showRepostDialog?.let { dynamicId ->
         RepostDialog(
             contentKey = dynamicId,
@@ -1744,7 +1743,7 @@ internal fun DynamicList(
     ) -> Unit,
     onLoginClick: () -> Unit,
     gifImageLoader: ImageLoader,
-    //  [新增] 动态操作回调
+    // 动态操作回调
     onCommentClick: (String) -> Unit = {},
     onRepostClick: (String) -> Unit = {},
     onLikeClick: (String) -> Unit = {},
@@ -1840,7 +1839,7 @@ internal fun DynamicList(
     ) {
     FeedVerticalStaggeredGrid(
         columns = if (feedLayoutMode == SettingsManager.DynamicFeedLayoutMode.LIST) {
-            //  [新增] 列表模式：单列居中（对齐 BiliPai dynamicsWaterfallFlow 的列表布局）
+            // 列表模式：单列居中（对齐 BiliPai dynamicsWaterfallFlow 的列表布局）
             StaggeredGridCells.Fixed(1)
         } else {
             StaggeredGridCells.Adaptive(resolveDynamicTimelineMinColumnWidth())

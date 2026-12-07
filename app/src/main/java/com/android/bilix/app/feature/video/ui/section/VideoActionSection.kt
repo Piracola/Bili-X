@@ -1,4 +1,3 @@
-// File: feature/video/ui/section/VideoActionSection.kt
 package com.android.bilix.app.feature.video.ui.section
 
 import com.android.bilix.app.core.ui.motion.AppMotionEasing
@@ -130,7 +129,7 @@ fun ActionButtonsRow(
     onCommentClick: () -> Unit,
     onDownloadClick: () -> Unit = {},  //  下载点击
     onWatchLaterClick: () -> Unit = {},  //  稍后再看点击
-    onFavoriteLongClick: () -> Unit = {}, // [New] 长按收藏
+    onFavoriteLongClick: () -> Unit = {},  // 长按收藏
     onShareClick: () -> Unit = {},
     showCommentAction: Boolean = true,
     modifier: Modifier = Modifier.fillMaxWidth()
@@ -720,7 +719,7 @@ internal fun BiliActionButton(
     isActive: Boolean,
     activeColor: Color,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null, // [New] Long click support
+    onLongClick: (() -> Unit)? = null,  // Long click support
     enableActivePulse: Boolean = false,
     horizontalPadding: Dp = 4.dp,
     enabled: Boolean = true,

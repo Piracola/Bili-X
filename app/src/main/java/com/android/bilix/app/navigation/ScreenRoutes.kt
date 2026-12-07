@@ -25,7 +25,7 @@ sealed class ScreenRoutes(val route: String) {
         fun createRoute(kind: com.android.bilix.app.data.model.AccountLedgerKind): String = "account_ledger/${kind.name.lowercase()}"
     }
 
-    //  新增路由：历史记录和收藏
+    // 历史记录和收藏
     object AicuQuery : ScreenRoutes("aicu?uid={uid}&category={category}") {
         fun createRoute(uid: Long? = null, category: String = "COMMENT"): String =
             "aicu?uid=${uid?.takeIf { it > 0 } ?: 0}&category=${URLEncoder.encode(category, StandardCharsets.UTF_8.name())}"
@@ -49,8 +49,8 @@ sealed class ScreenRoutes(val route: String) {
             }
         }
     }
-    object WatchLater : ScreenRoutes("watch_later")  //  [新增] 稍后再看
-    object LiveList : ScreenRoutes("live_list")  //  [新增] 直播列表
+    object WatchLater : ScreenRoutes("watch_later")  // 稍后再看
+    object LiveList : ScreenRoutes("live_list")  // 直播列表
     object LiveSearch : ScreenRoutes("live_search")
     object LiveArea : ScreenRoutes("live_area")
     object LiveAreaDetail : ScreenRoutes("live_area_detail/{parentAreaId}/{areaId}?title={title}") {
@@ -76,7 +76,7 @@ sealed class ScreenRoutes(val route: String) {
     //  离线缓存列表
     object DownloadList : ScreenRoutes("download_list")
     
-    // 🔧 [新增] 离线视频播放
+    // 离线视频播放
     object OfflineVideoPlayer : ScreenRoutes("offline_video/{taskId}") {
         fun createRoute(taskId: String): String {
             return "offline_video/${encodeUrlComponentCompat(taskId)}"
@@ -117,7 +117,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    //  [新增] 竖屏短视频 (故事模式)
+    // 竖屏短视频 (故事模式)
     object Story : ScreenRoutes("story?bvid={bvid}&cid={cid}&cover={cover}&title={title}") {
         const val baseRoute: String = "story"
 
@@ -164,15 +164,15 @@ sealed class ScreenRoutes(val route: String) {
     object BottomBarSettings : ScreenRoutes("bottom_bar_settings")  //  底栏管理
     object SettingsShare : ScreenRoutes("settings_share")
     object WebDavBackup : ScreenRoutes("webdav_backup") // WebDAV 备份中心
-    object TipsSettings : ScreenRoutes("tips_settings") // [Feature] 小贴士 & 隐藏操作
-    object KeyboardShortcutsSettings : ScreenRoutes("keyboard_shortcuts_settings") // [Feature] 键盘快捷键帮助
-    object GamepadControlSettings : ScreenRoutes("gamepad_control_settings") // [Feature] 手柄控制设置
-    //  [新增] 更多外观设置子页面
+    object TipsSettings : ScreenRoutes("tips_settings") // 小贴士 & 隐藏操作
+    object KeyboardShortcutsSettings : ScreenRoutes("keyboard_shortcuts_settings") // 键盘快捷键帮助
+    object GamepadControlSettings : ScreenRoutes("gamepad_control_settings") // 手柄控制设置
+    // 更多外观设置子页面
 
     object IconSettings : ScreenRoutes("icon_settings")  // 图标设置
     object AnimationSettings : ScreenRoutes("animation_settings")  // 动画设置
 
-    // [修复] 添加 aid 参数支持，用于移动端推荐流（可能只返回 aid）
+    // 添加 aid 参数支持，用于移动端推荐流（可能只返回 aid）
     object VideoPlayer : ScreenRoutes("video_player/{bvid}?cid={cid}&aid={aid}&commentRootRpid={commentRootRpid}&commentTargetRpid={commentTargetRpid}") {
         fun createRoute(
             bvid: String,
@@ -185,7 +185,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    //  [新增] UP主空间页面
+    // UP主空间页面
     object Space : ScreenRoutes("space/{mid}?targetBvid={targetBvid}") {
         fun createRoute(mid: Long, targetBvid: String = ""): String {
             return targetBvid.trim().takeIf { it.isNotEmpty() }
@@ -196,7 +196,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
 
-    //  [新增] 合集/系列详情页面
+    // 合集/系列详情页面
     object SeasonSeriesDetail : ScreenRoutes("season_series_detail/{type}/{id}?mid={mid}&title={title}&ownerName={ownerName}") {
         fun createRoute(type: String, id: Long, mid: Long, title: String, ownerName: String = ""): String {
             // Encode title to handle special characters
@@ -206,7 +206,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    //  [新增] 直播播放页面
+    // 直播播放页面
     object Live : ScreenRoutes("live/{roomId}?title={title}&uname={uname}&site={site}") {
         fun createRoute(roomId: Any, title: String, uname: String, siteId: String = "bilibili"): String {
             val encodedTitle = encodeUrlComponentCompat(title)
@@ -215,7 +215,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    //  [新增] 音频模式页面
+    // 音频模式页面
     object AudioMode : ScreenRoutes("audio_mode") {
         fun createRoute(bvid: String = "", cid: Long = 0L, resumePositionMs: Long = 0L): String {
             if (bvid.isBlank()) return route
@@ -224,7 +224,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    //  [新增] 番剧/影视页面 - 支持初始类型参数
+    // 番剧/影视页面 - 支持初始类型参数
     object Bangumi : ScreenRoutes("bangumi?type={type}") {
         fun createRoute(initialType: Int = 1): String {
             return "bangumi?type=$initialType"
@@ -243,7 +243,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    //  [新增] 番剧播放页面
+    // 番剧播放页面
     object BangumiPlayer : ScreenRoutes("bangumi/play/{seasonId}/{epId}?resumePositionMs={resumePositionMs}&preferredAid={preferredAid}&isCourse={isCourse}") {
         fun createRoute(
             seasonId: Long,
@@ -273,10 +273,10 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
 
-    // [新增] 新手引导页面
+    // 新手引导页面
     object Onboarding : ScreenRoutes("onboarding")
     
-    // [新增] 私信相关页面
+    // 私信相关页面
     object Inbox : ScreenRoutes("inbox")  // 收件箱
     object ReplyMe : ScreenRoutes("message/reply_me")
     object AtMe : ScreenRoutes("message/at_me")
@@ -288,7 +288,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    // [新增] In-app Browser
+    // In-app Browser
     object Web : ScreenRoutes("web?url={url}&title={title}") {
         fun createRoute(url: String, title: String? = null, mobileUserAgent: Boolean = false): String {
             val encodedUrl = encodeUrlComponentCompat(url)
@@ -297,7 +297,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    // [新增] Audio Player
+    // Audio Player
     object WeeklySeries : ScreenRoutes("weekly_series?number={number}") {
         fun createRoute(number: Int? = null): String =
             "weekly_series" + (number?.takeIf { it > 0 }?.let { "?number=$it" } ?: "")
@@ -314,7 +314,7 @@ sealed class ScreenRoutes(val route: String) {
         }
     }
     
-    // [新增] Native Music - 用于 MA 格式的原生音乐播放 (从视频 DASH 流提取音频)
+    // Native Music - 用于 MA 格式的原生音乐播放 (从视频 DASH 流提取音频)
     object NativeMusic : ScreenRoutes("native_music?title={title}&bvid={bvid}&cid={cid}") {
         fun createRoute(title: String, bvid: String, cid: Long): String {
             return "native_music?title=${encodeUrlComponentCompat(title)}&bvid=${encodeUrlComponentCompat(bvid)}&cid=$cid"

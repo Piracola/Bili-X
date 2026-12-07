@@ -1,4 +1,3 @@
-// 文件路径: feature/video/screen/VideoDetailScreen.kt
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.feature.download.downloadAudioBackupUrls
@@ -32,7 +31,7 @@ internal fun VideoDetailDownloadOverlayAdapter(
     viewModel: VideoPlaybackViewModel,
     uiState: VideoPlaybackUiState,
 ) {
-    //  [新增] 下载选项菜单 & 画质选择
+    // 下载选项菜单 & 画质选择
     val showDownloadDialog by viewModel.showDownloadDialog.collectAsStateWithLifecycle()
     val successForDownload = uiState as? VideoPlaybackUiState.Success
     val downloadTasks by com.android.bilix.app.feature.download.DownloadManager.tasks.collectAsStateWithLifecycle()

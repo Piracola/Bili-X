@@ -1,4 +1,3 @@
-// File: feature/video/usecase/VideoInteractionUseCase.kt
 package com.android.bilix.app.feature.video.usecase
 
 import com.android.bilix.app.core.util.AnalyticsHelper
@@ -69,7 +68,7 @@ class VideoInteractionUseCase {
         aid: Long, 
         currentlyFavorited: Boolean,
         bvid: String = "",
-        folderId: Long? = null // [新增] 支持指定收藏夹
+        folderId: Long? = null  // 支持指定收藏夹
     ): Result<Boolean> {
         Logger.d(TAG, "toggleFavorite: aid=$aid, currentlyFavorited=$currentlyFavorited")
         val newFavorited = !currentlyFavorited

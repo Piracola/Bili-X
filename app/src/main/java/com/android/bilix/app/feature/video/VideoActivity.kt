@@ -1,4 +1,3 @@
-// 文件路径: feature/video/VideoActivity.kt
 package com.android.bilix.app.feature.video
 
 import com.android.bilix.app.core.performance.PerformanceCapture

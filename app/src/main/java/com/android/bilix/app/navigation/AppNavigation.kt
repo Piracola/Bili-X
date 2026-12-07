@@ -1,4 +1,3 @@
-// 文件路径: navigation/AppNavigation.kt
 package com.android.bilix.app.navigation
 
 import com.android.bilix.app.core.ui.transition.VideoCardSourceAnchor
@@ -789,7 +788,7 @@ fun AppNavigation(
                 effectiveHomeSettings.homeCardFrostedGlassEnabled,
             com.android.bilix.app.core.plugin.skin.LocalUiSkinState provides uiSkinState,
         ) {
-        // [新增] 全局底栏状态管理
+        // 全局底栏状态管理
         val initialNavigationBackStack = remember(
             launchToPortraitFeedOnStartupAtInit,
             initialVideoRoute,
@@ -1248,7 +1247,7 @@ fun AppNavigation(
         var isBottomBarVisible by remember(launchToPortraitFeedOnStartupAtInit) {
             mutableStateOf(!launchToPortraitFeedOnStartupAtInit)
         }
-        // [修复] 平板模式下(宽度>=600dp)，进入设置页(Settings.route)时隐藏底栏
+        // 平板模式下(宽度>=600dp)，进入设置页(Settings.route)时隐藏底栏
         // 因为平板设置页使用 SplitLayout，已经有自己的内部导航结构，不需要底栏
         val isTabletLayout = windowSizeClass.isTablet
         val navMotionSpec = remember(isTabletLayout, cardTransitionEnabled) {
@@ -2843,7 +2842,7 @@ fun AppNavigation(
             }
         }
 
-        // [新增] 首页回顶事件通道 (Channel based event bus)
+        // 首页回顶事件通道 (Channel based event bus)
         val homeScrollChannel = remember {
             kotlinx.coroutines.channels.Channel<com.android.bilix.app.feature.home.HomeScrollRequest>(
                 kotlinx.coroutines.channels.Channel.CONFLATED
@@ -3195,7 +3194,7 @@ fun AppNavigation(
                 onPendingNavigationRouteConsumed(route)
             }
         }
-        // [New] Global Scroll Offset State
+        // Global Scroll Offset State
         val homeFeedScrollInProgressState = remember { androidx.compose.runtime.mutableStateOf(false) }
         // 转场时钟卡在非 IDLE 超过 1.5s 就当作空闲。
         // 卡片转场一旦没回到 IDLE（平板多卡片时更容易发生），
@@ -3803,7 +3802,7 @@ fun AppNavigation(
                         .fillMaxHeight()
                         .onSizeChanged { navigationContentWidthPx = it.width },
                 ) {
-                // ===== 内容层 (hazeSource) =====
+                // 内容层 (hazeSource)
                 // 这个 Box 包裹全局壁纸和所有导航内容，作为底栏模糊/折射的源
                 // [LayerBackdrop] Apply layerBackdrop before the bottom bar sibling so the dock
                 // captures wallpaper + page content, but never captures itself.
@@ -3811,7 +3810,7 @@ fun AppNavigation(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(if (recordBottomBarBackdrop) bottomBarBackdropSource?.modifier ?: Modifier else Modifier)
-                        // [Fix] 将内容标记为全局底栏模糊的源
+                        // 将内容标记为全局底栏模糊的源
                         // 必须添加 hazeSource，否则底栏的 hazeEffect 无法获取背景内容，导致模糊失效
                         .then(
                             if (navigationBackdropCaptureEnabled && isBottomBarBlurEnabled && mainHazeState != null) {

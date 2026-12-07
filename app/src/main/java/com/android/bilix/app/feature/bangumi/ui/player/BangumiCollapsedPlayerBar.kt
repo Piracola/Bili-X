@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/ui/player/BangumiCollapsedPlayerBar.kt
 package com.android.bilix.app.feature.bangumi.ui.player
 
 import com.android.bilix.app.core.ui.AppContentColors

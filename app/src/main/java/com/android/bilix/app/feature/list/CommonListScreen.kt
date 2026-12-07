@@ -62,16 +62,16 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.Job
-import androidx.compose.ui.platform.LocalContext // [New]
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity // [New]
-import androidx.compose.ui.zIndex // [New]
-import androidx.compose.ui.layout.onGloballyPositioned // [New]
-import com.android.bilix.app.core.store.SettingsManager // [New]
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.store.CommonListHeaderCollapseMode
 import com.android.bilix.app.core.store.HomeDurationStyle
 import com.android.bilix.app.core.store.HomeFeedCardStyle
-import com.android.bilix.app.core.ui.blur.BlurStyles // [New]
+import com.android.bilix.app.core.ui.blur.BlurStyles
 import com.android.bilix.app.core.ui.blur.BlurSurfaceType
 import com.android.bilix.app.core.ui.blur.currentUnifiedBlurIntensity
 import com.android.bilix.app.core.ui.adaptive.MotionTier
@@ -100,8 +100,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import com.android.bilix.app.core.ui.rememberCompatibleStaggeredGridState
 import com.android.bilix.app.core.ui.components.AppHorizontalPager as HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.runtime.DisposableEffect // [Fix] Missing import
-import kotlinx.coroutines.launch // [Fix] Import
+import androidx.compose.runtime.DisposableEffect
+import kotlinx.coroutines.launch
 //  Material Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -270,7 +270,7 @@ fun CommonListScreen(
     onOpenSearchDestination: ((String, Boolean) -> Unit)? = null,
     listScopedSearchChannel: kotlinx.coroutines.channels.Channel<String>? = null,
     onPlayAllAudioClick: ((String, Long) -> Unit)? = null,
-    globalHazeState: HazeState? = null, // [新增] 接收全局 HazeState
+    globalHazeState: HazeState? = null,  // 接收全局 HazeState
     scrollToTopChannel: Channel<Unit>? = null,
     favoriteCollectionSharedElementRoute: FavoriteCollectionRoute? = null,
     isCurrentPage: Boolean = true
@@ -363,7 +363,7 @@ fun CommonListScreen(
     }
     val pinchToZoomColumnsEnabled = homeSettings.gridColumnPinchEnabled
 
-    //  [修复] 分页支持：收藏 + 历史记录 + 用户最近点赞
+    // 分页支持：收藏 + 历史记录 + 用户最近点赞
     val favoriteViewModel = viewModel as? FavoriteViewModel
     DisposableEffect(favoriteViewModel, isCurrentPage) {
         favoriteViewModel?.setPageActive(isCurrentPage)
@@ -572,7 +572,7 @@ fun CommonListScreen(
         }
     }
 
-    // [Feature] BottomBar Scroll Hiding for CommonListScreen (History/Favorite)
+    // BottomBar Scroll Hiding for CommonListScreen (History/Favorite)
     val setBottomBarVisible = com.android.bilix.app.core.ui.LocalSetBottomBarVisible.current
     val bottomBarChromeScrollOffset = LocalHomeScrollOffset.current
     val appNavigationSettings by remember(context) { SettingsManager.getAppNavigationSettings(context) }
@@ -595,11 +595,11 @@ fun CommonListScreen(
         }
     }
 
-    // [Fix] Import for launch
+    // Import for launch
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val headerSettleMotionSpec = AppMotionTokens.standardSpec<Float>()
 
-    // 📁 [新增] 收藏夹切换 Tab
+    // 收藏夹切换 Tab
     val foldersState by favoriteViewModel?.folders?.collectAsStateWithLifecycle()
         ?: androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(emptyList()) }
     val subscribedFoldersState by favoriteViewModel?.subscribedFolders?.collectAsStateWithLifecycle()
@@ -878,7 +878,7 @@ fun CommonListScreen(
         }
     }
 
-    // [Fix] 协程作用域 (用于 UI 事件触发的滚动)
+    // 协程作用域 (用于 UI 事件触发的滚动)
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
 
     // 双指缩放列数：换档震动 + HUD 胶囊提示
@@ -979,7 +979,7 @@ fun CommonListScreen(
             historyViewModel.searchHistory(searchQuery)
         }
     }
-    // [New] 动态顶栏高度测量：始终使用展开态高度作为列表顶部留白，避免折叠滚动每帧布局回写组合。
+    // 动态顶栏高度测量：始终使用展开态高度作为列表顶部留白，避免折叠滚动每帧布局回写组合。
     var headerHeightPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var fixedTopBarHeightPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val headerHeightDp = with(LocalDensity.current) { headerHeightPx.toDp() }
@@ -1209,7 +1209,7 @@ fun CommonListScreen(
         }
     }
 
-    // [Feature] Header Blur Optimization
+    // Header Blur Optimization
     val isHeaderBlurEnabled = remember(homeSettings) {
         resolveCommonListHeaderBlurEnabled(
             homeSettings = homeSettings,

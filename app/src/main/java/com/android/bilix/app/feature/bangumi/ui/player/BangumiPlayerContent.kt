@@ -1,6 +1,5 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
-// 文件路径: feature/bangumi/ui/player/BangumiPlayerContent.kt
 package com.android.bilix.app.feature.bangumi.ui.player
 
 import com.android.bilix.app.navigation.tabSelectedPage

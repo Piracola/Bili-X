@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/ui/player/BangumiPlayerComponents.kt
 package com.android.bilix.app.feature.bangumi.ui.player
 
 import com.android.bilix.app.core.plugin.BuiltinPluginIds
@@ -174,10 +173,10 @@ fun BangumiPlayerView(
     showSponsorSkipButton: Boolean = false,
     onSponsorSkip: () -> Unit = {},
     onSponsorDismiss: () -> Unit = {},
-    //  新增：倍速控制
+    // 倍速控制
     currentSpeed: Float = 1.0f,
     onSpeedChange: (Float) -> Unit = {},
-    //  新增：弹幕设置
+    // 弹幕设置
     danmakuOpacity: Float = 0.85f,
     danmakuFontScale: Float = 1.0f,
     danmakuSpeed: Float = 1.0f,
@@ -1320,7 +1319,7 @@ fun BangumiQualityMenu(
 }
 
 /**
- *  [优化] 细进度条组件 - 参考普通视频播放器的 VideoProgressBar 样式
+ *  细进度条组件 - 参考普通视频播放器的 VideoProgressBar 样式
  * 3dp 高度的细进度条，带圆角和可拖动的圆点滑块
  */
 @Composable

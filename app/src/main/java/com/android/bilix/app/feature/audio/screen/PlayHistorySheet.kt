@@ -1,4 +1,3 @@
-// File: feature/audio/screen/PlayHistorySheet.kt
 package com.android.bilix.app.feature.audio.screen
 
 import com.android.bilix.app.core.ui.AppContentColors

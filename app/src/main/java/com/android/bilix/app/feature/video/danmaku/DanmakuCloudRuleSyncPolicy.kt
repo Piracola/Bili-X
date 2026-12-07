@@ -1,4 +1,3 @@
-// 文件路径: feature/video/danmaku/DanmakuCloudRuleSyncPolicy.kt
 package com.android.bilix.app.feature.video.danmaku
 
 /**

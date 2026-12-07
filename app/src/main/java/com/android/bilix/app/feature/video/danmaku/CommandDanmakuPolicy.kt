@@ -75,7 +75,7 @@ data class CommandDanmakuItem(
     val posY: Float = 0f,
     val attentionType: Int = 0,
 
-    // [新增] 投票/打分弹幕字段
+    // 投票/打分弹幕字段
     val voteKind: VoteDanmakuKind = VoteDanmakuKind.UNKNOWN,
     val voteId: String = "",
     val voteTitle: String = "",
@@ -230,8 +230,7 @@ internal fun resolveCommandDanmakuText(cmd: DanmakuProto.CommandDm): String? {
     return extractReadableCommandText(cmd.content)
         ?: extractReadableCommandText(cmd.extra)
 }
-
-// ========== [新增] 投票/打分弹幕解析 ==========
+// 投票/打分弹幕解析
 
 private data class VoteDanmakuPayload(
     val voteId: String,

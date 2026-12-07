@@ -227,7 +227,7 @@ import com.android.bilix.app.core.ui.ContainerLevel
 private val playbackPersistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 /**
- * 🔧 [重构] 离线视频播放器
+ *  离线视频播放器
  * 支持完整手势功能：亮度、音量、进度调节、双击快进/后退、长按倍速
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -310,7 +310,7 @@ fun OfflineVideoPlayerScreen(
     val gestureMotionSpec = remember { resolveVideoGestureMotionSpec() }
     val task = tasks[currentTaskId] ?: verifiedEpisodeFile?.let { DownloadManager.tasks.value[currentTaskId] }
 
-    // === 状态管理 ===
+    // 状态管理
     var showControls by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(true) }
     var playerVideoSize by remember(currentTaskId) { mutableStateOf(VideoSize.UNKNOWN) }

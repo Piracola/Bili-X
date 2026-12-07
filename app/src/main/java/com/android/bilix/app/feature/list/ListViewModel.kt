@@ -1,4 +1,3 @@
-// 文件路径: feature/list/ListViewModel.kt
 package com.android.bilix.app.feature.list
 
 import com.android.bilix.app.core.player.PlaybackProgressManager
@@ -337,7 +336,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
     private val _hasMoreState = MutableStateFlow(true)
     val hasMoreState = _hasMoreState.asStateFlow()
     
-    // [新增] 保存完整的历史记录项（包含导航信息）
+    // 保存完整的历史记录项（包含导航信息）
     private val _historyItemsMap = mutableMapOf<String, com.android.bilix.app.data.model.response.HistoryItem>()
     private val _historyItemsByRenderKey = mutableMapOf<String, com.android.bilix.app.data.model.response.HistoryItem>()
 
@@ -863,7 +862,7 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
     private val _hasMoreState = MutableStateFlow(true)
     val hasMoreState = _hasMoreState.asStateFlow()
     
-    // 📁 [新增] 自建收藏夹列表
+    // 自建收藏夹列表
     private val _folders = MutableStateFlow<List<com.android.bilix.app.data.model.response.FavFolder>>(emptyList())
     val folders = _folders.asStateFlow()
 
@@ -893,7 +892,7 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
         }
     }
 
-    // 📁 [新增] 订阅收藏夹列表
+    // 订阅收藏夹列表
     private val _subscribedFolders = MutableStateFlow<List<com.android.bilix.app.data.model.response.FavFolder>>(emptyList())
     val subscribedFolders = _subscribedFolders.asStateFlow()
 
@@ -920,7 +919,7 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
         MutableStateFlow<Map<String, SubscribedFolderActionState>>(emptyMap())
     val subscribedFolderActions = _subscribedFolderActions.asStateFlow()
     
-    // 📁 [新增] 当前选中的收藏夹索引
+    // 当前选中的收藏夹索引
     private val _selectedFolderIndex = MutableStateFlow(0)
     val selectedFolderIndex = _selectedFolderIndex.asStateFlow()
 
@@ -930,9 +929,9 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
     internal val isFavoriteManagingState = _isFavoriteManagingState.asStateFlow()
     
     /**
-     * 📁 [新增] 切换收藏夹
+     *  切换收藏夹
      */
-    // 📁 [新增] 多文件夹状态管理
+    // 多文件夹状态管理
     private val _folderStates = mutableMapOf<Int, MutableStateFlow<ListUiState>>()
     // 收藏夹内容各自拥有分页会话，排序与目录变更时取消旧会话。
     private data class FolderPage(val items: List<VideoItem>)
@@ -1727,7 +1726,7 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
         )
     }
 
-    //  [新增] 移除收藏
+    // 移除收藏
     fun removeVideo(video: VideoItem) {
         // aid 作为 resourceId
         val resourceId = video.aid 

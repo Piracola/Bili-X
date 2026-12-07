@@ -1,4 +1,3 @@
-// File: feature/video/ui/overlay/BottomControlBar.kt
 package com.android.bilix.app.feature.video.ui.overlay.glass
 
 import androidx.compose.foundation.clickable
@@ -1416,7 +1415,7 @@ fun BottomControlBar(
                                 }
                             }
 
-                            // 📱 [修复] 竖屏全屏按钮 - 仅在非全屏且有需要时显示，避免挤压平板控制栏
+                            // 竖屏全屏按钮 - 仅在非全屏且有需要时显示，避免挤压平板控制栏
                             if (showPortraitSwitchButtonInline) {
                                 PlayerGlassActionShell(enabled = liquidGlassEnabled) {
                                     AppText(
@@ -1908,7 +1907,7 @@ fun BottomControlBar(
                                 }
                             }
 
-                            // 📱 [修复] 竖屏全屏按钮 - 仅在非全屏且有需要时显示，避免挤压平板控制栏
+                            // 竖屏全屏按钮 - 仅在非全屏且有需要时显示，避免挤压平板控制栏
                             if (showPortraitSwitchButtonInline) {
                                 PlayerGlassActionShell(enabled = liquidGlassEnabled) {
                                     AppText(

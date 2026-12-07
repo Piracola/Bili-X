@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/overlay/LandscapeUpInfo.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.core.ui.MediaContrastPalette

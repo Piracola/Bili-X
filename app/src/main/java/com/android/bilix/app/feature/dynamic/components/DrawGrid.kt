@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/DrawGrid.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -45,8 +44,8 @@ import com.android.bilix.app.R
 
 /**
  *  图片九宫格V2（支持GIF + 点击预览）
- *  🎨 [优化] 更大圆角、单图大尺寸、多图角标
- *  📍 [新增] 支持返回图片位置用于展开动画
+ *  更大圆角、单图大尺寸、多图角标
+ *  支持返回图片位置用于展开动画
  */
 @Composable
 fun DrawGridV2(

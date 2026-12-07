@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/VideoSettingsPanel.kt
 package com.android.bilix.app.feature.video.ui.components.glass
 
 import com.android.bilix.app.feature.video.ui.components.*
@@ -323,7 +322,7 @@ fun VideoSettingsPanel(
     onSwitchCdnTo: (Int) -> Unit = {},
     onProbeCdnCandidates: () -> Unit = {},
 
-    // [New] Codec & Audio Quality
+    // Codec & Audio Quality
     // Passed from VideoPlaybackViewModel/SettingsManager
     currentCodec: String = "hev1",
     onCodecChange: (String) -> Unit = {},
@@ -342,7 +341,7 @@ fun VideoSettingsPanel(
     onVideoEnhancementAlgorithmChange: (VideoEnhancementAlgorithm) -> Unit = {},
     onAnime4kPresetChange: (Anime4KPreset) -> Unit = {},
     onFsrSharpnessChange: (Float) -> Unit = {},
-    // [New] 音频语言 (AI Translation)
+    // 音频语言 (AI Translation)
     aiAudioInfo: AiAudioInfo? = null,
     currentAudioLang: String? = null,
     onAudioLangChange: (String) -> Unit = {},
@@ -834,7 +833,7 @@ fun VideoSettingsPanel(
                 SettingsDivider()
             }
 
-            // [New] 资源下载
+            // 资源下载
             groups.item {
                 Column(
                     modifier = Modifier
@@ -1070,7 +1069,7 @@ fun VideoSettingsPanel(
                 }
             }
 
-            // [New] 编码格式选择
+            // 编码格式选择
             groups.item {
                 Column(
                     modifier = Modifier
@@ -1154,7 +1153,7 @@ fun VideoSettingsPanel(
                 SettingsDivider()
             }
 
-            // [New] 次选编码格式选择
+            // 次选编码格式选择
             groups.item {
                 Column(
                     modifier = Modifier
@@ -1318,7 +1317,7 @@ fun VideoSettingsPanel(
                 SettingsDivider()
             }
 
-             // [New] 音频语言选择 (AI Translation)
+             // 音频语言选择 (AI Translation)
             if (aiAudioInfo?.items?.isNotEmpty() == true) {
                 groups.item {
                     Column(
@@ -1569,7 +1568,7 @@ fun VideoSettingsPanel(
                 SettingsDivider()
             }
 
-            //  [新增] 双击跳转秒数设置 (带开关)
+            // 双击跳转秒数设置 (带开关)
             groups.item {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val doubleTapSeekEnabled by com.android.bilix.app.core.store.SettingsManager
@@ -1643,7 +1642,7 @@ fun VideoSettingsPanel(
                 SettingsDivider()
             }
 
-            //  [新增] 长按倍速设置
+            // 长按倍速设置
             groups.item {
                 Column(
                     modifier = Modifier

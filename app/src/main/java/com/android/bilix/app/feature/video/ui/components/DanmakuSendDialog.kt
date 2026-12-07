@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/DanmakuSendDialog.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import androidx.compose.foundation.text.handwriting.handwritingHandler

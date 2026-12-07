@@ -78,9 +78,7 @@ import com.android.bilix.app.feature.dynamic.allDynamicTabSpecs
 import com.android.bilix.app.feature.dynamic.shouldAllowDynamicTabVisibilityToggleOff
 import kotlin.math.roundToInt
 
-// ═══════════════════════════════════════════════════
 //  UI 组件 (Stateless Components)
-// ═══════════════════════════════════════════════════
 
 // Delegated to core/ui/components/iOSListComponents.kt
 import com.android.bilix.app.core.ui.animation.entrance
@@ -95,9 +93,7 @@ import com.android.bilix.app.core.ui.components.AppPreferenceGroupPresentation
 
 
 
-// ═══════════════════════════════════════════════════
 //  业务板块 (Business Sections)
-// ═══════════════════════════════════════════════════
 
 @Composable
 private fun SettingsAdaptiveDivider() {

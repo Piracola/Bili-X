@@ -1,4 +1,3 @@
-// 文件路径: feature/search/SearchScreen.kt
 package com.android.bilix.app.feature.search
 
 import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
@@ -634,7 +633,7 @@ fun SearchScreen(
     onUpClick: (Long) -> Unit,  //  点击UP主跳转到空间
     onBangumiClick: (Long) -> Unit, //  点击番剧/影视跳转详情
     onCheeseClick: ((Long, Long) -> Unit)? = null, // 点击课堂跳转
-    onLiveClick: (Long, String, String) -> Unit, // [新增] 直播点击
+    onLiveClick: (Long, String, String) -> Unit,  // 直播点击
     onTopicClick: (Long) -> Unit,
     onArticleClick: (Long, String) -> Unit,
     onAvatarClick: () -> Unit,
@@ -2021,9 +2020,7 @@ fun QuickCategory(
     }
 }
 
-// ============================================================================================
 // 📱 搜索模块组件提取 (用于平板适配)
-// ============================================================================================
 
 /**
  * 💎 搜索发现 / 推荐板块

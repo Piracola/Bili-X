@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/ui/detail/BangumiDetailComponents.kt
 package com.android.bilix.app.feature.bangumi.ui.detail
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter

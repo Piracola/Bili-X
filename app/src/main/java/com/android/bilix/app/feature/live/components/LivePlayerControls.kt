@@ -206,14 +206,14 @@ fun LivePlayerControls(
     onOpenRank: () -> Unit = {},
     onShareRoom: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    // 新增：弹幕开关
+    // 弹幕开关
     isDanmakuEnabled: Boolean = true,
     onToggleDanmaku: () -> Unit = {},
     onOpenDanmakuSettings: () -> Unit = {},
     danmakuSettingsSource: com.android.bilix.app.core.ui.components.AppGlassMenuSource? = null,
     danmakuSettingsVisible: Boolean = false,
     onOpenBlockSettings: () -> Unit = {},
-    // [新增] 刷新
+    // 刷新
     onRefresh: () -> Unit = {},
     isAudioOnly: Boolean = false,
     switchingAudioOnly: Boolean = false,
@@ -233,7 +233,7 @@ fun LivePlayerControls(
     videoFitOptions: List<AppWindowAction> = emptyList(),
     currentQualityDesc: String = "",
     qualityOptions: List<AppWindowAction> = emptyList(),
-    // [新增] 手动线路切换
+    // 手动线路切换
     onSourceClick: () -> Unit = {},
     videoScale: Float = 1f,
     onScale: (Float) -> Unit = {},
@@ -244,11 +244,11 @@ fun LivePlayerControls(
     applyTopSystemBarPadding: Boolean = true,
     applyBottomSystemBarPadding: Boolean = true,
     bottomControlsBottomPadding: Dp = AppSpacingTokens.None,
-    // [新增] 全屏锁屏：锁定后隐藏控制栏并禁用全部手势，仅保留解锁按钮
+    // 全屏锁屏：锁定后隐藏控制栏并禁用全部手势，仅保留解锁按钮
     showLockButton: Boolean = false,
-    // [新增] 截图当前帧并保存到相册
+    // 截图当前帧并保存到相册
     onCaptureScreenshot: () -> Unit = {},
-    // [新增] 点赞连击
+    // 点赞连击
     gesturePolicy: LivePlayerGesturePolicy = LivePlayerGesturePolicy.Shared,
     fullscreenGestureReverse: Boolean = false,
     captureDanmakuTap: (androidx.compose.ui.geometry.Offset) -> com.android.bilix.app.danmaku.engine.DanmakuClickCapture? = { null },

@@ -1,4 +1,3 @@
-// 文件路径: feature/video/screen/VideoDetailScreen.kt
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.store.SettingsManager
@@ -1486,7 +1485,7 @@ internal fun VideoDetailScreenStateHolder(
         )
     } ?: displayContext.isInMultiWindowMode
 
-    // 🔧 [修复] 追踪用户是否主动请求全屏（点击全屏按钮）
+    // 追踪用户是否主动请求全屏（点击全屏按钮）
     // 使用 rememberSaveable 确保状态在横竖屏切换时保持
     // 系统小窗 / 分屏也是普通详情入口；窗口模式不代表用户请求了全屏。
     // 按详情路由会话（bvid）保存手动全屏意图：同页切集（下一集 / 合集 / 队列）仍属于同一次
@@ -1680,11 +1679,11 @@ internal fun VideoDetailScreenStateHolder(
         }
     }
 
-    //  [新增] 监听定时关闭状态
+    // 监听定时关闭状态
     val sleepTimerMinutesHandle = viewModel.sleepTimerMinutes.collectAsStateWithLifecycle()
 
-    // 📖 [新增] 监听视频章节数据
-    // 📖 [新增] 监听视频章节数据
+    // 监听视频章节数据
+    // 监听视频章节数据
     val viewPoints by viewModel.viewPoints.collectAsStateWithLifecycle()
     val pbpProgressData by viewModel.pbpProgressData.collectAsStateWithLifecycle()
     val progressPeakDanmakuEnabled by remember(context) {
@@ -1694,19 +1693,19 @@ internal fun VideoDetailScreenStateHolder(
     val sponsorProgressMarkers by viewModel.sponsorProgressMarkers.collectAsStateWithLifecycle()
     val sponsorSegmentInfo by viewModel.sponsorSegmentInfo.collectAsStateWithLifecycle()
 
-    // [New] Codec & Audio Preferences
+    // Codec & Audio Preferences
     val codecPreference by viewModel.videoCodecPreference.collectAsStateWithLifecycle()
     val secondCodecPreference by viewModel.videoSecondCodecPreference.collectAsStateWithLifecycle()
     val audioQualityPreference by viewModel.audioQualityPreference.collectAsStateWithLifecycle()
 
-    //  [PiP修复] 记录视频播放器在屏幕上的位置，用于PiP窗口只显示视频区域
+    // 记录视频播放器在屏幕上的位置，用于PiP窗口只显示视频区域
     val videoPlayerBounds = remember { mutableStateOf<android.graphics.Rect?>(null) }
     val videoPlayerRootBottomPx = remember { mutableIntStateOf(0) }
     val returnMediaGeometry = remember(currentBvid) { VideoDetailReturnMediaGeometry() }
 
-    // 📱 [优化] isPortraitFullscreen 和 isVerticalVideo 现在从 playerState 获取（见 playerState 定义后）
+    // isPortraitFullscreen 和 isVerticalVideo 现在从 playerState 获取（见 playerState 定义后）
 
-    // 🔁 [优化] 合并播放队列状态订阅，减少同帧多次重组
+    // 合并播放队列状态订阅，减少同帧多次重组
     val playlistUiState by PlaylistManager.uiState.collectAsStateWithLifecycle(
         initialValue = PlaylistUiState(),
         lifecycle = lifecycleOwner.lifecycle
@@ -1805,7 +1804,7 @@ internal fun VideoDetailScreenStateHolder(
             )
         )
     }
-    //  [修复] 系统栏可见期间持续刷新快照：此前只在首次组合捕获一次，若用户在
+    // 系统栏可见期间持续刷新快照：此前只在首次组合捕获一次，若用户在
     //  沉浸播放期间切换深浅主题，退出时会恢复到陈旧的图标明暗/栏色。
     //  仅在系统栏可见时刷新，避免把沉浸期间被本页隐藏的状态当作"原始状态"。
     SideEffect {
@@ -1827,7 +1826,7 @@ internal fun VideoDetailScreenStateHolder(
         )
     }
 
-    //  [新增] 恢复状态栏的函数（可复用）
+    // 恢复状态栏的函数（可复用）
     val restoreStatusBar = remember {
         {
             if (window != null && insetsController != null) {
@@ -1843,7 +1842,7 @@ internal fun VideoDetailScreenStateHolder(
         }
     }
 
-    //  [修复] 包装的 onBack，在导航之前立即恢复状态栏并通知小窗管理器
+    // 包装的 onBack，在导航之前立即恢复状态栏并通知小窗管理器
     val miniPlayerMotion = com.android.bilix.app.feature.video.ui.overlay.LocalVideoMiniPlayerMotion.current
     val latestOnBack by rememberUpdatedState(onBack)
     val latestOnHomeClick by rememberUpdatedState(onHomeClick)
@@ -2190,14 +2189,14 @@ internal fun VideoDetailScreenStateHolder(
             //  [关键] 标记页面正在退出，防止 SideEffect 覆盖
             isScreenActive = false
 
-            // ⚡ [性能优化] Phase 1: 同步执行 — 仅保留影响视觉的关键操作
+            // Phase 1: 同步执行 — 仅保留影响视觉的关键操作
             val layoutParams = window?.attributes
             layoutParams?.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             window?.attributes = layoutParams
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             restoreStatusBar()
 
-            // ⚡ [性能优化] Phase 1b: CardPositionManager 状态（影响首页卡片动画，必须同步）
+            // Phase 1b: CardPositionManager 状态（影响首页卡片动画，必须同步）
             val shouldHandleAsNavigationExit = shouldHandleVideoDetailDisposeAsNavigationExit(
                 isNavigatingToAudioMode = isNavigatingToAudioMode,
                 isNavigatingToMiniMode = isNavigatingToMiniMode,
@@ -2264,8 +2263,8 @@ internal fun VideoDetailScreenStateHolder(
     )
     val danmakuManager = playbackEventState.danmakuManager
 
-    //  [PiP修复] 当视频播放器位置更新时，同步更新PiP参数
-    //  [修复] 只有支持系统 PiP 的模式才启用自动进入 PiP
+    // 当视频播放器位置更新时，同步更新PiP参数
+    // 只有支持系统 PiP 的模式才启用自动进入 PiP
     val pipModeEnabled = remember {
         com.android.bilix.app.core.store.SettingsManager.getMiniPlayerModeSync(context)
             .supportsSystemPip
@@ -2285,7 +2284,7 @@ internal fun VideoDetailScreenStateHolder(
         )
     }
 
-    // 📱 [修复] 提升竖屏全屏状态到 Screen 级别，防止 VideoPlayerState 重建时状态丢失
+    // 提升竖屏全屏状态到 Screen 级别，防止 VideoPlayerState 重建时状态丢失
     val useSharedPortraitPlayer = shouldUseSharedPlayerForPortraitFullscreen()
     val portraitPagerMotionSpec = remember {
         resolveStandalonePortraitPagerMotionSpec()
@@ -2786,7 +2785,7 @@ internal fun VideoDetailScreenStateHolder(
         }
     }
 
-    // 🎯 [修复] 确保在 VideoPlayerState 销毁之前通知 MiniPlayerManager 页面退出
+    // 确保在 VideoPlayerState 销毁之前通知 MiniPlayerManager 页面退出
     // 必须在 playerState 之后声明此 Effect，这样它会在 playerState.onDispose 之前执行（LIFO 顺序）
     DisposableEffect(playerState) {
         onDispose {
@@ -2818,12 +2817,12 @@ internal fun VideoDetailScreenStateHolder(
         }
     }
 
-    //  [性能优化] 生命周期感知：进入后台时暂停播放，返回前台时继续
-    //  [修复] 此处逻辑已移至 VideoPlayerState.kt 统一处理
+    // 生命周期感知：进入后台时暂停播放，返回前台时继续
+    // 此处逻辑已移至 VideoPlayerState.kt 统一处理
     // 删除冗余的暂停逻辑，避免与 VideoPlayerState 中的生命周期处理冲突
     // VideoPlayerState 会检查 PiP/小窗模式来决定是否暂停
 
-    // 📱 [优化] 综合合并路由初值、API 信息与 PlayerState 维度，确保第 0 帧即可识别竖屏
+    // 综合合并路由初值、API 信息与 PlayerState 维度，确保第 0 帧即可识别竖屏
     val isVerticalFromPlayer by playerState.isVerticalVideo.collectAsStateWithLifecycle()
     val infoDimension = detailContentState?.info?.dimension
     val isVerticalFromInfo = infoDimension?.isVertical == true
@@ -3495,7 +3494,7 @@ internal fun VideoDetailScreenStateHolder(
         }
     }
 
-    //  核心修改：初始化媒体中心信息
+    // 初始化媒体中心信息
     LaunchedEffect(uiState, isVisible, playerState.player) {
         if (uiState is VideoPlaybackUiState.Success) {
             val info = (uiState as VideoPlaybackUiState.Success).info
@@ -4984,7 +4983,7 @@ internal fun VideoDetailScreenStateHolder(
                         val statusBarOpeningCover = rememberVideoDetailOpeningCoverImage(currentBvid)
 
                         //  播放器容器按当前顶部避让高度计算，避免隐藏状态栏后留下黑边。
-                        //  [修复] 始终保持播放器在 Composition 中，避免隐藏时重新创建导致重载
+                        // 始终保持播放器在 Composition 中，避免隐藏时重新创建导致重载
                         // Remeasure media to the source cover box before handing off to the list card.
                         val miuixLandingState =
                             com.android.bilix.app.core.ui.transition
@@ -5293,7 +5292,7 @@ internal fun VideoDetailScreenStateHolder(
                                         opaqueCoverInterior = opaqueCoverInterior,
                                     )
                                 }
-                                //  [PiP修复] 捕获视频播放器在屏幕上的位置
+                                // 捕获视频播放器在屏幕上的位置
                                 .onSettledVideoPlayerPositioned(
                                     freezeProvider = {
                                         shouldFreezeVideoDetailPlayerBounds(
@@ -5598,7 +5597,7 @@ internal fun VideoDetailScreenStateHolder(
                                         )
                                     }
                                 }
-                                // .nestedScroll(nestedScrollConnection) // [Remove] 移除嵌套滚动，确保 Tabs 正常滑动
+                                // .nestedScroll(nestedScrollConnection) // 移除嵌套滚动，确保 Tabs 正常滑动
                         ) {
                             // 「竖屏直达」morph 期间不绘制详情 body，避免先露出简介/评论再跳竖全屏。
                             // 错误态仍展示，避免黑屏无法重试。

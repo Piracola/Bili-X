@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/BangumiPlayerScreen.kt
 package com.android.bilix.app.feature.bangumi
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter
@@ -146,7 +145,7 @@ import androidx.compose.ui.unit.sp
 /**
  * 番剧播放页面
  *
- *  [重构] 简化后的主屏幕，播放器组件已拆分到 ui/player/ 目录
+ *  简化后的主屏幕，播放器组件已拆分到 ui/player/ 目录
  */
 @OptIn(ExperimentalMaterial3Api::class)
 // ExoPlayer.Builder 与渲染器工厂属 media3 unstable API：屏幕在应用层封装后消费，opt-in 标记会级联污染导航调用方。
@@ -354,7 +353,7 @@ fun BangumiPlayerScreen(
         }
     }
 
-    //  [优化] 播放诊断监听先于加载注册，避免错过首帧事件后误报黑屏
+    // 播放诊断监听先于加载注册，避免错过首帧事件后误报黑屏
     DisposableEffect(exoPlayer) {
         fun updatePlaybackDebug(
             event: String,
@@ -667,13 +666,13 @@ fun BangumiPlayerScreen(
     }
 
     // 加载弹幕 - 在父级组件管理
-    //  [修复] 等待播放器 duration 可用后再加载弹幕，启用 Protobuf API
+    // 等待播放器 duration 可用后再加载弹幕，启用 Protobuf API
     LaunchedEffect(danmakuManager, currentCid, currentAid, danmakuEnabled, exoPlayer) {
         android.util.Log.d("BangumiPlayer", "🎯 Parent Danmaku LaunchedEffect: cid=$currentCid, aid=$currentAid, enabled=$danmakuEnabled")
         if (currentCid > 0 && danmakuEnabled) {
             danmakuManager.isEnabled = true
 
-            //  [修复] 等待播放器准备好并获取 duration (最多等待 5 秒)
+            // 等待播放器准备好并获取 duration (最多等待 5 秒)
             var durationMs = 0L
             var retries = 0
             while (durationMs <= 0 && retries < 50) {
@@ -802,10 +801,10 @@ fun BangumiPlayerScreen(
                 displayContext = displayContext,
             )
 
-            //  [修复] 离开番剧播放页时取消屏幕常亮
+            // 离开番剧播放页时取消屏幕常亮
             window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-            //  [修复] 恢复系统亮度控制，解除亮度锁定
+            // 恢复系统亮度控制，解除亮度锁定
             window?.let { w ->
                 val params = w.attributes
                 params.screenBrightness = -1f  // -1f 表示跟随系统亮度
@@ -973,7 +972,7 @@ fun BangumiPlayerScreen(
         toggleOrientation()
     }
 
-    //  [修复] 离开番剧页时恢复系统栏：横屏沉浸路径（isFullscreen=true）此前没有
+    // 离开番剧页时恢复系统栏：横屏沉浸路径（isFullscreen=true）此前没有
     //  onDispose，经小窗/深链等非返回手势路径离开会泄漏隐藏的系统栏。
     if (!view.isInEditMode) {
         DisposableEffect(Unit) {

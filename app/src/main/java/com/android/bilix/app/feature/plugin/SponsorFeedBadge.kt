@@ -1,4 +1,3 @@
-// 文件路径: feature/plugin/SponsorFeedBadge.kt
 package com.android.bilix.app.feature.plugin
 
 import android.content.Context

@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/BangumiViewModel.kt
 package com.android.bilix.app.feature.bangumi
 
 import androidx.lifecycle.ViewModel
@@ -145,13 +144,13 @@ class BangumiViewModel : ViewModel() {
     private var timelineGeneration = 0L
     private var myFollowPage = 1
     
-    //  [修复] 本地追番状态缓存
+    // 本地追番状态缓存
     // 由于 B站 PGC API 返回的 userStatus.follow 不可靠，我们使用本地缓存来覆盖
     // Key: seasonId, Value: 是否追番
     private val followStatusCache = mutableMapOf<Long, Boolean>()
     private val followStatusValueCache = mutableMapOf<Long, Int>()
     
-    //  [修复] 预加载的已追番 seasonId 集合（从"我的追番"API 获取）
+    // 预加载的已追番 seasonId 集合（从"我的追番"API 获取）
     private val followedSeasonIds = mutableSetOf<Long>()
     private var followVerificationJob: Job? = null
     private var detailRequestGeneration = 0L
@@ -470,7 +469,7 @@ class BangumiViewModel : ViewModel() {
     
     /**
      * 追番/取消追番
-     *  [修复] 成功后不再重新加载详情（因为 API 可能有延迟返回错误的 follow 状态）
+     *  成功后不再重新加载详情（因为 API 可能有延迟返回错误的 follow 状态）
      * UI 层已经做了乐观更新，只有失败时才需要刷新以恢复正确状态
      */
     fun toggleFollow(seasonId: Long, isFollowing: Boolean) {
@@ -515,7 +514,7 @@ class BangumiViewModel : ViewModel() {
             result.fold(
                 onSuccess = {
                     if (generation != detailRequestGeneration || session != ensureFollowCacheSession()) return@fold
-                    //  [修复] 成功后更新本地缓存和预加载列表
+                    // 成功后更新本地缓存和预加载列表
                     val isNowFollowing = status != BANGUMI_FOLLOW_STATUS_UNFOLLOW
                     followStatusCache[seasonId] = isNowFollowing
                     if (isNowFollowing) {
@@ -551,8 +550,7 @@ class BangumiViewModel : ViewModel() {
             )
         }
     }
-    
-    // ==========  新增功能 ==========
+    // 新增功能
     
     /**
      *  搜索番剧

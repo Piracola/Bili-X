@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/model/LiveContentModels.kt
 package com.android.bilix.app.feature.dynamic.model
 
 import kotlinx.serialization.Serializable

@@ -80,7 +80,7 @@ fun MineSideDrawer(
     onProfileClick: (Dp) -> Unit,
     onAccountSwitchClick: (() -> Unit)? = null,
     hazeState: HazeState? = null, // 毛玻璃效果状态
-    isBlurEnabled: Boolean = true, // [新增] 模糊开关状态
+    isBlurEnabled: Boolean = true,  // 模糊开关状态
     bottomOverlayHeight: Dp = AppSpacingTokens.None,
     miuixBackdrop: MiuixBackdrop? = null,
     liquidGlassEnabled: Boolean = false,

@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/SpeedSelectionPanel.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors

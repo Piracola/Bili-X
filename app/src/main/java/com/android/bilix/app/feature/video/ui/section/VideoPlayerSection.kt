@@ -1,4 +1,3 @@
-// 文件路径: feature/video/VideoPlayerSection.kt
 package com.android.bilix.app.feature.video.ui.section
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter
@@ -1180,7 +1179,7 @@ private fun VideoPlayerSectionContent(
     val longPressSpeedHintScale = playerInteractionSettings.longPressSpeedHintScale
     val longPressSpeedHintAlpha = playerInteractionSettings.longPressSpeedHintAlpha
 
-    // 📱 [优化] realResolution 现在从 playerState.videoSize 计算（见下方）
+    // realResolution 现在从 playerState.videoSize 计算（见下方）
     val doubleTapLikeEnabled = playerInteractionSettings.doubleTapLikeEnabled
     val doubleTapSeekEnabled = playerInteractionSettings.doubleTapSeekEnabled
     val portraitSwipeToFullscreenEnabled = playerInteractionSettings.portraitSwipeToFullscreenEnabled
@@ -1228,12 +1227,12 @@ private fun VideoPlayerSectionContent(
     val fixedFullscreenAspectRatio = playerInteractionSettings.fixedFullscreenAspectRatio
     val subtitleAutoPreference = playerInteractionSettings.subtitleAutoPreference
 
-    //  [新增] 双击跳转视觉反馈状态
+    // 双击跳转视觉反馈状态
     var seekFeedbackText by remember { mutableStateOf<String?>(null) }
     var seekFeedbackVisible by remember { mutableStateOf(false) }
     var seekFeedbackGeneration by remember { mutableLongStateOf(0L) }
 
-    //  [新增] 长按倍速设置和状态
+    // 长按倍速设置和状态
     val longPressSpeed = playerInteractionSettings.longPressSpeed
     val longPressSpeedLockEnabled = playerInteractionSettings.longPressSpeedLockEnabled
     val longPressSpeedLockFeedbackEnabled = playerInteractionSettings.longPressSpeedLockFeedbackEnabled
@@ -1403,7 +1402,7 @@ private fun VideoPlayerSectionContent(
         }
     }
 
-    //  [新增] 缓冲状态监听
+    // 缓冲状态监听
     var isBuffering by remember { mutableStateOf(false) }
     var bufferingStartedAtMs by remember { mutableLongStateOf(0L) }
     var foregroundRecoveryGeneration by remember { mutableIntStateOf(0) }
@@ -1541,7 +1540,7 @@ private fun VideoPlayerSectionContent(
         onToggleFullscreen = onToggleFullscreen,
     )
 
-    // 📱 [优化] 复用 VideoPlayerState 中的视频尺寸状态，避免重复监听
+    // 复用 VideoPlayerState 中的视频尺寸状态，避免重复监听
     val videoSizeState by playerState.videoSize.collectAsStateWithLifecycle()
     // Keep real first-frame readiness across detail/mini-player handoffs, without telemetry.
     val persistedRenderedFirstFrame by playerState.hasRenderedFirstFrame.collectAsStateWithLifecycle()
@@ -1584,7 +1583,7 @@ private fun VideoPlayerSectionContent(
         SideEffect { statusBarBackdrop.videoBoundsInWindow = videoBounds }
     }
 
-    // 🔒 [新增] 屏幕锁定状态（全屏时防误触）
+    // 屏幕锁定状态（全屏时防误触）
     var isScreenLocked by remember { mutableStateOf(false) }
     LaunchedEffect(isFullscreen, isInPipMode, isPortraitFullscreen, isScreenLocked) {
         if (shouldClearPlayerScreenLock(
@@ -1800,7 +1799,7 @@ private fun VideoPlayerSectionContent(
         )
     }
 
-    //  [新增] 视频翻转状态
+    // 视频翻转状态
     var isFlippedHorizontal by remember { mutableStateOf(false) }
     var isFlippedVertical by remember { mutableStateOf(false) }
     var ambientFlipSettling by remember { mutableStateOf(false) }
@@ -1914,7 +1913,7 @@ private fun VideoPlayerSectionContent(
         else -> null
     }
 
-    //  [新增] 缩放和平移状态
+    // 缩放和平移状态
     var scale by remember { mutableFloatStateOf(1f) }
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
@@ -1992,7 +1991,7 @@ private fun VideoPlayerSectionContent(
         }
     }
 
-    // [新增] 共享元素过渡支持
+    // 共享元素过渡支持
     val sharedTransitionScope = com.android.bilix.app.core.ui.LocalSharedTransitionScope.current
     val animatedVisibilityScope = com.android.bilix.app.core.ui.LocalAnimatedVisibilityScope.current
     val haptic = com.android.bilix.app.core.ui.rememberAppHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.PLAYER_GESTURES)
@@ -2528,7 +2527,7 @@ private fun VideoPlayerSectionContent(
                     "locked=$isScreenLocked controls=$showControls playing=${playerState.player.isPlaying} " +
                     "playWhenReady=${playerState.player.playWhenReady} playbackState=${playerState.player.playbackState}"
             }
-            //  [新增] 处理双指缩放/平移，并在全屏时支持双指调倍速
+            // 处理双指缩放/平移，并在全屏时支持双指调倍速
             .videoPlayerMultiTouchGestures(
                 currentPlaybackIdentity = currentPlaybackIdentity,
                 player = playerState.player,
@@ -2802,7 +2801,7 @@ private fun VideoPlayerSectionContent(
                             gestureMode = VideoGestureMode.None
                             dragStartX = -1f
                         },
-                        //  [修复点] 使用 dragAmount 而不是 change.positionChange()
+                        // 使用 dragAmount 而不是 change.positionChange()
                         onDrag = { change, dragAmount ->
                             if (shouldConsumeExclusiveLongPressSpeedDrag(
                                     isLongPressing = isLongPressing,
@@ -2851,15 +2850,15 @@ private fun VideoPlayerSectionContent(
                                 // do nothing
                             } else {
 
-                            // [修复] 累积拖动距离，用于更准确的方向判断
+                            // 累积拖动距离，用于更准确的方向判断
                             totalDragDistanceX += dragAmount.x
                             totalDragDistanceY += dragAmount.y
 
-                            // [修复] 等待累积一定距离后再确定手势类型，避免初始噪声导致误判
+                            // 等待累积一定距离后再确定手势类型，避免初始噪声导致误判
                             val minDragThreshold = 20.dp.toPx()
                             val totalDrag = kotlin.math.hypot(totalDragDistanceX, totalDragDistanceY)
                             if (gestureMode == VideoGestureMode.None && totalDrag >= minDragThreshold) {
-                                // [修复] 使用累积距离判断方向，而非单帧增量
+                                // 使用累积距离判断方向，而非单帧增量
                                 if (shouldEngageHorizontalPlayerSeek(totalDragDistanceX, totalDragDistanceY)) {
                                     gestureMode = VideoGestureMode.Seek
                                     // Lock-in haptic so landscape seek always feels responsive.
@@ -2998,7 +2997,7 @@ private fun VideoPlayerSectionContent(
                                     val deltaPercent = -totalDragDistanceY / screenHeight * gestureSensitivity
                                     val newBrightness = (startBrightness + deltaPercent).coerceIn(0f, 1f)
 
-                                    //  优化：仅在变化超过阈值时更新（减少 WindowManager 调用）
+                                    // 仅在变化超过阈值时更新（减少 WindowManager 调用）
                                     if (kotlin.math.abs(newBrightness - gesturePercent) > 0.02f) {
                                         getActivity()?.window?.attributes = getActivity()?.window?.attributes?.apply {
                                             screenBrightness = newBrightness
@@ -3893,7 +3892,7 @@ private fun VideoPlayerSectionContent(
             }
         }
 
-        // --- [优化] 视频封面逻辑 ---
+        // --- 视频封面逻辑 ---
         // 使用 isFirstFrameRendered + smooth reveal 确保只有在首帧稳定后才揭开封面，避免黑屏和硬切。
         val autoPlayOnOpenEnabled by remember(context) {
             SettingsManager.getClickToPlay(context)
@@ -4013,7 +4012,7 @@ private fun VideoPlayerSectionContent(
         }
 
         // 1. PlayerView (底层) - key 触发 graphicsLayer 强制更新
-        //  [变更] isPortraitFullscreen 已从 key 移除：退出竖屏全屏保留 PlayerView 实例，
+        // isPortraitFullscreen 已从 key 移除：退出竖屏全屏保留 PlayerView 实例，
         //  由退出瞬间的 LaunchedEffect 直接重绑 surface 恢复画面（见下方重绑 effect）。
         // Anime4K 只切换输出 Surface，不能作为 key 重建 PlayerView，否则会触发播放器恢复路径并丢失进度。
         // HDR/Dolby 必须 SurfaceView：升级到 125/126 后重建 PlayerView 才能把色彩元数据送到屏幕。
@@ -5147,7 +5146,7 @@ private fun VideoPlayerSectionContent(
             )
         }
 
-        // 🖼️ [修复] 手势指示器：仅在亮度/音量/Seek 模式显示，避免上滑全屏时误显示亮度图标
+        // 手势指示器：仅在亮度/音量/Seek 模式显示，避免上滑全屏时误显示亮度图标
         val shouldShowGestureIndicator = isGestureVisible &&
             !isInPipMode &&
             (gestureMode == VideoGestureMode.Seek ||
@@ -5291,7 +5290,7 @@ private fun VideoPlayerSectionContent(
                 .zIndex(121f),
         )
 
-        //  [新增] 双击跳转视觉反馈 (±Ns 提示)
+        // 双击跳转视觉反馈 (±Ns 提示)
         LaunchedEffect(seekFeedbackGeneration) {
             if (seekFeedbackGeneration > 0L) {
                 kotlinx.coroutines.delay(800)
@@ -5525,7 +5524,7 @@ private fun VideoPlayerSectionContent(
                     moreMenuRequested = state.moreMenuRequested,
                     player = playerState.player,
                     title = uiState.info.title,
-                    // [修复] 竖屏全屏模式下隐藏底部 Overlay，避免进度状态冲突
+                    // 竖屏全屏模式下隐藏底部 Overlay，避免进度状态冲突
                     // 手势调节音量/亮度/进度时隐藏控制栏，避免盖住中间手势 UI
                     isVisible = showControls && !suppressTransientOverlaysForTransition &&
                         !isPortraitFullscreen &&
@@ -5535,7 +5534,7 @@ private fun VideoPlayerSectionContent(
                     qualityLabels = uiState.qualityLabels,
                     qualityIds = uiState.qualityIds,
                     switchableQualityIds = uiState.switchableQualityIds,
-                    // 🔒 [新增] 屏幕锁定
+                    // 屏幕锁定
                     isScreenLocked = isScreenLocked,
                     //  [关键] 传入设置状态和调试信息
                     insightMode = playerInsightMode,
@@ -5546,7 +5545,7 @@ private fun VideoPlayerSectionContent(
                     pendingUserAction = pendingUserAction,
                     hasPendingSeekResume = pendingSeekPosition != null,
                     playerDiagnosticLoggingEnabled = playerDiagnosticLoggingEnabled,
-                    //  [新增] 传入清晰度切换状态和会员状态
+                    // 传入清晰度切换状态和会员状态
                     isQualitySwitching = uiState.isQualitySwitching,
                     isBuffering = isBuffering,
                     startupLoadingActive = showStartupLoadingIndicator,
@@ -5554,7 +5553,7 @@ private fun VideoPlayerSectionContent(
                     suppressTransientOverlaysForTransition = suppressTransientOverlaysForTransition,
                     isLoggedIn = uiState.isLoggedIn,
                     isVip = uiState.isVip,
-                    //  [新增] 弹幕开关和设置
+                    // 弹幕开关和设置
                     sponsorContributionAvailable = sponsorContributionState.showsMarkAction,
                     danmakuEnabled = danmakuEnabled,
                     danmakuComposerVisible = danmakuComposerVisible,
@@ -5595,7 +5594,7 @@ private fun VideoPlayerSectionContent(
                     //  视频比例调节
 
                     currentAspectRatio = currentAspectRatio,
-                    // 🕺 [新增] 分享功能
+                    // 分享功能
                     bvid = bvid,
                     cid = uiState.info.cid,
                     videoOwnerName = uiState.info.owner.name,
@@ -5612,12 +5611,12 @@ private fun VideoPlayerSectionContent(
                     isFlippedHorizontal = effectiveFlippedHorizontal,
                     isFlippedVertical = effectiveFlippedVertical,
                     videoScale = scale,
-                    //  [新增] CDN 线路切换
+                    // CDN 线路切换
                     currentCdnIndex = currentCdnIndex,
                     cdnCount = cdnCount,
                     cdnLineDiagnostics = cdnLineDiagnostics,
                     isCdnProbing = isCdnProbing,
-                    //  [新增] 音频模式
+                    // 音频模式
                     isAudioOnly = isAudioOnly,
                     subtitleControlState = SubtitleControlUiState(
                         trackAvailable = subtitleControlAvailability.trackAvailable,
@@ -5634,23 +5633,23 @@ private fun VideoPlayerSectionContent(
                     subtitleTracks = uiState.subtitleTracks.takeIf {
                         uiState.subtitleOwnerBvid == bvid && uiState.subtitleOwnerCid == uiState.info.cid
                     }.orEmpty(),
-                    //  [新增] 定时关闭
+                    // 定时关闭
                     sleepTimerMinutes = sleepTimerMinutes,
                     abLoopState = abLoopController.state,
                     danmakuTimeOffsetMs = danmakuManager.timeOffsetMs,
-                    // 🖼️ [新增] 视频预览图数据
+                    // 视频预览图数据
                     videoshotData = videoshotData,
-                    // 📖 [新增] 视频章节数据
+                    // 视频章节数据
                     viewPoints = viewPoints,
                     sponsorMarkers = sponsorMarkers,
                     sponsorSegmentInfo = state.sponsorSegmentInfo,
                     pbpRidgeSamples = pbpRidgeSamples,
-                    // 📱 [新增] 竖屏全屏模式
+                    // 竖屏全屏模式
                     isVerticalVideo = isVerticalVideo,
                     isSeekScrubbing = seekSliderMoving && gestureMode != VideoGestureMode.Seek,
                     isPlaybackTransitionPending = uiState.pendingPlaybackTransitionPositionMs != null,
                     highFrequencyProgressActive = isLongPressing,
-                    // [New] Codec & Audio
+                    // Codec & Audio
                     currentCodec = currentCodec,
                     availableCodecIds = remember(uiState.cachedDashVideos) {
                         com.android.bilix.app.feature.video.ui.overlay.resolvePiliAvailableCodecIds(uiState.cachedDashVideos)
@@ -5665,19 +5664,19 @@ private fun VideoPlayerSectionContent(
                     videoEnhancementAlgorithm = anime4kConfig.algorithm,
                     anime4kPreset = anime4kConfig.preset,
                     fsrSharpness = anime4kConfig.fsrSharpness,
-                    // [New] AI Audio
+                    // AI Audio
                     aiAudioInfo = uiState.aiAudio,
                     currentAudioLang = uiState.currentAudioLang,
-                    // 👀 [新增] 在线观看人数
+                    // 在线观看人数
                     onlineCount = uiState.onlineCount,
-                    // 🔁 [新增] 播放模式
+                    // 播放模式
                     currentPlayMode = currentPlayMode,
                     endDrawerVisible = showEndDrawer,
                     endDrawerInitialTab = endDrawerInitialTab,
                     endDrawerReservedWidth = endDrawerReservedWidthDp.dp,
                     endDrawerCloseProgress = endDrawerCloseProgress,
                     endDrawerReservedWidthProvider = endDrawerReservedWidthProvider,
-                    // [新增] 侧边栏抽屉数据与交互
+                    // 侧边栏抽屉数据与交互
                     relatedVideos = relatedVideos,
                     ugcSeason = ugcSeason,
                     aiSummary = uiState.aiSummary,
@@ -5775,7 +5774,7 @@ private fun VideoPlayerSectionContent(
                         aspectRatioSession.select(safeRatio)
                         scope.launch { aspectRatioSession.saveIfRemembered(context, safeRatio) }
                     },
-                    //  [新增] 视频设置面板回调
+                    // 视频设置面板回调
                     onReloadVideo = onReloadVideo,
                     onFlipHorizontal = {
                         if (navigationHdrSurfaceRequired) {
@@ -5796,7 +5795,7 @@ private fun VideoPlayerSectionContent(
                             panY = 0f
                         }
                     },
-                    //  [新增] 画质切换（用于设置面板）
+                    // 画质切换（用于设置面板）
                     onQualityChange = { qid ->
                         onQualityChange(qid)
                     },
@@ -5821,10 +5820,10 @@ private fun VideoPlayerSectionContent(
                     onSetAbLoopPointB = abLoopController.setPointB,
                     onClearAbLoop = abLoopController.clear,
                     onPortraitFullscreen = onPortraitFullscreen,
-                    // 📲 [新增] 小窗模式
-                    // 📲 [新增] 小窗模式
+                    // 小窗模式
+                    // 小窗模式
                     onPipClick = onPipClick,
-                    //  [新增] 拖动进度条开始时清除弹幕
+                    // 拖动进度条开始时清除弹幕
                     onSeekStart = { danmakuManager.prepareForSeekScrub() },
                     onSeekDragStart = { position ->
                         sharedSeekSession = startPlaybackSeekInteraction(
@@ -5843,7 +5842,7 @@ private fun VideoPlayerSectionContent(
                         sharedSeekSession = cancelPlaybackSeekInteraction(sharedSeekSession)
                         danmakuManager.cancelSeekScrub()
                     },
-                    //  [加固] 显式同步弹幕到新进度，避免某些设备 seek 回调时机差导致短暂不同步
+                    // 显式同步弹幕到新进度，避免某些设备 seek 回调时机差导致短暂不同步
                     onSeekTo = { commitExplicitSeek(it) },
                     onChapterSeekTo = { commitExplicitSeek(it, seekExactly = true) },
                     progressDisplayOverridePositionProvider = { resolveProgressDisplayOverridePositionMs(
@@ -5875,7 +5874,6 @@ private fun VideoPlayerSectionContent(
                         anime4kPlugin?.setFsrSharpness(sharpness)
                     },
                     onAudioLangChange = onAudioLangChange,
-                    // [New]
                     onSaveCover = onSaveCover,
                     onCaptureScreenshot = {
                         val playerView = playerViewRef
@@ -5996,7 +5994,7 @@ private fun VideoPlayerSectionContent(
             )
         }
 
-    // [新增] 返回时的触感反馈
+    // 返回时的触感反馈
     val haptic = com.android.bilix.app.core.ui.rememberAppHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.PLAYER_GESTURES)
 
     // 拦截系统返回事件 (仅在全屏时拦截：锁屏时提示先解锁，未锁屏时退出全屏；非全屏交给系统预测性返回)

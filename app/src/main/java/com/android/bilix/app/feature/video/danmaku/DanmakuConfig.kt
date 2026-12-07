@@ -1,4 +1,3 @@
-// 文件路径: feature/video/danmaku/DanmakuConfig.kt
 package com.android.bilix.app.feature.video.danmaku
 
 import android.graphics.Typeface
@@ -37,7 +36,7 @@ class DanmakuConfig {
     // 行高倍率
     var lineHeight = DANMAKU_DEFAULT_LINE_HEIGHT
     
-    // [问题9修复] 描边设置
+    // 描边设置
     var strokeEnabled = true  // 默认开启描边
     var strokeWidth = DANMAKU_DEFAULT_STROKE_WIDTH  // 描边宽度（dp），与字号使用同一系统密度
     var textColor = 0 // 0=保持原色；非 0=统一覆盖弹幕颜色
@@ -54,13 +53,13 @@ class DanmakuConfig {
     // 海量模式：适当增加轨道数量
     var massiveMode = false
     
-    // [新增] 合并重复弹幕
+    // 合并重复弹幕
     var mergeDuplicates = true
     var duplicateMergeWindowMs = DANMAKU_DEFAULT_DUPLICATE_MERGE_WINDOW_MS
     var duplicateMergeCountThreshold = DANMAKU_DEFAULT_DUPLICATE_MERGE_COUNT_THRESHOLD
     var duplicateSuppressThreshold = 0
 
-    // [新增] 类型屏蔽（与 B 站 blockxxx 语义对齐，true=显示/不屏蔽）
+    // 类型屏蔽（与 B 站 blockxxx 语义对齐，true=显示/不屏蔽）
     var allowScroll = true
     var allowTop = true
     var allowBottom = true

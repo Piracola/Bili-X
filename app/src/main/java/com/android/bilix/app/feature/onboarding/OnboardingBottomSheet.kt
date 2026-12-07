@@ -1,4 +1,3 @@
-// 文件路径: feature/onboarding/OnboardingBottomSheet.kt
 package com.android.bilix.app.feature.onboarding
 
 import com.android.bilix.app.core.ui.AppContentColors

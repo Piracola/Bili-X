@@ -1,4 +1,3 @@
-// 文件路径: feature/settings/SettingsViewModel.kt
 package com.android.bilix.app.feature.settings
 
 import android.app.Application
@@ -99,7 +98,7 @@ data class SettingsUiState(
     val videoSharedTransitionSpeed: VideoSharedTransitionSpeed = VideoSharedTransitionSpeed.STANDARD,
     val videoSharedTransitionCustomDurationMillis: Int =
         VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS,
-    val smartVisualGuardEnabled: Boolean = false, // [Retired] 智能流畅优先已下线
+    val smartVisualGuardEnabled: Boolean = false, // 智能流畅优先已下线
     val cacheSize: String = "计算中…",
     val cacheBreakdown: CacheUtils.CacheBreakdown? = null,  //  详细缓存统计
     val installedApkSha256: String? = null,
@@ -115,7 +114,7 @@ data class SettingsUiState(
     //  空降助手
     val sponsorBlockEnabled: Boolean = false,
     val sponsorBlockAutoSkip: Boolean = true,
-    // [新增] 触感反馈
+    // 触感反馈
     val hapticFeedbackEnabled: Boolean = true,
     val topBarLiquidGlassEnabled: Boolean = false,
     val homeSearchLiquidGlassEnabled: Boolean = false,
@@ -126,10 +125,10 @@ data class SettingsUiState(
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
         BottomBarSearchLayoutMode.FULL_DOCK,
     val androidNativeLiquidGlassEnabled: Boolean = true,
-    // [New] 平板导航模式
+    // 平板导航模式
     val tabletUseSidebar: Boolean = false,
     val isHeaderCollapseEnabled: Boolean = true,
-    val gridColumnCount: Int = 0, // [New]
+    val gridColumnCount: Int = 0,
     val homeFeedCardWidthPreset: HomeFeedCardWidthPreset = HomeFeedCardWidthPreset.AUTO
 ) {
     val isLiquidGlassEnabled: Boolean
@@ -179,7 +178,7 @@ data class ExtraSettings(
     val videoSharedTransitionSpeed: VideoSharedTransitionSpeed,
     val videoSharedTransitionCustomDurationMillis: Int,
     val smartVisualGuardEnabled: Boolean,
-    val hapticFeedbackEnabled: Boolean, // [Restored]
+    val hapticFeedbackEnabled: Boolean,
     val topBarLiquidGlassEnabled: Boolean = false,
     val homeSearchLiquidGlassEnabled: Boolean = false,
     val bottomBarLiquidGlassEnabled: Boolean = true,
@@ -189,9 +188,9 @@ data class ExtraSettings(
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
         BottomBarSearchLayoutMode.FULL_DOCK,
     val androidNativeLiquidGlassEnabled: Boolean = true,
-    val tabletUseSidebar: Boolean, // [New]
+    val tabletUseSidebar: Boolean,
     val isHeaderCollapseEnabled: Boolean,
-    val gridColumnCount: Int, // [New]
+    val gridColumnCount: Int,
     val homeFeedCardWidthPreset: HomeFeedCardWidthPreset
 )
 
@@ -253,8 +252,8 @@ private data class BaseSettings(
     val cardTransitionEnabled: Boolean, //  卡片过渡动画
     val videoSharedTransitionSpeed: VideoSharedTransitionSpeed,
     val videoSharedTransitionCustomDurationMillis: Int,
-    val smartVisualGuardEnabled: Boolean, // [New]
-    val hapticFeedbackEnabled: Boolean, // [新增]
+    val smartVisualGuardEnabled: Boolean,
+    val hapticFeedbackEnabled: Boolean,
     val topBarLiquidGlassEnabled: Boolean,
     val homeSearchLiquidGlassEnabled: Boolean,
     val bottomBarLiquidGlassEnabled: Boolean,
@@ -262,9 +261,9 @@ private data class BaseSettings(
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode,
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode,
     val androidNativeLiquidGlassEnabled: Boolean,
-    val tabletUseSidebar: Boolean, // [New]
+    val tabletUseSidebar: Boolean,
     val isHeaderCollapseEnabled: Boolean,
-    val gridColumnCount: Int, // [New]
+    val gridColumnCount: Int,
     val homeFeedCardWidthPreset: HomeFeedCardWidthPreset
 )
 
@@ -359,7 +358,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val _diagnosticsState = MutableStateFlow(DiagnosticsState())
     private var diagnosticsLoadJob: Job? = null
 
-    //  [核心修复] 分步合并，解决 combine 参数限制报错
+    // 分步合并，解决 combine 参数限制报错
     // 第 1 步：合并前 4 个设置
     private val coreSettingsFlow = combine(
         SettingsManager.getUiStyle(context).asAnyFlow(),
@@ -431,12 +430,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getBottomBarFloating(context).asAnyFlow(),
         SettingsManager.getBottomBarLabelMode(context).asAnyFlow(),
         SettingsManager.getDisplayMode(context).asAnyFlow(),
-        SettingsManager.getCardAnimationEnabled(context).asAnyFlow(), // [Restored]
+        SettingsManager.getCardAnimationEnabled(context).asAnyFlow(),
         SettingsManager.getCardTransitionEnabled(context).asAnyFlow(),
         SettingsManager.getVideoSharedTransitionSpeed(context).asAnyFlow(),
         SettingsManager.getVideoSharedTransitionCustomDurationMillis(context).asAnyFlow(),
-        SettingsManager.getSmartVisualGuardEnabled(context).asAnyFlow(), // [New]
-        SettingsManager.getHapticFeedbackEnabled(context).asAnyFlow(), // [新增]
+        SettingsManager.getSmartVisualGuardEnabled(context).asAnyFlow(),
+        SettingsManager.getHapticFeedbackEnabled(context).asAnyFlow(),
         SettingsManager.getTopBarLiquidGlassEnabled(context).asAnyFlow(),
         SettingsManager.getHomeSearchLiquidGlassEnabled(context).asAnyFlow(),
         SettingsManager.getBottomBarLiquidGlassEnabled(context).asAnyFlow(),
@@ -444,9 +443,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getBottomBarSearchAutoExpandMode(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchLayoutMode(context).asAnyFlow(),
         SettingsManager.getAndroidNativeLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getTabletUseSidebar(context).asAnyFlow(), // [New]
+        SettingsManager.getTabletUseSidebar(context).asAnyFlow(),
         SettingsManager.getHeaderCollapseEnabled(context).asAnyFlow(),
-        SettingsManager.getGridColumnCount(context).asAnyFlow(), // [New]
+        SettingsManager.getGridColumnCount(context).asAnyFlow(),
         SettingsManager.getHomeFeedCardWidthPreset(context).asAnyFlow()
     ) { values ->
         val isBottomBarFloating = values[0] as Boolean
@@ -539,7 +538,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             videoSharedTransitionSpeed = ui2.vsts,
             videoSharedTransitionCustomDurationMillis = ui2.vstcdm,
             smartVisualGuardEnabled = ui2.svg,
-            hapticFeedbackEnabled = ui2.h, // [新增]
+            hapticFeedbackEnabled = ui2.h,
             topBarLiquidGlassEnabled = ui2.tlg,
             homeSearchLiquidGlassEnabled = ui2.hslg,
             bottomBarLiquidGlassEnabled = ui2.blg,
@@ -547,9 +546,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode = ui2.bbsam,
             bottomBarSearchLayoutMode = ui2.bbslm,
             androidNativeLiquidGlassEnabled = ui2.anlg,
-            tabletUseSidebar = ui2.tus, // [New]
+            tabletUseSidebar = ui2.tus,
             isHeaderCollapseEnabled = ui2.hc,
-            gridColumnCount = ui2.gcc, // [New]
+            gridColumnCount = ui2.gcc,
             homeFeedCardWidthPreset = ui2.hfcwp,
             headerBlurEnabled = false, // 暂存，将在下一步合并
             progressiveTopBlurEnabled = true, // 暂存
@@ -642,7 +641,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             videoSharedTransitionCustomDurationMillis =
                 extra.videoSharedTransitionCustomDurationMillis,
             smartVisualGuardEnabled = extra.smartVisualGuardEnabled,
-            hapticFeedbackEnabled = extra.hapticFeedbackEnabled, // [新增]
+            hapticFeedbackEnabled = extra.hapticFeedbackEnabled,
             topBarLiquidGlassEnabled = extra.topBarLiquidGlassEnabled,
             homeSearchLiquidGlassEnabled = extra.homeSearchLiquidGlassEnabled,
             bottomBarLiquidGlassEnabled = extra.bottomBarLiquidGlassEnabled,
@@ -650,9 +649,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode = extra.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = extra.bottomBarSearchLayoutMode,
             androidNativeLiquidGlassEnabled = extra.androidNativeLiquidGlassEnabled,
-            tabletUseSidebar = extra.tabletUseSidebar, // [New]
+            tabletUseSidebar = extra.tabletUseSidebar,
             isHeaderCollapseEnabled = extra.isHeaderCollapseEnabled,
-            gridColumnCount = extra.gridColumnCount, // [New]
+            gridColumnCount = extra.gridColumnCount,
             homeFeedCardWidthPreset = extra.homeFeedCardWidthPreset
         )
 
@@ -709,7 +708,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             videoSharedTransitionCustomDurationMillis =
                 settings.videoSharedTransitionCustomDurationMillis,
             smartVisualGuardEnabled = settings.smartVisualGuardEnabled,
-            hapticFeedbackEnabled = settings.hapticFeedbackEnabled, // [新增]
+            hapticFeedbackEnabled = settings.hapticFeedbackEnabled,
             topBarLiquidGlassEnabled = settings.topBarLiquidGlassEnabled,
             homeSearchLiquidGlassEnabled = settings.homeSearchLiquidGlassEnabled,
             bottomBarLiquidGlassEnabled = settings.bottomBarLiquidGlassEnabled,
@@ -717,9 +716,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode = settings.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = settings.bottomBarSearchLayoutMode,
             androidNativeLiquidGlassEnabled = settings.androidNativeLiquidGlassEnabled,
-            tabletUseSidebar = settings.tabletUseSidebar, // [New]
+            tabletUseSidebar = settings.tabletUseSidebar,
             isHeaderCollapseEnabled = settings.isHeaderCollapseEnabled,
-            gridColumnCount = settings.gridColumnCount, // [New]
+            gridColumnCount = settings.gridColumnCount,
             homeFeedCardWidthPreset = settings.homeFeedCardWidthPreset,
 
             cacheSize = cache.first,
@@ -748,7 +747,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     // --- 功能方法 ---
 
-    //  优化：同时获取缓存大小和详细统计
+    // 同时获取缓存大小和详细统计
     fun refreshCacheSize() {
         viewModelScope.launch { 
             val breakdown = CacheUtils.getCacheBreakdown(context)
@@ -917,7 +916,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             )
         }
     }
-    //  [新增] 手势灵敏度和主题色
+    // 手势灵敏度和主题色
     fun setGestureSensitivity(value: Float) { viewModelScope.launch { SettingsManager.setGestureSensitivity(context, value) } }
     fun setThemeColorIndex(index: Int) { 
         viewModelScope.launch { 
@@ -925,7 +924,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    //  [新增] 切换应用图标
+    // 切换应用图标
     fun setAppIcon(iconKey: String) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val normalizedIconKey = normalizeAppIconKey(iconKey)
@@ -955,10 +954,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    //  [新增] 切换底栏样式
+    // 切换底栏样式
     fun toggleBottomBarFloating(value: Boolean) { viewModelScope.launch { SettingsManager.setBottomBarFloating(context, value) } }
     
-    //  [新增] 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
+    // 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
     fun setBottomBarLabelMode(mode: Int) { viewModelScope.launch { SettingsManager.setBottomBarLabelMode(context, mode) } }
     
 
@@ -1010,10 +1009,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
     fun setBlurIntensity(intensity: BlurIntensity) { viewModelScope.launch { SettingsManager.setBlurIntensity(context, intensity) } }  //  模糊强度设置
     
-    //  [新增] 卡片进场动画开关
+    // 卡片进场动画开关
     fun toggleCardAnimation(value: Boolean) { viewModelScope.launch { SettingsManager.setCardAnimationEnabled(context, value) } }
     
-    //  [新增] 卡片过渡动画开关
+    // 卡片过渡动画开关
     fun toggleCardTransition(value: Boolean) { viewModelScope.launch { SettingsManager.setCardTransitionEnabled(context, value) } }
 
     fun toggleLiveSurfaceCardTransition(value: Boolean) {
@@ -1046,7 +1045,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
     
-    //  [新增] 首页展示模式
+    // 首页展示模式
     fun setDisplayMode(mode: Int) { 
         viewModelScope.launch { 
             // 兼容旧的 shared preferences
@@ -1065,17 +1064,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         } 
     }
     
-    //  [新增] 实验性功能
+    // 实验性功能
     fun toggleAuto1080p(value: Boolean) { viewModelScope.launch { SettingsManager.setAuto1080p(context, value) } }
     fun toggleAutoSkipOpEd(value: Boolean) { viewModelScope.launch { SettingsManager.setAutoSkipOpEd(context, value) } }
     fun togglePrefetchVideo(value: Boolean) { viewModelScope.launch { SettingsManager.setPrefetchVideo(context, value) } }
     fun toggleDoubleTapLike(value: Boolean) { viewModelScope.launch { SettingsManager.setDoubleTapLike(context, value) } }
     
-    //  [新增] 空降助手
+    // 空降助手
     fun toggleSponsorBlock(value: Boolean) { viewModelScope.launch { SettingsManager.setSponsorBlockEnabled(context, value) } }
     fun toggleSponsorBlockAutoSkip(value: Boolean) { viewModelScope.launch { SettingsManager.setSponsorBlockAutoSkip(context, value) } }
     
-    // [New] Splash Screen
+    // Splash Screen
     fun toggleSplashEnabled(value: Boolean) { viewModelScope.launch { SettingsManager.setSplashEnabled(context, value) } }
     fun toggleSplashRandomEnabled(value: Boolean) { viewModelScope.launch { SettingsManager.setSplashRandomEnabled(context, value) } }
     fun toggleSplashIconAnimationEnabled(value: Boolean) {
@@ -1085,7 +1084,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    // [New] 触感反馈
+    // 触感反馈
     fun toggleHapticFeedback(value: Boolean) { viewModelScope.launch { SettingsManager.setHapticFeedbackEnabled(context, value) } }
     
     fun toggleBottomBarSearch(enabled: Boolean) {
@@ -1113,14 +1112,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    // [New] 平板导航模式
+    // 平板导航模式
     fun toggleTabletUseSidebar(value: Boolean) {
         viewModelScope.launch {
             SettingsManager.setTabletUseSidebar(context, value)
         }
     }
 
-    // [New] 网格列数
+    // 网格列数
     fun setGridColumnCount(count: Int) {
         viewModelScope.launch {
             SettingsManager.setGridColumnCount(context, count)

@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/InputOverlayLayoutPolicy.kt
 package com.android.bilix.app.feature.video.ui.components
 
 /**

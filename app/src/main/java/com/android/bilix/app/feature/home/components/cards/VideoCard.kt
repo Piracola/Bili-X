@@ -614,7 +614,7 @@ internal fun ElegantVideoCard(
     isQuickReturningFromVideoDetail: Boolean = false,
     scrollLiteModeEnabled: Boolean = false,
     showPublishTime: Boolean = false,   //  是否显示发布时间（搜索结果用）
-    isDataSaverActive: Boolean = false, // 🚀 [性能优化] 从父级传入，避免每个卡片重复计算
+    isDataSaverActive: Boolean = false,  // 从父级传入，避免每个卡片重复计算
     preferLowQualityCover: Boolean = false,
     coverRequestSpec: HomeCoverRequestSpec? = null,
     glassEnabled: Boolean = true,
@@ -645,11 +645,11 @@ internal fun ElegantVideoCard(
     showOnlineCount: Boolean = false,
     upFollowerCount: Int? = null,
     upVideoCount: Int? = null,
-    onDismiss: (() -> Unit)? = null,    //  [新增] 删除/过滤回调（长按触发）
-    onWatchLater: (() -> Unit)? = null,  //  [新增] 稍后再看回调
-    onUnfavorite: (() -> Unit)? = null,  //  [新增] 取消收藏回调
-    dismissMenuText: String = "不感兴趣", //  [新增] 自定义长按菜单删除文案
-    onLongClick: ((VideoItem) -> Unit)? = null, // [Feature] Long Press Preview
+    onDismiss: (() -> Unit)? = null,  // 删除/过滤回调（长按触发）
+    onWatchLater: (() -> Unit)? = null,  // 稍后再看回调
+    onUnfavorite: (() -> Unit)? = null,  // 取消收藏回调
+    dismissMenuText: String = "不感兴趣",  // 自定义长按菜单删除文案
+    onLongClick: ((VideoItem) -> Unit)? = null, // Long Press Preview
     onUpClick: ((Long) -> Unit)? = null,
     singleColumn: Boolean = false,
     cardWidthDp: Float? = null,
@@ -1011,7 +1011,7 @@ internal fun ElegantVideoCard(
 
     // No popup anchor or menu content is composed until the first open.
     var menuState by remember(video.bvid, video.cid) { mutableStateOf<VideoCardMenuState?>(null) }
-    //  [新增] 确认对话框状态
+    // 确认对话框状态
     var showUnfavoriteDialog by remember { mutableStateOf(false) }
 
     val coverContentScale = resolveHomeFeedCoverContentScale(coverAspectRatio)
@@ -1202,7 +1202,7 @@ internal fun ElegantVideoCard(
     }
 
     //  记录卡片位置（非 Compose State，避免滚动时触发高频重组）
-    //  [性能优化] 存储 LayoutCoordinates 引用而非 Rect，boundsInRoot() 仅在交互时惰性计算，
+    // 存储 LayoutCoordinates 引用而非 Rect，boundsInRoot() 仅在交互时惰性计算，
     //  避免滚动期间每帧 4 次坐标树遍历开销。
     val cardCoordsRef = remember { object { var value: LayoutCoordinates? = null } }
     val nativeCardCoordsRef = remember { object { var value: LayoutCoordinates? = null } }
@@ -1473,7 +1473,7 @@ internal fun ElegantVideoCard(
                 motionTier = motionTier,
                 coordinateWithSharedTransition = coordinateEnterWithTransition
             )
-            //  [新增] 记录卡片位置（仅存引用，boundsInRoot() 在交互时惰性计算）
+            // 记录卡片位置（仅存引用，boundsInRoot() 在交互时惰性计算）
             .onPlaced { coordinates ->
                 cardCoordsRef.value = coordinates
             }
@@ -1608,7 +1608,7 @@ internal fun ElegantVideoCard(
 
                     .clip(cardShellShape)
             ) {
-        //  [性能优化] 封面圆角形状缓存（避免重组时重复创建）
+        // 封面圆角形状缓存（避免重组时重复创建）
         val coverShape = remember(cardCornerRadius) {
             AppShapes.topRounded(cardCornerRadius)
         }
@@ -1699,7 +1699,7 @@ internal fun ElegantVideoCard(
                     } else Modifier
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                //  [交互优化] 封面区域：点击跳转，右键复用长按菜单
+                // 封面区域：点击跳转，右键复用长按菜单
                 .then(coverSecondaryClickModifier)
                 .pointerInput(isLongPressEnabled, onLongClick, onDismiss, onWatchLater, onUnfavorite, sourceEnabled, sourceInteraction) {
                     val hasPreviewAction = isLongPressEnabled && onLongClick != null

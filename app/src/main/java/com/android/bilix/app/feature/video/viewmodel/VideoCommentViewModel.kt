@@ -126,17 +126,17 @@ data class CommentUiState(
     // 排序状态
     val sortMode: CommentSortMode = CommentSortMode.HOT,
     val upMid: Long = 0,  // UP 主 mid，用于标识评论身份
-    // [新增] 评论交互状态
+    // 评论交互状态
     val isSending: Boolean = false,
     val replyTarget: ReplyItem? = null,  // 回复目标评论（为空则是一级评论）
     val composerDrafts: CommentComposerDraftState = CommentComposerDraftState(),
     val likedComments: ImmutableSet<Long> = persistentSetOf(),  // 已点赞的评论 rpid 集合
     val hatedComments: ImmutableSet<Long> = persistentSetOf(),   // 已点踩的评论 rpid 集合
-    // [新增] 删除与动画状态
+    // 删除与动画状态
     val dissolvingIds: ImmutableSet<Long> = persistentSetOf(), // 正在播放消散动画的评论 ID
-    // [新增] 当前登录用户 Mid (直接暴露以便 UI 判断是否显示删除按钮)
+    // 当前登录用户 Mid (直接暴露以便 UI 判断是否显示删除按钮)
     val currentMid: Long = 0,
-    // [新增] 评论输入控制
+    // 评论输入控制
     val rootInputHint: String = "进来唠会嗑呗~",
     val childInputHint: String = "回复一下吧~",
     val canInputComment: Boolean = true,
@@ -144,7 +144,7 @@ data class CommentUiState(
     val pinnedReplyIds: ImmutableSet<Long> = persistentSetOf(),
     val grpcNextOffset: String? = null,
     val mainListContinuation: CommentMainListContinuation? = null,
-    // [新增] 评论反诈检测状态
+    // 评论反诈检测状态
     val isDetectingFraud: Boolean = false,
     val fraudDetectResult: CommentFraudStatus? = null,
     val fraudDetectRpid: Long = 0  // 被检测的评论 rpid
@@ -171,7 +171,7 @@ data class SubReplyUiState(
     val retryRequest: SubReplyPageRequest? = null,
     val conversationAnchor: ReplyItem? = null,
     val targetReplyId: Long = 0,
-    // [新增] 消散动画状态
+    // 消散动画状态
     val dissolvingIds: ImmutableSet<Long> = persistentSetOf()
 ) {
     val threadRootId: Long
@@ -225,7 +225,7 @@ internal fun shouldStartRoutedSubReplyOpen(
     return rootReplyId > 0L && currentAid > 0L
 }
 
-// [新增] 全量评论搜索加载状态
+// 全量评论搜索加载状态
 data class FullCommentSearchUiState(
     val isLoading: Boolean = false,
     val loadedCount: Int = 0,
@@ -266,7 +266,7 @@ class VideoCommentViewModel : ViewModel() {
     private val _subReplyState = MutableStateFlow(SubReplyUiState())
     val subReplyState = _subReplyState.filteredSubReplies(viewModelScope)
 
-    // [新增] 评论反诈检测事件流（one-shot event）
+    // 评论反诈检测事件流（one-shot event）
     private val _fraudEvent = MutableSharedFlow<CommentDetailFraudResult>(extraBufferCapacity = 1)
     val fraudEvent = _fraudEvent.asSharedFlow()
 
@@ -279,7 +279,7 @@ class VideoCommentViewModel : ViewModel() {
     //  存储原始评论列表（未经筛选），用于筛选切换
     private var allReplies: List<ReplyItem> = emptyList()
 
-    // [新增] 全量评论搜索：把整个评论区分页拉完后供搜索面板本地过滤
+    // 全量评论搜索：把整个评论区分页拉完后供搜索面板本地过滤
     private val _fullSearchState = MutableStateFlow(FullCommentSearchUiState())
     val fullSearchState = _fullSearchState.asStateFlow()
     private val _fullSearchReplies = MutableStateFlow<List<ReplyItem>>(emptyList())
@@ -381,7 +381,7 @@ class VideoCommentViewModel : ViewModel() {
     ) {
         android.util.Log.d("CommentVM", " init called with aid=$aid, upMid=$upMid, currentAid=$currentAid, type=$commentType")
         if (currentAid == aid && (upMid == 0L || _commentState.value.upMid == upMid) && currentSubject.type == commentType) {
-            // [修复] 即使视频相同，也刷新 currentMid（防止登录状态变化后不更新）
+            // 即使视频相同，也刷新 currentMid（防止登录状态变化后不更新）
             refreshCurrentMid()
             allReplies = sentReplies.merge(allReplies)
             val mergedReplies = allReplies.toImmutableList()
@@ -441,7 +441,7 @@ class VideoCommentViewModel : ViewModel() {
         if (fullSearchWork.hasConsumers) loadAllCommentsForSearch()
     }
     
-    // [新增] 刷新当前登录用户 mid
+    // 刷新当前登录用户 mid
     fun refreshCurrentMid() {
         val myMid = com.android.bilix.app.core.store.TokenManager.midCache ?: 0L
         _commentState.update { current ->
@@ -666,7 +666,7 @@ class VideoCommentViewModel : ViewModel() {
         commentLoadJob = viewModelScope.launch { session.run() }
     }
 
-    // --- [新增] 全量评论加载（供评论区搜索/充电评论过滤） ---
+    // --- 全量评论加载（供评论区搜索/充电评论过滤） ---
 
     fun setFullCommentSearchConsumer(owner: Any, active: Boolean) {
         fullSearchWork.updateConsumer(owner, active)
@@ -1249,7 +1249,7 @@ class VideoCommentViewModel : ViewModel() {
         }.ifEmpty { listOf(anchorReply) }.distinctBy { it.rpid }
     }
     
-    // --- [新增] 评论交互逻辑 ---
+    // --- 评论交互逻辑 ---
     
     fun sendComment(
         message: String,
@@ -1278,7 +1278,7 @@ class VideoCommentViewModel : ViewModel() {
         val sentDraft = currentState.composerDrafts.drafts[commentComposerDraftKey(sendDraftReplyRpid)]
         
         viewModelScope.launch {
-            // [修复] 正确计算 root ID
+            // 正确计算 root ID
             // 如果是在二级评论页回复，root 为当前二级评论页的根评论 ID
             // 如果是一级评论页回复某评论，root 为该评论 ID
             // 如果是直接发表评论，root 为 0
@@ -1576,7 +1576,7 @@ class VideoCommentViewModel : ViewModel() {
         }
     }
 
-    // --- [新增] 评论反诈检测 ---
+    // --- 评论反诈检测 ---
 
     /**
      * 启动评论反诈后台检测
@@ -1632,7 +1632,7 @@ class VideoCommentViewModel : ViewModel() {
         }
     }
 
-    // --- [新增] 删除动画逻辑 ---
+    // --- 删除动画逻辑 ---
 
     /**
      * 开始删除动画
@@ -1694,7 +1694,7 @@ class VideoCommentViewModel : ViewModel() {
     }
     
     /**
-     * [新增] 开始二级评论消散动画
+     *  开始二级评论消散动画
      */
     fun startSubDissolve(rpid: Long) {
         _subReplyState.update { current ->
@@ -1703,7 +1703,7 @@ class VideoCommentViewModel : ViewModel() {
     }
     
     /**
-     * [新增] 删除二级评论（动画完成后调用）
+     *  删除二级评论（动画完成后调用）
      */
     fun deleteSubComment(rpid: Long) = requestDelete(rpid, subReply = true)
 
