@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -326,15 +325,13 @@ internal fun AdaptiveAlertDialog(
                 return@popupScene
             }
             AppAlertDialogRenderer.MATERIAL_ALERT -> {
-                // MD3 的 AlertDialog 标题槽取 headlineSmall（24sp），与 Miuix 原生路径的
-                // titleMedium（16sp）不一致；这里显式把标题槽字阶压到与另两条路径同一个取值。
-                val md3TitleRole = MaterialTheme.typography.titleMedium
+                // 四条渲染路径（MD3 / MIUI X 自绘 / MIUI X 原生 / 液态玻璃）一律取 titleMedium：
+                // 16sp、24sp 行高，字重跟随全局字重档位，不硬写任何字重。
+                // MD3 的标题槽默认是 headlineSmall 的派生值（库内钳到 20sp / 26sp），这里压到同一角色才对得上 MIUI X。
                 val md3TitleContent: (@Composable () -> Unit)? = title?.let { rawTitle ->
                     @Composable {
                         ProvideAppTextStyle(
-                            style = md3TitleRole.copy(
-                                fontWeight = resolveAppDialogTitleWeight(md3TitleRole.fontWeight)
-                            )
+                            style = MaterialTheme.typography.titleMedium
                         ) { rawTitle() }
                     }
                 }
@@ -364,15 +361,6 @@ internal fun AdaptiveAlertDialog(
         }
     }
 }
-
-/**
- * 弹窗标题字重：跟随全局字重档位（`AppFontWeightPreset`）。档位为「跟随默认」时不覆盖
- * 任何槽位，Material 的 titleMedium 因此是 Normal；16sp 的标题若和正文一样轻会失去层级，
- * 所以这一档用 Medium 保底。三处渲染（MD3 / MIUI X 自绘 / MIUI X 原生）都过这个函数，
- * 任何档位下两条路径取值一致，用户选「半粗 / 粗体」也照样生效。
- */
-internal fun resolveAppDialogTitleWeight(roleWeight: FontWeight): FontWeight =
-    if (roleWeight == FontWeight.Normal) FontWeight.Medium else roleWeight
 
 @Composable
 private fun MiuixAlertDialogBody(
@@ -407,11 +395,7 @@ private fun MiuixAlertDialogBody(
                 contentAlignment = Alignment.Center
             ) {
                 ProvideAppTextStyle(
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = resolveAppDialogTitleWeight(
-                            MaterialTheme.typography.titleMedium.fontWeight
-                        )
-                    )
+                    style = MaterialTheme.typography.titleMedium
                 ) {
                     title()
                 }
@@ -477,9 +461,7 @@ private fun NativeMiuixAlertDialogBody(
         }
         title?.let {
             NativeMiuixDialogTextSlot(
-                style = typography.title4.copy(
-                    fontWeight = resolveAppDialogTitleWeight(typography.title4.fontWeight)
-                ),
+                style = typography.title4,
                 color = top.yukonga.miuix.kmp.layout.DialogDefaults.titleColor(),
                 content = it,
             )

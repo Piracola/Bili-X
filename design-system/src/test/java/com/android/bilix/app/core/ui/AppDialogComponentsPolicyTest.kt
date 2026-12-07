@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui
 
-import androidx.compose.ui.text.font.FontWeight
 import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,17 +13,6 @@ class AppDialogComponentsPolicyTest {
         val policy = resolveDialogActionLayoutPolicy()
 
         assertFalse(policy.expandToContainer)
-    }
-
-    @Test
-    fun `dialog title weight follows the global preset with a medium floor`() {
-        // 档位「跟随默认」不覆盖槽位：Material 的 titleMedium 是 Normal，用 Medium 保底；
-        // Miuix 的 title4 本身即 Medium，两条路径经同一函数后同值。
-        assertEquals(FontWeight.Medium, resolveAppDialogTitleWeight(FontWeight.Normal))
-        assertEquals(FontWeight.Medium, resolveAppDialogTitleWeight(FontWeight.Medium))
-        // 用户选「半粗 / 粗体」时原样生效。
-        assertEquals(FontWeight.SemiBold, resolveAppDialogTitleWeight(FontWeight.SemiBold))
-        assertEquals(FontWeight.Bold, resolveAppDialogTitleWeight(FontWeight.Bold))
     }
 
     @Test
