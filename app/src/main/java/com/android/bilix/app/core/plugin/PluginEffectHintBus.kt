@@ -55,11 +55,4 @@ object PluginEffectHintBus {
         }
     }
 
-    fun clearForTests() {
-        synchronized(lastAcceptedAtMs) {
-            lastAcceptedAtMs.clear()
-        }
-        _current.value = null
-        effectMatchHintsEnabled = false
-    }
 }

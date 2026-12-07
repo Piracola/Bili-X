@@ -207,11 +207,6 @@ data class UiSkinState(
     val customFanNumber: String = "000088",
     val tonePolicy: UiSkinTonePolicy = UiSkinTonePolicy.AUTO,
 ) {
-    fun isSurfaceEnabled(surface: UiSkinSurface): Boolean {
-        return enabled && activeSkin != null &&
-            surface in activeSkin.manifest.surfaces &&
-            surface !in disabledSurfaces
-    }
 }
 
 internal fun buildUiSkinInstallId(

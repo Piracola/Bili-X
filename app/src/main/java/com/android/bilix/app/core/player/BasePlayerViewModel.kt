@@ -367,13 +367,6 @@ abstract class BasePlayerViewModel : ViewModel() {
         }
     }
     
-    /**
-     * 清除弹幕数据
-     */
-    protected fun clearDanmaku() {
-        _danmakuData.value = null
-    }
-    
     // ========== 生命周期 ==========
     
     override fun onCleared() {

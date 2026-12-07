@@ -70,17 +70,3 @@ fun SharedTransitionProvider(
         }
     }
 }
-
-/**
- *  提供 AnimatedVisibilityScope 的辅助函数
- * 在 NavHost 的 composable 块中调用
- */
-@Composable
-fun ProvideAnimatedVisibilityScope(
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    content: @Composable () -> Unit
-) {
-    CompositionLocalProvider(LocalAnimatedVisibilityScope provides animatedVisibilityScope) {
-        content()
-    }
-}

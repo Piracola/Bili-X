@@ -60,11 +60,6 @@ internal object AppWindowSystemUiController {
         }
     }
 
-    fun showSystemBars(window: Window) {
-        WindowCompat.getInsetsController(window, window.decorView)
-            .show(WindowInsetsCompat.Type.systemBars())
-    }
-
     fun restore(window: Window, snapshot: AppWindowSystemUiSnapshot) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = snapshot.lightStatusBars

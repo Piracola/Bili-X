@@ -249,17 +249,3 @@ private fun openAppSettings(context: Context) {
     }
     context.startActivity(intent)
 }
-
-/**
- * 检查存储权限是否需要且已授予
- */
-fun isStoragePermissionGranted(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        true // Android 10+ 不需要存储权限
-    } else {
-        ContextCompat.checkSelfPermission(
-            context, 
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-        ) == PackageManager.PERMISSION_GRANTED
-    }
-}

@@ -119,13 +119,6 @@ internal const val VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_END =
     VideoCardTransitionVisualTimeline.SOURCE_CHROME_RETURN_END
 
 /**
- * 实时画面缩回时，播放器在 82%–98% 的最后落位段才变为封面。
- * 来源标题/UP/统计走同一窗口，和封面同步交接。
- */
-internal const val VIDEO_CARD_LIVE_RETURN_VISUAL_HANDOFF_START =
-    VideoCardTransitionVisualTimeline.MEDIA_RETURN_START
-
-/**
  * live surface → 常驻封面的唯一媒体交接 alpha。
  *
  * 资源可以全程驻留，但在实时画面主导阶段必须保持透明；否则列表封面会与 player

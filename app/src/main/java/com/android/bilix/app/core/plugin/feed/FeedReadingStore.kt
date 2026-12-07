@@ -157,14 +157,6 @@ object FeedReadingStore {
         }
     }
 
-    /** 按时间倒序返回窗口内已读条目（key→readAtMs）。 */
-    suspend fun recentReads(context: Context, windowStartMs: Long): List<Pair<String, Long>> = lockedIo {
-        read(context).readTimestamps
-            .filterValues { it >= windowStartMs }
-            .toList()
-            .sortedByDescending { it.second }
-    }
-
     suspend fun readProgress(context: Context, key: String): Int {
         val separate = lockedProgressIo {
             val file = progressFile(context)

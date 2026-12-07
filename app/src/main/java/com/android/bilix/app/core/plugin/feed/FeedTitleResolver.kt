@@ -107,12 +107,6 @@ suspend fun resolveSubscriptionCandidate(
     )
 }
 
-suspend fun resolveSubscriptionTitle(url: String, manualTitle: String = ""): Result<String> {
-    val address = url.trim()
-    if (manualTitle.isNotBlank() && manualTitle.trim() != address) return Result.success(manualTitle.trim())
-    return resolveSubscriptionCandidate(address, manualTitle).map { it.title }
-}
-
 /**
  * 占位标题：导入时没有真实标题的条目以 url 作为标题，等待后台补全。
  */

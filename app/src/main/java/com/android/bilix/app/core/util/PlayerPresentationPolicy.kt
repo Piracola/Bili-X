@@ -111,9 +111,3 @@ internal fun resolvePlayerAxisOrientationRequest(
     requestedOrientation = requestedOrientation,
     usesInWindowFullscreen = usesInWindowFullscreen,
 )
-
-internal fun isPlayerAxisOrientationRequestValue(requestedOrientation: Int): Boolean {
-    return requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED &&
-        requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_LOCKED &&
-        requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_BEHIND
-}

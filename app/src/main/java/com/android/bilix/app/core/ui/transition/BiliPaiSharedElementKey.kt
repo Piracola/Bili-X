@@ -158,17 +158,6 @@ internal fun videoDanmakuSharedElementKey(
     )
 }
 
-internal fun videoDurationSharedElementKey(
-    bvid: String,
-    sourceRoute: String? = null
-): BiliPaiSharedElementKey.Video {
-    return BiliPaiSharedElementKey.Video(
-        bvid = bvid,
-        element = VideoSharedElement.DURATION,
-        sourceRoute = normalizeSharedElementSourceRoute(sourceRoute)
-    )
-}
-
 internal fun liveCoverSharedElementKey(
     roomId: Long,
     sourceRoute: String? = null

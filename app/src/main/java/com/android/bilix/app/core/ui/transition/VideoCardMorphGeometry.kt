@@ -39,18 +39,6 @@ internal data class VideoCardMorphCornerRadii(
     val bottomLeft: Float,
 )
 
-/** 圆角在屏幕坐标中插值，调用方再按各自图层的缩放换算本地半径。 */
-internal fun resolveVideoCardMorphCornerPx(
-    sourceRadius: Float,
-    windowRadius: Float,
-    progress: Float,
-    visibleWidth: Float,
-    visibleHeight: Float,
-): Float = min(
-    sourceRadius + (windowRadius - sourceRadius) * progress.coerceIn(0f, 1f),
-    min(visibleWidth, visibleHeight) / 2f,
-)
-
 /** 按目标窗口实际贴合的四角半径独立插值，分屏或侧栏贴边角归零不闪跳。 */
 internal fun resolveVideoCardMorphCornerRadii(
     sourceRadius: Float,
