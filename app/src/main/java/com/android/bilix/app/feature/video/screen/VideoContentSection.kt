@@ -1,4 +1,3 @@
-// 文件路径: feature/video/screen/VideoContentSection.kt
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.util.animateScrollToTop
@@ -1686,13 +1685,13 @@ internal fun VideoCommentTab(
     onImagePreview: (List<String>, Int, ImagePreviewSourceAnchor?, ImagePreviewTextContent?) -> Unit,
     onTimestampClick: ((Long) -> Unit)?,
     contentPadding: PaddingValues,
-    // [新增] 参数
+    // 参数
     currentMid: Long,
     showUpFlag: Boolean,
     dissolvingIds: Set<Long>,
     onDeleteComment: (Long) -> Unit,
     onDissolveStart: (Long) -> Unit,
-    // [新增] 点赞回调
+    // 点赞回调
     onCommentLike: (Long) -> Unit,
     onCommentHate: (Long) -> Unit,
     likedComments: Set<Long>,
@@ -1887,7 +1886,7 @@ internal fun VideoCommentTab(
                     key = { it.rpid },
                     contentType = { resolveReplyItemContentType(it) }
                 ) { reply ->
-                    // [新增] 使用 DissolvableVideoCard 包裹
+                    // 使用 DissolvableVideoCard 包裹
                     val menuCallbacks = remember(onReportComment, onCheckCommentFraud, onToggleTopComment) {
                         ReplyMenuCallbacks(
                             onReport = { item, reason -> onReportComment(item.rpid, reason) },
@@ -1925,24 +1924,24 @@ internal fun VideoCommentTab(
                             onImagePreview = { images, index, rect, textContent ->
                                 onImagePreview(images, index, rect, textContent)
                             },
-                            // [新增] 点赞事件
+                            // 点赞事件
                             onLikeClick = { onCommentLike(reply.rpid) },
                             onHateClick = { onCommentHate(reply.rpid) },
                             onReplyClick = { onCommentReplyClick(reply) },
                             onReportClick = menuBindings.onReportClick,
                             canToggleTop = menuBindings.canToggleTop,
                             onToggleTopClick = menuBindings.onToggleTopClick,
-                            // [修复] 正确传递点赞状态 (API数据 或 本地乐观更新)
+                            // 正确传递点赞状态 (API数据 或 本地乐观更新)
                             isLiked = reply.rpid in likedComments,
                             isHated = reply.rpid in hatedComments,
-                            // [新增] 仅当评论 mid 与当前登录用户 mid 一致时显示删除按钮
+                            // 仅当评论 mid 与当前登录用户 mid 一致时显示删除按钮
                             onDeleteClick = if (currentMid > 0 && reply.mid == currentMid) {
                                 { onDissolveStart(reply.rpid) }
                             } else null,
                             onCheckFraudClick = menuBindings.onCheckFraudClick,
-                            // [新增] URL 点击跳转
+                            // URL 点击跳转
                             onUrlClick = onCommentUrlClick,
-                            // [新增] 头像点击
+                            // 头像点击
                             onAvatarClick = { mid -> mid.toLongOrNull()?.let { onUpClick(it) } }
                         )
                     }
@@ -2315,7 +2314,7 @@ private fun VideoHeaderContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface) // 🎨 [修复] 与 TabBar 统一使用容器背景色，消除割裂感
+            .background(MaterialTheme.colorScheme.surface)  // 与 TabBar 统一使用容器背景色，消除割裂感
             .onGloballyPositioned { coordinates ->
                 onGloballyPositioned(coordinates.size.height.toFloat())
             },

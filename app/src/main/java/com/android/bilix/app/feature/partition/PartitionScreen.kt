@@ -1,4 +1,3 @@
-// 文件路径: feature/partition/PartitionScreen.kt
 package com.android.bilix.app.feature.partition
 
 import com.android.bilix.app.feature.home.collectAsHomeFeedState

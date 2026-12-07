@@ -185,7 +185,7 @@ fun SettingsScreen(
     var showLogExportDialog by remember { mutableStateOf(false) }
     var showPathDialog by remember { mutableStateOf(false) }
     var showImageSavePathDialog by remember { mutableStateOf(false) }
-    // [新增] 打赏对话框
+    // 打赏对话框
     var showDonateDialog by remember { mutableStateOf(false) }
     val donationOrigin = remember { DonationDialogOrigin() }
     var showReleaseDisclaimerDialog by remember { mutableStateOf(false) }
@@ -196,9 +196,9 @@ fun SettingsScreen(
     val currentReleaseEvidence = state.currentReleaseEvidence
     val installedApkSha256 = state.installedApkSha256
 
-    // [新增] 黑名单页面状态
+    // 黑名单页面状态
     var showBlockedList by remember { mutableStateOf(false) }
-    // [新增] 发评反诈页面状态
+    // 发评反诈页面状态
     var showCommentFraudHistory by remember { mutableStateOf(false) }
     val installedBuildProvenance = remember { readInstalledAppBuildProvenance() }
 

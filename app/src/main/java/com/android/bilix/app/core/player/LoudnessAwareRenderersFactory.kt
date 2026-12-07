@@ -1,4 +1,3 @@
-// File: core/player/LoudnessAwareRenderersFactory.kt
 package com.android.bilix.app.core.player
 
 import android.content.Context

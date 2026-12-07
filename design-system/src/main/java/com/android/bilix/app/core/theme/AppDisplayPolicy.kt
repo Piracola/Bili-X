@@ -259,10 +259,9 @@ fun Typography.toMiuixTextStyles(): TextStyles = defaultTextStyles(
     // 字号与行高直接取各自的 Material 基础角色，不再硬写独立字阶；字重仍由组件层决定。
     title1 = headlineLarge.copy(fontWeight = FontWeight.Medium),
     title2 = headlineSmall.copy(fontWeight = FontWeight.Medium),
-    // title3 供原生 Miuix TopAppBar / SmallTopAppBar 使用。titleLarge 基础角色为 22sp/28sp，
-    // 直接沿用会让所有 MIUI X 顶部栏标题变大，因此本批保留原有的 20sp/26sp 钳制；
-    // 22sp 对齐留待真机对照后另批处理。
-    title3 = titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+    // title3 供原生 Miuix TopAppBar / SmallTopAppBar 使用；同样取 titleLarge（22sp/28sp），
+    // 不再自写 20sp/26sp。
+    title3 = titleLarge.copy(fontWeight = FontWeight.Medium),
     title4 = titleMedium.copy(fontWeight = FontWeight.Medium),
 )
 

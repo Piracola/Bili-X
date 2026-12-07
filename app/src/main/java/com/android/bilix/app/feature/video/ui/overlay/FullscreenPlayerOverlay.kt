@@ -1,4 +1,3 @@
-// 文件路径: feature/video/FullscreenPlayerOverlay.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -252,7 +251,7 @@ private fun FullscreenPlayerOverlayContent(
     var showControls by remember { mutableStateOf(true) }
     var lastInteractionTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    //  [新增] 弹幕设置面板状态
+    // 弹幕设置面板状态
     var showDanmakuSettings by remember { mutableStateOf(false) }
 
     //  播放速度状态
@@ -488,7 +487,7 @@ private fun FullscreenPlayerOverlayContent(
         //  首次进入时应用沉浸式
         AppWindowSystemUiController.enterImmersive(window)
 
-        //  [关键修复] 生命周期观察器：返回前台时重新应用沉浸式模式
+        // 生命周期观察器：返回前台时重新应用沉浸式模式
         val lifecycleObserver = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 AppWindowSystemUiController.enterImmersive(window)
@@ -595,7 +594,7 @@ private fun FullscreenPlayerOverlayContent(
         }
     }
 
-    // [问题6修复] 弹幕设置面板打开时禁用手势
+    // 弹幕设置面板打开时禁用手势
     val gesturesEnabled = !showDanmakuSettings && !showSpeedMenu && !showRatioMenu &&
         !showQualityMenu && !showContextMenu
 
@@ -633,7 +632,7 @@ private fun FullscreenPlayerOverlayContent(
     // 横屏布局就绪前让点击时的小窗画面承接系统旋转。
     if (waitingForLandscape) return
 
-    // [问题8修复] 状态栏与底部系统手势排除区域高度（像素）
+    // 状态栏与底部系统手势排除区域高度（像素）
     val statusBarExclusionZonePx = with(density) { FULLSCREEN_PLAYER_EDGE_GESTURE_EXCLUSION_DP.dp.toPx() }
     val bottomEdgeExclusionZonePx = with(density) { FULLSCREEN_PLAYER_BOTTOM_GESTURE_EXCLUSION_DP.dp.toPx() }
     val horizontalEdgeExclusionZonePx = with(density) { FULLSCREEN_PLAYER_EDGE_GESTURE_EXCLUSION_DP.dp.toPx() }
@@ -1432,7 +1431,7 @@ private fun FullscreenPlayerOverlayContent(
                             modifier = Modifier.padding(end = 8.dp)
                         )
 
-                        //  [新增] 弹幕开关按钮；开启态跟随选中主题色，与玻璃底栏共用 selectionAccent 入口。
+                        // 弹幕开关按钮；开启态跟随选中主题色，与玻璃底栏共用 selectionAccent 入口。
                         val danmakuActiveColor = AppContentColors.selectionAccent(
                             com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled,
                         )
@@ -1454,14 +1453,14 @@ private fun FullscreenPlayerOverlayContent(
                             inactiveTint = danmakuInactiveColor,
                         )
 
-                        //  [新增] 弹幕设置按钮
+                        // 弹幕设置按钮
                         AppIconButton(onClick = { showDanmakuSettings = true }) {
                             AppIcon(Icons.Outlined.Settings, "弹幕设置", tint = Color.White)
                         }
                     }
                 }
 
-                //  [修改] 移除中间大按钮，改为在底部控制栏左侧显示
+                // 移除中间大按钮，改为在底部控制栏左侧显示
 
                 // 底部进度条和控制按钮：悬停态置入下半屏舒适触控区，普通全屏贴底保留视觉沉浸。
                 Box(
@@ -1597,7 +1596,7 @@ private fun FullscreenPlayerOverlayContent(
             }
         }
 
-        //  [新增] 弹幕设置面板
+        // 弹幕设置面板
         if (showDanmakuSettings) {
             //  使用本地状态确保滑动条可以更新
             var localOpacity by remember(danmakuOpacity) { mutableFloatStateOf(danmakuOpacity) }

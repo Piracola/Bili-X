@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/cards/StoryVideoCard.kt
 package com.android.bilix.app.feature.home.components.cards
 
 import com.android.bilix.app.core.ui.adaptive.adaptiveExternalTextDragSource
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,7 +117,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalLayoutApi::class)
 internal fun StoryVideoCard(
     video: VideoItem,
-    index: Int = 0,  //  [新增] 索引用于动画延迟
+    index: Int = 0,  // 索引用于动画延迟
     animationEnabled: Boolean = true,  //  卡片动画开关
     motionTier: MotionTier = MotionTier.Normal,
     transitionEnabled: Boolean = false, //  卡片过渡动画开关
@@ -144,9 +142,9 @@ internal fun StoryVideoCard(
     showPublishTime: Boolean = false,
     upFollowerCount: Int? = null,
     upVideoCount: Int? = null,
-    onDismiss: (() -> Unit)? = null,    //  [新增] 删除/过滤回调（长按触发）
+    onDismiss: (() -> Unit)? = null,  // 删除/过滤回调（长按触发）
     onUpClick: ((Long) -> Unit)? = null,
-    onLongClick: ((VideoItem) -> Unit)? = null, // [修复] 长按预览回调
+    onLongClick: ((VideoItem) -> Unit)? = null,  // 长按预览回调
     modifier: Modifier = Modifier,
     onClick: (String, Long) -> Unit
 ) {
@@ -169,9 +167,7 @@ internal fun StoryVideoCard(
     val viewText = remember(video.stat.view) { FormatUtils.formatStat(video.stat.view.toLong()) }
     val danmakuText = remember(video.stat.danmaku) { FormatUtils.formatStat(video.stat.danmaku.toLong()) }
     val showDurationOnCover = homeDurationStyle == HomeDurationStyle.OVERLAY_TEXT_ONLY
-    val coverOverlayTextStyle = remember {
-        TextStyle(shadow = resolveVideoCardCoverOverlayTextShadow())
-    }
+    val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
     val scrollLitePolicy = remember {
         resolveStoryVideoCardScrollLiteVisualPolicy(
             scrollLiteModeEnabled = false
@@ -201,7 +197,7 @@ internal fun StoryVideoCard(
     val publishTimeRowText = rememberVideoCardPublishTimeText(video, showPublishTime, cardVisibleInWindow)
     val emphasizePublishTime = false
 
-    //  [新增] 长按删除菜单状态
+    // 长按删除菜单状态
     var showDismissMenu by remember { mutableStateOf(false) }
 
     //  获取屏幕尺寸用于计算归一化坐标
@@ -401,7 +397,7 @@ internal fun StoryVideoCard(
                 motionTier = motionTier,
                 coordinateWithSharedTransition = coordinateEnterWithTransition
             )
-            //  [新增] 记录卡片位置
+            // 记录卡片位置
             .recordNativeVideoCardLayer(
                 layer = captureState?.cardLayer,
                 freezeProvider = { captureState?.freezeCard() == true },
@@ -520,9 +516,7 @@ internal fun StoryVideoCard(
                 AppText(
                     text = durationText,
                     color = MediaContrastPalette.Foreground,
-                    style = contentTypography.coverBadge
-                        .copy(fontWeight = FontWeight.Medium)
-                        .merge(coverOverlayTextStyle),
+                    style = coverOverlayTextStyle,
                     maxLines = 1,
                     softWrap = false,
                     textAlign = TextAlign.Center,
@@ -656,7 +650,7 @@ internal fun StoryVideoCard(
         }
     }
 
-    //  [新增] 长按删除菜单
+    // 长按删除菜单
     AppDropdownMenu(
         expanded = showDismissMenu,
         onDismissRequest = { showDismissMenu = false }

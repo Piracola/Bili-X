@@ -58,4 +58,12 @@ class TvQrConfirmationPolicyTest {
         assertEquals(cookie, applied.header("Cookie"))
         assertNull(applied.header(FORCE_COOKIE_HEADER))
     }
+
+    @Test
+    fun confirmationApiRequiresExplicitCookieOverride() {
+        val method = PassportApi::class.java.methods.single { it.name == "confirmTvQrCode" }
+        assertTrue(method.parameterAnnotations.flatten().filterIsInstance<Header>().any {
+            it.value == FORCE_COOKIE_HEADER
+        })
+    }
 }

@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/DynamicSidebar.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.core.util.backgroundImagePreload
@@ -183,8 +182,8 @@ fun DynamicSidebar(
     onTogglePin: (Long) -> Unit,
     onToggleHidden: (Long) -> Unit,
     onToggleExpand: () -> Unit,
-    topPadding: androidx.compose.ui.unit.Dp, // 新增：内部处理顶部间距
-    onBackClick: () -> Unit, // 新增：返回按钮回调
+    topPadding: androidx.compose.ui.unit.Dp,  // 内部处理顶部间距
+    onBackClick: () -> Unit,  // 返回按钮回调
     chromeBackdrop: top.yukonga.miuix.kmp.blur.Backdrop? = null,
     modifier: Modifier = Modifier
 ) {
@@ -289,7 +288,7 @@ fun DynamicSidebar(
         modifier = modifier
             .width(animatedWidth.dp)
             .fillMaxHeight()
-            .clip(androidx.compose.ui.graphics.RectangleShape) // [修复] 直角
+            .clip(androidx.compose.ui.graphics.RectangleShape)  // 直角
             // Glass GLOBAL mode replays the same full-window wallpaper as the feed. Keep
             // the native sidebar's protective fill and header blur when glass is disabled.
             .then(
@@ -520,7 +519,7 @@ fun DynamicSidebar(
 }
 
 /**
- *  [新增] 瀑布入场动画包装器
+ *  瀑布入场动画包装器
  * 仅在首次入场且未滑动时对前几个项目使用递增延迟，形成瀑布展开效果
  */
 @Composable

@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/DynamicCommentSheet.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.feature.video.ui.components.commentThreadNavigationBlur
@@ -259,7 +258,7 @@ fun DynamicCommentOverlayHost(
 @Composable
 fun DynamicCommentSheet(
     comments: List<ReplyItem>,
-    totalCount: Int,  //  [新增] 总评论数
+    totalCount: Int,  // 总评论数
     sortMode: CommentSortMode = CommentSortMode.HOT,
     isLoading: Boolean,
     isRefreshing: Boolean,

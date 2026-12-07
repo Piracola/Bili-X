@@ -1,9 +1,17 @@
 package com.android.bilix.app
 
+import androidx.appcompat.app.AppCompatActivity
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class MainActivityAppCompatContractTest {
+
+    @Test
+    fun mainActivity_shouldExtendAppCompatActivity_forRuntimeLocaleUpdates() {
+        assertTrue(
+            AppCompatActivity::class.java.isAssignableFrom(MainActivity::class.java)
+        )
+    }
 
     @Test
     fun splashFlyout_shouldReuseLauncherIconForSelectedLauncherComponent() {

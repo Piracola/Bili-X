@@ -1,5 +1,4 @@
-// File: feature/video/VideoPlaybackViewModel.kt
-//  [重构] 简化版 VideoPlaybackViewModel - 使用 UseCase 层
+// 简化版 VideoPlaybackViewModel - 使用 UseCase 层
 package com.android.bilix.app.feature.video.viewmodel
 
 import com.android.bilix.app.core.filter.keepsVideo
@@ -721,7 +720,7 @@ internal fun hostForPlaybackLog(url: String?): String {
     return runCatching { java.net.URI(value).host.orEmpty() }.getOrDefault("")
 }
 
-// ========== UI State ==========
+// UI State
 sealed class VideoPlaybackUiState {
     enum class RelatedLoadState { LOADING, READY, FAILED }
     data class Loading(
@@ -781,21 +780,21 @@ sealed class VideoPlaybackUiState {
         val cdnCandidateSources: List<com.android.bilix.app.plugin.sdk.PlaybackCdnCandidateSource> = emptyList(),
         val cdnLineDiagnostics: List<CdnLineDiagnostic> = emptyList(),
         val isCdnProbing: Boolean = false,
-        // 🖼️ [新增] 视频预览图数据（用于进度条拖动预览）
+        // 视频预览图数据（用于进度条拖动预览）
         val videoshotData: VideoshotData? = null,
-        // 🎞️ [New] Codec & Audio Info
+        // Codec & Audio Info
         val videoCodecId: Int = 0,
         val audioCodecId: Int = 0,
-        // 👀 [新增] 在线观看人数
+        // 在线观看人数
 
         val onlineCount: String = "",
-        // [新增] AI Summary & BGM
+        // AI Summary & BGM
         val aiSummary: AiSummaryData? = null,
         val aiSummaryPrompt: AiSummaryPromptState? = null,
         val videoNoteState: VideoNoteUiState = VideoNoteUiState(),
         val bgmInfo: BgmInfo? = null,
         val bgmInfoList: List<BgmInfo> = emptyList(),
-        // [New] AI Audio Translation
+        // AI Audio Translation
         val aiAudio: AiAudioInfo? = null,
         val currentAudioLang: String? = null,
         val videoDurationMs: Long = 0L,
@@ -1436,7 +1435,7 @@ internal fun shouldReplacePlaybackSourceForQualityChange(
     return reason == QualityChangeReason.INITIAL_AUTO_UPGRADE || cdnSelectionChangedUrl
 }
 
-// ========== ViewModel ==========
+// ViewModel
 class VideoPlaybackViewModel(application: Application) : AndroidViewModel(application) {
     // UseCases
     private val playbackUseCase = VideoPlaybackUseCase()
@@ -1991,7 +1990,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     val downloadProgress = _downloadProgress.asStateFlow()
     
-    //  [新增] 视频章节/看点数据
+    // 视频章节/看点数据
     private val _viewPoints = MutableStateFlow<List<ViewPoint>>(emptyList())
     val viewPoints = _viewPoints.asStateFlow()
     private val _pbpProgressData = MutableStateFlow<PbpProgressData?>(null)
@@ -2047,9 +2046,9 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // [New] Danmaku Input Dialog State (Kept)
+    // Danmaku Input Dialog State (Kept)
 
-    // [New] Danmaku Input Dialog State
+    // Danmaku Input Dialog State
     private val _showDanmakuInputDialog = MutableStateFlow(false)
     val showDanmakuInputDialog = _showDanmakuInputDialog.asStateFlow()
 
@@ -2156,8 +2155,8 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     private var heartbeatActivePlayStartElapsedMs: Long? = null
     private var lastReportedHeartbeatSnapshot: PlaybackHeartbeatSnapshot? = null
     private var lastPluginDispatchPositionMs: Long? = null
-    private var appContext: android.content.Context? = null  //  [新增] 保存 Context 用于网络检测
-    private var hasUserStartedPlayback = false  // 🛡️ [修复] 用户是否主动开始播放（用于区分“加载已看完视频”和“自然播放结束”）
+    private var appContext: android.content.Context? = null  // 保存 Context 用于网络检测
+    private var hasUserStartedPlayback = false  // 用户是否主动开始播放（用于区分“加载已看完视频”和“自然播放结束”）
     private var isPortraitPlaybackSessionActive = false
     @Volatile
     private var isCommentInteractionActive = false
@@ -2301,7 +2300,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         return true
     }
 
-    // ========== 收藏夹相关状态 ==========
+    // 收藏夹相关状态
     private val _favoriteFolderDialogVisible = MutableStateFlow(false)
     val favoriteFolderDialogVisible = _favoriteFolderDialogVisible.asStateFlow()
     
@@ -2609,8 +2608,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // ========== Public API ==========
-    
+    // Public API
     /**
      * 初始化持久化存储（需要在使用前调用一次）
      */
@@ -2618,7 +2616,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         val applicationContext = context.applicationContext
         if (appContext === applicationContext) return
 
-        appContext = applicationContext  //  [新增] 保存应用 Context
+        appContext = applicationContext  // 保存应用 Context
         observeOnlineCount(applicationContext)
         observePlaybackAudioRoutes(applicationContext)
         playbackUseCase.initWithContext(context)
@@ -2730,7 +2728,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    //  [新增] 播放完成监听器
+    // 播放完成监听器
     private val playbackEndListener = object : Player.Listener {
         override fun onAudioSessionIdChanged(audioSessionId: Int) {
             playbackAudioSessionId.value = audioSessionId
@@ -2793,14 +2791,14 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     return
                 }
 
-                // �️ [修复] 仅当用户主动开始播放后才触发自动连播
+                // 仅当用户主动开始播放后才触发自动连播
                 // 防止从历史记录加载已看完视频时立即跳转
                 if (!hasUserStartedPlayback) {
                     Logger.d("PlayerVM", "🛡️ STATE_ENDED but user hasn't started playback, skip auto-play")
                     return
                 }
                 
-                // �🔧 [修复] 检查自动播放设置 - 使用 SettingsManager 同步读取
+                // 检查自动播放设置 - 使用 SettingsManager 同步读取
                 val context = appContext ?: return
                 val autoPlayEnabled = com.android.bilix.app.core.store.SettingsManager
                     .getAutoPlaySync(context)
@@ -2904,7 +2902,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 isActivelyPlaying = isPlaying && !BackgroundManager.isInBackground
             )
             if (isPlaying) {
-                // 🛡️ [修复] 用户开始播放时设置标志
+                // 用户开始播放时设置标志
                 hasUserStartedPlayback = true
             }
         }
@@ -3289,7 +3287,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
 
     /**
-     *  [新增] 自动播放推荐视频（使用 PlaylistManager）
+     *  自动播放推荐视频（使用 PlaylistManager）
      */
     /** Read-only lookahead. Explicit order/loop behavior matches the existing end coordinator. */
     internal fun resolveNextWatchSuggestion(): NextWatchSuggestion? {
@@ -3689,7 +3687,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
 
     /**
-     * 🎵 [新增] 优先播放下一个分P，如果没有分P则检查合集，最后播放推荐视频
+     *  优先播放下一个分P，如果没有分P则检查合集，最后播放推荐视频
      * 用于分集视频（如音乐合集）的连续播放
      * 优先级: 分P > 合集下一集 > 推荐视频
      */
@@ -3730,7 +3728,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     /**
-     *  [新增] 播放上一个视频，优先分P/合集，最后回退到推荐队列
+     *  播放上一个视频，优先分P/合集，最后回退到推荐队列
      */
     fun playPreviousPageOrRecommended(ignoreSavedProgress: Boolean = false): Boolean {
         if (shouldExternalPlaylistBlockSeason(
@@ -3868,7 +3866,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         refreshedPlaybackSource = null
         val currentPos = exoPlayer?.currentPosition ?: 0L
 
-        // 💾 [修复] 在清除状态前明确保存进度，防止 loadVideo 读取到 0
+        // 在清除状态前明确保存进度，防止 loadVideo 读取到 0
         if (currentPos > 0) {
             saveCurrentPosition()
         }
@@ -3894,8 +3892,8 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     
     private var hasAppliedLinkStartPosition = false
 
-    // [修复] 添加 aid 参数支持，用于移动端推荐流（可能只返回 aid）
-    // [Added] autoPlay override: null = use settings, true/false = force
+    // 添加 aid 参数支持，用于移动端推荐流（可能只返回 aid）
+    // autoPlay override: null = use settings, true/false = force
     fun loadVideo(
         bvid: String,
         aid: Long = 0,
@@ -3946,7 +3944,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             Logger.d("PlayerVM", " Already loading ${playbackRequest.bvid}, skip")
             return
         }
-        //  [修复] 更智能的重复检测：只有播放器真正在播放同一视频时才跳过
+        // 更智能的重复检测：只有播放器真正在播放同一视频时才跳过
         // 如果播放器已停止、出错或处于空闲状态，应该重新加载
         val player = exoPlayer
         val isPlayerHealthy = player != null && 
@@ -3971,7 +3969,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             "SUB_DBG same-playback check: request=${playbackRequest.bvid}/${playbackRequest.cid}, current=$currentBvid/$currentCid, mini=${miniPlayerManager?.currentBvid}/${miniPlayerManager?.currentCid}, miniActive=${miniPlayerManager?.isActive == true}, result=$isSamePlaybackRequest"
         )
         
-        // 🎯 [关键修复] 即使 currentBvid 为空（新 ViewModel），如果播放器已经在播放这个视频，也不要重新加载
+        // 即使 currentBvid 为空（新 ViewModel），如果播放器已经在播放这个视频，也不要重新加载
         // 这种情况发生在 Notification -> MainActivity (New Activity/VM) -> VideoDetailScreen -> reuse attached player
         val isPlayerPlayingSameVideo = isPlayerHealthy && isSamePlaybackRequest
         val isUiLoaded = currentSuccess != null &&
@@ -4158,7 +4156,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             haltPlaybackForPendingMediaSwitch()
         }
         
-        // 🛡️ [修复] 加载新视频时重置标志
+        // 加载新视频时重置标志
         hasUserStartedPlayback = false
         
         val progressCid = playbackRequest.resolveProgressCid(
@@ -4263,7 +4261,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                         isVip = effectiveVip
                     )
                 } ?: 64
-                //  [新增] 获取音频/视频偏好
+                // 获取音频/视频偏好
                 val audioQualityPreference = loadPreferences?.routeAudioQuality ?: AUDIO_QUALITY_AUTO
                 val settingsCodecPreference = loadPreferences?.videoCodec ?: HEVC_CODEC_KEY
                 val sessionBlockedCodecs = playbackSessionStore.state.value.blockedVideoCodecs
@@ -4278,7 +4276,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     settingsSecondCodecPreference = settingsSecondCodecPreference
                 )
                 
-                // [Added] Determine auto-play behavior
+                // Determine auto-play behavior
                 // If autoPlay arg is present, use it. Otherwise reset to "Click to Play" setting
                 val shouldAutoPlay = playbackRequest.autoPlay ?: loadPreferences?.clickToPlay ?: true
                 
@@ -4287,7 +4285,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     "⏯️ AutoPlay Decision: arg=${playbackRequest.autoPlay}, setting=${shouldAutoPlay}, Final=$shouldAutoPlay, codec=$videoCodecPreference, blocked=$sessionBlockedCodecs"
                 )
             
-            // 📉 [省流量] 省流量模式逻辑：
+            // 省流量模式逻辑：
             // - ALWAYS: 任何网络都限制 480P
             // - MOBILE_ONLY: 仅移动数据时限制 480P（WiFi不受限）
             val isOnMobileNetwork = loadPreferences?.isOnMobileNetwork ?: false
@@ -4399,7 +4397,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     },
                     playbackSpeed = playbackSpeed
                 )
-                // 🛡️ [修复] 增加超时保护，防止加载无限挂起
+                // 增加超时保护，防止加载无限挂起
                 val initialLoadResult = kotlinx.coroutines.withTimeout(15000L) {
                     playbackLoader.load(
                         request = playbackRequest,
@@ -4499,7 +4497,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                             "SUB_DBG loadVideo success: requested=${playbackRequest.bvid}/${playbackRequest.cid}, loaded=${result.info.bvid}/${result.info.cid}, token=$requestToken"
                         )
                         
-                        // 🛠️ [修复] 检查是否已播放结束 (余量 < 5秒)
+                        // 检查是否已播放结束 (余量 < 5秒)
                         // 若上次已看完，则从头开始播放，避免立即触发 STATE_ENDED 导致循环跳转
                         val videoDuration = result.duration
                         var startPos = when {
@@ -4640,10 +4638,10 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                             cdnCandidateSources = cdnSelection.candidateSources,
                             cdnLineDiagnostics = cdnSelection.lineDiagnostics,
 
-                            // [New] Codec/Audio info
+                            // Codec/Audio info
                             videoCodecId = result.videoCodecId,
                             audioCodecId = result.audioCodecId,
-                            // [New] AI Audio
+                            // AI Audio
                             aiAudio = result.aiAudio,
                             currentAudioLang = result.curAudioLang,
                             videoDurationMs = result.duration
@@ -4732,7 +4730,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                             )
                         }
 
-                        //  [新增] 更新播放列表
+                        // 更新播放列表
                         updatePlaylist(result.info, readyState.related)
                         samplePlaybackAnalytics()
                     }
@@ -5068,7 +5066,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     /**
-     * [New] Change Audio Language (AI Translation)
+     *  Change Audio Language (AI Translation)
      */
     fun changeAudioLanguage(lang: String?) {
         val current = _uiState.value as? VideoPlaybackUiState.Success ?: return
@@ -5078,7 +5076,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         
         // Reload video with new language
         // We set force=true to ensure it reloads even if bvid is same
-        // 🛠️ [修复] 切换语言时，不要自动连播，只是重新加载当前分P
+        // 切换语言时，不要自动连播，只是重新加载当前分P
         loadVideo(current.info.bvid, current.info.aid, force = true, autoPlay = true, audioLang = lang)
     }
 
@@ -5108,7 +5106,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     /**
-     *  [新增] 更新播放列表
+     *  更新播放列表
      */
     private fun updatePlaylist(currentInfo: com.android.bilix.app.data.model.response.ViewInfo, related: List<com.android.bilix.app.data.model.response.RelatedVideo>) {
         val currentPlaylist = PlaylistManager.playlist.value
@@ -5266,7 +5264,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     /**
-     * 🚀 [新增] 预加载推荐视频的 PlayUrl
+     *  预加载推荐视频的 PlayUrl
      * 异步获取视频详情（获取 cid）并缓存 PlayUrl，切换视频时更快
      */
     private fun preloadRelatedPlayUrls(videos: List<com.android.bilix.app.data.model.response.RelatedVideo>) {
@@ -5630,10 +5628,9 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         return true
     }
 
-    // ========== State Restoration ==========
-    
+    // State Restoration
     /**
-     * [修复] 从缓存恢复 UI 状态，避免在返回前台时重复请求网络导致错误
+     *  从缓存恢复 UI 状态，避免在返回前台时重复请求网络导致错误
      */
     fun restoreUiState(state: VideoPlaybackUiState.Success) {
         // 只有当前是非成功状态，或者虽然是成功状态但 BVID 不同时，才允许恢复
@@ -5658,8 +5655,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         (_uiState.value as? VideoPlaybackUiState.Success)?.let(::restoreSponsorPlaybackState)
     }
 
-    // ========== Interaction ==========
-    
+    // Interaction
     fun toggleFollow() {
         val current = _uiState.value as? VideoPlaybackUiState.Success ?: return
         viewModelScope.launch {
@@ -5851,8 +5847,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         return (zhTokens + enTokens).toSet()
     }
 
-    // ========== 评论发送对话框 ==========
-    
+    // 评论发送对话框
     private val _showCommentDialog = MutableStateFlow(false)
     val showCommentDialog = _showCommentDialog.asStateFlow()
     private val _composerDrafts = MutableStateFlow(VideoComposerDraftState())
@@ -5901,8 +5896,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         clearCommentMentionSearch()
     }
 
-    // ========== 弹幕发送 ==========
-    
+    // 弹幕发送
     private val _showDanmakuDialog = MutableStateFlow(false)
     /** 发弹幕面板打开前是否正在播放，用于关闭后恢复 */
     private var wasPlayingBeforeDanmakuComposer = false
@@ -6100,7 +6094,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     )
     val danmakuSentEvent = _danmakuSentEvent.receiveAsFlow()
     
-    // ========== 弹幕上下文菜单 ==========
+    // 弹幕上下文菜单
     data class DanmakuMenuState(
         val visible: Boolean = false,
         val text: String = "",
@@ -6316,8 +6310,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 }
         }
     }
-    
-    // ========== 评论发送 ==========
+    // 评论发送
     
     private val _commentInput = MutableStateFlow("")
     val commentInput = _commentInput.asStateFlow()
@@ -6556,10 +6549,8 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     )
     val commentSentEvent = _commentSentEvent.receiveAsFlow()
 
-    
-    // ========== Settings: Codec & Audio ==========
-    
-    // ========== Settings: Codec & Audio ==========
+    // Settings: Codec & Audio
+    // Settings: Codec & Audio
     
     // Preferences StateFlows (Initialized in initWithContext)
     private val _videoCodecPreference = MutableStateFlow("hev1")
@@ -6866,7 +6857,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     /**
-     *  [新增] 检查特定用户的关注状态
+     *  检查特定用户的关注状态
      *  解决 loadFollowingMids 分页限制导致的状态不准问题
      */
     fun ensureFollowStatus(mid: Long, force: Boolean = false) {
@@ -7230,7 +7221,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    //  [新增] 异步加载播放器额外信息 (章节/看点 + BGM + 互动剧情图)
+    // 异步加载播放器额外信息 (章节/看点 + BGM + 互动剧情图)
     /**
      * 官方 pbp 热度接口失效（404/空数据）时的兜底：用全部分段弹幕本地聚合密度曲线。
      * 仅在进度条热度曲线开关开启时执行；同一 cid 只构建一次。
@@ -8156,7 +8147,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    // [新增] 加载 AI 视频总结
+    // 加载 AI 视频总结
     private fun loadAiSummary(
         bvid: String,
         cid: Long,
@@ -8679,8 +8670,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     
-    // ========== Download ==========
-    
+    // Download
     //  下载对话框状态
     private val _showDownloadDialog = MutableStateFlow(false)
     val showDownloadDialog = _showDownloadDialog.asStateFlow()
@@ -8892,8 +8882,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // ========== Quality ==========
-
+    // Quality
     private fun monitorPlaybackTransitionPosition(targetPositionMs: Long) {
         playbackTransitionMonitorJob?.cancel()
         playbackTransitionMonitorJob = viewModelScope.launch {
@@ -8988,7 +8977,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             com.android.bilix.app.core.util.MediaUtils.isDolbyVisionSupported(it)
         } ?: com.android.bilix.app.core.util.MediaUtils.isDolbyVisionSupported()
         
-        //  [新增] 权限检查
+        // 权限检查
         val permissionResult = qualityManager.checkQualityPermission(
             qualityId = qualityId,
             isLoggedIn = current.isLoggedIn,
@@ -9210,8 +9199,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // ========== Page Switch ==========
-
+    // Page Switch
     internal fun setPageIdentityCommitListener(listener: ((String, Long) -> Unit)?) {
         onPageIdentityCommitted = listener
     }
@@ -9277,7 +9265,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     audioLang = current.currentAudioLang
                 )
                 if (playUrlData != null) {
-                    //  [新增] 获取音频/视频偏好
+                    // 获取音频/视频偏好
                     val settingsCodecPreference = appContext?.let { 
                         com.android.bilix.app.core.store.SettingsManager.getVideoCodecSync(it) 
                     } ?: HEVC_CODEC_KEY
@@ -9742,8 +9730,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // ==========  Plugin System (SponsorBlock等) ==========
-
+    // Plugin System (SponsorBlock等)
     private fun currentPluginVideoKey(): PluginVideoKey? {
         val key = playerPluginVideoKey ?: return null
         val state = _uiState.value as? VideoPlaybackUiState.Success ?: return null
@@ -10646,8 +10633,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         )
     }
     
-    // ========== Playback Control ==========
-    
+    // Playback Control
     fun seekTo(pos: Long) { playbackUseCase.seekTo(pos) }
     fun getPlayerCurrentPosition() = playbackUseCase.getCurrentPosition()
     fun getPlayerDuration() = playbackUseCase.getDuration()
@@ -11356,8 +11342,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // ========== Private ==========
-    
+    // Private
     private fun startHeartbeat() {
         heartbeatJob?.cancel()
         beginHeartbeatSession()

@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/HomeOverlayPillButton.kt
 package com.android.bilix.app.feature.home.components
 
 import android.os.Build

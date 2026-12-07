@@ -103,7 +103,7 @@ import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
 fun DownloadListScreen(
     onBack: () -> Unit,
     onVideoClick: (String) -> Unit,  // bvid - 在线播放
-    onOfflineVideoClick: (String) -> Unit = {}  // 🔧 [新增] taskId - 离线播放
+    onOfflineVideoClick: (String) -> Unit = {}  // taskId - 离线播放
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
@@ -1214,7 +1214,7 @@ fun DownloadListScreen(
                         }
                 }
 
-                // [新增] 显示当前存储路径
+                // 显示当前存储路径
                 item(
                     key = "download_storage_footer",
                     contentType = "download_storage_footer",

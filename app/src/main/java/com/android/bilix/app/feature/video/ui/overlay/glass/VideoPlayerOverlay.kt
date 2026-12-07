@@ -1,4 +1,3 @@
-// 文件路径: feature/video/VideoPlayerOverlay.kt
 package com.android.bilix.app.feature.video.ui.overlay.glass
 
 import com.android.bilix.app.feature.video.ui.overlay.*
@@ -1142,7 +1141,7 @@ private fun VideoPlayerOverlayContent(
             visible = isVisible,
             enter = fadeIn(OverlayChromeFadeSpec),
             exit = fadeOut(OverlayChromeFadeSpec),
-            //  [修复] align 必须在 AnimatedVisibility 的 modifier 上，而不是内部 Box 上
+            // align 必须在 AnimatedVisibility 的 modifier 上，而不是内部 Box 上
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .landscapeEndDrawerPadding(endDrawerReservedWidthProvider)
@@ -1241,10 +1240,10 @@ private fun VideoPlayerOverlayContent(
             visible = showPlayerChrome,
             enter = fadeIn(OverlayChromeFadeSpec),
             exit = fadeOut(OverlayChromeFadeSpec),
-            //  [修复] 确保 AnimatedVisibility 填充整个父容器
+            // 确保 AnimatedVisibility 填充整个父容器
             modifier = overlayContentModifier
         ) {
-            //  [修复] 使用 Box 分别定位顶部和底部控制栏
+            // 使用 Box 分别定位顶部和底部控制栏
             Box(modifier = Modifier.fillMaxSize()) {
                 //  顶部控制栏 - 仅在横屏（全屏）模式显示标题和清晰度
                 if (isFullscreen) {
@@ -1305,7 +1304,7 @@ private fun VideoPlayerOverlayContent(
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
                 } else {
-                    //  [新增] 竖屏模式顶部栏（返回 + 画质 + 设置 + 分享按钮）
+                    // 竖屏模式顶部栏（返回 + 画质 + 设置 + 分享按钮）
                     val context = LocalContext.current
                     PortraitTopBar(
                         onlineCount = displayedOnlineCount,
@@ -1320,7 +1319,7 @@ private fun VideoPlayerOverlayContent(
                         onNotInterested = onDislike,
                         sleepTimerMinutes = sleepTimerMinutes,
                         onSleepTimerChange = onSleepTimerChange,
-                        //  [新增] 投屏按钮
+                        // 投屏按钮
                         onCastClick = onCastClickAction,
                         showCastButton = playerControlVisibility.showCastButton,
                         compactPlayerChrome = playerControlVisibility.compactPlayerChrome,
@@ -1395,7 +1394,7 @@ private fun VideoPlayerOverlayContent(
                     },
                     hasEpisodeEntry = hasEpisodeEntry,
                     onToggleFullscreen = onToggleFullscreen,
-                    //  [新增] 竖屏模式弹幕和清晰度控制
+                    // 竖屏模式弹幕和清晰度控制
                     sponsorContributionAvailable = sponsorContributionAvailable,
                     onOpenSponsorContributionEditor = onOpenSponsorContributionEditor,
                     onSponsorContributionMarkWholeVideo = onSponsorContributionMarkWholeVideo,
@@ -1427,9 +1426,9 @@ private fun VideoPlayerOverlayContent(
                     onQualityClick = { showQualityMenu = true },
                     onQualityAnchorChanged = { qualityMenuAnchor = it },
                     qualityMenuSource = qualityMenuSource,
-                    // 🖼️ [新增] 视频预览图数据
+                    // 视频预览图数据
                     videoshotData = videoshotData,
-                    // 📖 [新增] 视频章节数据
+                    // 视频章节数据
                     viewPoints = viewPoints,
                     showViewPoints = showViewPointMarkers,
                     onViewPointsToggle = { onChapterVisibilityChange(!showViewPointMarkers) },
@@ -1439,10 +1438,10 @@ private fun VideoPlayerOverlayContent(
                     abLoopPointBMs = state.abLoopState.pointBMs,
                     currentChapterProvider = { if (showViewPointMarkers) currentChapterProvider() else null },
                     onChapterClick = { showChapterList = true },
-                    // 📱 [新增] 竖屏全屏模式
+                    // 竖屏全屏模式
                     isVerticalVideo = isVerticalVideo,
                     onPortraitFullscreen = onPortraitFullscreen,
-                    // 📲 [新增] 小窗模式
+                    // 小窗模式
                     onPipClick = onPipClick,
                     cdnDiagnosticsAvailable = cdnCount > 0,
                     onCdnDiagnosticsClick = { showCdnDiagnostics = true },
@@ -1451,7 +1450,7 @@ private fun VideoPlayerOverlayContent(
                         if (landscapeCommentPanelVisible) onLandscapeCommentClick?.invoke()
                         showVideoSettings = true
                     },
-                    // 🔁 [新增] 播放模式
+                    // 播放模式
                     currentPlayMode = currentPlayMode,
                     onPlayModeClick = onPlayModeClick,
                     playbackOrderLabel = resolvePlaybackOrderDisplayLabel(
@@ -1530,7 +1529,7 @@ private fun VideoPlayerOverlayContent(
             Modifier.fillMaxSize()
         }
         Box(modifier = sideButtonsHostModifier) {
-            // --- 3.5 🔒 [新增] 屏幕锁定按钮 (仅全屏模式) ---
+            // --- 3.5 🔒 屏幕锁定按钮 (仅全屏模式) ---
             if (isFullscreen && (showFullscreenLockButton || isScreenLocked)) {
                 AnimatedVisibility(
                     visible = isVisible && !danmakuComposerVisible,  // 锁定后按控制栏状态自动隐藏
@@ -1738,7 +1737,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 7.  [新增] 倍速选择菜单 ---
+        // --- 7. 倍速选择菜单 ---
         CompositionLocalProvider(com.android.bilix.app.core.ui.components.LocalAppGlassMenuSource provides speedMenuSource) {
             if (showSpeedMenu) {
                 SpeedSelectionMenuDialog(
@@ -1764,7 +1763,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 7.5  [新增] 视频比例选择菜单 ---
+        // --- 7.5 视频比例选择菜单 ---
         if (showRatioMenu && com.android.bilix.app.core.ui.components.appGlassMenuAvailable()) {
             CompositionLocalProvider(com.android.bilix.app.core.ui.components.LocalAppGlassMenuSource provides secondaryMenuSource) {
                 AspectRatioMenu(
@@ -1795,7 +1794,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 8.  [新增] 弹幕设置面板 ---
+        // --- 8. 弹幕设置面板 ---
         if (showDanmakuSettings) {
             CompositionLocalProvider(com.android.bilix.app.core.ui.components.LocalAppGlassMenuSource provides activeDanmakuMenuSource) {
             DanmakuSettingsPanel(
@@ -1873,7 +1872,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 9.  [新增] 视频设置面板 ---
+        // --- 9. 视频设置面板 ---
         if (showCdnDiagnostics) {
             AppModalBottomSheet(
                 onDismissRequest = { showCdnDiagnostics = false },
@@ -1968,7 +1967,7 @@ private fun VideoPlayerOverlayContent(
                     showVideoSettings = false
                 },
                 onProbeCdnCandidates = onProbeCdnCandidates,
-                // [New] Codec & Audio
+                // Codec & Audio
                 currentCodec = currentCodec,
                 onCodecChange = { codec ->
                     onCodecChange(codec)
@@ -1995,7 +1994,7 @@ private fun VideoPlayerOverlayContent(
                 onVideoEnhancementAlgorithmChange = onVideoEnhancementAlgorithmChange,
                 onAnime4kPresetChange = onAnime4kPresetChange,
                 onFsrSharpnessChange = onFsrSharpnessChange,
-                // [New] AI Audio
+                // AI Audio
                 aiAudioInfo = aiAudioInfo,
                 currentAudioLang = currentAudioLang,
                 onAudioLangChange = { lang ->
@@ -2035,7 +2034,7 @@ private fun VideoPlayerOverlayContent(
             }
         }
 
-        // --- 10. 📖 [新增] 章节列表面板 ---
+        // --- 10. 📖 章节列表面板 ---
         if (showChapterList && viewPoints.isNotEmpty()) {
             OverlayChapterListPanel(
                 isFullscreen = isFullscreen,
@@ -2090,7 +2089,7 @@ private fun VideoPlayerOverlayContent(
             )
         }
 
-        // --- 11. [新增] 侧边栏抽屉 ---
+        // --- 11. 侧边栏抽屉 ---
         LandscapeEndDrawer(
             visible = endDrawerVisible && isFullscreen,
             closeProgress = endDrawerCloseProgress,
@@ -2283,7 +2282,7 @@ private fun PortraitTopBar(
     sleepTimerMinutes: Int? = null,
     onSleepTimerChange: (Int?) -> Unit = {},
     viewportWidthDpOverride: Int? = null,
-    // 📺 [新增] 投屏
+    // 投屏
     onCastClick: () -> Unit = {},
     showCastButton: Boolean = true,
     /** 紧凑布局隐藏顶栏分享，并收紧按钮间距。 */

@@ -1,4 +1,3 @@
-// File: feature/video/ui/components/DanmakuSettingsPanel.kt
 package com.android.bilix.app.feature.video.ui.components.glass
 
 import com.android.bilix.app.feature.video.ui.components.*

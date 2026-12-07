@@ -131,10 +131,13 @@ class AppDisplayPolicyTest {
         assertEquals(Md3Typography.headlineLarge.lineHeight, textStyles.title1.lineHeight)
         assertEquals(Md3Typography.headlineSmall.fontSize, textStyles.title2.fontSize)
         assertEquals(Md3Typography.headlineSmall.lineHeight, textStyles.title2.lineHeight)
-        // title3 供应 miuix TopAppBar / SmallTopAppBar 的标题；本批不允许任何角色变大，
-        // 故字号与行高钳在改前取值（titleLarge 是 22sp/28sp）。
-        assertEquals(20.sp, textStyles.title3.fontSize)
-        assertEquals(26.sp, textStyles.title3.lineHeight)
+        // title3 供应 miuix TopAppBar / SmallTopAppBar 的标题，同样取 titleLarge（22sp/28sp）。
+        assertEquals(Md3Typography.titleLarge.fontSize, textStyles.title3.fontSize)
+        assertEquals(Md3Typography.titleLarge.lineHeight, textStyles.title3.lineHeight)
+        // 把 title3 跟随的基础角色钉成具体值：上游改动 titleLarge 时这里先失败，
+        // 不会悄悄把顶栏标题带大。
+        assertEquals(22.sp, Md3Typography.titleLarge.fontSize)
+        assertEquals(28.sp, Md3Typography.titleLarge.lineHeight)
         assertEquals(Md3Typography.titleMedium.fontSize, textStyles.title4.fontSize)
         assertEquals(Md3Typography.titleMedium.lineHeight, textStyles.title4.lineHeight)
 

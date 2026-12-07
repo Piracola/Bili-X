@@ -1,4 +1,3 @@
-// File: core/player/LoudnessNormalizationAudioProcessor.kt
 package com.android.bilix.app.core.player
 
 import androidx.media3.common.audio.AudioProcessor

@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/DynamicCard.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.core.util.toUserFriendlyMessage
@@ -375,7 +374,7 @@ fun DynamicCardV2(
             DynamicOpusLinkCardAction.None -> Unit
         }
     }
-    //  [新增] 评论互动设置弹窗状态
+    // 评论互动设置弹窗状态
     var showReplyInteractionDialog by remember(item.id_str) { mutableStateOf<ReplyInteractionData?>(null) }
     var replyInteractionOid by remember(item.id_str) { mutableStateOf(0L) }
     var replyInteractionType by remember(item.id_str) { mutableStateOf(0) }
@@ -491,7 +490,7 @@ fun DynamicCardV2(
         )
     }
 
-    //  [新增] 评论互动设置弹窗（评论精选 / 评论开关，对齐 BiliPai）
+    // 评论互动设置弹窗（评论精选 / 评论开关，对齐 BiliPai）
     showReplyInteractionDialog?.let { interactionData ->
         val selection = interactionData.up_reply_selection
         val reply = interactionData.up_reply
@@ -1431,7 +1430,7 @@ fun DynamicCardV2(
             }
         }
 
-        //  [新增] Opus 图文动态 (新版格式)
+        // Opus 图文动态 (新版格式)
         content?.major?.opus?.let { opus ->
             var selectedImageIndex by remember { mutableIntStateOf(-1) }
             var sourceAnchor by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
@@ -1958,7 +1957,7 @@ fun DynamicCardV2(
             }
         }
 
-        //  [新增] 合集/剧集动态
+        // 合集/剧集动态
         content?.major?.ugc_season?.let { season ->
             val seasonArchive = resolveUgcSeasonArchiveFallback(season)
             val playableBvid = resolveUgcSeasonPlayableBvid(season)
@@ -2159,7 +2158,7 @@ fun DynamicCardV2(
             Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
         }
 
-        //  [修复] 底部操作栏：转发、评论、点赞 - 始终显示
+        // 底部操作栏：转发、评论、点赞 - 始终显示
         val statModule = stat ?: DynamicStatModule()  // 使用默认值避免按钮消失
         val actionButtonWeight = resolveDynamicActionButtonSlotWeight()
         Row(

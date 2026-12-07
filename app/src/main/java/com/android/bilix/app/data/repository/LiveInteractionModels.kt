@@ -63,7 +63,7 @@ data class LiveShieldInfo(
     val level: Int = 0,
     val medal: Int = 0,
     val verify: Int = 0,
-    // [新增] 非正式会员 / 未绑定手机 屏蔽规则（0=关，>0=开）
+    // 非正式会员 / 未绑定手机 屏蔽规则（0=关，>0=开）
     val rank: Int = 0,
     val phone: Int = 0,
     val keywords: List<LiveShieldKeyword> = emptyList(),

@@ -532,7 +532,7 @@ private fun TimePickerDropdown(
                 initialMinute = 0,
                 is24Hour = true,
             )
-            androidx.compose.material3.AlertDialog(
+            com.android.bilix.app.core.ui.AppAlertDialog(
                 onDismissRequest = { expanded = false },
                 title = { AppText(label) },
                 text = {

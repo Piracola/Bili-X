@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/ForwardedContent.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -324,7 +323,7 @@ fun ForwardedContent(
             Spacer(modifier = Modifier.height(AppSpacingTokens.Small))
         }
 
-        //  [新增] 原 Opus 图文动态（正文已在上方 preferredDesc 渲染，这里只补图）
+        // 原 Opus 图文动态（正文已在上方 preferredDesc 渲染，这里只补图）
         content?.major?.opus?.let { opus ->
             // 显示图片
             if (opus.pics.isNotEmpty()) {

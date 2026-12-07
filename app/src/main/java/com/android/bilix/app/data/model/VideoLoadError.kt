@@ -1,4 +1,3 @@
-// 文件路径: data/model/VideoLoadError.kt
 package com.android.bilix.app.data.model
 
 /**
@@ -37,8 +36,7 @@ sealed class VideoLoadError {
     
     /** 未知错误 */
     data class UnknownError(val throwable: Throwable) : VideoLoadError()
-    
-    // ==========  风控冷却相关错误 ==========
+    // 风控冷却相关错误
     
     /** 单视频冷却中（该视频最近加载失败，正在冷却） */
     data class RateLimited(val remainingMs: Long, val bvid: String) : VideoLoadError() {

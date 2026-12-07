@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/CollectionSheet.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.util.rememberHapticFeedback

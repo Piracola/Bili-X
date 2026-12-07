@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/BangumiPlayerViewModel.kt
 package com.android.bilix.app.feature.bangumi
 
 import com.android.bilix.app.feature.download.allDownloadAudioTracks
@@ -183,7 +182,7 @@ internal fun buildExternalPlaylistFromBangumi(
 /**
  * 番剧播放器 ViewModel
  * 
- *  [重构] 继承 BasePlayerViewModel，复用空降助手、DASH 播放、弹幕等公共功能
+ *  继承 BasePlayerViewModel，复用空降助手、DASH 播放、弹幕等公共功能
  */
 class BangumiPlayerViewModel : BasePlayerViewModel() {
     private val interactionUseCase = VideoInteractionUseCase()
@@ -232,7 +231,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
     private var endingSkippedEpisodeId: Long = 0L
     private var progressManager: PlaybackProgressManager? = null
 
-    //  [修复] 与详情页保持一致的追番状态缓存
+    // 与详情页保持一致的追番状态缓存
     private val followStatusCache = mutableMapOf<Long, Boolean>()
     private val followStatusValueCache = mutableMapOf<Long, Int>()
     private val followedSeasonIds = mutableSetOf<Long>()
@@ -290,7 +289,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
         runSponsorPlayback(episode.bvid, episode.cid)
     }
     
-    //  [新增] 播放完成监听器
+    // 播放完成监听器
     private val playbackEndListener = object : androidx.media3.common.Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (!isPlaying) {
@@ -310,7 +309,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
     // 播放器初始化不扫描两类追番列表。
     
     /**
-     *  [新增] 自动播放下一集
+     *  自动播放下一集
      */
     fun playNextEpisode() {
         val currentState = _uiState.value as? BangumiPlayerState.Success ?: return
@@ -453,7 +452,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
     }
 
     /**
-     *  [修复] 清理时必须移除监听器：MiniPlayerManager 可能继续持有共享 ExoPlayer，
+     *  清理时必须移除监听器：MiniPlayerManager 可能继续持有共享 ExoPlayer，
      *  未移除会导致 BangumiPlayerViewModel 与整套番剧状态图常驻泄漏并在完播时触发僵尸回调。
      */
     override fun onCleared() {
@@ -767,7 +766,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
                 
                 com.android.bilix.app.core.util.Logger.d("BangumiPlayerVM", "📹 DASH videos: ${dash.video.size}, audios: ${dash.audio?.size ?: 0}")
                 
-                //  [优化] 尝试主 URL，失败则使用备用 URL
+                // 尝试主 URL，失败则使用备用 URL
                 videoUrl = video?.getValidUrl()
                 if (videoUrl.isNullOrEmpty() && video?.backupUrl?.isNotEmpty() == true) {
                     videoUrl = video?.backupUrl?.firstOrNull()
@@ -936,13 +935,13 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
                 )
             }
             
-            //  [修复] 检查播放器是否已附加，添加调试日志
+            // 检查播放器是否已附加，添加调试日志
             com.android.bilix.app.core.util.Logger.d("BangumiPlayerVM", "🎯 About to call playDashVideo, exoPlayer attached: ${exoPlayer != null}")
             if (exoPlayer == null) {
                 com.android.bilix.app.core.util.Logger.e("BangumiPlayerVM", "❌ exoPlayer is NULL when trying to play! Video URL: ${videoUrl.take(50)}...")
             }
             
-            //  [修复] 构建番剧/课程专用 Referer，解决 CDN 403 播放失败问题
+            // 构建番剧/课程专用 Referer，解决 CDN 403 播放失败问题
             val isCourse = detail.seasonType == 10
             val referer = if (isCourse) {
                 "https://www.bilibili.com/cheese/play/ep${episode.id}"
@@ -951,7 +950,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
             }
             com.android.bilix.app.core.util.Logger.d("BangumiPlayerVM", "🔗 Using Referer: $referer")
             
-            //  [修复] 多段 durl 使用拼接播放，避免只播第一段
+            // 多段 durl 使用拼接播放，避免只播第一段
             val playWhenReady = shouldPlay()
             if (audioUrl.isNullOrEmpty() && durlSegmentUrls.size > 1) {
                 playSegmentedVideo(
@@ -973,7 +972,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
             
             updateEpisodePlaybackMetadata(detail, episode)
 
-            //  [重构] 使用基类方法加载弹幕
+            // 使用基类方法加载弹幕
             //  UI 层 (BangumiPlayerScreen) 已经通过 DanmakuManager 加载了弹幕，此处无需重复加载
             // loadDanmaku(episode.cid)
             
@@ -1391,7 +1390,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
                 }
                 if (!applied) return@onSuccess
                 
-                //  [修复] 切换清晰度时使用 resetPlayer=false 减少闪烁，并传入正确业务 Referer
+                // 切换清晰度时使用 resetPlayer=false 减少闪烁，并传入正确业务 Referer
                 val referer = if (isCourse) {
                     "https://www.bilibili.com/cheese/play/ep${currentState.currentEpisode.id}"
                 } else {
@@ -1584,7 +1583,7 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (!acceptsFollowSession(session)) return@launch
             if (result.isSuccess) {
-                //  [修复] 立即更新本地状态，不等待重新获取
+                // 立即更新本地状态，不等待重新获取
                 val newIsFollowing = status != BANGUMI_FOLLOW_STATUS_UNFOLLOW
                 followStatusCache[seasonId] = newIsFollowing
                 if (newIsFollowing) {

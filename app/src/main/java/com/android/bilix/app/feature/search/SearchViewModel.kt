@@ -59,11 +59,11 @@ data class SearchUiState(
     val searchResults: List<VideoItem> = emptyList(),
     //  UP主 结果
     val upResults: List<SearchUpItem> = emptyList(),
-    //  [新增] 番剧结果
+    // 番剧结果
     val bangumiResults: List<BangumiSearchItem> = emptyList(),
     //  赛事结果（综合搜索 esports 块）
     val matchResults: List<MatchContestInfo> = emptyList(),
-    //  [新增] 直播结果
+    // 直播结果
     val liveResults: List<LiveRoomSearchItem> = emptyList(),
     val liveUserResults: List<SearchLiveUserItem> = emptyList(),
     val articleResults: List<SearchArticleItem> = emptyList(),
@@ -101,7 +101,7 @@ data class SearchUiState(
     val photoCategory: SearchPhotoCategory = SearchPhotoCategory.ALL,
     //  搜索彩蛋消息
     val easterEggMessage: String? = null,
-    //  [新增] 分页状态
+    // 分页状态
     val currentPage: Int = 1,
     val totalPages: Int = 1,
     val hasMoreResults: Boolean = false,
@@ -898,7 +898,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private val _watchLaterAddedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     val watchLaterAddedEvents: SharedFlow<Unit> = _watchLaterAddedEvents.asSharedFlow()
 
-    //  [新增] 添加到稍后再看
+    // 添加到稍后再看
     fun addToWatchLater(bvid: String, aid: Long) {
         viewModelScope.launch {
             val result = com.android.bilix.app.data.repository.ActionRepository.toggleWatchLater(aid, true)

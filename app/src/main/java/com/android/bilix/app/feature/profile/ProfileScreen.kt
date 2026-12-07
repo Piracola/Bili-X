@@ -413,8 +413,8 @@ internal fun ProfileScreen(
     onFansClick: (Long) -> Unit = {},
     onDownloadClick: () -> Unit = {},  //  离线缓存点击
     onWatchLaterClick: () -> Unit = {}, // 稍后再看点击
-    onInboxClick: () -> Unit = {},  //  [新增] 私信入口点击
-    onVideoClick: (String) -> Unit = {},  // [新增] 视频点击（三连彩蛋跳转用）
+    onInboxClick: () -> Unit = {},  // 私信入口点击
+    onVideoClick: (String) -> Unit = {},  // 视频点击（三连彩蛋跳转用）
     onBangumiClick: (Long, Long) -> Unit = { _, _ -> },
     onBangumiMoreClick: () -> Unit = {},
     skinBackgroundImagePath: String? = null,
@@ -499,8 +499,8 @@ private fun ProfileScreenContent(
     onFansClick: (Long) -> Unit = {},
     onDownloadClick: () -> Unit = {},  //  离线缓存点击
     onWatchLaterClick: () -> Unit = {}, // 稍后再看点击
-    onInboxClick: () -> Unit = {},  //  [新增] 私信入口点击
-    onVideoClick: (String) -> Unit = {},  // [新增] 视频点击（三连彩蛋跳转用）
+    onInboxClick: () -> Unit = {},  // 私信入口点击
+    onVideoClick: (String) -> Unit = {},  // 视频点击（三连彩蛋跳转用）
     onBangumiClick: (Long, Long) -> Unit = { _, _ -> },
     onBangumiMoreClick: () -> Unit = {},
     skinBackgroundImagePath: String? = null,
@@ -734,7 +734,7 @@ private fun ProfileScreenContent(
                 ProfileLoadingSkeleton(animated = isCurrentPage)
             }
             is ProfileUiState.LoggedOut -> {
-                // [Modified] 游客模式：复用统一 UI，但使用虚拟游客数据
+                // 游客模式：复用统一 UI，但使用虚拟游客数据
                 val guestUser = UserState(
                     isLogin = false,
                     name = "点击登录/注册",
@@ -775,7 +775,7 @@ private fun ProfileScreenContent(
                         onFollowingClick = { onGoToLogin() },
                         onDownloadClick = onGoToLogin,
                         onWatchLaterClick = onGoToLogin,
-                        onInboxClick = onGoToLogin,  //  [新增] 游客点击需登录
+                        onInboxClick = onGoToLogin,  // 游客点击需登录
                         onVideoClick = { },  // 游客模式不显示三连
                         scrollBehavior = if (shouldPinProfileTopBarOnScroll(useSplitLayout = false)) {
                             TopAppBarDefaults.pinnedScrollBehavior()
@@ -785,7 +785,7 @@ private fun ProfileScreenContent(
                         onBack = onBack,
                         onSettingsClick = onSettingsClick,
                         hazeState = hazeState,
-                        // [New] 传递点击头部去登录的回调 (需修改 MobileProfileContent 支持)
+                        // 传递点击头部去登录的回调 (需修改 MobileProfileContent 支持)
                         onHeaderClick = onGoToLogin,
                         paddingValues = PaddingValues(0.dp), // 全屏
                         scrollToTopRequestId = profileScrollToTopRequestId
@@ -794,7 +794,7 @@ private fun ProfileScreenContent(
 
             }
             is ProfileUiState.Error -> {
-                // 🔧 [新增] 离线/错误状态 - 显示错误信息并提供重试和离线缓存入口
+                // 离线/错误状态 - 显示错误信息并提供重试和离线缓存入口
                 AppScaffold(
                     topBarIconBackdropSource = profileProgressiveChrome.source,
                     containerColor = MaterialTheme.colorScheme.background,
@@ -4709,7 +4709,7 @@ fun TabletProfileContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Transparent) // [Modified] Transparent for immersive bg
+                    .background(Color.Transparent)  // Transparent for immersive bg
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -4723,7 +4723,7 @@ fun TabletProfileContent(
         },
         secondaryContent = {
             // Right Pane: Services
-            // [Modified] Glassy Background for Readability
+            // Glassy Background for Readability
             // Detect theme via MaterialTheme properties
             val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
             val glassContainerColor = if (isDarkTheme) Color.Black.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.5f)
@@ -4752,7 +4752,7 @@ fun TabletProfileContent(
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
 
-                    // [Modified] Use new grid layout
+                    // Use new grid layout
                     ServicesSection(
                         onHistoryClick = onHistoryClick,
                         showHistoryService = showHistoryService,
@@ -4815,14 +4815,14 @@ private fun MobileProfileContent(
     onFollowingClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onWatchLaterClick: () -> Unit,
-    onInboxClick: () -> Unit = {},  //  [新增] 私信入口
-    onVideoClick: (String) -> Unit = {},  // [新增] 三连彩蛋跳转
-    // [New] Params
+    onInboxClick: () -> Unit = {},  // 私信入口
+    onVideoClick: (String) -> Unit = {},  // 三连彩蛋跳转
+    // Params
     scrollBehavior: TopAppBarScrollBehavior,
     onBack: () -> Unit,
     onSettingsClick: () -> Unit,
     hazeState: HazeState? = null,
-    onHeaderClick: () -> Unit = {}, // [New] Support header click for guest login
+    onHeaderClick: () -> Unit = {},  // Support header click for guest login
     paddingValues: PaddingValues = PaddingValues(0.dp),
     scrollToTopRequestId: Int = 0,
     progressiveTopChrome: ProfileProgressiveTopChrome = ProfileProgressiveTopChrome(null, false),
@@ -4831,7 +4831,7 @@ private fun MobileProfileContent(
     val windowSizeClass = LocalWindowSizeClass.current
 
     // 📸 图片选择器
-    // [New] Adjustment Sheet State
+    // Adjustment Sheet State
     var showAdjustmentSheet by remember { mutableStateOf(false) }
     var tempSelectedUri by remember { mutableStateOf<Uri?>(null) }
     val customBackgroundUri by remember(viewModel) { viewModel.getProfileBgUri() }.collectAsStateWithLifecycle(initialValue = null
@@ -4841,13 +4841,13 @@ private fun MobileProfileContent(
         contract = PickGalleryVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
-            // [Modified] Don't save immediately, show adjustment sheet
+            // Don't save immediately, show adjustment sheet
             tempSelectedUri = uri
             showAdjustmentSheet = true
         }
     }
 
-    // [New] Adjustment Sheet
+    // Adjustment Sheet
     if (showAdjustmentSheet && tempSelectedUri != null) {
         ProfileWallpaperAdjustmentSheet(
             imageUri = tempSelectedUri.toString(),
@@ -4863,12 +4863,12 @@ private fun MobileProfileContent(
         )
     }
 
-    // [New] State for Official Wallpaper Sheet
+    // State for Official Wallpaper Sheet
     var showWallpaperSheet by remember { mutableStateOf(false) }
     var showPhotoPickerDialog by remember { mutableStateOf(false) }
     var showWallpaperActionSheet by remember { mutableStateOf(false) }
 
-    // [New] Sheet
+    // Sheet
     if (showWallpaperSheet) {
         OfficialWallpaperSheet(viewModel = viewModel, onDismiss = { showWallpaperSheet = false })
     }
@@ -4937,7 +4937,7 @@ private fun MobileProfileContent(
     val contentColor = if (isImmersive) Color.White else AppContentColors.primaryText()
     val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-        // [Modified] Background logic moved to ProfileBackground()
+        // Background logic moved to ProfileBackground()
         // No need to duplicate here, but MobileProfileContent is called separately in Split Layout?
         // Ah, MobileProfileContent is independent. Let's keep it simple:
         // Remove background rendering from here since it's now at root?
@@ -5001,14 +5001,14 @@ private fun MobileProfileContent(
                 showScrollBar = false,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    // [Modified] 顶部留白，适配居中顶部栏（64dp + Status Bar ~ 30-40dp）
+                    // 顶部留白，适配居中顶部栏（64dp + Status Bar ~ 30-40dp）
                     top = 120.dp,
                     bottom = paddingValues.calculateBottomPadding() + 120.dp
                 )
             ) {
             item {
                 Column {
-                    // [UI优化] 移除背景色，透明显示下方 Header 图
+                    // 移除背景色，透明显示下方 Header 图
                     UserInfoSection(
                         user = user,
                         transparent = isImmersive,
@@ -5022,7 +5022,7 @@ private fun MobileProfileContent(
             }
             if (user.isLogin) {
                 item { UserStatsSection(user, onFollowingClick, transparent = isImmersive) }
-                // [Modified] 删除 VIP 横幅，改为三连图标入口
+                // 删除 VIP 横幅，改为三连图标入口
                 item {
                     ProfileTripleActionEntry(
                         onVipClick = { onVideoClick("BV1GJ411x7h7") },
@@ -5030,7 +5030,7 @@ private fun MobileProfileContent(
                     )
                 }
             } else {
-                 // [Fix] Guest mode spacer to compensate for missing stats section
+                 // Guest mode spacer to compensate for missing stats section
                  item { Spacer(modifier = Modifier.height(56.dp)) }
             }
 
@@ -5038,7 +5038,7 @@ private fun MobileProfileContent(
             item {
 
                 // [Adaptive Frost] 自适应磨砂玻璃逻辑
-                // [Fix] Detect theme via MaterialTheme properties
+                // Detect theme via MaterialTheme properties
                 val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
                 // 玻璃颜色：深色模式用黑透，浅色模式用白透
@@ -5058,13 +5058,13 @@ private fun MobileProfileContent(
                     onFavoriteFolderClick = onFavoriteFolderClick,
                     onDownloadClick = onDownloadClick,
                     onWatchLaterClick = onWatchLaterClick,
-                    onInboxClick = onInboxClick,  //  [新增]
+                    onInboxClick = onInboxClick,
                     onAccountManageClick = onAccountManageClick,
                     onLogout = onLogout,
                     containerColor = if (isImmersive) glassContainerColor else MaterialTheme.colorScheme.surface,
                     contentColor = if (isImmersive) glassContentColor else AppContentColors.primaryText(),
                     borderColor = if (isImmersive) glassBorderColor else null,
-                    isLogin = user.isLogin // [New] Pass login status
+                    isLogin = user.isLogin  // Pass login status
                 )
 
             }
@@ -5233,14 +5233,14 @@ fun UserInfoSection(
     user: UserState,
     centered: Boolean = false,
     transparent: Boolean = false,
-    onClick: () -> Unit = {} // [New]
+    onClick: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            //  修复：背景色 (支持透明)
+            // 背景色 (支持透明)
             .background(if (transparent) Color.Transparent else MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick) // [New] Make it clickable
+            .clickable(onClick = onClick)  // Make it clickable
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start
@@ -5661,7 +5661,7 @@ private fun ProfileWallpaperActionButton(
 
 @Composable
 fun UserInfoText(user: UserState, centered: Boolean = false, forceWhite: Boolean = false) {
-    //  修复：用户名颜色 + 阴影
+    // 用户名颜色 + 阴影
     // 对齐 PiliPlus 我的页：年度大会员用户名染 VIP 粉色（透明表头保持白色保证可读）。
     val contentColor = when {
         forceWhite -> Color.White
@@ -5718,9 +5718,9 @@ fun UserStatsSection(user: UserState, onFollowingClick: () -> Unit = {}, transpa
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            //  修复：背景色 (支持透明)
+            // 背景色 (支持透明)
             .background(if (transparent) Color.Transparent else MaterialTheme.colorScheme.surface)
-            .padding(bottom = 8.dp), // [Modified] 减少底部间距，使下方服务紧贴 (16.dp -> 8.dp)
+            .padding(bottom = 8.dp),  // 减少底部间距，使下方服务紧贴 (16.dp -> 8.dp)
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         StatItem(count = FormatUtils.formatStat(user.dynamic.toLong()), label = "动态", textColor = textColor, labelColor = labelColor)
@@ -5750,7 +5750,7 @@ fun StatItem(
             Modifier.clickable { onClick() }
         } else Modifier
     ) {
-        //  修复：数字和标签颜色 + 阴影
+        // 数字和标签颜色 + 阴影
         AppText(
             text = count,
             fontWeight = FontWeight.Bold,
@@ -5817,7 +5817,7 @@ fun ServicesSection(
     showFavoriteService: Boolean = true,
     onDownloadClick: () -> Unit = {},
     onWatchLaterClick: () -> Unit = {},
-    onInboxClick: () -> Unit = {},  //  [新增] 私信入口
+    onInboxClick: () -> Unit = {},  // 私信入口
     onAccountManageClick: () -> Unit = {},
     onLogout: () -> Unit = {},
     containerColor: Color = MaterialTheme.colorScheme.surface,

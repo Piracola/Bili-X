@@ -874,7 +874,7 @@ fun PortraitVideoPager(
         }
     }
 
-    // [重构] 优先复用主播放器；仅在未传入 sharedPlayer 时才创建页内播放器
+    // 优先复用主播放器；仅在未传入 sharedPlayer 时才创建页内播放器
     val exoPlayer = sharedPlayer ?: remember(context) {
         val audioFocusEnabled = SettingsManager.getAudioFocusEnabledSync(context)
         val seekFastEnabled = com.android.bilix.app.core.store.PlayerSettingsCache.isSeekFastEnabled(context)
@@ -2218,7 +2218,7 @@ fun PortraitVideoPager(
                 isPlayerSurfaceReady = isPlayerSurfaceReady,
                 isInPipMode = isInPipMode,
                 entryTransitionInProgress = entryTransitionInProgress,
-                currentPlayingBvid = currentPlayingBvid, // [修复] 传递当前播放的 BVID 用于校验
+                currentPlayingBvid = currentPlayingBvid,  // 传递当前播放的 BVID 用于校验
                 currentPlayingCid = currentPlayingCid,
                 currentPlayingAid = currentPlayingAid,
                 isPortraitPlaybackAllowed = isPortraitPlaybackAllowed,
@@ -2493,7 +2493,7 @@ private fun VideoPageItem(
     /** 系统小窗：只保留播放面与弹幕（受「小窗和画中画中不显示弹幕」约束）。 */
     isInPipMode: Boolean = false,
     entryTransitionInProgress: Boolean = false,
-    currentPlayingBvid: String?, // [新增]
+    currentPlayingBvid: String?,
     currentPlayingCid: Long,
     currentPlayingAid: Long,
     isPortraitPlaybackAllowed: Boolean,
@@ -2640,7 +2640,7 @@ private fun VideoPageItem(
     val currentUiState = viewModel.uiState.collectAsStateWithLifecycle().value
     val currentSuccess = currentUiState as? VideoPlaybackUiState.Success
     
-    // [修复] 手动监听 ExoPlayer 播放状态，确保 UI 及时更新
+    // 手动监听 ExoPlayer 播放状态，确保 UI 及时更新
     var isPlaying by remember { mutableStateOf(exoPlayer.isPlaying) }
     var portraitSubtitleControls by remember(bvid) {
         mutableStateOf(com.android.bilix.app.feature.video.ui.overlay.SubtitleControlUiState())

@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/ActionButton.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import com.android.bilix.app.core.ui.AppContentColors

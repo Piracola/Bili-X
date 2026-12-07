@@ -1,4 +1,3 @@
-// 文件路径: feature/settings/PlaybackSettingsScreen.kt
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -1695,7 +1694,7 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = true)
     val hideInteractiveCommandDanmaku by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDanmakuHideInteractiveCommands(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    //  [新增] 自动播放下一个
+    // 自动播放下一个
     val autoPlayEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getAutoPlay(context) }.collectAsStateWithLifecycle(initialValue = true)
     val showDetailRelatedVideos by remember(context) { SettingsManager.getShowDetailRelatedVideos(context) }
         .collectAsStateWithLifecycle(initialValue = true)

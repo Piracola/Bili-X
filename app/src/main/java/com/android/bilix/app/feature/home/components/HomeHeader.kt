@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/HomeHeader.kt
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -1664,12 +1663,12 @@ private fun HomeHeaderControlBounds(
 /**
  *  简洁版首页头部 (带滚动隐藏/显示动画)
  *
- *  [Refactor] 现在改为由外部通过 NestedScrollConnection 直接控制高度和透明度，
+ * 现在改为由外部通过 NestedScrollConnection 直接控制高度和透明度，
  *  实现了 1:1 的物理跟手效果，消除了漂浮感。
  */
 @Composable
 internal fun HomeHeader(
-    headerOffsetProvider: () -> Float, // [Optimization] Defer state read to prevent parent recomposition
+    headerOffsetProvider: () -> Float,  // Defer state read to prevent parent recomposition
     isHeaderCollapseEnabled: Boolean = true,
     isTopTabsAutoCollapseEnabled: Boolean = false,
     isTopTabsManualCollapseEnabled: Boolean = true,
@@ -1686,12 +1685,12 @@ internal fun HomeHeader(
     categoryIndex: Int,
     onCategorySelected: (Int) -> Unit,
     onCategoryReselected: (() -> Unit)? = null,
-    onPartitionClick: () -> Unit = {},  //  新增：分区按钮回调
+    onPartitionClick: () -> Unit = {},  // 分区按钮回调
     hazeState: HazeState? = null,  // 保留参数兼容性，但不用于模糊
-    //  [新增] 下拉刷新状态
+    // 下拉刷新状态
     isRefreshing: Boolean = false,
     pullProgress: Float = 0f,  // 0.0 ~ 1.0+ 下拉进度
-    pagerState: androidx.compose.foundation.pager.PagerState? = null, // [New] PagerState for sync
+    pagerState: androidx.compose.foundation.pager.PagerState? = null,  // PagerState for sync
     // Miuix is the single liquid-glass renderer for the home chrome.
     miuixBackdrop: top.yukonga.miuix.kmp.blur.Backdrop? = null,
     homeSettings: com.android.bilix.app.core.store.HomeSettings? = null,
@@ -1859,7 +1858,7 @@ internal fun HomeHeader(
     val progressiveTopBlurEnabled = appThemeConfig.progressiveTopBlurEnabled
     val progressiveTopFadeEnabled = appThemeConfig.progressiveTopFadeEnabled
 
-    // [Feature] Liquid Glass Logic
+    // Liquid Glass Logic
     val topChromeMaterialMode = resolveHomeTopChromeMaterialMode(
         isHeaderBlurEnabled = isHeaderBlurEnabled,
         isBottomBarBlurEnabled = linkedBottomBarAppearance.blurEnabled,

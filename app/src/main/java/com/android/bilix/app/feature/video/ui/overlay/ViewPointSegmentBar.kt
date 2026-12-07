@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/overlay/ViewPointSegmentBar.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.core.util.rememberHapticFeedback

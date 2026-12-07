@@ -1,4 +1,3 @@
-// 文件路径: feature/plugin/AdFilterPlugin.kt
 package com.android.bilix.app.feature.plugin
 
 import com.android.bilix.app.core.filter.recordFilteredVideo
@@ -485,7 +484,7 @@ class AdFilterPlugin : BuiltinPlugin, FeedPlugin<VideoItem> {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
-            // ========== 过滤开关 ==========
+            // 过滤开关
 
             // 商业合作过滤
             AppSwitchPreference(
@@ -581,8 +580,7 @@ class AdFilterPlugin : BuiltinPlugin, FeedPlugin<VideoItem> {
                 color = AppContentColors.secondaryText(),
             )
         }
-
-        // ========== 对话框 ==========
+        // 对话框
 
         // 添加UP主对话框
         if (showAddUpDialog) {

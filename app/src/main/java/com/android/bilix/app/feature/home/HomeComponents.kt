@@ -1,4 +1,3 @@
-// 文件路径: feature/home/HomeComponents.kt
 // 此文件包含对话框和错误状态展示
 // UserState 定义在 HomeViewModel.kt 中
 package com.android.bilix.app.feature.home
@@ -26,9 +25,7 @@ import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow
 import com.android.bilix.app.core.ui.components.AppTextButton
 
-// ==========================================
 // 对话框组件
-// ==========================================
 
 /**
  * 欢迎对话框
@@ -83,9 +80,7 @@ contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme))
     }
 }
 
-// ==========================================
 // 直播子分类组件
-// ==========================================
 
 /**
  *  直播子分类行（关注/热门切换）

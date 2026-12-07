@@ -1,4 +1,3 @@
-// 文件路径: app/PureApplication.kt
 package com.android.bilix.app.app
 
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
@@ -707,7 +706,7 @@ class PureApplication : Application(), SingletonImageLoader.Factory, ComponentCa
         }
     }
     
-    // [后台内存优化] 响应系统内存警告
+    // 响应系统内存警告
     //
     // 关键取舍：UI_HIDDEN 只代表「用户切到桌面/多任务」，不是内存吃紧。此处不再清理任何缓存
     // ——后台预算收敛由 backgroundImageTrimListener 统一负责。否则用户切回前台时，封面要重新
@@ -875,10 +874,10 @@ class PureApplication : Application(), SingletonImageLoader.Factory, ComponentCa
      * 
      * 在 Application.onCreate 时调用，确保启动器图标与用户偏好一致。
      * 
-     * 修复：重装后检测 icon 偏好与 Manifest 默认状态冲突，自动重置为默认图标。
+     *  重装后检测 icon 偏好与 Manifest 默认状态冲突，自动重置为默认图标。
      */
     private fun syncAppIconState() {
-        // [Optim] Use IO dispatcher to prevent ANR during startup (PackageManager is heavy)
+        // Use IO dispatcher to prevent ANR during startup (PackageManager is heavy)
         AppScope.ioScope.launch {
             try {
                 val pm = packageManager

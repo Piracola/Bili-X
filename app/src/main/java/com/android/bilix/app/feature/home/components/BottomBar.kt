@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/BottomBar.kt
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.ui.animation.rememberLiquidIndicatorWobble
@@ -46,8 +45,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.combinedClickable  // [新增] 组合点击支持
-import androidx.compose.foundation.ExperimentalFoundationApi // [新增]
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -226,7 +225,7 @@ enum class BottomNavItem(
     @StringRes val labelRes: Int,
     @StringRes val contentDescriptionRes: Int,
     val legacyAliases: List<String> = emptyList(),
-    val route: String // [新增] 路由地址
+    val route: String  // 路由地址
 ) {
     HOME(
         "推荐",
@@ -4053,6 +4052,8 @@ private fun RowScope.MiuixDockedBottomBarItem(
                 text = label,
                 color = contentColor,
                 textAlign = TextAlign.Center,
+                // 与浮动 dock 同一个行盒策略：单行标签的行盒贴近字形，固定高度槽位里不被行高留白撑开。
+                style = appTextStyleWithLineHeightStyle(DockLabelLineHeightStyle),
                 fontSize = labelFontSize ?: if (textOnly) {
                     MaterialTheme.typography.labelMedium.fontSize
                 } else {
@@ -5685,7 +5686,7 @@ private fun BottomBarSuggestionInline(
     gapPx: Int,
     maxHeightPx: Int,
 ) {
-    // 真机 bug 修复：负 y 偏移必须落在一个「不裁切的普通 Box」上，不能直接挂在 AppSurface 上。
+    // 负 y 偏移必须落在一个「不裁切的普通 Box」上，不能直接挂在 AppSurface 上。
     // AppSurface 在 shadowElevation > 0 时会用 graphicsLayer(clip = true) 裁到自身形状；
     // 旧实现把 layout(width, 0) 直接挂在 Surface 上，Surface 自身高度是 0，
     // 子节点又被放到 -height-gap 的负坐标，等于整个内容都落在自己的 clip 区域之外，

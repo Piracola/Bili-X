@@ -98,7 +98,7 @@ fun VideoPreviewDialog(
     onNotInterestedDissolveComplete: () -> Unit = {},
     keepOpenDuringNotInterestedDissolve: Boolean = false,
     onBlockCreator: (() -> Unit)? = null,
-    onGetPreviewUrl: suspend (String, Long) -> String? = { _, _ -> null }, // [New] Fetch Url
+    onGetPreviewUrl: suspend (String, Long) -> String? = { _, _ -> null },  // Fetch Url
     hazeState: dev.chrisbanes.haze.HazeState? = null,
     miuixBackdrop: Backdrop? = null,
     backgroundBlurEnabled: Boolean = true,

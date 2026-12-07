@@ -90,12 +90,12 @@ data class DownloadTask(
     val downloadedSize: Long = 0,
     val createdAt: Long = System.currentTimeMillis(),
     val errorMessage: String? = null,
-    val localCoverPath: String? = null, // 🖼️ [新增] 本地缓存的封面路径
-    val customSaveDir: String? = null,   // 📂 [新增] 自定义保存目录（单视频独立路径）
-    val exportedFileUri: String? = null, // 📁 [新增] 导出到用户授权目录后的 URI
+    val localCoverPath: String? = null,  // 本地缓存的封面路径
+    val customSaveDir: String? = null,  // 自定义保存目录（单视频独立路径）
+    val exportedFileUri: String? = null,  // 导出到用户授权目录后的 URI
     val exportedAsSplitArchive: Boolean = false,
-    val exportedSubtitleUris: List<String> = emptyList(), // 💬 [新增] 同步导出的外挂字幕 URI
-    val isAudioOnly: Boolean = false,    // 🎵 [新增] 仅下载音频
+    val exportedSubtitleUris: List<String> = emptyList(),  // 同步导出的外挂字幕 URI
+    val isAudioOnly: Boolean = false,  // 仅下载音频
     val isVerticalVideo: Boolean = false,
     val lastPlaybackPositionMs: Long = 0L,
     val lastPlayedAt: Long = 0L,

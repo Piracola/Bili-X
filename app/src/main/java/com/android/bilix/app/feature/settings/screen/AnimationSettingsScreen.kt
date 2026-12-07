@@ -1,4 +1,3 @@
-// 文件路径: feature/settings/AnimationSettingsScreen.kt
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.ui.AppContentColors

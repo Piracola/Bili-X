@@ -1,4 +1,3 @@
-// 文件路径: feature/personal/PersonalCardVideoTransition.kt
 package com.android.bilix.app.feature.personal
 
 import com.android.bilix.app.core.ui.transition.NavigationReturnLandingStyle

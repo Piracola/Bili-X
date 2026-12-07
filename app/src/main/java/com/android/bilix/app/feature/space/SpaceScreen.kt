@@ -1948,7 +1948,7 @@ private fun SpaceContent(
         val lazyGridAnimatedVisibilityScope = lazyGridAnimatedVisibilityScope.takeIf { isPageActive }
         val density = LocalDensity.current
         val measuredHeaderHeightPx = remember(gridState) { intArrayOf(0) }
-        // [重构] 折叠进度：header 是 index 0，滚动偏移驱动 header 内容上移淡出（视差折叠）。
+        // 折叠进度：header 是 index 0，滚动偏移驱动 header 内容上移淡出（视差折叠）。
         // 折叠范围用 dp 换算，避免固定像素在不同 density 下曲线不一致
         val headerCollapseRangePx = with(density) { 320.dp.toPx() }
         val headerCollapseFraction = remember(gridState, headerCollapseRangePx) {
@@ -3746,7 +3746,7 @@ private fun SpaceContent(
             }
         }
 
-        // [新增] 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
+        // 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
         GridPinchColumnHudPill(
             visible = isPinchPillVisible,
             columns = visibleColumns,
@@ -7024,6 +7024,5 @@ private fun handleAggregateArchiveClick(
     }
 }
 
-// [重构] 空间页 header 折叠滚动范围约 320dp（具体像素在 SpaceContent 内按 density 换算）
-
+// 空间页 header 折叠滚动范围约 320dp（具体像素在 SpaceContent 内按 density 换算）
 

@@ -1,4 +1,3 @@
-// 文件路径: feature/video/player/MiniPlayerManager.kt
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 
 package com.android.bilix.app.feature.video.player
@@ -853,7 +852,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
 
         fun getInstanceOrNull(): MiniPlayerManager? = INSTANCE
         
-        //  [新增] 媒体控制常量
+        // 媒体控制常量
         const val ACTION_MEDIA_CONTROL = "com.android.bilix.app.MEDIA_CONTROL"
         const val EXTRA_CONTROL_TYPE = "control_type"
         const val ACTION_PREVIOUS = 1
@@ -863,7 +862,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         const val ACTION_PAUSE = 5
     }
 
-    // --- 协程作用域 ---
+    // 协程作用域
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     internal data class LocalSleepTimer(val player: ExoPlayer, val timer: PlaybackSleepTimer)
 
@@ -1236,7 +1235,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     private var notificationThemeMetadata: Pair<String, String>? = null
     internal var onNotificationRefreshRequested: (() -> Unit)? = null
     
-    // 🔋 [后台优化] 低内存模式状态
+    // 低内存模式状态
     private var isLowMemoryMode = false
     private var backgroundOptimizationPlayer: Player? = null
     private var savedTrackParams: androidx.media3.common.TrackSelectionParameters? = null
@@ -1262,7 +1261,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         return need
     }
     
-    //  [新增] 媒体控制广播接收器
+    // 媒体控制广播接收器
     private val mediaControlReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == ACTION_MEDIA_CONTROL) {
@@ -1417,8 +1416,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         Logger.d(TAG, "🔋 后台状态监听器已注册")
     }
     
-    // ========== 🔋 后台状态回调 ==========
-    
+    // 后台状态回调
     /** Cancel work and discard resume flags before handing off or closing a player. */
     private fun resetBackgroundOptimizationState() {
         cancelSmoothResumeFadeIn()
@@ -1477,7 +1475,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
             playbackState = currentPlayer.playbackState
         )
         
-        // 🔧 [优化] 如果未在播放，直接暂停/停止缓冲，避免浪费 CDN 请求
+        // 如果未在播放，直接暂停/停止缓冲，避免浪费 CDN 请求
         val shouldPauseBuffering = shouldPauseBackgroundBuffering(
             isPlaying = currentPlayer.isPlaying,
             playWhenReady = currentPlayer.playWhenReady,
@@ -1522,7 +1520,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
 
         pendingHeavyBackgroundVideoOptimization = true
-        // 优化：未处于播放状态且无后台音频意图时，直接拆解视频链路并释放 Surface/解码器，无需等待 15 秒延迟
+        // 未处于播放状态且无后台音频意图时，直接拆解视频链路并释放 Surface/解码器，无需等待 15 秒延迟
         if (shouldPauseOnBackground && !shouldKeepBackgroundAudio) {
             Logger.d(TAG, "🔋 后台即时优化：未在播放且无后台音频，立即拆除视频链路与释放闲置资源")
             applyHeavyBackgroundVideoOptimization(
@@ -1864,7 +1862,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     }
 
 
-    // --- 播放器状态 (可观察) ---
+    // 播放器状态 (可观察)
     var isActive by mutableStateOf(false)
         private set
     
@@ -1883,10 +1881,10 @@ class MiniPlayerManager private constructor(private val context: Context) :
      */
     var miniPlayerSourceBoundsPx by mutableStateOf<android.graphics.Rect?>(null)
     
-    // 🚀 [新增] 导航抑制标志：在导航到视频页面期间不显示小窗
+    // 导航抑制标志：在导航到视频页面期间不显示小窗
     var isNavigatingToVideo by mutableStateOf(false)
     
-    // 🎯 [新增] 导航离开标志：区分"应用导航离开"和"应用进入后台"
+    // 导航离开标志：区分"应用导航离开"和"应用进入后台"
     // true = 用户通过返回按钮离开视频页面，应该停止播放
     // false = 用户按 Home 键离开应用，应该继续后台播放
     var isLeavingByNavigation by mutableStateOf(false)
@@ -1917,7 +1915,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     @Volatile
     private var foregroundResumeIntent = false
 
-    // --- 当前视频信息 ---
+    // 当前视频信息
     var currentBvid by mutableStateOf<String?>(null)
         private set
 
@@ -1933,23 +1931,23 @@ class MiniPlayerManager private constructor(private val context: Context) :
     var currentOwner by mutableStateOf("")
         private set
     
-    //  [新增] 当前视频的 cid，用于弹幕加载
+    // 当前视频的 cid，用于弹幕加载
     var currentCid by mutableLongStateOf(0L)
         private set
 
-    //  [新增] 当前视频的 aid，用于弹幕元数据加载
+    // 当前视频的 aid，用于弹幕元数据加载
     var currentAid by mutableLongStateOf(0L)
         private set
     
-    //  [新增] 缓存的视频详情页 UI 状态，用于从小窗返回时恢复
+    // 缓存的视频详情页 UI 状态，用于从小窗返回时恢复
     var cachedUiState: VideoPlaybackUiState.Success? = null
         private set
     
-    //  [新增] 小窗入场方向：true=从左边进入，false=从右边进入
+    // 小窗入场方向：true=从左边进入，false=从右边进入
     var entryFromLeft by mutableStateOf(false)
         private set
 
-    // 📺 [新增] 直播小窗模式
+    // 直播小窗模式
     var isLiveMode by mutableStateOf(false)
         private set
     var currentRoomId by mutableLongStateOf(0L)
@@ -1975,7 +1973,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         return restore
     }
 
-    // 📐 [新增] 视频原始流分辨率与高宽比，用于小窗和系统画中画自适应
+    // 视频原始流分辨率与高宽比，用于小窗和系统画中画自适应
     var videoWidth by mutableIntStateOf(0)
         private set
     var videoHeight by mutableIntStateOf(0)
@@ -1983,7 +1981,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     var videoAspectRatio by mutableFloatStateOf(16f / 9f)
         private set
 
-    // [新增] 保存当前通知实例，供 PlaybackService 使用
+    // 保存当前通知实例，供 PlaybackService 使用
     var currentNotification: android.app.Notification? = null
         private set
     private var cachedArtworkBitmap: Bitmap? = null
@@ -2040,14 +2038,14 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
     }
     
-    //  [新增] 获取并清除缓存的 UI 状态
+    // 获取并清除缓存的 UI 状态
     fun consumeCachedUiState(): VideoPlaybackUiState.Success? {
         val state = cachedUiState
         // 不清除缓存，允许多次复用
         return state
     }
 
-    // --- ExoPlayer 实例 ---
+    // ExoPlayer 实例
     private var _player by mutableStateOf<ExoPlayer?>(null)
     //  外部播放器引用（来自 VideoDetailScreen 的 VideoPlayerState）
     private var _externalPlayer by mutableStateOf<ExoPlayer?>(null)
@@ -2296,7 +2294,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         return false
     }
     
-    //  [修复2] 清除外部播放器引用（从小窗返回全屏时调用）
+    // 清除外部播放器引用（从小窗返回全屏时调用）
     fun resetExternalPlayer() {
         resetBackgroundOptimizationState()
         bluetoothDisconnectRewindTracker.clear()
@@ -2330,7 +2328,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
     }
 
-    // --- MediaSession ---
+    // MediaSession
     var mediaSession: MediaSession? = null
     private var mediaSessionNavigationAvailability: QueueNavigationAvailability? = null
 
@@ -2466,7 +2464,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
     }
     
-    //  [新增] MediaSession 回调处理器，支持系统媒体控件
+    // MediaSession 回调处理器，支持系统媒体控件
     private val mediaSessionCallback = object : MediaSession.Callback {
         //  处理系统媒体按钮事件
         override fun onMediaButtonEvent(
@@ -2528,8 +2526,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 .build()
         }
     }
-    
-    // ==========  小窗模式判断方法 ==========
+    // 小窗模式判断方法
     
     /**
      * 获取当前小窗模式设置
@@ -2682,7 +2679,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     
     /**
      * 🎯 标记通过导航离开（在返回按钮点击时调用）
-     *  [修复] 在默认模式和画中画模式下立即暂停播放，解决生命周期时序问题
+     *  在默认模式和画中画模式下立即暂停播放，解决生命周期时序问题
      */
     /**
      * @param deferPlaybackStop 为 true 时只打离开标记，不立刻 pause/清 player。
@@ -2788,7 +2785,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
             "🎯 markLeavingByNavigation: isLeavingByNavigation=true deferStop=$deferPlaybackStop"
         )
         
-        //  [修复] 默认模式和画中画模式下，通过导航离开时应立即停止播放
+        // 默认模式和画中画模式下，通过导航离开时应立即停止播放
         // 原因：ON_PAUSE 事件可能在此标志设置之前触发，导致音频继续播放
         // 画中画模式说明："切到桌面进入系统画中画"，返回主页时应停止
         // shared 返回 morph：deferPlaybackStop=true，等壳落位后再由 dispose 收尾。
@@ -2832,7 +2829,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 player.stop()
             }
             
-            // 🔧 [修复] 标记非活跃状态，允许 VideoPlayerState.onDispose 正确释放资源
+            // 标记非活跃状态，允许 VideoPlayerState.onDispose 正确释放资源
             // 解决音频泄漏问题：返回首页后音频仍继续播放
             resetBackgroundOptimizationState()
             isActive = false
@@ -2907,7 +2904,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 .apply {
                     addListener(playerListener)
                     PlaybackFirstFrameTracker.observe(this)
-                    //  [修复] 确保音量正常
+                    // 确保音量正常
                     volume = com.android.bilix.app.core.player.PlayerVolumeController
                         .preferredVolumeSync()
                     setPlaybackSpeed(SettingsManager.getPreferredPlaybackSpeedSync(context))
@@ -2983,7 +2980,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
             _player?.setMediaSource(videoSource)
         }
 
-        //  [修复] 确保音量正常
+        // 确保音量正常
         _player?.let {
             com.android.bilix.app.core.player.PlayerVolumeController.applyPreferredVolume(it)
         }
@@ -3114,13 +3111,13 @@ class MiniPlayerManager private constructor(private val context: Context) :
             isPlaying = true
         }
         
-        // 🔔 [修复] 进入小窗时更新媒体通知（系统控制中心显示）
+        // 进入小窗时更新媒体通知（系统控制中心显示）
         if (currentTitle.isNotEmpty()) {
             updateMediaMetadata(currentTitle, currentOwner, currentCover)
         }
     }
 
-    //  [新增] 是否执行退出动画 (用于在点击新视频时瞬间消失，避免闪烁)
+    // 是否执行退出动画 (用于在点击新视频时瞬间消失，避免闪烁)
     var shouldAnimateExit by mutableStateOf(true)
         private set
 
@@ -3231,7 +3228,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         bluetoothDisconnectRewindTracker.clear()
         Logger.d(TAG) { "Dismissing mini player (isLiveMode=$isLiveMode)" }
         
-        //  [修复] 先停止所有播放器的声音
+        // 先停止所有播放器的声音
         _externalPlayer?.let { 
             it.pause()
             it.stop()
@@ -3248,7 +3245,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         isActive = false
         playbackServiceRequested = false
         lastForegroundStartAtMs = 0L
-        isPlaying = false  //  [修复] 同步播放状态
+        isPlaying = false  // 同步播放状态
         val playerToRelease = _externalPlayer
         _externalPlayer = null
         clearDetachedAudioTrackParameters()
@@ -3257,7 +3254,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
             releaseDetachedPlayer(playerToRelease)
         }
         currentBvid = null
-        cachedUiState = null  //  [修复] 清除缓存的 UI 状态
+        cachedUiState = null  // 清除缓存的 UI 状态
         isLiveMode = false  // 📺 清除直播模式
         currentRoomId = 0L
         currentLiveUname = ""
@@ -3342,10 +3339,10 @@ class MiniPlayerManager private constructor(private val context: Context) :
         title: String,
         cover: String,
         owner: String,
-        cid: Long,  //  [新增] cid 用于弹幕加载
-        aid: Long = 0, // [新增] aid
+        cid: Long,  // cid 用于弹幕加载
+        aid: Long = 0,  // aid
         externalPlayer: ExoPlayer,
-        fromLeft: Boolean = false  //  [新增] 入场方向
+        fromLeft: Boolean = false  // 入场方向
     ) {
         Logger.d(TAG, "setVideoInfo: bvid=$bvid, title=$title, cid=$cid, aid=$aid, fromLeft=$fromLeft")
         currentBvid = bvid
@@ -3369,7 +3366,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         // A visible detail reclaim ends the previous navigation handoff.
         isLeavingByNavigation = false
 
-        // 🎯 [修复] 统一 MediaSession 管理：将外部播放器关联到全局 Session
+        // 统一 MediaSession 管理：将外部播放器关联到全局 Session
         // 这样在 Activity 销毁后，后台服务仍能通过此 Session 控制播放
         updateMediaSession(externalPlayer)
         optimizeReplacementPlayerIfInBackground()
@@ -3390,7 +3387,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     }
     
     /**
-     * 📺 [新增] 设置直播信息并关联外部播放器（用于直播小窗模式）
+     *  设置直播信息并关联外部播放器（用于直播小窗模式）
      * 与 setVideoInfo 类似，但使用 roomId 标识直播间
      */
     fun setLiveInfo(
@@ -3444,7 +3441,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     }
     
     /**
-     * 🎯 [新增] 更新 MediaSession 关联的播放器
+     *  更新 MediaSession 关联的播放器
      * 允许在内部播放器和外部播放器（Activity 提供）之间平滑切换
      */
     private fun updateMediaSession(newPlayer: Player) {
@@ -3747,8 +3744,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     fun seekTo(position: Long) {
         if (remoteAudio.active) remoteAudio.controller?.seekTo(position) else player?.seekTo(position)
     }
-    
-    // ==========  [新增] 播放列表控制 ==========
+    // 播放列表控制
     
     /**
      *  播放下一曲
@@ -3940,7 +3936,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         )
     }
 
-    // --- 播放器监听器 ---
+    // 播放器监听器
     private var libraryCheckpointJob: Job? = null
 
     private fun publishSystemMediaState() {

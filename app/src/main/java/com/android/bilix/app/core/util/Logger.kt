@@ -1,4 +1,3 @@
-// 文件路径: core/util/Logger.kt
 package com.android.bilix.app.core.util
 
 import android.content.Context
@@ -705,7 +704,7 @@ object LogCollector {
         val hasJsonKv = hasQuote && hasColon
         var sanitized = message
 
-        // ========== Cookie & Token/Key 脱敏 ==========
+        // Cookie & Token/Key 脱敏
         if (hasEquals) {
             sanitized = sanitized.replace(LogRedactionPatterns.sessionCookie, "SESSDATA=***")
             sanitized = sanitized.replace(LogRedactionPatterns.csrfCookie, "bili_jct=***")
@@ -748,7 +747,7 @@ object LogCollector {
             )
         }
 
-        // ========== 用户 ID 脱敏 ==========
+        // 用户 ID 脱敏
         if (hasDigit) {
             if (hasKeySep) {
                 sanitized = sanitized.replace(LogRedactionPatterns.userMid, "mid=***")
@@ -765,13 +764,13 @@ object LogCollector {
             if (hasKeySep) {
                 sanitized = sanitized.replace(LogRedactionPatterns.visitorMid, "vmid=***")
             }
-            // ========== 手机号脱敏 (11位中国手机号) ==========
+            // 手机号脱敏 (11位中国手机号)
             if (sanitized.length >= 11 && sanitized.indexOf('1') >= 0) {
                 sanitized = sanitized.replace(LogRedactionPatterns.phone, "1**********")
             }
         }
 
-        // ========== 邮箱脱敏 ==========
+        // 邮箱脱敏
         if (hasAt && hasDot) {
             sanitized = sanitized.replace(LogRedactionPatterns.email) {
                 val email = it.value
@@ -784,7 +783,7 @@ object LogCollector {
             }
         }
 
-        // ========== IP 地址脱敏 ==========
+        // IP 地址脱敏
         if (hasDot && hasDigit) {
             sanitized = sanitized.replace(LogRedactionPatterns.ipv4) {
                 val parts = it.value.split(".")
@@ -799,12 +798,12 @@ object LogCollector {
             sanitized = sanitized.replace(LogRedactionPatterns.ipv6, "***:***:***")
         }
 
-        // ========== MAC 地址脱敏 ==========
+        // MAC 地址脱敏
         if ((hasColon || hasDash) && sanitized.length >= 17) {
             sanitized = sanitized.replace(LogRedactionPatterns.mac, "**:**:**:**:**:**")
         }
 
-        // ========== 文件路径脱敏 (隐藏用户名) ==========
+        // 文件路径脱敏 (隐藏用户名)
         if (hasSlash) {
             sanitized = sanitized.replace(LogRedactionPatterns.androidDataPath, "/data/user/0/***/")
             sanitized = sanitized.replace(LogRedactionPatterns.androidStoragePath, "/storage/emulated/0/")
@@ -812,7 +811,7 @@ object LogCollector {
             sanitized = sanitized.replace(LogRedactionPatterns.macHomePath, "/Users/***/")
         }
 
-        // ========== 设备标识脱敏 ==========
+        // 设备标识脱敏
         if (hasEquals) {
             sanitized = sanitized.replace(LogRedactionPatterns.deviceId, "device_id=***")
         }
@@ -824,7 +823,7 @@ object LogCollector {
             sanitized = sanitized.replace(LogRedactionPatterns.imei, "imei=***")
         }
 
-        // ========== 敏感 JSON 字段脱敏 ==========
+        // 敏感 JSON 字段脱敏
         if (hasJsonKv) {
             sanitized = sanitized.replace(LogRedactionPatterns.jsonFace, "\"face\":\"***\"")
             sanitized = sanitized.replace(LogRedactionPatterns.jsonPhone, "\"tel\":\"***\"")
@@ -841,7 +840,7 @@ object LogCollector {
             }
         }
 
-        // ========== 🎬 视频内容脱敏（保护用户观看记录隐私） ==========
+        // 视频内容脱敏（保护用户观看记录隐私）
         if (sanitized.length >= 12 && sanitized.contains("BV")) {
             sanitized = sanitized.replace(LogRedactionPatterns.bvid, "BV***")
         }
@@ -866,7 +865,7 @@ object LogCollector {
             }
         }
 
-        // ========== 🔍 搜索关键词脱敏 ==========
+        // 搜索关键词脱敏
         if (hasEquals) {
             sanitized = sanitized.replace(LogRedactionPatterns.keyword, "keyword=***")
         }
@@ -891,7 +890,7 @@ object LogCollector {
             )
         }
 
-        // ========== 📝 视频标题脱敏（仅保留前两个字符） ==========
+        // 视频标题脱敏（仅保留前两个字符）
         if (hasEquals) {
             sanitized = sanitized.replace(LogRedactionPatterns.videoTitle) {
                 val title = it.value.substringAfter("=")

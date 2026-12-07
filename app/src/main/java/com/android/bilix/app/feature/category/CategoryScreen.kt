@@ -1,4 +1,3 @@
-// 文件路径: feature/category/CategoryScreen.kt
 package com.android.bilix.app.feature.category
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -199,7 +198,7 @@ fun CategoryScreen(
         }
     }
 
-    //  [修复] 读取首页设置，保持显示模式一致
+    // 读取首页设置，保持显示模式一致
     val homeSettings by SettingsManager.getHomeSettings(context).collectAsStateWithLifecycle(initialValue = remember { SettingsManager.getInitialHomeSettings() }
     )
     val homeFeedCardStyle by SettingsManager
@@ -336,7 +335,7 @@ fun CategoryScreen(
                     ) {
                         val renderCard: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                             val video = videos[index]
-                            //  [修复] 根据首页设置选择卡片样式（与 HomeScreen 一致）
+                            // 根据首页设置选择卡片样式（与 HomeScreen 一致）
                             when (displayMode) {
                                 1 -> {
                                     //  故事卡片（影院海报风格）

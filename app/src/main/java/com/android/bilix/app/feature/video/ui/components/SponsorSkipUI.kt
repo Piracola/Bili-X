@@ -1,4 +1,3 @@
-// 文件路径: feature/video/SponsorSkipUI.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.feature.video.viewmodel.SponsorContributionEditorAction

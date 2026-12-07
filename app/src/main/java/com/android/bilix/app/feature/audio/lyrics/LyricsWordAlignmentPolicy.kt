@@ -1,4 +1,3 @@
-// File: feature/audio/lyrics/LyricsWordAlignmentPolicy.kt
 package com.android.bilix.app.feature.audio.lyrics
 
 import kotlin.math.abs

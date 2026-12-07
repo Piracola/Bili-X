@@ -107,7 +107,7 @@ object DownloadManager {
     private val _isInitialized = MutableStateFlow(false)
     val isInitialized: StateFlow<Boolean> = _isInitialized.asStateFlow()
     
-    // 🔧 [移除] downloadJobs 已被 WorkManager 替代
+    // downloadJobs 已被 WorkManager 替代
     
     // 下载目录
     @Volatile
@@ -651,7 +651,7 @@ object DownloadManager {
     }
 
     /**
-     * 🔧 [新增] 执行下载（由 WorkManager 调用）
+     *  执行下载（由 WorkManager 调用）
      * @throws Exception 下载失败时抛出异常
      */
     internal suspend fun beginWorkerAttempt(taskId: String, workToken: String?): Int? {
@@ -1345,7 +1345,7 @@ object DownloadManager {
     private fun getCoverFile(taskId: String) = File(getTaskDir(taskId), "${taskId}_cover.jpg")
     
     /**
-     * 🖼️ [新增] 下载封面图片
+     *  下载封面图片
      */
     private suspend fun downloadCoverImage(coverUrl: String, file: File) = withContext(Dispatchers.IO) {
         val url = coverUrl.let {
@@ -1638,7 +1638,7 @@ object DownloadManager {
     }
     
     /**
-     * 🖼️ [新增] 保存图片到相册
+     *  保存图片到相册
      */
     suspend fun saveImageToGallery(context: Context, url: String, title: String): Boolean = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver

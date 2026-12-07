@@ -57,7 +57,7 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
-// --- 扩展颜色定义 ---
+// 扩展颜色定义
 private val LightSurfaceVariant = Color(0xFFF1F2F3)
 
 private fun createDarkColorScheme(primaryColor: Color) = darkColorScheme(
@@ -653,7 +653,6 @@ private fun rememberSystemWallpaperRefreshToken(
                 // Some OEM wallpaper pickers update the runtime resource overlay after their
                 // wallpaper callback. Re-read once when returning to the app as a reliable
                 // fallback for callbacks that arrived early or while composition was paused.
-                //
                 // 但每次回前台都重算 dynamic color scheme 会让整棵树重新取色，正好和用户
                 // 回前台后的第一次切页抢主线程，因此只在距上次刷新超过阈值时才重读。
                 markPaletteRefreshed()
