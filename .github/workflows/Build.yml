@@ -163,8 +163,11 @@ jobs:
             "-Pbili.build.workflowRunUrl=${BILI_BUILD_WORKFLOW_RUN_URL}"
             "-Pbili.build.releaseTag=${BILI_BUILD_RELEASE_TAG}"
           )
+          # CI 没有 Firebase 服务账号凭据，uploadMapping=true 只会把
+          # :app:uploadCrashlyticsMappingFileRelease 挂进 assembleRelease 的图里却传不上去；
+          # 映射文件改由下面的 Preserve release mapping 单独存成 artifact。
           if [ "${{ needs.check-requirements.outputs.build_type }}" = "release" ]; then
-            ./gradlew "${COMMON_ARGS[@]}" -Pbili.firebase.uploadMapping=true assembleRelease
+            ./gradlew "${COMMON_ARGS[@]}" -Pbili.firebase.uploadMapping=false assembleRelease
           else
             ./gradlew "${COMMON_ARGS[@]}" assembleDev
           fi
