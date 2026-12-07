@@ -80,15 +80,14 @@ jobs:
   
   build:
     runs-on: ubuntu-latest
-    needs: [quality-guards, check-requirements]
+    # 只等 check-requirements（秒级）。quality-guards 照常作为独立作业并行跑，但它在冷缓存
+    # 下约 30 分钟（热缓存约 10 分钟），且含改动前就有的基线失败用例
+    # （PerfGuard 的 BlurRenderEffectCacheTest）；串行等它只会平白多等这么久。
+    # 质量结论仍照常显示在同一轮运行里，只是不挡出包。
+    needs: [check-requirements]
     # release 只要签名四件套就能跑，FCM 只决定是否写 google-services.json；
     # dev 仍然必须有 FCM（dev 包名的 google-services 客户端不在 FCM 密钥里）。
-    # !cancelled() 是必需的：job 级 if 默认隐含 success()，而 quality-guards 里有改动前
-    # 就存在的基线失败用例（PerfGuard 的 BlurRenderEffectCacheTest），不加它 build 会被
-    # 前置作业连带跳过、照样出不了包。用 !cancelled() 而不是 always()：运行被取消时
-    # （concurrency 的 cancel-in-progress）不该再起构建、更不该上传 Release 产物。
-    # 质量结论仍照常显示在同一轮运行里。
-    if: ${{ !cancelled() && needs.check-requirements.result == 'success' && (needs.check-requirements.outputs.build_type == 'release' || needs.check-requirements.outputs.has_fcm == 'true') }}
+    if: needs.check-requirements.outputs.build_type == 'release' || needs.check-requirements.outputs.has_fcm == 'true'
     env:
       NATIVE_TARGET: "arm64-v8a"
     steps:
@@ -104,7 +103,11 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # 手动 release 出包和 main 允许回写缓存：出包只走 workflow_dispatch，一直只读就每次
+          # 冷编译（Verify 实测：冷 12 分 30 秒 vs 全缓存 1 分 13 秒）。其余情况只读。
+          # 不会污染 main：缓存条目按分支隔离且不可覆盖（setup-gradle 的 key 含 job-id 与 git-sha）。
+          # 同 ref 的并发由上面 concurrency 的 cancel-in-progress 取消旧的。
+          cache-read-only: ${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && needs.check-requirements.outputs.build_type == 'release')) }}
   
       # runner 镜像自带 Android SDK；这里只需接受许可证，AGP 会按需安装缺失组件。
       # 原 android-actions/setup-android@v3 会安装已被 Google 移除的 `tools` 包，
