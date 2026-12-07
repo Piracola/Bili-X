@@ -862,7 +862,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         const val ACTION_PAUSE = 5
     }
 
-    // --- 协程作用域 ---
+    // 协程作用域
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     internal data class LocalSleepTimer(val player: ExoPlayer, val timer: PlaybackSleepTimer)
 
@@ -1862,7 +1862,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     }
 
 
-    // --- 播放器状态 (可观察) ---
+    // 播放器状态 (可观察)
     var isActive by mutableStateOf(false)
         private set
     
@@ -1915,7 +1915,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     @Volatile
     private var foregroundResumeIntent = false
 
-    // --- 当前视频信息 ---
+    // 当前视频信息
     var currentBvid by mutableStateOf<String?>(null)
         private set
 
@@ -2045,7 +2045,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         return state
     }
 
-    // --- ExoPlayer 实例 ---
+    // ExoPlayer 实例
     private var _player by mutableStateOf<ExoPlayer?>(null)
     //  外部播放器引用（来自 VideoDetailScreen 的 VideoPlayerState）
     private var _externalPlayer by mutableStateOf<ExoPlayer?>(null)
@@ -2328,7 +2328,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
     }
 
-    // --- MediaSession ---
+    // MediaSession
     var mediaSession: MediaSession? = null
     private var mediaSessionNavigationAvailability: QueueNavigationAvailability? = null
 
@@ -3936,7 +3936,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
         )
     }
 
-    // --- 播放器监听器 ---
+    // 播放器监听器
     private var libraryCheckpointJob: Job? = null
 
     private fun publishSystemMediaState() {

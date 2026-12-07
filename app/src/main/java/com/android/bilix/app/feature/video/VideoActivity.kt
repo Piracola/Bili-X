@@ -655,7 +655,7 @@ open class VideoActivity : FragmentActivity() {
         super.onDestroy()
     }
 
-    // --- 配置与全屏逻辑保持不变 ---
+    // 配置与全屏逻辑保持不变
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         updateStateFromConfig(newConfig)

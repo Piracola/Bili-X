@@ -160,7 +160,7 @@ fun CommentFraudDetectingBanner(
     }
 }
 
-// --- 内部数据类 ---
+// 内部数据类
 
 private enum class FraudStatusColor { GREEN, RED, ORANGE, GRAY }
 

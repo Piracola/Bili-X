@@ -369,7 +369,7 @@ fun TopControlBar(
                 },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // --- Left Section: Back & Info ---
+            // Left Section: Back & Info
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
