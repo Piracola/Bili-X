@@ -78,7 +78,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -855,14 +854,13 @@ internal fun ElegantVideoCard(
         ).dp
     }
     // 时长作为统计行 pill（闹钟图标 + 文本）时的最小宽度预算，供封面统计行自适应让位。
-    val durationStatMinWidthDp = remember(durationText) {
-        resolveVideoCardDurationStatMinWidthDp(durationText)
+    val fontScale = LocalDensity.current.fontScale
+    val durationStatMinWidthDp = remember(durationText, fontScale) {
+        resolveVideoCardDurationStatMinWidthDp(durationText, fontScale)
     }
     val showDurationOnCover = homeDurationStyle == HomeDurationStyle.OVERLAY_TEXT_ONLY
-    val coverOverlayTextShadow = remember { resolveVideoCardCoverOverlayTextShadow() }
-    val coverOverlayTextStyle = remember(coverOverlayTextShadow) {
-        TextStyle(shadow = coverOverlayTextShadow)
-    }
+    // 封面叠字统一来源（coverBadge 角色 + 1.15 字号封顶 + 轻阴影），与动态页 / 空间页共用。
+    val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
     val showDurationOutside = homeDurationStyle == HomeDurationStyle.OUTSIDE_COVER
     val inlinePillBaseColor = AppSurfaceTokens.cardContainer()
     val wallpaperHazeState = LocalWallpaperHazeState.current
@@ -1304,6 +1302,7 @@ internal fun ElegantVideoCard(
                 } else {
                     0f
                 },
+                fontScale = fontScale,
             )
             CardPositionManager.recordVideoCardPosition(
                 bvid = video.bvid,
@@ -1841,7 +1840,8 @@ internal fun ElegantVideoCard(
                     showDurationOnCover,
                     showDurationOutside,
                     durationBadgeMinWidth,
-                    durationStatMinWidthDp
+                    durationStatMinWidthDp,
+                    fontScale
                 ) {
                     resolveVideoCardCompactCoverStatsLayout(
                         availableWidthDp = compactStatsAvailableWidthDp,
@@ -1857,7 +1857,8 @@ internal fun ElegantVideoCard(
                             durationStatMinWidthDp
                         } else {
                             0f
-                        }
+                        },
+                        fontScale = fontScale
                     )
                 }
                 VideoCardCoverMetadataLayout(
@@ -1896,8 +1897,6 @@ internal fun ElegantVideoCard(
                                     text = primaryStatText,
                                     modifier = Modifier.weight(1f, fill = false),
                                     color = MediaContrastPalette.Foreground.copy(alpha = 0.94f),
-                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                    fontWeight = FontWeight.Medium,
                                     style = coverOverlayTextStyle,
                                     maxLines = 1,
                                     softWrap = false,
@@ -1925,8 +1924,6 @@ internal fun ElegantVideoCard(
                                         text = secondaryStatText,
                                         modifier = Modifier.weight(1f, fill = false),
                                         color = MediaContrastPalette.Foreground.copy(alpha = 0.90f),
-                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                        fontWeight = FontWeight.Medium,
                                         style = coverOverlayTextStyle,
                                         maxLines = 1,
                                         softWrap = false,
@@ -1954,8 +1951,6 @@ internal fun ElegantVideoCard(
                                         text = onlineCount,
                                         modifier = Modifier.weight(1f, fill = false),
                                         color = MediaContrastPalette.Foreground.copy(alpha = 0.90f),
-                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                        fontWeight = FontWeight.Medium,
                                         style = coverOverlayTextStyle,
                                         maxLines = 1,
                                         softWrap = false,
@@ -1985,8 +1980,6 @@ internal fun ElegantVideoCard(
                                 AppText(
                                     text = durationText,
                                     color = MediaContrastPalette.Foreground.copy(alpha = 0.90f),
-                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                    fontWeight = FontWeight.Medium,
                                     style = coverOverlayTextStyle,
                                     maxLines = 1,
                                     softWrap = false,
@@ -2000,8 +1993,6 @@ internal fun ElegantVideoCard(
                             AppText(
                                 text = durationText,
                                 color = MediaContrastPalette.Foreground,
-                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                fontWeight = FontWeight.Medium,
                                 style = coverOverlayTextStyle,
                                 maxLines = 1,
                                 softWrap = false,
@@ -2017,8 +2008,6 @@ internal fun ElegantVideoCard(
                     AppText(
                         text = durationText,
                         color = MediaContrastPalette.Foreground,
-                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                        fontWeight = FontWeight.Medium,
                         style = coverOverlayTextStyle,
                         maxLines = 1,
                         softWrap = false,

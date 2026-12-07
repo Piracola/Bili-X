@@ -24,8 +24,8 @@ class DynamicVideoCardSharedTransitionStructureTest {
         val source = File("src/main/java/com/android/bilix/app/feature/dynamic/components/VideoCards.kt")
             .readText()
 
-        assertTrue(source.contains("resolveVideoCardCoverOverlayTextShadow()"))
-        assertTrue(source.contains("feedContentTypography().coverBadge"))
+        assertTrue(source.contains("rememberCoverOverlayTextStyle()"))
+        assertTrue(source.contains("rememberCoverStatisticTextStyle()"))
         assertFalse(source.contains("MediaContrastPalette.Scrim.copy(alpha = 0.45f)"))
         assertTrue(source.contains("resolveAppTvIcon()"))
         assertTrue(source.contains("tint = MaterialTheme.colorScheme.onPrimaryContainer"))
