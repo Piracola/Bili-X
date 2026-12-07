@@ -300,7 +300,7 @@ fun CommonListScreen(
     } else emptyMap()
 
     // 📱 响应式布局参数
-    // Fix: 手机端(Compact)使用较小的最小宽度以保证2列显示 (360dp / 170dp = 2.1 -> 2列)
+    // 手机端(Compact)使用较小的最小宽度以保证2列显示 (360dp / 170dp = 2.1 -> 2列)
     // 平板端(Expanded)使用较大的最小宽度以避免卡片过小
     val context = LocalContext.current
     LaunchedEffect(viewModel) {

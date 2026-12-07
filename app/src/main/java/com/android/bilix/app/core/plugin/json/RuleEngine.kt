@@ -1,4 +1,3 @@
-// 文件路径: core/plugin/json/RuleEngine.kt
 package com.android.bilix.app.core.plugin.json
 
 import com.android.bilix.app.plugin.sdk.DanmakuItem
@@ -114,7 +113,7 @@ object RuleEngine {
         return null
     }
     
-    // ============  复合条件评估 ============
+    // 复合条件评估
     
     /**
      * 递归评估条件表达式
@@ -143,7 +142,7 @@ object RuleEngine {
         }
     }
     
-    // ============ 字段值获取 ============
+    // 字段值获取
     
     /**
      * 获取视频字段值
@@ -179,7 +178,7 @@ object RuleEngine {
         }
     }
     
-    // ============ 基础条件评估 ============
+    // 基础条件评估
     
     /**
      * 评估基础条件（单个字段比较）

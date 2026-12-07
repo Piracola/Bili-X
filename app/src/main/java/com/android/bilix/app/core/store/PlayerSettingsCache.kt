@@ -8,7 +8,7 @@ import com.android.bilix.app.core.util.Logger
  * 
  * 在 Application 启动时初始化，避免每次创建播放器时读取 SharedPreferences
  * 
- * 性能优化:
+ *
  * - 内存缓存硬件解码设置
  * - 避免重复 I/O 读取
  */

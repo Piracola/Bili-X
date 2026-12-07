@@ -299,7 +299,7 @@ class SpaceViewModel(
     fun loadSpaceInfo(mid: Long) {
         if (mid <= 0) return
 
-        // Fix: Prevent reloading if data is already loaded for this mid
+        // Prevent reloading if data is already loaded for this mid
         if (currentMid == mid && _uiState.value is SpaceUiState.Success &&
             currentSpaceAccount == TokenManager.accountIdentity.value) {
             return

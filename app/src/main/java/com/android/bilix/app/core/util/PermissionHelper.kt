@@ -218,7 +218,7 @@ fun rememberNotificationPermissionState(
     )
 }
 
-// --- 工具函数 ---
+// 工具函数
 
 private fun checkPermission(context: Context, permission: String): Boolean {
     // Android 10+ 使用 MediaStore，不需要存储权限
