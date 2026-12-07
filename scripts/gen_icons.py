@@ -2,7 +2,7 @@
 """Generate the icon surface BiliX uses from any supported icon library.
 
 Usage:
-    python scripts/gen_icons.py --library phosphor --source <package dir or .tgz> [targets]
+    python scripts/gen_icons.py --library lucide --source <package dir or .tgz> [targets]
 
 Targets (at least one required):
     --kotlin DIR       Kotlin facade: Icons / MiuixIcons objects plus one file per icon
@@ -10,10 +10,13 @@ Targets (at least one required):
     --drawables DIR    overwrite existing icon drawables in place (file names unchanged)
     --migrate-imports  rewrite androidx / miuix icon imports to the generated packages
 
-Swapping the icon library is one flag. --library picks the column of
-scripts/icon_map.csv to read and the adapter that knows the library's layout.
-Everything the app references keeps its name and its slot; only the vector
-geometry changes, so no call site is touched when the library changes.
+Swapping the icon library is one flag once the map CSV has a column for it.
+--library picks that column and the adapter that knows the library's layout.
+The default map, scripts/lucide_icon_map.csv, carries only a lucide column, so
+another library needs --map with a CSV that has its column; --emit on its own
+names its icons directly and reads no map. Everything the app references keeps
+its name and its slot; only the vector geometry changes, so no call site is
+touched when the library changes.
 
 Slots
 -----
@@ -698,7 +701,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--library', required=True, choices=sorted(SOURCES))
     parser.add_argument('--source', required=True, type=Path)
-    parser.add_argument('--map', type=Path, default=ROOT / 'scripts/icon_map.csv')
+    parser.add_argument('--map', type=Path, default=ROOT / 'scripts/lucide_icon_map.csv')
     parser.add_argument('--kotlin', type=Path)
     parser.add_argument('--canonical', type=Path)
     parser.add_argument('--drawables', type=Path)
