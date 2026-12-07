@@ -48,7 +48,6 @@ import androidx.compose.ui.zIndex
 import com.android.bilix.app.feature.home.HomeTopTabGestureAction
 import com.android.bilix.app.feature.home.resolveHomeTopTabGestureAction
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
-import com.android.bilix.app.core.store.LiquidGlassStyle
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
@@ -73,7 +72,6 @@ internal fun HomeTopTabChrome(
     tabSurfaceColor: Color,
     hazeState: HazeState?,
     miuixBackdrop: MiuixBackdrop? = null,
-    liquidStyle: LiquidGlassStyle,
     liquidGlassTuning: LiquidGlassTuning? = null,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
     motionTier: MotionTier,
@@ -247,7 +245,6 @@ internal fun HomeTopTabChrome(
                                         shape = tabShape,
                                         hazeState = hazeState,
                                         miuixBackdrop = miuixBackdrop,
-                                        liquidGlassStyle = liquidStyle,
                                         liquidGlassTuning = liquidGlassTuning,
                                         liquidGlassPreset = liquidGlassPreset,
                                         motionTier = motionTier,
@@ -264,7 +261,6 @@ internal fun HomeTopTabChrome(
                                         surfaceColor = tabSurfaceColor,
                                         hazeState = hazeState,
                                         miuixBackdrop = miuixBackdrop,
-                                        liquidStyle = liquidStyle,
                                         liquidGlassTuning = liquidGlassTuning,
                                         liquidGlassPreset = liquidGlassPreset,
                                         motionTier = motionTier,

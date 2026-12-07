@@ -13,7 +13,6 @@ import com.android.bilix.app.core.store.PlaybackPreferencesSettings
 import com.android.bilix.app.core.store.BottomBarSearchAutoExpandMode
 import com.android.bilix.app.core.store.BottomBarSearchLayoutMode
 import com.android.bilix.app.core.store.HomeFeedCardWidthPreset
-import com.android.bilix.app.core.store.LiquidGlassMode
 import com.android.bilix.app.core.store.allManagedAppIconLauncherAliases
 import com.android.bilix.app.core.store.normalizeAppIconKey
 import com.android.bilix.app.core.store.resolveAppIconLauncherAlias
@@ -127,9 +126,6 @@ data class SettingsUiState(
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
         BottomBarSearchLayoutMode.FULL_DOCK,
     val androidNativeLiquidGlassEnabled: Boolean = true,
-    val liquidGlassStyle: com.android.bilix.app.core.store.LiquidGlassStyle = com.android.bilix.app.core.store.LiquidGlassStyle.CLASSIC, // [New]
-    val liquidGlassMode: LiquidGlassMode = LiquidGlassMode.BALANCED,
-    val liquidGlassStrength: Float = 0.52f,
     // [New] 平板导航模式
     val tabletUseSidebar: Boolean = false,
     val isHeaderCollapseEnabled: Boolean = true,
@@ -193,9 +189,6 @@ data class ExtraSettings(
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
         BottomBarSearchLayoutMode.FULL_DOCK,
     val androidNativeLiquidGlassEnabled: Boolean = true,
-    val liquidGlassStyle: com.android.bilix.app.core.store.LiquidGlassStyle, // [New]
-    val liquidGlassMode: LiquidGlassMode, // [New]
-    val liquidGlassStrength: Float, // [New]
     val tabletUseSidebar: Boolean, // [New]
     val isHeaderCollapseEnabled: Boolean,
     val gridColumnCount: Int, // [New]
@@ -269,9 +262,6 @@ private data class BaseSettings(
     val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode,
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode,
     val androidNativeLiquidGlassEnabled: Boolean,
-    val liquidGlassStyle: com.android.bilix.app.core.store.LiquidGlassStyle, // [New]
-    val liquidGlassMode: LiquidGlassMode, // [New]
-    val liquidGlassStrength: Float, // [New]
     val tabletUseSidebar: Boolean, // [New]
     val isHeaderCollapseEnabled: Boolean,
     val gridColumnCount: Int, // [New]
@@ -454,9 +444,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getBottomBarSearchAutoExpandMode(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchLayoutMode(context).asAnyFlow(),
         SettingsManager.getAndroidNativeLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getLiquidGlassStyle(context).asAnyFlow(), // [New]
-        SettingsManager.getLiquidGlassMode(context).asAnyFlow(), // [New]
-        SettingsManager.getLiquidGlassStrength(context).asAnyFlow(), // [New]
         SettingsManager.getTabletUseSidebar(context).asAnyFlow(), // [New]
         SettingsManager.getHeaderCollapseEnabled(context).asAnyFlow(),
         SettingsManager.getGridColumnCount(context).asAnyFlow(), // [New]
@@ -478,13 +465,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val bottomBarSearchAutoExpandMode = values[13] as BottomBarSearchAutoExpandMode
         val bottomBarSearchLayoutMode = values[14] as BottomBarSearchLayoutMode
         val androidNativeLiquidGlass = values[15] as Boolean
-        val liquidGlassStyle = values[16] as com.android.bilix.app.core.store.LiquidGlassStyle
-        val liquidGlassMode = values[17] as LiquidGlassMode
-        val liquidGlassStrength = values[18] as Float
-        val tabletUseSidebar = values[19] as Boolean
-        val headerCollapse = values[20] as Boolean
-        val gridColumnCount = values[21] as Int
-        val homeFeedCardWidthPreset = values[22] as HomeFeedCardWidthPreset
+        val tabletUseSidebar = values[16] as Boolean
+        val headerCollapse = values[17] as Boolean
+        val gridColumnCount = values[18] as Int
+        val homeFeedCardWidthPreset = values[19] as HomeFeedCardWidthPreset
         
         data class Ui2(
             val f: Boolean,
@@ -503,9 +487,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val bbsam: BottomBarSearchAutoExpandMode,
             val bbslm: BottomBarSearchLayoutMode,
             val anlg: Boolean,
-            val lgs: com.android.bilix.app.core.store.LiquidGlassStyle,
-            val lgm: LiquidGlassMode,
-            val lgt: Float,
             val tus: Boolean,
             val hc: Boolean,
             val gcc: Int,
@@ -528,9 +509,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode,
             androidNativeLiquidGlass,
-            liquidGlassStyle,
-            liquidGlassMode,
-            liquidGlassStrength,
             tabletUseSidebar,
             headerCollapse,
             gridColumnCount,
@@ -569,9 +547,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode = ui2.bbsam,
             bottomBarSearchLayoutMode = ui2.bbslm,
             androidNativeLiquidGlassEnabled = ui2.anlg,
-            liquidGlassStyle = ui2.lgs, // [New]
-            liquidGlassMode = ui2.lgm, // [New]
-            liquidGlassStrength = ui2.lgt, // [New]
             tabletUseSidebar = ui2.tus, // [New]
             isHeaderCollapseEnabled = ui2.hc,
             gridColumnCount = ui2.gcc, // [New]
@@ -675,9 +650,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode = extra.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = extra.bottomBarSearchLayoutMode,
             androidNativeLiquidGlassEnabled = extra.androidNativeLiquidGlassEnabled,
-            liquidGlassStyle = extra.liquidGlassStyle, // [New]
-            liquidGlassMode = extra.liquidGlassMode, // [New]
-            liquidGlassStrength = extra.liquidGlassStrength, // [New]
             tabletUseSidebar = extra.tabletUseSidebar, // [New]
             isHeaderCollapseEnabled = extra.isHeaderCollapseEnabled,
             gridColumnCount = extra.gridColumnCount, // [New]
@@ -745,9 +717,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarSearchAutoExpandMode = settings.bottomBarSearchAutoExpandMode,
             bottomBarSearchLayoutMode = settings.bottomBarSearchLayoutMode,
             androidNativeLiquidGlassEnabled = settings.androidNativeLiquidGlassEnabled,
-            liquidGlassStyle = settings.liquidGlassStyle, // [New]
-            liquidGlassMode = settings.liquidGlassMode, // [New]
-            liquidGlassStrength = settings.liquidGlassStrength, // [New]
             tabletUseSidebar = settings.tabletUseSidebar, // [New]
             isHeaderCollapseEnabled = settings.isHeaderCollapseEnabled,
             gridColumnCount = settings.gridColumnCount, // [New]
@@ -1141,24 +1110,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             SettingsManager.setAndroidNativeLiquidGlassEnabled(context, enabled)
             com.android.bilix.app.core.util.AnalyticsHelper.logSettingChange("liquid_glass", enabled.toString())
-        }
-    }
-
-    fun setLiquidGlassStyle(style: com.android.bilix.app.core.store.LiquidGlassStyle) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassStyle(context, style)
-        }
-    }
-
-    fun setLiquidGlassMode(mode: LiquidGlassMode) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassMode(context, mode)
-        }
-    }
-
-    fun setLiquidGlassStrength(strength: Float) {
-        viewModelScope.launch {
-            SettingsManager.setLiquidGlassStrength(context, strength)
         }
     }
 

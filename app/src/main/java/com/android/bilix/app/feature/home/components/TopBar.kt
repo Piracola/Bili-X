@@ -113,7 +113,6 @@ import com.android.bilix.app.feature.home.UserState
 import com.android.bilix.app.feature.home.HomeCategory
 import com.android.bilix.app.feature.home.resolveHomeTopCategories
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
-import com.android.bilix.app.core.store.LiquidGlassStyle
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.feature.home.COMPACT_HOME_TOP_TAB_LIMIT
@@ -1007,7 +1006,6 @@ internal fun Modifier.homeTopBottomBarMatchedSurface(
     shape: Shape,
     hazeState: HazeState?,
     miuixBackdrop: MiuixBackdrop? = null,
-    liquidGlassStyle: LiquidGlassStyle,
     liquidGlassTuning: LiquidGlassTuning?,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
     motionTier: MotionTier,
@@ -1100,7 +1098,6 @@ private fun LightweightHomeTopTabs(
     skinPlainStyle: Boolean = false,
     skinPlainContentColor: Color? = null,
     isLiquidGlassEnabled: Boolean = false,
-    liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC,
     liquidGlassTuning: LiquidGlassTuning? = null,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
     miuixBackdrop: MiuixBackdrop? = null,
@@ -1123,7 +1120,7 @@ private fun LightweightHomeTopTabs(
     compactPlainRowHeight: Dp? = null,
 ) {
     val chromePolicy = rememberAppTopChromePolicy()
-    val resolvedLiquidGlassTuning = remember(liquidGlassStyle, liquidGlassTuning) {
+    val resolvedLiquidGlassTuning = remember(liquidGlassTuning) {
         liquidGlassTuning ?: resolveLiquidGlassTuning()
     }
     val haptic = com.android.bilix.app.core.util.rememberHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.NAVIGATION)
@@ -3056,7 +3053,6 @@ fun CategoryTabRow(
     pagerState: androidx.compose.foundation.pager.PagerState? = null, // [New] PagerState for sync
     labelMode: Int = 2,
     isLiquidGlassEnabled: Boolean = false,
-    liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC,
     liquidGlassTuning: LiquidGlassTuning? = null,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
     hazeState: HazeState? = null,
@@ -3103,7 +3099,6 @@ fun CategoryTabRow(
         skinPlainStyle = skinPlainStyle,
         skinPlainContentColor = skinPlainContentColor,
         isLiquidGlassEnabled = isLiquidGlassEnabled,
-        liquidGlassStyle = liquidGlassStyle,
         liquidGlassTuning = liquidGlassTuning,
         liquidGlassPreset = liquidGlassPreset,
         miuixBackdrop = miuixBackdrop,

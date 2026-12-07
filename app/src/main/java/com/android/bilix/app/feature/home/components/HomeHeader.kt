@@ -83,7 +83,6 @@ import com.android.bilix.app.feature.home.UserState
 import com.android.bilix.app.feature.home.HomeHeaderControl
 import com.android.bilix.app.navigation3.neighborMotionModifier
 import com.android.bilix.app.feature.home.HomeHeaderReturn
-import com.android.bilix.app.core.store.LiquidGlassStyle
 import com.android.bilix.app.navigation3.BiliPaiNavKey
 import com.android.bilix.app.navigation3.SystemWindowCardSource
 import com.android.bilix.app.navigation3.anchorModifier
@@ -1403,7 +1402,6 @@ internal fun Modifier.homeTopChromeSurface(
     surfaceColor: Color,
     hazeState: HazeState?,
     miuixBackdrop: top.yukonga.miuix.kmp.blur.Backdrop? = null,
-    liquidStyle: LiquidGlassStyle,
     liquidGlassTuning: LiquidGlassTuning? = null,
     liquidGlassPreset: BottomBarLiquidGlassPreset = BottomBarLiquidGlassPreset.BILIPAI_TUNED,
     motionTier: MotionTier,
@@ -1426,7 +1424,6 @@ internal fun Modifier.homeTopChromeSurface(
             shape = shape,
             hazeState = hazeState,
             miuixBackdrop = miuixBackdrop,
-            liquidGlassStyle = liquidStyle,
             liquidGlassTuning = liquidGlassTuning,
             liquidGlassPreset = liquidGlassPreset,
             motionTier = motionTier,
@@ -1941,7 +1938,6 @@ internal fun HomeHeader(
     )
     val isGlassSupported = shouldAllowHomeChromeLiquidGlass(Build.VERSION.SDK_INT)
     val allowHazeLiquidGlassFallback = shouldAllowDirectHazeLiquidGlassFallback(Build.VERSION.SDK_INT)
-    val liquidStyle = homeSettings?.liquidGlassStyle ?: LiquidGlassStyle.CLASSIC
     val bottomBarLiquidGlassPreset = homeSettings?.bottomBarLiquidGlassPreset
         ?: HomeSettings().bottomBarLiquidGlassPreset
     val liquidGlassTuning = resolveLiquidGlassTuning()
@@ -2276,7 +2272,6 @@ internal fun HomeHeader(
             ),
             hazeState = hazeState,
             miuixBackdrop = topActionBackdrop,
-            liquidStyle = liquidStyle,
             liquidGlassTuning = liquidGlassTuning,
             liquidGlassPreset = bottomBarLiquidGlassPreset,
             motionTier = motionTier,
@@ -2623,7 +2618,6 @@ internal fun HomeHeader(
                         ),
                         hazeState = hazeState,
                         miuixBackdrop = miuixBackdrop,
-                        liquidStyle = liquidStyle,
                         liquidGlassTuning = continuousSlabTuning,
                         liquidGlassPreset = bottomBarLiquidGlassPreset,
                         motionTier = motionTier,
@@ -2740,7 +2734,6 @@ internal fun HomeHeader(
                 },
                 hazeState = topTabDockHazeState,
                 miuixBackdrop = miuixBackdrop,
-                liquidStyle = liquidStyle,
                 liquidGlassTuning = liquidGlassTuning,
                 liquidGlassPreset = bottomBarLiquidGlassPreset,
                 motionTier = motionTier,
@@ -2801,7 +2794,6 @@ internal fun HomeHeader(
                         isLiquidGlassEnabled = resolveHomeTopTabIndicatorLiquidGlassEnabled(
                             homeSettings = homeSettings,
                         ),
-                        liquidGlassStyle = liquidStyle,
                         liquidGlassTuning = liquidGlassTuning,
                         liquidGlassPreset = bottomBarLiquidGlassPreset,
                         hazeState = hazeState,
@@ -3003,7 +2995,6 @@ internal fun HomeHeader(
 
                                 miuixBackdrop = miuixBackdrop,
 
-                                liquidStyle = liquidStyle,
                                 liquidGlassTuning = liquidGlassTuning,
                                 liquidGlassPreset = bottomBarLiquidGlassPreset,
                                 motionTier = motionTier,
@@ -3149,7 +3140,6 @@ internal fun HomeHeader(
                                                     shape = edgeButtonShape,
                                                     hazeState = hazeState,
                                                     miuixBackdrop = miuixBackdrop,
-                                                    liquidGlassStyle = liquidStyle,
                                                     liquidGlassTuning = liquidGlassTuning,
                                                     liquidGlassPreset = bottomBarLiquidGlassPreset,
                                                     motionTier = motionTier,
@@ -3172,7 +3162,6 @@ internal fun HomeHeader(
 
                                                             miuixBackdrop = miuixBackdrop,
 
-                                                            liquidStyle = liquidStyle,
                                                             liquidGlassTuning = liquidGlassTuning,
                                                             liquidGlassPreset = bottomBarLiquidGlassPreset,
                                                             motionTier = motionTier,
@@ -3197,7 +3186,6 @@ internal fun HomeHeader(
 
                                                         miuixBackdrop = miuixBackdrop,
 
-                                                        liquidStyle = liquidStyle,
                                                         liquidGlassTuning = liquidGlassTuning,
                                                         liquidGlassPreset = bottomBarLiquidGlassPreset,
                                                         motionTier = motionTier,
@@ -3282,7 +3270,6 @@ internal fun HomeHeader(
                                                         ),
                                                         hazeState = hazeState,
                                                         miuixBackdrop = miuixBackdrop,
-                                                        liquidStyle = liquidStyle,
                                                         liquidGlassTuning = liquidGlassTuning,
                                                         liquidGlassPreset = bottomBarLiquidGlassPreset,
                                                         motionTier = motionTier,
