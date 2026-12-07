@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui.components
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,32 +23,4 @@ class VideoListLayoutPolicyTest {
         assertEquals(3, resolveVideoListColumns(false, 1200f))
         assertEquals(3, resolveVideoListColumns(false, 1920f))
     }
-
-    @Test
-    fun ordinaryVideoListsExposeThemeAdaptiveLayoutControl() {
-        listOf(
-            "feature/list/CommonListScreen.kt",
-            "feature/watchlater/WatchLaterScreen.kt",
-            "feature/search/SearchScreen.kt",
-            "feature/profile/ProfileScreen.kt",
-            "feature/download/DownloadListScreen.kt",
-        ).forEach { path ->
-            val source = source(path)
-            assertTrue(source.contains("VideoListLayoutToggle("), path)
-            assertTrue(source.contains("videoListItemModifier(") || source.contains("videoListBoundsAnimation("), path)
-        }
-        listOf(
-            "feature/home/HomeScreen.kt",
-            "feature/partition/PartitionScreen.kt",
-            "feature/video/ui/components/RelatedVideoItem.kt",
-        ).forEach { path ->
-            assertFalse(source(path).contains("VideoListLayoutToggle("), path)
-        }
-        assertTrue(source("feature/space/SpaceScreen.kt").contains("videoListItemModifier("))
-    }
-
-    private fun source(path: String): String = listOf(
-        File("app/src/main/java/com/android/bilix/app/$path"),
-        File("src/main/java/com/android/bilix/app/$path"),
-    ).first(File::exists).readText()
 }

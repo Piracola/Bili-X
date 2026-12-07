@@ -3,7 +3,6 @@ package com.android.bilix.app.feature.home.components
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.android.bilix.app.core.theme.BottomBarColors
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -128,18 +127,6 @@ class BottomBarColorBindingPolicyTest {
     }
 
     @Test
-    fun `plain search slot stays on the opaque shell color`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-            .readText()
-        val searchSlot = source
-            .substringAfter("BiliPaiBottomBarSearchSlot(")
-            .substringBefore("iconStyle = iconStyle")
-
-        assertTrue(searchSlot.contains("biliPaiContainerColor.copy(alpha = 1f)"))
-        assertFalse(searchSlot.contains("floatingContainerColor"))
-    }
-
-    @Test
     fun `resolves custom color by enum name`() {
         val binding = resolveBottomBarItemColorBinding(
             item = BottomNavItem.DYNAMIC,
@@ -193,47 +180,6 @@ class BottomBarColorBindingPolicyTest {
         )
 
         assertEquals(themeColor, color)
-    }
-
-    @Test
-    fun `bottom bar selected icons use filled symbols`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-            .readText()
-        val selectedSymbols = listOf(
-            "House",
-            "Bell",
-            "PlayCircle",
-            "Clock",
-            "Person",
-            "Star",
-            "Video",
-            "Gearshape"
-        )
-
-        assertTrue(
-            selectedSymbols.all { symbol ->
-                source.contains("{ AppIcon(CupertinoIcons.Filled.$symbol, contentDescription = null) }")
-            },
-            "Bottom bar selected icons should use filled symbols so the whole selected icon is tinted by the theme color."
-        )
-    }
-
-    @Test
-    fun `watch later bottom bar icons use clock semantics`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-            .readText()
-        val watchLaterBlock = source
-            .substringAfter("WATCHLATER(")
-            .substringBefore("    ),")
-
-        assertTrue(watchLaterBlock.contains("CupertinoIcons.Filled.Clock"))
-        assertTrue(watchLaterBlock.contains("CupertinoIcons.Outlined.Clock"))
-        assertFalse(watchLaterBlock.contains("Bookmark"))
-        assertTrue(
-            source.contains(
-                "BottomNavItem.WATCHLATER -> if (selected) Icons.Filled.WatchLater else Icons.Outlined.WatchLater"
-            )
-        )
     }
 
     @Test

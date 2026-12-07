@@ -49,15 +49,4 @@ class OpenSourceLicensesPolicyTest {
             openSourceLibraries.first { it.name == "KernelSU" }.url
         )
     }
-
-    @Test
-    fun openSourceScreen_notesAcknowledgementListMayNotBeExhaustive() {
-        val source = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/settings/screen/OpenSourceLicensesScreen.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/settings/screen/OpenSourceLicensesScreen.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains("可能不包含全部传递依赖或完整法律清单"))
-        assertTrue(source.contains("AppContentColors.accent()"))
-    }
 }

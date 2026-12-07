@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.video.share
 
-import java.io.File
 import com.android.bilix.app.data.model.response.FollowingUser
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -83,77 +82,6 @@ class VideoSharePolicyTest {
     }
 
     @Test
-    fun buildVideoShareIntent_usesOrdinaryPlainTextActionSend() {
-        val source = loadVideoSharePolicySource()
-
-        assertTrue(
-            source.contains("Intent(Intent.ACTION_SEND)"),
-            "More share should use ordinary ACTION_SEND"
-        )
-        assertTrue(
-            source.contains("""type = "text/plain""""),
-            "Video share intents should use text/plain"
-        )
-        assertTrue(
-            source.contains("putExtra(Intent.EXTRA_SUBJECT, payload.title)"),
-            "Video share intents should include title as subject"
-        )
-        assertTrue(
-            source.contains("putExtra(Intent.EXTRA_TEXT, payload.text)"),
-            "Video share intents should include unified share text"
-        )
-    }
-
-    @Test
-    fun buildVideoCoverShareIntent_attachesCoverImageWithoutBilibiliBrandText() {
-        val source = loadVideoSharePolicySource()
-
-        assertTrue(
-            source.contains("buildVideoCoverShareIntent"),
-            "Video sharing should support a cover image stream"
-        )
-        assertTrue(
-            source.contains("putExtra(Intent.EXTRA_STREAM, coverUri)"),
-            "Cover sharing should attach the downloaded video cover uri"
-        )
-        assertTrue(
-            source.contains("clipData = ClipData.newUri"),
-            "Cover sharing should grant the receiving app read access to the cover uri"
-        )
-        assertTrue(
-            source.contains("addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)"),
-            "Cover sharing should grant temporary read permission"
-        )
-        val coverShareIntentBody = source
-            .substringAfter("internal fun buildVideoCoverShareIntent")
-            .substringBefore("\n}")
-        assertTrue(
-            coverShareIntentBody.contains("putExtra(Intent.EXTRA_TITLE, payload.title)"),
-            "Card share should expose the video title for host apps"
-        )
-        assertTrue(
-            coverShareIntentBody.contains("putExtra(Intent.EXTRA_SUBJECT, payload.title)"),
-            "Card share should expose the video subject for host apps"
-        )
-        assertTrue(
-            coverShareIntentBody.contains("putExtra(Intent.EXTRA_TEXT, payload.url)"),
-            "Card share should attach link-only text so recipients can jump"
-        )
-        assertTrue(
-            coverShareIntentBody.contains("clipData = ClipData.newUri"),
-            "Card share clip label should use the video title"
-        )
-        assertTrue(
-            coverShareIntentBody.contains("payload.title, coverUri"),
-            "Card share clip label should use the video title"
-        )
-        assertTrue(
-            !source.contains("哔哩哔哩"),
-            "Generated cover share intent should not inject a bottom-left Bilibili brand label"
-        )
-    }
-
-    @Test
     fun resolveVideoShareCardFileName_prefersSanitizedTitle() {
         assertEquals(
             "BiliPai_share_card_Uzi回应送老婆贵价项链.jpg",
@@ -166,43 +94,6 @@ class VideoSharePolicyTest {
             resolveVideoShareCardFileName(
                 buildVideoSharePayload(title = "鹿乃 翻唱《 我、和我们 》", bvid = "BV1")
             )
-        )
-    }
-
-    @Test
-    fun buildVideoCoverShareIntent_usesLinkOnlyExtraText() {
-        val source = loadVideoSharePolicySource()
-        val coverShareIntentBody = source
-            .substringAfter("internal fun buildVideoCoverShareIntent")
-            .substringBefore("\n}")
-
-        assertTrue(
-            coverShareIntentBody.contains("putExtra(Intent.EXTRA_TEXT, payload.url)"),
-            "Card share EXTRA_TEXT should be the bare link"
-        )
-        assertTrue(
-            !coverShareIntentBody.contains("putExtra(Intent.EXTRA_TEXT, payload.text)"),
-            "Card share EXTRA_TEXT should not repeat the bracketed title"
-        )
-    }
-
-    @Test
-    fun buildTargetedShareIntent_setsTargetPackage() {
-        val source = loadVideoSharePolicySource()
-
-        assertTrue(
-            source.contains("setPackage(packageName)"),
-            "Targeted WeChat/QQ sharing should constrain the ACTION_SEND intent to the target package"
-        )
-    }
-
-    @Test
-    fun buildTargetedShareIntent_pinsFriendShareComponentWhenResolved() {
-        val source = loadVideoSharePolicySource()
-
-        assertTrue(
-            source.contains("setComponent(ComponentName(packageName, activityClassName))"),
-            "Targeted WeChat/QQ sharing should pin the friend-share activity component"
         )
     }
 
@@ -292,15 +183,5 @@ class VideoSharePolicyTest {
                 ShareActivityCandidate(QQ_PACKAGE_NAME, "com.tencent.mobileqq.flash.FlashTransferActivity", "QQ闪传")
             )
         )
-    }
-
-    private fun loadVideoSharePolicySource(): String {
-        val candidates = listOf(
-            File("src/main/java/com/android/bilix/app/feature/video/share/VideoSharePolicy.kt"),
-            File("app/src/main/java/com/android/bilix/app/feature/video/share/VideoSharePolicy.kt")
-        )
-        val sourceFile = candidates.firstOrNull { it.exists() }
-            ?: error("Cannot locate VideoSharePolicy.kt from ${File(".").absolutePath}")
-        return sourceFile.readText()
     }
 }

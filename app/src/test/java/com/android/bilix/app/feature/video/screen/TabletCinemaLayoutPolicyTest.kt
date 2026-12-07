@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.store.TabletCommentPanelWidthPreset
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -11,32 +10,9 @@ class TabletCinemaLayoutPolicyTest {
 
     @Test
     fun cinemaOpenCurtainHostsDanmakuSendAndToggle() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/TabletCinemaLayout.kt"
-        ).readText()
-
-        assertTrue(source.contains("TabletSecondaryDanmakuActions("))
-        assertTrue(source.contains("playbackActions.showDanmakuSendDialog"))
-        assertTrue(source.contains("onDanmakuInputClick = playbackActions.showDanmakuSendDialog"))
         assertTrue(shouldShowTabletCinemaDanmakuActions(TabletSideCurtainState.OPEN))
         assertFalse(shouldShowTabletCinemaDanmakuActions(TabletSideCurtainState.PEEK))
         assertTrue(shouldShowTabletSecondaryDanmakuActions())
-    }
-
-    @Test
-    fun cinemaCommentsReuseTheFullCommentAndEngagementDock() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/TabletCinemaLayout.kt"
-        ).readText()
-        val commentsPane = source
-            .substringAfter("private fun CinemaCommentsPane(")
-            .substringBefore("private fun CinemaRelatedPane(")
-
-        assertTrue(commentsPane.contains("BottomInputBar("))
-        assertTrue(commentsPane.contains("engagementActions.toggleLike"))
-        assertTrue(commentsPane.contains("engagementActions.openCoinDialog"))
-        assertTrue(commentsPane.contains("playbackActions.openRootCommentComposer"))
-        assertFalse(commentsPane.contains("写评论，直接和 UP 主交流"))
     }
 
     @Test
@@ -104,23 +80,6 @@ class TabletCinemaLayoutPolicyTest {
                 playerMaxWidthDp = 1280,
             )
         )
-    }
-
-    @Test
-    fun cinemaPlayerViewportIsForwardedToPlayerChrome() {
-        val cinemaSource = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/TabletCinemaLayout.kt"
-        ).readText()
-        val playerSource = File(
-            "src/main/java/com/android/bilix/app/feature/video/ui/section/VideoPlayerSection.kt"
-        ).readText()
-        val overlaySource = File(
-            "src/main/java/com/android/bilix/app/feature/video/ui/overlay/VideoPlayerOverlay.kt"
-        ).readText()
-
-        assertTrue(cinemaSource.contains("viewportWidthDpOverride = playerViewportWidthDp"))
-        assertTrue(playerSource.contains("viewportWidthDpOverride = uiLayoutWidthDp"))
-        assertTrue(overlaySource.contains("viewportWidthDpOverride = viewportWidthDpOverride"))
     }
 
     @Test

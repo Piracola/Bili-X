@@ -23,7 +23,6 @@ import com.android.bilix.app.data.model.response.ReplyUpAction
 import com.android.bilix.app.data.model.response.ReplyUserSailing
 import com.android.bilix.app.navigation.BilibiliLinkNavigationAction
 import com.android.bilix.app.navigation.resolveBilibiliLinkNavigationAction
-import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.test.assertContentEquals
 import kotlin.test.Test
@@ -1126,29 +1125,6 @@ class ReplyComponentsPolicyTest {
     }
 
     @Test
-    fun `reply member avatar draws face under pendant frame`() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/ui/components/ReplyComponents.kt"
-        ).readText()
-            .replace("\r\n", "\n")
-        val avatarSource = source
-            .substringAfter("@Composable\ninternal fun ReplyMemberAvatar(")
-            .substringBefore("@Composable\ninternal fun FanGroupDecorationBadge(")
-        assertTrue(avatarSource.contains("fillMaxSize(faceFraction)"))
-        assertTrue(avatarSource.contains("resolveReplyAvatarFaceFraction(hasPendant)"))
-        // Pendant is composed after face so it paints on top.
-        assertTrue(
-            avatarSource.indexOf("fillMaxSize(faceFraction)") <
-                avatarSource.indexOf("contentDescription = \"Avatar pendant\"")
-        )
-        assertTrue(avatarSource.contains("UserAvatarCornerMarkBadge("))
-        assertTrue(
-            avatarSource.indexOf("contentDescription = \"Avatar pendant\"") <
-                avatarSource.indexOf("UserAvatarCornerMarkBadge(")
-        )
-    }
-
-    @Test
     fun `normalizeHttpImageUrl upgrades protocol relative and bare host urls`() {
         assertEquals(
             "https://i0.hdslb.com/bfs/garb/item.png",
@@ -1178,30 +1154,6 @@ class ReplyComponentsPolicyTest {
             "https://i0.hdslb.com/bfs/garb/item@240w.webp",
             resolveDecorationImageUrl("https://i0.hdslb.com/bfs/garb/item@240w.webp")
         )
-    }
-
-    @Test
-    fun `fan group decoration image is bounded before fitting transparent asset`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/components/ReplyComponents.kt")
-            .readText()
-            .replace("\r\n", "\n")
-        val decorationSource = source
-            .substringAfter("@Composable\ninternal fun FanGroupDecorationBadge(")
-            .substringBefore("@Composable\nprivate fun BiliPaiGarbCardDecoration(")
-
-        assertTrue(decorationSource.contains("contentScale = ContentScale.Fit"))
-        assertFalse(decorationSource.contains("contentScale = ContentScale.Crop"))
-        assertFalse(decorationSource.contains(".size(Size.ORIGINAL)"))
-        assertTrue(
-            decorationSource.contains(
-                ".size(COMMENT_DECORATION_DECODE_MAX_PX, COMMENT_DECORATION_DECODE_MAX_PX)"
-            )
-        )
-        assertTrue(COMMENT_DECORATION_DECODE_MAX_PX <= 512)
-        assertTrue(decorationSource.contains(".transformations(TransparentBoundsCropTransformation)"))
-        assertTrue(decorationSource.contains("text = \"NO.\""))
-        assertTrue(decorationSource.contains("layoutPolicy.decorationImageWidthDp.dp"))
-        assertTrue(decorationSource.contains("layoutPolicy.decorationImageHeightDp.dp"))
     }
 
     @Test

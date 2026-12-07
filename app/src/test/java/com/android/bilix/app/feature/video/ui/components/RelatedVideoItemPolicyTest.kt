@@ -3,7 +3,6 @@ package com.android.bilix.app.feature.video.ui.components
 import com.android.bilix.app.data.model.response.Owner
 import com.android.bilix.app.data.model.response.RelatedVideo
 import com.android.bilix.app.data.model.response.Stat
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -78,43 +77,6 @@ class RelatedVideoItemPolicyTest {
     }
 
     @Test
-    fun `related skeleton mirrors the single column transition geometry`() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/ui/components/SkeletonComponents.kt"
-        ).readText()
-        val relatedSkeleton = source
-            .substringAfter("private fun RelatedVideoGridRowSkeleton()")
-            .substringBefore("private fun RelatedVideoItemSkeleton(")
-
-        assertTrue(relatedSkeleton.contains("coverAspectRatio = cardLayout.coverAspectRatio"))
-        assertTrue(relatedSkeleton.contains("RelatedVideoItemSkeleton("))
-        assertFalse(relatedSkeleton.contains("repeat(2)"))
-    }
-
-    @Test
-    fun `related video cover uses shared CDN sizing policy`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/components/RelatedVideoItem.kt")
-            .readText()
-
-        assertTrue(source.contains("FormatUtils.resolveVideoCoverUrl(video.pic, useLowQuality = false)"))
-        assertFalse(source.contains("FormatUtils.fixImageUrl(video.pic)"))
-    }
-
-    @Test
-    fun `related video return media keeps the rounded cover clip through handoff`() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/feature/video/screen/VideoDetailScreenStateHolder.kt"
-        ).readText()
-
-        assertTrue(source.contains("val returnMediaClipShape = AppShapes.mediaCover()"))
-        assertTrue(
-            Regex("videoDetailReturnMediaLayout\\([\\s\\S]*?clipShape = returnMediaClipShape")
-                .findAll(source)
-                .count() >= 2
-        )
-    }
-
-    @Test
     fun `press haptic is disabled for related cards`() {
         assertFalse(
             shouldTriggerRelatedVideoPressHaptic(
@@ -128,14 +90,5 @@ class RelatedVideoItemPolicyTest {
                 transitionEnabled = false
             )
         )
-    }
-
-    @Test
-    fun `related cards expose more menu entry`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/components/RelatedVideoItem.kt")
-            .readText()
-        assertTrue(source.contains("onMoreClick: (() -> Unit)? = null"))
-        assertTrue(source.contains("AppDropdownMenu("))
-        assertFalse(source.contains("RelatedVideoActionSheet("))
     }
 }

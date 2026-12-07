@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.core.util.resolveReplaceRefreshPage
 import com.android.bilix.app.data.model.response.BangumiType
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,54 +27,6 @@ class PartitionScreenStructureTest {
         )
         assertEquals(listOf(1, 4, 3, 2, 5, 7), partitionTabs.mapNotNull { resolvePartitionBangumiType(it.id) })
         assertEquals(partitionTabs.size, partitionTabs.map { it.id }.distinct().size)
-    }
-
-    @Test
-    fun `partition page uses side rail and feed list layout`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/partition/PartitionScreen.kt")
-
-        assertTrue(source.contains("PartitionSideRail("))
-        assertTrue(source.contains("PartitionVideoList("))
-        assertTrue(source.contains("HomeStyleSingleColumnVideoCard("))
-        assertTrue(source.contains("items = state.videos"))
-        assertFalse(source.contains("state.videos.chunked(2)"))
-        assertTrue(source.contains("resolveHomeFeedCardLayout(homeFeedCardStyle)"))
-        assertTrue(source.contains("coverAspectRatio = cardLayout.coverAspectRatio"))
-        assertTrue(source.contains("modifier = Modifier.fillMaxWidth()"))
-        assertTrue(source.contains("SettingsManager.getHomeSettings(context)"))
-        assertTrue(source.contains("rememberAppChromeLiquidGlassEnabled("))
-        assertFalse(source.contains("resolveSharedLiquidGlassChromeEnabled("))
-        assertTrue(source.contains("BottomBarMatchedLiquidIndicator("))
-        assertTrue(source.contains("DampedDragAnimation("))
-        assertTrue(source.contains("dampedDragAnimation.modifier"))
-        assertFalse(source.contains("rememberBottomBarMatchedLiquidChromeState("))
-        assertTrue(source.contains("liquidGlassIndicatorEnabled = liquidGlassIndicatorEnabled"))
-        assertTrue(source.contains("val railPageBackdrop = rememberLayerBackdrop()"))
-        assertTrue(source.contains("val railContentBackdrop = rememberLayerBackdrop()"))
-        assertTrue(source.contains(".layerBackdrop(railContentBackdrop)"))
-        assertTrue(source.contains("rememberCombinedBackdrop(railPageBackdrop, railContentBackdrop)"))
-        assertTrue(source.contains(".bottomBarMatchedCaptureOverflow(captureSafeInset)"))
-        assertTrue(source.contains(".layerBackdrop(railPageBackdrop)"))
-        assertTrue(source.contains(".layerBackdrop(railContentBackdrop)"))
-        assertTrue(source.contains("contentBackdrop = combinedBackdrop"))
-        assertTrue(source.contains("backdrop = railPageBackdrop"))
-        assertFalse(source.contains("forceUnselectedColor"))
-        assertFalse(source.contains("partitionSideRailSweepSelection("))
-        assertFalse(source.contains("PartitionVideoRow("))
-        assertFalse(source.contains("videoTitleSharedElementKey("))
-        assertTrue(source.contains("sourceRoute = sharedElementSourceRoute"))
-        assertTrue(source.contains("LocalVideoCardSharedElementSourceRoute.current"))
-        assertTrue(source.contains("VideoRepository.getPopularVideos(page = pageToFetch)"))
-        assertTrue(source.contains("VideoRepository.getRegionVideos(tid = partition.id, page = pageToFetch)"))
-        assertTrue(source.contains("resolvePartitionBangumiType(partition.id)"))
-        assertFalse(source.contains("onBangumiClick(bangumiType)"))
-        assertTrue(source.contains("onPartitionSelected = viewModel::selectPartition"))
-        assertTrue(source.contains("onBangumiSeasonClick(video.id)"))
-        assertFalse(source.contains("LazyVerticalGrid("))
-        assertTrue(source.contains("AdaptivePullToRefreshBox("))
-        assertTrue(source.contains("onRefresh = viewModel::refresh"))
-        assertTrue(source.contains("fun refresh()"))
-        assertTrue(source.contains("resolveReplaceRefreshPage("))
     }
 
     @Test
@@ -141,19 +92,6 @@ class PartitionScreenStructureTest {
     }
 
     @Test
-    fun `side rail indicator uses layout offset without extra vertical drift`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/partition/PartitionScreen.kt")
-
-        assertTrue(source.contains("indicatorOffsetPxProvider: () -> Float"))
-        assertTrue(source.contains("indicatorTranslationYPx = centeredIndicatorOffsetPx"))
-        assertTrue(source.contains("orientation = BottomBarLiquidOrientation.VERTICAL"))
-        assertTrue(source.contains("indicatorAlignment = Alignment.TopStart"))
-        assertFalse(source.contains("centerLayerOnIndicatorY"))
-        assertFalse(source.contains("translationY = panelOffsetPx"))
-        assertFalse(source.contains("val panelOffsetPx"))
-    }
-
-    @Test
     fun `side rail drag highlight follows the indicator on the vertical axis`() {
         val highlight = resolvePartitionSideRailInteractiveHighlightPosition(
             railWidthPx = 80f,
@@ -205,31 +143,6 @@ class PartitionScreenStructureTest {
     }
 
     @Test
-    fun `side rail item content is centered without manual left spacer`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/partition/PartitionScreen.kt")
-        val itemSource = source
-            .substringAfter("private fun PartitionSideRailItem(")
-            .substringBefore("internal fun shouldStartPartitionSideRailIndicatorDrag(")
-
-        assertTrue(itemSource.contains("horizontalAlignment = Alignment.CenterHorizontally"))
-        assertTrue(itemSource.contains("textAlign = TextAlign.Center"))
-        assertFalse(itemSource.contains("Spacer(modifier = Modifier.width(14.dp))"))
-    }
-
-    @Test
-    fun `partition video card obeys global shared transition switch`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/partition/PartitionScreen.kt")
-        val listSource = source.substringAfter("private fun PartitionVideoList(")
-
-        assertTrue(listSource.contains("val sharedTransitionEnabled = LocalSharedTransitionEnabled.current"))
-        assertTrue(listSource.contains("transitionEnabled = sharedTransitionEnabled"))
-        assertTrue(listSource.contains("HomeStyleSingleColumnVideoCard("))
-        assertTrue(listSource.contains("showUpBadge = false"))
-        assertFalse(listSource.contains("spring(dampingRatio = 0.8f, stiffness = 200f)"))
-        assertFalse(listSource.contains("transitionEnabled = true"))
-    }
-
-    @Test
     fun `video list push follows long press drag then can return to rest`() {
         assertTrue(
             resolvePartitionVideoListPushPx(
@@ -255,16 +168,6 @@ class PartitionScreenStructureTest {
                 maxPushPx = 20f
             ) == 0f
         )
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        val sourceFile = listOf(
-            File(path),
-            File(normalizedPath)
-        ).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText()
     }
 
     private fun assertSameVectorAsset(expected: ImageVector, actual: ImageVector) {

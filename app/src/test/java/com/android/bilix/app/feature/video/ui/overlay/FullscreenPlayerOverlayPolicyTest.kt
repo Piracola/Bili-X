@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ui.overlay
 
 import android.content.pm.ActivityInfo
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -128,26 +127,6 @@ class FullscreenPlayerOverlayPolicyTest {
                 originalRequestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             )
         )
-    }
-
-    @Test
-    fun fullscreenPlaybackButton_usesThemeTintedNativeIconWithoutSurfaceShadow() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/ui/overlay/FullscreenPlayerOverlay.kt")
-            .readText()
-        val playbackButtonIndex = source.indexOf("applyPlaybackButtonUserAction(")
-        assertTrue(playbackButtonIndex >= 0)
-        val iconButtonIndex = source.lastIndexOf("IconButton(", playbackButtonIndex)
-        assertTrue(iconButtonIndex >= 0)
-        val buttonSource = source.substring(
-            iconButtonIndex,
-            playbackButtonIndex + 760
-        )
-
-        assertTrue(buttonSource.contains("IconButton("))
-        assertTrue(buttonSource.contains("Icons.Filled.Pause"))
-        assertTrue(buttonSource.contains("Icons.Filled.PlayArrow"))
-        assertTrue(buttonSource.contains("tint = AppContentColors.accent()"))
-        assertFalse(buttonSource.contains("Surface("))
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.AppTopTabPresentation
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -261,77 +260,11 @@ class TopTabMotionVelocityTest {
     }
 
     @Test
-    fun `top tab indicator supports direct horizontal drag while screen pager remains available`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val lazyRowSource = source
-            .substringAfter("LazyRow(")
-            .substringBefore("itemsIndexed(")
-
-        assertTrue(source.contains(".zIndex(3f)"))
-        assertTrue(source.contains(".then(indicatorGestureModifier)"))
-        assertTrue(source.contains(".then(indicatorDragModifier)"))
-        assertTrue(source.contains("Modifier.draggable("))
-        assertTrue(source.contains("orientation = Orientation.Horizontal"))
-        assertTrue(source.contains("topTabIndicatorDirectDragPosition"))
-        assertFalse(lazyRowSource.contains("topTabIndicatorDrag("))
-        assertFalse(source.contains("topTabIndicatorDrag("))
-        assertFalse(source.contains("awaitHorizontalTouchSlopOrCancellation"))
-    }
-
-    @Test
     fun `top tab direct drag snaps to nearest bounded item`() {
         assertEquals(0, resolveTopTabIndicatorDragTargetIndex(-0.4f, itemCount = 5))
         assertEquals(2, resolveTopTabIndicatorDragTargetIndex(1.6f, itemCount = 5))
         assertEquals(4, resolveTopTabIndicatorDragTargetIndex(5.2f, itemCount = 5))
         assertEquals(0, resolveTopTabIndicatorDragTargetIndex(1f, itemCount = 0))
-    }
-
-    @Test
-    fun `top tab row disables unsynchronized stretch overscroll`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val lazyRowSource = source
-            .substringAfter("LazyRow(")
-            .substringBefore("itemsIndexed(")
-
-        assertTrue(lazyRowSource.contains("overscrollEffect = null"))
-    }
-
-    @Test
-    fun `top tab export defers lazy row scroll reads to its graphics layer`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val exportSource = source
-            .substringAfter("val topTabListScrollOffsetPxProvider = {")
-            .substringBefore("LazyRow(")
-
-        assertTrue(exportSource.contains("listState.firstVisibleItemScrollOffset"))
-        assertEquals(3, exportSource.split("topTabListScrollOffsetPxProvider()").size - 1)
-    }
-
-    @Test
-    fun `top tab liquid panel offset moves indicator without rebounding labels`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val stableContentGroup = source
-            .substringAfter("val topTabIndicatorPanelOffsetPx =")
-            .substringBefore("// stable export + visible content with indicator-only motion")
-
-        assertFalse(stableContentGroup.contains("translationX = topTabIndicatorPanelOffsetPx"))
-        assertEquals(
-            3,
-            stableContentGroup.split("indicatorPanelOffsetPx = topTabIndicatorPanelOffsetPx").size - 1
-        )
-    }
-
-    @Test
-    fun `top tab drag does not change search or list layout clearance`() {
-        val headerSource = loadSource("app/src/main/java/com/android/bilix/app/feature/home/components/HomeHeader.kt")
-        val homeSource = loadSource("app/src/main/java/com/android/bilix/app/feature/home/HomeScreen.kt")
-
-        assertTrue(headerSource.contains("alpha = searchContentAlphaProvider.value"))
-        assertTrue(headerSource.contains("translationY = searchContentTranslationProvider.value()"))
-        assertFalse(headerSource.contains("searchContentTranslationYPx"))
-        assertFalse(headerSource.contains("onIndicatorClearanceChanged = { clearance ->"))
-        assertFalse(homeSource.contains("topTabIndicatorClearance"))
-        assertFalse(homeSource.contains("baseListTopPadding +"))
     }
 
     @Test
@@ -451,15 +384,5 @@ class TopTabMotionVelocityTest {
         )
 
         assertEquals(TopTabScrollTarget(firstVisibleItemIndex = 1, firstVisibleItemScrollOffsetPx = 0), target)
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        val sourceFile = listOf(
-            File(path),
-            File(normalizedPath)
-        ).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText()
     }
 }

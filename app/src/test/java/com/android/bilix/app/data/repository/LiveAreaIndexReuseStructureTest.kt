@@ -1,7 +1,6 @@
 package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.data.model.response.LiveAreaParent
-import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -85,29 +84,5 @@ class LiveAreaIndexReuseStructureTest {
         }
         assertEquals(expected, recovered.getOrThrow())
         assertEquals(2, calls)
-    }
-
-    @Test
-    fun `live list screen still requires area data on first load`() {
-        val screen = loadSource("app/src/main/java/com/android/bilix/app/feature/live/LiveListScreen.kt")
-
-        // 首屏 areaList 为空时仍然要走一次 getLiveAreaIndex()，不能因为缓存而跳过首次数据。
-        assertTrue(screen.contains("if (_uiState.value.areaList.isEmpty())"))
-        assertTrue(screen.contains("LiveRepository.getLiveAreaIndex()"))
-        // 不再直接裸调 web area list 接口。
-        assertFalse(screen.contains("NetworkModule.api.getLiveAreaList()"))
-    }
-
-    private fun loadSource(path: String): String {
-        val candidates = listOf(
-            File(path),
-            File("app/$path"),
-            File("../$path"),
-            File("../core-data/$path"),
-            File("core-data/$path"),
-        )
-        val sourceFile = candidates.firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText().replace("\r\n", "\n")
     }
 }

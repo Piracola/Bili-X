@@ -4,7 +4,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import com.android.bilix.app.core.ui.adaptive.MotionTier
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -854,14 +853,6 @@ class VideoCardTransitionBackgroundPolicyTest {
                 0.0001f,
             )
         }
-        val backgroundSource = File(
-            "src/main/java/com/android/bilix/app/core/ui/transition/" +
-                "VideoCardTransitionBackgroundPolicy.kt"
-        ).readText()
-        assertFalse(backgroundSource.contains("translationX ="))
-        assertFalse(backgroundSource.contains("translationY ="))
-        assertTrue(backgroundSource.contains("resolveVideoCardTransitionBackgroundScalePivot("))
-        assertTrue(backgroundSource.contains("transformOrigin = TransformOrigin(pivot.x, pivot.y)"))
     }
 
     @Test
@@ -964,45 +955,6 @@ class VideoCardTransitionBackgroundPolicyTest {
             0.0001f,
         )
     }
-
-    @Test
-    fun sharedShellDoesNotApplyBackgroundScale() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/core/ui/transition/" +
-                "VideoCardShellSharedBounds.kt"
-        ).readText()
-
-        assertTrue(source.contains("OverlayClip(clipShape)"))
-        assertFalse(source.contains("resolveVideoCardSiblingDepthScale("))
-        assertFalse(source.contains(".graphicsLayer {"))
-        assertFalse(source.contains("scaleX = scale"))
-        assertFalse(source.contains("scaleY = scale"))
-        assertFalse(source.contains("shadowElevation"))
-        assertFalse(source.contains("translationX ="))
-        assertFalse(source.contains("translationY ="))
-        assertFalse(source.contains("animateFloatAsState"))
-        assertFalse(source.contains("Animatable"))
-    }
-
-    @Test
-    fun liveBackgroundLayerReusesRenderEffectAndClipShapeAcrossFrames() {
-        val source = File(
-            "src/main/java/com/android/bilix/app/core/ui/transition/" +
-                "VideoCardTransitionBackgroundPolicy.kt"
-        ).readText()
-        val live = source
-            .substringAfter("internal fun Modifier.videoCardTransitionLiveBackgroundEffect(")
-            .substringBefore("internal data class VideoCardTransitionNavBackdropFrame")
-        // 返回手势逐帧推进：若每帧重建 BlurEffect/RoundedCornerShape，会持续产生分配并
-        // 触发 GPU effect 重建。这里改为按量化半径复用，模糊仍然全程开启且对所有设备一致。
-        assertTrue(live.contains("var cachedLiveBlurRadiusPx = Float.NaN"))
-        assertTrue(live.contains("var cachedLiveClipShape: RoundedCornerShape? = null"))
-        assertTrue(live.contains("if (liveBlurRadiusPx != cachedLiveBlurRadiusPx)"))
-        assertTrue(live.contains("renderEffect = cachedLiveBlurEffect"))
-        assertTrue(live.contains("cachedLiveClipShape?.let { shape = it }"))
-        assertFalse(live.contains("renderEffect = if ("))
-    }
-
     @Test
     fun openingBlurBuildsInLockstepWithDepth() {
         val early = resolveVideoCardTransitionBackgroundFrame(

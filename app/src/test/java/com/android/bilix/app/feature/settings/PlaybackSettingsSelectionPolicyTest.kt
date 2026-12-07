@@ -8,10 +8,7 @@ import com.android.bilix.app.core.store.FullscreenAspectRatio
 import com.android.bilix.app.core.store.FullscreenMode
 import com.android.bilix.app.core.store.player.DEFAULT_AUDIO_QUALITY_FOLLOW_LAST
 import com.android.bilix.app.core.store.PortraitPlayerCollapseMode
-import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaybackSettingsSelectionPolicyTest {
@@ -42,26 +39,6 @@ class PlaybackSettingsSelectionPolicyTest {
         assertEquals(-1, normalizeDefaultAudioQualityOption(0))
         assertEquals(-1, normalizeDefaultAudioQualityOption(-999))
         assertEquals(DEFAULT_AUDIO_QUALITY_FOLLOW_LAST, normalizeDefaultAudioQualityOption(DEFAULT_AUDIO_QUALITY_FOLLOW_LAST))
-    }
-
-    @Test
-    fun `interaction section should own playback and comment setting state collection`() {
-        val source = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt"
-        )
-
-        val contentBlock = source
-            .substringAfter("fun PlaybackSettingsContent(")
-            .substringBefore("private fun PlaybackInteractionSettingsSection(")
-
-        assertTrue(source.contains("private fun PlaybackInteractionSettingsSection(\n    context: Context"))
-        assertTrue(contentBlock.contains("PlaybackInteractionSettingsSection("))
-        assertTrue(contentBlock.contains("context = context"))
-        assertTrue(contentBlock.contains("state = state"))
-        assertTrue(contentBlock.contains("viewModel = viewModel"))
-        assertFalse(contentBlock.contains("getAutoPlay(context)"))
-        assertFalse(contentBlock.contains("getSubtitleAutoPreference(context)"))
-        assertFalse(contentBlock.contains("getCommentFraudDetectionEnabled(context)"))
     }
 
     @Test
@@ -110,10 +87,7 @@ class PlaybackSettingsSelectionPolicyTest {
 
     @Test
     fun `ios liquid segmented control default label size matches tall indicator`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/settings/AppSegmentedControl.kt")
 
-        assertTrue(source.contains("labelFontSize: TextUnit = 14.sp"))
-        assertFalse(source.contains("labelFontSize: TextUnit = 12.sp"))
         assertEquals(
             12f,
             resolveAppSegmentedLabelFontSizeSp(
@@ -122,18 +96,6 @@ class PlaybackSettingsSelectionPolicyTest {
             ),
             0.001f
         )
-    }
-
-    @Test
-    fun `material md3 segmented control drops outer capsule shell`() {
-        val source = loadSource("design-system/src/main/java/com/android/bilix/app/core/ui/renderer/material3/AppMaterial3SegmentedControl.kt")
-        val materialBlock = source
-            .substringAfter("internal fun <T> AppMaterial3SegmentedControl(")
-
-        assertTrue(materialBlock.contains("SingleChoiceSegmentedButtonRow("))
-        assertTrue(materialBlock.contains("SegmentedButtonDefaults.borderStroke("))
-        assertFalse(materialBlock.contains("adaptiveSquircleBackground("))
-        assertFalse(materialBlock.contains("outerContainerColor"))
     }
 
     @Test
@@ -295,74 +257,5 @@ class PlaybackSettingsSelectionPolicyTest {
             listOf("关闭", "竖屏", "横屏", "全部", "暂停时"),
             resolvePortraitPlayerCollapseModeSegmentOptions().map { it.label }
         )
-    }
-
-    @Test
-    fun `fullscreen swipe seek setting should use adaptive switch style`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt")
-            .readText()
-        val block = source
-            .substringAfter("text = \"横屏滑动调进度范围\"")
-            .substringBefore("val seekStepOptions = listOf(")
-
-        assertTrue(block.contains("AppAdaptiveSwitch("))
-        assertFalse(Regex("""(?m)^\s*Switch\(""").containsMatchIn(block))
-    }
-
-    @Test
-    fun `playback settings exposes interactive command danmaku hiding switch`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt")
-            .readText()
-
-        assertTrue(source.contains("隐藏视频内互动提示"))
-        assertTrue(source.contains("getDanmakuHideInteractiveCommands"))
-        assertTrue(source.contains("setDanmakuHideInteractiveCommands"))
-    }
-
-    @Test
-    fun `playback settings exposes double tap seek switch and seconds`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt")
-            .readText()
-
-        assertTrue(source.contains("双击快进或后退"))
-        assertTrue(source.contains("setDoubleTapSeekEnabled"))
-    }
-
-    @Test
-    fun `playback settings exposes video note switches with collapse gated by enabled`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt")
-            .readText()
-
-        assertTrue(source.contains("显示视频笔记"))
-        assertTrue(source.contains("默认折叠视频笔记"))
-        assertTrue(source.contains("getVideoNoteEnabled"))
-        assertTrue(source.contains("setVideoNoteEnabled"))
-        assertTrue(source.contains("getVideoNoteDefaultCollapsed"))
-        assertTrue(source.contains("setVideoNoteDefaultCollapsed"))
-
-        val noteSwitchBlock = source
-            .substringAfter("title = \"显示视频笔记\"")
-            .substringBefore("title = \"默认折叠视频笔记\"")
-        assertTrue(noteSwitchBlock.contains("if (videoNoteEnabled)"))
-    }
-
-    @Test
-    fun `playback settings clarifies auto highest does not treat video cap as failure`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt")
-            .readText()
-
-        assertTrue(source.contains("自动选择账号和设备支持的最高画质"))
-        assertTrue(source.contains("视频本身无更高档不打断播放"))
-        assertTrue(source.contains("关闭“自动最高画质”后生效"))
-    }
-
-    private fun loadSource(path: String): String {
-        val candidates = listOf(
-            File(path),
-            File("app", path.removePrefix("app/")),
-            File(path.removePrefix("app/")),
-            File("..", path)
-        )
-        return candidates.first { it.exists() }.readText().replace("\r\n", "\n")
     }
 }

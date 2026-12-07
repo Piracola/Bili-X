@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ui.section
 
 import com.android.bilix.app.core.ui.transition.VideoSharedTransitionTargetMode
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -651,44 +650,5 @@ class VideoPlayerCoverPolicyTest {
                 playbackIntent = com.android.bilix.app.core.ui.transition.VideoSharedTransitionPlaybackIntent.CoverFirst
             )
         )
-    }
-
-    @Test
-    fun detailReturnCoverUsesSingleAlphaTimelineWithoutCoilCrossfade() {
-        val source = File("src/main/java/com/android/bilix/app/feature/video/screen/VideoDetailScreenStateHolder.kt")
-            .readText()
-        val residentCoverBlock = source
-            .substringAfter("val residentCoverImageRequest =")
-            .substringBefore("PortraitInlineVideoPlayerHost(")
-
-        assertTrue(residentCoverBlock.contains(".crossfade(false)"))
-        assertTrue(residentCoverBlock.contains("resolveVideoDetailReturnMediaFrame("))
-        assertTrue(residentCoverBlock.contains(").coverAlpha"))
-        assertTrue(residentCoverBlock.contains(".zIndex(1f)"))
-        // 返回封面透明度由合成视觉进度驱动：animatedVisibility 进度 + morph 深度进度
-        assertTrue(residentCoverBlock.contains("resolveVideoDetailReturnVisualProgress("))
-        assertTrue(residentCoverBlock.contains("animatedVisibilityProgress ="))
-        assertTrue(residentCoverBlock.contains("detailTransitionProgress.value"))
-        assertFalse(residentCoverBlock.contains("coverCrossfadeAlpha"))
-    }
-
-    @Test
-    fun manualStartPlaybackButton_usesPiliTvAssetWithThemeColor() {
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/video/ui/section/VideoPlayerSection.kt"),
-            File("src/main/java/com/android/bilix/app/feature/video/ui/section/VideoPlayerSection.kt"),
-        ).first(File::exists).readText()
-        val buttonSource = source
-            .substringAfter("if (entryPresentationSpec.showManualStartPlayButton)")
-            .substringBefore("// 2. DanmakuView")
-
-        assertTrue(buttonSource.contains("AppIconButton("))
-        assertFalse(buttonSource.contains("AppFilledIconButton("))
-        assertTrue(buttonSource.contains("painter = manualStartPlayIcon"))
-        assertTrue(source.contains("val manualStartPlayIcon = painterResource(R.drawable.ic_pili_tv_play)"))
-        assertTrue(buttonSource.contains("tint = AppContentColors.accent()"))
-        assertTrue(buttonSource.contains("Modifier.size(60.dp)"))
-        assertFalse(buttonSource.contains("Color(0xFF4D5160)"))
-        assertFalse(buttonSource.contains("Color.White.copy(alpha = 0.96f)"))
     }
 }

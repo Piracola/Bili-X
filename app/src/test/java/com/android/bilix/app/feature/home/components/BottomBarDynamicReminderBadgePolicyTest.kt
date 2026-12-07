@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.home.components
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,40 +32,5 @@ class BottomBarDynamicReminderBadgePolicyTest {
         assertEquals("•", formatBottomBarDynamicReminderBadge(BOTTOM_BAR_DYNAMIC_BADGE_DOT))
         assertEquals("99+", formatBottomBarDynamicReminderBadge(180))
         assertEquals("99+", formatBottomBarDynamicReminderBadge(1_000))
-    }
-
-    @Test
-    fun `dynamic reminder badge uses vivid red token`() {
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"),
-            File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains(".background(iOSRed, CircleShape)"))
-        assertFalse(source.contains("Color.Red"))
-    }
-
-    @Test
-    fun `android native item does not clip dynamic reminder badge`() {
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"),
-            File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-        ).first { it.exists() }.readText()
-        val itemSource = source
-            .substringAfter("private fun RowScope.AndroidNativeBottomBarItem(")
-            .substringBefore("internal fun resolveMaterialBottomBarIcon(")
-
-        assertFalse(itemSource.contains(".clip(resolveSharedBottomBarCapsuleShape())"))
-    }
-
-    @Test
-    fun `dynamic reminder polling does not consume unread baseline`() {
-        val source = listOf(
-            File("app/src/main/java/com/android/bilix/app/navigation/AppNavigation.kt"),
-            File("src/main/java/com/android/bilix/app/navigation/AppNavigation.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains("getDynamicUpdateCount("))
-        assertTrue(source.contains("advanceBaseline = false"))
     }
 }

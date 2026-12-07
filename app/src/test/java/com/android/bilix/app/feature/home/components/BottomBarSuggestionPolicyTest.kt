@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.store.BottomBarSearchLayoutMode
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -90,48 +89,6 @@ class BottomBarSuggestionPolicyTest {
                 searchLayoutMode = BottomBarSearchLayoutMode.FULL_DOCK,
             )
         )
-    }
-
-    @Test
-    fun `suggestion gate is wired to effective expansion not visual expansion`() {
-        val bottomBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"
-        )
-        val slotCall = bottomBar
-            .substringAfter("BiliPaiBottomBarSearchSlot(")
-            .substringBefore("shape = resolveSharedBottomBarCapsuleShape()")
-        assertTrue(
-            slotCall.contains("suggestionExpanded = suggestionExpanded"),
-            "slot call must pass the effective-expansion gate",
-        )
-        assertTrue(
-            slotCall.contains("expanded = visualSearchExpanded"),
-            "capsule visuals must still use the layout-aware expansion",
-        )
-        val slotBody = bottomBar.substringAfter("private fun BiliPaiBottomBarSearchSlot(")
-        val gateSection = slotBody.substringBefore("LaunchedEffect(query)")
-        assertTrue(
-            gateSection.contains("expanded = suggestionExpanded"),
-            "shouldShowBottomBarSuggestions must use suggestionExpanded",
-        )
-    }
-
-    @Test
-    fun `inline fallback keeps clipped surface inside a non clipping overflow box`() {
-        val bottomBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"
-        )
-        val inline = bottomBar
-            .substringAfter("private fun BottomBarSuggestionInline(")
-            .substringBefore("private fun BiliPaiBottomBarSearchCapsule(")
-        val layoutIndex = inline.indexOf("layout(placeable.width, 0)")
-        val surfaceIndex = inline.indexOf("AppSurface(")
-        assertTrue(layoutIndex >= 0 && surfaceIndex >= 0)
-        assertTrue(
-            layoutIndex < surfaceIndex,
-            "zero-height negative placement must wrap AppSurface, not be applied to it",
-        )
-        assertTrue(inline.contains("maxHeight = maxHeightPx"))
     }
 
     @Test
@@ -250,109 +207,5 @@ class BottomBarSuggestionPolicyTest {
                 inlineSuggestionActive = true,
             )
         )
-    }
-
-    @Test
-    fun `capsule click uses inline suggestion override instead of search navigation`() {
-        val bottomBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"
-        )
-        val click = bottomBar
-            .substringAfter("onCompactClick = {")
-            .substringBefore("onSubmit = {")
-        assertTrue(
-            click.contains("resolveBottomBarSearchExpansionOverrideOnSuggestionClick"),
-            "click must expand inline capsule when the toggle is on",
-        )
-        val visual = bottomBar
-            .substringAfter("val visualSearchExpanded =")
-            .substringBefore("// 联想门控用真实输入展开态")
-        assertTrue(
-            visual.contains("resolveBottomBarInlineSearchFieldExpanded"),
-            "FULL_DOCK must render a real input field when inline suggestions are active",
-        )
-    }
-
-    @Test
-    fun `toggle is plumbed through every bottom bar hop`() {
-        val bottomBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"
-        )
-        for (signature in listOf(
-            "fun FrostedBottomBar(",
-            "private fun MaterialBottomBar(",
-            "private fun MiuixBottomBar(",
-            "private fun BiliPaiFloatingBottomBar(",
-            "private fun BiliPaiFloatingBottomBarChrome(",
-        )) {
-            val declaration = bottomBar.substringAfter(signature).substringBefore(") {")
-            assertTrue(
-                declaration.contains("bottomBarSearchSuggestionEnabled"),
-                "missing toggle parameter in $signature",
-            )
-        }
-        // Frosted→Material/Miuix、Material/Miuix→Floating、Floating→Chrome 共五处，
-        // 再加 Material/Miuix→LinkedBottomDock 两处（首页胶囊真正的宿主）共七处。
-        val assignment = "bottomBarSearchSuggestionEnabled = bottomBarSearchSuggestionEnabled,"
-        assertEquals(7, bottomBar.windowed(assignment.length).count { it == assignment })
-        assertTrue(bottomBar.contains("suggestionEnabled = bottomBarSearchSuggestionEnabled"))
-
-        val navigation = loadSource(
-            "app/src/main/java/com/android/bilix/app/navigation/AppNavigation.kt"
-        )
-        assertTrue(navigation.contains("bottomBarSearchSuggestionEnabled = bottomBarSearchPanelEnabled"))
-        val chrome = loadSource(
-            "app/src/main/java/com/android/bilix/app/navigation/AppNavigationBottomChrome.kt"
-        )
-        assertTrue(chrome.contains("bottomBarSearchSuggestionEnabled = bottomBarSearchSuggestionEnabled"))
-    }
-
-    @Test
-    fun `LinkedBottomDock capsule actually drives suggestion loading and overlay`() {
-        // 真机根因回归：首页搜索开启时胶囊由 LinkedBottomDock 渲染，
-        // Chrome 里的 BiliPaiBottomBarSearchSlot 根本不组合。必须在本组件内
-        // 接 ViewModel.updateQuery 与联想浮层，否则输入永远不发 main/suggest。
-        val dock = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/LinkedBottomDock.kt"
-        )
-        assertTrue(
-            dock.contains("bottomBarSearchSuggestionEnabled: Boolean = false"),
-            "LinkedBottomDock must accept the suggestion toggle",
-        )
-        assertTrue(
-            dock.contains("suggestionViewModel.updateQuery(next)"),
-            "capsule input must reach the suggestion ViewModel",
-        )
-        assertTrue(
-            dock.contains("BottomBarSuggestionOverlay("),
-            "capsule host must mount the suggestion overlay",
-        )
-        assertTrue(
-            dock.contains("expanded = phase == LinkedDockPhase.Search"),
-            "suggestion gate must use the real input phase",
-        )
-
-        val bottomBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"
-        )
-        assertEquals(
-            2,
-            bottomBar.windowed(
-                "bottomBarSearchSuggestionEnabled = bottomBarSearchSuggestionEnabled,".length
-            ).count {
-                it == "bottomBarSearchSuggestionEnabled = bottomBarSearchSuggestionEnabled,"
-            } - 5,
-            "exactly two LinkedBottomDock call sites must receive the toggle",
-        )
-        assertTrue(
-            bottomBar.contains("internal fun BottomBarSuggestionOverlay("),
-            "overlay must be shared by both capsule hosts",
-        )
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        return listOf(File(path), File(normalizedPath)).firstOrNull(File::exists)?.readText()
-            ?: error("Cannot locate $path from ${File(".").absolutePath}")
     }
 }

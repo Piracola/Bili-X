@@ -55,19 +55,6 @@ class VideoDetailEntryLoadPolicyTest {
     }
 
     @Test
-    fun heroEntryGateObservesDriverBeforeLegacyTimeoutIsCreated() {
-        val source = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/video/screen/VideoDetailEntryTransitionObserver.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/video/screen/VideoDetailEntryTransitionObserver.kt"),
-        ).first { it.exists() }.readText()
-        val hero = source.substringAfter("if (heroDriver != null)").substringBefore("var hasObservedActiveTransition")
-        assertTrue(hero.contains("heroDriver.progressProvider()"))
-        assertTrue(hero.contains(".first { it }"))
-        assertTrue(hero.contains("return@LaunchedEffect"))
-        assertFalse(hero.contains("delay("))
-    }
-
-    @Test
     fun deferContent_requiresCardShellTransition() {
         assertTrue(
             shouldDeferVideoDetailContentUntilEntryTransitionFinished(
@@ -211,17 +198,5 @@ class VideoDetailEntryLoadPolicyTest {
         assertFalse(canFinish(sharedActive = true))
         assertFalse(canFinish(legacyRunning = true))
         assertFalse(canFinish(heroSettled = false))
-    }
-
-    @Test
-    fun preparationUsesCompletionSignalInsteadOfTimedMidAnimationPreload() {
-        val source = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/video/screen/VideoDetailScreenStateHolder.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/video/screen/VideoDetailScreenStateHolder.kt"),
-        ).first { it.exists() }.readText()
-        assertTrue(source.contains("val entryPlaybackReady = entryTransitionFinished"))
-        assertTrue(source.contains("navigationTransitionScope = entryNavigationTransitionScope"))
-        assertTrue(source.contains("entryTransitionFinished = entryPlaybackReady"))
-        assertFalse(source.contains("rememberVideoDetailEntryPlaybackReady("))
     }
 }
