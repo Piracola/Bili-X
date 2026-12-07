@@ -1687,10 +1687,8 @@ fun AppSearchEntry(
         else androidx.compose.foundation.shape.CircleShape
     val defaultContainerColor = if (nativeMiuix) MiuixTheme.colorScheme.surfaceContainerHigh
         else AppSurfaceTokens.searchContainer()
-    val labelStyle = if (nativeMiuix) MiuixTheme.textStyles.main.copy(
-        fontSize = SearchBarDefaults.InputFieldFontSize,
-        fontWeight = FontWeight.Medium,
-    ) else MaterialTheme.typography.bodyMedium
+    // 输入区字号/字重统一跟随 bodyMedium（14sp），切主题时搜索框文字不再跳变。
+    val labelStyle = MaterialTheme.typography.bodyMedium
     Row(
         modifier = modifier
             .fillMaxWidth()

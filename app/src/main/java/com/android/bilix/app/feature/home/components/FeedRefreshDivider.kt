@@ -21,7 +21,6 @@ import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.feature.home.resolveOldContentDividerContainerColor
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun FeedRefreshDivider(
@@ -52,14 +51,14 @@ internal fun FeedRefreshDivider(
         ) {
             AppText(
                 text = title,
-                style = if (isMiuix) MiuixTheme.textStyles.body2 else MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
             AppText(
                 text = summary,
                 color = summaryColor,
-                style = if (isMiuix) MiuixTheme.textStyles.footnote2 else MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
             )
         }

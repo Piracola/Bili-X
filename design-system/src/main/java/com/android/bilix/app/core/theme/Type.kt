@@ -122,28 +122,11 @@ val Md3Typography = Typography()
 val CompactMiuixTypography = Typography()
 
 /**
- * Miuix 字号映射到 Material 文本槽位；显式行高与字距支持页面的相对尺寸运算。
- * 原生 Miuix 组件仍使用自己的默认样式，不经过此桥接。
+ * Miuix 主题下 Material 文本槽位的默认字阶。
+ * 与 [Md3Typography] 取值完全一致（2026-12-07 对齐）：两套主题共用同一套默认字号，
+ * 仍保留独立对象，避免主题桥接相互依赖。
  */
-val BiliMiuixTypography = top.yukonga.miuix.kmp.theme.defaultTextStyles().let { native ->
-    Typography(
-        displayLarge = native.title1.copy(lineHeight = 38.sp, letterSpacing = 0.sp),
-        displayMedium = native.title2.copy(lineHeight = 30.sp, letterSpacing = 0.sp),
-        displaySmall = native.title3.copy(lineHeight = 26.sp, letterSpacing = 0.sp),
-        headlineLarge = native.title2.copy(lineHeight = 30.sp, letterSpacing = 0.sp),
-        headlineMedium = native.title3.copy(lineHeight = 26.sp, letterSpacing = 0.sp),
-        headlineSmall = native.title4.copy(lineHeight = 24.sp, letterSpacing = 0.sp),
-        titleLarge = native.title4.copy(lineHeight = 24.sp, letterSpacing = 0.sp),
-        titleMedium = native.headline1.copy(lineHeight = 22.sp, letterSpacing = 0.sp),
-        titleSmall = native.headline2.copy(lineHeight = 22.sp, letterSpacing = 0.sp),
-        bodyLarge = native.main.copy(lineHeight = 22.sp, letterSpacing = 0.sp),
-        bodyMedium = native.body1.copy(lineHeight = 21.sp, letterSpacing = 0.sp),
-        bodySmall = native.body2.copy(lineHeight = 19.sp, letterSpacing = 0.sp),
-        labelLarge = native.button.copy(lineHeight = 22.sp, letterSpacing = 0.sp),
-        labelMedium = native.footnote1.copy(lineHeight = 18.sp, letterSpacing = 0.sp),
-        labelSmall = native.footnote2.copy(lineHeight = 14.sp, letterSpacing = 0.sp),
-    )
-}
+val BiliMiuixTypography = Typography()
 
 /**
  * 液态玻璃主题独立字阶（iOS Liquid Glass 比例）：

@@ -930,13 +930,9 @@ fun PureBiliBiliTheme(
         resolveMaterialMotionScheme(uiStyle)
     }
     val miuixTextStyles = remember(uiStyle, fontSizePreset, appFontFamily, appFontWeightPreset) {
-        // 液态玻璃仅改光学材质表面；Miuix 与 MD3 在玻璃开启和关闭下均保留各自原生字阶。
-        val nativeStyles = if (uiStyle == AppUiStyle.MIUIX) {
-            top.yukonga.miuix.kmp.theme.defaultTextStyles()
-        } else {
-            resolveMaterialTypography(uiStyle).toMiuixTextStyles()
-        }
-        nativeStyles.scaled(fontSizePreset.multiplier)
+        // 两套主题共用同一套默认字号（2026-12-07 对齐）；液态玻璃只改光学材质表面。
+        resolveMiuixTextStyles(uiStyle)
+            .scaled(fontSizePreset.multiplier)
             .withFontFamily(appFontFamily)
             .withFontWeight(appFontWeightPreset.fontWeight)
     }

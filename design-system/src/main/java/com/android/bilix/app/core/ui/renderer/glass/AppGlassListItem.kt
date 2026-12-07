@@ -13,8 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.ProvideAppTextStyle
 import com.android.bilix.app.core.ui.components.ProvideAppActionContentColor
@@ -52,13 +50,9 @@ internal fun AppGlassListItem(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            val isMiuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
             overlineContent?.let { overline ->
-                val overlineStyle = if (isMiuix) {
-                    MaterialTheme.typography.bodySmall
-                } else {
-                    MaterialTheme.typography.labelSmall
-                }
+                // 2026-12-07 字号对齐：眉标两套主题统一 labelSmall（11sp）。
+                val overlineStyle = MaterialTheme.typography.labelSmall
                 ProvideAppTextStyle(
                     overlineStyle.copy(color = secondaryColor)
                 ) {

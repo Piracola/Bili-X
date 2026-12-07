@@ -51,7 +51,7 @@ internal fun resolveBottomBarSkinDockLabelLineHeight(
     fontScale = fontScale,
 )
 
-/** 图标+文字：胶囊内当 caption，跟随当前主题 labelSmall（Miuix footnote2 / MD3 labelSmall）。 */
+/** 图标+文字：胶囊内当 caption，跟随当前主题 labelSmall（两套主题同为 11sp）。 */
 internal fun resolveFloatingDockIconAndTextLabelFontSize(
     fontScale: Float = 1f,
     typography: Typography? = null,
@@ -61,7 +61,7 @@ internal fun resolveFloatingDockIconAndTextLabelFontSize(
 )
 
 /**
- * 仅文字标签：传入主题字阶时跟随当前主题 titleSmall（Miuix headline2 / MD3 titleSmall），
+ * 仅文字标签：传入主题字阶时跟随当前主题 titleSmall（两套主题同为 14sp），
  * 未传入时保留 15sp 默认基准。
  */
 internal fun resolveFloatingDockTextOnlyLabelFontSize(
