@@ -121,10 +121,6 @@ internal fun resolveDefaultPlayerDiagnosticLoggingEnabled(isDebugBuild: Boolean)
 internal val DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED: Boolean =
     resolveDefaultPlayerDiagnosticLoggingEnabled(BuildConfig.DEBUG)
 
-/**
- *  首页设置合并类 - 减少 HomeScreen 重组次数
- * 将多个独立的设置流合并为单一流，避免每个设置变化都触发重组
- */
 enum class LiquidGlassMode(val value: Int, val label: String) {
     CLEAR(0, "通透玻璃"),
     BALANCED(1, "平衡"),
@@ -467,6 +463,10 @@ enum class CardTransitionMethod(val storageValue: String) {
     }
 }
 
+/**
+ *  首页设置合并类 - 减少 HomeScreen 重组次数
+ * 将多个独立的设置流合并为单一流，避免每个设置变化都触发重组
+ */
 data class HomeSettings(
     val displayMode: Int = 0,              // 展示模式 (0=网格, 1=故事卡片)
     val isBottomBarFloating: Boolean = false,
