@@ -567,35 +567,6 @@ object DynamicRepository {
         }
     }
     
-    /**
-     *  [新增] 用户动态是否还有更多
-     */
-    fun userHasMoreData(hostMid: Long?): Boolean {
-        if (hostMid == null || hostMid <= 0L) return true
-        return userFeedPagination.hasMore(hostMid)
-    }
-    
-    /**
-     * 重置分页状态
-     */
-    fun resetPagination(
-        scope: DynamicFeedScope = DynamicFeedScope.DYNAMIC_SCREEN,
-        type: String = "all"
-    ) {
-        feedPagination.reset(scope, type)
-    }
-    
-    /**
-     *  [新增] 重置用户动态分页状态
-     */
-    fun resetUserPagination(hostMid: Long? = null) {
-        if (hostMid == null || hostMid <= 0L) {
-            userFeedPagination.resetAll()
-        } else {
-            userFeedPagination.reset(hostMid)
-        }
-    }
-
     internal fun buildSelectedUserDynamicFeedParams(
         hostMid: Long,
         offset: String

@@ -15,12 +15,10 @@ internal object LiveStatusPalette {
     val MedalFallback = Color(0xFFFF6699)
     val AdminName = Color(0xFFFF7B92)
     val Reply = Color(0xFF8FD5FF)
-    val GuardGold = Color(0xFFE6A23C)
     val SuperChatFallback = Color(0xFFDD5B6A)
     val LevelHigh = Color(0xFFFF3333)
     val LevelMedium = Color(0xFFFFAA33)
     val LevelLow = Color(0xFF66CCFF)
-    val OverlayNeutral = Color(0xFFE0E0E0)
     val InputContent = Color(0xFFEEEEEE)
 }
 
@@ -113,17 +111,5 @@ internal fun resolveLiveChromePalette(
 internal fun LiveChromePalette.backgroundBrush(): Brush {
     return Brush.verticalGradient(
         colors = listOf(backgroundTop, backgroundBottom)
-    )
-}
-
-/** Server badge colors retain their identity on an opaque fill with a readable label. */
-@Composable
-internal fun readableLiveBadgeColors(containerColor: Color): com.android.bilix.app.core.theme.AccessibleContainerColors {
-    val scheme = MaterialTheme.colorScheme
-    return com.android.bilix.app.core.theme.resolveAccessibleContainerColors(
-        containerColor = containerColor.copy(alpha = 1f),
-        contentColor = scheme.onPrimary,
-        backgroundColor = scheme.surface,
-        fallbackContentColors = listOf(scheme.onSurface, Color.Black, Color.White),
     )
 }

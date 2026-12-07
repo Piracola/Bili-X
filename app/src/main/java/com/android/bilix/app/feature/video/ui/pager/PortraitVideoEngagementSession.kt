@@ -375,8 +375,6 @@ internal class PortraitVideoEngagementStore(
     private var activeKey: PortraitEngagementKey? = null
     private var navigate: ((String) -> Unit)? = null
     private var closed = false
-    internal val residentControllerCount: Int get() = entries.size
-    internal val snapshotCount: Int get() = snapshots.size
 
     private fun rememberSnapshot(key: PortraitEngagementKey, state: VideoEngagementUiState, uncertain: Boolean) {
         if (closed) return
@@ -434,11 +432,6 @@ internal class PortraitVideoEngagementStore(
             }
         }
         return session
-    }
-
-    fun retainVideos(keys: Set<PortraitEngagementKey>) {
-        retained = keys.take(3).toSet()
-        pruneInactive()
     }
 
     fun pruneInactive() {
