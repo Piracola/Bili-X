@@ -790,6 +790,10 @@ internal fun HomeScreen(
     val foregroundSettling by com.android.bilix.app.core.lifecycle.ForegroundSettleBudget
         .isSettling
         .collectAsStateWithLifecycle()
+    // 冷启动首屏还在出现时不铺离屏预取：入场动画的帧预算优先（见 ForegroundSettleBudget）。
+    val coldStartSettling by com.android.bilix.app.core.lifecycle.ForegroundSettleBudget
+        .isColdStartSettling
+        .collectAsStateWithLifecycle()
     val homeCoverPreloadAllowed = homeFeedWorkAllowed && homeVisualWorkActive &&
         com.android.bilix.app.core.ui.components.LocalPageImageLoadingAllowed.current
     var settledShowHomeUpAvatars by rememberSaveable {
@@ -2697,7 +2701,8 @@ internal fun HomeScreen(
                                          followingMids = followingMids,
                                          showOnlineCount = showOnlineCount,
                                          coverRequestSpec = homeCoverRequestSpec,
-                                         coverPreloadAllowed = activeContent && homeCoverPreloadAllowed && !foregroundSettling,
+                                         coverPreloadAllowed = activeContent && homeCoverPreloadAllowed &&
+                                             !foregroundSettling && !coldStartSettling,
                                          coverPreloadAheadCount = preloadAheadCount,
                                          prewarmStartupVideo = prewarmStartupVideo.takeIf {
                                              activeContent && pageOnScreen && homeFeedWorkAllowed &&
