@@ -5,7 +5,6 @@ import com.android.bilix.app.core.store.home.HomeWallpaperSelection
 import com.android.bilix.app.core.ui.wallpaper.WallpaperTransform
 import com.android.bilix.app.core.ui.wallpaper.sanitizeWallpaperTransform
 import android.content.Context
-import com.android.bilix.app.BuildConfig
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -21,9 +20,6 @@ import com.android.bilix.app.core.ui.components.AppSingleChoicePresentation
 import com.android.bilix.app.core.ui.resolveAppIconStylePreference
 import com.android.bilix.app.core.ui.resolveAppListItemStylePreference
 import com.android.bilix.app.core.ui.blur.BlurIntensity
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS
-import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeed
-import com.android.bilix.app.core.ui.transition.normalizeVideoSharedTransitionCustomDurationMillis
 import com.android.bilix.app.core.store.home.HomeSettingsStore
 import com.android.bilix.app.core.store.home.dynamicUpListVisiblePreferencesKey
 import com.android.bilix.app.core.store.home.dynamicCommentPreviewVisiblePreferencesKey
@@ -110,16 +106,6 @@ internal val Context.settingsDataStore by preferencesDataStore(name = "settings_
 
 internal const val DEFAULT_CRASH_TRACKING_ENABLED = true
 internal const val DEFAULT_ANALYTICS_ENABLED = true
-internal const val DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED = true
-internal const val DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED = false
-internal const val DEFAULT_DASH_SEGMENT_REQUESTS_ENABLED = false
-
-internal fun resolveDefaultPlayerDiagnosticLoggingEnabled(isDebugBuild: Boolean): Boolean {
-    return !isDebugBuild
-}
-
-internal val DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED: Boolean =
-    resolveDefaultPlayerDiagnosticLoggingEnabled(BuildConfig.DEBUG)
 
 /**
  *  首页设置合并类 - 减少 HomeScreen 重组次数
@@ -525,12 +511,6 @@ data class HomeSettings(
     val cardTransitionEnabled: Boolean = false,   // 卡片展开过渡按需开启
     val cardTransitionMethod: CardTransitionMethod = CardTransitionMethod.AUTO,
     val cardRemovalDissolveMode: CardRemovalDissolveMode = CardRemovalDissolveMode.STANDARD,
-    val videoSharedTransitionSpeed: VideoSharedTransitionSpeed = VideoSharedTransitionSpeed.STANDARD,
-    val videoSharedTransitionCustomDurationMillis: Int =
-        VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS,
-    // [Retired] 旧的首页 feed「智能流畅优先」，固定关闭。
-    // 运行时视觉守卫是另一套机制，见 [runtimeVisualGuardEnabled]。
-    val smartVisualGuardEnabled: Boolean = false,
     // 运行时视觉守卫：连续掉帧时自动降级毛玻璃/液态玻璃/景深。
     // 影响面覆盖全 App 视觉，必须保留 kill switch——某机型 JankStats 读数异常时可关闭。
     val runtimeVisualGuardEnabled: Boolean = true,
@@ -1370,7 +1350,6 @@ object SettingsManager {
         stringPreferencesKey("single_choice_presentation")
     private val KEY_THEME_SWITCH_TRANSITION_STYLE =
         stringPreferencesKey("theme_switch_transition_style_v1")
-    private val KEY_BG_PLAY = booleanPreferencesKey("bg_play")
     //  [新增] 触感反馈 (默认开启)
     private val KEY_HAPTIC_SCENES_DISABLED = intPreferencesKey("haptic_scenes_disabled")
     private val KEY_HAPTIC_FEEDBACK_ENABLED = booleanPreferencesKey("haptic_feedback_enabled")
@@ -1388,7 +1367,6 @@ object SettingsManager {
     private val KEY_LEGACY_DANMAKU_CLOUD_SYNC_ENABLED = booleanPreferencesKey("danmaku_cloud_sync_enabled")
     private val KEY_SHOW_PLAYER_CAST_BUTTON = booleanPreferencesKey("show_player_cast_button")
     private val KEY_SHOW_VIDEO_FOLLOW_BUTTON = booleanPreferencesKey("show_video_follow_button")
-    private val KEY_PLAYER_PROGRESS_PLACEMENT = intPreferencesKey("player_progress_placement")
     private val KEY_COMPACT_PLAYER_CHROME = booleanPreferencesKey("compact_player_chrome")
     private val KEY_SEARCH_HOT_SECTION_ENABLED = booleanPreferencesKey("search_hot_section_enabled")
     private val KEY_SEARCH_DISCOVER_SECTION_ENABLED = booleanPreferencesKey("search_discover_section_enabled")
@@ -1561,8 +1539,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         intPreferencesKey("bottom_bar_search_layout_mode")
     private val KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED =
         booleanPreferencesKey("android_native_liquid_glass_enabled")
-    private val KEY_LEGACY_ANDROID_NATIVE_TOP_TAB_LIQUID_GLASS_ENABLED =
-        booleanPreferencesKey("android_native_top_tab_liquid_glass_enabled")
     //  Legacy shared Liquid Glass toggle, kept as migration fallback.
     private val KEY_LIQUID_GLASS_ENABLED = booleanPreferencesKey("liquid_glass_enabled")
     
@@ -1614,16 +1590,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         intPreferencesKey("live_super_chat_max_width_dp")
     private val KEY_LIVE_SUPER_CHAT_FLASH_OPACITY = floatPreferencesKey("live_super_chat_flash_opacity")
     private val KEY_LIVE_SUPER_CHAT_FLASH_SCALE = floatPreferencesKey("live_super_chat_flash_scale")
-    private val KEY_LIVE_PORTRAIT_EXPAND_ENABLED =
-        booleanPreferencesKey("live_portrait_expand_enabled")
     private val KEY_LIVE_KEYBOARD_CONTROLS_ENABLED =
         booleanPreferencesKey("live_keyboard_controls_enabled")
     private val KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED =
         booleanPreferencesKey("video_transition_realtime_blur_enabled")
-    private val KEY_VIDEO_SHARED_TRANSITION_SPEED =
-        intPreferencesKey("video_shared_transition_speed")
-    private val KEY_VIDEO_SHARED_TRANSITION_CUSTOM_DURATION_MILLIS =
-        intPreferencesKey("video_shared_transition_custom_duration_millis")
     //  [新增] 界面入场动画 master 开关(全 App 统一入场动效),默认开启
     private val KEY_GLOBAL_DRAG_FEEDBACK_ENABLED = booleanPreferencesKey("global_drag_feedback_enabled")
     private val KEY_EXTERNAL_DRAG_SHARE_ENABLED = booleanPreferencesKey("external_drag_share_enabled")
@@ -1645,8 +1615,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         stringPreferencesKey("foldable_form_factor")
     private val KEY_FOLDABLE_IMU_PHYSICAL_SIDE =
         intPreferencesKey("foldable_imu_physical_side")
-    // [New] 运行时视觉降级守卫开关
-    private val KEY_SMART_VISUAL_GUARD_ENABLED = booleanPreferencesKey("smart_visual_guard_enabled")
     // 新 key：旧 key 的 false 是「已下线」的产物，不应被迁移成「用户主动关闭」。
     private val KEY_RUNTIME_VISUAL_GUARD_ENABLED =
         booleanPreferencesKey("runtime_visual_guard_enabled")
@@ -1858,16 +1826,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             cardTransitionEnabled = preferences[KEY_CARD_TRANSITION_ENABLED] ?: false,
             cardTransitionMethod = CardTransitionMethod.fromStorageValue(preferences[KEY_CARD_TRANSITION_METHOD]),
             cardRemovalDissolveMode = readCardRemovalDissolveMode(preferences),
-            videoSharedTransitionSpeed = VideoSharedTransitionSpeed.fromValue(
-                preferences[KEY_VIDEO_SHARED_TRANSITION_SPEED]
-                    ?: VideoSharedTransitionSpeed.STANDARD.value
-            ),
-            videoSharedTransitionCustomDurationMillis =
-                normalizeVideoSharedTransitionCustomDurationMillis(
-                    preferences[KEY_VIDEO_SHARED_TRANSITION_CUSTOM_DURATION_MILLIS]
-                        ?: VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS
-                ),
-            smartVisualGuardEnabled = false,
             runtimeVisualGuardEnabled =
                 preferences[KEY_RUNTIME_VISUAL_GUARD_ENABLED] ?: true,
             compactVideoStatsOnCover = preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] ?: false,
@@ -2064,13 +2022,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[KEY_COMPACT_PLAYER_CHROME] = enabled }
     }
 
-
-    suspend fun setPlayerProgressPlacement(
-        context: Context,
-        placement: PlayerProgressPlacement
-    ) {
-        context.settingsDataStore.edit { it[KEY_PLAYER_PROGRESS_PLACEMENT] = placement.value }
-    }
 
     // --- Auto Play on Enter (Click to Play) ---
     private val KEY_CLICK_TO_PLAY = booleanPreferencesKey("click_to_play")
@@ -3129,21 +3080,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    /**
-     * @deprecated 此设置已被 MiniPlayerMode 替代
-     * 请使用 getMiniPlayerMode() 和 setMiniPlayerMode() 替代
-     * - MiniPlayerMode.SYSTEM_PIP 相当于 bgPlay = true
-     * - MiniPlayerMode.OFF 相当于 bgPlay = false
-     */
-    @Deprecated("Use getMiniPlayerMode() instead", ReplaceWith("getMiniPlayerMode(context)"))
-    fun getBgPlay(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_BG_PLAY] ?: false }
-
-    @Deprecated("Use setMiniPlayerMode() instead", ReplaceWith("setMiniPlayerMode(context, mode)"))
-    suspend fun setBgPlay(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_BG_PLAY] = value }
-    }
-
     //  [新增] --- 触感反馈 ---
     fun getHapticFeedbackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HAPTIC_FEEDBACK_ENABLED] ?: true } // 默认开启
@@ -3600,16 +3536,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getPreferredPlayerVolumeSync(context: Context): Float =
         PlayerSettingsStore.getPreferredPlayerVolumeSync(context)
 
-    fun getPlayerInsightMode(context: Context): Flow<PlayerSettingsStore.PlayerInsightMode> =
-        PlayerSettingsStore.getPlayerInsightMode(context)
-
-    suspend fun setPlayerInsightMode(context: Context, mode: PlayerSettingsStore.PlayerInsightMode) {
-        PlayerSettingsStore.setPlayerInsightMode(context, mode)
-    }
-
-    fun getPlayerInsightModeSync(context: Context): PlayerSettingsStore.PlayerInsightMode =
-        PlayerSettingsStore.getPlayerInsightModeSync(context)
-
     //  [新增] --- 主题色索引 (默认 0 = 经典蓝) ---
     fun getThemeColorIndex(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> normalizeThemeColorIndex(preferences[KEY_THEME_COLOR_INDEX] ?: 0) }
@@ -3895,17 +3821,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[KEY_LIVE_SUPER_CHAT_FLASH_SCALE] = scale.coerceIn(0.1f, 1f) }
     }
 
-    fun getLivePortraitExpandEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_LIVE_PORTRAIT_EXPAND_ENABLED] ?: false
-        }
-
-    suspend fun setLivePortraitExpandEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIVE_PORTRAIT_EXPAND_ENABLED] = value
-        }
-    }
-
     fun getLiveKeyboardControlsEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { preferences ->
             preferences[KEY_LIVE_KEYBOARD_CONTROLS_ENABLED] ?: true
@@ -3924,45 +3839,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setVideoTransitionRealtimeBlurEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED] = value
-        }
-    }
-
-    fun getVideoSharedTransitionSpeed(context: Context): Flow<VideoSharedTransitionSpeed> =
-        context.settingsDataStore.data
-            .map { preferences ->
-                VideoSharedTransitionSpeed.fromValue(
-                    preferences[KEY_VIDEO_SHARED_TRANSITION_SPEED]
-                        ?: VideoSharedTransitionSpeed.STANDARD.value
-                )
-            }
-            .distinctUntilChanged()
-
-    suspend fun setVideoSharedTransitionSpeed(
-        context: Context,
-        speed: VideoSharedTransitionSpeed
-    ) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_SHARED_TRANSITION_SPEED] = speed.value
-        }
-    }
-
-    fun getVideoSharedTransitionCustomDurationMillis(context: Context): Flow<Int> =
-        context.settingsDataStore.data
-            .map { preferences ->
-                normalizeVideoSharedTransitionCustomDurationMillis(
-                    preferences[KEY_VIDEO_SHARED_TRANSITION_CUSTOM_DURATION_MILLIS]
-                        ?: VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS
-                )
-            }
-            .distinctUntilChanged()
-
-    suspend fun setVideoSharedTransitionCustomDurationMillis(
-        context: Context,
-        durationMillis: Int
-    ) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_SHARED_TRANSITION_CUSTOM_DURATION_MILLIS] =
-                normalizeVideoSharedTransitionCustomDurationMillis(durationMillis)
         }
     }
 
@@ -4071,16 +3947,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             if (profile.imuPhysicalSide != 0) {
                 preferences[KEY_FOLDABLE_IMU_PHYSICAL_SIDE] = profile.imuPhysicalSide.coerceIn(-1, 1)
             }
-        }
-    }
-
-    fun getSmartVisualGuardEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { false }
-        .distinctUntilChanged()
-
-    suspend fun setSmartVisualGuardEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SMART_VISUAL_GUARD_ENABLED] = false
         }
     }
 
@@ -7312,7 +7178,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val chapterDisplayMode: ChapterDisplayMode = ChapterDisplayMode.WITH_CONTROLS,
         val bottomProgressBehavior: BottomProgressBehavior = BottomProgressBehavior.ALWAYS_HIDE,
         val playerControlVisibility: PlayerControlVisibilitySettings = PlayerControlVisibilitySettings(),
-        val progressPlacement: PlayerProgressPlacement = PlayerProgressPlacement.ABOVE_CONTROLS,
         val playbackCompletionBehavior: PlaybackCompletionBehavior = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC,
         val immersiveVideoPageStatusBar: Boolean = false,
         val progressFineScrubbingEnabled: Boolean = true,
@@ -7342,9 +7207,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                         showFollowButton = preferences[KEY_SHOW_VIDEO_FOLLOW_BUTTON] ?: true,
                         compactPlayerChrome = preferences[KEY_COMPACT_PLAYER_CHROME] ?: false,
                     ),
-                    progressPlacement = PlayerProgressPlacement.fromValue(
-                        preferences[KEY_PLAYER_PROGRESS_PLACEMENT] ?: PlayerProgressPlacement.ABOVE_CONTROLS.value
-                    ),
                     playbackCompletionBehavior = PlaybackCompletionBehavior.fromValue(
                         preferences[KEY_PLAYBACK_COMPLETION_BEHAVIOR]
                             ?: PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC.value
@@ -7370,7 +7232,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
         val letterboxAmbientHazeEnabled: Boolean = true,
         val portraitHeatmapEnabled: Boolean = false,
-        val diagnosticLoggingEnabled: Boolean = DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED,
     )
 
     /** 单次映射竖屏播放流共享设置，由 PortraitVideoPager 顶层订阅一次后下发各页。 */
@@ -7400,8 +7261,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     },
                     letterboxAmbientHazeEnabled = preferences[KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE] ?: true,
                     portraitHeatmapEnabled = preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] ?: false,
-                    diagnosticLoggingEnabled = preferences[KEY_PLAYER_DIAGNOSTIC_LOGGING_ENABLED]
-                        ?: DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED,
                 )
             }
             .distinctUntilChanged()
@@ -8729,17 +8588,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_SHOW_PROFILE_EDIT_BUTTON = booleanPreferencesKey("show_profile_edit_button")
     private val KEY_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT =
         intPreferencesKey("comment_collapsed_reply_preview_limit")
-    private val KEY_PLAYER_DIAGNOSTIC_LOGGING_ENABLED =
-        booleanPreferencesKey("player_diagnostic_logging_enabled")
-    private val KEY_DASH_SEGMENT_REQUESTS_ENABLED =
-        booleanPreferencesKey("dash_segment_requests_enabled")
     private val KEY_PLAYBACK_CDN_PREFERENCE = stringPreferencesKey("playback_cdn_preference")
-    private val KEY_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED =
-        booleanPreferencesKey("quality_switch_failure_dialog_enabled")
-    private val KEY_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED =
-        booleanPreferencesKey("quality_switch_failure_dialog_once_enabled")
-    private val KEY_QUALITY_SWITCH_FAILURE_DIALOG_SHOWN =
-        booleanPreferencesKey("quality_switch_failure_dialog_shown")
     private val KEY_SUBTITLE_AUTO_PREFERENCE = intPreferencesKey("subtitle_auto_preference")
     private val KEY_CHAPTER_DISPLAY_MODE = intPreferencesKey("chapter_display_mode")
     private val KEY_BOTTOM_PROGRESS_BEHAVIOR = intPreferencesKey("bottom_progress_behavior")
@@ -9326,32 +9175,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getPlayerDiagnosticLoggingEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_PLAYER_DIAGNOSTIC_LOGGING_ENABLED]
-                ?: DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED
-        }
-
-    suspend fun setPlayerDiagnosticLoggingEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PLAYER_DIAGNOSTIC_LOGGING_ENABLED] = enabled
-        }
-        PlayerSettingsCache.setPlayerDiagnosticLoggingEnabled(context, enabled)
-    }
-
-    fun getDashSegmentRequestsEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_DASH_SEGMENT_REQUESTS_ENABLED]
-                ?: DEFAULT_DASH_SEGMENT_REQUESTS_ENABLED
-        }
-
-    suspend fun setDashSegmentRequestsEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_DASH_SEGMENT_REQUESTS_ENABLED] = enabled
-        }
-        PlayerSettingsCache.setDashSegmentRequestsEnabled(context, enabled)
-    }
-
     fun getPlaybackCdnPreference(context: Context): Flow<String> =
         context.settingsDataStore.data.map { preferences ->
             preferences[KEY_PLAYBACK_CDN_PREFERENCE]
@@ -9361,44 +9184,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setPlaybackCdnPreference(context: Context, preference: String) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_PLAYBACK_CDN_PREFERENCE] = preference
-        }
-    }
-
-    fun getQualitySwitchFailureDialogEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED]
-                ?: DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED
-        }
-
-    suspend fun setQualitySwitchFailureDialogEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_QUALITY_SWITCH_FAILURE_DIALOG_ENABLED] = enabled
-        }
-    }
-
-    fun getQualitySwitchFailureDialogOnceEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED]
-                ?: DEFAULT_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED
-        }
-
-    suspend fun setQualitySwitchFailureDialogOnceEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_QUALITY_SWITCH_FAILURE_DIALOG_ONCE_ENABLED] = enabled
-            if (!enabled) {
-                preferences.remove(KEY_QUALITY_SWITCH_FAILURE_DIALOG_SHOWN)
-            }
-        }
-    }
-
-    fun getQualitySwitchFailureDialogShown(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_QUALITY_SWITCH_FAILURE_DIALOG_SHOWN] ?: false
-        }
-
-    suspend fun markQualitySwitchFailureDialogShown(context: Context) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_QUALITY_SWITCH_FAILURE_DIALOG_SHOWN] = true
         }
     }
 
@@ -10056,7 +9841,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_WEAK_NETWORK_DEGRADE_PROMPT_ENABLED, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_PLAYBACK_COMPLETION_BEHAVIOR, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_HW_DECODE, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(KEY_BG_PLAY, SettingsShareSection.PLAYBACK),
             FloatShareablePreferenceDefinition(KEY_DEFAULT_PLAYBACK_SPEED, SettingsShareSection.PLAYBACK),
             StringShareablePreferenceDefinition(playbackSpeedOptionsPreferenceKey, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_REMEMBER_LAST_PLAYBACK_SPEED, SettingsShareSection.PLAYBACK),

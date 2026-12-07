@@ -898,15 +898,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         focusId = SettingsSearchFocusIds.PLAYBACK_DATA_SAVER
     ),
     SettingsSearchEntry(
-        settingId = "legacy.055",
-        target = SettingsSearchTarget.PLAYBACK,
-        title = "播放信息与问题记录",
-        subtitle = "显示播放状态并记录黑屏、卡顿等问题的排查信息",
-        section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-        aliases = listOf("记录播放问题", "播放器诊断 / 统计信息", "播放器诊断日志", "详细统计信息", "调试", "日志"),
-        focusId = SettingsSearchFocusIds.PLAYBACK_DEBUG
-    ),
-    SettingsSearchEntry(
         settingId = "legacy.056",
         target = SettingsSearchTarget.BOTTOM_BAR,
         title = "底栏与搜索按钮",
@@ -1125,7 +1116,6 @@ internal fun resolveSettingsSearchResults(
                         SettingsSearchFocusIds.PLAYBACK_NETWORK -> "网络与画质"
                         SettingsSearchFocusIds.PLAYBACK_DATA_SAVER -> "省流量"
                         SettingsSearchFocusIds.PLAYBACK_DECODER -> "视频解码"
-                        SettingsSearchFocusIds.PLAYBACK_DEBUG -> "播放器诊断"
                         "animation_glass" -> "液态玻璃与磨砂"
                         else -> null
                     }

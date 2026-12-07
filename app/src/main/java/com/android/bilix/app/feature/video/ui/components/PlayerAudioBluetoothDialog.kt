@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.player.audio.BLUETOOTH_AV_SYNC_MAX_OFFSET_MS
 import com.android.bilix.app.core.player.audio.BLUETOOTH_AV_SYNC_MIN_OFFSET_MS
 import com.android.bilix.app.core.player.audio.BLUETOOTH_AV_SYNC_STEP_MS
-import com.android.bilix.app.core.player.audio.BluetoothMediaButtonBehavior
 import com.android.bilix.app.core.player.audio.PlayerAudioEffectPreset
 import com.android.bilix.app.core.player.audio.clampBluetoothAvSyncOffsetMs
 import com.android.bilix.app.core.player.audio.formatBluetoothAvSyncOffsetLabel
@@ -51,16 +50,8 @@ internal fun PlayerAudioBluetoothDialog(
     onAudioEffectPresetChange: ((PlayerAudioEffectPreset) -> Unit)?,
     spatialAudioBadge: String?,
     audioOutputBadge: String?,
-    monoAudioEnabled: Boolean,
-    onMonoAudioEnabledChange: ((Boolean) -> Unit)?,
-    bluetoothSafeGainEnabled: Boolean,
-    onBluetoothSafeGainEnabledChange: ((Boolean) -> Unit)?,
-    bluetoothDisconnectRewindEnabled: Boolean,
-    onBluetoothDisconnectRewindEnabledChange: ((Boolean) -> Unit)?,
     bluetoothHeadphoneHiResPolicyEnabled: Boolean,
     onBluetoothHeadphoneHiResPolicyEnabledChange: ((Boolean) -> Unit)?,
-    bluetoothMediaButtonBehavior: BluetoothMediaButtonBehavior,
-    onBluetoothMediaButtonBehaviorChange: ((BluetoothMediaButtonBehavior) -> Unit)?,
     audioSyncOffsetMs: Int,
     onAudioSyncOffsetMsChange: ((Int) -> Unit)?,
     onDismiss: () -> Unit,
@@ -68,19 +59,11 @@ internal fun PlayerAudioBluetoothDialog(
 ) {
     val initialVolume = remember { playerVolume.coerceIn(1f, 3f) }
     val initialPreset = remember { audioEffectPreset }
-    val initialMonoAudio = remember { monoAudioEnabled }
-    val initialSafeGain = remember { bluetoothSafeGainEnabled }
-    val initialDisconnectRewind = remember { bluetoothDisconnectRewindEnabled }
     val initialHeadphoneHiResPolicy = remember { bluetoothHeadphoneHiResPolicyEnabled }
-    val initialMediaButtonBehavior = remember { bluetoothMediaButtonBehavior }
     val initialSyncOffsetMs = remember { clampBluetoothAvSyncOffsetMs(audioSyncOffsetMs) }
     var draftVolume by remember { mutableFloatStateOf(initialVolume) }
     var draftPreset by remember { mutableStateOf(initialPreset) }
-    var draftMonoAudio by remember { mutableStateOf(initialMonoAudio) }
-    var draftSafeGain by remember { mutableStateOf(initialSafeGain) }
-    var draftDisconnectRewind by remember { mutableStateOf(initialDisconnectRewind) }
     var draftHeadphoneHiResPolicy by remember { mutableStateOf(initialHeadphoneHiResPolicy) }
-    var draftMediaButtonBehavior by remember { mutableStateOf(initialMediaButtonBehavior) }
     var draftSyncOffsetMs by remember { mutableIntStateOf(initialSyncOffsetMs) }
     var showAvSyncCalibrator by remember { mutableStateOf(false) }
 
@@ -182,11 +165,7 @@ internal fun PlayerAudioBluetoothDialog(
                         }
                     }
                 }
-                if (onMonoAudioEnabledChange != null ||
-                    onBluetoothSafeGainEnabledChange != null ||
-                    onBluetoothDisconnectRewindEnabledChange != null ||
-                    onBluetoothHeadphoneHiResPolicyEnabledChange != null ||
-                    onBluetoothMediaButtonBehaviorChange != null ||
+                if (onBluetoothHeadphoneHiResPolicyEnabledChange != null ||
                     onAudioSyncOffsetMsChange != null
                 ) {
                     AppHorizontalDivider()
@@ -231,30 +210,6 @@ internal fun PlayerAudioBluetoothDialog(
                             steps = 23,
                         )
                     }
-                    if (onMonoAudioEnabledChange != null) {
-                        AudioDialogToggleRow(
-                            title = "单耳模式（立体声合单声道）",
-                            subtitle = "只戴一只耳机时合并左右声道，避免双人连麦或分轨人声缺失",
-                            checked = draftMonoAudio,
-                            onCheckedChange = { draftMonoAudio = it },
-                        )
-                    }
-                    if (onBluetoothSafeGainEnabledChange != null) {
-                        AudioDialogToggleRow(
-                            title = "切耳机防震耳保护",
-                            subtitle = "连接蓝牙或有线耳机时自动将高软件增益重置回 100%",
-                            checked = draftSafeGain,
-                            onCheckedChange = { draftSafeGain = it },
-                        )
-                    }
-                    if (onBluetoothDisconnectRewindEnabledChange != null) {
-                        AudioDialogToggleRow(
-                            title = "断连回退与淡入续播",
-                            subtitle = "蓝牙断开后 10 分钟内续播自动回退 2.5 秒并柔和淡入",
-                            checked = draftDisconnectRewind,
-                            onCheckedChange = { draftDisconnectRewind = it },
-                        )
-                    }
                     if (onBluetoothHeadphoneHiResPolicyEnabledChange != null) {
                         AudioDialogToggleRow(
                             title = "耳机优先高音质（外放省流）",
@@ -262,46 +217,6 @@ internal fun PlayerAudioBluetoothDialog(
                             checked = draftHeadphoneHiResPolicy,
                             onCheckedChange = { draftHeadphoneHiResPolicy = it },
                         )
-                    }
-                    if (onBluetoothMediaButtonBehaviorChange != null) {
-                        AppText(
-                            text = "耳机上下曲按键",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        BluetoothMediaButtonBehavior.entries.forEach { behavior ->
-                            val selected = draftMediaButtonBehavior == behavior
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(
-                                        if (selected) MaterialTheme.colorScheme.primaryContainer
-                                        else Color.Transparent
-                                    )
-                                    .clickable { draftMediaButtonBehavior = behavior }
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    AppText(
-                                        text = behavior.label,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    )
-                                    AppText(
-                                        text = behavior.description,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                AppRadioButton(
-                                    selected = selected,
-                                    onClick = { draftMediaButtonBehavior = behavior },
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -314,16 +229,8 @@ internal fun PlayerAudioBluetoothDialog(
                         onPlayerVolumeChange?.invoke(draftVolume)
                     }
                     if (draftPreset != initialPreset) onAudioEffectPresetChange?.invoke(draftPreset)
-                    if (draftMonoAudio != initialMonoAudio) onMonoAudioEnabledChange?.invoke(draftMonoAudio)
-                    if (draftSafeGain != initialSafeGain) onBluetoothSafeGainEnabledChange?.invoke(draftSafeGain)
-                    if (draftDisconnectRewind != initialDisconnectRewind) {
-                        onBluetoothDisconnectRewindEnabledChange?.invoke(draftDisconnectRewind)
-                    }
                     if (draftHeadphoneHiResPolicy != initialHeadphoneHiResPolicy) {
                         onBluetoothHeadphoneHiResPolicyEnabledChange?.invoke(draftHeadphoneHiResPolicy)
-                    }
-                    if (draftMediaButtonBehavior != initialMediaButtonBehavior) {
-                        onBluetoothMediaButtonBehaviorChange?.invoke(draftMediaButtonBehavior)
                     }
                     if (draftSyncOffsetMs != initialSyncOffsetMs) onAudioSyncOffsetMsChange?.invoke(draftSyncOffsetMs)
                     onDismiss()

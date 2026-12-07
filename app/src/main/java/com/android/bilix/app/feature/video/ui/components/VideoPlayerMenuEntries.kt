@@ -38,7 +38,6 @@ internal enum class FullscreenMoreMenuEntry(override val id: String, override va
     LOAD_SUBTITLES("load_subtitles", "加载字幕"),
     SAVE_SUBTITLES("save_subtitles", "保存字幕"),
     PLAYBACK_INFO("playback_info", "播放信息"),
-    DIAGNOSTICS("diagnostics", "播放器诊断"),
     REPORT("report", "举报"),
     ACTION_COUNTS("action_counts", FullscreenActionCountSettings.TITLE),
     TOP_BAR_ITEMS("top_bar_items", FullscreenTopBarSettings.TITLE),

@@ -58,7 +58,6 @@ class SettingsRootCategoryContentStructureTest {
         assertTrue(source.contains("SettingsSearchFocusIds.BOTTOM_BAR_START"))
         assertTrue(source.contains("SettingsSearchFocusIds.PLAYBACK_COMMENTS"))
         assertTrue(source.contains("SettingsSearchFocusIds.PLAYBACK_FULLSCREEN"))
-        assertTrue(source.contains("SettingsSearchFocusIds.PLAYBACK_DEBUG"))
     }
 
     @Test
@@ -403,7 +402,6 @@ class SettingsRootCategoryContentStructureTest {
         assertTrue(appearance.contains("R.string.appearance_section_text_size"))
         assertTrue(appearance.contains("R.string.appearance_section_splash_icon"))
         assertTrue(playback.contains("AppPreferenceSectionTitle(\"小窗与后台\")"))
-        assertTrue(playback.contains("AppPreferenceSectionTitle(\"诊断\")"))
         assertTrue(
             playback.indexOf("AppPreferenceSectionTitle(\"网络与画质\")") <
                 playback.indexOf("AppPreferenceSectionTitle(\"互动与评论\")")

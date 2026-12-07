@@ -24,32 +24,6 @@ internal fun VideoDetailPlayerSettingsOverlayAdapter(
     danmakuManager: DanmakuManager,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val qualitySwitchFailureDialog by viewModel.qualitySwitchFailureDialog.collectAsStateWithLifecycle()
-    val playerDiagnosticLoggingEnabled by remember(context) {
-        SettingsManager.getPlayerDiagnosticLoggingEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = true, lifecycle = lifecycle)
-    val qualitySwitchFailureDialogEnabled by remember(context) {
-        SettingsManager.getQualitySwitchFailureDialogEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = true, lifecycle = lifecycle)
-    val qualitySwitchFailureDialogOnceEnabled by remember(context) {
-        SettingsManager.getQualitySwitchFailureDialogOnceEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = false, lifecycle = lifecycle)
-    val qualitySwitchFailureDialogShown by remember(context) {
-        SettingsManager.getQualitySwitchFailureDialogShown(context)
-    }.collectAsStateWithLifecycle(initialValue = false, lifecycle = lifecycle)
-    val qualitySwitchDialogScope = rememberCoroutineScope()
-
-    VideoDetailQualitySwitchFailureDialog(
-        context = context,
-        viewModel = viewModel,
-        qualitySwitchFailureDialog = qualitySwitchFailureDialog,
-        qualitySwitchFailureDialogEnabled = qualitySwitchFailureDialogEnabled,
-        qualitySwitchFailureDialogOnceEnabled = qualitySwitchFailureDialogOnceEnabled,
-        qualitySwitchFailureDialogShown = qualitySwitchFailureDialogShown,
-        playerDiagnosticLoggingEnabled = playerDiagnosticLoggingEnabled,
-        qualitySwitchDialogScope = qualitySwitchDialogScope,
-    )
-
     val useTabletDanmakuStyle = LocalUseTabletDanmakuStyle.current
     val activeDanmakuScope = remember(isFullscreenMode, isPortraitFullscreen, useTabletDanmakuStyle) {
         resolveVideoPlayerDanmakuSettingsScope(

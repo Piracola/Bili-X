@@ -124,7 +124,6 @@ internal data class AmbientRunPolicy(
     val playing: Boolean,
     val saving: Boolean,
     val refreshGeneration: Int,
-    val diagnosticLogging: Boolean,
 )
 
 /** A stopped sampler owns no timer; only a new observable policy can wake it. */
@@ -157,8 +156,6 @@ internal class AmbientFrameController(
             val pixels = IntArray(w * h)
             var failures = 0
             var lastRefresh = -1
-            var frames = 0
-            var reportAt = clock()
             try {
                 while (currentCoroutineContext().isActive && generation == session) {
                     if (!policy().active) {
@@ -179,7 +176,6 @@ internal class AmbientFrameController(
                         failures++
                         if (failures >= 3) {
                             presentation.failureFadeAt = started
-                            if (config.diagnosticLogging) android.util.Log.d("VideoAmbient", "sampling failed; retry backoff=2000ms")
                             delay(2000)
                             lastRefresh = -1
                             presentation.clear()
@@ -265,14 +261,10 @@ internal class AmbientFrameController(
                             contentBoundsInWindow = contentBounds)
                         onFrame?.invoke(rawFrame)
                         presentation.failureFadeAt = null
-                        failures = 0; frames++
+                        failures = 0
                         lastRefresh = config.refreshGeneration
                     }
                     val now = clock()
-                    if (config.diagnosticLogging && now - reportAt >= 10000) {
-                        android.util.Log.d("VideoAmbient", "fps=${frames * 1000f / (now - reportAt)} sample_ms=${now - started} saving=${config.saving} static=${analyzer.static}")
-                        frames = 0; reportAt = now
-                    }
                     val dueAt = started + ambientIntervalMs(config.glow, config.saving, analyzer.static)
                     // Seek/resume/foreground events interrupt the interval, not an in-flight
                     // PixelCopy. Its callback still owns the destination until completion.

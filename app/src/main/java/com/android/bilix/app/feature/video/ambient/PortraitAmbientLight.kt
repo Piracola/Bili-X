@@ -42,7 +42,6 @@ internal fun rememberPortraitAmbientPresentation(
             transitioning = false,
             firstFrameReady = firstFrameReady,
             statusBar = false,
-            diagnosticLogging = false,
         )
     }
     return presentation

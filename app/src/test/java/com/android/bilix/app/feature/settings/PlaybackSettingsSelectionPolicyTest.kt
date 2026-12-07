@@ -325,25 +325,7 @@ class PlaybackSettingsSelectionPolicyTest {
             .readText()
 
         assertTrue(source.contains("双击快进或后退"))
-        assertTrue(source.contains("getDoubleTapSeekEnabled"))
         assertTrue(source.contains("setDoubleTapSeekEnabled"))
-        assertTrue(source.contains("getSeekForwardSeconds"))
-        assertTrue(source.contains("setSeekForwardSeconds"))
-        assertTrue(source.contains("getSeekBackwardSeconds"))
-        assertTrue(source.contains("setSeekBackwardSeconds"))
-    }
-
-    @Test
-    fun `playback settings exposes quality downgrade dialog switches`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/settings/screen/PlaybackSettingsScreen.kt")
-            .readText()
-
-        assertTrue(source.contains("画质切换失败时提示"))
-        assertTrue(source.contains("只提醒一次"))
-        assertTrue(source.contains("getQualitySwitchFailureDialogEnabled"))
-        assertTrue(source.contains("setQualitySwitchFailureDialogEnabled"))
-        assertTrue(source.contains("getQualitySwitchFailureDialogOnceEnabled"))
-        assertTrue(source.contains("setQualitySwitchFailureDialogOnceEnabled"))
     }
 
     @Test

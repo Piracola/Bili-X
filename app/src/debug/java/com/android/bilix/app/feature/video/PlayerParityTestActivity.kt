@@ -150,7 +150,6 @@ class PlayerParityTestActivity : ComponentActivity() {
                                     anime4kAvailable = richCapabilities,
                                     anime4kEnabled = config.rememberedEnabled,
                                     anime4kPreset = config.preset, videoEnhancementAlgorithm = config.algorithm,
-                                    playerDiagnosticLoggingEnabled = false,
                                 ),
                                 actions = VideoPlayerOverlayActions(
                                     onToggleVisible = {}, onQualitySelected = { player.prepare() },

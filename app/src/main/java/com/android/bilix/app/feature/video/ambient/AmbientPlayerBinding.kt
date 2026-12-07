@@ -32,7 +32,6 @@ internal fun BindPlayerAmbient(
     transitioning: Boolean,
     firstFrameReady: Boolean,
     statusBar: Boolean,
-    diagnosticLogging: Boolean,
     statusBarCollapseProgress: State<Float>? = null,
     statusBarFrame: MutableState<ImageBitmap?>? = null,
 ) {
@@ -154,7 +153,7 @@ internal fun BindPlayerAmbient(
     val latestPolicy = rememberUpdatedState {
         val moving = transitioning || !navigationSettled()
         AmbientRunPolicy(active && !moving && seekReady, glowAllowed, playing && motionAllowed,
-            settings.powerSaving || environment.saving, refresh, diagnosticLogging)
+            settings.powerSaving || environment.saving, refresh)
     }
     val surfaceLocation = remember(surface) { IntArray(2) }
     SideEffect {

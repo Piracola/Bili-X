@@ -1139,13 +1139,6 @@ private fun VideoPlayerSectionContent(
         }
     }
 
-    val playerInsightMode by remember(context) {
-        com.android.bilix.app.core.store.SettingsManager.getPlayerInsightMode(context)
-    }.collectAsStateWithLifecycle(
-            initialValue = remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlayerInsightModeSync(context) },
-            lifecycle = lifecycleOwner.lifecycle
-        )
-
     val playbackSpeedOptions by remember(context) {
         SettingsManager.getPlaybackSpeedOptions(context)
     }.collectAsStateWithLifecycle(
@@ -4023,10 +4016,6 @@ private fun VideoPlayerSectionContent(
             currentQualityId = currentQualityId,
             colorTransfer = videoInputFormat?.colorInfo?.colorTransfer ?: 0
         )
-        // 诊断日志开关变化频率极低；在此局部收集，只影响本区域的重组。
-        val playerDiagnosticLoggingEnabled by remember(context) {
-            SettingsManager.getPlayerDiagnosticLoggingEnabled(context)
-        }.collectAsStateWithLifecycle(initialValue = true)
         val currentVideoInfo = (uiState as? VideoPlaybackUiState.Success)?.info
         val miniPlayerMotion = com.android.bilix.app.feature.video.ui.overlay.LocalVideoMiniPlayerMotion.current
         val returnFrameCapture = miniPlayerMotion
@@ -4072,7 +4061,6 @@ private fun VideoPlayerSectionContent(
                 playerVisualWorkActive && hasCurrentOutputFrame &&
                 currentVideoInfo != null && currentVideoInfo.bvid == bvid &&
                 currentVideoInfo.cid == statusBarBackdrop.targetCid,
-            diagnosticLogging = playerDiagnosticLoggingEnabled,
             statusBarCollapseProgress = statusBarBackdrop?.collapseProgress,
             statusBarFrame = statusBarBackdrop?.ambientFrame,
         )
@@ -5491,22 +5479,9 @@ private fun VideoPlayerSectionContent(
             val renderVideoPlayerOverlay: @Composable () -> Unit = {
                 // Read diagnostics in this restart scope so updates do not invalidate the
                 // surface, cover, subtitles, and gesture setup in the parent player.
-                // 仅在开启播放洞察模式时订阅高频 debugInfo，避免带宽估算/丢帧回调导致整个播放浮层持续重组。
-                val debugInfoFlow = remember(playerState, playerInsightMode) {
-                    if (playerInsightMode != com.android.bilix.app.core.store.player.PlayerSettingsStore.PlayerInsightMode.OFF) {
-                        playerState.debugInfo
-                    } else {
-                        kotlinx.coroutines.flow.emptyFlow()
-                    }
-                }
-                val debugInfo by debugInfoFlow.collectAsStateWithLifecycle(
+                val debugInfo by playerState.debugInfo.collectAsStateWithLifecycle(
                     initialValue = com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo(),
                 )
-                val diagnosticEvents by playerState.diagnosticEvents.collectAsStateWithLifecycle()
-                val pendingUserAction by playerState.pendingUserAction.collectAsStateWithLifecycle()
-                val playerDiagnosticLoggingEnabled by remember(context) {
-                    SettingsManager.getPlayerDiagnosticLoggingEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = true)
                 val displayedCommentCount by remember(
                     state.commentStateHandle, uiState.info.aid, uiState.info.stat.reply,
                 ) {
@@ -5538,14 +5513,10 @@ private fun VideoPlayerSectionContent(
                     // 🔒 [新增] 屏幕锁定
                     isScreenLocked = isScreenLocked,
                     //  [关键] 传入设置状态和调试信息
-                    insightMode = playerInsightMode,
                     debugInfo = debugInfo,
                     playerViewportSize = measuredPlayerViewportSize.value,
                     viewportWidthDpOverride = uiLayoutWidthDp,
-                    diagnosticEvents = diagnosticEvents,
-                    pendingUserAction = pendingUserAction,
                     hasPendingSeekResume = pendingSeekPosition != null,
-                    playerDiagnosticLoggingEnabled = playerDiagnosticLoggingEnabled,
                     //  [新增] 传入清晰度切换状态和会员状态
                     isQualitySwitching = uiState.isQualitySwitching,
                     isBuffering = isBuffering,

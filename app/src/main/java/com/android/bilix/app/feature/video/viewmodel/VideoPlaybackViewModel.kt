@@ -995,66 +995,6 @@ internal fun resolvePlaybackIntentForSourceReplacement(
     return playWhenReady || isPlaying
 }
 
-internal data class QualitySwitchFailureDialogState(
-    val requestedQualityId: Int,
-    val requestedQualityLabel: String,
-    val title: String,
-    val message: String
-)
-
-internal enum class InitialQualityUnavailableReason {
-    DATA_SAVER,
-    LOGIN_REQUIRED,
-    VIP_REQUIRED,
-    SERVER_DOWNGRADED
-}
-
-internal fun resolveInitialQualityUnavailableReason(
-    requestedQualityId: Int,
-    actualQualityId: Int,
-    isLoggedIn: Boolean,
-    isVip: Boolean,
-    dataSaverLimited: Boolean
-): InitialQualityUnavailableReason? {
-    if (dataSaverLimited && requestedQualityId > 32) {
-        return InitialQualityUnavailableReason.DATA_SAVER
-    }
-    if (requestedQualityId < 80 || actualQualityId >= requestedQualityId) {
-        return null
-    }
-    if (requestedQualityId >= 112 && !isVip) {
-        return InitialQualityUnavailableReason.VIP_REQUIRED
-    }
-    if (requestedQualityId >= 80 && !isLoggedIn) {
-        return InitialQualityUnavailableReason.LOGIN_REQUIRED
-    }
-    return InitialQualityUnavailableReason.SERVER_DOWNGRADED
-}
-
-internal fun resolveInitialQualityWarningTarget(
-    requestedQualityId: Int,
-    isLoggedIn: Boolean,
-    isVip: Boolean,
-    resolvedTargetQuality: Int? = null,
-    dataSaverLimited: Boolean = false
-): Int {
-    if (!dataSaverLimited) {
-        resolvedTargetQuality?.takeIf { it > 0 }?.let { return it }
-    }
-    if (requestedQualityId < 127) return requestedQualityId
-    return when {
-        isVip -> 120
-        isLoggedIn -> 80
-        else -> 64
-    }
-}
-
-internal fun shouldShowInitialQualityUnavailableDialog(
-    unavailableReason: InitialQualityUnavailableReason?,
-    premiumAutoUpgradeScheduled: Boolean
-): Boolean = unavailableReason != null && !premiumAutoUpgradeScheduled
-
-
 internal fun shouldBlockPremiumQualitySwitchDuringCooldown(
     requestedQualityId: Int,
     cacheContainsRequestedQuality: Boolean,
@@ -1078,94 +1018,6 @@ internal fun formatQualitySwitchCooldownMessage(
         "大约 ${seconds} 秒后"
     }
     return "$requestedQualityLabel 当前受接口风控影响，暂时拿不到可切换轨道。请 $waitHint 再试，或切换网络后重试。"
-}
-
-internal fun resolveQualitySwitchFailureMessage(
-    requestedQualityLabel: String,
-    permissionResult: QualityPermissionResult? = null,
-    loadError: VideoLoadError? = null,
-    hasCachedDashTracks: Boolean = true,
-    cacheContainsRequestedQuality: Boolean = true,
-    qualityRefetchCooldownRemainingMs: Long? = null,
-    initialUnavailableReason: InitialQualityUnavailableReason? = null
-): String {
-    initialUnavailableReason?.let { reason ->
-        return when (reason) {
-            InitialQualityUnavailableReason.DATA_SAVER ->
-                "本次加载受省流量模式限制，已按 480P 请求。关闭应用内的省流量模式后，可在播放器中重新选择 $requestedQualityLabel。"
-            InitialQualityUnavailableReason.LOGIN_REQUIRED ->
-                "$requestedQualityLabel 需要有效登录 Cookie，当前取流接口没有通过登录鉴权，所以服务端只返回了低画质。"
-            InitialQualityUnavailableReason.VIP_REQUIRED ->
-                "$requestedQualityLabel 属于大会员画质，当前账号不是大会员，已自动使用可播放的较低画质。"
-            InitialQualityUnavailableReason.SERVER_DOWNGRADED ->
-                "服务端没有返回 $requestedQualityLabel 的可播放轨道，可能是该分P不支持、接口临时降档或当前 Cookie 已失效。"
-        }
-    }
-
-    permissionResult?.let { permission ->
-        return when (permission) {
-            is QualityPermissionResult.RequiresVip -> "$requestedQualityLabel 需要大会员，当前账号暂时不能切换到这个画质。"
-            is QualityPermissionResult.RequiresLogin -> "$requestedQualityLabel 需要先登录，登录后再试一次就好。"
-            is QualityPermissionResult.UnsupportedByDevice -> "$requestedQualityLabel 需要当前设备支持对应的显示能力或解码能力。"
-            is QualityPermissionResult.Permitted -> ""
-        }
-    }
-
-    loadError?.let { error ->
-        return when (error) {
-            is VideoLoadError.Timeout -> "请求 $requestedQualityLabel 超时了，网络或 CDN 可能正在抖动。"
-            is VideoLoadError.NetworkError -> "请求 $requestedQualityLabel 失败，当前网络连接不稳定。"
-            is VideoLoadError.VipRequired -> "$requestedQualityLabel 需要大会员，服务端没有返回可播放地址。"
-            is VideoLoadError.RegionRestricted -> "$requestedQualityLabel 在当前地区不可用。"
-            is VideoLoadError.PlayUrlEmpty -> "服务端没有返回 $requestedQualityLabel 的可播放地址，可能是接口临时降档。"
-            else -> error.toUserMessage()
-        }
-    }
-
-    qualityRefetchCooldownRemainingMs?.takeIf { it > 0L }?.let { remainingMs ->
-        return formatQualitySwitchCooldownMessage(
-            requestedQualityLabel = requestedQualityLabel,
-            remainingMs = remainingMs
-        )
-    }
-
-    if (!hasCachedDashTracks) {
-        return "当前页面没有缓存到可切换轨道，重新请求目标画质时也没有拿到结果。"
-    }
-    if (!cacheContainsRequestedQuality) {
-        return "当前视频没有返回 $requestedQualityLabel 的可播放轨道，可能是该分P暂不支持或接口临时降档。"
-    }
-    return "$requestedQualityLabel 的轨道已经找到，但播放器没能完成切换。"
-}
-
-internal fun buildQualitySwitchFailureDialogState(
-    requestedQualityId: Int,
-    requestedQualityLabel: String,
-    permissionResult: QualityPermissionResult? = null,
-    loadError: VideoLoadError? = null,
-    hasCachedDashTracks: Boolean = true,
-    cacheContainsRequestedQuality: Boolean = true,
-    qualityRefetchCooldownRemainingMs: Long? = null,
-    initialUnavailableReason: InitialQualityUnavailableReason? = null
-): QualitySwitchFailureDialogState {
-    return QualitySwitchFailureDialogState(
-        requestedQualityId = requestedQualityId,
-        requestedQualityLabel = requestedQualityLabel,
-        title = if (initialUnavailableReason != null) {
-            "未能使用 $requestedQualityLabel"
-        } else {
-            "切换到 $requestedQualityLabel 失败"
-        },
-        message = resolveQualitySwitchFailureMessage(
-            requestedQualityLabel = requestedQualityLabel,
-            permissionResult = permissionResult,
-            loadError = loadError,
-            hasCachedDashTracks = hasCachedDashTracks,
-            cacheContainsRequestedQuality = cacheContainsRequestedQuality,
-            qualityRefetchCooldownRemainingMs = qualityRefetchCooldownRemainingMs,
-            initialUnavailableReason = initialUnavailableReason
-        )
-    )
 }
 
 internal fun shouldApplyPlayerInfoResult(
@@ -1746,17 +1598,10 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     
     private val _toastEvent = Channel<PlayerToastMessage>(Channel.BUFFERED)
     val toastEvent = _toastEvent.receiveAsFlow()
-    private val _qualitySwitchFailureDialog = MutableStateFlow<QualitySwitchFailureDialogState?>(null)
-    internal val qualitySwitchFailureDialog = _qualitySwitchFailureDialog.asStateFlow()
-
     val resumePlaybackSuggestion = playbackSessionStore.state
         .map { session -> session.resumeSuggestion }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     
-
-    fun dismissQualitySwitchFailureDialog() {
-        _qualitySwitchFailureDialog.value = null
-    }
 
     fun applyPlaybackSpeedFromUi(speed: Float): Boolean {
         val player = exoPlayer ?: return false
@@ -4747,39 +4592,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                             initialQuality = result.quality
                         )
 
-                        val requestedQualityForWarning = if (autoHighestQualityEnabledForLoad) {
-                            defaultQuality
-                        } else {
-                            storedQualityForWarning
-                        }
-                        val initialQualityWarningTarget = resolveInitialQualityWarningTarget(
-                            requestedQualityId = requestedQualityForWarning,
-                            isLoggedIn = result.isLoggedIn,
-                            isVip = result.isVip,
-                            resolvedTargetQuality = result.resolvedTargetQuality,
-                            dataSaverLimited = dataSaverLimitedQuality
-                        )
-                        val initialQualityUnavailableReason = resolveInitialQualityUnavailableReason(
-                            requestedQualityId = initialQualityWarningTarget,
-                            actualQualityId = result.quality,
-                            isLoggedIn = result.isLoggedIn,
-                            isVip = result.isVip,
-                            dataSaverLimited = dataSaverLimitedQuality
-                        )
-                        // A fast-start payload may legitimately be upgraded in the background.
-                        // Do not report it as a terminal failure before that exact-track request finishes.
-                        if (shouldShowInitialQualityUnavailableDialog(
-                                unavailableReason = initialQualityUnavailableReason,
-                                premiumAutoUpgradeScheduled = premiumAutoUpgradeScheduled
-                            )
-                        ) {
-                            showQualitySwitchFailureDialog(
-                                requestedQualityId = initialQualityWarningTarget,
-                                hasCachedDashTracks = result.cachedDashVideos.isNotEmpty(),
-                                cacheContainsRequestedQuality = result.cachedDashVideos.any { it.id == initialQualityWarningTarget },
-                                initialUnavailableReason = initialQualityUnavailableReason
-                            )
-                        }
                         maybeEmitResumePlaybackSuggestion(
                             requestCid = playbackRequest.cid,
                             loadedInfo = result.info
@@ -9088,10 +8900,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         when (permissionResult) {
             is QualityPermissionResult.RequiresVip -> {
                 finishAttempt("blocked", "vip_required")
-                showQualitySwitchFailureDialog(
-                    requestedQualityId = qualityId,
-                    permissionResult = permissionResult
-                )
                 // 自动降级到最高可用画质
                 val fallbackQuality = qualityManager.getMaxAvailableQuality(
                     availableQualities = current.qualityIds,
@@ -9107,18 +8915,10 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             }
             is QualityPermissionResult.RequiresLogin -> {
                 finishAttempt("blocked", "login_required")
-                showQualitySwitchFailureDialog(
-                    requestedQualityId = qualityId,
-                    permissionResult = permissionResult
-                )
                 return
             }
             is QualityPermissionResult.UnsupportedByDevice -> {
                 finishAttempt("blocked", "unsupported_device")
-                showQualitySwitchFailureDialog(
-                    requestedQualityId = qualityId,
-                    permissionResult = permissionResult
-                )
                 val fallbackQuality = qualityManager.getMaxAvailableQuality(
                     availableQualities = current.qualityIds,
                     isLoggedIn = current.isLoggedIn,
@@ -9151,18 +8951,11 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 finishNetworkRecoveryFailure(current, "暂时无法获取下一档清晰度")
                 return
             }
-            showQualitySwitchFailureDialog(
-                requestedQualityId = qualityId,
-                hasCachedDashTracks = hasCachedDashTracks,
-                cacheContainsRequestedQuality = cacheContainsRequestedQuality,
-                qualityRefetchCooldownRemainingMs = appApiCooldownRemainingMs
-            )
             return
         }
 
         val transitionPositionMs = currentPos.coerceAtLeast(0L)
         val playbackQualityMode = resolvePlaybackQualityModeForQualitySelection(qualityId)
-        _qualitySwitchFailureDialog.value = null
         _uiState.update { state ->
             val latest = state as? VideoPlaybackUiState.Success ?: return@update state
             if (latest.info.bvid != requestBvid || latest.info.cid != requestCid) return@update latest
@@ -9281,11 +9074,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                         finishNetworkRecoveryFailure(current, "下一档清晰度也无法播放")
                         return@launch
                     }
-                    showQualitySwitchFailureDialog(
-                        requestedQualityId = qualityId,
-                        hasCachedDashTracks = hasCachedDashTracks,
-                        cacheContainsRequestedQuality = cacheContainsRequestedQuality
-                    )
                 }
             } catch (e: CancellationException) {
                 finishAttempt("canceled", "request_canceled")
@@ -9301,10 +9089,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     finishNetworkRecoveryFailure(current, "尝试下一档清晰度失败")
                     return@launch
                 }
-                showQualitySwitchFailureDialog(
-                    requestedQualityId = qualityId,
-                    loadError = VideoLoadError.fromException(e)
-                )
             }
         }
     }
@@ -11417,41 +11201,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    private fun showQualitySwitchFailureDialog(
-        requestedQualityId: Int,
-        permissionResult: QualityPermissionResult? = null,
-        loadError: VideoLoadError? = null,
-        hasCachedDashTracks: Boolean = true,
-        cacheContainsRequestedQuality: Boolean = true,
-        qualityRefetchCooldownRemainingMs: Long? = null,
-        initialUnavailableReason: InitialQualityUnavailableReason? = null
-    ) {
-        val requestedQualityLabel = if (requestedQualityId > 0) {
-            qualityManager.getQualityLabel(requestedQualityId)
-        } else {
-            "自动"
-        }
-        val dialogState = buildQualitySwitchFailureDialogState(
-            requestedQualityId = requestedQualityId,
-            requestedQualityLabel = requestedQualityLabel,
-            permissionResult = permissionResult,
-            loadError = loadError,
-            hasCachedDashTracks = hasCachedDashTracks,
-            cacheContainsRequestedQuality = cacheContainsRequestedQuality,
-            qualityRefetchCooldownRemainingMs = qualityRefetchCooldownRemainingMs,
-            initialUnavailableReason = initialUnavailableReason
-        )
-        Logger.w(
-            "PlayerVM",
-            "QUALITY_SWITCH_FAILURE requested=$requestedQualityId label=$requestedQualityLabel " +
-                "permission=$permissionResult error=$loadError hasCache=$hasCachedDashTracks " +
-                "containsRequested=$cacheContainsRequestedQuality cooldownMs=${qualityRefetchCooldownRemainingMs ?: 0L} " +
-                "initialReason=$initialUnavailableReason " +
-                "message=${dialogState.message}"
-        )
-        _qualitySwitchFailureDialog.value = dialogState
-    }
-    
     fun restoreFromCache(cachedState: VideoPlaybackUiState.Success, startPosition: Long = -1L) {
         relatedPlaybackPreparedToken = -1L
         currentBvid = cachedState.info.bvid
@@ -11681,7 +11430,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             armPlaybackCdnFallback(cdnSelection.fallbackState, payload.playWhenReady)
         }
 
-        _qualitySwitchFailureDialog.value = null
 
         _uiState.update { state ->
             val latest = state as? VideoPlaybackUiState.Success ?: return@update state

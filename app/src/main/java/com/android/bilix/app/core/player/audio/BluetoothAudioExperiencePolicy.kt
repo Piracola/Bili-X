@@ -211,9 +211,7 @@ internal fun shouldResetAmplificationForRouteTransition(
     previous: AudioOutputDeviceInfo,
     current: AudioOutputDeviceInfo,
     currentAmplification: Float,
-    safeGainEnabled: Boolean,
 ): Boolean {
-    if (!safeGainEnabled) return false
     if (!currentAmplification.isFinite() || currentAmplification <= 1.01f) return false
     if (!current.isHeadphoneLike) return false
     return !previous.isHeadphoneLike || previous.profileStorageKey() != current.profileStorageKey()

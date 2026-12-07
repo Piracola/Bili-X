@@ -286,7 +286,6 @@ internal fun HomeCategoryPageContent(
     isReturningFromVideoDetail: Boolean = false,
     pageScrollInProgress: State<Boolean>? = null,
     isQuickReturningFromVideoDetail: Boolean = false,
-    smartVisualGuardEnabled: Boolean = false,
     isDataSaverActive: Boolean,
     preferLowQualityCover: Boolean = false,
     compactStatsOnCover: Boolean = false,

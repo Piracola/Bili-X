@@ -60,7 +60,6 @@
       "click_to_play": true,
       "space_played_video_locate_prompt_enabled": false,
       "stop_playback_on_exit": true,
-      "bg_play": false,
       "hw_decode": true,
       "auto_play": false,
       "playback_completion_behavior": 1,

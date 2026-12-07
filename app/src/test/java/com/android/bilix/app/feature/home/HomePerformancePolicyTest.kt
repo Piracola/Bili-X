@@ -20,7 +20,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = false,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
-            smartVisualGuardEnabled = false,
             normalPreloadAheadCount = 5
         )
 
@@ -47,7 +46,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = true,
-            smartVisualGuardEnabled = false,
             normalPreloadAheadCount = 5
         )
 
@@ -67,7 +65,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
-            smartVisualGuardEnabled = true,
             normalPreloadAheadCount = 5
         )
 
@@ -87,7 +84,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
-            smartVisualGuardEnabled = false,
             normalPreloadAheadCount = 5
         )
 
@@ -155,7 +151,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
-            smartVisualGuardEnabled = false,
             normalPreloadAheadCount = 5
         )
 
@@ -178,7 +173,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = false,
             cardTransitionEnabled = false,
             isDataSaverActive = false,
-            smartVisualGuardEnabled = false,
         )
 
         assertFalse(config.topBarLiquidGlassEnabled)
@@ -199,7 +193,6 @@ class HomePerformancePolicyTest {
             cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
-            smartVisualGuardEnabled = false,
             normalPreloadAheadCount = 5
         )
 

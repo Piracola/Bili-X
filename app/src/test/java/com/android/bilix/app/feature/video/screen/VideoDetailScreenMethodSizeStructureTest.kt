@@ -179,10 +179,8 @@ class VideoDetailScreenMethodSizeStructureTest {
         val adapter = loadSource("VideoDetailPlayerSettingsOverlayAdapter.kt")
 
         assertTrue(adapter.lineSequence().count() <= 350)
-        assertTrue(adapter.contains("getQualitySwitchFailureDialogEnabled(context)"))
         assertTrue(adapter.contains("getDanmakuBlockRulesRaw(context, activeDanmakuScope)"))
         assertTrue(adapter.contains("LaunchedEffect(danmakuManager, viewModel)"))
-        assertFalse(holder.contains("getQualitySwitchFailureDialogEnabled(context)"))
         assertFalse(holder.contains("getDanmakuBlockRulesRaw(context, activeDanmakuScope)"))
         assertFalse(holder.contains("setOnDanmakuClickListener"))
         assertTrue(holder.contains("VideoDetailPlayerSettingsOverlayAdapter("))
