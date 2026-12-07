@@ -365,25 +365,6 @@ private fun rememberSharedFlowProgressState(
     )
 }
 
-@Composable
-internal fun rememberSharedFlowProgress(
-    durationMillis: Int,
-    animate: Boolean,
-    fallback: Float,
-): Float {
-    return rememberSharedFlowProgressState(durationMillis = durationMillis, animate = animate)?.value ?: fallback
-}
-
-internal fun beautifulLyricsBlobCenters(progress: Float): List<Offset> {
-    val t = progress.coerceIn(0f, 1f) * Math.PI.toFloat() * 2f
-    return listOf(
-        Offset(0.12f + 0.42f * sin(t), 0.18f + 0.34f * cos(t)),
-        Offset(0.86f + 0.36f * cos(t * 2f + 0.35f), 0.26f + 0.36f * sin(t + 0.8f)),
-        Offset(0.44f + 0.46f * sin(t * 2f + 1.4f), 0.58f + 0.32f * cos(t * 3f + 0.25f)),
-        Offset(0.72f + 0.42f * cos(t + 2.1f), 0.84f + 0.28f * sin(t * 2f + 1.1f)),
-    )
-}
-
 private fun Color.beautifulLyricsVibrant(): Color {
     val r = (red * 255f).toInt().coerceIn(0, 255)
     val g = (green * 255f).toInt().coerceIn(0, 255)

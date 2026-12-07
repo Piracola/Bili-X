@@ -66,17 +66,6 @@ object PlayerSettingsStore {
         context.settingsDataStore.edit { it[keyHideGlassCenterPlayback] = hidden }
     }
 
-    fun getNativeMiuixPlayerPopups(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[keyNativeMiuixPlayerPopups] ?: true }
-            .distinctUntilChanged()
-
-    suspend fun setNativeMiuixPlayerPopups(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[keyNativeMiuixPlayerPopups] = enabled
-        }
-    }
-
     fun normalizePlayerVolume(volume: Float): Float {
         val stepCount = (volume.coerceIn(0f, 1f) / PLAYER_VOLUME_STEP).toInt()
         val lower = stepCount * PLAYER_VOLUME_STEP

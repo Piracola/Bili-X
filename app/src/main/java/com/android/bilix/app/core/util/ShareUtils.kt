@@ -39,16 +39,6 @@ object ShareUtils {
     )
     
     /**
-     * 生成干净的B站视频链接（不带任何跟踪参数）
-     * 
-     * @param bvid 视频BV号
-     * @return 干净的视频链接
-     */
-    fun cleanBilibiliUrl(bvid: String): String {
-        return "https://www.bilibili.com/video/$bvid"
-    }
-    
-    /**
      * 清理URL中的跟踪参数
      * 
      * @param url 原始URL
@@ -74,32 +64,6 @@ object ShareUtils {
         }
     }
     
-    /**
-     * 分享视频到其他应用
-     * 
-     * @param context 上下文
-     * @param title 视频标题
-     * @param bvid 视频BV号
-     */
-    fun shareVideo(context: Context, title: String, bvid: String) {
-        val cleanUrl = cleanBilibiliUrl(bvid)
-        val shareText = "$title\n$cleanUrl"
-        
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, title)
-            putExtra(Intent.EXTRA_TEXT, shareText)
-        }
-        
-        try {
-            context.startActivity(Intent.createChooser(intent, "分享视频"))
-            //  记录分享事件
-            AnalyticsHelper.logShare(bvid, "system_share")
-        } catch (e: Exception) {
-            Logger.e("ShareUtils", "分享失败: ${e.message}")
-        }
-    }
-
     /**
      * 分享合集/列表页
      *
@@ -142,32 +106,4 @@ object ShareUtils {
         }
     }
     
-    /**
-     * 分享番剧/影视到其他应用
-     * 
-     * @param context 上下文
-     * @param title 标题
-     * @param seasonId 季度ID
-     * @param epId 剧集ID（可选）
-     */
-    fun shareBangumi(context: Context, title: String, seasonId: Long, epId: Long? = null) {
-        val url = if (epId != null) {
-            "https://www.bilibili.com/bangumi/play/ep$epId"
-        } else {
-            "https://www.bilibili.com/bangumi/play/ss$seasonId"
-        }
-        val shareText = "$title\n$url"
-        
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, title)
-            putExtra(Intent.EXTRA_TEXT, shareText)
-        }
-        
-        try {
-            context.startActivity(Intent.createChooser(intent, "分享"))
-        } catch (e: Exception) {
-            Logger.e("ShareUtils", "分享失败: ${e.message}")
-        }
-    }
 }

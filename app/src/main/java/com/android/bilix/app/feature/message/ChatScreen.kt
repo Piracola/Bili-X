@@ -872,7 +872,6 @@ fun ChatInputBar(
             shellLensIntensity = effectiveLensIntensity,
             captureShellForContent = false,
         ) { liquidChromeActive ->
-            val fieldColor = if (liquidChromeActive) Color.Transparent else panelColor
             val fieldTextColor = AppContentColors.primaryText()
             val placeholderColor = if (liquidChromeActive) {
                 fieldTextColor.copy(alpha = 0.82f)
@@ -1787,20 +1786,6 @@ private fun parseEmoteUrl(content: String): String {
         json.jsonObject["url"]?.jsonPrimitive?.content ?: ""
     } catch (e: Exception) {
         ""
-    }
-}
-
-/**
- * 解析通知消息
- */
-private fun parseNotificationContent(content: String): String {
-    return try {
-        val json = Json.parseToJsonElement(content)
-        val title = json.jsonObject["title"]?.jsonPrimitive?.content ?: ""
-        val text = json.jsonObject["text"]?.jsonPrimitive?.content ?: ""
-        if (title.isNotEmpty()) "$title\n$text" else text
-    } catch (e: Exception) {
-        "[通知]"
     }
 }
 
