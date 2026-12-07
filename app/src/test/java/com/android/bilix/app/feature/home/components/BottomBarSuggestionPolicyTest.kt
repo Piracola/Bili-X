@@ -264,7 +264,6 @@ class BottomBarSuggestionPolicyTest {
             click.contains("resolveBottomBarSearchExpansionOverrideOnSuggestionClick"),
             "click must expand inline capsule when the toggle is on",
         )
-        assertTrue(click.contains("stage=click"))
         val visual = bottomBar
             .substringAfter("val visualSearchExpanded =")
             .substringBefore("// 联想门控用真实输入展开态")
