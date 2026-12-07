@@ -987,8 +987,6 @@ class VideoPlayerState(
                     droppedFrameCount = droppedFrames
                 )
             }
-            if (droppedFrames > 0) {
-            }
         }
 
         override fun onBandwidthEstimate(

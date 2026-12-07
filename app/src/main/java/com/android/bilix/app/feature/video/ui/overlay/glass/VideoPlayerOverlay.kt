@@ -2486,6 +2486,7 @@ private fun PortraitTopBar(
 }
 
 
+@Composable
 fun LandscapeEndDrawer(
     visible: Boolean,
     onDismiss: () -> Unit,
