@@ -14,9 +14,8 @@ object AppTypographyTokens {
 /**
  * 视频卡片信息区文字角色规则（行高倍数、字重、tabular 数字）。
  *
- * 规则在此唯一维护：手机端经 design-system 的 `feedContentTypography` 用 Material 字阶装配，
- * TV 端在 app-tv 用 tv-material 字阶装配同一规则，两端卡片文字保持同一排版结构。
- * 传入的 `base` 由各端自选（10 英尺阅读距离允许不同字号），规则只约束倍数与字重。
+ * 规则在此唯一维护：手机端经 design-system 的 `feedContentTypography` 用 Material 字阶装配。
+ * 传入的 `base` 由调用方自选（不同阅读距离允许不同字号），规则只约束倍数与字重。
  */
 object FeedContentTextRoles {
 

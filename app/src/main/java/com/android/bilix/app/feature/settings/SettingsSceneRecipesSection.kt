@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.settings
 
-import android.os.Build
 import android.widget.Toast
 import com.android.bilix.app.core.ui.components.appHorizontalScroll as horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -178,10 +177,7 @@ internal fun AppearanceSceneRecipesSection(
                         SettingsManager.setUiStyle(context, AppUiStyle.MATERIAL3)
                         SettingsManager.setThemeMode(context, AppThemeMode.FOLLOW_SYSTEM)
                         SettingsManager.setDarkThemeStyle(context, DarkThemeStyle.DEFAULT)
-                        SettingsManager.setAndroidNativeLiquidGlassEnabled(
-                            context,
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
-                        )
+                        SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)
                         SettingsManager.setDynamicColor(context, true)
                         Toast.makeText(context, "已恢复默认外观风格", Toast.LENGTH_SHORT).show()
                     }

@@ -58,7 +58,7 @@ private val ImmersiveHeroCoverFadeBrush = Brush.verticalGradient(
 
 /**
  * 沉浸式 hero 变体（折叠屏/平板展开态，容器宽 ≥ 840dp 时由 HomeCategoryPage 切换）。
- * 与 TV 首页同一套视觉语言：全幅封面 + 当前封面高斯模糊氛围层 + 底部渐隐，锐利层与
+ * 全幅封面 + 当前封面高斯模糊氛围层 + 底部渐隐，锐利层与
  * 模糊层同为 FillWidth 顶对齐、逐像素对位，无横向断层。
  * 数据与点击契约复用既有 hero 管线（selectHomeHeroCarouselItems 去重/门控/回调）。
  * [horizontalEscapeDp] 为网格 contentPadding 的水平值，用于越界绘制实现真全幅。
