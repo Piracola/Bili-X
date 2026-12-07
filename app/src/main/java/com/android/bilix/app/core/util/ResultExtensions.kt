@@ -1,4 +1,3 @@
-// 文件路径: core/util/ResultExtensions.kt
 package com.android.bilix.app.core.util
 
 /**
@@ -39,8 +38,6 @@ inline fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> {
 fun <T> Result<T>.getOrThrow(message: String): T {
     return getOrElse { throw Exception(message, it) }
 }
-
-// ==================== 错误码常量 ====================
 
 object ApiErrorCodes {
     const val SUCCESS = 0

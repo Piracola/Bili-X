@@ -314,8 +314,6 @@ object AnalyticsHelper {
         }
     }
     
-    // ==========  屏幕浏览追踪 ==========
-    
     /**
      * 记录屏幕浏览
      * @param screenName 屏幕名称 (如 "HomeScreen", "VideoDetailScreen")
@@ -453,8 +451,6 @@ object AnalyticsHelper {
         }
     }
     
-    // ========== ❤️ 用户互动追踪 ==========
-    
     /**
      * 记录点赞事件
      */
@@ -526,8 +522,6 @@ object AnalyticsHelper {
         }
     }
     
-    // ==========  应用事件追踪 ==========
-    
     /**
      * 记录应用打开
      */
@@ -575,8 +569,6 @@ object AnalyticsHelper {
         }
     }
     
-    // ========== 📂 分类/频道追踪 ==========
-    
     /**
      * 记录分类切换
      */
@@ -608,8 +600,6 @@ object AnalyticsHelper {
         }
     }
     
-    // ========== ⚙️ 设置变更追踪 ==========
-    
     /**
      * 记录设置变更 (用于了解用户偏好)
      */
@@ -627,8 +617,6 @@ object AnalyticsHelper {
             Log.e(TAG, "Failed to log setting change", e)
         }
     }
-    
-    // ==========  直播追踪 ==========
     
     /**
      * 记录直播观看
@@ -666,8 +654,6 @@ object AnalyticsHelper {
         }
     }
     
-    // ==========  错误事件追踪 (用于分析问题) ==========
-    
     /**
      * 记录视频播放错误 (Analytics 层面，用于统计)
      */
@@ -703,8 +689,6 @@ object AnalyticsHelper {
             Log.e(TAG, "Failed to log live error", e)
         }
     }
-    
-    // ========== 🎯 功能使用追踪 ==========
     
     /**
      * 记录空降助手使用 (SponsorBlock)
@@ -791,8 +775,6 @@ object AnalyticsHelper {
             Log.e(TAG, "Failed to log danmaku toggle", e)
         }
     }
-    
-    // ========== 📱 特色功能追踪 ==========
     
     /**
      * 记录画中画模式使用

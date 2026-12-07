@@ -1,4 +1,3 @@
-// 文件路径: core/util/ShareUtils.kt
 package com.android.bilix.app.core.util
 
 import android.content.Context

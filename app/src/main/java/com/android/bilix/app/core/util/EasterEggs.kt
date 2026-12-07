@@ -12,9 +12,7 @@ import kotlin.random.Random
 object EasterEggs {
     const val VERSION_EASTER_EGG_THRESHOLD = 7
     
-    // ═══════════════════════════════════════════════════
     // 🎉 下拉刷新趣味提示语
-    // ═══════════════════════════════════════════════════
     private val refreshMessages = listOf(
         "刷到好内容了～ 🎉",
         "新鲜出炉！热乎的～ ",
@@ -81,9 +79,7 @@ object EasterEggs {
         }
     }
     
-    // ═══════════════════════════════════════════════════
     // ✨ 版本号点击彩蛋
-    // ═══════════════════════════════════════════════════
     private val versionClickMessages = listOf(
         "再点 %d 次有惊喜！",
         "你在找什么？🤔",
@@ -124,9 +120,7 @@ object EasterEggs {
         return clickCount >= threshold
     }
     
-    // ═══════════════════════════════════════════════════
     // 💰 投币趣味提示
-    // ═══════════════════════════════════════════════════
     private val coinMessages = listOf(
         "感谢土豪！💰",
         "你的硬币闪闪发光～ ✨",
@@ -137,9 +131,7 @@ object EasterEggs {
     
     fun getCoinMessage(): String = coinMessages.random()
     
-    // ═══════════════════════════════════════════════════
     // ❤️ 点赞趣味提示  
-    // ═══════════════════════════════════════════════════
     private val likeMessages = listOf(
         "感谢你的喜欢！❤️",
         "这个赞很有分量！",
@@ -150,9 +142,7 @@ object EasterEggs {
     
     fun getLikeMessage(): String = likeMessages.random()
     
-    // ═══════════════════════════════════════════════════
     // ⭐ 收藏趣味提示
-    // ═══════════════════════════════════════════════════
     private val favoriteMessages = listOf(
         "收藏夹 +1 ⭐",
         "等你有空慢慢看～",
@@ -163,9 +153,7 @@ object EasterEggs {
     
     fun getFavoriteMessage(): String = favoriteMessages.random()
     
-    // ═══════════════════════════════════════════════════
     // 🎰 幸运抽奖（低概率彩蛋）
-    // ═══════════════════════════════════════════════════
     private val luckyMessages = listOf(
         " 今天你是欧皇！",
         "🍀 四叶草保佑你！",
@@ -184,9 +172,7 @@ object EasterEggs {
         } else null
     }
     
-    // ═══════════════════════════════════════════════════
     // 🔍 搜索彩蛋关键词
-    // ═══════════════════════════════════════════════════
     private val searchEasterEggs = mapOf(
         "bilipai" to "欢迎使用 Bili X！感谢你的支持 ",
         "开发者" to "开发者正在努力搬砖中... 🧱",
@@ -209,9 +195,7 @@ object EasterEggs {
         }?.value
     }
     
-    // ═══════════════════════════════════════════════════
     // 😴 空状态趣味文案
-    // ═══════════════════════════════════════════════════
     private val emptyHistoryMessages = listOf(
         "这里什么都没有... 快去看视频吧！",
         "历史记录空空如也，是新用户吗？",
@@ -234,9 +218,7 @@ object EasterEggs {
     fun getEmptyFavoriteMessage(): String = emptyFavoriteMessages.random()
     fun getEmptySearchMessage(): String = emptySearchMessages.random()
     
-    // ═══════════════════════════════════════════════════
     // 👋 问候语（首页顶部）
-    // ═══════════════════════════════════════════════════
     fun getGreeting(): String {
         val now = Calendar.getInstance()
         val hour = now.get(Calendar.HOUR_OF_DAY)
@@ -252,9 +234,7 @@ object EasterEggs {
         }
     }
     
-    // ═══════════════════════════════════════════════════
     //  Konami Code 彩蛋状态
-    // ═══════════════════════════════════════════════════
     private var konamiSequence = mutableListOf<String>()
     private val konamiCode = listOf("up", "up", "down", "down", "left", "right", "left", "right")
     

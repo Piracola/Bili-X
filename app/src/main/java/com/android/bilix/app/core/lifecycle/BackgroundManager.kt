@@ -1,4 +1,3 @@
-// 文件路径: core/lifecycle/BackgroundManager.kt
 package com.android.bilix.app.core.lifecycle
 
 import android.content.Context
@@ -54,8 +53,6 @@ object BackgroundManager : DefaultLifecycleObserver {
             listeners.remove(listener)
         }
     }
-    
-    // ========== Lifecycle Callbacks ==========
     
     override fun onStart(owner: LifecycleOwner) {
         // 应用返回前台

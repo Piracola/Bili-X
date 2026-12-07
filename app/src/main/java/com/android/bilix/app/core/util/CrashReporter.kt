@@ -388,8 +388,6 @@ object CrashReporter {
         }
     }
 
-    // ========== 视频播放错误上报 ==========
-
     /**
      * 上报视频播放错误
      * @param bvid 视频 BV 号
@@ -593,8 +591,6 @@ object CrashReporter {
         return sanitized
     }
 }
-
-// ========== 自定义异常类（用于 Crashlytics 分类） ==========
 
 /**
  * 视频播放异常

@@ -1,4 +1,3 @@
-// 文件路径: core/performance/PerformanceCaptureOverlay.kt
 package com.android.bilix.app.core.performance
 
 import androidx.compose.animation.AnimatedVisibility

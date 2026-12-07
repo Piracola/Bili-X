@@ -1,4 +1,3 @@
-// 文件路径: core/util/PermissionHelper.kt
 package com.android.bilix.app.core.util
 
 import android.Manifest
@@ -230,7 +229,6 @@ private fun checkPermission(context: Context, permission: String): Boolean {
 }
 
 private fun shouldShowRationale(context: Context, permission: String): Boolean {
-    // 🔧 [修复] 遍历 ContextWrapper 链安全获取 Activity
     // 在 Dialog 等环境中 Context 可能被多层包装
     var ctx: Context = context
     while (ctx is android.content.ContextWrapper) {
