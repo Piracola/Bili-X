@@ -1,5 +1,10 @@
 package com.android.bilix.app.feature.home.components.cards
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -81,6 +86,23 @@ class VideoCardCoverStatsLayoutPolicyTest {
     }
 
     @Test
+    fun `cover stats font size stays at base size at or below the cap`() {
+        assertEquals(11f, resolveVideoCardCoverStatsFontSize(11f, CurvedTestDensity(1f)).value, 0.0001f)
+        assertEquals(11f, resolveVideoCardCoverStatsFontSize(11f, CurvedTestDensity(0.85f)).value, 0.0001f)
+    }
+
+    @Test
+    fun `cover stats font size renders at base size above the cap`() {
+        for (fontScale in listOf(1.3f, 2f)) {
+            val density = CurvedTestDensity(fontScale)
+            val fontSize = resolveVideoCardCoverStatsFontSize(11f, density)
+
+            // 渲染尺寸回到基准：字号虽小于 11sp，经当前 Density 放大后正好是 11dp。
+            assertEquals(11f, with(density) { fontSize.toDp().value }, 0.0001f)
+        }
+    }
+
+    @Test
     fun `duration stat pill expands width for hh mm ss text`() {
         assertEquals(60f, resolveVideoCardDurationStatMinWidthDp("12:34"), 0.0001f)
         assertEquals(68f, resolveVideoCardDurationStatMinWidthDp("1:25:10"), 0.0001f)
@@ -132,4 +154,17 @@ class VideoCardCoverStatsLayoutPolicyTest {
         assertEquals(true, layout.showOnlineCount)
         assertEquals(false, layout.showSecondaryStat)
     }
+}
+
+/**
+ * 单测用的 Density 替身：故意用非线性换算（dp = sp × fontScale²），
+ * 证明实现走的是 Density 自己的换算，而不是按 fontScale 硬除。
+ */
+private class CurvedTestDensity(override val fontScale: Float) : Density {
+    override val density: Float = 1f
+    private val curve: Float = fontScale * fontScale
+
+    override fun TextUnit.toDp(): Dp = (value * curve).dp
+
+    override fun Dp.toSp(): TextUnit = (value / curve).sp
 }

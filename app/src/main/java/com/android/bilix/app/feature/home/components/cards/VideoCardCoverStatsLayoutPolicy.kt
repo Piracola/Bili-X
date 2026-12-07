@@ -1,5 +1,10 @@
 package com.android.bilix.app.feature.home.components.cards
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
 private const val COMPACT_STAT_BADGE_SPACING_DP = 6f
 private const val COMPACT_DURATION_BADGE_SPACING_DP = 6f
 private const val COMPACT_ONLINE_BADGE_MIN_WIDTH_DP = 52f
@@ -11,6 +16,23 @@ private const val FLOATING_DURATION_BASE_BOTTOM_PADDING_DP = 4f
 private const val DURATION_STAT_BASE_MIN_WIDTH_DP = 30f
 private const val DURATION_STAT_MIN_WIDTH_DP = 44f
 private const val DURATION_STAT_MAX_WIDTH_DP = 68f
+
+/**
+ * 封面统计行的字号上限：统计行宽度由封面宽度固定，放不下时 Row 会按权重等比压缩文字，
+ * 播放量会被截成「58....」。系统字体放大后把字号反算回 1.0× 的渲染尺寸，统计行字号不再
+ * 随系统放大（字距、行高仍跟随系统缩放）。
+ */
+internal const val COVER_STATS_FONT_SCALE_CAP = 1f
+
+/**
+ * 返回封面统计行的字号：fontScale 不超过 [COVER_STATS_FONT_SCALE_CAP] 时等于基准值，超过后
+ * 反算回基准渲染尺寸。反算走当前 Density 自己的 Dp.toSp()：Android 14+ 的非线性字体缩放
+ * 曲线由 Density 携带，按 fontScale 直接相除会偏小。
+ */
+internal fun resolveVideoCardCoverStatsFontSize(baseSp: Float, density: Density): TextUnit {
+    if (density.fontScale <= COVER_STATS_FONT_SCALE_CAP) return baseSp.sp
+    return with(density) { baseSp.dp.toSp() }
+}
 
 internal data class VideoCardCompactCoverStatsLayout(
     val primaryMinWidthDp: Float,

@@ -95,6 +95,7 @@ import com.android.bilix.app.feature.home.components.cards.VideoCardCoverMetadat
 import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayBottomLayout
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
 import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayTextShadow
+import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverStatsFontSize
 
 /** 屏幕几何仅用于落点；裁原生图层必须先换回录制像素，优先使用点击时的局部实测。 */
 internal fun resolveVideoDetailNativeInfoCrop(
@@ -775,6 +776,13 @@ private fun BoxScope.LandingCoverChrome(
 ) {
     val presentation = model.coverPresentation
     val overlayStyle = remember { TextStyle(shadow = resolveVideoCardCoverOverlayTextShadow()) }
+    // 统计行宽度固定，系统字体放大后把字号反算回 1.0× 的渲染尺寸（与首页卡片同一个 helper）。
+    // 这里的 LocalDensity 是 withDensityScale 包装后的实例：它只乘 density、fontScale 不变，
+    // 且 Dp.toSp() 委托给原始 Density、与 density 无关，所以反算结果与未包装时一致。
+    val coverStatsFontSize = resolveVideoCardCoverStatsFontSize(
+        baseSp = MaterialTheme.typography.labelSmall.fontSize.value,
+        density = LocalDensity.current,
+    )
 
     if (presentation.showGradientMask) {
         Box(
@@ -894,6 +902,7 @@ private fun BoxScope.LandingCoverChrome(
                         text = model.durationText,
                         color = MediaContrastPalette.Foreground,
                         style = MaterialTheme.typography.labelSmall.merge(overlayStyle),
+                        fontSize = coverStatsFontSize,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier,
                         maxLines = 1,
@@ -927,6 +936,10 @@ private fun LandingCoverStat(
     modifier: Modifier = Modifier,
 ) {
     if (text.isBlank()) return
+    val coverStatsFontSize = resolveVideoCardCoverStatsFontSize(
+        baseSp = MaterialTheme.typography.labelSmall.fontSize.value,
+        density = LocalDensity.current,
+    )
     val pillShape = AppShapes.container(ContainerLevel.Pill)
     val pillDecoration = if (useGlass) {
         Modifier
@@ -960,6 +973,7 @@ private fun LandingCoverStat(
             modifier = Modifier.weight(1f, fill = false),
             color = MediaContrastPalette.Foreground.copy(alpha = 0.94f),
             style = MaterialTheme.typography.labelSmall.merge(textStyle),
+            fontSize = coverStatsFontSize,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
