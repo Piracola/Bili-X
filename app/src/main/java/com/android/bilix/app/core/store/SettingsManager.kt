@@ -1583,6 +1583,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         intPreferencesKey("bottom_bar_search_layout_mode")
     private val KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED =
         booleanPreferencesKey("android_native_liquid_glass_enabled")
+    /** 液态玻璃总开关的唯一下落点：键缺失时默认平面；首页映射、设置页读取、主题层共用。 */
+    private const val DEFAULT_LIQUID_GLASS_MASTER_ENABLED = false
+
+    private fun resolveLiquidGlassMasterEnabled(preferences: Preferences): Boolean =
+        preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: DEFAULT_LIQUID_GLASS_MASTER_ENABLED
     private val KEY_LEGACY_ANDROID_NATIVE_TOP_TAB_LIQUID_GLASS_ENABLED =
         booleanPreferencesKey("android_native_top_tab_liquid_glass_enabled")
     //  Legacy shared Liquid Glass toggle, kept as migration fallback.
@@ -1840,9 +1845,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE]
                     ?: BottomBarSearchLayoutMode.FULL_DOCK.value
             ),
-            androidNativeLiquidGlassEnabled =
-                preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED]
-                    ?: false,
+            androidNativeLiquidGlassEnabled = resolveLiquidGlassMasterEnabled(preferences),
             homeHeaderCollapseMode = headerCollapseMode,
             homeBarHideType = HomeBarHideType.fromValue(
                 preferences[KEY_HOME_BAR_HIDE_TYPE] ?: HomeBarHideType.SYNC.value
@@ -5375,10 +5378,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getAndroidNativeLiquidGlassEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data
-            .map { preferences ->
-                preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED]
-                    ?: true
-            }
+            .map { preferences -> resolveLiquidGlassMasterEnabled(preferences) }
             .distinctUntilChanged()
 
     suspend fun setAndroidNativeLiquidGlassEnabled(context: Context, value: Boolean) {
@@ -6629,24 +6629,15 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     /**
-     * 启动时一次性迁移首页视觉默认值（仅在版本未迁移时覆盖）。
-     * 目标：默认开启底栏悬浮、导航图标交叉缩放、顶/底液态玻璃、顶部模糊，
-     * 并覆盖底栏项目，确保“推荐”（HOME）恢复为第一项。版本标记写入后不再重复覆盖。
+     * 启动时一次性推进首页视觉默认值的版本标记（写入后不再重复执行）。
+     * 从没写过的键不再被写成旧的 true：缺失的键交给统一默认值（平面），用户显式选过的值原样保留。
+     * 导航图标交叉缩放仍按旧行为补 true：首页映射与内置档案的默认值都是 true，
+     * 去掉这行会让设置搜索目录（getter 默认 false）显示成关闭。
      */
     suspend fun ensureHomeVisualDefaults(context: Context) {
         context.settingsDataStore.edit { preferences ->
             val currentVersion = preferences[KEY_HOME_VISUAL_DEFAULTS_VERSION] ?: 0
             if (currentVersion < HOME_VISUAL_DEFAULTS_VERSION) {
-                if (currentVersion < 3) {
-                    preferences[KEY_BOTTOM_BAR_FLOATING] = true
-                    preferences[KEY_LIQUID_GLASS_ENABLED] = true
-                    preferences[KEY_BOTTOM_BAR_LIQUID_GLASS_ENABLED] = true
-                    preferences[KEY_TOP_BAR_LIQUID_GLASS_ENABLED] = true
-                    preferences[KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED] = true
-                    preferences[KEY_HEADER_BLUR_ENABLED] = true
-                    preferences[KEY_BOTTOM_BAR_ORDER] = DEFAULT_BOTTOM_BAR_ORDER
-                    preferences[KEY_BOTTOM_BAR_VISIBLE_TABS] = DEFAULT_BOTTOM_BAR_VISIBLE_TABS
-                }
                 preferences[KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED] = true
                 preferences[KEY_HOME_VISUAL_DEFAULTS_VERSION] = HOME_VISUAL_DEFAULTS_VERSION
             }
@@ -7385,7 +7376,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     val DEFAULT_INITIAL_APP_THEME_CONFIG = com.android.bilix.app.core.ui.AppThemeConfig(
         blurIntensity = BlurIntensity.THIN,
-        headerBlurEnabled = true,
+        headerBlurEnabled = false,
         bottomBarBlurEnabled = false,
         progressiveTopBlurEnabled = true,
         progressiveTopFadeEnabled = true,
@@ -7397,7 +7388,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         globalDragFeedbackEnabled = true,
         runtimeVisualGuardEnabled = true,
         nativeMiuixPopupsEnabled = true,
-        liquidGlassEnabled = true,
+        liquidGlassEnabled = DEFAULT_LIQUID_GLASS_MASTER_ENABLED,
     )
 
     @Volatile
@@ -7410,7 +7401,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getAppThemeConfig(context: Context): Flow<com.android.bilix.app.core.ui.AppThemeConfig> =
         context.settingsDataStore.data
             .map { preferences ->
-                val liquidGlassMasterEnabled = preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: true
+                val liquidGlassMasterEnabled = resolveLiquidGlassMasterEnabled(preferences)
                 val headerBlurMode = resolveHomeHeaderBlurModePreference(
                     rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
                     legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED],
@@ -10487,7 +10478,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun applyShareableSettingsSnapshot(
         context: Context,
-        settings: Map<String, JsonElement>
+        settings: Map<String, JsonElement>,
+        /** 传入时只有它对当前存储返回 true 才写入，用于把资格判断和写入放进同一个事务。 */
+        applyOnlyIf: ((Preferences) -> Boolean)? = null,
     ): SettingsShareApplyResult {
         val definitionsByKey = shareableSettingDefinitions.associateBy { it.entryDefinition.storageKey }
         val appliedKeys = mutableListOf<String>()
@@ -10501,6 +10494,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         var playbackSpeedChanged = false
 
         val updated = context.settingsDataStore.edit { preferences ->
+            if (applyOnlyIf != null && !applyOnlyIf(preferences)) return@edit
             settings.forEach { (key, value) ->
                 val definition = definitionsByKey[key]
                 when {
