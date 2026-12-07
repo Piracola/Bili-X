@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.isSp
 import androidx.compose.ui.unit.sp
 import com.android.bilix.app.core.ui.feedContentTypography
 
