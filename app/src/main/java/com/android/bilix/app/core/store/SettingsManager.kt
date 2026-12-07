@@ -1,4 +1,3 @@
-// 文件路径: core/store/SettingsManager.kt
 package com.android.bilix.app.core.store
 
 import com.android.bilix.app.core.store.home.HomeWallpaperSelection
@@ -491,11 +490,11 @@ data class HomeSettings(
     val isHeaderCollapseEnabled: Boolean = true,
     val showPgcTimeline: Boolean = true,
     val gridColumnCount: Int = 0, // 宽屏横屏列数 (0=自动, 1-7=固定)
-    val gridColumnCountCompact: Int = 0, // [New] 窄屏（折叠屏外屏/手机竖屏）独立列数记忆 (0=自动)
+    val gridColumnCountCompact: Int = 0,  // 窄屏（折叠屏外屏/手机竖屏）独立列数记忆 (0=自动)
     val gridColumnCountWidePortrait: Int = gridColumnCount,
     val gridColumnCustomizationEnabled: Boolean = true,
     val gridColumnsSharedAcrossPages: Boolean = true,
-    val pinchToChangeGridColumnsEnabled: Boolean = true, // [新增] 双指缩放切换网格列数
+    val pinchToChangeGridColumnsEnabled: Boolean = true,  // 双指缩放切换网格列数
     val homeFeedCardWidthPreset: HomeFeedCardWidthPreset = HomeFeedCardWidthPreset.AUTO,
     val homeFeedCardStyle: HomeFeedCardStyle = HomeFeedCardStyle.CURRENT,
     val homeHeroCarouselEnabled: Boolean = false,
@@ -535,7 +534,7 @@ data class HomeSettings(
     val homeCardFrostedGlassEnabled: Boolean = false, // 卡片毛玻璃
     val homeDurationStyle: HomeDurationStyle = HomeDurationStyle.OUTSIDE_COVER,
     val easterEggEnabled: Boolean = false, // 下拉刷新趣味提示开关
-    //  [修复] 默认值改为 true，避免在 Flow 加载实际值之前错误触发弹窗
+    // 默认值改为 true，避免在 Flow 加载实际值之前错误触发弹窗
     // 当 Flow 加载完成后，如果实际值是 false，LaunchedEffect 会再次触发并显示弹窗
     val crashTrackingConsentShown: Boolean = true
 )
@@ -1350,7 +1349,7 @@ object SettingsManager {
         stringPreferencesKey("single_choice_presentation")
     private val KEY_THEME_SWITCH_TRANSITION_STYLE =
         stringPreferencesKey("theme_switch_transition_style_v1")
-    //  [新增] 触感反馈 (默认开启)
+    // 触感反馈 (默认开启)
     private val KEY_HAPTIC_SCENES_DISABLED = intPreferencesKey("haptic_scenes_disabled")
     private val KEY_HAPTIC_FEEDBACK_ENABLED = booleanPreferencesKey("haptic_feedback_enabled")
     private val KEY_HAPTIC_TEXTURE = stringPreferencesKey("haptic_texture")
@@ -1358,7 +1357,7 @@ object SettingsManager {
         booleanPreferencesKey("global_text_tap_copy_enabled")
     // 「上次看到第 N P」提示开关（默认开启）
     private val KEY_SHOW_CONTINUE_PART_NOTICE = booleanPreferencesKey("show_continue_part_notice")
-    //  [新增] 手势灵敏度和主题色
+    // 手势灵敏度和主题色
     private val KEY_GESTURE_SENSITIVITY = floatPreferencesKey("gesture_sensitivity")
     private val KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED = booleanPreferencesKey("slide_volume_brightness_enabled")
     private val KEY_SET_SYSTEM_BRIGHTNESS = booleanPreferencesKey("set_system_brightness")
@@ -1371,7 +1370,7 @@ object SettingsManager {
     private val KEY_SEARCH_HOT_SECTION_ENABLED = booleanPreferencesKey("search_hot_section_enabled")
     private val KEY_SEARCH_DISCOVER_SECTION_ENABLED = booleanPreferencesKey("search_discover_section_enabled")
     private val KEY_SEARCH_SUGGESTIONS_ENABLED = booleanPreferencesKey("search_suggestions_enabled")
-    //  [新增] 双击跳转秒数 (可分开设置快进和后退)
+    // 双击跳转秒数 (可分开设置快进和后退)
     private val KEY_DOUBLE_TAP_SEEK_ENABLED = booleanPreferencesKey("double_tap_seek_enabled")
     private val KEY_SEEK_FORWARD_SECONDS = intPreferencesKey("seek_forward_seconds")
     private val KEY_LIVE_QUALITY = intPreferencesKey("live_quality")
@@ -1407,7 +1406,7 @@ object SettingsManager {
         floatPreferencesKey("subtitle_portrait_vertical_offset_fraction")
     private val KEY_SUBTITLE_POSITION_LOCKED =
         booleanPreferencesKey("subtitle_position_locked")
-    //  [新增] 默认播放速度/记忆上次播放速度
+    // 默认播放速度/记忆上次播放速度
     private val KEY_DEFAULT_PLAYBACK_SPEED = floatPreferencesKey("default_playback_speed")
     private val KEY_REMEMBER_LAST_PLAYBACK_SPEED = booleanPreferencesKey("remember_last_playback_speed")
     private val KEY_LAST_PLAYBACK_SPEED = floatPreferencesKey("last_playback_speed")
@@ -1418,27 +1417,27 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_APP_FONT_DISPLAY_NAME = stringPreferencesKey("app_font_display_name")
     private val KEY_APP_UI_SCALE_PRESET = intPreferencesKey("app_ui_scale_preset")
     private val KEY_APP_DPI_OVERRIDE_PERCENT = intPreferencesKey("app_dpi_override_percent")
-    //  [新增] 应用图标 Key (Blue, Red, Green...)
+    // 应用图标 Key (Blue, Red, Green...)
     private val KEY_APP_ICON = androidx.datastore.preferences.core.stringPreferencesKey("app_icon_key")
     private val KEY_APP_ICON_APPEARANCE = intPreferencesKey("app_icon_appearance")
     private val KEY_APP_ICON_STYLE = stringPreferencesKey("app_icon_style")
     private val KEY_SETTINGS_ICON_GLYPHS = stringPreferencesKey("settings_icon_glyphs")
     private val KEY_APP_LINE_ICON_COLOR = intPreferencesKey("app_line_icon_color")
     private val KEY_APP_LIST_ITEM_STYLE = stringPreferencesKey("app_list_item_style")
-    //  [新增] 底部栏样式 (true=悬浮, false=贴底)
+    // 底部栏样式 (true=悬浮, false=贴底)
     private val KEY_BOTTOM_BAR_FLOATING = booleanPreferencesKey("bottom_bar_floating")
     private val KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED =
         booleanPreferencesKey("navigation_icon_cross_scale_enabled")
-    //  [新增] 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
+    // 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
     private val KEY_BOTTOM_BAR_LABEL_MODE = intPreferencesKey("bottom_bar_label_mode")
-    //  [新增] 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
+    // 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
     private val KEY_TOP_TAB_LABEL_MODE = intPreferencesKey("top_tab_label_mode")
     private val KEY_PARTITION_SIDE_RAIL_ON_RIGHT = booleanPreferencesKey("partition_side_rail_on_right")
     private val KEY_HIDE_TOP_TABS = booleanPreferencesKey("hide_top_tabs")
     private val KEY_HOME_TOP_RIGHT_ACTION = intPreferencesKey("home_top_right_action")
     private val KEY_HOME_AVATAR_DRAWER_ENABLED = booleanPreferencesKey("home_avatar_drawer_enabled")
     private val KEY_HOME_TOP_TAB_SWIPE_DRAWER_ENABLED = booleanPreferencesKey("home_top_tab_swipe_drawer_enabled")
-    //  [新增] 顶部标签自定义 - 顺序和可见性
+    // 顶部标签自定义 - 顺序和可见性
     private val KEY_TOP_TAB_ORDER = stringPreferencesKey("top_tab_order")
     private val KEY_TOP_TAB_VISIBLE_TABS = stringPreferencesKey("top_tab_visible_tabs")
     //  搜索结果页分类栏顺序（SearchType.value 逗号分隔）
@@ -1461,7 +1460,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("dynamic_top_actions_collapsed")
     private val KEY_LIVE_FAVORITE_TAGS = stringPreferencesKey("live_favorite_tags")
     
-    //  [新增] 开屏壁纸
+    // 开屏壁纸
     private val KEY_SPLASH_WALLPAPER_URI = stringPreferencesKey("splash_wallpaper_uri")
     private val KEY_SPLASH_WALLPAPER_HISTORY = stringPreferencesKey("splash_wallpaper_history")
     private val KEY_SPLASH_RANDOM_POOL_URIS = stringPreferencesKey("splash_random_pool_uris")
@@ -1484,7 +1483,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private const val SPLASH_PREFS_KEY_SCALE_MOBILE = "scale_mobile"
     private const val SPLASH_PREFS_KEY_SCALE_TABLET = "scale_tablet"
 
-    //  [New] 解锁高画质 (Bypass client-side checks) - REVERTED
+    // 解锁高画质 (Bypass client-side checks) - REVERTED
     // private val KEY_UNLOCK_HIGH_QUALITY = booleanPreferencesKey("unlock_high_quality")
     
     object BottomBarLabelMode {
@@ -1508,7 +1507,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private const val DEFAULT_TOP_TAB_VISIBLE = "RECOMMEND,FOLLOW,POPULAR,LIVE,GAME"
     private const val DEFAULT_DYNAMIC_TAB_VISIBLE = "all,video,pgc,article"
     private const val DEFAULT_DYNAMIC_TAB_ORDER = "all,video,pgc,article"
-    //  [新增] 模糊效果开关
+    // 模糊效果开关
     private val KEY_HEADER_BLUR_ENABLED = booleanPreferencesKey("header_blur_enabled")
     private val KEY_HOME_HEADER_BLUR_MODE = intPreferencesKey("home_header_blur_mode")
     private val KEY_HEADER_COLLAPSE_ENABLED = booleanPreferencesKey("header_collapse_enabled")
@@ -1541,16 +1540,16 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private fun resolveLiquidGlassMasterEnabled(preferences: Preferences): Boolean =
         preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: DEFAULT_LIQUID_GLASS_MASTER_ENABLED
     
-    //  [新增] 模糊强度 (ULTRA_THIN, THIN, THICK)
+    // 模糊强度 (ULTRA_THIN, THIN, THICK)
     private val KEY_BLUR_INTENSITY = stringPreferencesKey("blur_intensity")
     //  [合并] 首页展示模式 (0=Grid, 1=Story, 2=Glass)
     private val KEY_DISPLAY_MODE = intPreferencesKey("display_mode")
     // 屏幕显示模式：0 表示交还系统自动选择，其余值对应 Display.Mode.modeId。
     private val KEY_SCREEN_DISPLAY_MODE_ID = intPreferencesKey("screen_display_mode_id")
-    //  [新增] 网格列数 (0=Auto)
+    // 网格列数 (0=Auto)
     private val KEY_GRID_COLUMN_COUNT = intPreferencesKey("grid_column_count")
     private val KEY_GRID_COLUMN_COUNT_WIDE_PORTRAIT = intPreferencesKey("grid_column_count_wide_portrait")
-    //  [新增] 窄屏（折叠屏外屏/手机竖屏）独立列数记忆，与宽屏（内屏/平板）的
+    // 窄屏（折叠屏外屏/手机竖屏）独立列数记忆，与宽屏（内屏/平板）的
     //  KEY_GRID_COLUMN_COUNT 互不影响；0=Auto（外屏自动解析为 2 列）。
     private val KEY_GRID_COLUMN_COUNT_COMPACT = intPreferencesKey("grid_column_count_compact")
     private val KEY_GRID_COLUMN_CUSTOMIZATION_ENABLED =
@@ -1566,9 +1565,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("home_hero_carousel_enabled")
     private val KEY_HOME_HERO_CAROUSEL_AUTOPLAY_ENABLED =
         booleanPreferencesKey("home_hero_carousel_autoplay_enabled")
-    //  [新增] 卡片动画开关
+    // 卡片动画开关
     private val KEY_CARD_ANIMATION_ENABLED = booleanPreferencesKey("card_animation_enabled")
-    //  [新增] 卡片过渡动画开关
+    // 卡片过渡动画开关
     private val KEY_CARD_TRANSITION_ENABLED = booleanPreferencesKey("card_transition_enabled")
     private val KEY_CARD_TRANSITION_METHOD = stringPreferencesKey("card_transition_method")
     private val KEY_CARD_REMOVAL_DISSOLVE_ENABLED = booleanPreferencesKey("card_removal_dissolve_enabled")
@@ -1593,7 +1592,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("live_keyboard_controls_enabled")
     private val KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED =
         booleanPreferencesKey("video_transition_realtime_blur_enabled")
-    //  [新增] 界面入场动画 master 开关(全 App 统一入场动效),默认开启
+    // 界面入场动画 master 开关(全 App 统一入场动效),默认开启
     private val KEY_GLOBAL_DRAG_FEEDBACK_ENABLED = booleanPreferencesKey("global_drag_feedback_enabled")
     private val KEY_EXTERNAL_DRAG_SHARE_ENABLED = booleanPreferencesKey("external_drag_share_enabled")
     private val KEY_UI_ENTRANCE_ANIMATION_ENABLED =
@@ -1617,7 +1616,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // 新 key：旧 key 的 false 是「已下线」的产物，不应被迁移成「用户主动关闭」。
     private val KEY_RUNTIME_VISUAL_GUARD_ENABLED =
         booleanPreferencesKey("runtime_visual_guard_enabled")
-    //  [新增] 视频卡片统计信息贴封面开关
+    // 视频卡片统计信息贴封面开关
     private val KEY_COMPACT_VIDEO_STATS_ON_COVER = booleanPreferencesKey("compact_video_stats_on_cover")
     private val KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER =
         booleanPreferencesKey("low_quality_home_cover_in_data_saver")
@@ -1663,7 +1662,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("progressive_top_blur_enabled")
     private val KEY_PROGRESSIVE_TOP_FADE_ENABLED =
         booleanPreferencesKey("progressive_top_fade_enabled")
-    //  [新增] 底栏自定义 - 顺序和可见性
+    // 底栏自定义 - 顺序和可见性
     private val KEY_BOTTOM_BAR_ORDER = stringPreferencesKey("bottom_bar_order")  // 逗号分隔的项目顺序
     private val KEY_BOTTOM_BAR_VISIBLE_TABS = stringPreferencesKey("bottom_bar_visible_tabs")  // 逗号分隔的可见项目
     private val KEY_BOTTOM_BAR_ITEM_COLORS = stringPreferencesKey("bottom_bar_item_colors")  //  格式: HOME:0,DYNAMIC:1,...
@@ -1701,7 +1700,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("image_preview_long_press_save_enabled")
     private val KEY_IMAGE_PREVIEW_3D_PAGE_ENABLED =
         booleanPreferencesKey("image_preview_3d_page_enabled")
-    //  [新增] 离开播放页后停止播放（优先于小窗/画中画模式）
+    // 离开播放页后停止播放（优先于小窗/画中画模式）
     private val KEY_STOP_PLAYBACK_ON_EXIT = booleanPreferencesKey("stop_playback_on_exit")
     private val KEY_BACKGROUND_PLAYBACK_ENABLED = booleanPreferencesKey("background_playback_enabled")
     private val KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED = booleanPreferencesKey("super_island_media_share_enabled")
@@ -2018,7 +2017,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
 
-    // --- Auto Play on Enter (Click to Play) ---
+    // Auto Play on Enter (Click to Play)
     private val KEY_CLICK_TO_PLAY = booleanPreferencesKey("click_to_play")
     private val KEY_RESUME_PLAYBACK_PROMPT_ENABLED = booleanPreferencesKey("resume_playback_prompt_enabled")
     private val KEY_SPACE_PLAYED_VIDEO_LOCATE_PROMPT_ENABLED =
@@ -2108,7 +2107,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
 
-    // --- Auto Play Next ---
+    // Auto Play Next
     private val KEY_RESILIENT_VIDEO_BUFFER = booleanPreferencesKey("resilient_video_buffer")
     private const val CACHE_KEY_RESILIENT_VIDEO_BUFFER = "resilient_video_buffer"
 
@@ -2331,12 +2330,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setAutoPlay(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_PLAY] = value }
-        // 🔧 [修复] 同步到 SharedPreferences，供同步读取使用
+        // 同步到 SharedPreferences，供同步读取使用
         context.getSharedPreferences("auto_play_cache", Context.MODE_PRIVATE)
             .edit().putBoolean("auto_play_enabled", value).apply()
     }
     
-    // 🔧 [修复] 同步读取自动播放设置（用于 VideoPlaybackViewModel）
+    // 同步读取自动播放设置（用于 VideoPlaybackViewModel）
     fun getAutoPlaySync(context: Context): Boolean {
         return context.getSharedPreferences("auto_play_cache", Context.MODE_PRIVATE)
             .getBoolean("auto_play_enabled", true)  // 默认开启
@@ -2444,7 +2443,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
 
-    // --- HW Decode ---
+    // HW Decode
     fun getHwDecode(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HW_DECODE] ?: true }
 
@@ -2624,7 +2623,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
 
-    // --- Theme Mode ---
+    // Theme Mode
     fun getThemeMode(context: Context): Flow<AppThemeMode> = context.settingsDataStore.data
         .map { preferences ->
             val modeInt = preferences[KEY_THEME_MODE] ?: AppThemeMode.FOLLOW_SYSTEM.value
@@ -2823,7 +2822,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- Dynamic Color ---
+    // Dynamic Color
     fun getDynamicColor(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
             resolveMd3ColorSourcePreference(
@@ -3075,7 +3074,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 触感反馈 ---
+    // --- 触感反馈 ---
     fun getHapticFeedbackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HAPTIC_FEEDBACK_ENABLED] ?: true } // 默认开启
         .distinctUntilChanged()
@@ -3143,7 +3142,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("show_continue_part_notice", value).apply()
     }
 
-    //  [新增] --- 手势灵敏度 (0.5 ~ 2.0, 默认 1.0) ---
+    // --- 手势灵敏度 (0.5 ~ 2.0, 默认 1.0) ---
     fun getGestureSensitivity(context: Context): Flow<Float> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_GESTURE_SENSITIVITY] ?: 1.0f }
 
@@ -3180,7 +3179,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 双击跳转秒数 ---
+    // --- 双击跳转秒数 ---
     fun getDoubleTapSeekEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_DOUBLE_TAP_SEEK_ENABLED] ?: false } // 新用户默认关闭，已保存用户不受影响
 
@@ -3531,7 +3530,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getPreferredPlayerVolumeSync(context: Context): Float =
         PlayerSettingsStore.getPreferredPlayerVolumeSync(context)
 
-    //  [新增] --- 主题色索引 (默认 0 = 经典蓝) ---
+    // --- 主题色索引 (默认 0 = 经典蓝) ---
     fun getThemeColorIndex(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> normalizeThemeColorIndex(preferences[KEY_THEME_COLOR_INDEX] ?: 0) }
 
@@ -3542,7 +3541,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
     
     
-    //  --- 首页展示模式 功能方法 ---
+    // 首页展示模式 功能方法
     
     fun getDisplayMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_DISPLAY_MODE] ?: 0 }
@@ -3562,7 +3561,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 网格列数 ---
+    // --- 网格列数 ---
     fun getGridColumnCount(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_GRID_COLUMN_COUNT] ?: 0 }
 
@@ -3677,7 +3676,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 卡片进场动画开关 ---
+    // --- 卡片进场动画开关 ---
     fun getCardAnimationEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_CARD_ANIMATION_ENABLED] ?: false }  // 默认关闭
 
@@ -3837,7 +3836,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 界面入场动画 master 开关(全 App 统一入场动效) ---
+    // --- 界面入场动画 master 开关(全 App 统一入场动效) ---
     fun getGlobalDragFeedbackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_GLOBAL_DRAG_FEEDBACK_ENABLED] ?: true }
         .distinctUntilChanged()
@@ -3957,7 +3956,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 视频卡片统计信息贴封面 ---
+    // --- 视频卡片统计信息贴封面 ---
     internal fun getVideoStatsOnCoverPreference(context: Context): Flow<Boolean?> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] }
 
@@ -4265,7 +4264,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 应用图标 ---
+    // --- 应用图标 ---
     fun getAppIcon(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> normalizeAppIconKey(preferences[KEY_APP_ICON]) }
 
@@ -4294,7 +4293,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
     
-    //  [新增] --- 开屏壁纸 ---
+    // --- 开屏壁纸 ---
     fun getSplashWallpaperUri(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SPLASH_WALLPAPER_URI] ?: "" }
 
@@ -4484,7 +4483,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return resolveAppIconAppearance(storedValue)
     }
 
-    //  [新增] --- 底部栏样式 ---
+    // --- 底部栏样式 ---
     fun getBottomBarFloating(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BOTTOM_BAR_FLOATING] ?: false }
 
@@ -4577,7 +4576,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_SHARE_INCLUDE_DEVICE_DEBUG] = value }
     }
     
-    //  [新增] --- 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
+    // --- 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
     fun getBottomBarLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BOTTOM_BAR_LABEL_MODE] ?: 0 }  // 默认图标+文字
 
@@ -4585,7 +4584,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_BOTTOM_BAR_LABEL_MODE] = value }
     }
 
-    //  [新增] --- 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
+    // --- 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
     fun getTopTabLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_TOP_TAB_LABEL_MODE] ?: TopTabLabelMode.TEXT_ONLY }
 
@@ -4654,7 +4653,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 顶部标签顺序配置 ---
+    // --- 顶部标签顺序配置 ---
     fun getTopTabOrder(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
         val orderString = prefs[KEY_TOP_TAB_ORDER] ?: DEFAULT_TOP_TAB_ORDER
         orderString.split(",").filter { it.isNotBlank() }
@@ -4673,7 +4672,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [新增] --- 顶部标签可见项配置 ---
+    // --- 顶部标签可见项配置 ---
     fun getTopTabVisibleTabs(context: Context): Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->
         val tabsString = prefs[KEY_TOP_TAB_VISIBLE_TABS] ?: DEFAULT_TOP_TAB_VISIBLE
         tabsString.split(",").filter { it.isNotBlank() }.toSet()
@@ -4853,7 +4852,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    //  [新增] --- 搜索框模糊效果 ---
+    // --- 搜索框模糊效果 ---
     fun getHeaderBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
             val mode = resolveHomeHeaderBlurModePreference(
@@ -4985,7 +4984,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
     
-    //  [新增] --- 底栏模糊效果 ---
+    // --- 底栏模糊效果 ---
     fun getBottomBarBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] ?: false }
         .distinctUntilChanged()
@@ -5122,12 +5121,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    //  [修复] --- 模糊强度 (THIN, THICK, APPLE_DOCK) ---
+    // --- 模糊强度 (THIN, THICK, APPLE_DOCK) ---
     fun getBlurIntensity(context: Context): Flow<BlurIntensity> = context.settingsDataStore.data
         .map { preferences ->
             when (preferences[KEY_BLUR_INTENSITY]) {
                 "THICK" -> BlurIntensity.THICK
-                "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK  //  修复：添加 APPLE_DOCK 支持
+                "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK  // 添加 APPLE_DOCK 支持
                 else -> BlurIntensity.THIN  // 默认标准
             }
         }
@@ -5164,7 +5163,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }.toMap()
     }
 
-    //  [新增] 获取底栏项目颜色配置
+    // 获取底栏项目颜色配置
     fun getBottomBarItemColors(context: Context): Flow<Map<String, Int>> = context.settingsDataStore.data
         .map { preferences -> parseBottomBarItemColors(preferences[KEY_BOTTOM_BAR_ITEM_COLORS] ?: "") }
 
@@ -5177,7 +5176,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // ==========  弹幕设置 ==========
+    // 弹幕设置
     
     private const val DANMAKU_DEFAULTS_VERSION = 6
     // v4: restore navigation icon cross-scale as the default without resetting other visual choices.
@@ -5611,7 +5610,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .distinctUntilChanged()
     }
     
-    // --- 弹幕开关 ---
+    // 弹幕开关
     fun getDanmakuEnabled(
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
@@ -5661,7 +5660,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 弹幕字体大小 (0.3 ~ 2.0, 默认 1.0) ---
+    // 弹幕字体大小 (0.3 ~ 2.0, 默认 1.0)
     fun getDanmakuFontScale(
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
@@ -5680,7 +5679,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 弹幕速度 (0.5 ~ 3.0, 默认 1.0 适中) ---
+    // 弹幕速度 (0.5 ~ 3.0, 默认 1.0 适中)
     fun getDanmakuSpeed(
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
@@ -5945,7 +5944,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 弹幕类型过滤 (true=显示/不屏蔽) ---
+    // 弹幕类型过滤 (true=显示/不屏蔽)
     fun getDanmakuAllowScroll(
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
@@ -5969,7 +5968,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 弹幕智能云屏蔽等级 (0=关闭, 1~10) ---
+    // 弹幕智能云屏蔽等级 (0=关闭, 1~10)
     fun getDanmakuWeightFilterLevel(context: Context): Flow<Int> =
         context.settingsDataStore.data.map { preferences ->
             (preferences[KEY_DANMAKU_WEIGHT_FILTER_LEVEL] ?: 0).coerceIn(0, 11)
@@ -6201,7 +6200,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 弹幕合并重复 (默认开启) ---
+    // 弹幕合并重复 (默认开启)
     fun getDanmakuMergeDuplicates(
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
@@ -6348,7 +6347,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // ==========  推荐流 API 类型 ==========
+    // 推荐流 API 类型
     
     private val KEY_FEED_API_TYPE = intPreferencesKey("feed_api_type")
     private val KEY_FEED_SOURCES = stringPreferencesKey("feed_sources")
@@ -6447,7 +6446,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return decodeFeedSources(raw, legacyValue?.let(FeedApiType::fromValue))
     }
     
-    // --- 推荐流类型设置（兼容旧调用方） ---
+    // 推荐流类型设置（兼容旧调用方）
     fun getFeedApiType(context: Context): Flow<FeedApiType> =
         getFeedSources(context).map(::deriveLegacyFeedApiType)
 
@@ -6459,7 +6458,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getFeedApiTypeSync(context: Context): FeedApiType =
         deriveLegacyFeedApiType(getFeedSourcesSync(context))
 
-    // --- 时间线增量刷新开关 ---
+    // 时间线增量刷新开关
     fun getIncrementalTimelineRefresh(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_INCREMENTAL_TIMELINE_REFRESH] ?: false }
 
@@ -6491,14 +6490,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return normalizeHomeRefreshCount(value)
     }
 
-    // ==========  实验性功能 ==========
+    // 实验性功能
     
     private val KEY_AUTO_1080P = booleanPreferencesKey("exp_auto_1080p")
     private val KEY_AUTO_SKIP_OP_ED = booleanPreferencesKey("exp_auto_skip_op_ed")
     private val KEY_PREFETCH_VIDEO = booleanPreferencesKey("exp_prefetch_video")
     private val KEY_DOUBLE_TAP_LIKE = booleanPreferencesKey("exp_double_tap_like")
     
-    // --- 已登录用户默认 1080P ---
+    // 已登录用户默认 1080P
     fun getAuto1080p(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_AUTO_1080P] ?: true }  // 默认开启
 
@@ -6506,7 +6505,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_1080P] = value }
     }
     
-    // --- 自动跳过片头片尾 ---
+    // 自动跳过片头片尾
     fun getAutoSkipOpEd(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_AUTO_SKIP_OP_ED] ?: false }
 
@@ -6514,7 +6513,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_SKIP_OP_ED] = value }
     }
     
-    // --- 预加载下一个视频 ---
+    // 预加载下一个视频
     fun getPrefetchVideo(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_PREFETCH_VIDEO] ?: false }
 
@@ -6522,7 +6521,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_PREFETCH_VIDEO] = value }
     }
     
-    // --- 双击点赞 ---
+    // 双击点赞
     fun getDoubleTapLike(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_DOUBLE_TAP_LIKE] ?: true }  // 默认开启
 
@@ -6530,7 +6529,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_DOUBLE_TAP_LIKE] = value }
     }
     
-    // ========== 📱 竖屏全屏设置 ==========
+    // 竖屏全屏设置
     
     private val KEY_PORTRAIT_FULLSCREEN_ENABLED = booleanPreferencesKey("portrait_fullscreen_enabled")
     private val KEY_AUTO_PORTRAIT_FULLSCREEN = booleanPreferencesKey("auto_portrait_fullscreen")
@@ -6545,8 +6544,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     @Volatile
     private var cachedVerticalVideoRatio: Float = 1.0f
     
-    // --- 竖屏全屏功能开关 (默认开启) ---
-    // [New] Easter Egg: Enable Auto Jump after Triple Action
+    // 竖屏全屏功能开关 (默认开启)
+    // Easter Egg: Enable Auto Jump after Triple Action
     private val KEY_TRIPLE_JUMP_ENABLED = booleanPreferencesKey("triple_jump_enabled")
 
     fun getTripleJumpEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -6556,7 +6555,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_TRIPLE_JUMP_ENABLED] = value }
     }
 
-    // --- 订阅文章阅读字号 (0=小 1=标准 2=大) ---
+    // 订阅文章阅读字号 (0=小 1=标准 2=大)
     private val KEY_SUBSCRIPTION_ARTICLE_FONT_SCALE = intPreferencesKey("subscription_article_font_scale")
 
     private val KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_ENABLED =
@@ -6571,7 +6570,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- RSS 阅读独立壁纸与回顾板块 ---
+    // RSS 阅读独立壁纸与回顾板块
     private val KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_URI =
         stringPreferencesKey("subscription_article_wallpaper_uri")
     private val KEY_SUBSCRIPTION_RECAP_ENABLED =
@@ -6613,7 +6612,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_PORTRAIT_FULLSCREEN_ENABLED] = value }
     }
     
-    // --- 竖屏视频自动进入全屏 (默认关闭) ---
+    // 竖屏视频自动进入全屏 (默认关闭)
     fun getAutoPortraitFullscreen(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_AUTO_PORTRAIT_FULLSCREEN] ?: false }
 
@@ -6675,7 +6674,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     
     fun getCurrentVerticalVideoRatio(): Float = cachedVerticalVideoRatio
 
-    // --- 竖屏视频判断比例 (高度/宽度 > ratio 视为竖屏，默认 1.0) ---
+    // 竖屏视频判断比例 (高度/宽度 > ratio 视为竖屏，默认 1.0)
     fun getVerticalVideoRatio(context: Context): Flow<Float> = context.settingsDataStore.data
         .map { preferences ->
             (preferences[KEY_VERTICAL_VIDEO_RATIO] ?: 1.0f).coerceIn(0.8f, 1.5f).also {
@@ -6683,11 +6682,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             }
         }
 
-    // ========== 🔄 自动旋转设置 ==========
+    // 自动旋转设置
     
     private val KEY_AUTO_ROTATE_ENABLED = booleanPreferencesKey("auto_rotate_enabled")
     
-    // --- 自动横竖屏切换 (跟随手机传感器方向，默认关闭) ---
+    // 自动横竖屏切换 (跟随手机传感器方向，默认关闭)
     fun getAutoRotateEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_AUTO_ROTATE_ENABLED] ?: false }
     
@@ -6698,7 +6697,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("enabled", value).apply()
     }
 
-    // --- 横屏保持 (自动横竖屏进入横屏后不随倾斜回竖屏，仅手动退出，默认关闭) ---
+    // 横屏保持 (自动横竖屏进入横屏后不随倾斜回竖屏，仅手动退出，默认关闭)
     private val KEY_LANDSCAPE_HOLD_ENABLED = booleanPreferencesKey("landscape_hold_enabled")
 
     fun getLandscapeHoldEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -6713,12 +6712,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return prefs.getBoolean("enabled", false)
     }
     
-    // ========== 🌐 网络感知画质设置 ==========
+    // 网络感知画质设置
     
     private val KEY_WIFI_QUALITY = intPreferencesKey("wifi_default_quality")
 
     private val KEY_MOBILE_QUALITY = intPreferencesKey("mobile_default_quality")
-    //  [New] Video Codec & Audio Quality
+    // Video Codec & Audio Quality
     private val KEY_VIDEO_CODEC = stringPreferencesKey("video_codec_preference")
     private val KEY_VIDEO_SECOND_CODEC = stringPreferencesKey("video_second_codec_preference")
     private val KEY_AUDIO_QUALITY = intPreferencesKey("audio_quality_preference")
@@ -6726,7 +6725,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_KNOWN_COLLECTION_SUBSCRIPTION_IDS = stringPreferencesKey("known_collection_subscription_ids")
     private val KEY_COLLECTION_SORT_PREFERENCES = stringPreferencesKey("collection_sort_preferences")
     
-    // --- WiFi 默认画质 (默认 80 = 1080P) ---
+    // WiFi 默认画质 (默认 80 = 1080P)
     fun getWifiQuality(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_WIFI_QUALITY] ?: 80 }
 
@@ -6739,7 +6738,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         com.android.bilix.app.core.util.Logger.d("SettingsManager", " WiFi 画质已设置: $value (写入成功: $success)")
     }
     
-    // --- 流量默认画质 (默认 64 = 720P) ---
+    // 流量默认画质 (默认 64 = 720P)
     fun getMobileQuality(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_MOBILE_QUALITY] ?: 64 }
 
@@ -6856,7 +6855,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 🚀 自动最高画质 (开启后忽略上方设置，始终选择最高可用画质) ---
+    // 自动最高画质 (开启后忽略上方设置，始终选择最高可用画质)
     private val KEY_AUTO_HIGHEST_QUALITY = booleanPreferencesKey("auto_highest_quality")
     private val KEY_BILI_DIRECTED_TRAFFIC = booleanPreferencesKey("bili_directed_traffic")
     
@@ -6877,7 +6876,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean("auto_highest_quality", false)
     }
 
-    // --- B站定向流量支持（实验性）---
+    // B站定向流量支持（实验性）
     fun getBiliDirectedTrafficEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BILI_DIRECTED_TRAFFIC] ?: false }
 
@@ -6890,7 +6889,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         com.android.bilix.app.core.util.Logger.d("SettingsManager", "📶 B站定向流量支持: $value")
     }
 
-    // --- Video Codec Preference (Default: HEVC/hev1) ---
+    // Video Codec Preference (Default: HEVC/hev1)
     // Values: "avc1" (AVC), "hev1" (HEVC), "av01" (AV1)
     fun getVideoCodec(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_VIDEO_CODEC] ?: "hev1" }
@@ -6907,7 +6906,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getString("video_codec", "hev1") ?: "hev1"
     }
 
-    // --- Secondary Video Codec Preference (Default: AVC/avc1) ---
+    // Secondary Video Codec Preference (Default: AVC/avc1)
     fun getVideoSecondCodec(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_VIDEO_SECOND_CODEC] ?: "avc1" }
 
@@ -6922,7 +6921,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getString("video_second_codec", "avc1") ?: "avc1"
     }
 
-    // --- Audio Quality Preference (Default: 30280 = 192K) ---
+    // Audio Quality Preference (Default: 30280 = 192K)
     // Special Values: -1 (Auto/Highest)
     fun getAudioQuality(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> 
@@ -6944,7 +6943,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         com.android.bilix.app.core.util.Logger.d("SettingsManager", "📻 setAudioQuality SharedPrefs committed: $value, success=$result")
     }
 
-    // --- 评论默认排序 (2=最新,3=最热) ---
+    // 评论默认排序 (2=最新,3=最热)
     fun getCommentDefaultSortMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences ->
             val value = preferences[KEY_COMMENT_DEFAULT_SORT_MODE] ?: 3
@@ -7335,12 +7334,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // ==========  空降助手 (SponsorBlock) ==========
+    // 空降助手 (SponsorBlock)
     
     private val KEY_SPONSOR_BLOCK_ENABLED = booleanPreferencesKey("sponsor_block_enabled")
     private val KEY_SPONSOR_BLOCK_AUTO_SKIP = booleanPreferencesKey("sponsor_block_auto_skip")
     
-    // --- 空降助手开关 ---
+    // 空降助手开关
     fun getSponsorBlockEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SPONSOR_BLOCK_ENABLED] ?: false }  // 默认关闭
 
@@ -7354,7 +7353,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_SPONSOR_BLOCK_ENABLED] = value }
     }
     
-    // --- 自动跳过（true=自动跳过, false=显示提示按钮）---
+    // 自动跳过（true=自动跳过, false=显示提示按钮）
     fun getSponsorBlockAutoSkip(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SPONSOR_BLOCK_AUTO_SKIP] ?: true }  // 默认自动跳过
 
@@ -7362,14 +7361,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_SPONSOR_BLOCK_AUTO_SKIP] = value }
     }
     
-    // ==========  崩溃追踪 (Crashlytics) ==========
+    // 崩溃追踪 (Crashlytics)
     
     private val KEY_CRASH_TRACKING_ENABLED = booleanPreferencesKey("crash_tracking_enabled")
     private val KEY_ENHANCED_DIAGNOSTIC_LOGGING_ENABLED =
         booleanPreferencesKey("enhanced_diagnostic_logging_enabled")
     // KEY_CRASH_TRACKING_CONSENT_SHOWN 已在顶部定义
     
-    // --- 崩溃追踪开关 ---
+    // 崩溃追踪开关
     fun getCrashTrackingEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_CRASH_TRACKING_ENABLED] ?: DEFAULT_CRASH_TRACKING_ENABLED }
 
@@ -7397,7 +7396,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("enabled", value).apply()
     }
 
-    // --- 增强诊断日志（默认关闭，用户主动开启）---
+    // 增强诊断日志（默认关闭，用户主动开启）
     fun getEnhancedDiagnosticLoggingEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { preferences ->
             preferences[KEY_ENHANCED_DIAGNOSTIC_LOGGING_ENABLED] ?: false
@@ -7414,7 +7413,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
     
-    // --- 崩溃追踪首次提示是否已显示 ---
+    // 崩溃追踪首次提示是否已显示
     fun getCrashTrackingConsentShown(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_CRASH_TRACKING_CONSENT_SHOWN] ?: false }
 
@@ -7422,12 +7421,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_CRASH_TRACKING_CONSENT_SHOWN] = value }
     }
     
-    // ==========  用户行为分析 (Analytics) ==========
+    // 用户行为分析 (Analytics)
     
     private val KEY_ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
     private val KEY_AUTO_CHECK_APP_UPDATE = booleanPreferencesKey("auto_check_app_update")
     
-    // --- Analytics 开关 (与崩溃追踪共享设置) ---
+    // Analytics 开关 (与崩溃追踪共享设置)
     fun getAnalyticsEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_ANALYTICS_ENABLED] ?: DEFAULT_ANALYTICS_ENABLED }
 
@@ -7438,7 +7437,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("enabled", value).apply()
     }
 
-    // ==========  应用更新 ==========
+    // 应用更新
     private val KEY_APP_UPDATE_CHANNEL = intPreferencesKey("app_update_channel")
     private val KEY_APP_UPDATE_MIRROR_ENABLED = booleanPreferencesKey("app_update_mirror_enabled")
     private val KEY_APP_UPDATE_MIRROR = stringPreferencesKey("app_update_mirror")
@@ -7465,7 +7464,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_CHECK_APP_UPDATE] = value }
     }
 
-    // --- 更新检测渠道（默认正式版，保留用户已保存的选择）---
+    // 更新检测渠道（默认正式版，保留用户已保存的选择）
     fun getAppUpdateChannel(context: Context): Flow<AppUpdateChannel> = context.settingsDataStore.data
         .map { preferences ->
             AppUpdateChannel.fromValue(preferences[KEY_APP_UPDATE_CHANNEL] ?: AppUpdateChannel.STABLE.value)
@@ -7510,7 +7509,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         GithubMirrorStore.save(context, updated.toAppUpdateMirrorPreference())
     }
     
-    // ==========  隐私无痕模式 ==========
+    // 隐私无痕模式
     
     private val KEY_PRIVACY_MODE_ENABLED = booleanPreferencesKey("privacy_mode_enabled")
     private val KEY_PRIVACY_CONTENT_AUTHENTICATION_ENABLED =
@@ -7526,7 +7525,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[KEY_LINK_PREVIEW_ENABLED] = enabled }
     }
 
-    // --- 不记录播放历史和搜索历史 ---
+    // 不记录播放历史和搜索历史
     fun getPrivacyModeEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_PRIVACY_MODE_ENABLED] ?: false }  // 默认关闭
 
@@ -7560,7 +7559,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean("enabled", false)
     }
 
-    // --- 进入收藏、历史等隐私内容前使用系统认证 ---
+    // 进入收藏、历史等隐私内容前使用系统认证
     fun getPrivacyContentAuthenticationEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_PRIVACY_CONTENT_AUTHENTICATION_ENABLED] ?: false }
 
@@ -7570,7 +7569,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // ==========  小窗播放模式 ==========
+    // 小窗播放模式
     
     private val KEY_MINI_PLAYER_MODE = intPreferencesKey("mini_player_mode")
     
@@ -7603,7 +7602,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 小窗模式设置 ---
+    // 小窗模式设置
     internal fun mapPlaybackPreferencesSettings(preferences: Preferences): PlaybackPreferencesSettings =
         PlaybackPreferencesSettings(
             miniPlayerMode = MiniPlayerMode.fromValue(preferences[KEY_MINI_PLAYER_MODE] ?: MiniPlayerMode.OFF.value),
@@ -8094,7 +8093,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // ==========  底栏显示模式 ==========
+    // 底栏显示模式
     
     private val KEY_BOTTOM_BAR_VISIBILITY_MODE = intPreferencesKey("bottom_bar_visibility_mode")
     
@@ -8114,7 +8113,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 底栏显示模式设置 ---
+    // 底栏显示模式设置
     fun getBottomBarVisibilityMode(context: Context): Flow<BottomBarVisibilityMode> = context.settingsDataStore.data
         .map { preferences -> 
             BottomBarVisibilityMode.fromValue(preferences[KEY_BOTTOM_BAR_VISIBILITY_MODE] ?: BottomBarVisibilityMode.ALWAYS_VISIBLE.value)
@@ -8126,7 +8125,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // ==========  下载路径设置 ==========
+    // 下载路径设置
     
     private val KEY_DOWNLOAD_PATH = stringPreferencesKey("download_path")
     private val KEY_DOWNLOAD_EXPORT_TREE_URI = stringPreferencesKey("download_export_tree_uri")
@@ -8274,7 +8273,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
     
     /**
-     * [修复] 同步获取自定义下载路径
+     * 同步获取自定义下载路径
      * 用于解决 DownloadManager 初始化竞态条件
      */
     fun getDownloadPathSync(context: Context): String? {
@@ -8317,7 +8316,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return File(baseDir, "downloads").absolutePath
     }
     
-    // ========== 📉 省流量模式 ==========
+    // 省流量模式
     
     private val KEY_DATA_SAVER_MODE = intPreferencesKey("data_saver_mode")
     
@@ -8337,7 +8336,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 省流量模式设置 ---
+    // 省流量模式设置
     fun getDataSaverMode(context: Context): Flow<DataSaverMode> = context.settingsDataStore.data
         .map { preferences -> 
             DataSaverMode.fromValue(preferences[KEY_DATA_SAVER_MODE] ?: DataSaverMode.MOBILE_ONLY.value)
@@ -8367,7 +8366,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return DataSaverState.get(context).active.value
     }
     
-    //  [新增] --- 底栏顺序配置 ---
+    // --- 底栏顺序配置 ---
     // 默认顺序: HOME,DYNAMIC,HISTORY,PROFILE
     fun getBottomBarOrder(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
         val orderString = prefs[KEY_BOTTOM_BAR_ORDER] ?: DEFAULT_BOTTOM_BAR_ORDER
@@ -8387,7 +8386,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    //  [新增] --- 底栏可见项配置 ---
+    // --- 底栏可见项配置 ---
     // 默认可见: HOME,DYNAMIC,HISTORY,PROFILE
     // 可选项: HOME,DYNAMIC,HISTORY,PROFILE,FAVORITE,LIVE,WATCHLATER
     fun getBottomBarVisibleTabs(context: Context): Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->
@@ -8432,11 +8431,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun clearBottomBarItemLabels(context: Context) =
         NavigationSettingsStore.clearBottomBarItemLabels(context)
     
-    // ==========  彩蛋设置 ==========
+    // 彩蛋设置
     
     private val KEY_EASTER_EGG_ENABLED = booleanPreferencesKey("easter_egg_enabled")
     
-    // --- 彩蛋功能开关（控制下拉刷新趣味提示等）---
+    // 彩蛋功能开关（控制下拉刷新趣味提示等）
     fun getEasterEggEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_EASTER_EGG_ENABLED] ?: false }  // 默认关闭
 
@@ -8453,7 +8452,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean("enabled", false)  // 默认关闭
     }
     
-    // ==========  播放器设置 ==========
+    // 播放器设置
     
     private val KEY_SWIPE_HIDE_PLAYER = booleanPreferencesKey("swipe_hide_player")
     private val KEY_PORTRAIT_PLAYER_COLLAPSE_MODE = intPreferencesKey("portrait_player_collapse_mode")
@@ -8551,7 +8550,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return resolvePortraitPlayerCollapseModePreference(rawMode, legacySwipeHide) != PortraitPlayerCollapseMode.OFF
     }
     
-    // --- 播放器滚动缩小方向策略 ---
+    // 播放器滚动缩小方向策略
     fun getPortraitPlayerCollapseMode(context: Context): Flow<PortraitPlayerCollapseMode> =
         context.settingsDataStore.data.map { preferences ->
             resolvePortraitPlayerCollapseModePreference(
@@ -8570,7 +8569,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 播放器缩小后自动暂停（默认开启） ---
+    // 播放器缩小后自动暂停（默认开启）
     fun getPauseOnPlayerCollapseEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { preferences ->
             preferences[KEY_PAUSE_ON_PLAYER_COLLAPSE] ?: true
@@ -8590,7 +8589,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 竖屏上滑进入全屏（默认开启） ---
+    // 竖屏上滑进入全屏（默认开启）
     fun getPortraitSwipeToFullscreenEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_PORTRAIT_SWIPE_TO_FULLSCREEN] ?: true }
 
@@ -8598,7 +8597,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_PORTRAIT_SWIPE_TO_FULLSCREEN] = value }
     }
 
-    // --- 中部滑动切换全屏（默认开启） ---
+    // 中部滑动切换全屏（默认开启）
     fun getCenterSwipeToFullscreenEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_CENTER_SWIPE_TO_FULLSCREEN] ?: true }
 
@@ -8606,7 +8605,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_CENTER_SWIPE_TO_FULLSCREEN] = value }
     }
 
-    // --- 固定秒数滑动调进度（默认开启） ---
+    // 固定秒数滑动调进度（默认开启）
     fun getFullscreenSwipeSeekEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_FULLSCREEN_SWIPE_SEEK_ENABLED] ?: true }
 
@@ -9236,7 +9235,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      */
 
     
-    // ========== 📱 平板导航模式 ==========
+    // 平板导航模式
     
     private val KEY_TABLET_NAVIGATION_MODE = booleanPreferencesKey("tablet_use_sidebar")
     private val KEY_VIDEO_COMPANION_ENABLED = booleanPreferencesKey("video_companion_enabled")
@@ -9391,7 +9390,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         NavigationSettingsStore.setFullScreenSwipeBackEnabled(context, enabled)
     }
     
-    // ========== [问题12] 视频操作按钮可见性 ==========
+    // [问题12] 视频操作按钮可见性
     
     private val KEY_HIDE_TRIPLE_BUTTON = booleanPreferencesKey("hide_triple_button")
     private val KEY_HIDE_CACHE_BUTTON = booleanPreferencesKey("hide_cache_button")
@@ -9424,7 +9423,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // ========== [问题3] 动态页布局方向 ==========
+    // [问题3] 动态页布局方向
     
     private val KEY_DYNAMIC_PAGE_LAYOUT_DIRECTION = intPreferencesKey("dynamic_page_layout_direction")
     
@@ -9453,7 +9452,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // ========== [新增] 动态 Feed 布局模式（对齐 BiliPai dynamicsWaterfallFlow） ==========
+    // 动态 Feed 布局模式（对齐 BiliPai dynamicsWaterfallFlow）
 
     private val KEY_DYNAMIC_FEED_LAYOUT_MODE = intPreferencesKey("dynamic_feed_layout_mode")
 
@@ -9482,7 +9481,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // ========== [New] 个人中心自定义背景 ==========
+    // 个人中心自定义背景
 
     private val KEY_PROFILE_BG_URI = stringPreferencesKey("profile_bg_uri")
     private val KEY_PROFILE_BG_USE_SKIN = booleanPreferencesKey("profile_bg_use_skin")

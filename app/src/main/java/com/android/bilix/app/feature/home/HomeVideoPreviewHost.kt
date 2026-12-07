@@ -36,7 +36,7 @@ internal fun HomeVideoPreviewHost(
         onDismiss = { pendingVideoShare.value = null },
     )
 
-    // [Feature] Video Preview Overlay with Animation
+    // Video Preview Overlay with Animation
     androidx.compose.animation.AnimatedVisibility(
         visible = targetVideoItemState.value != null,
         enter = fadeIn(tween(overlayMotionSpec.previewOverlayFadeDurationMillis)) + scaleIn(

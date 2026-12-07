@@ -1,4 +1,3 @@
-// 文件路径: core/plugin/PluginStore.kt
 package com.android.bilix.app.core.plugin
 
 import android.content.Context

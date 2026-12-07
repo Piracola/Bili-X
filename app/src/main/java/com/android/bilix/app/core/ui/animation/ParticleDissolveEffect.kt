@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
-// ==================== iOS 风格抖动效果系统 ====================
+// iOS 风格抖动效果系统
 
 object DissolveAnimationManager {
     private val _isAnyCardDissolving = mutableStateOf(false)
@@ -109,7 +109,7 @@ fun Modifier.jiggleOnDissolve(
     enabled: Boolean = true,
     isCurrentCardDissolving: Boolean = false
 ): Modifier {
-    // 🚀 [性能优化] 提前检查是否需要抖动，避免不必要的状态读取和动画创建
+    // 提前检查是否需要抖动，避免不必要的状态读取和动画创建
     if (!enabled) return this
     val animationGate = com.android.bilix.app.core.ui.rememberDecorativeAnimationGate()
     val observedModifier = this.then(animationGate.modifier)
@@ -155,7 +155,7 @@ fun Modifier.jiggleOnDissolve(
     }
 }
 
-// ==================== Particle dissolve effect ====================
+// Particle dissolve effect
 
 @Composable
 fun DissolvableVideoCard(

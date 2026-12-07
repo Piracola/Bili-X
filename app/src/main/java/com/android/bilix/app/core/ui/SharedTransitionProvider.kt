@@ -59,7 +59,7 @@ fun SharedTransitionProvider(
     content: @Composable () -> Unit
 ) {
     SharedTransitionLayout(
-        modifier = Modifier.fillMaxSize()  // 📐 [修复] 确保在平板上填充整个屏幕
+        modifier = Modifier.fillMaxSize()  // 确保在平板上填充整个屏幕
     ) {
         val sharedTransitionScope = if (enabled) this else null
         CompositionLocalProvider(

@@ -1,4 +1,3 @@
-// 文件路径: core/plugin/json/JsonPluginManager.kt
 package com.android.bilix.app.core.plugin.json
 
 import com.android.bilix.app.core.network.buildAppDns
@@ -218,7 +217,7 @@ object JsonPluginManager {
         }
     }
 
-    // ============ 过滤方法 ============
+    // 过滤方法
 
     @androidx.compose.runtime.Immutable
     data class FilterFeedbackEvent(
@@ -433,7 +432,7 @@ object JsonPluginManager {
         return null
     }
 
-    // ============ 私有方法 ============
+    // 私有方法
 
     private fun fetchPluginFromUrl(normalizedUrl: String): Result<JsonRulePlugin> {
         validateImportUrl(normalizedUrl).onFailure { return Result.failure(it) }

@@ -43,7 +43,7 @@ import java.security.MessageDigest
  */
 abstract class BasePlayerViewModel : ViewModel() {
     
-    // ========== 播放器引用 ==========
+    // 播放器引用
     protected var exoPlayer: ExoPlayer? = null
     
     /**
@@ -75,7 +75,7 @@ abstract class BasePlayerViewModel : ViewModel() {
         exoPlayer?.seekTo(position)
     }
     
-    // ========== 空降助手 (SponsorBlock) ==========
+    // 空降助手 (SponsorBlock)
     
     private val _currentSponsorSegment = MutableStateFlow<SponsorSegment?>(null)
     val currentSponsorSegment: StateFlow<SponsorSegment?> = _currentSponsorSegment.asStateFlow()
@@ -166,7 +166,7 @@ abstract class BasePlayerViewModel : ViewModel() {
 
     protected open fun onSponsorPlaybackFeedback(message: String) = Unit
 
-    // ========== DASH 视频播放 ==========
+    // DASH 视频播放
     
     /**
      * 播放 DASH 格式视频（视频+音频分离）
@@ -210,7 +210,7 @@ abstract class BasePlayerViewModel : ViewModel() {
             }
         }
         
-        //  [修复] 使用 resetPosition=false 减少切换时的闪烁
+        // 使用 resetPosition=false 减少切换时的闪烁
         player.setMediaSource(finalSource, /* resetPosition = */ resetPlayer)
         player.playWhenReady = playWhenReady
         player.prepare()
@@ -349,7 +349,7 @@ abstract class BasePlayerViewModel : ViewModel() {
         player.playWhenReady = true
     }
     
-    // ========== 弹幕数据 ==========
+    // 弹幕数据
     
     private val _danmakuData = MutableStateFlow<ByteArray?>(null)
     val danmakuData: StateFlow<ByteArray?> = _danmakuData.asStateFlow()
@@ -367,7 +367,7 @@ abstract class BasePlayerViewModel : ViewModel() {
         }
     }
     
-    // ========== 生命周期 ==========
+    // 生命周期
     
     override fun onCleared() {
         resetSponsorState()
