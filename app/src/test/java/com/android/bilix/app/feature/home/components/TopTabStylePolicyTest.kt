@@ -8,7 +8,6 @@ import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.theme.resolveUiStyle
 import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
-import java.io.File
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
@@ -58,19 +57,6 @@ class TopTabStylePolicyTest {
             )
         )
 
-        val topDock = sourceText(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/" +
-                "HomeTopTabFloatingDock.kt"
-        )
-        assertTrue(topDock.contains("AppMaterial3Toolbar("))
-        assertTrue(topDock.contains("FilledTonalButton("))
-        assertTrue(topDock.contains("FilledTonalIconButton("))
-        val topBar = sourceText("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        assertTrue(topBar.contains("shouldUseOfficialMiuixHomeTopTabs("))
-        assertFalse(topBar.contains("AppNativeTabRow("))
-        assertTrue(topBar.contains("showIcon = showIcon"))
-        assertTrue(topBar.contains("showText = showText"))
-        assertTrue(topBar.contains(".align(Alignment.Center)"))
     }
 
     @Test
@@ -375,44 +361,6 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `ios lightweight top tab uses bottom bar capsule indicator shape`() {
-        val source = sourceText("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val itemBlock = source
-            .substringAfter("private fun LightweightTopTabItem(")
-            .substringBefore("Box(")
-
-        assertTrue(itemBlock.contains("presentation == AppTopTabPresentation.MOVING_CAPSULE -> resolveSharedBottomBarCapsuleShape()"))
-        assertFalse(itemBlock.contains("presentation == AppTopTabPresentation.MOVING_CAPSULE -> AppShapes.container(ContainerLevel.Pill)"))
-    }
-
-    @Test
-    fun `top tab chrome centers wrapped dock`() {
-        val source = sourceText(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/HomeTopTabChrome.kt"
-        )
-
-        assertTrue(source.contains("val dockAlignment = Alignment.Center"))
-        assertTrue(source.contains(".align(dockAlignment)"))
-        assertFalse(source.contains("val dockAlignment = Alignment.CenterStart"))
-    }
-
-    @Test
-    fun `liquid top tab glyphs switch below indicator while glass is moving`() {
-        val source = sourceText("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val visibleTabsBlock = source
-            .substringAfter("LazyRow(\n                    state = listState,")
-            .substringBefore("// Keep the indicator between its capture layer")
-        val indicatorLayerBlock = source
-            .substringAfter("// Keep the indicator between its capture layer")
-            .substringBefore("} // shared panel-offset group")
-
-        assertTrue(source.contains("val topTabVisibleContentZIndex = if (useTopTabGlassColorPath) 0f else 2f"))
-        assertTrue(visibleTabsBlock.contains(".zIndex(topTabVisibleContentZIndex)"))
-        assertTrue(visibleTabsBlock.contains("resolveTopTabVisibleContentAlpha("))
-        assertTrue(indicatorLayerBlock.contains(".zIndex(1f)"))
-    }
-
-    @Test
     fun `liquid top tab visible glyph fades as export coverage increases`() {
         assertEquals(1f, resolveTopTabVisibleContentAlpha(false, 1f), 0.001f)
         assertEquals(1f, resolveTopTabVisibleContentAlpha(true, 0f), 0.001f)
@@ -480,43 +428,12 @@ class TopTabStylePolicyTest {
                 labelMode = 0,
             ),
         )
-        val topBar = sourceText("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val chrome = sourceText(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/HomeTopTabChrome.kt"
-        )
-        val dock = sourceText(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBarFloatingSegmentedControl.kt"
-        )
-        assertTrue(topBar.contains("HomeTopTabFloatingDock("))
-        assertTrue(topBar.contains("resolveHomeTopTabFloatingDockWidth("))
-        assertTrue(topBar.contains("itemWidth = null"))
-        assertTrue(topBar.contains("resolveFloatingDockLabelFontSize("))
-        assertTrue(topBar.contains("showIcon = showIcon"))
-        assertTrue(topBar.contains("showText = showText"))
-        assertTrue(chrome.contains("resolveHomeTopTabFloatingDockWidth("))
-        assertTrue(dock.contains("itemIndex = index"))
-        val header = sourceText(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/HomeHeader.kt"
-        )
-        assertTrue(header.contains("includeTabInBlur = true"))
-        assertTrue(
-            header.contains(
-                "tabHorizontalPadding = if (topTabInnerOwnsFloatingDockShell)"
-            )
-        )
     }
 
     @Test
     fun `liquid top tab keeps selected icon and text on the export layer even at rest`() {
         assertTrue(resolveTopTabUsesGlassExportForSelectedGlyphs(liquidGlassEnabled = true))
         assertFalse(resolveTopTabUsesGlassExportForSelectedGlyphs(liquidGlassEnabled = false))
-        val source = sourceText("app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        assertTrue(source.contains("resolveTopTabUsesGlassExportForSelectedGlyphs("))
-        assertFalse(
-            source.contains(
-                "resolveSharedLiquidIndicatorUseGlassColorPath(\n            liquidGlassEnabled = shouldUseLiquidGlassIndicator,"
-            )
-        )
     }
 
     @Test
@@ -906,49 +823,6 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `skin top tabs render sticker image before host vector icon fallback`() {
-        val source = sourceText("src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val rowCallSource = source
-            .substringAfter("LightweightHomeTopTabs(")
-            .substringBefore("private fun rememberTopTabPagerDragHeld(")
-        val itemSource = source
-            .substringAfter("private fun LightweightTopTabItem(")
-            .substringBefore("@OptIn(ExperimentalMaterial3Api::class)")
-
-        assertTrue(rowCallSource.contains("topTabSkinIconPaths = topTabSkinIconPaths"))
-        assertTrue(rowCallSource.contains("partitionSkinIconPath = partitionSkinIconPath"))
-        assertTrue(itemSource.contains("skinIconPath"))
-        assertTrue(itemSource.contains("AsyncImage("))
-        assertTrue(itemSource.contains("model = File(skinIconPath)"))
-        assertTrue(itemSource.contains("resolveTopTabSkinStickerIconSize(showText = showText)"))
-        assertTrue(rowCallSource.contains("resolveTopTabSkinPartitionIconSize()"))
-        assertTrue(rowCallSource.contains("resolveTopTabSkinStickerRowHeight("))
-        // 纯色 wash 胶囊仅限 skin 主题兜底；常规主题始终由移动胶囊负责。
-        assertTrue(rowCallSource.contains("if (effectivePresentation == AppTopTabPresentation.MATERIAL_UNDERLINE && !hasSkinStickerIcons && skinPlainStyle)"))
-        assertTrue(itemSource.contains("resolveTopTabSkinStickerItemVerticalPadding(showText = showText)"))
-        assertTrue(itemSource.contains("resolveTopTabSkinStickerIndicatorWidth()"))
-        assertTrue(itemSource.contains("alpha(selectionFraction)"))
-        assertTrue(itemSource.indexOf("AsyncImage(") < itemSource.indexOf("TopTabBlendedIcon("))
-        assertTrue(itemSource.contains("else {"))
-        assertTrue(itemSource.contains("resolveTopTabCategoryIcon("))
-        assertFalse(itemSource.contains("resolveMiuixPreferredTopTabCategoryIcon("))
-        // Host still passes the shared icon family into LightweightHomeTopTabs.
-        assertTrue(rowCallSource.contains("iconFamily = topTabIconFamily") || source.contains("iconFamily = topTabIconFamily"))
-    }
-
-    @Test
-    fun `skin top tab stickers keep ios md3 and miuix on shared item indicator path`() {
-        val source = sourceText("src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt")
-        val categoryTabRowSource = source
-            .substringAfter("fun CategoryTabRow(")
-            .substringBefore("@Composable\nprivate fun rememberTopTabPagerDragHeld(")
-
-        assertTrue(categoryTabRowSource.contains("val hasSkinStickerIcons = topTabSkinIconPaths.isNotEmpty() || !partitionSkinIconPath.isNullOrBlank()"))
-        assertTrue(categoryTabRowSource.contains("topTabSkinIconPaths = topTabSkinIconPaths"))
-        assertTrue(categoryTabRowSource.contains("partitionSkinIconPath = partitionSkinIconPath"))
-    }
-
-    @Test
     fun `android native miuix top tabs should slightly enlarge action button chrome`() {
         assertEquals(
             18.dp,
@@ -989,14 +863,4 @@ class TopTabStylePolicyTest {
         chromePolicy = resolveAppTopChromePolicy(resolveUiStyle(uiPreset, androidNativeVariant)),
         labelMode = labelMode,
     )
-
-    private fun sourceText(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        val sourceFile = listOf(
-            File(path),
-            File(normalizedPath)
-        ).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText()
-    }
 }

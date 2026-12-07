@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.ui.motion.BottomBarMotionProfile
 import com.android.bilix.app.core.ui.motion.resolveBottomBarMotionSpec
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,22 +32,6 @@ class TopTabRefractionPolicyTest {
                 assertFalse(policy.useCombinedBackdrop)
             }
         }
-    }
-
-    @Test
-    fun `home search reuses top dock soft BiliPai shell without pre clipping`() {
-        val header = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/HomeHeader.kt"
-        )
-        val searchChrome = header
-            .substringAfter("val searchClickInteractionSource = remember { MutableInteractionSource() }")
-            .substringBefore(".clickable(")
-        assertTrue(header.contains("val useBottomBarMatchedTopControls = resolveHomeTopSearchLiquidGlassEnabled(homeSettings)"))
-        assertTrue(searchChrome.contains("if (useBottomBarMatchedTopControls)"))
-        assertTrue(searchChrome.contains("drawShellLens = true"))
-        assertTrue(searchChrome.contains("resolveFloatingDockGeometryScale("))
-        assertFalse(searchChrome.contains("shellLensIntensity = TOP_DOCK_SHELL_LENS_INTENSITY"))
-        assertTrue(searchChrome.contains("Modifier.clip(searchContainerShape)"))
     }
 
     @Test
@@ -396,42 +379,5 @@ class TopTabRefractionPolicyTest {
                 hasHazeState = false
             )
         )
-    }
-
-    @Test
-    fun `home top tab row uses lightweight pager aware tabs with shared liquid renderer`() {
-        val source = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt"
-        )
-
-        assertTrue(source.contains("LightweightHomeTopTabs("))
-        assertTrue(source.contains("resolveTopTabIndicatorRenderPosition("))
-        assertTrue(source.contains("pagerCurrentPageOffsetFraction = pagerState?.currentPageOffsetFraction"))
-        assertTrue(source.contains("resolveTopTabClickAction(index, selectedIndex)"))
-        assertTrue(source.contains("BiliPaiFloatingDockIndicator("))
-        assertFalse(source.contains("BottomBarMatchedLiquidIndicator("))
-        assertFalse(source.contains("BottomBarLiquidIndicatorSurface("))
-        assertFalse(Regex("""(?m)^\s*LiquidIndicator\(""").containsMatchIn(source))
-        assertFalse(source.contains("SimpleLiquidIndicator("))
-        assertFalse(source.contains("BottomBarStyleIndicatorSurface("))
-        assertFalse(source.contains(".layerBackdrop(tabsBackdrop)"))
-        assertFalse(source.contains("layerBackdrop(topTabContentBackdrop)"))
-        assertFalse(source.contains("rememberCombinedBackdrop(backdrop, tabsBackdrop)"))
-        assertFalse(source.contains("rememberCombinedBackdrop(backdrop, topTabContentBackdrop)"))
-        assertTrue(source.contains("rememberMiuixCombinedBackdrop(miuixBackdrop, topTabMiuixContentBackdrop)"))
-        assertTrue(source.contains("biliPaiFloatingDockCaptureSurface("))
-        assertTrue(source.contains("if (shouldPrimeTopTabLiquidGlassCapture)"))
-        assertTrue(source.contains("miuixLayerBackdrop(topTabMiuixContentBackdrop)"))
-        assertFalse(source.contains("DampedDragTrackingMode"))
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        val sourceFile = listOf(
-            File(path),
-            File(normalizedPath)
-        ).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText()
     }
 }

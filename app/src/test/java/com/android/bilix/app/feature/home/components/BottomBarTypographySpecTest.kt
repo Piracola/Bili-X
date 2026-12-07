@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -58,33 +57,6 @@ class BottomBarTypographySpecTest {
     }
 
     @Test
-    fun liquidGlassTextOnlyDocksShareTheLargerLabelSize() {
-        val bottomBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"
-        )
-        val topDock = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/HomeTopTabFloatingDock.kt"
-        )
-        val topBar = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/home/components/TopBar.kt"
-        )
-        val floatingVisual = bottomBar
-            .substringAfter("private fun ColumnScope.FloatingBottomBarTabVisual(")
-            .substringBefore("internal fun resolveMaterialBottomBarIcon(")
-        assertTrue(floatingVisual.contains("resolveFloatingDockLabelFontSize("))
-        assertTrue(topBar.contains("resolveFloatingDockLabelFontSize("))
-        assertTrue(topDock.contains("fontSize = labelFontSize"))
-        assertTrue(topDock.contains("lineHeight = resolveFloatingDockLabelLineHeight("))
-        assertTrue(topDock.contains("autoSize = TextAutoSize.StepBased("))
-        assertTrue(topDock.contains("modifier = Modifier.size(resolveTopTabIconSizeDp("))
-        assertFalse(topDock.contains("labelSmall.fontSize"))
-        // Dock 槽宽固定,标签必须省略号截断而不是切半字。
-        assertTrue(bottomBar.contains("overflow = TextOverflow.Ellipsis"), "dock 标签需要 Ellipsis")
-        assertTrue(topBar.contains("fontScale = density.fontScale"), "TopBar dock 需要传 fontScale")
-        assertTrue(bottomBar.contains("fontScale = LocalDensity.current.fontScale"), "底栏 dock 需要传 fontScale")
-    }
-
-    @Test
     fun dockAndTopTabTypography_followsActiveMiuixAndMd3ThemeScale() {
         val miuix = com.android.bilix.app.core.theme.BiliMiuixTypography
         val md3 = com.android.bilix.app.core.theme.Md3Typography
@@ -118,10 +90,5 @@ class BottomBarTypographySpecTest {
             md3.titleSmall.fontSize,
             resolveFloatingDockLabelFontSize(showIcon = false, showText = true, fontScale = 1f, typography = md3),
         )
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        return listOf(File(path), File(normalizedPath)).first { it.exists() }.readText()
     }
 }

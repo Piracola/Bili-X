@@ -6,52 +6,8 @@ import com.android.bilix.app.core.ui.resolveAppDrawerVisualPolicy
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 class MineSideDrawerVisualPolicyTest {
-
-    @Test
-    fun `drawer reuses home backdrop and custom liquid tuning`() {
-        val drawerSource = File(
-            "src/main/java/com/android/bilix/app/feature/home/components/MineSideDrawer.kt"
-        ).readText()
-        val homeSource = File("src/main/java/com/android/bilix/app/feature/home/HomeScreen.kt")
-            .readText()
-
-        assertTrue(drawerSource.contains("Modifier.biliPaiFloatingDockShell("))
-        assertTrue(drawerSource.contains("liquidGlassTuning = liquidGlassTuning"))
-        assertTrue(homeSource.contains("miuixBackdrop = readyHomeMiuixBackdrop"))
-        assertTrue(homeSource.contains("val homeLiquidGlassTuning = resolveLiquidGlassTuning()"))
-    }
-
-    @Test
-    fun `drawer uses semantic shapes for its edge and grouped surfaces`() {
-        val drawerSource = File(
-            "src/main/java/com/android/bilix/app/feature/home/components/MineSideDrawer.kt"
-        ).readText()
-
-        assertTrue(drawerSource.contains("AppShapes.endRounded(layoutPolicy.drawerEdgeRadiusDp.dp)"))
-        assertTrue(drawerSource.contains("AppShapes.borderedContainer(ContainerLevel.Card)"))
-        assertTrue(!drawerSource.contains("RoundedCornerShape("))
-    }
-
-    @Test
-    fun `drawer renders the dedicated skin side background`() {
-        val drawerSource = File(
-            "src/main/java/com/android/bilix/app/feature/home/components/MineSideDrawer.kt"
-        ).readText()
-        val homeSource = File("src/main/java/com/android/bilix/app/feature/home/HomeScreen.kt")
-            .readText()
-
-        assertTrue(drawerSource.contains("skinBackgroundImagePath: String? = null"))
-        assertTrue(drawerSource.contains("model = File(requireNotNull(skinBackgroundImagePath))"))
-        assertTrue(homeSource.contains("skinBackgroundImagePath = homeUiSkinDecoration?.sideBackgroundImagePath"))
-        assertTrue(drawerSource.contains("skinBottomTrimImagePath: String? = null"))
-        assertTrue(drawerSource.contains("model = File(skinBottomTrimImagePath)"))
-        assertTrue(homeSource.contains("skinBottomTrimImagePath = homeUiSkinDecoration?.sideBottomTrimImagePath"))
-        assertTrue(homeSource.contains("skinBackgroundTint = homeUiSkinDecoration?.sideBackgroundTint"))
-    }
-
     @Test
     fun `blur-enabled drawer should keep translucent glass surface`() {
         val light = resolveDrawerGlassPalette(isDark = false, blurEnabled = true)

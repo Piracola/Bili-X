@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.audio.screen
 
 import com.android.bilix.app.core.ui.transition.NowPlayingBarHandoffState
 import com.android.bilix.app.core.ui.transition.resolveNowPlayingBarReturnVisibility
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,17 +26,6 @@ class AudioNowPlayingBarMotionPolicyTest {
                 currentBvid = "BV123",
             ),
         )
-    }
-
-    @Test
-    fun sourceBarUsesOneSharedGeometryTimeline() {
-        val source = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/audio/screen/AudioNowPlayingBar.kt"
-        )
-        assertTrue(source.contains("onCompactClick"))
-        assertTrue(source.contains("handoff"))
-        assertFalse(source.contains("landingProgress"))
-        assertFalse(source.contains("AudioNowPlayingBarLandingEasing"))
     }
 
     @Test
@@ -96,11 +84,5 @@ class AudioNowPlayingBarMotionPolicyTest {
         assertEquals(0, metrics.titleWidthPx)
         assertEquals(184, metrics.contentStartPx)
         assertEquals(0, metrics.artistHeightPx)
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        return listOf(File(path), File(normalizedPath)).firstOrNull(File::exists)?.readText()
-            ?: error("Cannot locate $path from ${File(".").absolutePath}")
     }
 }

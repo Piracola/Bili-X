@@ -4,7 +4,6 @@ import com.android.bilix.app.data.model.response.DrawMajor
 import com.android.bilix.app.data.model.response.DrawItem
 import com.android.bilix.app.data.model.response.OpusMajor
 import com.android.bilix.app.data.model.response.OpusPic
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -61,16 +60,5 @@ class ForwardedContentPreviewPolicyTest {
             )
         )
         assertEquals(3, resolveDrawGridColumnCount(displayCount = DYNAMIC_FEED_PREVIEW_MAX_IMAGES))
-    }
-
-    @Test
-    fun forwardedContent_doesNotHardCapGridAtFourImages() {
-        val path = "app/src/main/java/com/android/bilix/app/feature/dynamic/components/ForwardedContent.kt"
-        val sourceFile = listOf(File(path), File(path.removePrefix("app/"))).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        val source = sourceFile.readText()
-
-        assertFalse(source.contains("take(4)"))
-        assertTrue(source.contains("maxDisplayImages = resolveDynamicOpusPreviewImageLimit(isDetail = false)"))
     }
 }

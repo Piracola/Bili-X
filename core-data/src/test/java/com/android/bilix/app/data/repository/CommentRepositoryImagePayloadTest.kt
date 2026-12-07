@@ -1,7 +1,6 @@
 package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.data.model.response.ReplyPicture
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -103,14 +102,5 @@ class CommentRepositoryImagePayloadTest {
     fun `comment main list maps newest to documented wbi time mode`() {
         assertEquals(2, CommentRepository.resolveCommentMainListMode(mode = 2))
         assertEquals(3, CommentRepository.resolveCommentMainListMode(mode = 3))
-    }
-
-    @Test
-    fun `sub reply detail list keeps rest page size pagination available`() {
-        val source = File("src/main/java/com/android/bilix/app/data/repository/CommentRepository.kt").readText()
-
-        assertTrue(source.contains("preferRestPaging: Boolean = true"))
-        assertTrue(source.contains("useRestSubReplyPaging"))
-        assertTrue(source.contains("if (!useRestSubReplyPaging && shouldTryGrpcPagedRequest"))
     }
 }

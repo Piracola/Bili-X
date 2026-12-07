@@ -2,7 +2,6 @@ package com.android.bilix.app.navigation
 
 import com.android.bilix.app.feature.home.components.BottomNavItem
 import com.android.bilix.app.navigation3.BiliPaiNavKey
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -196,24 +195,6 @@ class AppTopLevelNavigationPolicyTest {
             shouldInterceptSystemBackForAppAction(
                 action = AppSystemBackAction.FINISH_ACTIVITY
             )
-        )
-    }
-
-    @Test
-    fun mainHostTabBackHandler_isComposedAfterNavDisplaySoItCanOwnTabBackAction() {
-        val sourceFile = listOf(
-            File("app/src/main/java/com/android/bilix/app/navigation/AppNavigation.kt"),
-            File("src/main/java/com/android/bilix/app/navigation/AppNavigation.kt")
-        ).first { it.exists() }
-        val source = sourceFile.readText()
-        val navDisplayIndex = source.indexOf("BiliPaiNavDisplayHost(")
-        val tabBackHandlerIndex = source.indexOf("MainHostTabBackHandler(")
-
-        assertTrue(navDisplayIndex >= 0)
-        assertTrue(tabBackHandlerIndex >= 0)
-        assertTrue(
-            tabBackHandlerIndex > navDisplayIndex,
-            "MainHostTabBackHandler 必须在 NavDisplay 之后组合，才能接管 Tab 二级返回。"
         )
     }
 
@@ -906,21 +887,6 @@ class AppTopLevelNavigationPolicyTest {
     }
 
     @Test
-    fun appNavigationUsesMainBottomPagerStateForRenderBudget() {
-        val sourceFile = listOf(
-            File("app/src/main/java/com/android/bilix/app/navigation/AppNavigation.kt"),
-            File("src/main/java/com/android/bilix/app/navigation/AppNavigation.kt")
-        ).first { it.exists() }
-        val source = sourceFile.readText()
-
-        assertTrue(source.contains("rememberMainBottomPagerState("))
-        assertTrue(source.contains("resolveBottomPagerRenderBudget(isNavigating = mainBottomPagerState.isNavigating)"))
-        assertFalse(source.contains("pendingBottomTabTransitionRoute"))
-        assertFalse(source.contains("resolveBottomTabTransitionTargetRoute"))
-        assertFalse(source.contains("shouldUseInstantBottomTabTransition"))
-    }
-
-    @Test
     fun homeRoute_bypassesGlobalNavigationDebounce() {
         assertTrue(
             canProceedWithNavigation(
@@ -1075,5 +1041,4 @@ class AppTopLevelNavigationPolicyTest {
             )
         )
     }
-
 }

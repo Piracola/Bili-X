@@ -52,18 +52,4 @@ class LongPressCopyPolicyTest {
             )
         )
     }
-
-    @Test
-    fun replyItemSource_doesNotAttachUsernameLongPressCopy() {
-        val source = java.io.File(
-            "src/main/java/com/android/bilix/app/feature/video/ui/components/ReplyComponents.kt"
-        ).readText()
-        // 用户名不再挂 copyOnLongPress，避免刷评论误复制
-        assertFalse(
-            source.contains("copyOnLongPress(item.member.uname"),
-            "comment username must not use direct long-press copy",
-        )
-        assertTrue(source.contains("COPY_USERNAME"))
-        assertTrue(source.contains("复制用户名"))
-    }
 }

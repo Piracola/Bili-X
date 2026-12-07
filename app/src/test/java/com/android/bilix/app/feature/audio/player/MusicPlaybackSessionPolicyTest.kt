@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.audio.player
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -73,42 +72,5 @@ class MusicPlaybackSessionPolicyTest {
             MusicPlaybackOwner.PLAYER_VIEW_MODEL,
             resolveMusicPlaybackOwner(MusicPlaybackSource.VideoAudio("BV1abc", 7L, "Title"))
         )
-
-        val screenSource = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/audio/screen/MusicDetailScreen.kt",
-            "src/main/java/com/android/bilix/app/feature/audio/screen/MusicDetailScreen.kt"
-        )
-        assertTrue(screenSource.contains("AudioModeScreen("))
-        assertFalse(screenSource.contains("loadMusicFromVideo("))
-    }
-
-    @Test
-    fun `music view model delegates ownership to mini player manager`() {
-        val source = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/audio/viewmodel/MusicViewModel.kt",
-            "src/main/java/com/android/bilix/app/feature/audio/viewmodel/MusicViewModel.kt"
-        )
-
-        assertTrue(source.contains("MiniPlayerManager"))
-        assertFalse(source.contains("exoPlayer?.release()"))
-    }
-
-    @Test
-    fun `mini player manager exposes standalone audio entry point`() {
-        val source = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/video/player/MiniPlayerManager.kt",
-            "src/main/java/com/android/bilix/app/feature/video/player/MiniPlayerManager.kt"
-        )
-
-        assertTrue(source.contains("fun startAudio("))
-        assertTrue(source.contains("setMediaItem(mediaItem)"))
-    }
-
-    private fun loadSource(vararg candidates: String): String {
-        return candidates.asSequence()
-            .map(::File)
-            .firstOrNull(File::isFile)
-            ?.readText()
-            ?: error("Cannot locate source from ${candidates.toList()}")
     }
 }

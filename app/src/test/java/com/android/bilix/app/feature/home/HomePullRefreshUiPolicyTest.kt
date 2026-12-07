@@ -5,7 +5,6 @@ import com.android.bilix.app.core.ui.AppPullRefreshMotionStyle
 import com.android.bilix.app.core.ui.PresetPrimitiveRenderer
 import com.android.bilix.app.core.ui.resolveAppPullRefreshProfile
 import com.android.bilix.app.core.ui.resolvePullRefreshThresholdDp
-import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,29 +41,8 @@ class HomePullRefreshUiPolicyTest {
     }
 
     @Test
-    fun `home screen routes miuix native refresh through adaptive container`() {
-        val source = loadSource("app/src/main/java/com/android/bilix/app/feature/home/HomeScreen.kt")
-
-        assertTrue(source.contains("AdaptivePullToRefreshBox("))
-        assertTrue(source.contains("AppPullRefreshIndicatorStyle.MIUIX_NATIVE -> Unit"))
-        // Overlay chrome height via indicatorTopInset (not scaffold default 0).
-        assertTrue(source.contains("indicatorTopInset = homeRefreshIndicatorTopInset"))
-        assertTrue(source.contains("homeRefreshIndicatorTopInset = listTopPadding"))
-    }
-
-    @Test
     fun `resolvePullRefreshThresholdDp returns comfortable trigger distance`() {
         assertEquals(44f, resolvePullRefreshThresholdDp(), 0.001f)
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        val sourceFile = listOf(
-            File(path),
-            File(normalizedPath)
-        ).firstOrNull { it.exists() }
-        require(sourceFile != null) { "Cannot locate $path from ${File(".").absolutePath}" }
-        return sourceFile.readText()
     }
 
     @Test

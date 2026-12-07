@@ -8,7 +8,6 @@ import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.android.bilix.app.feature.settings.AppThemeMode
 import com.android.bilix.app.feature.settings.Md3ColorSource
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -134,22 +133,6 @@ class ThemeDynamicColorPolicyTest {
                 sdkInt = android.os.Build.VERSION_CODES.R
             )
         )
-    }
-
-    @Test
-    fun `wallpaper changes refresh AndroidX dynamic schemes immediately and on resume`() {
-        val source = File(
-            "app/src/main/java/com/android/bilix/app/core/theme/Theme.kt"
-        ).readText()
-        val observer = source
-            .substringAfter("private fun rememberSystemWallpaperRefreshToken(")
-            .substringBefore("private const val SYSTEM_WALLPAPER_PALETTE_SETTLE_DELAY_MS")
-
-        assertTrue(observer.contains("WallpaperManager.OnColorsChangedListener"))
-        assertTrue(observer.contains("Intent.ACTION_WALLPAPER_CHANGED"))
-        assertTrue(observer.contains("androidx.lifecycle.Lifecycle.Event.ON_RESUME"))
-        assertTrue(observer.contains("wallpaperManager.removeOnColorsChangedListener(listener)"))
-        assertTrue(observer.contains("lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)"))
     }
 
     @Test

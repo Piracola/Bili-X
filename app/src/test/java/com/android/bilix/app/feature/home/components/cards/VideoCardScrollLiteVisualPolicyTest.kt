@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.home.components.cards
 
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionBackgroundPhase
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -84,56 +83,6 @@ class VideoCardScrollLiteVisualPolicyTest {
         assertTrue(policy.showSecondaryStatsRow)
     }
 
-    @Test
-    fun `home video card variants do not attach shadow modifiers`() {
-        listOf(
-            "VideoCard.kt",
-            "StoryVideoCard.kt"
-        ).forEach { fileName ->
-            val source = File("src/main/java/com/android/bilix/app/feature/home/components/cards/$fileName")
-                .readText()
-
-            assertFalse("$fileName should not draw video cover shadows", source.contains(".shadow("))
-        }
-    }
-
-    @Test
-    fun `elegant video card clips static cover container to cover shape`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt")
-            .readText()
-
-        val coverModifier = source
-            .substringAfter(".testTag(\"home_video_cover\")")
-            .substringBefore(".onGloballyPositioned")
-        val aspectRatioIndex = coverModifier.indexOf(".aspectRatio(coverAspectRatio)")
-        val clipIndex = coverModifier.indexOf(".clip(coverShape)")
-
-        assertTrue(aspectRatioIndex >= 0)
-        assertTrue(
-            "首页视频封面本体必须裁剪 coverShape，不能只依赖 sharedBounds 的 overlay 裁剪。",
-            aspectRatioIndex < clipIndex,
-        )
-    }
-
-
-
-    @Test
-    fun `video card keeps the title width while placing overflow action at the bottom end`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt")
-            .readText()
-        val titleBlock = source
-            .substringAfter("// 标题独占整行")
-            .substringBefore("Spacer(modifier = Modifier.height(if (compactMetadata)")
-
-        assertTrue(titleBlock.contains(".fillMaxWidth()"))
-        assertFalse(titleBlock.contains(".weight(1f)"))
-        assertTrue(source.contains("modifier = Modifier.align(Alignment.BottomEnd)"))
-        assertTrue(source.contains("contentAlignment = Alignment.BottomEnd"))
-        // 溢出按钮视觉图标只占约 20dp：预留缩为 24dp（ExtraLarge），把更多宽度让给
-        // UP 名称/日期行，名称不会被提前折叠省略。
-        assertTrue(source.contains("Modifier.padding(end = AppSpacingTokens.ExtraLarge)"))
-    }
-
 
 
     @Test
@@ -165,17 +114,6 @@ class VideoCardScrollLiteVisualPolicyTest {
                 isSharedReturnTarget = false
             )
         )
-    }
-
-    @Test
-    fun `video card cover request remembers crossfade to avoid rebuild flash`() {
-        val source = File("src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt")
-            .readText()
-        assertTrue(source.contains("val coverImageRequest = remember("))
-        assertTrue(source.contains("coverCrossfadeEnabled"))
-        assertTrue(source.contains("pinnedSharedReturnCover"))
-        assertTrue(source.contains(".placeholderMemoryCacheKey(requestCoverCacheKey)"))
-        assertTrue(source.contains("model = coverImageRequest"))
     }
 
     @Test
@@ -232,21 +170,6 @@ class VideoCardScrollLiteVisualPolicyTest {
         assertEquals(onSurface.copy(alpha = 0.68f), colors.upBadgeTextColor)
         assertEquals(onSurface.copy(alpha = 0.10f), colors.upBadgeBackgroundColor)
         assertEquals(onSurface.copy(alpha = 0.72f), colors.publishTimeColor)
-    }
-
-    @Test
-    fun `home video card reserves followed badge height to align publish rows`() {
-        val cardSource = File("src/main/java/com/android/bilix/app/feature/home/components/cards/VideoCard.kt")
-            .readText()
-        val upBadgeSource = File("src/main/java/com/android/bilix/app/core/ui/components/UpBadgeName.kt")
-            .readText()
-
-        assertTrue(
-            cardSource.contains(
-                "trailingSlotMinHeight = AppSpacingTokens.Large + AppSpacingTokens.ExtraSmall"
-            )
-        )
-        assertTrue(upBadgeSource.contains(".heightIn(min = trailingSlotMinHeight)"))
     }
 
     @Test

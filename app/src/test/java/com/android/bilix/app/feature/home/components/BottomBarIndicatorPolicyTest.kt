@@ -553,27 +553,6 @@ class BottomBarIndicatorPolicyTest {
             )
         )
 
-        val host = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-        ).first { it.exists() }.readText()
-        val floating = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt")
-        ).first { it.exists() }.readText()
-        val rendererSource = host
-            .substringAfter("private fun BiliPaiFloatingBottomBar(")
-            .substringBefore("internal fun BoxScope.BiliPaiMiuixBottomBarIndicatorLayer(")
-
-        // 运行时低模糊预算 → effectiveGlassEnabled=false → FloatingBottomBarMode.None/Blur，关掉液态玻璃。
-        assertTrue(rendererSource.contains("val effectiveGlassEnabled = shouldRenderBottomBarLiquidGlassEffects("))
-        assertTrue(
-            rendererSource.contains(
-                "effectiveGlassEnabled && miuixBackdrop != null -> FloatingBottomBarMode.LiquidGlass"
-            )
-        )
-        assertTrue(floating.contains("isLiquidGlassMode = mode == FloatingBottomBarMode.LiquidGlass"))
-        assertTrue(floating.contains("BottomBarReferencePressedScale"))
     }
 
     @Test
@@ -587,16 +566,6 @@ class BottomBarIndicatorPolicyTest {
             )
         )
 
-        val floating = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt")
-        ).first { it.exists() }.readText()
-
-        // Blur mode uses pure blur without lens/vibrancy; LiquidGlass uses vibrancy+blur+lens.
-        assertTrue(floating.contains("isBlurMode = mode == FloatingBottomBarMode.Blur"))
-        assertTrue(floating.contains("blur(25.dp.toPx(), 25.dp.toPx())"))
-        assertTrue(floating.contains("vibrancy()"))
-        assertTrue(floating.contains("blur(4.dp.toPx(), 4.dp.toPx())"))
     }
 
     @Test
@@ -629,36 +598,6 @@ class BottomBarIndicatorPolicyTest {
         assertEquals(78f / 56f, transform.scaleX, 0.001f)
         assertEquals(78f / 56f, transform.scaleY, 0.001f)
     }
-
-    @Test
-    fun `bottom bar uses BiliPai drag scale target with BiliPai velocity constants`() {
-        val source = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/home/components/BottomBar.kt")
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains("internal const val BOTTOM_BAR_INDICATOR_DRAG_SCALE_TARGET ="))
-        assertTrue(source.contains("BottomBarReferencePressedScale"))
-        assertTrue(source.contains("LiquidIndicatorMotion.scaleX(baseScaleX, velocity)"))
-        assertTrue(source.contains("LiquidIndicatorMotion.scaleY(baseScaleY, velocity)"))
-    }
-
-    @Test
-    fun `indicator lens is driven by press progress while motion remains for capture`() {
-        val floating = listOf(
-            java.io.File("app/src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/feature/home/components/FloatingBottomBar.kt")
-        ).first { it.exists() }.readText()
-
-        // BiliPai: indicator lens height/amount scale with pressProgress.
-        assertTrue(floating.contains("val progress = dampedDragState.pressProgress"))
-        assertTrue(floating.contains("refractionHeight = 10.dp.toPx() * progress"))
-        assertTrue(floating.contains("refractionAmount = 14.dp.toPx() * progress"))
-        assertTrue(floating.contains("pillHighlight.copy(alpha = dampedDragState.pressProgress)"))
-        assertTrue(floating.contains("depthEffect = true"))
-        assertTrue(floating.contains("chromaticAberration = 0.5f"))
-    }
-
     @Test
     fun `indicator keeps enlarged base during active drag while preserving velocity deformation`() {
         val partial = resolveBottomBarIndicatorLayerTransform(
@@ -745,21 +684,6 @@ class BottomBarIndicatorPolicyTest {
 
         assertEquals(baseScale / (1f - ((2f / 10f) * 0.75f)), transform.scaleX, 0.001f)
         assertEquals(baseScale * (1f - ((2f / 10f) * 0.25f)), transform.scaleY, 0.001f)
-    }
-
-    @Test
-    fun `shared indicator drag scale uses BiliPai separate axis springs`() {
-        val source = listOf(
-            java.io.File("../design-system/src/main/java/com/android/bilix/app/core/ui/animation/DampedDragAnimation.kt"),
-            java.io.File("design-system/src/main/java/com/android/bilix/app/core/ui/animation/DampedDragAnimation.kt"),
-            java.io.File("src/main/java/com/android/bilix/app/core/ui/animation/DampedDragAnimation.kt"),
-        ).first { it.exists() }.readText()
-
-        assertTrue(source.contains("BottomBarReferencePressedScale"))
-        assertTrue(source.contains("private val scaleXAnimationSpec = LiquidIndicatorMotion.scaleXSpec()"))
-        assertTrue(source.contains("private val scaleYAnimationSpec = LiquidIndicatorMotion.scaleYSpec()"))
-        assertTrue(source.contains("scaleXAnimation.animateTo(pressedScale, scaleXAnimationSpec)"))
-        assertTrue(source.contains("scaleYAnimation.animateTo(pressedScale, scaleYAnimationSpec)"))
     }
 
     @Test

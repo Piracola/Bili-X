@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.agreement
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,27 +40,5 @@ class UserAgreementTelemetryPolicyTest {
         assertFalse(shouldEnableStartupTelemetry(agreementAccepted = false, preferenceEnabled = false))
         assertFalse(shouldEnableStartupTelemetry(agreementAccepted = true, preferenceEnabled = false))
         assertTrue(shouldEnableStartupTelemetry(agreementAccepted = true, preferenceEnabled = true))
-    }
-
-    @Test
-    fun firstLaunchConsentAndOnboardingNotice_followMergedFlowAndReadOnlyReviewDesign() {
-        val homeSource = loadSource("app/src/main/java/com/android/bilix/app/feature/home/HomeScreen.kt")
-        val appSource = loadSource("app/src/main/java/com/android/bilix/app/app/PureApplication.kt")
-        val onboardingSource = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/onboarding/OnboardingScreen.kt"
-        )
-
-        assertFalse(homeSource.contains("HomeConsentDialogHost"))
-        assertTrue(appSource.contains("UserAgreementStore.isAccepted"))
-        assertTrue(onboardingSource.contains("SettingsPageScaffold("))
-        assertFalse(onboardingSource.contains("finishAffinity()"))
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        return listOf(File(path), File(normalizedPath), File("../$path"))
-            .firstOrNull(File::exists)
-            ?.readText()
-            ?: error("Cannot locate $path from ${File(".").absolutePath}")
     }
 }

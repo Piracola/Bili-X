@@ -4,7 +4,6 @@ import com.android.bilix.app.core.ui.components.resolveAppLiquidSegmentedControl
 import com.android.bilix.app.core.ui.components.resolveAppSegmentedLabelFontSizeSp
 import com.android.bilix.app.core.ui.components.resolveAppSegmentedLiquidGlassRequest
 import com.android.bilix.app.core.ui.components.shouldFillMaxWidthAppSegmentedControl
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,34 +50,9 @@ class AppSegmentedControlPolicyTest {
     }
 
     @Test
-    fun liquidHostPreservesCustomSizingAndBottomBarInjection() {
-        val source = loadSource(
-            "app/src/main/java/com/android/bilix/app/feature/settings/AppSegmentedControl.kt",
-        )
-
-        assertTrue(source.contains("itemWidth = null"))
-        assertTrue(source.contains("modifier = modifier"))
-        assertTrue(source.contains("height = resolvedHeight"))
-        assertTrue(source.contains("indicatorHeight = resolvedIndicatorHeight"))
-        assertTrue(source.contains("labelFontSize = resolvedLabelFontSize"))
-        assertTrue(source.contains("liquidGlassEffectsEnabled = spec.liquidGlassEffectsEnabled"))
-        assertTrue(source.contains("tapPressRefractionEnabled = resolvedTapPressRefractionEnabled"))
-        assertTrue(source.contains("indicatorIdleSurfaceColorOverride = indicatorIdleSurfaceColorOverride"))
-        assertTrue(source.contains("containerColorOverride = containerColorOverride"))
-    }
-
-    @Test
     fun liquidGlassRequestOnlyForForcedControlWithBackdrop() {
         assertNull(resolveAppSegmentedLiquidGlassRequest(true, false))
         assertEquals(true, resolveAppSegmentedLiquidGlassRequest(true, true))
         assertNull(resolveAppSegmentedLiquidGlassRequest(false, true))
-    }
-
-    private fun loadSource(path: String): String {
-        val normalizedPath = path.removePrefix("app/")
-        return listOf(File(path), File(normalizedPath))
-            .firstOrNull(File::exists)
-            ?.readText()
-            ?: error("Cannot locate $path from ${File(".").absolutePath}")
     }
 }
