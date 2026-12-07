@@ -30,10 +30,10 @@ private data class DanmakuSegmentCacheKey(
 )
 
 /**
- * 弹幕读取与缓存切片（手机与 TV 共用）。
+ * 弹幕读取与缓存切片。
  *
  * 只负责网络拉取、解压与字节缓存；协议解析在 :danmaku-engine 的
- * `com.android.bilix.app.danmaku.parser.DanmakuParser`，两端调用同一实现。
+ * `com.android.bilix.app.danmaku.parser.DanmakuParser`，调用同一实现。
  * 发送/点赞/举报/云同步/直播 WebSocket 等账号向操作仍在端侧 DanmakuRepository。
  */
 object DanmakuContentRepository {

@@ -435,13 +435,6 @@ object PlaylistManager {
         persistState()
     }
     
-    /**
-     * 添加多个到播放列表
-     */
-    fun addAllToPlaylist(items: List<PlaylistItem>) {
-        addAllToCurrentPlaylist(items)
-    }
-
     fun addAllToPlaylistIfCurrent(items: List<PlaylistItem>, session: PlaylistSession): Boolean {
         if (session != activePlaylistSession) return false
         addAllToCurrentPlaylist(items)
@@ -463,30 +456,6 @@ object PlaylistManager {
         }
     }
     
-    /**
-     * 从播放列表移除
-     */
-    fun removeFromPlaylist(bvid: String) {
-        val index = _playlist.value.indexOfFirst { it.bvid == bvid }
-        if (index >= 0) {
-            _playlist.update { current ->
-                val targetIndex = current.indexOfFirst { it.bvid == bvid }
-                if (targetIndex < 0) current else current.toMutableList().apply { removeAt(targetIndex) }
-            }
-            val newLastIndex = _playlist.value.lastIndex.coerceAtLeast(0)
-            // 调整当前索引
-            _currentIndex.update { currentIdx ->
-                when {
-                    index < currentIdx -> currentIdx - 1
-                    index == currentIdx && currentIdx > newLastIndex -> newLastIndex
-                    else -> currentIdx
-                }
-            }
-            Logger.d(TAG, "➖ 从播放列表移除: $bvid")
-            persistState()
-        }
-    }
-
     /** 调整的是当前播放队列，不修改收藏夹或稍后再看。 */
     fun moveQueueItem(from: Int, to: Int) {
         val old = _playlist.value
@@ -873,30 +842,6 @@ object PlaylistManager {
         }
     }
     
-    /**
-     * 获取播放模式显示文本
-     */
-    fun getPlayModeText(): String {
-        return when (_playMode.value) {
-            PlayMode.SEQUENTIAL -> "顺序播放"
-            PlayMode.SHUFFLE -> "随机播放"
-            PlayMode.REPEAT_ONE -> "单曲循环"
-            PlayMode.REPEAT_ALL -> "列表循环"
-        }
-    }
-    
-    /**
-     * 获取播放模式图标
-     */
-    fun getPlayModeIcon(): String {
-        return when (_playMode.value) {
-            PlayMode.SEQUENTIAL -> "🔂"
-            PlayMode.SHUFFLE -> "🔀"
-            PlayMode.REPEAT_ONE -> ""
-            PlayMode.REPEAT_ALL -> ""
-        }
-    }
-
     private fun resolveStartIndex(items: List<PlaylistItem>, requested: Int): Int {
         if (items.isEmpty()) return -1
         return requested.coerceIn(0, items.lastIndex)

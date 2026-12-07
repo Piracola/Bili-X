@@ -1,4 +1,4 @@
-// 文件路径: danmaku-engine/.../danmaku/parser/DanmakuProto.kt(自 app 抽取,两端共用)
+// 文件路径: danmaku-engine/.../danmaku/parser/DanmakuProto.kt(自 app 抽取,共享引擎)
 package com.android.bilix.app.danmaku.parser
 
 import android.util.Log

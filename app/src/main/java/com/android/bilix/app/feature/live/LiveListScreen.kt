@@ -883,10 +883,6 @@ internal fun LiveHomeContent(
     onLongPressCard: (LiveRoomCardUiModel) -> Unit = {},
     onFeedback: (LiveRoomCardUiModel, com.android.bilix.app.core.ui.components.AppGlassMenuSource) -> Unit = { _, _ -> },
 ) {
-    val selectedParent = areaList.firstOrNull { it.id == selectedParentAreaId }
-        ?: areaList.firstOrNull {
-            areaEntries.getOrNull(resolveLiveHomeAreaListIndex(selectedAreaIndex).coerceAtLeast(0))?.parentAreaId == it.id
-        }
 
     val skeletonAnimationGate = com.android.bilix.app.core.ui.rememberDecorativeAnimationGate(
         respectComponentMotion = false,
@@ -1487,47 +1483,6 @@ internal fun LiveHomeLoadMoreFooter(
                 color = AppContentColors.secondaryText(),
             )
         }
-    }
-}
-
-@Composable
-private fun LiveAreaChildChipRow(
-    items: List<com.android.bilix.app.data.model.response.LiveAreaChild>,
-    parentAreaId: Int,
-    onAreaDetailClick: (Int, Int, String) -> Unit
-) {
-    LazyRow {
-        items(items, key = { it.id }) { child ->
-            LiveHomeSelectableChip(
-                label = child.name,
-                selected = false,
-                compact = true,
-                onClick = {
-                    onAreaDetailClick(
-                        parentAreaId,
-                        child.id.toIntOrNull() ?: 0,
-                        child.name
-                    )
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun LiveListLoadingState() {
-    val palette = rememberLiveChromePalette()
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(AppSpacingTokens.ExtraLarge),
-        contentAlignment = Alignment.Center
-    ) {
-        AppText(
-            text = "直播内容加载中…",
-            color = palette.secondaryText,
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 

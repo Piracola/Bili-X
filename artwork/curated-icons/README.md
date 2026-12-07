@@ -1,6 +1,6 @@
 # 按需矢量图标
 
-`:material-icons` 保存项目全部矢量图标定义，手机端、TV 和设计系统共用。图标全部来自
+`:material-icons` 保存项目全部矢量图标定义，手机端和设计系统共用。图标全部来自
 lucide-static（ISC），由 `scripts/gen_lucide_icons.py` 按需生成，不要手工编辑。
 
 ```sh

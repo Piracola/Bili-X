@@ -306,27 +306,6 @@ object CrashReporter {
     }
 
     /**
-     * 记录非致命异常
-     * 用于捕获的异常，不会导致崩溃但需要追踪
-     */
-    fun logException(e: Throwable, message: String? = null) {
-        if (!isEnabled) return
-        if (!hasNonFatalReportingHeadroom()) return
-        if (!shouldReportApiFailure(callCanceled = false, throwable = e)) return
-        val origin = e.stackTrace.firstOrNull()?.let { "${it.className}.${it.methodName}" }.orEmpty()
-        val key = "exception:${e.javaClass.name}:$origin"
-        if (shouldDropByRateLimit(key)) return
-
-        try {
-            message?.let { crashlytics.log(it) }
-            crashlytics.recordException(e)
-            Logger.e(TAG, " Exception logged: ${e.message}", e)
-        } catch (ex: Exception) {
-            Log.e(TAG, "Failed to log exception", ex)
-        }
-    }
-
-    /**
      * 记录自定义日志
      * 这些日志会在崩溃报告中显示，帮助定位问题
      */
@@ -476,31 +455,6 @@ object CrashReporter {
     }
 
     /**
-     * 上报弹幕加载错误
-     */
-    fun reportDanmakuError(cid: Long, errorMessage: String, exception: Throwable? = null) {
-        if (!isEnabled) return
-        if (!hasNonFatalReportingHeadroom()) return
-        val key = "danmaku:${exception?.javaClass?.name ?: "load_failure"}"
-        if (shouldDropByRateLimit(key)) return
-
-        try {
-            setCustomKey("danmaku_cid", cid)
-            exception?.let { setCustomKey("danmaku_exception_type", it.javaClass.simpleName.take(80)) }
-            crashlytics.log("Danmaku Error: ${errorMessage.take(300)}")
-            crashlytics.recordException(
-                buildSanitizedThrowable(
-                    DanmakuException(cid, errorMessage),
-                    exception
-                )
-            )
-            Logger.e(TAG, " Danmaku error reported: $errorMessage", exception)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to report danmaku error", e)
-        }
-    }
-
-    /**
      * 上报直播播放错误
      */
     fun reportLiveError(
@@ -606,13 +560,6 @@ object CrashReporter {
         }
     }
 
-    /**
-     * 手动触发崩溃（仅用于测试）
-     */
-    fun testCrash() {
-        throw RuntimeException("CrashReporter Test Crash")
-    }
-
     private fun shouldDropByRateLimit(
         key: String,
         minIntervalMs: Long = RATE_LIMIT_WINDOW_MS
@@ -665,14 +612,6 @@ class ApiException(
     val httpCode: Int,
     override val message: String
 ) : Exception("[$httpCode] $endpoint: $message")
-
-/**
- * 弹幕加载异常
- */
-class DanmakuException(
-    val cid: Long,
-    override val message: String
-) : Exception("Danmaku error: $message")
 
 /**
  * 直播播放异常

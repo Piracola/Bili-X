@@ -303,14 +303,6 @@ class AdFilterPlugin : BuiltinPlugin, FeedPlugin<VideoItem> {
         return true
     }
 
-    /**
-     *  检查UP主名称是否在拉黑列表中
-     * 支持：精确匹配、模糊匹配(contains)、简繁体转换
-     */
-    private fun isUpNameBlocked(upName: String): Boolean {
-        return findBlockedUpName(upName) != null
-    }
-
     private fun findBlockedUpName(upName: String): String? {
         val normalizedUpName = normalizeChineseChars(upName.lowercase())
 
@@ -394,16 +386,6 @@ class AdFilterPlugin : BuiltinPlugin, FeedPlugin<VideoItem> {
         return text.map { char ->
             traditionalToSimplified[char] ?: char
         }.joinToString("")
-    }
-
-    suspend fun blockUploader(name: String, mid: Long) {
-        com.android.bilix.app.data.repository.BlockedUpRepository.getInstance(PluginManager.getContext())
-            .blockUp(mid, name, "")
-    }
-
-    suspend fun unblockUploader(name: String, mid: Long) {
-        com.android.bilix.app.data.repository.BlockedUpRepository.getInstance(PluginManager.getContext())
-            .unblockUp(mid)
     }
 
     private suspend fun loadConfigSuspend() {

@@ -110,7 +110,7 @@ object CommentRepository {
 
     /**
      * 评论发布成功后的宿主旁路（如手机端反诈存库）。共享层不持有其实现与作用域，
-     * 由各端在启动时注入；TV 端只读不发布，保持为空即可。
+     * 由各端在启动时注入；只读场景保持为空即可。
      */
     var onCommentPosted: ((reply: ReplyItem, oid: Long, type: Int, root: Long, parent: Long, message: String, account: AccountSessionIdentity) -> Unit)? = null
 

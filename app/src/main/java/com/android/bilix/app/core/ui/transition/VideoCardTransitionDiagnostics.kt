@@ -55,19 +55,6 @@ internal object VideoCardTransitionDiagnostics {
         Logger.d(TAG, message)
     }
 
-    /** 只在点击解析失败时记录一次，区分未测量与来源身份失配；不进入逐帧路径。 */
-    fun onSourceGeometryRejected(sourceKey: String?, recordedSourceKey: String?, hasRecordedBounds: Boolean) {
-        if (!Log.isLoggable(TAG, Log.DEBUG) && !Logger.areVerboseRuntimeLogsEnabled()) return
-        val reason = when {
-            !hasRecordedBounds -> "missing_bounds"
-            sourceKey != recordedSourceKey -> "source_identity_mismatch"
-            else -> "unusable_bounds"
-        }
-        val message = "phase=SOURCE_FALLBACK reason=$reason source_key=$sourceKey recorded_key=$recordedSourceKey"
-        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, message)
-        Logger.d(TAG, message)
-    }
-
     fun onOwnershipChanged(value: VideoCardReturnCoverOwnership, liveSurface: Boolean) {
         ownership = value.name
         liveSurfaceEnabled = liveSurface
@@ -112,18 +99,6 @@ internal object VideoCardTransitionDiagnostics {
     fun onSourceLayerDrawn() = increment("bili.video_card.source_layer_draws", sourceLayerDraws)
 
     fun onNavBackdropDrawn() = increment("bili.video_card.nav_backdrop_draws", navBackdropDraws)
-
-    fun onExposureChanged(exposure: VideoCardTransitionExposure) {
-        setCounter("bili.video_card.exposure", exposure.ordinal.toLong())
-    }
-
-    fun onDepthAnimationJobChanged(active: Boolean) {
-        setCounter("bili.video_card.depth_jobs", if (active) 1L else 0L)
-    }
-
-    fun onNavigationBackJobChanged(active: Boolean) {
-        setCounter("bili.video_card.back_jobs", if (active) 1L else 0L)
-    }
 
     private fun increment(name: String, counter: AtomicLong) {
         val value = counter.incrementAndGet()

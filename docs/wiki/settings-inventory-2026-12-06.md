@@ -34,15 +34,15 @@
 
 | 范围 | 数量 |
 |---|---|
-| **设置项总数（各域表格行合计）** | **631** |
-| ├ 核心必需 | 74 |
-| ├ 可选保留 | 455 |
-| └ 冗余候选 | 84 |
+| **设置项总数（各域表格行合计）** | **616** |
+| ├ 核心必需 | 70 |
+| ├ 可选保留 | 447 |
+| └ 冗余候选 | 81 |
 | （另：内部状态键⑦ / 待核项，未计入上表档位） | 18 |
 | SettingsManager key 总数 | 465 |
 | 上游 key 总数（对照） | 477 |
 | 上游有、本项目已删除的 key | 12 |
-| 其它 store / SharedPreferences key | 51 |
+| 其它 store / SharedPreferences key | 49 |
 | 设置搜索索引中的 UI 设置 ID | 228 |
 | 首次安装默认档案里的 key | 100 |
 
@@ -56,8 +56,8 @@
 | 4.2 动画 / 动效 / 液态玻璃 | 0 | 33 | 10 | 43 |
 | 4.3 播放 / 弹幕 / 直播播放 | 33 | 193 | 17 | 243 |
 | 4.4 首页 / 动态 / 导航 / 底栏 / 顶栏 / 搜索 | 18 | 78 | 27 | 123 |
-| 4.5 其余杂项（通知、权限、隐私、插件、下载、更新、诊断等） | 17 | 100 | 26 | 143 |
-| **合计** | **74** | **455** | **84** | **613** |
+| 4.5 其余杂项（通知、权限、隐私、插件、下载、更新、诊断等） | 13 | 92 | 23 | 128 |
+| **合计** | **70** | **447** | **81** | **598** |
 
 ### 3.2 冗余候选分组概览
 
@@ -71,9 +71,9 @@
 | ② 只有一处读取且无界面价值 | 15 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`、`getDanmakuBlockRules` |
 | ① 默认值恒定、没有可调空间 | 6 | `liquid_glass_style`、`smart_visual_guard_enabled`、`bottom_bar_item_colors`、`long_press_speed_hint_close_enabled`、`seek_fast_enabled`、`player_progress_placement` |
 | ⑥ 纯调试 / 诊断用途 | 5 | `diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断、推送 `allow_plaintext` |
-| ⑦ 状态型内部键（不算用户设置项） | 39 | `last_auto_cache_clear_at`、`quality_switch_failure_dialog_shown`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*`、TV 的 `search_history` / `last_parts` 等 |
+| ⑦ 状态型内部键（不算用户设置项） | 36 | `last_auto_cache_clear_at`、`quality_switch_failure_dialog_shown`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*` 等 |
 
-> 同一条目可能命中多条判据（例如 `player_progress_placement` 同时命中 ①②④），因此各列之和大于冗余候选的去重总数 84；条目明细见 4.x 各表「理由」列。
+> 同一条目可能命中多条判据（例如 `player_progress_placement` 同时命中 ①②④），因此各列之和大于冗余候选的去重总数 81；条目明细见 4.x 各表「理由」列。
 
 ## 4. 各功能域设置项明细
 
@@ -947,11 +947,11 @@
 
 # 05 · 其余杂项 设置项盘点
 
-**覆盖范围**：通知/消息、自定义推送、权限、隐私与遥测、网络代理、插件、手柄、键盘快捷键、登录页、提示与设置引导、黑名单、内容过滤与评论检测历史、应用更新与镜像、WebDAV 与本地备份、缓存清理、关于页、折叠屏诊断、性能采集，以及 16 个独立设置 store 与 app-tv / app-wear 形态专属设置。
+**覆盖范围**：通知/消息、自定义推送、权限、隐私与遥测、网络代理、插件、手柄、键盘快捷键、登录页、提示与设置引导、黑名单、内容过滤与评论检测历史、应用更新与镜像、WebDAV 与本地备份、缓存清理、关于页、折叠屏诊断、性能采集，以及 16 个独立设置 store 与 app-wear 形态专属设置。
 
-**判定方法**：上游尖端 `731b76b40` 是本仓库 main 的祖先。key 级用 `git grep -F "<key>" 731b76b40 -- '*.kt'` 判定；独立 store 用 `git cat-file -e 731b76b40:<上游同名路径>` 判定。本域共抽查 132 个 key 字面量与 32 个文件（另加 app-tv / app-wear 各 1 个），**全部在上游命中**，因此来源列全为「上游带来」；未做逐字节行为比对，若某项默认值或语义被本项目改过，本表不体现。
+**判定方法**：上游尖端 `731b76b40` 是本仓库 main 的祖先。key 级用 `git grep -F "<key>" 731b76b40 -- '*.kt'` 判定；独立 store 用 `git cat-file -e 731b76b40:<上游同名路径>` 判定。本域共抽查 117 个 key 字面量与 32 个文件（另加 app-wear 1 个），**全部在上游命中**，因此来源列全为「上游带来」；未做逐字节行为比对，若某项默认值或语义被本项目改过，本表不体现。
 
-**路径简写**：`A/` = `app/src/main/java/com/android/bilix/app/`；`D/` = `core-data/src/main/java/com/android/bilix/app/`；`N/` = `network-core/src/main/java/com/android/bilix/app/`；`TV/` = `app-tv/src/main/java/com/android/bilix/app/tv/`。多键共用的 DataStore / SharedPreferences 文件名写在 key 前。
+**路径简写**：`A/` = `app/src/main/java/com/android/bilix/app/`；`D/` = `core-data/src/main/java/com/android/bilix/app/`；`N/` = `network-core/src/main/java/com/android/bilix/app/`。多键共用的 DataStore / SharedPreferences 文件名写在 key 前。
 
 **未列行的页面**（只读展示或会话内状态，不落任何持久化 key）：PermissionSettingsScreen、LoginActivitySettingsScreen、SpacePrivacySettingsScreen（15 个开关直接同步 B 站服务端，见 `A/feature/settings/SpacePrivacyPolicy.kt:9`）、FoldableUnfoldDiagnosticsSheet、BlockedListScreen、ContentFilterHistoryScreen、CommentFraudHistoryScreen、PerformanceCaptureSection。app-wear 无任何设置项（`app-wear/.../WearRemoteActivity.kt` 无 SharedPreferences / DataStore / SettingsManager 调用）。
 
@@ -1153,44 +1153,24 @@
 | 首次启动推荐界面风格 | 无自有 key（直接写 `SettingsManager.setUiStyle`） | MATERIAL3 | A/core/store/OnboardingSettingsStore.kt:6 | A/feature/onboarding/OnboardingSettingsGuidePolicy.kt:117 调用 | 上游带来 | 冗余候选 ⑦ | 引导期一次性动作 |
 | 多进程偏好基础设施 | 无 key | — | D/core/store/MultiProcessPreferences.kt:20 | A/feature/message/notification/MessageNotificationSettingsStore.kt:12 等 8 处取用 | 上游带来 | 冗余候选 ⑦ | 基础设施，非设置项 |
 
-## 15. app-tv（SharedPreferences `tv_preferences`）
-
-| 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
-|---|---|---|---|---|---|---|---|
-| 默认画质 | `quality` | 64 | TV/TvPreferences.kt:16 | TV/ui/TvPages.kt:487 选择；TV/TvAppViewModel.kt:976 写入 | 上游带来 | 核心必需 | TV 端播放核心 |
-| 播完自动播放下一 P | `auto_continue` | false | TvPreferences.kt:19 | TvPages.kt:490 开关；TvAppViewModel.kt:977 写入 | 上游带来 | 核心必需 | TV 端播放核心 |
-| 弹幕显示 | `danmaku_enabled` | true | TvPreferences.kt:22 | TvPages.kt:491 开关；TvAppViewModel.kt:152 读取 | 上游带来 | 核心必需 | TV 端内容呈现 |
-| 减少动画 | `reduce_motion` | false | TvPreferences.kt:10 | TvPages.kt:497 开关；TvAppViewModel.kt:962 写入 | 上游带来 | 可选保留 | 无障碍与性能 |
-| 模糊效果（简化特效） | `simple_effects` | false | TvPreferences.kt:13 | TvPages.kt:499 开关；TvAppViewModel.kt:963 写入 | 上游带来 | 可选保留 | 低性能设备回退 |
-| 动态取色 | `dynamic_color` | false | TvPreferences.kt:40 | TvPages.kt:500 开关；TvAppViewModel.kt:967 写入 | 上游带来 | 可选保留 | 视觉个性化 |
-| 网格密度 | `grid_density` | 1.0f | TvPreferences.kt:37 | TvPages.kt:501 弹窗；TvAppViewModel.kt:1057 写入 | 上游带来 | 可选保留 | 遥控器浏览效率 |
-| 暂停上报观看历史 | `privacy_mode` | false | TvPreferences.kt:46 | TvPages.kt:506 开关；TV/TvApplication.kt:12 供网络层读取 | 上游带来 | 核心必需 | 账号数据写入 |
-| 弹幕字号 | `danmaku_text_size` | 20f | TvPreferences.kt:25 | TV/ui/TvPlayerScreen.kt:337 弹幕设置；TvAppViewModel.kt:984 写入 | 上游带来 | 可选保留 | 弹幕可读性 |
-| 弹幕不透明度 | `danmaku_opacity` | 0.85f | TvPreferences.kt:28 | TvAppViewModel.kt:985 写入 | 上游带来 | 可选保留 | 弹幕观感 |
-| 弹幕显示区域 | `danmaku_area` | 0.5f | TvPreferences.kt:31 | TvAppViewModel.kt:983 写入 | 上游带来 | 可选保留 | 弹幕观感 |
-| 弹幕速度 | `danmaku_speed` | 1.0f | TvPreferences.kt:34 | TvAppViewModel.kt:986 写入 | 上游带来 | 可选保留 | 弹幕观感 |
-| 搜索历史（仅内部数据） | `search_history` | 空数组 | TvPreferences.kt:48 | TvAppViewModel.kt:471 记录、:1060 清空；TvPages.kt:138 展示 | 上游带来 | 冗余候选 ⑦ | 用户数据，界面提供「清空搜索历史」 |
-| 上次播放分 P（仅内部） | `last_parts` | 空数组 | TvPreferences.kt:53 | TvPreferences.kt:61 rememberPart；TvAppViewModel.kt:404 调用 | 上游带来 | 冗余候选 ⑦ | 播放进度状态 |
-| 网格缩放提示已展示（仅内部） | `grid_zoom_hint_shown` | false | TvPreferences.kt:43 | TvAppViewModel.kt:185 读取、:186 写入 | 上游带来 | 冗余候选 ⑦ | 一次性提示标记 |
-
 ## 小结
 
-**总数**：143 行。其中标注「仅内部」16 行，另有 7 行是「无持久化键」的会话状态或一次性动作。
+**总数**：128 行。其中标注「仅内部」13 行，另有 7 行是「无持久化键」的会话状态或一次性动作。
 
 **按档位统计**
 
 | 档位 | 数量 |
 |---|---|
-| 核心必需 | 17 |
-| 可选保留 | 100 |
-| 冗余候选 | 26 |
+| 核心必需 | 13 |
+| 可选保留 | 92 |
+| 冗余候选 | 23 |
 | 未知 | 0 |
 
-**来源统计**：上游带来 143，本项目新增 0，未知 0。抽查方式：132 个 key 字面量 `git grep -F` 全部命中上游；32 个文件 `git cat-file -e` 全部存在（含 `app-tv/.../TvPreferences.kt` 与 `app-wear/.../WearRemoteActivity.kt`）。本域未发现本项目新增的设置项。
+**来源统计**：上游带来 128，本项目新增 0，未知 0。抽查方式：117 个 key 字面量 `git grep -F` 全部命中上游；32 个文件 `git cat-file -e` 全部存在（含 `app-wear/.../WearRemoteActivity.kt`）。本域未发现本项目新增的设置项。
 
-**冗余候选按理由归类（共 26 项）**
+**冗余候选按理由归类（共 23 项）**
 
-- **⑦ 状态型内部键（18 项）**：`msg_center`、`up_instance_token`、`wrapped_secret`、`recent_event_ids`、`plugin_data_*`、`bilipai_js_plugin_params`、`github_mirror_prefs` 三键、`update_highlights_*` 三键、`last_auto_cache_clear_at`、`aicu_disclaimer_accepted_version`、`settings_search_history`、`OnboardingSettingsStore`、`MultiProcessPreferences`、TV 的 `search_history` / `last_parts` / `grid_zoom_hint_shown`。这些都不是用户可调项，单列标注即可，不建议按「设置项」口径计入删除收益。
+- **⑦ 状态型内部键（15 项）**：`msg_center`、`up_instance_token`、`wrapped_secret`、`recent_event_ids`、`plugin_data_*`、`bilipai_js_plugin_params`、`github_mirror_prefs` 三键、`update_highlights_*` 三键、`last_auto_cache_clear_at`、`aicu_disclaimer_accepted_version`、`settings_search_history`、`OnboardingSettingsStore`、`MultiProcessPreferences`。这些都不是用户可调项，单列标注即可，不建议按「设置项」口径计入删除收益。
 - **③ 界面暴露但无效果（4 项）**：`home_refresh_tip_visible`（同时命中 ④）、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度。
 - **⑥ 纯调试/诊断（4 项）**：`allow_plaintext`、`diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断。
 - **④ 功能重叠（1 项，与 ③ 同时命中）**：`home_refresh_tip_visible` 与 `refresh_locator_button_visible`。
@@ -1859,7 +1839,6 @@
 
 | 文件 | 行号 | 类型 | key |
 |---|---|---|---|
-| app-tv/src/main/java/com/android/bilix/app/tv/TvPreferences.kt | 8 | SharedPreferences | `tv_preferences` |
 | app/src/main/java/com/android/bilix/app/app/PureApplication.kt | 844 | SharedPreferences | `theme_cache` |
 | app/src/main/java/com/android/bilix/app/app/PureApplication.kt | 890 | SharedPreferences | `app_icon_cache` |
 | app/src/main/java/com/android/bilix/app/core/notification/AppNotificationIconPolicy.kt | 13 | string | `current_icon` |
@@ -1909,7 +1888,6 @@
 | app/src/main/java/com/android/bilix/app/feature/settings/webdav/WebDavBackupStore.kt | 29 | int | `webdav_max_remote_backups` |
 | app/src/main/java/com/android/bilix/app/feature/video/danmaku/DanmakuManager.kt | 2578 | SharedPreferences | `playback_notices` |
 | app/src/main/java/com/android/bilix/app/feature/video/ui/components/PlaybackHttp3Notice.kt | 50 | SharedPreferences | `playback_notices` |
-| core-player/src/main/java/com/android/bilix/app/core/player/RecentPlaybackStore.kt | 11 | SharedPreferences | `tv_recent_playback` |
 
 ## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考）
 
@@ -2117,7 +2095,7 @@ animation.back_exit_direction, animation.back_preview_progress, animation.blur_i
 
 ### 第 6 批｜内部状态键（建议只归档、不删）
 
-- `msg_center`、`up_instance_token`、`wrapped_secret`、`recent_event_ids`、`plugin_data_*`、`github_mirror_prefs`、`update_highlights_*`、`last_auto_cache_clear_at`、`aicu_disclaimer_accepted_version`、TV 的 `search_history` / `last_parts` 等。
+- `msg_center`、`up_instance_token`、`wrapped_secret`、`recent_event_ids`、`plugin_data_*`、`github_mirror_prefs`、`update_highlights_*`、`last_auto_cache_clear_at`、`aicu_disclaimer_accepted_version` 等。
 - 判据⑦：状态型内部键，不是用户可调项。删除收益低、迁移风险高，只在文档里标注即可。
 
 ## 执行顺序建议

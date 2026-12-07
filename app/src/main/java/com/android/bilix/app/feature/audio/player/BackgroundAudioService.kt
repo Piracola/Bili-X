@@ -764,7 +764,7 @@ class BackgroundAudioService : MediaLibraryService() {
         check(request.accountMid == TokenManager.midCache)
         val loaded = SharedPlaybackRepository.load(SharedPlaybackRequest(
             bvid = entry.bvid, cid = entry.cid, quality = request.quality,
-            audioQuality = request.baseAudioQuality, audioLanguage = request.audioLanguage
+            audioLanguage = request.audioLanguage
         ), allowTokenRefresh = false, usePlaybackAccount = false).getOrThrow()
         // Audio-only DASH is required; a video-only fallback is left to the foreground player.
         val dash = checkNotNull(loaded.streams.dash).copy(video = emptyList())

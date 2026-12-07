@@ -335,15 +335,19 @@ class HomeSettingsMappingPolicyTest {
         )
     }
 
+    /**
+     * 旧键 android_native_top_tab_liquid_glass_enabled 自 3f95d7b59 起不再被读取：
+     * 老用户库里残留的 true 必须被忽略，总开关只认新键。
+     */
     @Test
-    fun legacyAndroidNativeTopTabLiquidGlassKey_mapsToGlobalOptIn() {
+    fun legacyAndroidNativeTopTabLiquidGlassKey_isIgnored() {
         val prefs = mutablePreferencesOf(
             booleanPreferencesKey("android_native_top_tab_liquid_glass_enabled") to true
         )
 
         val result = mapHomeSettingsFromPreferences(prefs)
 
-        assertTrue(result.androidNativeLiquidGlassEnabled)
+        assertFalse(result.androidNativeLiquidGlassEnabled)
     }
 
     @Test

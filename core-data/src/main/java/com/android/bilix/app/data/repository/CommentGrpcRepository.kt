@@ -36,7 +36,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
-// 评论 gRPC 读取为两端共用能力；手机功能层（翻译、排序常量）直接消费。
+// 评论 gRPC 读取为共享能力；手机功能层（翻译、排序常量）直接消费。
 object CommentGrpcRepository {
     private const val BASE_URL = "https://grpc.biliapi.net"
     private const val PATH_MAIN_LIST = "/bilibili.main.community.reply.v1.Reply/MainList"

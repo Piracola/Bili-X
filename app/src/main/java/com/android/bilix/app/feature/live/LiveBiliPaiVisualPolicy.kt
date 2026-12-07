@@ -80,27 +80,6 @@ internal data class LiveInteractionSegmentedControlSpec(
     val labelFontSizeSp: Int
 )
 
-internal data class LandscapeLiveChatVisualSpec(
-    val headerFontSizeSp: Int,
-    val subtitleFontSizeSp: Int,
-    val medalFontSizeSp: Int,
-    val messageFontSizeSp: Int,
-    val horizontalPaddingDp: Int,
-    val verticalPaddingDp: Int,
-    val medalHorizontalPaddingDp: Int,
-    val medalVerticalPaddingDp: Float,
-)
-
-internal data class LiveMedalBadgeVisualSpec(
-    val verticalPaddingDp: Float = 0.5f,
-    val dividerWidthDp: Float = 0.5f,
-    val heightDp: Int = 16,
-    val cornerRadiusDp: Int = 4,
-    val horizontalPaddingDp: Int = 4,
-    val fontSizeSp: Int = 10,
-)
-
-
 internal fun resolveLiveVisualSpec(
     tabPresentation: AppTopTabPresentation,
 ): LiveVisualSpec {
@@ -233,36 +212,8 @@ internal fun resolveLiveInteractionSegmentedControlSpec(
     )
 }
 
-internal fun resolveLandscapeLiveChatVisualSpec(): LandscapeLiveChatVisualSpec {
-    return LandscapeLiveChatVisualSpec(
-        headerFontSizeSp = 13,
-        subtitleFontSizeSp = 11,
-        medalFontSizeSp = 9,
-        messageFontSizeSp = 14,
-        horizontalPaddingDp = 12,
-        verticalPaddingDp = 10,
-        medalHorizontalPaddingDp = 3,
-        medalVerticalPaddingDp = 0.5f,
-    )
-}
-
-internal fun resolveLiveMedalColor(colorInt: Int): Color {
-    return if (colorInt != 0) Color(colorInt) else LiveStatusPalette.MedalFallback
-}
-
 internal fun resolveLiveSuperChatColor(colorInt: Int): Color {
     return if (colorInt != 0) Color(colorInt) else LiveStatusPalette.SuperChatFallback
-}
-
-internal fun resolveLiveMedalBadgeVisualSpec(): LiveMedalBadgeVisualSpec {
-    return LiveMedalBadgeVisualSpec(
-        verticalPaddingDp = 0.5f,
-        dividerWidthDp = 0.5f,
-        heightDp = 16,
-        cornerRadiusDp = 4,
-        horizontalPaddingDp = 4,
-        fontSizeSp = 10,
-    )
 }
 
 internal fun resolveLiveLevelColor(level: Int): Color = when {

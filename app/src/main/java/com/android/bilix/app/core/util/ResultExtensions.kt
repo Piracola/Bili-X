@@ -8,42 +8,6 @@ package com.android.bilix.app.core.util
  */
 
 /**
- * 安全执行挂起函数，自动捕获异常并包装为 Result
- */
-suspend inline fun <T> safeApiCall(crossinline block: suspend () -> T): Result<T> {
-    return try {
-        Result.success(block())
-    } catch (e: Exception) {
-        Logger.e("SafeApiCall", " API call failed: ${e.message}")
-        Result.failure(e)
-    }
-}
-
-/**
- * 安全执行挂起函数，失败时返回默认值
- */
-suspend inline fun <T> safeApiCallOrDefault(default: T, crossinline block: suspend () -> T): T {
-    return try {
-        block()
-    } catch (e: Exception) {
-        Logger.e("SafeApiCall", " API call failed, using default: ${e.message}")
-        default
-    }
-}
-
-/**
- * 安全执行挂起函数，失败时返回 null
- */
-suspend inline fun <T> safeApiCallOrNull(crossinline block: suspend () -> T): T? {
-    return try {
-        block()
-    } catch (e: Exception) {
-        Logger.e("SafeApiCall", " API call failed, returning null: ${e.message}")
-        null
-    }
-}
-
-/**
  * Result 扩展：成功时执行 action
  */
 inline fun <T> Result<T>.onSuccessLog(tag: String, message: (T) -> String): Result<T> {
@@ -83,7 +47,6 @@ object ApiErrorCodes {
     const val NOT_LOGIN = -101
     const val ACCOUNT_BANNED = -102
     const val CSRF_ERROR = -111
-    const val NOT_MODIFIED = -304
     const val BAD_REQUEST = -400
     const val NOT_FOUND = -404
     const val TOO_MANY_REQUESTS = -412
@@ -92,7 +55,6 @@ object ApiErrorCodes {
     const val VIDEO_REVIEWING = 62004
     
     fun isLoginRequired(code: Int): Boolean = code == NOT_LOGIN
-    fun isRateLimited(code: Int): Boolean = code == TOO_MANY_REQUESTS
     fun isRiskControlled(code: Int): Boolean = code == RISK_CONTROL
 }
 
