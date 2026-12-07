@@ -149,8 +149,10 @@ jobs:
           # 让 app/build.gradle.kts 里那条「lint 跑完再起 R8」的排序在云端生效：它只在 CI
           # 不是 "true" 时才注册，而 Actions 默认注入 CI=true。GitHub 文档写明 CI 目前可覆盖、
           # 但不保证长期成立；哪天失效就改用显式 -P 开关，别依赖这个覆盖。
-          # 这是一次对照实验：lint 与 R8 都是重任务，串行可避免两者同时逼近 runner 的 16GB，
-          # 但也可能更慢（墙钟从 max 变 sum），留不留由这一轮的实测耗时定。
+          # 这是一次对照实验：lint 与 R8 都跑在同一个 Gradle 进程里（AGP 9.3.2 默认
+          # runLintInProcess=true，堆上限 -Xmx4096m），串行压低的是这个堆的峰值；整机 16GB
+          # 对这两个任务不是瓶颈。若两者原本确实重叠，墙钟会从 max 变 sum，可能更慢，
+          # 留不留由实测耗时定。
           CI: "false"
           BILI_BUILD_COMMIT_SHA: ${{ github.sha }}
           BILI_BUILD_GIT_REF: ${{ github.ref }}
