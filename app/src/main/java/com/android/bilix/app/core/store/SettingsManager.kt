@@ -145,21 +145,6 @@ enum class LiquidGlassMode(val value: Int, val label: String) {
     }
 }
 
-internal fun resolveLegacyLiquidGlassMode(style: LiquidGlassStyle): LiquidGlassMode = when (style) {
-    LiquidGlassStyle.IOS26 -> LiquidGlassMode.CLEAR
-    LiquidGlassStyle.CLASSIC -> LiquidGlassMode.BALANCED
-    LiquidGlassStyle.SUKISU -> LiquidGlassMode.BALANCED
-}
-
-internal fun resolveDefaultLiquidGlassStrength(mode: LiquidGlassMode): Float = when (mode) {
-    LiquidGlassMode.CLEAR -> 0.42f
-    LiquidGlassMode.BALANCED -> 0.52f
-    LiquidGlassMode.FROSTED -> 0.62f
-}
-
-internal fun normalizeLiquidGlassStrength(value: Float): Float =
-    if (value.isFinite()) value.coerceIn(0f, 1f) else 0.52f
-
 /** 长按倍速提示整体缩放（0.8×–1.5×，默认 1.0×）。 */
 internal const val LONG_PRESS_SPEED_HINT_SCALE_MIN = 0.8f
 internal const val LONG_PRESS_SPEED_HINT_SCALE_MAX = 1.5f
@@ -527,9 +512,6 @@ data class HomeSettings(
     val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
         BottomBarSearchLayoutMode.FULL_DOCK,
     val androidNativeLiquidGlassEnabled: Boolean = false,
-    val liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC, // [New]
-    val liquidGlassMode: LiquidGlassMode = LiquidGlassMode.BALANCED,
-    val liquidGlassStrength: Float = 0.52f,
     val homeHeaderCollapseMode: HomeHeaderCollapseMode = HomeHeaderCollapseMode.BOTH,
     val homeBarHideType: HomeBarHideType = HomeBarHideType.SYNC,
     val commonListHeaderCollapseMode: CommonListHeaderCollapseMode =
@@ -1606,10 +1588,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     //  Legacy shared Liquid Glass toggle, kept as migration fallback.
     private val KEY_LIQUID_GLASS_ENABLED = booleanPreferencesKey("liquid_glass_enabled")
     
-    // MOVED KEY_LIQUID_GLASS_STYLE down to where enum is defined to avoid forward reference issues if Kotlin 
-    // but better to keep keys together. 
-    // For simplicity, I will use getLiquidGlassStyle() helper in the flow below.
-
     //  [新增] 模糊强度 (ULTRA_THIN, THIN, THICK)
     private val KEY_BLUR_INTENSITY = stringPreferencesKey("blur_intensity")
     //  [合并] 首页展示模式 (0=Grid, 1=Story, 2=Glass)
@@ -1736,8 +1714,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_HOME_DURATION_STYLE = intPreferencesKey("home_duration_style")
     //  [合并] 崩溃追踪同意弹窗
     private val KEY_CRASH_TRACKING_CONSENT_SHOWN = booleanPreferencesKey("crash_tracking_consent_shown")
-    private val KEY_LIQUID_GLASS_MODE = intPreferencesKey("liquid_glass_mode")
-    private val KEY_LIQUID_GLASS_STRENGTH = floatPreferencesKey("liquid_glass_strength")
     private val KEY_PROGRESSIVE_TOP_BLUR_ENABLED =
         booleanPreferencesKey("progressive_top_blur_enabled")
     private val KEY_PROGRESSIVE_TOP_FADE_ENABLED =
@@ -1825,16 +1801,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_HEADER_COLLAPSE_ENABLED] ?: true
             )
         val legacyLiquidGlassEnabled = preferences[KEY_LIQUID_GLASS_ENABLED] ?: false
-        val legacyLiquidGlassStyle = LiquidGlassStyle.fromValue(
-            preferences[KEY_LIQUID_GLASS_STYLE] ?: LiquidGlassStyle.SUKISU.value
-        )
-        val liquidGlassMode = preferences[KEY_LIQUID_GLASS_MODE]
-            ?.let(LiquidGlassMode::fromValue)
-            ?: resolveLegacyLiquidGlassMode(legacyLiquidGlassStyle)
-        val liquidGlassStrength = normalizeLiquidGlassStrength(
-            preferences[KEY_LIQUID_GLASS_STRENGTH]
-                ?: resolveDefaultLiquidGlassStrength(liquidGlassMode)
-        )
         return HomeSettings(
             displayMode = preferences[KEY_DISPLAY_MODE] ?: 0,
             isBottomBarFloating = preferences[KEY_BOTTOM_BAR_FLOATING] ?: false,
@@ -1877,9 +1843,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             androidNativeLiquidGlassEnabled =
                 preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED]
                     ?: false,
-            liquidGlassStyle = legacyLiquidGlassStyle,
-            liquidGlassMode = liquidGlassMode,
-            liquidGlassStrength = liquidGlassStrength,
             homeHeaderCollapseMode = headerCollapseMode,
             homeBarHideType = HomeBarHideType.fromValue(
                 preferences[KEY_HOME_BAR_HIDE_TYPE] ?: HomeBarHideType.SYNC.value
@@ -5259,8 +5222,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     
     //  [New] --- Liquid Glass Effect ---
 
-    private val KEY_LIQUID_GLASS_STYLE = intPreferencesKey("liquid_glass_style")
-
     fun getLiquidGlassEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
             val legacy = preferences[KEY_LIQUID_GLASS_ENABLED] ?: true
@@ -5428,67 +5389,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_HEADER_BLUR_ENABLED] = false
                 preferences[KEY_HOME_HEADER_BLUR_MODE] = HomeHeaderBlurMode.ALWAYS_OFF.value
             }
-        }
-    }
-
-    
-    fun getLiquidGlassStyle(context: Context): Flow<LiquidGlassStyle> = context.settingsDataStore.data
-        .map { preferences ->
-            LiquidGlassStyle.fromValue(
-                preferences[KEY_LIQUID_GLASS_STYLE] ?: LiquidGlassStyle.SUKISU.value
-            )
-        }
-
-    suspend fun setLiquidGlassStyle(context: Context, style: LiquidGlassStyle) {
-        context.settingsDataStore.edit { preferences ->
-            val mode = resolveLegacyLiquidGlassMode(style)
-            val strength = resolveDefaultLiquidGlassStrength(mode)
-            preferences[KEY_LIQUID_GLASS_STYLE] = style.value
-            preferences[KEY_LIQUID_GLASS_MODE] = mode.value
-            preferences[KEY_LIQUID_GLASS_STRENGTH] = strength
-        }
-    }
-
-    fun getLiquidGlassMode(context: Context): Flow<LiquidGlassMode> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_LIQUID_GLASS_MODE]
-                ?.let(LiquidGlassMode::fromValue)
-                ?: resolveLegacyLiquidGlassMode(
-                    LiquidGlassStyle.fromValue(
-                        preferences[KEY_LIQUID_GLASS_STYLE] ?: LiquidGlassStyle.SUKISU.value
-                    )
-                )
-        }
-
-    suspend fun setLiquidGlassMode(context: Context, mode: LiquidGlassMode) {
-        context.settingsDataStore.edit { preferences ->
-            val strength = normalizeLiquidGlassStrength(
-                preferences[KEY_LIQUID_GLASS_STRENGTH] ?: resolveDefaultLiquidGlassStrength(mode)
-            )
-            preferences[KEY_LIQUID_GLASS_MODE] = mode.value
-            preferences[KEY_LIQUID_GLASS_STRENGTH] = strength
-        }
-    }
-
-    fun getLiquidGlassStrength(context: Context): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            val mode = preferences[KEY_LIQUID_GLASS_MODE]
-                ?.let(LiquidGlassMode::fromValue)
-                ?: LiquidGlassMode.BALANCED
-            normalizeLiquidGlassStrength(
-                preferences[KEY_LIQUID_GLASS_STRENGTH]
-                    ?: resolveDefaultLiquidGlassStrength(mode)
-            )
-        }
-
-    suspend fun setLiquidGlassStrength(context: Context, strength: Float) {
-        context.settingsDataStore.edit { preferences ->
-            val normalizedStrength = normalizeLiquidGlassStrength(strength)
-            val mode = preferences[KEY_LIQUID_GLASS_MODE]
-                ?.let(LiquidGlassMode::fromValue)
-                ?: LiquidGlassMode.BALANCED
-            preferences[KEY_LIQUID_GLASS_STRENGTH] = normalizedStrength
-            preferences[KEY_LIQUID_GLASS_MODE] = mode.value
         }
     }
 
@@ -10251,12 +10151,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 SettingsShareSection.APPEARANCE
             ),
             BooleanShareablePreferenceDefinition(KEY_LIQUID_GLASS_ENABLED, SettingsShareSection.APPEARANCE),
-            IntShareablePreferenceDefinition(KEY_LIQUID_GLASS_STYLE, SettingsShareSection.APPEARANCE),
-            IntShareablePreferenceDefinition(KEY_LIQUID_GLASS_MODE, SettingsShareSection.APPEARANCE),
-            FloatShareablePreferenceDefinition(
-                KEY_LIQUID_GLASS_STRENGTH,
-                SettingsShareSection.APPEARANCE,
-            ),
             StringShareablePreferenceDefinition(KEY_BLUR_INTENSITY, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_DISPLAY_MODE, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_GRID_COLUMN_COUNT, SettingsShareSection.APPEARANCE),

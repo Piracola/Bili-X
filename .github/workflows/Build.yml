@@ -1,7 +1,11 @@
 name: Build
 
 on:
+  # fork 上推 main 由 Verify.yml 负责编译验证；这里只保留标签发布与手动触发，
+  # 免得每次 push main 都跑一趟缺 FCM/签名密钥、build 作业注定跳过的构建。
   push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       build_type:
@@ -20,7 +24,7 @@ permissions:
   id-token: write
   packages: read
 
-# 同一分支/标签的新 push 会取消仍在跑的旧构建，避免并行重复消耗 runner。
+# 同一标签的新 push 或手动触发会取消仍在跑的旧构建，避免并行重复消耗 runner。
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true

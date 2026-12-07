@@ -124,7 +124,6 @@ fun SearchTopBar(
             shape = shape,
             hazeState = null,
             miuixBackdrop = miuixBackdrop,
-            liquidGlassStyle = com.android.bilix.app.core.store.LiquidGlassStyle.CLASSIC,
             liquidGlassTuning = liquidGlassRenderConfig.tuning,
             liquidGlassPreset = liquidGlassRenderConfig.preset,
             motionTier = MotionTier.Normal,

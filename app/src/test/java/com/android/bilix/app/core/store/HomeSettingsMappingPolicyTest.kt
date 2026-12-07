@@ -70,9 +70,6 @@ class HomeSettingsMappingPolicyTest {
         assertEquals(BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP, result.bottomBarSearchAutoExpandMode)
         assertEquals(BottomBarSearchLayoutMode.FULL_DOCK, result.bottomBarSearchLayoutMode)
         assertFalse(result.androidNativeLiquidGlassEnabled)
-        assertEquals(LiquidGlassStyle.SUKISU, result.liquidGlassStyle)
-        assertEquals(LiquidGlassMode.BALANCED, result.liquidGlassMode)
-        assertEquals(0.52f, result.liquidGlassStrength)
         assertEquals(0, result.gridColumnCount)
         assertTrue(result.pinchToChangeGridColumnsEnabled)
         assertEquals(HomeFeedCardWidthPreset.AUTO, result.homeFeedCardWidthPreset)
@@ -144,7 +141,6 @@ class HomeSettingsMappingPolicyTest {
             intPreferencesKey("bottom_bar_search_auto_expand_mode") to BottomBarSearchAutoExpandMode.DISABLED.value,
             intPreferencesKey("bottom_bar_search_layout_mode") to BottomBarSearchLayoutMode.HOME_AND_SEARCH.value,
             booleanPreferencesKey("android_native_liquid_glass_enabled") to true,
-            intPreferencesKey("liquid_glass_style") to LiquidGlassStyle.IOS26.value,
             intPreferencesKey("grid_column_count") to 4,
             intPreferencesKey("home_feed_card_width_preset") to HomeFeedCardWidthPreset.WIDE.value,
             intPreferencesKey("home_feed_card_style") to HomeFeedCardStyle.OFFICIAL.value,
@@ -193,9 +189,6 @@ class HomeSettingsMappingPolicyTest {
         assertEquals(BottomBarSearchAutoExpandMode.DISABLED, result.bottomBarSearchAutoExpandMode)
         assertEquals(BottomBarSearchLayoutMode.HOME_AND_SEARCH, result.bottomBarSearchLayoutMode)
         assertTrue(result.androidNativeLiquidGlassEnabled)
-        assertEquals(LiquidGlassStyle.IOS26, result.liquidGlassStyle)
-        assertEquals(LiquidGlassMode.CLEAR, result.liquidGlassMode)
-        assertEquals(0.42f, result.liquidGlassStrength)
         assertEquals(4, result.gridColumnCount)
         assertEquals(HomeFeedCardWidthPreset.WIDE, result.homeFeedCardWidthPreset)
         assertTrue(result.cardAnimationEnabled)

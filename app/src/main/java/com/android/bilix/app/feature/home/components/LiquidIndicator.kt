@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import com.android.bilix.app.feature.home.components.liquid.lens
 import com.android.bilix.app.core.store.LiquidGlassMode
-import com.android.bilix.app.core.store.LiquidGlassStyle
 import com.android.bilix.app.core.ui.motion.AppMotionTokens
 import com.android.bilix.app.core.ui.motion.BottomBarMotionSpec
 import com.android.bilix.app.core.ui.motion.resolveBottomBarMotionSpec
@@ -83,13 +82,12 @@ internal fun LiquidIndicator(
     lensAmountScale: Float = 1f,
     lensHeightScale: Float = 1f,
     forceChromaticAberration: Boolean = false,
-    liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC, // [New]
     liquidGlassTuning: LiquidGlassTuning? = null,
     motionSpec: BottomBarMotionSpec = resolveBottomBarMotionSpec(),
     backdrop: Backdrop? = null // [New] Backdrop for refraction
 ) {
     val density = LocalDensity.current
-    val resolvedTuning = remember(liquidGlassStyle, liquidGlassTuning) {
+    val resolvedTuning = remember(liquidGlassTuning) {
         liquidGlassTuning ?: resolveLiquidGlassTuning()
     }
     val styleTuning = remember(resolvedTuning) { resolveLiquidStyleTuning(resolvedTuning) }
@@ -251,7 +249,6 @@ fun SimpleLiquidIndicator(
     isDragging: Boolean,
     velocityPxPerSecond: Float = 0f,
     isLiquidGlassEnabled: Boolean = false,
-    liquidGlassStyle: LiquidGlassStyle = LiquidGlassStyle.CLASSIC,
     liquidGlassTuning: LiquidGlassTuning? = null,
     backdrop: Backdrop? = null,
     indicatorColor: Color = AppContentColors.accent().copy(alpha = 0.12f),
@@ -265,7 +262,7 @@ fun SimpleLiquidIndicator(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val resolvedTuning = remember(liquidGlassStyle, liquidGlassTuning) {
+    val resolvedTuning = remember(liquidGlassTuning) {
         liquidGlassTuning ?: resolveLiquidGlassTuning()
     }
     val styleTuning = remember(resolvedTuning) { resolveLiquidStyleTuning(resolvedTuning) }

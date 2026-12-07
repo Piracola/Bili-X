@@ -196,7 +196,6 @@ import dev.chrisbanes.haze.hazeSource
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
 import com.android.bilix.app.core.store.BottomBarSearchAutoExpandMode
 import com.android.bilix.app.core.store.BottomBarSearchLayoutMode
-import com.android.bilix.app.core.store.LiquidGlassStyle // [New] Top-level enum
 import com.android.bilix.app.core.store.LiquidGlassMode
 import androidx.compose.animation.core.EaseOut
 import kotlin.math.sign
@@ -3556,9 +3555,12 @@ private fun MiuixBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 // 原生组件继续处理可见导航区与桌面标题栏，仅补齐沉浸时隐藏的导航区。
+                // 配置变化时两个内边距可能短暂不同步，差值钳到非负，避免 padding 收到负值。
                 .padding(
-                    bottom = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding() -
-                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                    bottom = (
+                        WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding() -
+                            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                        ).coerceAtLeast(0.dp),
                 )
                 .then(
                     if (uiSkinDecoration != null) {

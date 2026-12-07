@@ -1,0 +1,84 @@
+name: Verify
+
+# 本机不再为每次改动跑构建（用户 2026-12-07 14:33 定的规则）。这个工作流替代本机
+# 编译验证：推 main 之后在 GitHub 托管 runner 上编译 app 模块，专门兜住子代理审查
+# 看不到的那类错误（缺 import、类型不匹配、悬空引用）。
+# 推送在前、验证在后，不设成分支保护门槛，也不会阻塞推送。
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      unit_tests:
+        description: '顺带跑一遍单测（基线本身有大量失败用例，仅作参考）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+# 同一分支只保留最新一次验证，旧的在途运行取消，不浪费 runner 分钟。
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Compile app module
+    runs-on: ubuntu-latest
+    # 目标是冷启动 20 分钟内；40 分钟只是兜底，避免异常卡死吃掉 6 小时配额。
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # main 的缓存可写，其他引用只读，避免互相覆盖。
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # runner 镜像自带 Android SDK，只需接受许可证，缺失组件由 AGP 按需安装。
+      # 不要改用 android-actions/setup-android：它会装已被 Google 移除的 `tools` 包，
+      # 2026-09-30 那次 Build 就是死在它的 sdkmanager 退出码 1 上。
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # 把关只到「编得过」，而且是两份源码都要编过：应用代码（:app:compileDebugKotlin）
+      # 与单测源码（:app:compileDebugUnitTestKotlin）。单测源码必须编，因为 2026-09-30
+      # 那次 CI 就是死在单测源码的 Unresolved reference 上——那正是子代理审查看不到的
+      # 那类错误。只编译、不打包、不产出 APK；debug 变体的源码集是 main + src/debug，
+      # 应用代码全在 main 里，缺 import / 类型不匹配 / 悬空引用在这里就能抓到。
+      - name: Compile :app main and unit-test sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --max-workers=4 --stacktrace
+
+      # 单测『跑』不做门槛：基线本身就有大量失败用例（改动前就红），跑起来只会稳定
+      # 产红噪音，也分不清新失败和旧失败。默认不跑，需要时手动 dispatch 并勾上。
+      - name: Unit tests (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch' && inputs.unit_tests
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew :app:testDebugUnitTest --max-workers=4 --stacktrace
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore
