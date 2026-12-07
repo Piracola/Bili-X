@@ -4,6 +4,7 @@ package com.android.bilix.app.feature.settings
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.feature.settings.screen.FoldableUnfoldDiagnosticsSheet
 import com.android.bilix.app.feature.settings.screen.FoldableUnfoldLivePreviewCard
+import com.android.bilix.app.feature.settings.screen.rememberFoldableDiagnosticsEntrySubtitle
 import androidx.compose.ui.platform.LocalConfiguration
 import com.android.bilix.app.core.ui.findHostActivity
 import com.android.bilix.app.core.ui.components.AppIcon
