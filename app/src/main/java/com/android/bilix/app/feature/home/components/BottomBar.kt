@@ -3628,6 +3628,17 @@ private fun MiuixBottomBar(
                 )
             )
 
+            // docked「图标 + 文字」标签与浮动 dock 共用同一组字阶函数：
+            // 取当前主题 labelSmall，并在 fontScale 超过 1.15 后封顶（行高同样封顶）。
+            val dockedIconAndTextLabelFontSize = resolveBottomBarIconAndTextLabelFontSize(
+                fontScale = LocalDensity.current.fontScale,
+                typography = MaterialTheme.typography,
+            )
+            val dockedIconAndTextLabelLineHeight = resolveBottomBarIconAndTextLabelLineHeight(
+                fontScale = LocalDensity.current.fontScale,
+                typography = MaterialTheme.typography,
+            )
+
             bottomBarVisibleItems.forEachIndexed { index, item ->
                 val itemLabel = resolveBottomNavItemLabel(item, itemLabels)
                 val itemSelected = !isSearchSelected && currentItem == item
@@ -3694,11 +3705,18 @@ private fun MiuixBottomBar(
                         unselectedColor = nativeBarItemColors?.unselectedContent ?: skinItemColors.unselectedColor,
                         labelScrimColor = skinItemColors.labelScrimColor,
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
-                        // 12sp 只补偿本次从 miuix 原生项改走自定义绘制的「图标 + 文字」项；皮肤项沿用原字号。
+                        // 「图标 + 文字」项走与浮动 dock 同一组字阶；皮肤项沿用原字号。
                         labelFontSize = if (
                             showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
                         ) {
-                            resolveBottomBarIconAndTextLabelFontSize()
+                            dockedIconAndTextLabelFontSize
+                        } else {
+                            null
+                        },
+                        labelLineHeight = if (
+                            showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
+                        ) {
+                            dockedIconAndTextLabelLineHeight
                         } else {
                             null
                         },
@@ -3754,7 +3772,12 @@ private fun MiuixBottomBar(
                         labelScrimColor = skinItemColors.labelScrimColor,
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
                         labelFontSize = if (showIcon && showText && skinItemColors.labelScrimAlpha <= 0f) {
-                            resolveBottomBarIconAndTextLabelFontSize()
+                            dockedIconAndTextLabelFontSize
+                        } else {
+                            null
+                        },
+                        labelLineHeight = if (showIcon && showText && skinItemColors.labelScrimAlpha <= 0f) {
+                            dockedIconAndTextLabelLineHeight
                         } else {
                             null
                         },
@@ -3939,7 +3962,8 @@ private fun RowScope.MiuixDockedBottomBarItem(
     indicatorColor: Color = Color.Transparent,
     skinIconPath: String? = null,
     reminderBadgeText: String? = null,
-    labelFontSize: TextUnit? = null
+    labelFontSize: TextUnit? = null,
+    labelLineHeight: TextUnit? = null
 ) {
     // selectable 同时提供按压态、键盘焦点、无障碍点击与 Role.Tab 选中语义，
     // 比手写 detectTapGestures 更完整；按压反馈沿用原有的颜色淡出。
@@ -4036,6 +4060,7 @@ private fun RowScope.MiuixDockedBottomBarItem(
                 } else {
                     MaterialTheme.typography.labelSmall.fontSize
                 },
+                lineHeight = labelLineHeight ?: TextUnit.Unspecified,
                 fontWeight = if (iconAndText) {
                     resolveBottomBarIconAndTextLabelWeight(selected)
                 } else if (selected) {
