@@ -841,7 +841,7 @@ internal fun ElegantVideoCard(
 
     val cardCornerRadius = AppShapes.containerCornerDp(ContainerLevel.Card)
     val durationBadgeStyle = remember { resolveVideoCardDurationBadgeVisualStyle() }
-    // 统计文案组合规则已下沉 core-data（resolveVideoCardStatsTexts），与 TV 卡片共用同一实现。
+    // 统计文案组合规则已下沉 core-data（resolveVideoCardStatsTexts）。
     val cardTexts = remember(video.duration, video.stat.view, video.stat.reply, video.stat.danmaku, video.progress) {
         resolveVideoCardStatsTexts(video)
     }

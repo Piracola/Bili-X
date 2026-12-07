@@ -6,8 +6,7 @@ import com.android.bilix.app.data.model.response.ReplyPicture
 /**
  * 评论正文表情与图片的展示规则。原实现位于手机端 ReplyComponents.kt
  * （EMOTE_TOKEN_PATTERN、collectRenderableEmoteKeys、CommentPictures 的
- * URL 归一化、单图比例与多图列数），TV 评论阅读消费同一规则，故下沉共享；
- * 手机端原入口保留并委托。
+ * URL 归一化、单图比例与多图列数），故下沉共享；手机端原入口保留并委托。
  */
 
 /** 评论正文中的表情占位 token，如「[doge]」。原手机端 EMOTE_TOKEN_PATTERN 语义保持不变。 */
@@ -15,9 +14,6 @@ val COMMENT_EMOTE_TOKEN_PATTERN = """\[(.*?)\]""".toRegex()
 
 /** 楼中楼与主评论共用的表情行高占位（相对正文字号的 em 数），与手机端一致。 */
 const val COMMENT_EMOTE_INLINE_EM = 1.4f
-
-/** 单条评论最多展示的图片数量，超出部分不渲染，与手机端一致。 */
-const val COMMENT_PICTURE_MAX_COUNT = 9
 
 /** 评论正文中可内联渲染的表情集合：token 必须出现在服务端 emote 表中。 */
 fun resolveCommentRenderableEmoteKeys(

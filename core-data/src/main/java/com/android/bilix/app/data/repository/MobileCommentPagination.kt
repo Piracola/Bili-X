@@ -52,7 +52,7 @@ internal fun mobileRestCommentRoute(data: ReplyData): CommentMainListRoute =
         data.cursor.paginationReply == null
     ) CommentMainListRoute.REST_LEGACY else CommentMainListRoute.REST_MAIN
 
-/** 仅供手机新分页入口使用，不改变 TV 消费的共享末页策略。 */
+/** 仅供手机新分页入口使用，不改变共享末页策略。 */
 internal fun resolveMobileRestCommentPage(data: ReplyData, page: Int, pageSize: Int): ReplyData {
     val route = mobileRestCommentRoute(data)
     val offset = data.cursor.paginationReply?.nextOffset?.takeIf { it.isNotBlank() }
