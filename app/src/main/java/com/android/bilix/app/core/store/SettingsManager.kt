@@ -792,14 +792,6 @@ internal fun resolveHomeHeaderCollapseModeForTopBarHide(
 }
 
 @Suppress("UNUSED_PARAMETER")
-internal fun resolveHomeHeaderCollapseModeForTopTabs(
-    currentMode: HomeHeaderCollapseMode,
-    collapseTabs: Boolean
-): HomeHeaderCollapseMode {
-    return resolveHomeHeaderCollapseModeForTopBarHide(currentMode.hideTopBar)
-}
-
-@Suppress("UNUSED_PARAMETER")
 internal fun resolveHomeHeaderCollapseModeForSearch(
     currentMode: HomeHeaderCollapseMode,
     collapseSearch: Boolean
@@ -1782,10 +1774,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private const val VIDEO_NOTE_CACHE_PREFS = "video_note_settings"
     private const val CACHE_KEY_VIDEO_NOTE_ENABLED = "video_note_enabled"
     private const val CACHE_KEY_VIDEO_NOTE_DEFAULT_COLLAPSED = "video_note_default_collapsed"
-    private const val PLAYBACK_SPEED_CACHE_PREFS = "playback_speed_cache"
-    private const val CACHE_KEY_DEFAULT_PLAYBACK_SPEED = "default_speed"
-    private const val CACHE_KEY_REMEMBER_LAST_SPEED = "remember_last_speed"
-    private const val CACHE_KEY_LAST_PLAYBACK_SPEED = "last_speed"
     /**
      *  合并首页相关设置为单一 Flow
      * 避免 HomeScreen 中多个 collectAsState 导致频繁重组
@@ -2091,14 +2079,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
 
-    fun getPlayerProgressPlacement(context: Context): Flow<PlayerProgressPlacement> =
-        context.settingsDataStore.data.map { preferences ->
-            PlayerProgressPlacement.fromValue(
-                preferences[KEY_PLAYER_PROGRESS_PLACEMENT]
-                    ?: PlayerProgressPlacement.ABOVE_CONTROLS.value
-            )
-        }.distinctUntilChanged()
-
     suspend fun setPlayerProgressPlacement(
         context: Context,
         placement: PlayerProgressPlacement
@@ -2400,13 +2380,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         getEndScreenNextPromptMode(context)
             .map { shouldShowTopRightNextWatchOverlay(it, fallbackFromCountdown = false) }
             .distinctUntilChanged()
-
-    suspend fun setNextWatchHintEnabled(context: Context, enabled: Boolean) {
-        setEndScreenNextPromptMode(
-            context = context,
-            mode = if (enabled) EndScreenNextPromptMode.TOP_RIGHT_HINT else EndScreenNextPromptMode.OFF,
-        )
-    }
 
     fun getCompletionKeepsakePromptEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_COMPLETION_KEEPSAKE_PROMPT_ENABLED] ?: true }
@@ -3225,12 +3198,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         // 同步到 SharedPreferences，供同步读取 (例如 modifier 中)
         context.getSharedPreferences("haptic_cache", Context.MODE_PRIVATE)
             .edit().putBoolean("enabled", value).apply()
-    }
-
-    fun isHapticFeedbackEnabledSync(context: Context): Boolean {
-        // 优先读取缓存
-        return context.getSharedPreferences("haptic_cache", Context.MODE_PRIVATE)
-            .getBoolean("enabled", true)
     }
 
     fun getGlobalTextTapCopyEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -4163,24 +4130,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getHomeCoverGlassBadgesVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveHomeCardBadgeEffectMode(preferences) != HomeCardBadgeEffectMode.OFF
-        }
-
     suspend fun setHomeCoverGlassBadgesVisible(context: Context, value: Boolean) {
-        setHomeCardBadgeEffectMode(
-            context,
-            if (value) HomeCardBadgeEffectMode.SOFT_GLASS else HomeCardBadgeEffectMode.OFF
-        )
-    }
-
-    fun getHomeInfoGlassBadgesVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveHomeCardBadgeEffectMode(preferences) != HomeCardBadgeEffectMode.OFF
-        }
-
-    suspend fun setHomeInfoGlassBadgesVisible(context: Context, value: Boolean) {
         setHomeCardBadgeEffectMode(
             context,
             if (value) HomeCardBadgeEffectMode.SOFT_GLASS else HomeCardBadgeEffectMode.OFF
@@ -4254,10 +4204,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 )),
             )
         }
-
-    suspend fun setHomeWallpaperUri(context: Context, uri: String) {
-        setHomeWallpaperSelection(context, HomeWallpaperSelection(uri = uri))
-    }
 
     suspend fun setHomeWallpaperSelection(
         context: Context,
@@ -5129,14 +5075,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getHomeHeaderBlurMode(context: Context): Flow<HomeHeaderBlurMode> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveHomeHeaderBlurModePreference(
-                rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
-                legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED]
-            )
-        }
-
     suspend fun setHomeHeaderBlurMode(context: Context, mode: HomeHeaderBlurMode) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_HOME_HEADER_BLUR_MODE] = mode.value
@@ -5402,18 +5340,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             }
         }
         .distinctUntilChanged()
-
-    //  [新增] 获取底栏可见项目
-    fun getVisibleBottomBarItems(context: Context): Flow<Set<String>> = context.settingsDataStore.data
-        .map { preferences ->
-            val itemsString = preferences[KEY_BOTTOM_BAR_VISIBLE_TABS]
-            if (itemsString.isNullOrEmpty()) {
-                // 默认可见项
-                setOf("HOME", "DYNAMIC", "STORY", "HISTORY", "PROFILE") 
-            } else {
-                itemsString.split(",").toSet()
-            }
-        }
 
     private fun normalizeBottomBarColorItemId(rawId: String): String {
         val id = rawId.trim()
@@ -5986,23 +5912,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 弹幕显示区域 (1/8 至全屏，每档增加 1/8，默认 0.5) ---
-    fun getDanmakuArea(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuDisplayArea(
-                readSharedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuArea(scope),
-                    legacyPortraitKey = keyDanmakuLegacyPortraitArea(),
-                    legacyKey = KEY_DANMAKU_AREA,
-                    defaultValue = DEFAULT_DANMAKU_AREA
-                )
-            )
-        }
-
     suspend fun setDanmakuArea(
         context: Context,
         value: Float,
@@ -6393,10 +6302,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getDanmakuBlockAttentionCommands(context: Context): Flow<Boolean> =
         getDanmakuHideInteractiveCommands(context)
-
-    suspend fun setDanmakuBlockAttentionCommands(context: Context, value: Boolean) {
-        setDanmakuHideInteractiveCommands(context, value)
-    }
 
     fun getDanmakuSmartOcclusion(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map(::readDanmakuSmartOcclusion).distinctUntilChanged()
@@ -6995,21 +6900,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             }
         }
 
-    suspend fun setVerticalVideoRatio(context: Context, value: Float) {
-        val clamped = value.coerceIn(0.8f, 1.5f)
-        cachedVerticalVideoRatio = clamped
-        context.settingsDataStore.edit { preferences -> 
-            preferences[KEY_VERTICAL_VIDEO_RATIO] = clamped  // 合理范围
-        }
-    }
-    
-    //  同步读取竖屏全屏设置
-    fun isPortraitFullscreenEnabledSync(context: Context): Boolean {
-        // 使用默认值 true（与 Flow 版本一致）
-        val prefs = context.getSharedPreferences("portrait_fullscreen_cache", Context.MODE_PRIVATE)
-        return prefs.getBoolean("enabled", true)
-    }
-    
     // ========== 🔄 自动旋转设置 ==========
     
     private val KEY_AUTO_ROTATE_ENABLED = booleanPreferencesKey("auto_rotate_enabled")
@@ -7079,17 +6969,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         com.android.bilix.app.core.util.Logger.d("SettingsManager", " 流量画质已设置: $value (写入成功: $success)")
     }
     
-    //  同步读取画质设置（用于 VideoPlaybackViewModel）
-    fun getWifiQualitySync(context: Context): Int {
-        return context.getSharedPreferences("quality_settings", Context.MODE_PRIVATE)
-            .getInt("wifi_quality", 80)
-    }
-    
-    fun getMobileQualitySync(context: Context): Int {
-        return context.getSharedPreferences("quality_settings", Context.MODE_PRIVATE)
-            .getInt("mobile_quality", 64)
-    }
-
     private fun activeCollectionSubscriptionMid(identity: AccountSessionIdentity = TokenManager.accountIdentity.value): Long? =
         (identity.mid ?: TokenManager.midCache)?.takeIf { it > 0L }
 
@@ -7226,11 +7105,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             editPrefs = { putBoolean("bili_directed_traffic", value) },
         )
         com.android.bilix.app.core.util.Logger.d("SettingsManager", "📶 B站定向流量支持: $value")
-    }
-
-    fun getBiliDirectedTrafficEnabledSync(context: Context): Boolean {
-        return context.getSharedPreferences("quality_settings", Context.MODE_PRIVATE)
-            .getBoolean("bili_directed_traffic", false)
     }
 
     // --- Video Codec Preference (Default: HEVC/hev1) ---
@@ -8188,11 +8062,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("audio_spectrum_enabled", value).apply()
     }
 
-    fun getAudioSpectrumEnabledSync(context: Context): Boolean {
-        return context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .getBoolean("audio_spectrum_enabled", false)
-    }
-
     /** 冷启动后进入播放场景时自动续播上一次会话。 */
     fun getStartupAutoPlayEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { preferences ->
@@ -8406,11 +8275,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit()
             .putBoolean(CACHE_KEY_VIDEO_NOTE_DEFAULT_COLLAPSED, enabled)
             .apply()
-    }
-
-    fun getVideoNoteDefaultCollapsedSync(context: Context): Boolean {
-        return context.getSharedPreferences(VIDEO_NOTE_CACHE_PREFS, Context.MODE_PRIVATE)
-            .getBoolean(CACHE_KEY_VIDEO_NOTE_DEFAULT_COLLAPSED, true)
     }
 
     fun getVideoInfoDefaultExpanded(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -8761,15 +8625,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    //  [新增] 获取有序的可见底栏项目列表
-    fun getOrderedVisibleTabs(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
-        val orderString = prefs[KEY_BOTTOM_BAR_ORDER] ?: DEFAULT_BOTTOM_BAR_ORDER
-        val tabsString = prefs[KEY_BOTTOM_BAR_VISIBLE_TABS] ?: DEFAULT_BOTTOM_BAR_VISIBLE_TABS
-        val order = orderString.split(",").filter { it.isNotBlank() }
-        val visible = tabsString.split(",").filter { it.isNotBlank() }
-        resolveOrderedVisibleBottomTabs(order, visible)
-    }
-    
 
     
     /**
@@ -8960,15 +8815,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_PAUSE_ON_PLAYER_COLLAPSE] = value
         }
     }
-
-    // --- 上滑隐藏播放器开关 ---
-    fun getSwipeHidePlayerEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveSwipeHidePlayerEnabledPreference(
-                rawMode = preferences[KEY_PORTRAIT_PLAYER_COLLAPSE_MODE],
-                legacySwipeHide = preferences[KEY_SWIPE_HIDE_PLAYER]
-            )
-        }
 
     suspend fun setSwipeHidePlayerEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
@@ -9207,13 +9053,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             )
         }
 
-    suspend fun setAutoExitFullscreen(context: Context, enabled: Boolean) {
-        setAutoExitFullscreenMode(
-            context,
-            AutoExitFullscreenMode.fromLegacyEnabled(enabled),
-        )
-    }
-
     suspend fun setAutoExitFullscreenMode(context: Context, mode: AutoExitFullscreenMode) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_AUTO_EXIT_FULLSCREEN_MODE] = mode.value
@@ -9408,13 +9247,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         getEndScreenNextPromptMode(context)
             .map(::shouldShowBottomRightEndScreenCountdown)
             .distinctUntilChanged()
-
-    suspend fun setEndScreenNextCountdownEnabled(context: Context, enabled: Boolean) {
-        setEndScreenNextPromptMode(
-            context = context,
-            mode = if (enabled) EndScreenNextPromptMode.BOTTOM_RIGHT_COUNTDOWN else EndScreenNextPromptMode.OFF,
-        )
-    }
 
     fun getPinchZoomSnapAndBadgeEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED] ?: true }
@@ -10059,15 +9891,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_PROFILE_BG_ALIGNMENT_MOBILE] ?: 0f
             }
         }
-
-    suspend fun setProfileBgAlignment(context: Context, isTablet: Boolean, bias: Float) {
-        val currentTransform = getProfileBgTransform(context, isTablet).first()
-        setProfileBgTransform(
-            context = context,
-            isTablet = isTablet,
-            transform = currentTransform.copy(offsetY = bias)
-        )
-    }
 
     private val shareableSettingDefinitions: List<ShareablePreferenceDefinition> by lazy {
         listOf(
