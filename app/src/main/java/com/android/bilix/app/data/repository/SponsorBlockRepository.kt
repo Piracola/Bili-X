@@ -181,21 +181,6 @@ object SponsorBlockRepository {
             else -> detail?.takeIf { it.isNotBlank() } ?: "服务器错误（HTTP $statusCode）"
         }
     )
-    
-    /** Compatibility API for callers that do not distinguish failure from absent data. */
-    suspend fun getSegments(
-        bvid: String,
-        cid: Long = 0L,
-        categories: List<String> = SponsorCategory.ALL_CATEGORIES,
-        baseUrl: String = DEFAULT_BASE_URL
-    ): List<SponsorSegment> = try {
-        loadSegments(bvid, cid, categories, baseUrl)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        android.util.Log.e(TAG, "获取空降片段失败: ${e.message}")
-        emptyList()
-    }
 
     /** 404 is a successful empty result; transport, HTTP and parsing failures propagate. */
     suspend fun loadSegments(
@@ -426,22 +411,6 @@ object SponsorBlockRepository {
             Result.failure(error)
         } catch (error: SponsorBlockRequestException) {
             Result.failure(error)
-        }
-    }
-    
-    /**
-     * 检查当前播放位置是否在某个空降片段内
-     * @param segments 片段列表
-     * @param currentPositionMs 当前播放位置（毫秒）
-     * @return 匹配的片段，没有则返回 null
-     */
-    fun findSegmentAtPosition(
-        segments: List<SponsorSegment>,
-        currentPositionMs: Long
-    ): SponsorSegment? {
-        val currentSeconds = currentPositionMs / 1000f
-        return segments.find { segment ->
-            currentSeconds >= segment.startTime && currentSeconds < segment.endTime - 0.5f
         }
     }
     

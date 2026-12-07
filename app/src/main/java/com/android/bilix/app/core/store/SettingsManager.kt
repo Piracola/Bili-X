@@ -125,24 +125,10 @@ internal val DEFAULT_PLAYER_DIAGNOSTIC_LOGGING_ENABLED: Boolean =
  *  首页设置合并类 - 减少 HomeScreen 重组次数
  * 将多个独立的设置流合并为单一流，避免每个设置变化都触发重组
  */
-enum class LiquidGlassStyle(val value: Int) {
-    CLASSIC(0),      // BiliPai's Wavy Ripple
-    SUKISU(1),       // SukiSU floating bottom bar glass
-    IOS26(2);        // iOS26-like layered liquid glass
-
-    companion object {
-        fun fromValue(value: Int): LiquidGlassStyle = entries.find { it.value == value } ?: CLASSIC
-    }
-}
-
 enum class LiquidGlassMode(val value: Int, val label: String) {
     CLEAR(0, "通透玻璃"),
     BALANCED(1, "平衡"),
     FROSTED(2, "柔和磨砂");
-
-    companion object {
-        fun fromValue(value: Int): LiquidGlassMode = entries.find { it.value == value } ?: BALANCED
-    }
 }
 
 /** 长按倍速提示整体缩放（0.8×–1.5×，默认 1.0×）。 */

@@ -22,7 +22,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -33,11 +32,9 @@ import coil3.compose.AsyncImage
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.outlined.Add
 import com.android.bilix.app.core.ui.icons.outlined.Check
-import com.android.bilix.app.core.ui.icons.outlined.MoreHoriz
 import com.android.bilix.app.core.ui.icons.outlined.Star
 import androidx.compose.ui.platform.LocalContext
 import com.android.bilix.app.core.util.FormatUtils
-import com.android.bilix.app.data.model.response.BangumiDetail
 import com.android.bilix.app.data.model.response.BangumiEpisode
 import com.android.bilix.app.data.model.response.SeasonInfo
 import com.android.bilix.app.core.player.PlaybackProgressManager
@@ -63,110 +60,6 @@ fun rememberBangumiEpisodeProgressLookup(): (BangumiEpisode) -> Float? {
     }
 }
 
-
-/**
- * 番剧详情头部组件 - 手机端
- */
-@Composable
-fun BangumiDetailHeader(
-    detail: BangumiDetail,
-    paddingValues: PaddingValues,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(320.dp)
-    ) {
-        // 封面背景（模糊）
-        AsyncImage(
-            colorFilter = rememberContentImageDimFilter(),
-            model = FormatUtils.fixImageUrl(detail.cover),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-
-        // 渐变遮罩
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.3f),
-                            Color.Black.copy(alpha = 0.8f)
-                        )
-                    )
-                )
-        )
-
-        // 信息区域
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            // 封面图
-            AsyncImage(
-                colorFilter = rememberContentImageDimFilter(),
-                model = FormatUtils.fixImageUrl(detail.cover),
-                contentDescription = detail.title,
-                modifier = Modifier
-                    .width(120.dp)
-                    .aspectRatio(0.75f)
-                    .clip(AppShapes.container(ContainerLevel.Chip)),
-                contentScale = ContentScale.Crop
-            )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            // 标题和信息
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = detail.title,
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // 评分
-                detail.rating?.let { rating ->
-                    if (rating.score > 0) {
-                        RatingRow(score = rating.score, count = rating.count)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // 更新状态
-                detail.newEp?.desc?.let { desc ->
-                    AppText(
-                        text = desc,
-                        color = Color.White.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // 播放量
-                detail.stat?.let { stat ->
-                    AppText(
-                        text = "${FormatUtils.formatStat(stat.views)}播放 · ${FormatUtils.formatStat(stat.favorites)}追番",
-                        color = Color.White.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
-    }
-}
 
 /**
  * 评分行组件
@@ -410,64 +303,6 @@ fun EpisodeChip(
                             .fillMaxHeight()
                             .background(AppContentColors.accent())
                     )
-                }
-            }
-        }
-    }
-}
-
-/**
- * 选集预览列表（显示前几集+更多按钮）
- */
-@Composable
-fun EpisodePreviewRow(
-    episodes: List<BangumiEpisode>,
-    maxPreviewCount: Int = 6,
-    progressLookup: ((BangumiEpisode) -> Float?)? = null,
-    onEpisodeClick: (BangumiEpisode) -> Unit,
-    onShowAll: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val previewEpisodes = episodes.take(maxPreviewCount)
-
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-    ) {
-        items(previewEpisodes, key = { it.id }) { episode ->
-            EpisodeChip(
-                episode = episode,
-                progressFraction = progressLookup?.invoke(episode),
-                onClick = { onEpisodeClick(episode) }
-            )
-        }
-
-        // 更多按钮
-        if (episodes.size > maxPreviewCount) {
-            item {
-                AppSurface(
-                    onClick = onShowAll,
-                    modifier = Modifier
-                        .width(80.dp)
-                        .aspectRatio(16f / 9f),
-                    shape = AppShapes.container(ContainerLevel.Chip),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            AppIcon(
-                                Icons.Outlined.MoreHoriz,
-                                contentDescription = "更多",
-                                tint = AppContentColors.secondaryText()
-                            )
-                            AppText(
-                                text = "全部${episodes.size}集",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = AppContentColors.secondaryText()
-                            )
-                        }
-                    }
                 }
             }
         }

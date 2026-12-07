@@ -69,91 +69,6 @@ internal fun appleMusicLyricStackedSecondaryPadding(aboveOriginal: Boolean) =
         PaddingValues(top = AppleMusicLyricSecondaryRowSpacing)
     }
 
-/** Shared single-line surface used by the system desktop-lyrics overlay. */
-@Composable
-internal fun AppleMusicSingleLyricLine(
-    line: HalcyonLyricLine,
-    currentPositionMs: Long,
-    showTranslation: Boolean,
-    showPronunciation: Boolean,
-    fontFamily: FontFamily?,
-    translationFontFamily: FontFamily? = fontFamily,
-    fontWeight: FontWeight,
-    fontScale: Float,
-    secondaryFontScale: Float,
-    primaryTextSizeSp: Float,
-    secondaryTextSizeSp: Float,
-    lyricTextAlign: Int,
-    contentColor: Color,
-    wordLiftEnabled: Boolean,
-    sustainGlowScale: Float = 1f,
-    wordLiftScale: Float = 1f,
-    singleLine: Boolean,
-    inlineStaticSecondaryText: String = "",
-    inlineStaticSecondaryWords: List<LyricWord> = emptyList(),
-    mergeInlineSecondary: Boolean = false,
-    statusBarMarquee: Boolean = false,
-    followWordFocus: Boolean = false,
-    secondaryAlpha: Float = 0.74f,
-    interactive: Boolean = true,
-    showBackgroundText: Boolean = true,
-    primaryOutlineColor: Color? = null,
-    primaryOutlineWidth: Float = 0f,
-    primaryGlowColor: Color? = null,
-    primaryGlowRadius: Float = 0f,
-    modifier: Modifier = Modifier
-) {
-    val pronunciationBelow = HalcyonLyricSettings.lyricPronunciationBelow
-    val sustainThresholdMs = HalcyonLyricSettings.appleMusicLyricsSustainThresholdMs
-    val defaultTextAlign = when (lyricTextAlign) {
-        PLAYER_LYRIC_ALIGN_CENTER -> TextAlign.Center
-        PLAYER_LYRIC_ALIGN_RIGHT -> TextAlign.End
-        else -> TextAlign.Start
-    }
-    AppleMusicLyricLine(
-        line = line,
-        active = true,
-        paused = false,
-        distance = 0,
-        userScrolling = true,
-        nonCurrentLineBlurEnabled = false,
-        currentPositionMs = currentPositionMs,
-        showTranslation = showTranslation,
-        showPronunciation = showPronunciation,
-        pronunciationBelow = pronunciationBelow,
-        fontFamily = fontFamily,
-        translationFontFamily = translationFontFamily,
-        fontWeight = fontWeight,
-        fontScale = fontScale,
-        secondaryFontScale = secondaryFontScale,
-        primaryTextSizeSp = primaryTextSizeSp,
-        secondaryTextSizeSp = secondaryTextSizeSp,
-        defaultTextAlign = defaultTextAlign,
-        contentColor = contentColor,
-        wordLiftEnabled = wordLiftEnabled,
-        sustainThresholdMs = sustainThresholdMs,
-        sustainGlowScale = sustainGlowScale,
-        wordLiftScale = wordLiftScale,
-        singleLine = singleLine,
-        inlineStaticSecondaryText = inlineStaticSecondaryText,
-        inlineStaticSecondaryWords = inlineStaticSecondaryWords,
-        mergeInlineSecondary = mergeInlineSecondary,
-        statusBarMarquee = statusBarMarquee,
-        followWordFocus = followWordFocus,
-        secondaryAlpha = secondaryAlpha,
-        showBackgroundText = showBackgroundText,
-        interactive = interactive,
-        primaryOutlineColor = primaryOutlineColor,
-        primaryOutlineWidth = primaryOutlineWidth,
-        primaryGlowColor = primaryGlowColor,
-        primaryGlowRadius = primaryGlowRadius,
-        onClick = {},
-        onDoubleClick = {},
-        onLongClick = {},
-        modifier = modifier
-    )
-}
-
 @Composable
 internal fun AppleMusicLyricLine(
     line: HalcyonLyricLine,
@@ -736,12 +651,6 @@ private fun StatusBarMergedTimedLyricRow(
 
 private const val STATUS_BAR_SECONDARY_LIFT_DURATION_MS = 120f
 private const val STATUS_BAR_SECONDARY_LIFT_ANIMATION_MS = 110
-
-private fun HalcyonLyricLine.isBackgroundActiveAt(positionMs: Long): Boolean {
-    val start = backgroundStartMs ?: backgroundWords.minOfOrNull { it.startMs } ?: return false
-    val end = backgroundEndMs ?: backgroundWords.maxOfOrNull { it.endMs } ?: endMs ?: return false
-    return positionMs in start until end.coerceAtLeast(start + 1L)
-}
 
 internal fun HalcyonLyricLine.duetTextAlign(default: TextAlign): TextAlign = when {
     agent.equals("v2", true) -> TextAlign.End

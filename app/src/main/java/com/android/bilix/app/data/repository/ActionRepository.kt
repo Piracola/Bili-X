@@ -433,7 +433,6 @@ object ActionRepository {
     private val _followStateChanges = MutableSharedFlow<FollowStateChange>(extraBufferCapacity = 32)
     val followStateChanges = _followStateChanges.asSharedFlow()
     private const val SPECIAL_FOLLOW_TAG_ID = -10L
-    private const val ALL_FOLLOW_TAG_ID = -20L
     private const val FOLLOW_GROUP_BATCH_SIZE = 20
     private const val FOLLOW_GROUP_MAX_RETRIES = 3
     private const val FOLLOW_GROUP_REQUEST_INTERVAL_MS = 220L
@@ -880,10 +879,6 @@ object ActionRepository {
         }
     }
 
-    suspend fun getAllFollowGroupUsers(): Result<List<FollowingUser>> {
-        return getFollowGroupUsers(tagId = ALL_FOLLOW_TAG_ID)
-    }
-
     internal const val FOLLOW_GROUP_USERS_PAGE_SIZE = 50
 
     private data class FollowGroupUsersKey(val session: Any, val tagId: Long, val page: Int)
@@ -916,25 +911,6 @@ object ActionRepository {
                 Result.failure(e)
             }
         }
-    }
-
-    private suspend fun getFollowGroupUsers(tagId: Long): Result<List<FollowingUser>> {
-        val session = interactionSession()
-        val users = linkedMapOf<Long, FollowingUser>()
-        for (page in 1..FOLLOW_GROUP_TAG_MEMBERS_MAX_PAGES) {
-            if (session != interactionSession()) {
-                return Result.failure(IllegalStateException("交互账号已变更"))
-            }
-            val pageResult = getFollowGroupUsersPage(tagId, page)
-            val incoming = pageResult.getOrElse { return Result.failure(it) }
-            val previousSize = users.size
-            incoming.forEach { user ->
-                if (user.mid > 0L) users.putIfAbsent(user.mid, user)
-            }
-            if (incoming.size < FOLLOW_GROUP_USERS_PAGE_SIZE || users.size == previousSize) break
-            if (page < FOLLOW_GROUP_TAG_MEMBERS_MAX_PAGES) delay(FOLLOW_GROUP_REQUEST_INTERVAL_MS)
-        }
-        return Result.success(users.values.toList())
     }
 
     suspend fun overwriteFollowGroupIds(
@@ -1154,13 +1130,6 @@ object ActionRepository {
         }
     }
 
-    /**
-     *  检查是否已点踩（复用 archive/relation 的 dislike 字段）
-     */
-    suspend fun checkDislikeStatus(aid: Long): Boolean {
-        return queryVideoRelation(aid = aid).rethrowCancellation().getOrNull()?.dislike ?: false
-    }
-    
     /**
      *  投币
      */

@@ -76,15 +76,6 @@ internal fun shouldRemoveRelatedVideoAfterFeedback(
     return reason.type == RecommendationFeedbackType.DISLIKE
 }
 
-internal fun resolveRelatedFeedbackToast(reason: RecommendationFeedbackReason): String {
-    return reason.toast.ifBlank {
-        when (reason.type) {
-            RecommendationFeedbackType.FEEDBACK -> "将优化此类推荐"
-            RecommendationFeedbackType.DISLIKE -> "将减少相似推荐"
-        }
-    }
-}
-
 internal fun filterRelatedVideosByHiddenBvids(
     videos: List<RelatedVideo>,
     hiddenBvids: Set<String>
@@ -93,22 +84,4 @@ internal fun filterRelatedVideosByHiddenBvids(
     val normalized = hiddenBvids.map { it.trim() }.filter { it.isNotBlank() }.toSet()
     if (normalized.isEmpty()) return videos
     return videos.filter { it.bvid.trim() !in normalized }
-}
-
-internal fun extractRelatedFeedbackKeywords(title: String): Set<String> {
-    if (title.isBlank()) return emptySet()
-    val normalized = title.lowercase()
-    val stopWords = setOf("视频", "合集", "最新", "一个", "我们", "你们", "今天", "真的", "这个")
-    val zhTokens = Regex("[\\u4e00-\\u9fa5]{2,6}")
-        .findAll(normalized)
-        .map { it.value }
-        .filter { it !in stopWords }
-        .take(6)
-        .toList()
-    val enTokens = Regex("[a-z0-9]{3,}")
-        .findAll(normalized)
-        .map { it.value }
-        .take(4)
-        .toList()
-    return (zhTokens + enTokens).toSet()
 }

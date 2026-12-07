@@ -498,24 +498,6 @@ object AnalyticsHelper {
     }
     
     /**
-     * 记录分享事件
-     */
-    fun logShare(videoId: String, method: String? = null) {
-        if (!isEnabled) return
-        try {
-            logAnalyticsEvent(FirebaseAnalytics.Event.SHARE) {
-                param(FirebaseAnalytics.Param.CONTENT_TYPE, "video")
-                maybeLogAnalyticsParam(FirebaseAnalytics.Param.ITEM_ID) {
-                    param(FirebaseAnalytics.Param.ITEM_ID, videoId)
-                }
-                method?.let { param(FirebaseAnalytics.Param.METHOD, it) }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log share", e)
-        }
-    }
-    
-    /**
      * 记录关注用户事件
      */
     fun logFollow(userId: String, isFollowed: Boolean) {

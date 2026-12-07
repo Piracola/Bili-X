@@ -641,7 +641,6 @@ class VideoPlayerState(
         PLAYER    // 来自播放器回调（精确）
     }
     private val _verticalVideoSource = MutableStateFlow(VerticalVideoSource.UNKNOWN)
-    val verticalVideoSource: StateFlow<VerticalVideoSource> = _verticalVideoSource.asStateFlow()
     
     // 🎵 缓存元数据用于状态更新
     private var currentTitle: String = ""
@@ -1166,21 +1165,6 @@ class VideoPlayerState(
             "VideoPlayerState",
             "📱 PortraitFullscreen: $enabled"
         )
-    }
-    
-    /**
-     * 🔄 重置视频尺寸状态（切换视频时调用）
-     * 注意：不重置 isPortraitFullscreen，允许连续切换视频时保持竖屏全屏模式
-     */
-    fun resetVideoSize() {
-        _videoSize.value = Pair(0, 0)
-        _videoInputFormat.value = null
-        _apiDimension.value = null
-        _debugInfo.value = PlaybackDebugInfo()
-        _diagnosticEvents.value = emptyList()
-        _isVerticalVideo.value = false
-        _verticalVideoSource.value = VerticalVideoSource.UNKNOWN
-        // 不重置 _isPortraitFullscreen，保持竖屏全屏状态
     }
     
     private var playerListenersAttached = false

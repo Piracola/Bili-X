@@ -117,7 +117,6 @@ class ChatViewModel(
     
     // BV号匹配正则
     private val bvPattern = Regex("BV[a-zA-Z0-9]{10}")
-    private val avPattern = Regex("av(\\d+)", RegexOption.IGNORE_CASE)
     
     init {
         accountRequests.observe {
@@ -637,10 +636,6 @@ class ChatViewModel(
         }
     }
     
-    fun consumeSendNotice(id: Long) {
-        _uiState.update { if (it.sendNotice?.id == id) it.copy(sendNotice = null) else it }
-    }
-
     fun consumeSessionControlError(id: Long) {
         _uiState.update { if (it.sessionControlError?.id == id) it.copy(sessionControlError = null) else it }
     }

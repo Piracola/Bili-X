@@ -925,7 +925,6 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
     val selectedFolderIndex = _selectedFolderIndex.asStateFlow()
 
     private val _favoriteOrderState = MutableStateFlow(FavoriteResourceOrder.FAVORITE_TIME)
-    internal val favoriteOrderState = _favoriteOrderState.asStateFlow()
 
     private val _isFavoriteManagingState = MutableStateFlow(false)
     internal val isFavoriteManagingState = _isFavoriteManagingState.asStateFlow()
@@ -960,16 +959,6 @@ class FavoriteViewModel(application: Application) : BaseListViewModel(applicatio
              // 默认状态: isLoading = true to show skeleton initially
             MutableStateFlow(ListUiState(title = "文件夹$index", isLoading = true))
         }.asStateFlow()
-    }
-
-    /**
-     * 📁 切换收藏夹 (仅更新索引，不再强制刷新)
-     */
-    fun switchFolder(index: Int) {
-        if (index < 0 || index >= allFolderIds.size) return
-        currentFolderIndex = index
-        _selectedFolderIndex.value = index
-        publishSelectedFolderPagingState()
     }
 
     private fun publishSelectedFolderPagingState() {

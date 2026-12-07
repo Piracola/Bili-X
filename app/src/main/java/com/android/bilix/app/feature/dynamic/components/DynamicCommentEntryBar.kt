@@ -87,11 +87,9 @@ private object DynamicCommentBarSpec {
         preferredActionPadding = 6.dp,
     )
     val MinimumActionPadding = AppSpacingTokens.ExtraSmall
-    val ActionCountGap = AppSpacingTokens.ExtraSmall
     val DockGap = AppSpacingTokens.Small
     val DetailGlassCommentHeight = 40.dp
     val DetailGlassCommentInset = AppSpacingTokens.Small
-    val CountWidthAllowance = 1.dp
     val OverflowIconSize = 20.dp
 }
 

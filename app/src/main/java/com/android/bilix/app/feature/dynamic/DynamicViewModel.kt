@@ -596,13 +596,6 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /**
-     *  加载关注用户列表及其直播状态
-     */
-    fun loadFollowedUsers() {
-        launchAccount { loadFollowedUsersInternal() }
-    }
-
     private suspend fun loadFollowedUsersInternal() {
         LiveRepository.getAllFollowedLive().onSuccess { page ->
             cachedLiveRooms = page.items
@@ -1227,10 +1220,6 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         if (isTimelineLoading(requestType) || _isRefreshing.value) return
         val session = timelinePagingSessions[requestType]
         if (session != null) session.retry() else loadDynamicFeed(refresh = true, requestType = requestType)
-    }
-
-    private fun dynamicItemKey(item: DynamicItem): String {
-        return dynamicFeedItemKey(item)
     }
 
     private fun startTimelineRequest(requestType: String): Long {

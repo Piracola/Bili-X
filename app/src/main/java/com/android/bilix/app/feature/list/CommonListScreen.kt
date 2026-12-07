@@ -5,11 +5,8 @@ import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.feature.home.gridColumnPinchEnabled
 import com.android.bilix.app.core.ui.common.verticalPriorityHorizontalPagerSwipe
-import com.android.bilix.app.core.ui.components.appActionWithFeedback
 
 import com.android.bilix.app.core.ui.components.wallpaperMediaCardSurface
-import com.android.bilix.app.core.ui.adaptive.adaptiveCardHoverEffect
-import com.android.bilix.app.core.ui.adaptive.onSecondaryClick
 import com.android.bilix.app.core.ui.AppContentColors
 
 import androidx.compose.ui.draw.drawWithContent
@@ -37,10 +34,6 @@ import com.android.bilix.app.core.ui.appTabLabelFontSize
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.components.AppAssistChip
 import com.android.bilix.app.core.ui.components.AppButton
-import com.android.bilix.app.core.ui.components.AppCard
-import com.android.bilix.app.core.ui.components.AppCardDefaults
-import com.android.bilix.app.core.ui.components.AppCardShape
-import com.android.bilix.app.core.ui.components.AppCardVariant
 import com.android.bilix.app.core.ui.components.AppFilterChip
 import com.android.bilix.app.core.ui.components.AppWindowAction
 import com.android.bilix.app.core.ui.components.AppWindowActionMenu
@@ -73,7 +66,6 @@ import androidx.compose.ui.platform.LocalContext // [New]
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity // [New]
 import androidx.compose.ui.zIndex // [New]
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned // [New]
 import com.android.bilix.app.core.store.SettingsManager // [New]
 import com.android.bilix.app.core.store.CommonListHeaderCollapseMode
@@ -97,12 +89,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.android.bilix.app.core.ui.components.appActionClickable
-import com.android.bilix.app.core.ui.components.appCombinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -152,8 +141,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Dp
@@ -190,7 +177,6 @@ import com.android.bilix.app.core.ui.rememberAppHeadphonesIcon
 import com.android.bilix.app.core.ui.transition.BiliPaiSharedElementKey
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.core.util.VideoGridItemSkeleton
-import com.android.bilix.app.core.util.CardPositionManager
 import com.android.bilix.app.feature.home.components.cards.ElegantVideoCard
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.core.util.rememberResponsiveSpacing
@@ -200,9 +186,6 @@ import com.android.bilix.app.data.model.response.FavoriteSection
 import com.android.bilix.app.data.model.response.FavoritePgcStatus
 import com.android.bilix.app.data.model.response.FavoriteSearchScope
 import com.android.bilix.app.data.model.response.VideoItem
-import com.android.bilix.app.feature.article.ArticleSharedElementSlot
-import com.android.bilix.app.feature.article.resolveHistoryArticleCoverAspectRatio
-import com.android.bilix.app.feature.article.resolveArticleSharedTransitionKey
 import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
 import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur
 import com.android.bilix.app.feature.space.SeasonSeriesDetailViewModel
@@ -752,7 +735,6 @@ fun CommonListScreen(
     ) {
         if (favoriteViewModel != null && foldersState.size > 1) foldersState.size else 0
     }
-    var hasSyncedFavoritePager by remember(pagerState) { mutableStateOf(false) }
 
     // 历史分类滑动 Pager：支持在屏幕中央左右手势滑动切换分类
     val historyFilters = remember { HistoryContentFilter.entries }
@@ -3764,129 +3746,6 @@ internal fun CommonListContent(
                     }
                 }
             }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class, ExperimentalSharedTransitionApi::class)
-@Composable
-private fun HistoryArticleCard(
-    article: VideoItem,
-    transitionEnabled: Boolean,
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
-    modifier: Modifier = Modifier
-) {
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val sharedTransitionScope = LocalSharedTransitionScope.current
-    val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
-    val screenWidthPx = with(density) { configuration.screenWidthDp.dp.toPx() }
-    val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
-    val articleId = article.id.coerceAtLeast(0L)
-    val coverTransitionKey = remember(articleId) {
-        resolveArticleSharedTransitionKey(articleId, ArticleSharedElementSlot.COVER)
-    }
-    val cardBoundsRef = remember { object { var value: androidx.compose.ui.geometry.Rect? = null } }
-    val triggerArticleClick = articleCardClick@{
-        if (CardPositionManager.isVideoNavigationDebounceActive()) {
-            // 防抖窗口内的点击注定被导航层拒绝；recordCardPosition 同样会清空在飞转场的冻结像素。
-            return@articleCardClick
-        }
-        cardBoundsRef.value?.let { bounds ->
-            CardPositionManager.recordCardPosition(
-                bounds = bounds,
-                screenWidth = screenWidthPx,
-                screenHeight = screenHeightPx,
-                density = density.density
-            )
-        }
-        onClick()
-    }
-    val baseCoverModifier = Modifier
-        .fillMaxWidth()
-        .aspectRatio(resolveHistoryArticleCoverAspectRatio())
-    val coverModifier = if (transitionEnabled && sharedTransitionScope != null && animatedVisibilityScope != null && articleId > 0L) {
-        with(sharedTransitionScope) {
-            baseCoverModifier.sharedBounds(
-                sharedContentState = rememberSharedContentState(key = coverTransitionKey),
-                animatedVisibilityScope = animatedVisibilityScope,
-                boundsTransform = { _, _ -> commonListSharedBoundsMotionSpec() },
-                clipInOverlayDuringTransition = OverlayClip(AppShapes.container(ContainerLevel.Sheet))
-            )
-        }
-    } else {
-        baseCoverModifier
-    }
-    val cardSurface = wallpaperMediaCardSurface(
-        AppSurfaceTokens.cardContainer(), AppShapes.container(ContainerLevel.Sheet),
-    )
-    val secondaryClickHandler = remember(onLongClick) {
-        onLongClick?.let { callback -> { _: androidx.compose.ui.geometry.Offset -> callback() } }
-    }
-    AppCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .adaptiveCardHoverEffect(shape = AppShapes.container(ContainerLevel.Sheet))
-            .then(cardSurface.modifier)
-            .onGloballyPositioned { coordinates ->
-                cardBoundsRef.value = coordinates.boundsInRoot()
-            }
-            .onSecondaryClick(secondaryClickHandler)
-            .appCombinedClickable(
-                onClick = appActionWithFeedback(triggerArticleClick),
-                onLongClick = onLongClick
-            ),
-        shape = AppCardShape.Semantic(ContainerLevel.Sheet),
-        colors = AppCardDefaults.colors(
-            containerColor = cardSurface.containerColor
-        ),
-        variant = AppCardVariant.Elevated,
-    ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = AppSpacingTokens.Large + AppSpacingTokens.ExtraSmall, topEnd = AppSpacingTokens.Large + AppSpacingTokens.ExtraSmall))
-            ) {
-                PageAwareAsyncImage(
-                    dimInDarkTheme = true,
-                    model = article.pic,
-                    contentDescription = article.title,
-                    modifier = coverModifier,
-                    contentScale = ContentScale.Crop
-                )
-            }
-            Column(
-                modifier = Modifier.padding(horizontal = AppSpacingTokens.Medium, vertical = AppSpacingTokens.Medium),
-                verticalArrangement = Arrangement.spacedBy(AppSpacingTokens.Small)
-            ) {
-                AppSurface(
-                    shape = AppShapes.container(ContainerLevel.Pill),
-                    color = AppContentColors.accent().copy(alpha = 0.12f)
-                ) {
-                    AppText(
-                        text = "专栏",
-                        color = AppContentColors.accent(),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = AppSpacingTokens.Small + AppSpacingTokens.Micro, vertical = AppSpacingTokens.ExtraSmall)
-                    )
-                }
-                AppText(
-                    text = article.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis
-                )
-                AppText(
-                    text = article.owner.name.ifBlank { "未知作者" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppContentColors.secondaryText(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
