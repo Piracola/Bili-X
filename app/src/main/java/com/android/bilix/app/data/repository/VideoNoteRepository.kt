@@ -2,7 +2,6 @@ package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.TokenManager
-import com.android.bilix.app.data.model.response.PublicVideoNoteInfoData
 import com.android.bilix.app.data.model.response.PublicVideoNoteItem
 import com.android.bilix.app.data.model.response.VideoNoteInfoData
 import kotlinx.coroutines.Dispatchers

@@ -143,10 +143,6 @@ internal fun groupPlayerEpisodeEntries(entries: List<PlayerEpisodeMenuEntry>): L
     return groups
 }
 
-private val EPISODE_PUBDATE_DATE_FORMATTER: java.time.format.DateTimeFormatter =
-    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
-
-
 /** 弹窗按实际可用窗口与测量尺寸定位，不能假定它与播放器宿主窗口一样大。 */
 internal fun resolvePlayerPanelPopupPosition(
     bounds: androidx.compose.ui.unit.IntRect,

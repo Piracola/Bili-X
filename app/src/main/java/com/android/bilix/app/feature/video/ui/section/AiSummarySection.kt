@@ -3,15 +3,7 @@ package com.android.bilix.app.feature.video.ui.section
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,88 +13,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppContentCard
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppTextButton
-import com.android.bilix.app.data.model.response.AiSummaryData
 import com.android.bilix.app.feature.video.ui.VideoDetailShapes
 import com.android.bilix.app.feature.video.viewmodel.AiSummaryPromptState
 import com.android.bilix.app.feature.video.viewmodel.AiSummaryPromptTone
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.filled.*
 import com.android.bilix.app.core.ui.icons.outlined.*
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import top.yukonga.miuix.kmp.anim.folmeSpring
-import com.android.bilix.app.core.ui.motion.folmeExpandEnterTransition
-import com.android.bilix.app.core.ui.motion.folmeExpandExitTransition
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import com.android.bilix.app.core.ui.icons.miuix.MiuixIcons
-import com.android.bilix.app.core.ui.icons.miuix.basic.ArrowRight
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-
-@Composable
-private fun MiuixAiSummaryHeader(
-    preview: String,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val arrowRotation = animateFloatAsState(
-        targetValue = if (expanded) 270f else 90f,
-        animationSpec = folmeSpring(damping = 1f, response = 0.35f),
-        label = "ai-summary-expand-arrow"
-    )
-    // BasicComponent supplies Miuix's native row layout, touch target and indication.
-    // Body content stays outside its clickable area so timestamps do not collapse it.
-    BasicComponent(
-        modifier = modifier.semantics { stateDescription = if (expanded) "已展开" else "已收起" },
-        onClick = onToggle,
-        onClickLabel = if (expanded) "收起 AI 总结" else "展开 AI 总结",
-        role = Role.Button,
-        startAction = {
-            LeadingIconBadge(containerColor = AppSurfaceTokens.primary().copy(alpha = 0.12f)) {
-                com.android.bilix.app.core.ui.ClientAiSummaryIcon(Modifier.size(18.dp))
-            }
-        },
-        endActions = {
-            AppIcon(
-                imageVector = MiuixIcons.Basic.ArrowRight,
-                contentDescription = null,
-                tint = AppSurfaceTokens.onSurfaceVariantActions(),
-                modifier = Modifier
-                    .size(20.dp)
-                    .graphicsLayer { rotationZ = arrowRotation.value }
-            )
-        }
-    ) {
-        MiuixText(
-            text = "AI 总结",
-            style = MiuixTheme.textStyles.headline1,
-            fontWeight = FontWeight.Medium,
-            color = AppSurfaceTokens.onSurface()
-        )
-        MiuixText(
-            text = preview,
-            style = MiuixTheme.textStyles.body2,
-            color = AppSurfaceTokens.onSurfaceVariantSummary(),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
 
 @Composable
 fun AiSummaryPromptCard(

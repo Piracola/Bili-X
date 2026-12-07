@@ -1,7 +1,5 @@
 package com.android.bilix.app.core.util
 
-import android.content.pm.ActivityInfo
-
 /**
  * Shared player presentation for ordinary video, bangumi, live, offline, and the
  * standalone player activity.

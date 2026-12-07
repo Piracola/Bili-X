@@ -127,7 +127,6 @@ import com.android.bilix.app.core.util.tabletopUpperViewportLayout
 import com.android.bilix.app.core.util.LocalAppWindowAdaptiveInfo
 import com.android.bilix.app.core.util.applyPlayerRequestedOrientation
 import com.android.bilix.app.data.model.response.LiveQuality
-import com.android.bilix.app.data.repository.LiveRedPocketInfo
 import com.android.bilix.app.feature.video.screen.findActivity
 import com.android.bilix.app.feature.live.components.LiveChatSection
 import com.android.bilix.app.feature.live.components.LiveChatInputBar

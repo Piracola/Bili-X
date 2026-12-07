@@ -1,9 +1,6 @@
 package com.android.bilix.app.feature.video.ui.feedback
 
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.android.bilix.app.core.ui.AppRichHapticPattern
-import kotlinx.coroutines.delay
 
 /**
  * 间隔逐步收紧的蓄力进度节点（0.18 -> 0.18 -> 0.16 -> 0.14 -> 0.12 -> 0.10 -> 0.07），
@@ -12,8 +9,6 @@ import kotlinx.coroutines.delay
 internal val TRIPLE_PRESS_CHARGE_CHECKPOINTS = floatArrayOf(
     0.18f, 0.36f, 0.52f, 0.66f, 0.78f, 0.88f, 0.95f,
 )
-
-internal const val TRIPLE_PRESS_COMPLETE_SECOND_PULSE_DELAY_MS = 65L
 
 internal enum class TriplePressHapticCue {
     ChargeTick,

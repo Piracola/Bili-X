@@ -1,11 +1,9 @@
 package com.android.bilix.app.feature.dynamic.components
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import com.android.bilix.app.core.store.SettingsManager
-import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
 internal enum class ImageSaveDestination {
@@ -25,27 +23,6 @@ internal fun resolveImageSaveDestination(uri: String?): ImageSaveDestination {
 }
 
 internal fun resolveDefaultImageMediaStoreRelativePath(): String = "Pictures/BiliX"
-
-internal fun saveBytesToCustomImageSaveDirectory(
-    context: Context,
-    bytes: ByteArray,
-    fileName: String,
-    mimeType: String
-): Boolean {
-    val treeUri = SettingsManager.getImageSaveTreeUriSync(context)
-    if (resolveImageSaveDestination(treeUri) != ImageSaveDestination.SAF_TREE) {
-        return false
-    }
-    return runCatching {
-        val directory = DocumentFile.fromTreeUri(context, Uri.parse(treeUri)) ?: return false
-        if (!directory.canWrite()) return false
-        val target = directory.createFile(mimeType, fileName) ?: return false
-        context.contentResolver.openOutputStream(target.uri)?.use { output ->
-            output.write(bytes)
-        } ?: return false
-        true
-    }.getOrDefault(false)
-}
 
 /**
  * 流式版本：把 [stream] 的内容拷贝进 SAF 自定义目录，避免为 GIF/实况视频构造整块 ByteArray。

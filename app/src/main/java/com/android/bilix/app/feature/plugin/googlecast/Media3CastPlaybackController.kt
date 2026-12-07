@@ -4,7 +4,6 @@ package com.android.bilix.app.feature.plugin.googlecast
 
 import android.content.Context
 import android.net.Uri
-import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.RemoteCastPlayer
 import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.DeviceInfo
@@ -12,7 +11,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.mediarouter.media.MediaRouter
-import com.android.bilix.app.core.util.Logger
 import com.android.bilix.app.plugin.sdk.CastPluginMediaRequest
 import com.android.bilix.app.plugin.sdk.CastPluginPlaybackState
 import com.android.bilix.app.plugin.sdk.CastSessionAction

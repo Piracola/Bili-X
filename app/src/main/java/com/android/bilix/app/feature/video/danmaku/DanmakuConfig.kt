@@ -1,7 +1,6 @@
 // 文件路径: feature/video/danmaku/DanmakuConfig.kt
 package com.android.bilix.app.feature.video.danmaku
 
-import android.content.Context
 import android.graphics.Typeface
 import android.os.Build
 import com.android.bilix.app.danmaku.engine.DanmakuRenderConfig
