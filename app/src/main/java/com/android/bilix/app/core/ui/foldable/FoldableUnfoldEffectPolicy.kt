@@ -627,19 +627,6 @@ internal fun resolveLearnedSwapHingeProfile(
     )
 }
 
-internal fun resolveLearnedSwapHingeDegrees(
-    currentLearnedSwapDegrees: Float,
-    angleAtPanelSwapDegrees: Float?,
-    allowLearning: Boolean = true,
-): Float {
-    if (!allowLearning) return currentLearnedSwapDegrees
-    val observed = angleAtPanelSwapDegrees?.takeIf { it.isFinite() } ?: return currentLearnedSwapDegrees
-    if (observed !in FOLDABLE_UNFOLD_MIN_SWAP_DEGREES..FOLDABLE_UNFOLD_MAX_SWAP_DEGREES) {
-        return currentLearnedSwapDegrees
-    }
-    return currentLearnedSwapDegrees * 0.4f + observed * 0.6f
-}
-
 internal data class FoldableHingeSampleInput(
     val previousRawAngle: Float?,
     val lastSignificantAngle: Float?,
@@ -1324,14 +1311,6 @@ internal fun shouldPulseTiltOnPostureHalfOpened(
     return (isCoarseSensor || !hasRecentFineMovement) &&
         (previousPosture == AppFoldPosture.Flat || previousPosture == AppFoldPosture.None) &&
         (nextPosture == AppFoldPosture.Book || nextPosture == AppFoldPosture.Tabletop)
-}
-
-internal fun hasSignificantHingeMovement(
-    previousAngleDegrees: Float?,
-    nextAngleDegrees: Float,
-): Boolean {
-    if (previousAngleDegrees == null || !previousAngleDegrees.isFinite()) return false
-    return abs(nextAngleDegrees - previousAngleDegrees) >= FOLDABLE_UNFOLD_MOVEMENT_THRESHOLD_DEGREES
 }
 
 internal fun stepFoldableUnfoldTilt(

@@ -41,11 +41,6 @@ internal data class PlayerPalette(
         fun from(bitmap: Bitmap?, light: Boolean = false): PlayerPalette =
             fromCoverBackground(bitmap, light)
 
-        fun pairFrom(bitmap: Bitmap?, light: Boolean = false): Pair<PlayerPalette, PlayerPalette> {
-            val palette = fromCoverBackground(bitmap, light)
-            return palette to palette
-        }
-
         fun fromCoverBackground(bitmap: Bitmap?, light: Boolean = false): PlayerPalette {
             val representative = representativeAccent(bitmap)
                 ?: return if (light) LightDefault else Default
@@ -58,17 +53,6 @@ internal data class PlayerPalette(
                 top = accent.darken(0.40f),
                 middle = accent.darken(0.66f),
                 bottom = accent.darken(0.86f),
-                accent = accent,
-            )
-        }
-
-        fun fromLyricBackground(bitmap: Bitmap?, light: Boolean = false): PlayerPalette {
-            val accent = representativeAccent(bitmap)?.toPlayerAccent()
-                ?: return if (light) LightDefault else Default
-            return if (light) lightPalette(accent) else PlayerPalette(
-                top = accent.darken(0.42f),
-                middle = accent.darken(0.68f),
-                bottom = accent.darken(0.88f),
                 accent = accent,
             )
         }

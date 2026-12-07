@@ -347,14 +347,6 @@ internal fun resolveFloatingControlPanelMinWidthDp(widthDp: Int): Int {
     }
 }
 
-internal fun resolveMoreActionItemMinWidthDp(widthDp: Int): Int {
-    return when {
-        widthDp >= 840 -> 112
-        widthDp >= 600 -> 104
-        else -> 96
-    }
-}
-
 internal fun resolveMoreActionsButtonAnchorOffsetDp(widthDp: Int): Int {
     return when {
         widthDp >= 840 -> 28
@@ -567,12 +559,6 @@ fun BottomControlBar(
     }
     val floatingPanelMinWidthDp = remember(uiLayoutWidthDp) {
         resolveFloatingControlPanelMinWidthDp(widthDp = uiLayoutWidthDp)
-    }
-    val moreActionItemMinWidthDp = remember(uiLayoutWidthDp) {
-        resolveMoreActionItemMinWidthDp(widthDp = uiLayoutWidthDp)
-    }
-    val moreActionsPanelWidthDp = remember(moreActionItemMinWidthDp) {
-        moreActionItemMinWidthDp * 2 + 32
     }
     val moreButtonAnchorOffsetDp = remember(uiLayoutWidthDp) {
         resolveMoreActionsButtonAnchorOffsetDp(widthDp = uiLayoutWidthDp)
@@ -2397,27 +2383,6 @@ private fun SubtitlePanelOption(
             .clip(AppShapes.container(ContainerLevel.Chip))
             .appActionClickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 4.dp)
-    )
-}
-
-@Composable
-private fun MoreActionTextButton(
-    label: String,
-    highlighted: Boolean = false,
-    minWidthDp: Int,
-    onClick: () -> Unit
-) {
-    AppText(
-        text = label,
-        color = if (highlighted) AppContentColors.accent() else Color.White,
-        textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier
-            .widthIn(min = minWidthDp.dp)
-            .clip(AppShapes.container(ContainerLevel.Field))
-            .appActionClickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
     )
 }
 

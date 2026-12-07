@@ -1013,19 +1013,6 @@ interface BilibiliApi {
         @Query("high_quality") highQuality: Int = 1
     ): PlayUrlResponse
     
-    //  [新增] 通过 aid 获取播放地址 - 用于 Story 模式
-    @GET("x/player/playurl")
-    suspend fun getPlayUrlByAid(
-        @Query("avid") aid: Long,
-        @Query("cid") cid: Long,
-        @Query("qn") qn: Int = 80,
-        @Query("fnval") fnval: Int = 16,  // MP4 格式
-        @Query("fnver") fnver: Int = 0,
-        @Query("fourk") fourk: Int = 1,
-        @Query("platform") platform: String = "html5",
-        @Query("high_quality") highQuality: Int = 1
-    ): PlayUrlResponse
-    
     //  [新增] APP playurl API - 使用 access_token 获取高画质视频流 (4K/HDR/1080P60)
     @GET("https://api.bilibili.com/x/player/playurl")
     suspend fun getPlayUrlApp(@QueryMap params: Map<String, String>): PlayUrlResponse
