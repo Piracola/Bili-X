@@ -1,5 +1,6 @@
 package com.android.bilix.app.core.lifecycle
 
+import com.android.bilix.app.app.STARTUP_STABLE_FOREGROUND_MS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -40,8 +41,17 @@ class ForegroundSettleBudgetTest {
     }
 
     @Test
+    fun coldStartWindowCoversTheFirstScreenWithoutStarvingPreload() {
+        // 真机实测：首屏入场动画最后一帧出现在进程首个 trace 事件后约 1.6s，窗口要盖住它。
+        assertTrue(COLD_START_SETTLE_WINDOW_MILLIS >= 1_600L)
+        // 又不能拖到 2.5s 那个启动观测点，否则整段观测窗口都在压预取，等于把收益挪到口径外。
+        assertTrue(COLD_START_SETTLE_WINDOW_MILLIS < STARTUP_STABLE_FOREGROUND_MS)
+    }
+
+    @Test
     fun resetClearsSettlingState() {
         ForegroundSettleBudget.reset()
         assertEquals(false, ForegroundSettleBudget.isSettling.value)
+        assertEquals(false, ForegroundSettleBudget.isColdStartSettling.value)
     }
 }
