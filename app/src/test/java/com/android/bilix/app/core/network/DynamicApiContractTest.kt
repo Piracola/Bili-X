@@ -15,12 +15,83 @@ import retrofit2.http.Query
 import retrofit2.http.QueryMap
 
 class DynamicApiContractTest {
+
+    @Test
+    fun likeDynamic_usesQueryCsrfAndJsonBody() {
+        val method = DynamicApi::class.java.methods.first { it.name == "likeDynamic" }
+
+        val firstParamAnnotations = method.parameterAnnotations[0].toList()
+        val secondParamAnnotations = method.parameterAnnotations[1].toList()
+        val thirdParamAnnotations = method.parameterAnnotations[2].toList()
+
+        val query = firstParamAnnotations.filterIsInstance<Query>().firstOrNull()
+        assertEquals("csrf", query?.value)
+
+        val csrfTokenQuery = secondParamAnnotations.filterIsInstance<Query>().firstOrNull()
+        assertEquals("csrf_token", csrfTokenQuery?.value)
+
+        assertTrue(thirdParamAnnotations.any { it is Body })
+        assertEquals(DynamicThumbRequest::class.java, method.parameterTypes[2])
+    }
+
     @Test
     fun dynamicThumbRequest_defaultsMatchDesktopWebClient() {
         val request = DynamicThumbRequest(dyn_id_str = "123", up = 1)
 
         assertEquals("333.1369.0.0", request.spmid)
         assertEquals("333.999.0.0", request.from_spmid)
+    }
+
+    @Test
+    fun repostDynamic_usesJsonDynReqBodyAndWebQueries() {
+        val method = DynamicApi::class.java.methods.first { it.name == "repostDynamic" }
+        val post = method.getAnnotation(POST::class.java)
+
+        assertEquals("x/dynamic/feed/create/dyn", post?.value)
+        assertFalse(method.isAnnotationPresent(FormUrlEncoded::class.java))
+
+        val queryNames = method.parameterAnnotations
+            .mapNotNull { annotations ->
+                annotations.filterIsInstance<Query>().firstOrNull()?.value
+            }
+
+        assertTrue("csrf" in queryNames)
+        assertTrue("platform" in queryNames)
+        assertTrue("x-bili-device-req-json" in queryNames)
+        assertTrue("x-bili-web-req-json" in queryNames)
+
+        val bodyParamIndex = method.parameterAnnotations.indexOfFirst { annotations ->
+            annotations.any { it is Body }
+        }
+        assertEquals(DynamicRepostRequest::class.java, method.parameterTypes[bodyParamIndex])
+        assertTrue(method.parameterAnnotations.none { annotations ->
+            annotations.any { it is Field }
+        })
+    }
+
+    @Test
+    fun deleteDynamic_usesOperateRemoveJsonBodyAndWebQueries() {
+        val method = DynamicApi::class.java.methods.first { it.name == "deleteDynamic" }
+        val post = method.getAnnotation(POST::class.java)
+
+        assertEquals("x/dynamic/feed/operate/remove", post?.value)
+        assertFalse(method.isAnnotationPresent(FormUrlEncoded::class.java))
+
+        val queryNames = method.parameterAnnotations
+            .mapNotNull { annotations ->
+                annotations.filterIsInstance<Query>().firstOrNull()?.value
+            }
+
+        assertTrue("csrf" in queryNames)
+        assertTrue("platform" in queryNames)
+
+        val bodyParamIndex = method.parameterAnnotations.indexOfFirst { annotations ->
+            annotations.any { it is Body }
+        }
+        assertEquals(DynamicDeleteRequest::class.java, method.parameterTypes[bodyParamIndex])
+        assertTrue(method.parameterAnnotations.none { annotations ->
+            annotations.any { it is Field }
+        })
     }
 
     @Test
@@ -91,6 +162,21 @@ class DynamicApiContractTest {
     }
 
     @Test
+    fun getDynamicDetail_usesWebDetailEndpointAndIdQuery() {
+        val method = DynamicApi::class.java.methods.first { it.name == "getDynamicDetail" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals("x/polymer/web-dynamic/v1/detail", get?.value)
+
+        val queryNames = method.parameterAnnotations
+            .flatMap { annotations -> annotations.filterIsInstance<Query>().map { it.value } }
+        assertTrue(queryNames.contains("id"))
+        assertTrue(queryNames.contains("rid"))
+        assertTrue(queryNames.contains("type"))
+        assertTrue(queryNames.contains("gaia_source"))
+        assertTrue(queryNames.contains("web_location"))
+    }
+
+    @Test
     fun dynamicDetailFeatures_includeOnlyFansDetailFlagsFromApiDocs() {
         assertTrue(DYNAMIC_DETAIL_FEATURES.contains("commentsNewVersion"))
         assertTrue(DYNAMIC_DETAIL_FEATURES.contains("onlyfansAssetsV2"))
@@ -103,5 +189,99 @@ class DynamicApiContractTest {
         assertTrue(DYNAMIC_FEED_FEATURES.contains("listOnlyfans"))
         assertTrue(DYNAMIC_FEED_FEATURES.contains("onlyfansAssetsV2"))
         assertTrue(DYNAMIC_FEED_FEATURES.contains("onlyfansQaCard"))
+    }
+
+    @Test
+    fun getDynamicDetailFallback_usesDesktopDetailEndpointAndIdQuery() {
+        val method = DynamicApi::class.java.methods.first { it.name == "getDynamicDetailFallback" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals("x/polymer/web-dynamic/desktop/v1/detail", get?.value)
+
+        val firstParamAnnotations = method.parameterAnnotations[0].toList()
+        val idQuery = firstParamAnnotations.filterIsInstance<Query>().firstOrNull()
+        assertEquals("id", idQuery?.value)
+    }
+
+    @Test
+    fun getOpusDetail_usesDocumentedOpusDetailEndpointAndQueryMap() {
+        val method = DynamicApi::class.java.methods.first { it.name == "getOpusDetail" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals("x/polymer/web-dynamic/v1/opus/detail", get?.value)
+
+        val firstParamAnnotations = method.parameterAnnotations[0].toList()
+        assertTrue(firstParamAnnotations.any { it is QueryMap })
+        assertEquals("htmlNewStyle", OPUS_DETAIL_FEATURES)
+    }
+
+    @Test
+    fun getSpaceArticleList_usesDocumentedSpaceArticleEndpointAndQueryMap() {
+        val method = SpaceApi::class.java.methods.first { it.name == "getSpaceArticleList" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals("x/space/wbi/article", get?.value)
+
+        val firstParamAnnotations = method.parameterAnnotations[0].toList()
+        assertTrue(firstParamAnnotations.any { it is QueryMap })
+    }
+
+    @Test
+    fun getSpaceDynamic_requestsFeatureFlagsForOpusTextAndCommentCounts() {
+        val method = SpaceApi::class.java.methods.first { it.name == "getSpaceDynamic" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals("x/polymer/web-dynamic/v1/feed/space", get?.value)
+
+        val queryNames = method.parameterAnnotations
+            .mapNotNull { annotations ->
+                annotations.filterIsInstance<Query>().firstOrNull()?.value
+            }
+
+        assertTrue("features" in queryNames)
+        assertTrue(SPACE_DYNAMIC_FEATURES.contains("itemOpusStyle"))
+        assertTrue(SPACE_DYNAMIC_FEATURES.contains("opusBigCover"))
+        assertTrue(SPACE_DYNAMIC_FEATURES.contains("commentsNewVersion"))
+        assertTrue(SPACE_DYNAMIC_FEATURES.contains("onlyfansQaCard"))
+    }
+
+    @Test
+    fun getUserDynamicFeed_usesDocumentedSpaceFeedEndpointAndQueryMap() {
+        val method = DynamicApi::class.java.methods.first { it.name == "getUserDynamicFeed" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals("x/polymer/web-dynamic/v1/feed/space", get?.value)
+
+        val firstParamAnnotations = method.parameterAnnotations[0].toList()
+        assertTrue(firstParamAnnotations.any { it is QueryMap })
+    }
+
+    @Test
+    fun createDynamic_usesVcMultipartFormWithDefaults() {
+        val method = DynamicApi::class.java.methods.first { it.name == "createDynamic" }
+        val post = method.getAnnotation(POST::class.java)
+        assertEquals("https://api.vc.bilibili.com/dynamic_svr/v1/dynamic_svr/create", post?.value)
+
+        val fields = method.parameterAnnotations
+            .mapNotNull { annotations ->
+                annotations.filterIsInstance<retrofit2.http.Part>().firstOrNull()?.value
+            }
+        assertTrue("dynamic_id" in fields)
+        assertTrue("type" in fields)
+        assertTrue("content" in fields)
+        assertTrue("csrf" in fields)
+    }
+
+    @Test
+    fun getDynamicUplist_usesVcUplistEndpoint() {
+        val method = DynamicApi::class.java.methods.first { it.name == "getDynamicUplist" }
+        val get = method.getAnnotation(GET::class.java)
+        assertEquals(
+            "https://api.vc.bilibili.com/dynamic_svr/v1/dynamic_svr/w_dyn_uplist",
+            get?.value
+        )
+    }
+
+    @Test
+    fun getPbpData_usesBilivideoPbpEndpoint() {
+        val method = BilibiliApi::class.java.methods.first { it.name == "getPbpData" }
+        val get = method.getAnnotation(GET::class.java)
+
+        assertEquals("https://bvc.bilivideo.com/pbp/data", get?.value)
     }
 }
