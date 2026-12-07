@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 /**
  * 首页热门/排行榜/每周必看/入站必刷、分区、相关推荐与 UP 主卡片的目录级 API。
  * 原实现位于手机端 VideoRepository（薄封装：API 调用 + toVideoItem 映射），
- * TV 首页与详情页消费同一链路，故下沉共享；手机端原入口保留并委托。
+ * 故下沉共享；手机端原入口保留并委托。
  */
 object VideoCatalogRepository {
     private val api = NetworkModule.api

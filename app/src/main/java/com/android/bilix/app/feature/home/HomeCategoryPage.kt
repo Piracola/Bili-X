@@ -962,7 +962,7 @@ internal fun HomeCategoryPageContent(
                             componentMotionEnabled && !reduceMotion
                         CompositionLocalProvider(LocalPageImageLoadingAllowed provides heroWorkAllowed) {
                             if (LocalConfiguration.current.screenWidthDp >= HOME_HERO_CAROUSEL_WIDE_BREAKPOINT_DP.toInt()) {
-                                // 折叠屏/平板展开态:全幅沉浸式 hero(与 TV 首页同一视觉语言)
+                                // 折叠屏/平板展开态:全幅沉浸式 hero
                                 val heroLayoutDirection = LocalLayoutDirection.current
                                 HomeHeroCarouselImmersive(
                                     videos = carouselVideos,

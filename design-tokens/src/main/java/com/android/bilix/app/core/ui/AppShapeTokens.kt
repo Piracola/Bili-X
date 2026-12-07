@@ -28,7 +28,7 @@ enum class ContainerLevel {
     Pill
 }
 
-/** Pure geometry shared by phone theme adapters and TV. */
+/** Pure geometry shared by the phone theme adapters. */
 object AppShapeTokens {
     const val MaterialCornerRadiusScale = 0.9f
     const val MiuixCornerRadiusScale = 1.15f

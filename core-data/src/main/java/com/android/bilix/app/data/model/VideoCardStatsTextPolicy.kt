@@ -6,8 +6,8 @@ import com.android.bilix.app.data.model.response.VideoItem
 /**
  * 视频卡片信息区统计文案（时长 / 主统计 / 次统计）。
  *
- * 组合规则唯一维护于此：手机首页等卡片（feature/home VideoCard）与 TV 卡片
- * （app-tv TvVideoCard）消费同一实现，禁止端侧另写一份组合逻辑。
+ * 组合规则唯一维护于此：手机首页等卡片（feature/home VideoCard）消费此实现，
+ * 禁止端侧另写一份组合逻辑。
  */
 data class VideoCardStatsTexts(
     val durationText: String,

@@ -88,6 +88,6 @@ class CommentMediaPolicyTest {
         assertEquals(2, resolveCommentPictureGridColumns(1))
         assertEquals(2, resolveCommentPictureGridColumns(4))
         assertEquals(3, resolveCommentPictureGridColumns(5))
-        assertEquals(3, resolveCommentPictureGridColumns(COMMENT_PICTURE_MAX_COUNT))
+        assertEquals(3, resolveCommentPictureGridColumns(9))
     }
 }
