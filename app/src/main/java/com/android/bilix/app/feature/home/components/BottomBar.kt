@@ -196,7 +196,6 @@ import dev.chrisbanes.haze.hazeSource
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
 import com.android.bilix.app.core.store.BottomBarSearchAutoExpandMode
 import com.android.bilix.app.core.store.BottomBarSearchLayoutMode
-import com.android.bilix.app.core.store.LiquidGlassStyle // [New] Top-level enum
 import com.android.bilix.app.core.store.LiquidGlassMode
 import androidx.compose.animation.core.EaseOut
 import kotlin.math.sign
