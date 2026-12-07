@@ -666,7 +666,7 @@ class VideoCommentViewModel : ViewModel() {
         commentLoadJob = viewModelScope.launch { session.run() }
     }
 
-    // --- 全量评论加载（供评论区搜索/充电评论过滤） ---
+    // 全量评论加载（供评论区搜索/充电评论过滤）
 
     fun setFullCommentSearchConsumer(owner: Any, active: Boolean) {
         fullSearchWork.updateConsumer(owner, active)
@@ -728,7 +728,7 @@ class VideoCommentViewModel : ViewModel() {
         _fullSearchReplies.value = emptyList()
     }
 
-    // --- 二级评论逻辑 ---
+    // 二级评论逻辑
 
     fun openSubReply(rootReply: ReplyItem, targetReplyId: Long = 0L) {
         val requestSubject = currentSubject
@@ -1249,7 +1249,7 @@ class VideoCommentViewModel : ViewModel() {
         }.ifEmpty { listOf(anchorReply) }.distinctBy { it.rpid }
     }
     
-    // --- 评论交互逻辑 ---
+    // 评论交互逻辑
     
     fun sendComment(
         message: String,
@@ -1576,7 +1576,7 @@ class VideoCommentViewModel : ViewModel() {
         }
     }
 
-    // --- 评论反诈检测 ---
+    // 评论反诈检测
 
     /**
      * 启动评论反诈后台检测
@@ -1632,7 +1632,7 @@ class VideoCommentViewModel : ViewModel() {
         }
     }
 
-    // --- 删除动画逻辑 ---
+    // 删除动画逻辑
 
     /**
      * 开始删除动画

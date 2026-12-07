@@ -3899,7 +3899,7 @@ private fun VideoPlayerSectionContent(
             }
         }
 
-        // --- 视频封面逻辑 ---
+        // 视频封面逻辑
         // 使用 isFirstFrameRendered + smooth reveal 确保只有在首帧稳定后才揭开封面，避免黑屏和硬切。
         val autoPlayOnOpenEnabled by remember(context) {
             SettingsManager.getClickToPlay(context)
