@@ -91,7 +91,6 @@ import coil3.request.ImageRequest
 import coil3.size.Size
 import coil3.transform.Transformation
 import coil3.imageLoader
-//  已改用 AppContentColors.accent()
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.store.DataSaverState
 import com.android.bilix.app.core.ui.components.LocalContentImageSettings

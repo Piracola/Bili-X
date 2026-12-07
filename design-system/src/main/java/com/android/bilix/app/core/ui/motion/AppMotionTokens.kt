@@ -131,7 +131,7 @@ object AppMotionTokens {
         stiffness = 380f
     )
 
-    // ═══ Miuix / Xiaomi HyperOS 官方 Folme 物理弹簧阻尼体系 ═══
+    // Miuix / Xiaomi HyperOS 官方 Folme 物理弹簧阻尼体系
 
     /** Miuix 默认交互弹簧 (damping=0.95, response=0.35s) */
     fun <T> folmeDefaultSpring(): SpringSpec<T> = folmeSpring(damping = 0.95f, response = 0.35f)

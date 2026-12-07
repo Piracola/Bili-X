@@ -14,7 +14,7 @@ class UiPresetMigrationPolicyTest {
         rawAndroidNativeVariant: Int?,
     ): AppUiStyle = AppUiStyle.fromLegacyValues(rawUiPreset, rawAndroidNativeVariant)
 
-    // --- 迁移表：旧 iOS 值 → MIUIX ---
+    // 迁移表：旧 iOS 值 → MIUIX
 
     @Test
     fun legacyIos_withMaterial3Variant_migratesToMiuix() {
@@ -37,7 +37,7 @@ class UiPresetMigrationPolicyTest {
         assertEquals(AppUiStyle.MIUIX, resolveLegacy(UiPreset.IOS.value, null))
     }
 
-    // --- 迁移表：MD3 组合保留有效选择 ---
+    // 迁移表：MD3 组合保留有效选择
 
     @Test
     fun legacyMd3_withMiuixVariant_keepsMiuix() {
@@ -55,7 +55,7 @@ class UiPresetMigrationPolicyTest {
         )
     }
 
-    // --- 迁移表：全量缺失 → Material 3；部分缺失 / 非法值 → MIUIX ---
+    // 迁移表：全量缺失 → Material 3；部分缺失 / 非法值 → MIUIX
 
     @Test
     fun missingBothKeys_migratesToMaterial3() {
@@ -89,7 +89,7 @@ class UiPresetMigrationPolicyTest {
         )
     }
 
-    // --- 运行时选择结果不得产生 iOS ---
+    // 运行时选择结果不得产生 iOS
 
     @Test
     fun noLegacyCombinationProducesIos() {
@@ -109,7 +109,7 @@ class UiPresetMigrationPolicyTest {
         )
     }
 
-    // --- 默认值：枚举非法值仍兜底为 MIUIX 组合 ---
+    // 默认值：枚举非法值仍兜底为 MIUIX 组合
 
     @Test
     fun enumFallbacks_resolveToMiuixDefault() {

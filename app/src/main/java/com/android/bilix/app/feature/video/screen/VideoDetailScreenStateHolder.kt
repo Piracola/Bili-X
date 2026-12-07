@@ -143,7 +143,6 @@ import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AppWindowSystemUiController
 import com.android.bilix.app.core.ui.setWindowNavigationBarColor
 import com.android.bilix.app.core.ui.setWindowStatusBarColor
-//  已改用 AppContentColors.accent()
 
 import com.android.bilix.app.data.model.response.RelatedVideo
 import com.android.bilix.app.data.model.response.ReplyItem
@@ -195,7 +194,7 @@ import com.android.bilix.app.feature.video.ui.components.VideoCommentSheetHost
 import com.android.bilix.app.feature.video.ui.components.commentThreadNavigationBlur
 import com.android.bilix.app.feature.video.ui.components.VideoInlineSubReplyDetailContent
 
-import com.android.bilix.app.feature.video.viewmodel.CommentSortMode  //  新增
+import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
 import com.android.bilix.app.feature.video.ui.components.LikeBurstAnimation
 import com.android.bilix.app.feature.video.ui.components.TripleSuccessAnimation
 import com.android.bilix.app.feature.video.ui.components.VideoDetailSkeleton

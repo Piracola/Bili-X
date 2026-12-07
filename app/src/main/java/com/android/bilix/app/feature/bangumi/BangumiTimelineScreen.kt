@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-//  已改用 AppContentColors.accent()
 import com.android.bilix.app.data.model.response.TimelineDay
 
 @Composable
