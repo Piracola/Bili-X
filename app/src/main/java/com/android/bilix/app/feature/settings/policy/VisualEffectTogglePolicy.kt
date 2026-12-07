@@ -6,8 +6,7 @@ internal data class TopBarVisualEffectState(
 )
 
 internal data class BottomBarVisualEffectState(
-    val bottomBarBlurEnabled: Boolean,
-    val liquidGlassEnabled: Boolean
+    val bottomBarBlurEnabled: Boolean
 )
 
 internal fun resolveTopBarBlurToggleState(
@@ -31,28 +30,6 @@ internal fun resolveProgressiveTopBlurToggleState(
 }
 
 internal fun resolveBottomBarBlurToggleState(
-    enableBottomBarBlur: Boolean,
-    currentLiquidGlassEnabled: Boolean
-): BottomBarVisualEffectState {
-    // The two effects are mutually exclusive only when enabling one of them.
-    // Turning an effect off should preserve the user's current choice for the other one.
-    val nextLiquidGlassEnabled = if (enableBottomBarBlur) {
-        false
-    } else {
-        currentLiquidGlassEnabled
-    }
-    return BottomBarVisualEffectState(
-        bottomBarBlurEnabled = enableBottomBarBlur,
-        liquidGlassEnabled = nextLiquidGlassEnabled
-    )
-}
-
-internal fun resolveLiquidGlassToggleState(
-    enableLiquidGlass: Boolean,
-    currentBottomBarBlurEnabled: Boolean
-): BottomBarVisualEffectState {
-    return BottomBarVisualEffectState(
-        bottomBarBlurEnabled = if (enableLiquidGlass) false else currentBottomBarBlurEnabled,
-        liquidGlassEnabled = enableLiquidGlass
-    )
-}
+    enableBottomBarBlur: Boolean
+): BottomBarVisualEffectState =
+    BottomBarVisualEffectState(bottomBarBlurEnabled = enableBottomBarBlur)

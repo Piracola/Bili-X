@@ -771,8 +771,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "全屏滑动返回",
             "页面内右滑返回",
             "用当前画面过渡",
-            "玻璃形变",
-            "文字对比度",
             "页面切换动画",
             "淡入淡出",
             "四向滑动",

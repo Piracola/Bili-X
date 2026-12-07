@@ -123,9 +123,7 @@ class HomeSettingsMappingPolicyTest {
             intPreferencesKey("common_list_header_collapse_mode") to
                 CommonListHeaderCollapseMode.SHOW_AT_TOP_ONLY.value,
             booleanPreferencesKey("bottom_bar_blur_enabled") to false,
-            booleanPreferencesKey("top_bar_liquid_glass_enabled") to true,
-            booleanPreferencesKey("home_search_liquid_glass_enabled") to false,
-            booleanPreferencesKey("bottom_bar_liquid_glass_enabled") to false,
+
             booleanPreferencesKey("bottom_bar_search_enabled") to true,
             booleanPreferencesKey("list_scoped_search_enabled") to true,
             intPreferencesKey("bottom_bar_search_auto_expand_mode") to BottomBarSearchAutoExpandMode.DISABLED.value,
@@ -168,7 +166,8 @@ class HomeSettingsMappingPolicyTest {
         )
         assertTrue(result.isHeaderCollapseEnabled)
         assertFalse(result.isBottomBarBlurEnabled)
-        assertTrue(result.isTopBarLiquidGlassEnabled)
+        // 三个分区液态玻璃键已删除：即便旧数据里写过 true，也一律走默认平面。
+        assertFalse(result.isTopBarLiquidGlassEnabled)
         assertFalse(result.isHomeSearchLiquidGlassEnabled)
         assertFalse(result.isBottomBarLiquidGlassEnabled)
         assertTrue(result.isBottomBarSearchEnabled)
@@ -206,17 +205,18 @@ class HomeSettingsMappingPolicyTest {
     }
 
     @Test
-    fun homeSearchLiquidGlassFallsBackToTopDockPreferenceUntilConfigured() {
-        val fallbackPrefs = mutablePreferencesOf(
-            booleanPreferencesKey("top_bar_liquid_glass_enabled") to true
-        )
-        val overriddenPrefs = mutablePreferencesOf(
+    fun removedLiquidGlassKeysAreIgnoredInsteadOfFallingBack() {
+        val prefs = mutablePreferencesOf(
             booleanPreferencesKey("top_bar_liquid_glass_enabled") to true,
-            booleanPreferencesKey("home_search_liquid_glass_enabled") to false
+            booleanPreferencesKey("home_search_liquid_glass_enabled") to true,
+            booleanPreferencesKey("bottom_bar_liquid_glass_enabled") to true,
         )
 
-        assertTrue(mapHomeSettingsFromPreferences(fallbackPrefs).isHomeSearchLiquidGlassEnabled)
-        assertFalse(mapHomeSettingsFromPreferences(overriddenPrefs).isHomeSearchLiquidGlassEnabled)
+        val result = mapHomeSettingsFromPreferences(prefs)
+
+        assertFalse(result.isTopBarLiquidGlassEnabled)
+        assertFalse(result.isHomeSearchLiquidGlassEnabled)
+        assertFalse(result.isBottomBarLiquidGlassEnabled)
     }
 
     @Test
@@ -378,27 +378,13 @@ class HomeSettingsMappingPolicyTest {
     }
 
     @Test
-    fun legacySharedLiquidGlassToggle_backfillsBottomSwitchOnly() {
-        val prefs = mutablePreferencesOf(
-            booleanPreferencesKey("liquid_glass_enabled") to false
+    fun legacySharedLiquidGlassToggle_noLongerBackfillsAnything() {
+        val enabled = mapHomeSettingsFromPreferences(
+            mutablePreferencesOf(booleanPreferencesKey("liquid_glass_enabled") to true)
         )
 
-        val result = mapHomeSettingsFromPreferences(prefs)
-
-        assertFalse(result.isTopBarLiquidGlassEnabled)
-        assertFalse(result.isBottomBarLiquidGlassEnabled)
-    }
-
-    @Test
-    fun legacySharedLiquidGlassToggle_trueStillBackfillsBottomSwitch() {
-        val prefs = mutablePreferencesOf(
-            booleanPreferencesKey("liquid_glass_enabled") to true
-        )
-
-        val result = mapHomeSettingsFromPreferences(prefs)
-
-        assertFalse(result.isTopBarLiquidGlassEnabled)
-        assertTrue(result.isBottomBarLiquidGlassEnabled)
+        assertFalse(enabled.isTopBarLiquidGlassEnabled)
+        assertFalse(enabled.isBottomBarLiquidGlassEnabled)
     }
 
     @Test
