@@ -103,6 +103,14 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal const val APP_PREFERENCE_VALUE_MAX_WIDTH_DP = 200
 internal const val APP_PREFERENCE_VALUE_MAX_WIDTH_FRACTION = 0.42f
 private val PreferenceShortValueWidth = 48.sp
+
+/**
+ * 设置页分区标题的上下内边距与字距：MD3 与 MIUI X 两条路径共用同一组取值，
+ * 避免切换主题时分区之间出现节奏跳变。
+ */
+internal const val APP_PREFERENCE_SECTION_TITLE_TOP_PADDING_DP = 28
+internal const val APP_PREFERENCE_SECTION_TITLE_BOTTOM_PADDING_DP = 10
+internal val APP_PREFERENCE_SECTION_TITLE_LETTER_SPACING = 0.sp
 internal const val APP_PREFERENCE_VALUE_MAX_LINES = 2
 
 internal fun resolveAdaptivePreferenceValueMaxWidthPx(
@@ -560,21 +568,24 @@ fun AdaptivePreferenceSectionTitleRenderer(title: String) {
             textColor = AppSurfaceTokens.onSurfaceVariantSummary(),
             insideMargin = PaddingValues(
                 start = visualSpec.sectionStartPaddingDp.dp,
-                top = 24.dp,
-                bottom = 8.dp
+                top = APP_PREFERENCE_SECTION_TITLE_TOP_PADDING_DP.dp,
+                bottom = APP_PREFERENCE_SECTION_TITLE_BOTTOM_PADDING_DP.dp
             )
         )
         return
     }
     Text(
         text = appSearchHighlightedText(title),
+        // 原生 SmallTitle 的字重取自 MiuixTheme.textStyles.subtitle（已被全局字重档位覆盖）；
+        // MD3 侧直接取同一个来源，才能在「跟随默认 / 中黑 / 半粗 / 粗体」各档下都保持一致。
         style = MaterialTheme.typography.titleSmall,
+        fontWeight = MiuixTheme.textStyles.subtitle.fontWeight,
         color = AppContentColors.secondaryText(),
-        letterSpacing = 0.sp,
+        letterSpacing = APP_PREFERENCE_SECTION_TITLE_LETTER_SPACING,
         modifier = Modifier.padding(
             start = visualSpec.sectionStartPaddingDp.dp,
-            top = 28.dp,
-            bottom = 10.dp
+            top = APP_PREFERENCE_SECTION_TITLE_TOP_PADDING_DP.dp,
+            bottom = APP_PREFERENCE_SECTION_TITLE_BOTTOM_PADDING_DP.dp
         )
     )
 }

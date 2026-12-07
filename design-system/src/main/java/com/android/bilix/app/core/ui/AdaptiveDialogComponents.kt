@@ -326,11 +326,23 @@ internal fun AdaptiveAlertDialog(
                 return@popupScene
             }
             AppAlertDialogRenderer.MATERIAL_ALERT -> {
+                // MD3 的 AlertDialog 标题槽取 headlineSmall（24sp），与 Miuix 原生路径的
+                // titleMedium（16sp）不一致；这里显式把标题槽字阶压到与另两条路径同一个取值。
+                val md3TitleRole = MaterialTheme.typography.titleMedium
+                val md3TitleContent: (@Composable () -> Unit)? = title?.let { rawTitle ->
+                    @Composable {
+                        ProvideAppTextStyle(
+                            style = md3TitleRole.copy(
+                                fontWeight = resolveAppDialogTitleWeight(md3TitleRole.fontWeight)
+                            )
+                        ) { rawTitle() }
+                    }
+                }
                 AlertDialog(
                     onDismissRequest = onDismissRequest,
                     modifier = nativeBackModifier,
                     icon = icon,
-                    title = title,
+                    title = md3TitleContent,
                     text = text,
                     confirmButton = {
                         nativeBackHandler()
@@ -352,6 +364,15 @@ internal fun AdaptiveAlertDialog(
         }
     }
 }
+
+/**
+ * 弹窗标题字重：跟随全局字重档位（`AppFontWeightPreset`）。档位为「跟随默认」时不覆盖
+ * 任何槽位，Material 的 titleMedium 因此是 Normal；16sp 的标题若和正文一样轻会失去层级，
+ * 所以这一档用 Medium 保底。三处渲染（MD3 / MIUI X 自绘 / MIUI X 原生）都过这个函数，
+ * 任何档位下两条路径取值一致，用户选「半粗 / 粗体」也照样生效。
+ */
+internal fun resolveAppDialogTitleWeight(roleWeight: FontWeight): FontWeight =
+    if (roleWeight == FontWeight.Normal) FontWeight.Medium else roleWeight
 
 @Composable
 private fun MiuixAlertDialogBody(
@@ -387,7 +408,9 @@ private fun MiuixAlertDialogBody(
             ) {
                 ProvideAppTextStyle(
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
+                        fontWeight = resolveAppDialogTitleWeight(
+                            MaterialTheme.typography.titleMedium.fontWeight
+                        )
                     )
                 ) {
                     title()
@@ -454,7 +477,9 @@ private fun NativeMiuixAlertDialogBody(
         }
         title?.let {
             NativeMiuixDialogTextSlot(
-                style = typography.title4.copy(fontWeight = FontWeight.Medium),
+                style = typography.title4.copy(
+                    fontWeight = resolveAppDialogTitleWeight(typography.title4.fontWeight)
+                ),
                 color = top.yukonga.miuix.kmp.layout.DialogDefaults.titleColor(),
                 content = it,
             )
