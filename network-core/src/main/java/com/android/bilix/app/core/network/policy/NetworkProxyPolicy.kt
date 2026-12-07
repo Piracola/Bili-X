@@ -149,7 +149,12 @@ fun formatAppHttpProxySummary(settings: AppHttpProxySettings): String {
     }
 }
 
-/** 把多行输入解析成去重后的规则列表（空行跳过）。 */
+/**
+ * 把多行输入解析成去重后的规则列表（空行跳过）。
+ *
+ * 大小写按原样保留，`distinct()` 也区分大小写，所以 `AICU.CC` 与 `aicu.cc` 是两条规则。
+ * 这不影响生效结果：`matchesProxyDomain` 两端都转小写，`NetworkProxyStore` 存盘时也转小写并去重。
+ */
 fun parseProxyDomainRules(raw: String): List<String> = raw.lineSequence()
     .map { it.trim() }
     .filter { it.isNotEmpty() }
