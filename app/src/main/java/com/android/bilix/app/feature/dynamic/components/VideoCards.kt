@@ -78,7 +78,6 @@ import com.android.bilix.app.core.ui.transition.videoCardSourceBoundsInRoot
 import com.android.bilix.app.core.ui.transition.withMeasuredCoverDecodeSize
 import com.android.bilix.app.core.util.CardPositionManager
 import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
-import com.android.bilix.app.feature.home.components.cards.rememberCoverStatisticTextStyle
 import com.android.bilix.app.feature.home.components.cards.videoCardShellReturnChromeAlpha
 import com.android.bilix.app.feature.home.components.cards.videoCardShellReturnCoverAlpha
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
@@ -369,7 +368,7 @@ private fun VideoCardLargeCover(
                     playText = archive.stat.play,
                     danmakuText = archive.stat.danmaku,
                     contentColor = MediaContrastPalette.Foreground,
-                    textStyle = rememberCoverStatisticTextStyle(),
+                    textStyle = coverOverlayTextStyle,
                     singleLine = true,
                 )
             }
@@ -426,18 +425,6 @@ private fun VideoCardLargeInfo(
             modifier = titleModifier
         )
     }
-}
-
-@Composable
-private fun VideoCardLargeMetaText(
-    text: String
-) {
-    AppText(
-        text = text,
-        style = feedContentTypography().statistic,
-        color = MediaContrastPalette.Foreground,
-        maxLines = 1
-    )
 }
 
 @Composable

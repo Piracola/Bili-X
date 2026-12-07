@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/CommentInputDialog.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -261,7 +260,7 @@ fun CommentInputDialog(
     initialImageUris: List<Uri> = emptyList(),
     initialSyncToDynamic: Boolean = false,
     onDraftChange: (String, List<Uri>, Boolean) -> Unit = { _, _, _ -> },
-    emotePackages: List<com.android.bilix.app.data.model.response.EmotePackage> = emptyList(), // [新增] 表情包列表
+    emotePackages: List<com.android.bilix.app.data.model.response.EmotePackage> = emptyList(),  // 表情包列表
     allowImageAttachment: Boolean = true,
     showSyncToDynamic: Boolean = true,
     showProgressInsert: Boolean = true,

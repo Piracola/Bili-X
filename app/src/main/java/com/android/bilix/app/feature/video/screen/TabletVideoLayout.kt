@@ -1,4 +1,3 @@
-// 文件路径: feature/video/screen/TabletVideoLayout.kt
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter
@@ -284,7 +283,7 @@ internal fun TabletVideoLayout(
     isPortraitFullscreen: Boolean = false,
     onHomeClick: () -> Unit,
 
-    // [New] Codec & Audio Params
+    // Codec & Audio Params
     currentCodec: String = "hev1",
     onCodecChange: (String) -> Unit = {},
     currentSecondCodec: String = "avc1",
@@ -297,7 +296,7 @@ internal fun TabletVideoLayout(
     showUpBadge: Boolean = true,
     onSearchKeywordClick: (String) -> Unit = {},
     onOpenBilibiliLink: ((String) -> Unit)? = null,
-    // 🔁 [新增] 播放模式
+    // 播放模式
     currentPlayMode: com.android.bilix.app.feature.video.player.PlayMode = com.android.bilix.app.feature.video.player.PlayMode.SEQUENTIAL,
     onPlayModeClick: () -> Unit = {},
     forceCoverOnlyOnReturn: Boolean = false,
@@ -359,7 +358,7 @@ internal fun TabletVideoLayout(
     val danmakuChrome = rememberTabletDanmakuChromeState(danmakuManager)
     var pendingVideoShare by remember { mutableStateOf<VideoSharePayload?>(null) }
 
-    // 🖥️ [修复] 使用 LocalContext 获取 Activity，而非 playerState.context
+    // 使用 LocalContext 获取 Activity，而非 playerState.context
     val context = LocalContext.current
     val secondaryDefaultTab by SettingsManager
         .getTabletSecondaryDefaultTab(context)

@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/overlay/BottomRightControls.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import androidx.compose.animation.AnimatedVisibility

@@ -277,7 +277,7 @@ fun DynamicDetailScreen(
         initialFirstVisibleItemIndex =
             if (openComments || openCommentRootRpid > 0L || openCommentTargetRpid > 0L) 1 else 0,
     )
-    //  [新增] 大屏/横屏及折叠屏铰链避让分栏：右栏评论列表
+    // 大屏/横屏及折叠屏铰链避让分栏：右栏评论列表
     val commentListState = rememberLazyListState()
     val dynamicAdaptiveInfo = com.android.bilix.app.core.util.LocalAppWindowAdaptiveInfo.current
     val useSplitLayout = LocalWindowSizeClass.current.shouldUseSplitLayout || dynamicAdaptiveInfo.shouldAvoidHinge
@@ -502,7 +502,7 @@ fun DynamicDetailScreen(
                     serverLiked = dynamicStats?.like?.status,
                 )
 
-                //  [新增] 卡片与评论内容提取，供分栏/单列两种布局复用
+                // 卡片与评论内容提取，供分栏/单列两种布局复用
                 val cardContent: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
                     item {
                         DynamicCardV2(
@@ -735,7 +735,7 @@ fun DynamicDetailScreen(
                         }
                 ) {
                     if (useSplitLayout) {
-                        //  [新增] 大屏/横屏：左卡片 + 右评论（对齐 BiliPai 横屏分栏）
+                        // 大屏/横屏：左卡片 + 右评论（对齐 BiliPai 横屏分栏）
                         AppSplitLayout(
                             primaryRatio = 0.5f,
                             modifier = Modifier

@@ -265,7 +265,7 @@ fun OfficialWallpaperSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    // [New] Observe save state
+                    // Observe save state
                     val saveState by viewModel.wallpaperSaveState.collectAsStateWithLifecycle()
                     val splashSaveState by viewModel.splashSaveState.collectAsStateWithLifecycle()
 
@@ -300,7 +300,7 @@ fun OfficialWallpaperSheet(
                         // Set as Profile Background
                         val context = LocalContext.current
 
-                        // [New] Adjustment Sheet Logic
+                        // Adjustment Sheet Logic
                         var showAdjustmentSheet by remember { mutableStateOf(false) }
                         var showSplashAdjustmentSheet by remember { mutableStateOf(false) }
                         val initialSplashMobileBias by viewModel.getSplashAlignment(false).collectAsStateWithLifecycle(initialValue = 0f
@@ -310,7 +310,7 @@ fun OfficialWallpaperSheet(
                         val initialSplashMobileScale by viewModel.getSplashScale(false).collectAsStateWithLifecycle(initialValue = 1f)
                         val initialSplashTabletScale by viewModel.getSplashScale(true).collectAsStateWithLifecycle(initialValue = 1f)
 
-                        // [New] Adjustment Sheet
+                        // Adjustment Sheet
                          if (showAdjustmentSheet && selectedUrl != null) {
                              ProfileWallpaperAdjustmentSheet(
                                  imageUri = fixWallpaperUrl(selectedUrl),

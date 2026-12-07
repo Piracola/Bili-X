@@ -1,4 +1,3 @@
-// 文件路径: feature/home/HomeScreen.kt
 package com.android.bilix.app.feature.home
 
 import com.android.bilix.app.navigation3.BiliPaiNavKey
@@ -188,7 +187,7 @@ import com.android.bilix.app.feature.home.components.cards.WallpaperPalette
 import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteRequest
 import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteStore
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged  //  性能优化：防止重复触发
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -202,7 +201,7 @@ import com.android.bilix.app.core.ui.LocalBottomBarVisible
 import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 
 import kotlinx.coroutines.channels.Channel
-import com.android.bilix.app.data.model.response.VideoItem // [Fix] Import VideoItem
+import com.android.bilix.app.data.model.response.VideoItem
 import com.android.bilix.app.data.model.response.RecommendationFeedbackReason
 import com.android.bilix.app.feature.home.components.HomeNotInterestedReasonSheet
 import com.android.bilix.app.feature.partition.PartitionContent
@@ -224,7 +223,7 @@ val LocalHomeWallpaperIsStatic = staticCompositionLocalOf { false }
 internal val LocalHomeWallpaperViewport = staticCompositionLocalOf { IntSize.Zero }
 internal val LocalHomeWallpaperCoordinates = staticCompositionLocalOf<(() -> LayoutCoordinates?)?> { null }
 
-// [New] Global Scroll Offset for Liquid Glass Effect
+// Global Scroll Offset for Liquid Glass Effect
 // Used to pass scroll position from HomeScreen to BottomBar without causing recomposition
 val LocalHomeScrollOffset = compositionLocalOf { androidx.compose.runtime.mutableFloatStateOf(0f) }
 val LocalHomeFeedScrollInProgress = compositionLocalOf { mutableStateOf(false) }
@@ -248,11 +247,11 @@ internal fun HomeScreen(
     onSettingsClick: () -> Unit,
     onHeaderNavigate: (com.android.bilix.app.navigation3.BiliPaiNavKey, HomeHeaderControl, () -> Boolean) -> Unit,
     headerReturn: HomeHeaderReturn?,
-    //  新增：动态页面回调
+    // 动态页面回调
     onDynamicClick: () -> Unit = {},
-    //  新增：历史记录回调
+    // 历史记录回调
     onHistoryClick: () -> Unit = {},
-    //  新增：分区回调
+    // 分区回调
     onPartitionClick: () -> Unit = {},
     onWeeklySeriesClick: () -> Unit = {},
     partitionVideoSourceRoute: String = "partition",
@@ -269,13 +268,13 @@ internal fun HomeScreen(
             )
         )
     },
-    //  新增：直播点击回调
+    // 直播点击回调
     onLiveClick: (Long, String, String) -> Unit = { _, _, _ -> },  // roomId, title, uname
-    //  [修复] 番剧/影视回调，接受类型参数 (1=番剧 2=电影 等)
+    // 番剧/影视回调，接受类型参数 (1=番剧 2=电影 等)
     onBangumiClick: (Int) -> Unit = {},
-    //  新增：分类点击回调（用于游戏、知识、科技等分类，传入 tid 和 name）
+    // 分类点击回调（用于游戏、知识、科技等分类，传入 tid 和 name）
     onCategoryClick: (Int, String) -> Unit = { _, _ -> },
-    //  [新增] 底栏扩展项目导航回调
+    // 底栏扩展项目导航回调
     onFavoriteClick: () -> Unit = {},  // 收藏页面
     onLikedVideosClick: () -> Unit = {},  // 点赞视频页面
     onLiveListClick: () -> Unit = {},  // 底栏直播全屏页
@@ -291,10 +290,10 @@ internal fun HomeScreen(
     onWatchLaterClick: () -> Unit = {},  // 稍后再看页面
     onDownloadClick: () -> Unit = {},  // 离线缓存页面
     onInboxClick: () -> Unit = {},  // 私信页面
-    onStoryClick: () -> Unit = {},  //  [新增] 竖屏短视频
+    onStoryClick: () -> Unit = {},  // 竖屏短视频
     onPluginsClick: () -> Unit = {},
     onSpaceClick: (Long) -> Unit = {},
-    globalHazeState: dev.chrisbanes.haze.HazeState? = null,  //  [新增] 全局底栏模糊状态
+    globalHazeState: dev.chrisbanes.haze.HazeState? = null,  // 全局底栏模糊状态
     isTopLevelActive: Boolean = true,
     /** 首页是否在屏幕上。图片加载只看这个，不看数据同步是否就绪。 */
     pageOnScreen: Boolean = isTopLevelActive,
@@ -333,7 +332,7 @@ internal fun HomeScreen(
     val recommendOldContentAnchorBvid by viewModel.recommendOldContentAnchorBvid.collectAsStateWithLifecycle()
     val recommendOldContentStartIndex by viewModel.recommendOldContentStartIndex.collectAsStateWithLifecycle()
     val recommendOldContentRevealKey by viewModel.recommendOldContentRevealKey.collectAsStateWithLifecycle()
-// val pullRefreshState = rememberPullToRefreshState() // [Removed] Moved inside HorizontalPager
+// val pullRefreshState = rememberPullToRefreshState() // Moved inside HorizontalPager
     val context = LocalContext.current
     val benchmarkNativePager = if (BuildConfig.BUILD_TYPE.startsWith("benchmark")) {
         val activity = LocalActivity.current
@@ -366,7 +365,7 @@ internal fun HomeScreen(
     var subscriptionArticleOpen by remember { mutableStateOf(false) }
     var subscriptionArticleScrolling by remember { mutableStateOf(false) }
     val subscriptionListState = rememberHomeStaggeredGridState()
-    // [Feature] Video Preview State (Global Scope)
+    // Video Preview State (Global Scope)
     val downloadAccount by com.android.bilix.app.core.store.TokenManager.accountIdentity.collectAsStateWithLifecycle()
     val tokenSessionRestored by com.android.bilix.app.core.store.TokenManager.sessionRestored.collectAsStateWithLifecycle()
     val downloadSelection = remember(currentCategory, popularSubCategory, downloadAccount) { HomeDownloadSelection() }
@@ -385,14 +384,14 @@ internal fun HomeScreen(
     var homeNavigationRevision by remember { mutableLongStateOf(0L) }
     val returnState = rememberHomeReturnState()
 
-    // [新增] 监听全局回顶事件
+    // 监听全局回顶事件
     val scrollChannel = LocalHomeScrollChannel.current
     val latestHomeScrollCategory by rememberUpdatedState(currentCategory)
     val latestHomeScrollPopularSubCategory by rememberUpdatedState(popularSubCategory)
 
     val windowSizeClass = com.android.bilix.app.core.util.LocalWindowSizeClass.current
     // 顶部标签顺序和可见项交给设置页控制，展示数量按当前窗口宽度决定。
-    // [Refactor] Hoist PagerState to be available for both Content and Header
+    // Hoist PagerState to be available for both Content and Header
     // 确保 pagerState 在所有作用域均可见，以便传给 HomeHeader
     val subscriptionRevision by com.android.bilix.app.core.plugin.feed.SubscriptionFeedStore.revision
         .collectAsStateWithLifecycle()
@@ -636,7 +635,7 @@ internal fun HomeScreen(
         popularGridStates = popularGridStates,
     )
 
-    //  [新增] JSON 插件过滤提示
+    // JSON 插件过滤提示
     val snackbarHostState = remember { SnackbarHostState() }
     val bulletinController = com.android.bilix.app.core.ui.components.LocalAppBulletinController.current
     LaunchedEffect(viewModel, bulletinController) {
@@ -675,7 +674,7 @@ internal fun HomeScreen(
         )
     }
 
-    // [New] Broadcast Scroll Offset for Liquid Glass Effect & Parallax
+    // Broadcast Scroll Offset for Liquid Glass Effect & Parallax
     // Create the state here and provide it
 
     // 宿主已等待真实配置就绪。返回首帧直接复用，避免先按默认参数布局后再切换。
@@ -881,7 +880,7 @@ internal fun HomeScreen(
             }
     }
 
-    //  [修复] 确保首页显示时 WindowInsets 配置正确，防止从视频页返回时布局跳动
+    // 确保首页显示时 WindowInsets 配置正确，防止从视频页返回时布局跳动
     val view = androidx.compose.ui.platform.LocalView.current
     SideEffect {
         val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
@@ -1150,7 +1149,7 @@ internal fun HomeScreen(
         }
     }
 
-    //  [修复] 恢复状态栏样式：确保从视频详情页返回后状态栏正确
+    // 恢复状态栏样式：确保从视频详情页返回后状态栏正确
     // 当使用滑动动画时，Theme.kt 的 SideEffect 可能不会重新执行
     val backgroundColor = AppSurfaceTokens.chromeBackground()
     val isLightBackground = remember(backgroundColor) { backgroundColor.luminance() > 0.5f }
@@ -1261,7 +1260,7 @@ internal fun HomeScreen(
             val systemBarsVisible = androidx.core.view.ViewCompat.getRootWindowInsets(view)
                 ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) ?: true
             if (!systemBarsVisible) return@LaunchedEffect
-            //  [修复] 从直播/番剧等沉浸页面返回时导航栏可能仍被隐藏，系统栏整体恢复，
+            // 从直播/番剧等沉浸页面返回时导航栏可能仍被隐藏，系统栏整体恢复，
             //  并重置滑出行为，避免上一页面遗留 BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             if (insetsController.systemBarsBehavior != androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_DEFAULT) {
                 insetsController.systemBarsBehavior =
@@ -1269,12 +1268,12 @@ internal fun HomeScreen(
             }
             insetsController.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             com.android.bilix.app.core.ui.setWindowStatusBarColor(window, android.graphics.Color.TRANSPARENT)
-            //  [修复] 导航栏也设为透明，确保底栏隐藏时手势区域沉浸
+            // 导航栏也设为透明，确保底栏隐藏时手势区域沉浸
             com.android.bilix.app.core.ui.setWindowNavigationBarColor(window, android.graphics.Color.TRANSPARENT)
         }
     }
 
-    //  [修复] 动态计算内容顶部边距，防止被头部遮挡
+    // 动态计算内容顶部边距，防止被头部遮挡
     // 首页在沉浸播放页下仍保留状态栏占位，返回时顶栏、列表和卡片落点不随可见性跳动。
     val statusBarHeight = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val homeStartupElapsedAt = remember { SystemClock.elapsedRealtime() }
@@ -1309,7 +1308,7 @@ internal fun HomeScreen(
 
     val bottomBarVisibilityMode = appNavigationSettings.bottomBarVisibilityMode
 
-    //  [Refactor] 使用全局 CompositionLocal 控制底栏可见性
+    // 使用全局 CompositionLocal 控制底栏可见性
     val setBottomBarVisible = LocalSetBottomBarVisible.current
     val isGlobalBottomBarVisible = LocalBottomBarVisible.current
     // 兼容代码：为了最小化改动，将 bottomBarVisible 指向全局状态
@@ -1319,7 +1318,7 @@ internal fun HomeScreen(
     // content padding does not shift during tab/detail navigation.
     val homeListBottomPadding = LocalBottomBarContentPadding.current
 
-    //  [新增] 滚动方向检测逻辑
+    // 滚动方向检测逻辑
     LaunchedEffect(
         currentCategory,
         popularSubCategory,
@@ -1384,7 +1383,7 @@ internal fun HomeScreen(
         }
     }
 
-    // [New] State for side drawer
+    // State for side drawer
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     var bottomBarVisibleBeforeDrawer by remember { mutableStateOf<Boolean?>(null) }
     var drawerOpenRequested by remember { mutableStateOf(false) }
@@ -1441,7 +1440,7 @@ internal fun HomeScreen(
     }
 
     //  根据滚动距离动态调整 BottomBar 可见性
-    //  逻辑优化：使用 nestedScrollConnection 监听滚动
+    // 使用 nestedScrollConnection 监听滚动
     var isHeaderVisible by rememberSaveable { mutableStateOf(true) }
 
     // Constants
@@ -1596,11 +1595,11 @@ internal fun HomeScreen(
         headerOffsetProvider = headerOffsetProvider,
     )
 
-    // [Feature] Bottom Bar Auto-Hide (based on scroll hide mode)
+    // Bottom Bar Auto-Hide (based on scroll hide mode)
     val isBottomBarAutoHideEnabled = bottomBarVisibilityMode == SettingsManager.BottomBarVisibilityMode.SCROLL_HIDE
     val bottomBarVisibleState = LocalSetBottomBarVisible.current
 
-    // [Feature] Global Scroll Offset for Liquid Glass
+    // Global Scroll Offset for Liquid Glass
     val activeGridState = if (currentCategory == HomeCategory.POPULAR) {
         popularGridStates[popularSubCategory]
     } else {
@@ -1962,8 +1961,8 @@ internal fun HomeScreen(
                 },
                 contentWindowInsets = WindowInsets(AppSpacingTokens.None)
             ) { padding ->
-                   // [Refactor] Use Box to allow overlay and proper blur nesting
-                   // [新增] Video Preview State (Long Press)
+                   // Use Box to allow overlay and proper blur nesting
+                   // Video Preview State (Long Press)
 
                     CompositionLocalProvider(
                         // Only the underlying feed is suspended. Foreground preview/share UI
@@ -2013,7 +2012,7 @@ internal fun HomeScreen(
                             } else Modifier).then(homeWallpaperBackdropSource?.modifier ?: Modifier),
                         )
                     }
-                    // [Fix] Re-enabled default overscroll for better feedback
+                    // Re-enabled default overscroll for better feedback
                         val homeTopPagerSwipeEnabled =
                             shouldEnableHomeTopPagerUserScroll(
                                 isTopLevelActive = isTopLevelActive,
@@ -2443,7 +2442,7 @@ internal fun HomeScreen(
                              val skeletonAnimationGate = com.android.bilix.app.core.ui.rememberDecorativeAnimationGate(
                                  respectComponentMotion = false,
                              )
-                             // [物理优化] 内容容器应用下沉效果
+                             // 内容容器应用下沉效果
                               Box(
                                   modifier = Modifier
                                       .fillMaxSize()
@@ -2498,7 +2497,7 @@ internal fun HomeScreen(
                                   statsOnCoverPreference = homeSettings.videoStatsOnCoverPreference,
                                   showOnlineCount = showOnlineCount,
                               )
-                              // [性能优化] 脉冲 state 只包进 provider,值在骨架卡 draw 阶段读取,
+                              // 脉冲 state 只包进 provider,值在骨架卡 draw 阶段读取,
                               // 骨架期间屏幕级组合作用域不再逐帧失效;非骨架期不启动无限动画。
                               val skeletonPulseState = if (showInitialSkeleton) {
                                   rememberHomeFeedSkeletonPulseState(animated = skeletonAnimationGate.active)
@@ -2525,7 +2524,7 @@ internal fun HomeScreen(
                               ) {
                                   if (!showInitialSkeleton) return@remember null
                                   {
-                                      // [新增] 用户启用首页横幅时，骨架顶部渲染横幅占位，
+                                      // 用户启用首页横幅时，骨架顶部渲染横幅占位，
                                       // 与加载完成后的 HomeHeroCarousel 布局对齐
                                       if (category == HomeCategory.RECOMMEND && homeSettings.homeHeroCarouselEnabled) {
                                           item(
@@ -2538,7 +2537,7 @@ internal fun HomeScreen(
                                               )
                                           }
                                       }
-                                      // [Fix] Dynamic skeleton count to fill tablet screens (at least 5 rows)
+                                      // Dynamic skeleton count to fill tablet screens (at least 5 rows)
                                       val skeletonItemCount = effectiveGridColumns * 5
                                       items(
                                           count = skeletonItemCount,
@@ -2579,7 +2578,7 @@ internal fun HomeScreen(
                                  }
                                  } else {
                                  // Data Content
-                                 // [性能优化] Stabilize event callbacks to prevent recomposition on scroll
+                                 // Stabilize event callbacks to prevent recomposition on scroll
                                  val onLoadMoreCallback = remember(viewModel, category, popularSubCategory) {
                                      { viewModel.loadMore(category, popularSubCategory) }
                                  }
@@ -2909,9 +2908,9 @@ internal fun HomeScreen(
                     } // Close wallpaper and feed work provider
         } // Close Scaffold lambda
 
-        //  ===== Header Overlay (毛玻璃效果) =====
+        // Header Overlay (毛玻璃效果)
         //  Header 现在在外层 Box 内、hazeSource 外部，可以正确模糊内层内容
-        //  [Restored] Header 始终显示，不再随 Loading/Error 状态隐藏
+        // Header 始终显示，不再随 Loading/Error 状态隐藏
         //  这保证了 Tab 指示器状态的连续性，防止消失或重置
         val isFeedScrollInProgress by remember(activeGridState, pagerState, topTabEntries, subscriptionListState) {
             derivedStateOf {
@@ -3038,10 +3037,10 @@ internal fun HomeScreen(
                 }
             },
             onPartitionClick = onPartitionClick,
-            // isScrollingUp = isHeaderVisible, // [Removed] logic moved to offset
+            // isScrollingUp = isHeaderVisible, // logic moved to offset
             hazeState = readyHomeHaze.takeIf { headerUsesHomeHaze },
             isRefreshing = isRefreshing,
-            pullProgress = 0f, // [Fix] Outer header doesn't track inner pull state
+            pullProgress = 0f,  // Outer header doesn't track inner pull state
             pagerState = pagerState,
             miuixBackdrop = readyHomeMiuixBackdrop,
             homeSettings = effectiveHomeSettings,
@@ -3071,7 +3070,7 @@ internal fun HomeScreen(
             liquidGlassTuning = homeLiquidGlassTuning,
         )
 
-        // [新增] 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
+        // 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
         GridPinchColumnHudPill(
             visible = isPinchPillVisible,
             columns = effectiveGridColumns,
@@ -3191,7 +3190,7 @@ internal fun HomeScreen(
 
     //  PullToRefreshBox 自动处理下拉刷新逻辑
 
-    //  [已移除] 特殊分类（ANIME, MOVIE等）不再在首页切换，直接导航到独立页面
+    // 特殊分类（ANIME, MOVIE等）不再在首页切换，直接导航到独立页面
 
     // 嵌入直播页由 LiveListViewModel 管理；返回只看实际可见页，不读取旧直播关注状态。
     val liveTabBackTargetPage = resolveHomeLiveTabBackTargetPage(
@@ -3203,7 +3202,7 @@ internal fun HomeScreen(
         liveTabBackTargetPage?.let { selectHomeTopTab(it) }
     }
 
-// [Removed] Animation logic moved inside HorizontalPager where the active state exists
+// Animation logic moved inside HorizontalPager where the active state exists
 
     // 指示器位置逻辑也移入 graphicsLayer
     Box(

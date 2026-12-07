@@ -1,4 +1,3 @@
-// 文件路径: feature/plugin/BiliPaiFeedFilterPlugin.kt
 package com.android.bilix.app.feature.plugin
 
 import com.android.bilix.app.core.filter.recordFilteredVideo
@@ -84,15 +83,13 @@ class BiliPaiFeedFilterPlugin : BuiltinPlugin, FeedPlugin<VideoItem> {
         Log.d(TAG, "推荐流过滤已禁用")
     }
 
-    // ==================== 过滤规则(还原 BiliPai RecommendFilter) ====================
-
+    // 过滤规则(还原 BiliPai RecommendFilter)
     override fun shouldShowItem(item: VideoItem, feedKind: FeedKind): Boolean {
         val reason = feedItemFilterReason(config, item, feedKind, rcmdRegExp, zoneRegExp) ?: return true
         recordFilteredVideo(item, reason)
         return false
     }
-
-    // ==================== 配置持久化 ====================
+    // 配置持久化
 
     private suspend fun loadConfig(context: android.content.Context) {
         PluginStore.getConfigJson(context, id)?.let {
@@ -129,8 +126,7 @@ class BiliPaiFeedFilterPlugin : BuiltinPlugin, FeedPlugin<VideoItem> {
             PluginStore.setConfigJson(context, id, Json.encodeToString(BiliPaiFeedFilterConfig.serializer(), next))
         }
     }
-
-    // ==================== 设置 UI ====================
+    // 设置 UI
 
     @Composable
     internal fun FeedFilterSettingsContent(

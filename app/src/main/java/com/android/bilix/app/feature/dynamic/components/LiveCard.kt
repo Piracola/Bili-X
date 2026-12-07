@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/components/LiveCard.kt
 package com.android.bilix.app.feature.dynamic.components
 
 import android.util.Log

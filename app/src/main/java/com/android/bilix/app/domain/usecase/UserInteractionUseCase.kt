@@ -1,4 +1,3 @@
-// 文件路径: domain/usecase/UserInteractionUseCase.kt
 package com.android.bilix.app.domain.usecase
 
 import com.android.bilix.app.data.repository.ActionRepository

@@ -33,7 +33,7 @@ internal fun HomePagerSyncEffects(
             CardPositionManager.isSwitchingCategory = false
         }
     }
-    // [修复] 仅在完成首次“状态->Pager”对齐后，才允许“Pager->状态”反向同步，避免返回首页时误跳分类。
+    // 仅在完成首次“状态->Pager”对齐后，才允许“Pager->状态”反向同步，避免返回首页时误跳分类。
     LaunchedEffect(
         pagerState,
         topTabEntries,
@@ -88,7 +88,7 @@ internal fun HomePagerSyncEffects(
         switchCategory(firstVisible)
     }
 
-    // [CrashFix] 顶栏配置变化导致页数收缩时，先钳制 pager 当前页，避免越界
+    // 顶栏配置变化导致页数收缩时，先钳制 pager 当前页，避免越界
     LaunchedEffect(topTabEntries.size) {
         if (topTabEntries.isEmpty()) return@LaunchedEffect
         val lastIndex = topTabEntries.lastIndex
@@ -97,7 +97,7 @@ internal fun HomePagerSyncEffects(
         }
     }
 
-    // [修复] 状态变化时驱动 Pager：首次使用无动画对齐，后续用动画跟随
+    // 状态变化时驱动 Pager：首次使用无动画对齐，后续用动画跟随
     LaunchedEffect(currentCategory, displayedTabEntry, topTabEntries, isTopLevelActive, animationSpec) {
         if (!isTopLevelActive) return@LaunchedEffect
         val targetPage = resolveHomePagerTargetPage(

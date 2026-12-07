@@ -1,4 +1,3 @@
-// 文件路径: feature/dynamic/DynamicViewModel.kt
 package com.android.bilix.app.feature.dynamic
 
 import com.android.bilix.app.feature.comment.CommentPagingSession
@@ -186,7 +185,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
 
     private var cachedLiveRooms: List<LiveRoom> = emptyList()
     
-    //  [新增] 缓存关注列表
+    // 缓存关注列表
     private var cachedFollowings: List<FollowingUser> = emptyList()
     private var incrementalTimelineRefreshEnabled: Boolean = false
     private var lastFollowingsLoadMs: Long = 0L
@@ -244,7 +243,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     private val _showHiddenUsers = MutableStateFlow(false)
     val showHiddenUsers: StateFlow<Boolean> = _showHiddenUsers.asStateFlow()
 
-    //  [新增] 显示模式状态
+    // 显示模式状态
     private val _displayMode = MutableStateFlow(DynamicDisplayMode.SIDEBAR)
     val displayMode: StateFlow<DynamicDisplayMode> = _displayMode.asStateFlow()
 
@@ -604,7 +603,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     }
     
     /**
-     *  [新增] 加载完整的关注列表
+     *  加载完整的关注列表
      */
     private suspend fun loadAllFollowings(
         force: Boolean = false,
@@ -760,7 +759,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     }
     
     /**
-     *  [新增] 从关注列表转换为侧边栏用户
+     *  从关注列表转换为侧边栏用户
      */
     private fun extractUsersFromFollowings(followings: List<FollowingUser>): List<SidebarUser> {
         return followings.map { user ->
@@ -795,14 +794,14 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     }
     
     /**
-     *  [修改] 选择用户过滤动态 - 改为加载该用户的专属动态
+     *  选择用户过滤动态 - 改为加载该用户的专属动态
      */
     fun selectUser(uid: Long?) {
         val previousUid = _selectedUserId.value
         _selectedUserId.value = uid
         
         if (uid != null) {
-            //  [新增] 点击 UP 后清除其未读红点
+            // 点击 UP 后清除其未读红点
             clearUplistUpdate(uid)
             val shouldReload = shouldReloadSelectedUserDynamics(
                 previousUid = previousUid,
@@ -859,7 +858,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     }
     
     /**
-     *  [新增] 加载指定用户的动态
+     *  加载指定用户的动态
      */
     private suspend fun loadUserDynamics(
         uid: Long,
@@ -989,7 +988,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
-     *  [新增] 切换显示模式并保存
+     *  切换显示模式并保存
      */
     fun setDisplayMode(mode: DynamicDisplayMode) {
         _displayMode.value = mode
@@ -1165,7 +1164,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    //  [新增] 拉取关注 UP 列表未读标记（红点数据源，尽力而为）
+    // 拉取关注 UP 列表未读标记（红点数据源，尽力而为）
     fun loadUplistUpdates() {
         launchAccount {
             pageActivity.first { it }
@@ -1189,7 +1188,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    //  [新增] 点击 UP 后清除该用户红点
+    // 点击 UP 后清除该用户红点
     fun clearUplistUpdate(mid: Long) {
         if (mid <= 0L) return
         _uiState.update { state ->
@@ -1242,8 +1241,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         commentFraudCheckJob?.cancel()
         super.onCleared()
     }
-    
-    // ====================  动态评论/点赞/转发功能 ====================
+    // 动态评论/点赞/转发功能
     
     // 当前选中的动态（用于评论弹窗）
     private val _selectedDynamic = MutableStateFlow<DynamicItem?>(null)
@@ -1475,7 +1473,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     private var likeRequestGate = DynamicLikeRequestGate()
     
     /**
-     *  [修复] 根据动态ID获取动态对象 - 同时搜索 items 和 userItems
+     *  根据动态ID获取动态对象 - 同时搜索 items 和 userItems
      */
     private fun findDynamicById(dynamicId: String): DynamicItem? {
         _selectedDynamic.value?.takeIf { it.id_str == dynamicId }?.let { return it }
@@ -3139,7 +3137,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    //  [新增] 发布纯文本动态（对齐 BiliPai 动态页发布入口，成功后延迟校验防 shadow-ban）
+    // 发布纯文本动态（对齐 BiliPai 动态页发布入口，成功后延迟校验防 shadow-ban）
     fun publishDynamic(content: String, onResult: (Boolean, String) -> Unit) {
         publishDynamic(
             draft = com.android.bilix.app.data.model.response.DynamicPublishDraft(text = content),
@@ -3323,7 +3321,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    //  [新增] 更多菜单管理动作分发：置顶 / 可见范围 / 评论互动 / 临时屏蔽
+    // 更多菜单管理动作分发：置顶 / 可见范围 / 评论互动 / 临时屏蔽
     fun handleManageAction(action: DynamicManageAction, onResult: (Boolean, String) -> Unit) {
         when (action) {
             is DynamicManageAction.NotInterested -> {
@@ -3580,14 +3578,14 @@ data class SidebarUser(
 @androidx.compose.runtime.Immutable
 data class DynamicUiState(
     val items: ImmutableList<DynamicItem> = persistentListOf(),
-    val userItems: ImmutableList<DynamicItem> = persistentListOf(), //  [新增] 选中 UP主的动态
+    val userItems: ImmutableList<DynamicItem> = persistentListOf(),  // 选中 UP主的动态
     val timelineRequestType: String = "all",
     val isLoading: Boolean = false,
     val error: String? = null,
     val userIsLoading: Boolean = false,
     val userError: String? = null,
     val hasMore: Boolean = true,
-    val hasUserMore: Boolean = true, //  [新增] UP主动态是否有更多
+    val hasUserMore: Boolean = true,  // UP主动态是否有更多
     val userLoadedPageCount: Int = 0,
     val incrementalRefreshBoundaryKey: String? = null,
     val incrementalPrependedCount: Int = 0,
@@ -3595,7 +3593,7 @@ data class DynamicUiState(
     val timelinePages: PersistentMap<String, DynamicTimelinePageState> = persistentMapOf(),
     // 用户明确标记不感兴趣的动态 id，持久化后刷新和重启仍会过滤。
     val tempBannedDynamicIds: ImmutableSet<String> = persistentSetOf(),
-    //  [新增] 关注 UP 列表未读（有更新的 mid 集合，来自 uplist 接口）
+    // 关注 UP 列表未读（有更新的 mid 集合，来自 uplist 接口）
     val uplistUpdateMids: ImmutableSet<Long> = persistentSetOf()
 )
 

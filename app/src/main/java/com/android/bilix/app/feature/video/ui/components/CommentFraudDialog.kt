@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/CommentFraudDialog.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -22,7 +21,7 @@ import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.outlined.*
 
 /**
- * [新增] 评论反诈检测结果弹窗
+ *  评论反诈检测结果弹窗
  * 发送评论后检测到异常状态时显示
  */
 @Composable
@@ -126,7 +125,7 @@ fun CommentFraudResultDialog(
 }
 
 /**
- * [新增] 评论反诈检测中的 Snackbar 提示条
+ *  评论反诈检测中的 Snackbar 提示条
  */
 @Composable
 fun CommentFraudDetectingBanner(
@@ -161,7 +160,7 @@ fun CommentFraudDetectingBanner(
     }
 }
 
-// --- 内部数据类 ---
+// 内部数据类
 
 private enum class FraudStatusColor { GREEN, RED, ORANGE, GRAY }
 

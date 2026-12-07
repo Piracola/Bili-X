@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/TopBar.kt
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.navigation.tabSelectedPage
@@ -72,7 +71,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
-import androidx.compose.foundation.ExperimentalFoundationApi // [Added]
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
@@ -137,7 +136,7 @@ import com.android.bilix.app.core.ui.components.KeepLazyTabSelectionVisible
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
-import com.android.bilix.app.core.ui.components.appCombinedClickable // [Added]
+import com.android.bilix.app.core.ui.components.appCombinedClickable
 import java.io.File
 
 private const val IOS_TOP_TAB_CONTENT_PADDING_DP = 2f
@@ -3048,7 +3047,7 @@ fun CategoryTabRow(
     onCategorySelected: (Int) -> Unit = {},
     onCategoryReselected: (() -> Unit)? = null,
     onPartitionClick: () -> Unit = {},
-    pagerState: androidx.compose.foundation.pager.PagerState? = null, // [New] PagerState for sync
+    pagerState: androidx.compose.foundation.pager.PagerState? = null,  // PagerState for sync
     labelMode: Int = 2,
     isLiquidGlassEnabled: Boolean = false,
     liquidGlassTuning: LiquidGlassTuning? = null,

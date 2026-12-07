@@ -1,4 +1,3 @@
-// 文件路径: feature/video/VideoActivity.kt
 package com.android.bilix.app.feature.video
 
 import com.android.bilix.app.core.performance.PerformanceCapture
@@ -656,7 +655,7 @@ open class VideoActivity : FragmentActivity() {
         super.onDestroy()
     }
 
-    // --- 配置与全屏逻辑保持不变 ---
+    // 配置与全屏逻辑保持不变
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         updateStateFromConfig(newConfig)

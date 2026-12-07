@@ -683,7 +683,7 @@ internal fun SearchResultPageContent(
                             homeDurationStyle = homeDurationStyle,
                             highlightedTitle = highlightedTitle,
                             showOnlineCount = showOnlineCount,
-                            //  [交互优化] 传递 onWatchLater 用于显示菜单选项
+                            // 传递 onWatchLater 用于显示菜单选项
                             onWatchLater = if (video.bvid.isNotBlank()) {
                                 { onWatchLater(video.bvid, video.id) }
                             } else {
@@ -755,7 +755,7 @@ internal fun SearchResultPageContent(
                 }
             }
 
-                // [新增] 空状态提示 (提示可能被屏蔽)
+                // 空状态提示 (提示可能被屏蔽)
                 if (!pageResultState.isSearching && pageResultState.totalCount == 0 && pageResultState.error == null && pageEmptyStateCopy != null) {
                     item(key = "search_empty", contentType = "search_empty", span = StaggeredGridItemSpan.FullLine) {
                         Box(
@@ -772,7 +772,7 @@ internal fun SearchResultPageContent(
                     }
                 }
 
-                //  [新增] 加载更多指示器
+                // 加载更多指示器
                 if (pagePresentation.footer == SearchResultFooterMode.LOADING || pagePresentation.footer == SearchResultFooterMode.ERROR) {
                     item(key = "search_more", contentType = "search_more", span = StaggeredGridItemSpan.FullLine) {
                         Box(
@@ -793,7 +793,7 @@ internal fun SearchResultPageContent(
                     }
                 }
 
-                //  [新增] 已加载全部提示
+                // 已加载全部提示
                 if (pagePresentation.footer == SearchResultFooterMode.END) {
                     item(key = "search_end", contentType = "search_end", span = StaggeredGridItemSpan.FullLine) {
                         AppText(
@@ -809,7 +809,7 @@ internal fun SearchResultPageContent(
                 }
             }
 
-                // [新增] 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
+                // 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
                 GridPinchColumnHudPill(
                     visible = isPinchPillVisible,
                     columns = effectiveSearchGridColumns,
@@ -857,7 +857,7 @@ internal fun SearchResultPageContent(
                     }
                 }
 
-                 // [新增] 空状态提示
+                 // 空状态提示
                 if (!pageResultState.isSearching && pageResultState.upResults.isEmpty() && pageResultState.error == null && pageEmptyStateCopy != null) {
                     item {
                         Box(
@@ -1011,7 +1011,7 @@ internal fun SearchResultPageContent(
                     }
                 }
 
-                // [新增] 空状态提示
+                // 空状态提示
                 if (!pageResultState.isSearching && pageResultState.liveResults.isEmpty() && pageResultState.error == null && pageEmptyStateCopy != null) {
                     item {
                         Box(

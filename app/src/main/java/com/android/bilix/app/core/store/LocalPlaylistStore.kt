@@ -1,4 +1,3 @@
-// File: core/store/LocalPlaylistStore.kt
 package com.android.bilix.app.core.store
 
 import android.content.Context

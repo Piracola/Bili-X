@@ -1,4 +1,3 @@
-// 文件路径: data/repository/DynamicRepository.kt
 package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.core.network.AccountCookieSession
@@ -159,7 +158,7 @@ object DynamicRepository {
     ): String = feedPagination.updateBaseline(scope, type)
     
     /**
-     *  [新增] 获取指定用户的动态列表
+     *  获取指定用户的动态列表
      * @param hostMid UP主 mid
      * @param refresh 是否刷新 (重置分页)
      */

@@ -78,9 +78,9 @@ sealed class ProfileUiState {
         val accountHeaderImages: SpaceAggregateImages? = null,
     ) : ProfileUiState()
     // LoggedOut 代表“当前是游客/未登录状态”，UI 应该显示“去登录”
-    // [Modified] Support wallpaper in guest mode
+    // Support wallpaper in guest mode
     data class LoggedOut(val topPhoto: String = "") : ProfileUiState()
-    // 🔧 [新增] 网络错误状态 — 保持登录但显示离线提示
+    // 网络错误状态 — 保持登录但显示离线提示
     data class Error(val message: String) : ProfileUiState()
 }
 
@@ -1052,7 +1052,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
     
-    // [新增] 官方壁纸列表
+    // 官方壁纸列表
     private val _officialWallpapers = MutableStateFlow<List<com.android.bilix.app.data.model.response.SplashItem>>(emptyList())
     val officialWallpapers = _officialWallpapers.asStateFlow()
     private val _officialWallpapersLoading = MutableStateFlow(false)
@@ -1083,7 +1083,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // [新增] 搜索壁纸
+    // 搜索壁纸
     private val _searchWallpapers = MutableStateFlow<List<com.android.bilix.app.data.model.response.SplashItem>>(emptyList())
     val searchWallpapers = _searchWallpapers.asStateFlow()
     private val _searchLoading = MutableStateFlow(false)
@@ -1134,7 +1134,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // [New] 壁纸保存状态
+    // 壁纸保存状态
     private val _wallpaperSaveState = MutableStateFlow<WallpaperSaveState>(WallpaperSaveState.Idle)
     val wallpaperSaveState = _wallpaperSaveState.asStateFlow()
 
@@ -1145,7 +1145,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     /**
      * 保存壁纸 (下载并设置为背景)
      */
-    // [New] Alignment State
+    // Alignment State
     fun getProfileBgAlignment(isTablet: Boolean) = SettingsManager.getProfileBgAlignment(getApplication(), isTablet)
     fun getProfileBgTransform(isTablet: Boolean) = SettingsManager.getProfileBgTransform(getApplication(), isTablet)
     fun getProfileBgUri() = SettingsManager.getProfileBgUri(getApplication())
@@ -1233,7 +1233,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // [New] Splash Wallpaper Logic
+    // Splash Wallpaper Logic
     private val _splashSaveState = MutableStateFlow<WallpaperSaveState>(WallpaperSaveState.Idle)
     val splashSaveState = _splashSaveState.asStateFlow()
 
@@ -1542,7 +1542,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // [New] Easter Egg: Triple Jump Setting
+    // Easter Egg: Triple Jump Setting
     val tripleJumpEnabled = SettingsManager.getTripleJumpEnabled(application).stateIn(
         scope = viewModelScope,
         started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),

@@ -1,4 +1,3 @@
-// 文件路径: feature/watchlater/WatchLaterScreen.kt
 package com.android.bilix.app.feature.watchlater
 
 import com.android.bilix.app.core.util.animateScrollToTop
@@ -248,7 +247,7 @@ data class WatchLaterUiState(
     val favoriteFolders: List<FavFolder> = emptyList(),
     val isTransferLoading: Boolean = false,
     val error: String? = null,
-    val dissolvingIds: Set<String> = emptySet() // [新增] 用于已播放 Thanos Snap 动画的卡片
+    val dissolvingIds: Set<String> = emptySet()  // 用于已播放 Thanos Snap 动画的卡片
 )
 
 /**
@@ -508,14 +507,14 @@ class WatchLaterViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    // [新增] 开始消散动画
+    // 开始消散动画
     fun startVideoDissolve(bvid: String) {
         _uiState.update { current ->
             current.copy(dissolvingIds = current.dissolvingIds + bvid)
         }
     }
 
-    // [新增] 动画完成，执行删除
+    // 动画完成，执行删除
     fun completeVideoDissolve(bvid: String) {
         // Ignore duplicate/deferred completion after a filter change or another deletion.
         if (bvid !in _uiState.value.dissolvingIds) return
@@ -1006,7 +1005,7 @@ fun WatchLaterScreen(
     isSearchDestination: Boolean = false,
     listScopedSearchChannel: Channel<String>? = null,
     viewModel: WatchLaterViewModel = viewModel(),
-    globalHazeState: HazeState? = null, // [新增]
+    globalHazeState: HazeState? = null,
     scrollToTopChannel: Channel<Unit>? = null,
     isCurrentPage: Boolean = true
 ) {

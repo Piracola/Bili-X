@@ -1,4 +1,3 @@
-// File: feature/article/ArticleRichTextRenderer.kt
 package com.android.bilix.app.feature.article
 
 import androidx.compose.ui.graphics.Color

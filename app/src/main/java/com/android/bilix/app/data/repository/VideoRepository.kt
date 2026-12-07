@@ -1,4 +1,3 @@
-// 文件路径: data/repository/VideoRepository.kt
 package com.android.bilix.app.data.repository
 
 import kotlinx.coroutines.isActive
@@ -710,7 +709,7 @@ object VideoRepository {
         }.map { it.copy(startupFeedKey = startupKey) }
     }
 
-    // [重构] 内部加载逻辑
+    // 内部加载逻辑
     private suspend fun getHomeVideosInternal(
         idx: Int,
         refreshCount: Int,
@@ -971,7 +970,7 @@ object VideoRepository {
         }
     }
     
-    //  [新增] 热门视频（下沉 core-data/VideoCatalogRepository）
+    // 热门视频（下沉 core-data/VideoCatalogRepository）
     suspend fun getPopularVideos(page: Int = 1): Result<List<VideoItem>> =
         VideoCatalogRepository.getPopularVideos(page).also { prefetchVerticalFlagsForVideos(it.getOrNull().orEmpty()) }
 
@@ -988,11 +987,11 @@ object VideoRepository {
     suspend fun getWeeklyMustWatchVideos(number: Int? = null): Result<List<VideoItem>> =
         VideoCatalogRepository.getWeeklyMustWatchVideos(number).also { prefetchVerticalFlagsForVideos(it.getOrNull().orEmpty()) }
 
-    //  [新增] 分区视频（按分类 ID 获取视频；下沉至 core-data/VideoCatalogRepository）
+    // 分区视频（按分类 ID 获取视频；下沉至 core-data/VideoCatalogRepository）
     suspend fun getRegionVideos(tid: Int, page: Int = 1): Result<List<VideoItem>> =
         VideoCatalogRepository.getRegionVideos(tid, page).also { prefetchVerticalFlagsForVideos(it.getOrNull().orEmpty()) }
     
-    //  [新增] 上报播放心跳（记录到历史记录）
+    // 上报播放心跳（记录到历史记录）
     suspend fun reportPlayHeartbeat(
         bvid: String,
         cid: Long,
@@ -1213,7 +1212,7 @@ object VideoRepository {
     fun getCachedVerticalFlag(bvid: String): Boolean? =
         verticalVideoCache[bvid.trim()]
 
-    // [修复] 添加 aid 参数支持，修复移动端推荐流视频播放失败问题
+    // 添加 aid 参数支持，修复移动端推荐流视频播放失败问题
     suspend fun getVideoDetails(
         bvid: String,
         aid: Long = 0,
@@ -1237,7 +1236,7 @@ object VideoRepository {
         }
     }
 
-    // [新增] 获取 AI 视频总结
+    // 获取 AI 视频总结
     suspend fun getAiSummary(bvid: String, cid: Long, upMid: Long): Result<AiSummaryResponse> = withContext(Dispatchers.IO) {
         ensurePlaybackBuvid()
         logAiSummaryPreflight(
@@ -1559,7 +1558,7 @@ object VideoRepository {
         val source: PlayUrlSource
     )
 
-    //  [v2 优化] 核心播放地址获取逻辑 - 根据登录状态区分策略
+    // 核心播放地址获取逻辑 - 根据登录状态区分策略
     private suspend fun fetchPlaybackUrl(
         bvid: String,
         cid: Long,
@@ -1621,7 +1620,7 @@ object VideoRepository {
     }
 
     /**
-     * [新增] 获取预览视频地址 (简单 MP4 URL)
+     *  获取预览视频地址 (简单 MP4 URL)
      * 用于首页长按预览播放，优先尝试获取低画质 MP4
      */
     suspend fun getPreviewVideoUrl(bvid: String, cid: Long): String? {
@@ -1636,8 +1635,8 @@ object VideoRepository {
         }
     }
     
-    //  [新增] 以游客身份获取视频（忽略登录凭证）
-    //  [修复] 使用 guestApi 确保不携带 SESSDATA/bili_jct
+    // 以游客身份获取视频（忽略登录凭证）
+    // 使用 guestApi 确保不携带 SESSDATA/bili_jct
     private suspend fun fetchAsGuestFallback(
         bvid: String,
         cid: Long,
@@ -1756,7 +1755,7 @@ object VideoRepository {
             throw EmptyPlayUrlPayloadException(riskControl = false)
         }
         
-        //  [优化] API 返回错误码分类处理，提供更明确的错误信息
+        // API 返回错误码分类处理，提供更明确的错误信息
         val errorMessage = classifyPlayUrlError(response.code, response.message)
         android.util.Log.e("VideoRepo", " PlayUrl API error: code=${response.code}, message=${response.message}, classified=$errorMessage")
         // 对于不可重试的错误，抛出明确异常
@@ -1806,7 +1805,7 @@ object VideoRepository {
         }
     }
 
-    // [修复] 获取播放器信息 (BGM/ViewPoints/Etc) — WBI 签名
+    // 获取播放器信息 (BGM/ViewPoints/Etc) — WBI 签名
     suspend fun getPlayerInfo(bvid: String, cid: Long): Result<PlayerInfoData> =
         SubtitleContentRepository.playerInfo(bvid, cid)
 
@@ -1924,7 +1923,7 @@ object VideoRepository {
         )
 
 
-    //  [新增] API 错误码分类，提供用户友好的错误提示
+    // API 错误码分类，提供用户友好的错误提示
     private fun classifyPlayUrlError(code: Int, message: String?): String {
         return when (code) {
             -404 -> "视频不存在或已被删除"

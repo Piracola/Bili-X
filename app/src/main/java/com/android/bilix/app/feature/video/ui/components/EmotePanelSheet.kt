@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/components/EmotePanelSheet.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -36,7 +35,7 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 
 /**
- * [新增] 表情选择面板组件
+ *  表情选择面板组件
  * 底部弹出的表情选择器，支持多个表情包分类
  */
 @OptIn(ExperimentalMaterial3Api::class)

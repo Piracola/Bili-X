@@ -94,7 +94,7 @@ import com.android.bilix.app.feature.home.resolveHomeCardInfoSurfaceAppearance
 import com.android.bilix.app.feature.home.components.cards.VideoCardCoverMetadataLayout
 import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayBottomLayout
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
-import com.android.bilix.app.feature.home.components.cards.resolveVideoCardCoverOverlayTextShadow
+import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
 
 /** 屏幕几何仅用于落点；裁原生图层必须先换回录制像素，优先使用点击时的局部实测。 */
 internal fun resolveVideoDetailNativeInfoCrop(
@@ -774,7 +774,7 @@ private fun BoxScope.LandingCoverChrome(
     model: VideoDetailReturnSourceCardChromeModel,
 ) {
     val presentation = model.coverPresentation
-    val overlayStyle = remember { TextStyle(shadow = resolveVideoCardCoverOverlayTextShadow()) }
+    val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
 
     if (presentation.showGradientMask) {
         Box(
@@ -858,7 +858,7 @@ private fun BoxScope.LandingCoverChrome(
                         text = model.viewText,
                         modifier = Modifier.weight(1f, fill = false),
                         useGlass = presentation.useGlassStats,
-                        textStyle = overlayStyle,
+                        textStyle = coverOverlayTextStyle,
                     )
                     if (presentation.showSecondaryStatOnCover && model.danmakuText.isNotBlank()) {
                         LandingCoverStat(
@@ -866,7 +866,7 @@ private fun BoxScope.LandingCoverChrome(
                             text = model.danmakuText,
                             modifier = Modifier.weight(1f, fill = false),
                             useGlass = presentation.useGlassStats,
-                            textStyle = overlayStyle,
+                            textStyle = coverOverlayTextStyle,
                         )
                     }
                     if (presentation.showOnlineCountOnCover) {
@@ -875,7 +875,7 @@ private fun BoxScope.LandingCoverChrome(
                             text = presentation.onlineCountText,
                             modifier = Modifier.weight(1f, fill = false),
                             useGlass = presentation.useGlassStats,
-                            textStyle = overlayStyle,
+                            textStyle = coverOverlayTextStyle,
                         )
                     }
                 }
@@ -886,14 +886,14 @@ private fun BoxScope.LandingCoverChrome(
                         icon = Icons.Outlined.Alarm,
                         text = model.durationText,
                         useGlass = presentation.useGlassStats,
-                        textStyle = overlayStyle,
+                        textStyle = coverOverlayTextStyle,
                     )
                 }
                 if (presentation.showDurationOnCover && model.durationText.isNotBlank()) {
                     AppText(
                         text = model.durationText,
                         color = MediaContrastPalette.Foreground,
-                        style = MaterialTheme.typography.labelSmall.merge(overlayStyle),
+                        style = coverOverlayTextStyle,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier,
                         maxLines = 1,
@@ -905,7 +905,7 @@ private fun BoxScope.LandingCoverChrome(
         AppText(
             text = model.durationText,
             color = MediaContrastPalette.Foreground,
-            style = MaterialTheme.typography.labelSmall.merge(overlayStyle),
+            style = coverOverlayTextStyle,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             modifier = Modifier

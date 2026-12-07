@@ -1,4 +1,3 @@
-// 文件路径: feature/video/VideoPlayerState.kt
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 
 package com.android.bilix.app.feature.video.state
@@ -577,12 +576,12 @@ internal fun applyAudioEventDebugInfo(
 class VideoPlayerState(
     val context: Context,
     val player: ExoPlayer,
-    //  性能优化：传入受管理的 CoroutineScope，避免内存泄漏
+    // 传入受管理的 CoroutineScope，避免内存泄漏
     private val scope: CoroutineScope
 ) {
     internal var playbackRecoveryUpdates: StateFlow<PlaybackRecoveryUpdate?> = MutableStateFlow(null)
 
-    // 🎯 [修复] 使用 MiniPlayerManager 管理的全局 MediaSession
+    // 使用 MiniPlayerManager 管理的全局 MediaSession
     private val miniPlayerManager = MiniPlayerManager.getInstance(context)
     // 📱 竖屏视频状态 - 双重验证机制
     // 来源1: API dimension 字段（预判断，快速可用）
@@ -1188,7 +1187,7 @@ fun rememberVideoPlayerState(
         )
     }
     
-    //  [修复] 添加唯一 key 强制在每次进入时重新创建 player
+    // 添加唯一 key 强制在每次进入时重新创建 player
     // 解决重复打开同一视频时 player 已被释放导致无声音的问题
     val playerCreationKey = remember { System.currentTimeMillis() }
     val preferredPlaybackSpeed = remember(context) {
@@ -1210,7 +1209,7 @@ fun rememberVideoPlayerState(
             val prepared = takePreparedPlayer?.invoke()
             (prepared ?: createVideoDetailPlayer(context))
                 .apply {
-                    //  [修复] 确保音量正常，解决第二次播放静音问题
+                    // 确保音量正常，解决第二次播放静音问题
                     //  如果 startPaused 为 true，则静音
                     volume = if (startPaused || !playbackSessionActive) {
                         0f
@@ -1219,7 +1218,7 @@ fun rememberVideoPlayerState(
                             .preferredVolumeSync()
                     }
                     setPlaybackSpeed(preferredPlaybackSpeed)
-                    //  [重构] 不在此处调用 prepare()，因为还没有媒体源
+                    // 不在此处调用 prepare()，因为还没有媒体源
                     // prepare() 和 playWhenReady 将在 attachPlayer/loadVideo 设置媒体源后调用
                     playWhenReady = !startPaused &&
                         playbackSessionActive &&
@@ -1265,7 +1264,7 @@ fun rememberVideoPlayerState(
         holder.attachPlayerListeners()
         onDispose {
             viewModel.flushPlaybackHeartbeatSnapshot(reason = "dispose")
-            //  [新增] 保存播放进度到 ViewModel 缓存
+            // 保存播放进度到 ViewModel 缓存
             viewModel.saveCurrentPosition()
             
             // Pair retain/release on the same manager, even if its singleton is later replaced.
@@ -1311,10 +1310,10 @@ fun rememberVideoPlayerState(
         }
     }
 
-    //  [后台恢复优化] 监听生命周期，保存/恢复播放状态
+    // 监听生命周期，保存/恢复播放状态
     var savedPosition by remember { mutableLongStateOf(-1L) }
     var wasPlaying by remember { mutableStateOf(false) }
-    //  [修复] 记录是否从后台音频模式恢复（后台音频时不应 seek 回旧位置）
+    // 记录是否从后台音频模式恢复（后台音频时不应 seek 回旧位置）
     var wasBackgroundAudio by remember { mutableStateOf(false) }
     var hasTransientResumeIntent by remember { mutableStateOf(false) }
     
@@ -1333,7 +1332,7 @@ fun rememberVideoPlayerState(
             when (playbackEvent) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
                     viewModel.flushPlaybackHeartbeatSnapshot(reason = "pause")
-                    //  [修复] 保存进度到 ViewModel 缓存（用于跨导航恢复）
+                    // 保存进度到 ViewModel 缓存（用于跨导航恢复）
                     viewModel.saveCurrentPosition()
                     
                     //  保存播放状态（用于本地恢复）
@@ -1345,7 +1344,7 @@ fun rememberVideoPlayerState(
                     )
                     val isLeavingByNavigation = miniPlayerManager.isLeavingByNavigation
                     
-                    //  [新增] 判断是否应该继续播放
+                    // 判断是否应该继续播放
                     // 1. 应用内小窗模式 - 继续播放
                     // 2. 系统 PiP 模式 - 用户按 Home 键返回桌面时继续播放
                     // 3. 后台音频模式 - 继续播放音频
@@ -1363,7 +1362,7 @@ fun rememberVideoPlayerState(
                         isLeavingByNavigation = isLeavingByNavigation
                     )
                     
-                    //  [修复] 记录后台音频状态，恢复时不要 seek 回旧位置
+                    // 记录后台音频状态，恢复时不要 seek 回旧位置
                     wasBackgroundAudio = pauseDecision.shouldMarkBackgroundAudioSession
                     hasTransientResumeIntent = pauseDecision.shouldPersistTransientResumeIntent
                     

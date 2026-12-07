@@ -1,4 +1,3 @@
-// 文件路径: feature/settings/BottomBarSettingsScreen.kt
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
@@ -17,20 +16,20 @@ import androidx.compose.foundation.layout.*
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress // [New]
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
-import androidx.compose.ui.input.pointer.pointerInput // [New]
-import androidx.compose.ui.zIndex // [New]
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.animation.core.animateFloatAsState // [New]
-import androidx.compose.animation.core.snap // [New]
-import androidx.compose.animation.core.spring // [New]
-import androidx.compose.ui.platform.LocalDensity // [New]
-import androidx.compose.ui.geometry.Offset // [New]
-import androidx.compose.ui.input.pointer.PointerInputChange // [New]
-import com.android.bilix.app.core.util.rememberHapticFeedback // [New]
-import com.android.bilix.app.core.util.HapticType // [New]
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerInputChange
+import com.android.bilix.app.core.util.rememberHapticFeedback
+import com.android.bilix.app.core.util.HapticType
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -279,7 +278,7 @@ fun BottomBarSettingsContent(
     var localTopTabVisible by rememberSettingsEditState(storedTopTabVisible)
     var localSearchFilterTabOrder by rememberSettingsEditState(resolveSearchFilterTabs(searchFilterTabOrder))
 
-    // [新增] 监听顺序变化并保存
+    // 监听顺序变化并保存
     fun onOrderChanged(fromIndex: Int, toIndex: Int) {
         val currentVisibleTabsList = localOrder.filter { it in localVisibleTabs }
         if (fromIndex in currentVisibleTabsList.indices && toIndex in currentVisibleTabsList.indices) {

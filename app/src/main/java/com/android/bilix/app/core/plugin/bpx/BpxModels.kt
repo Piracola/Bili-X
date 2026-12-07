@@ -125,7 +125,7 @@ data class BpxPreviewPackage(
     }
 }
 
-// ============ Runtime Slot Output Contracts ============
+// Runtime Slot Output Contracts
 
 @Serializable
 data class BpxTimestampAnchor(
@@ -195,7 +195,7 @@ data class BpxPlayerTrackResult(
     val danmaku: List<BpxExternalDanmakuItem> = emptyList(),
 )
 
-// ============ Decentralized Static Registry (registry.json) ============
+// Decentralized Static Registry (registry.json)
 
 @Serializable
 data class BpxRegistryMaintainer(

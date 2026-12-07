@@ -1,4 +1,3 @@
-// 文件路径: feature/video/MiniPlayerOverlay.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.core.ui.MediaContrastPalette
@@ -159,7 +158,7 @@ private fun MiniPlayerSessionOverlay(
         )
     }
 
-    //  [简化] 小窗可见性由 AnimatedVisibility 的 isMiniMode && isActive 控制
+    // 小窗可见性由 AnimatedVisibility 的 isMiniMode && isActive 控制
     // 不再需要额外的模式检查
 
 
@@ -231,7 +230,7 @@ private fun MiniPlayerSessionOverlay(
     val dragTopInsetPx = with(density) { layoutPolicy.dragTopInsetDp.dp.toPx() }
     val dragBottomInsetPx = with(density) { layoutPolicy.dragBottomInsetDp.dp.toPx() }
 
-    //  [新增] 获取卡片位置信息，用于初始落位和动画适配
+    // 获取卡片位置信息，用于初始落位和动画适配
     val cardBounds = com.android.bilix.app.core.util.CardPositionManager.lastClickedCardBounds
     val cardPosition = com.android.bilix.app.core.util.CardPositionManager.cardHorizontalPosition
     val entryFromLeft = miniPlayerManager.entryFromLeft
@@ -282,7 +281,7 @@ private fun MiniPlayerSessionOverlay(
         )
     }
 
-    //  [修复] 首次打开前先夹进可见区域，避免右侧按钮跑出屏幕
+    // 首次打开前先夹进可见区域，避免右侧按钮跑出屏幕
     var offsetX by remember { mutableFloatStateOf(initialOverlayOffset.x) }
     var offsetY by remember { mutableFloatStateOf(initialOverlayOffset.y) }
 
@@ -290,12 +289,12 @@ private fun MiniPlayerSessionOverlay(
     var showControls by remember { mutableStateOf(true) }
     var lastInteractionTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    // [新增] 贴边隐藏状态
+    // 贴边隐藏状态
     var isStashed by remember { mutableStateOf(false) }
     // 记录隐藏在哪一侧 (Left or Right), 默认为 Right，后续根据位置计算
     var stashSide by remember { mutableStateOf(com.android.bilix.app.core.util.CardPositionManager.CardHorizontalPosition.RIGHT) }
 
-    // [新增] Stashed 状态下的 Y 轴偏移量（允许在隐藏时上下拖动）
+    // Stashed 状态下的 Y 轴偏移量（允许在隐藏时上下拖动）
     var stashedOffsetY by remember { mutableFloatStateOf(initialOverlayOffset.y) }
 
 
@@ -322,7 +321,7 @@ private fun MiniPlayerSessionOverlay(
     )
 
     // 播放器状态
-    //  [修复] 在退出动画期间保持旧 Player 引用，防止画面跳变
+    // 在退出动画期间保持旧 Player 引用，防止画面跳变
     // 当 isMiniMode 为 false (正在退出) 时，不再更新 player，保持最后一帧画面
     val rawPlayer = miniPlayerManager.player
     val miniPlayerMotion = LocalVideoMiniPlayerMotion.current
@@ -859,7 +858,7 @@ private fun MiniPlayerSessionOverlay(
             )
         }
         if (showStashHandle && !suppressContentForPip) {
-            // [新增] 贴边隐藏的小胶囊视图
+            // 贴边隐藏的小胶囊视图
             StashedMiniPlayerView(
                 modifier = Modifier
                     .offset { IntOffset(offsetXAnimatable.value.roundToInt(), animatedOffsetYState.value.roundToInt()) }
@@ -1333,7 +1332,7 @@ private fun MiniPlayerEdgeStashPreview(
 }
 
 /**
- * [新增] 贴边隐藏的小胶囊视图
+ *  贴边隐藏的小胶囊视图
  */
 @Composable
 private fun StashedMiniPlayerView(

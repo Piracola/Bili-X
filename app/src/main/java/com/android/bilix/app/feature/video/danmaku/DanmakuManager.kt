@@ -1,4 +1,3 @@
-// 文件路径: feature/video/danmaku/DanmakuManager.kt
 package com.android.bilix.app.feature.video.danmaku
 
 import com.android.bilix.app.danmaku.parser.*
@@ -181,7 +180,7 @@ class DanmakuManager private constructor(
     private var maskLoadJob: Job? = null
     private var maskFetchJob: Job? = null
     private var configRebuildJob: Job? = null
-    private var syncJob: Job? = null  // ⚙️ [漂移修复] 定期检测漂移
+    private var syncJob: Job? = null  // 定期检测漂移
     
     // 弹幕状态
     private var isPlaying = false
@@ -198,7 +197,7 @@ class DanmakuManager private constructor(
     private var hotDanmakuIndex by mutableStateOf<HotDanmakuIndex?>(null)
     private var hotDanmakuIds: Set<Long> = emptySet()
     private var hotDanmakuTexts: Set<String> = emptySet()
-    // [新增] 高级弹幕数据流
+    // 高级弹幕数据流
     private val _advancedDanmakuFlow = kotlinx.coroutines.flow.MutableStateFlow<List<AdvancedDanmakuData>>(emptyList())
     val advancedDanmakuFlow: kotlinx.coroutines.flow.StateFlow<List<AdvancedDanmakuData>> = _advancedDanmakuFlow.asStateFlow()
     private val _basDanmakuFlow = MutableStateFlow<List<BasDanmaku>>(emptyList())
@@ -242,7 +241,7 @@ class DanmakuManager private constructor(
     private var lastExplicitSeekElapsedRealtimeMs: Long? = null
     private var lastExplicitSeekStartedPlayback: Boolean? = null
     
-    //  [新增] 记录原始弹幕滚动时间（用于倍速同步）
+    // 记录原始弹幕滚动时间（用于倍速同步）
     private var originalMoveTime: Long = 8000L  // 默认 8 秒
     private var originalTopShowTimeMin: Long = 4000L
     private var originalTopShowTimeMax: Long = 4000L
@@ -1425,14 +1424,14 @@ class DanmakuManager private constructor(
         )
     }
     
-    //  [新增] 记录上次应用的视图尺寸，用于检测横竖屏切换
+    // 记录上次应用的视图尺寸，用于检测横竖屏切换
     private var lastAppliedWidth: Int = 0
     private var lastAppliedHeight: Int = 0
     
     /**
      * 绑定 DanmakuView
      * 
-     *  [修复] 支持横竖屏切换时重新应用弹幕数据
+     *  支持横竖屏切换时重新应用弹幕数据
      * 当同一个视图的尺寸发生变化时，也会重新设置弹幕数据
      */
     fun attachView(view: DanmakuRenderView) {
@@ -1441,7 +1440,7 @@ class DanmakuManager private constructor(
         Log.w(TAG, "========== attachView CALLED ==========")
         Log.w(TAG, "📎 View size: width=${view.width}, height=${view.height}, lastApplied=${lastAppliedWidth}x${lastAppliedHeight}")
         
-        //  [关键修复] 如果是同一个视图但尺寸发生变化（横竖屏切换），也需要重新应用弹幕数据
+        // 如果是同一个视图但尺寸发生变化（横竖屏切换），也需要重新应用弹幕数据
         val isSameView = danmakuView === view
         val sizeChanged = view.width != lastAppliedWidth || view.height != lastAppliedHeight
         val hasValidSize = view.width > 0 && view.height > 0
@@ -1455,7 +1454,7 @@ class DanmakuManager private constructor(
             Log.w(TAG, "📎 attachView: Same view but size changed (rotation?), re-applying danmaku data")
             lastAppliedWidth = view.width
             lastAppliedHeight = view.height
-            // [修复] 尺寸变化时，重新应用配置（计算行数）和数据
+            // 尺寸变化时，重新应用配置（计算行数）和数据
             applyConfigToController("resize")
             return
         }
@@ -1501,7 +1500,7 @@ class DanmakuManager private constructor(
         )
         if (previousController !== controller) requestWebMask()
         
-        //  [关键修复] 等待 View 布局完成后再设置弹幕数据
+        // 等待 View 布局完成后再设置弹幕数据
         // DanmakuRenderEngine 需要有效的 View 尺寸来计算弹幕轨道位置
         if (hasValidSize) {
             clearPendingViewLayoutHooks()
@@ -1509,7 +1508,7 @@ class DanmakuManager private constructor(
             Log.w(TAG, "📎 View has valid size, setting data immediately")
             lastAppliedWidth = view.width
             lastAppliedHeight = view.height
-            // [修复] 立即应用正确的配置（含高度）和数据
+            // 立即应用正确的配置（含高度）和数据
             applyConfigToController("resize")
         } else {
             // View 尺寸为 0，等待布局完成（先清理旧挂起监听与延迟任务，避免快速滑动切页时堆积泄漏）
@@ -1530,10 +1529,10 @@ class DanmakuManager private constructor(
                     if (danmakuView === view && view.width > 0 && view.height > 0) {
                         lastAppliedWidth = view.width
                         lastAppliedHeight = view.height
-                        // [修复] 布局完成后，重新应用配置（含高度）和数据
+                        // 布局完成后，重新应用配置（含高度）和数据
                         applyConfigToController("resize")
                     } else if (danmakuView === view) {
-                        //  [修复] 如果布局回调时尺寸仍为 0，延迟 100ms 再试一次
+                        // 如果布局回调时尺寸仍为 0，延迟 100ms 再试一次
                         Log.w(TAG, " View still zero size, scheduling delayed retry...")
                         val retry = Runnable {
                             pendingLayoutRetryRunnable = null
@@ -1568,7 +1567,7 @@ class DanmakuManager private constructor(
     private fun applyDanmakuDataToController() {
         Log.w(TAG, "📎 cachedDanmakuList is null? ${cachedDanmakuList == null}, size=${cachedDanmakuList?.size ?: 0}")
         cachedDanmakuList?.let { list ->
-            //  [修复] 始终用 playTime=0 设置数据，因为弹幕的 showAtTime 是相对于视频开头的
+            // 始终用 playTime=0 设置数据，因为弹幕的 showAtTime 是相对于视频开头的
             Log.w(TAG, "📎 Calling setData with ${list.size} items, playTime=0 (base reference)")
             player?.let { p ->
                 val position = p.currentPosition
@@ -1632,7 +1631,7 @@ class DanmakuManager private constructor(
     }
     
     /**
-     * ⚙️ [漂移修复] 启动定期漂移检测。
+     *  启动定期漂移检测。
      * 根据倍速动态调整检测频率，只校正时间锚点，不清空当前渲染层。
      */
     private fun startDriftSync() {
@@ -1700,7 +1699,7 @@ class DanmakuManager private constructor(
     }
     
     /**
-     * ⚙️ [漂移修复] 停止定期漂移检测
+     *  停止定期漂移检测
      */
     private fun stopDriftSync() {
         syncJob?.cancel()
@@ -1711,7 +1710,7 @@ class DanmakuManager private constructor(
     /**
      * 绑定 ExoPlayer
      * 
-     * [修复] 添加同一播放器实例检查，避免重复绑定
+     *  添加同一播放器实例检查，避免重复绑定
      * 当从其他视频返回时，需要重新绑定当前播放器
      */
     fun attachPlayer(exoPlayer: ExoPlayer) {
@@ -1736,7 +1735,7 @@ class DanmakuManager private constructor(
             applyPlaybackSpeedToController(ctrl)
         }
         
-        // 🎬 [根本修复] 不在这里启动帧同步，而是在 onIsPlayingChanged 中启动
+        // 不在这里启动帧同步，而是在 onIsPlayingChanged 中启动
         
         playerListener = object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
@@ -2769,7 +2768,7 @@ class DanmakuManager private constructor(
             !pendingTimelineResync && !isSeekScrubbing
         ) return
 
-        // [修复] 相关推荐/同页切集后弹幕开关开启却无弹幕：Enable→show() 常在弹幕数据
+        // 相关推荐/同页切集后弹幕开关开启却无弹幕：Enable→show() 常在弹幕数据
         // 就绪前执行，若此时还要求 player.isPlaying 瞬时成立才装填时间线，数据就绪后
         // 引擎可能停在 paused 且没有新的 isPlaying 事件恢复（该事件已在数据加载完成前
         // 被 None 分支吃掉），只能靠手动重开弹幕开关触发 show() 才恢复。
@@ -3027,7 +3026,7 @@ class DanmakuManager private constructor(
     }
     
     /**
-     * [新增] 添加本地弹幕（发送成功后立即显示）
+     *  添加本地弹幕（发送成功后立即显示）
      * 
      * 此方法用于在用户发送弹幕后立即将其显示在屏幕上，
      * 无需等待服务器刷新弹幕列表。
@@ -3052,11 +3051,11 @@ class DanmakuManager private constructor(
         Log.d(TAG, "📝 addLocalDanmaku: text=$text, color=$color, mode=$mode, fontSize=$fontSize, position=${currentPosition}ms")
         
         val danmakuData = DanmakuItem().apply {
-            //  [修复] 设置显示时间为当前播放位置 + 100ms 偏移
+            // 设置显示时间为当前播放位置 + 100ms 偏移
             // 这确保弹幕不会因为"已经过去"而被跳过
             showAtTime = currentPosition + 100L
             
-            // 设置弹幕内容 - [修改] 使用『』包裹作为标记，更美观
+            // 设置弹幕内容 - 使用『』包裹作为标记，更美观
             this.text = "『 $text 』"
             
             // 设置颜色 (ARGB 格式)
@@ -3103,7 +3102,7 @@ class DanmakuManager private constructor(
         }
         
         // 添加到缓存列表并排序
-        // [核心修复] 必须按时间排序！渲染引擎依赖顺序数据，乱序会导致弹幕无法显示
+        // 必须按时间排序！渲染引擎依赖顺序数据，乱序会导致弹幕无法显示
         val visibleLocalDanmaku = applyDanmakuTypeFilters(listOf(danmakuData), emptyList()).first
         cachedDanmakuList = (cachedDanmakuList ?: emptyList()).plus(visibleLocalDanmaku).sortedBy { it.showAtTime }
         sourceDanmakuList = (sourceDanmakuList ?: emptyList()).plus(danmakuData).sortedBy { it.showAtTime }
@@ -3154,7 +3153,7 @@ class DanmakuManager private constructor(
         renderPauseState.clear()
         danmakuView = null
         
-        //  [修复] 重置尺寸记录
+        // 重置尺寸记录
         lastAppliedWidth = 0
         lastAppliedHeight = 0
         
@@ -3172,7 +3171,7 @@ class DanmakuManager private constructor(
         timelineSyncedController = null
         pendingTimelineResync = false
         
-        // 🎬 [根本修复] 停止帧级同步
+        // 停止帧级同步
         stopDriftSync()
         
         isPlaying = false

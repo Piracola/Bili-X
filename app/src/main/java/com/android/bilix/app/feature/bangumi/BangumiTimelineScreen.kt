@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/BangumiTimelineScreen.kt
 package com.android.bilix.app.feature.bangumi
 
 import com.android.bilix.app.core.ui.AppContentColors

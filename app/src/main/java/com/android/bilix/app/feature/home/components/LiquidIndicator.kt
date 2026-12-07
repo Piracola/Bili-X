@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/LiquidIndicator.kt
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.ui.AppContentColors
@@ -84,7 +83,7 @@ internal fun LiquidIndicator(
     forceChromaticAberration: Boolean = false,
     liquidGlassTuning: LiquidGlassTuning? = null,
     motionSpec: BottomBarMotionSpec = resolveBottomBarMotionSpec(),
-    backdrop: Backdrop? = null // [New] Backdrop for refraction
+    backdrop: Backdrop? = null  // Backdrop for refraction
 ) {
     val density = LocalDensity.current
     val resolvedTuning = remember(liquidGlassTuning) {
@@ -122,7 +121,7 @@ internal fun LiquidIndicator(
     )
     val indicatorWidth = with(density) { indicatorWidthPx.toDp() }
 
-    // [优化] 使用 graphicsLayer 进行位移，避免 Layout 重排
+    // 使用 graphicsLayer 进行位移，避免 Layout 重排
     // 计算位置 (Px)
     val startPaddingPx = with(density) { startPadding.toPx() }
     val edgeInsetPx = with(density) { edgeInset.toPx() }
@@ -162,7 +161,7 @@ internal fun LiquidIndicator(
          Box(
             modifier = Modifier
                 .graphicsLayer {
-                    // [核心优化] 在绘制阶段计算位移
+                    // 在绘制阶段计算位移
                     translationX = resolveIndicatorTranslationXPx(
                         position = position,
                         itemWidthPx = itemWidthPx,
@@ -244,8 +243,8 @@ internal fun LiquidIndicator(
  */
 @Composable
 fun SimpleLiquidIndicator(
-    position: Float, // [修复] 直接接受 Float 而非 State，简化 API
-    itemWidthPx: Float, // [修复] 使用像素值计算
+    position: Float,  // 直接接受 Float 而非 State，简化 API
+    itemWidthPx: Float,  // 使用像素值计算
     isDragging: Boolean,
     velocityPxPerSecond: Float = 0f,
     isLiquidGlassEnabled: Boolean = false,
@@ -288,7 +287,7 @@ fun SimpleLiquidIndicator(
     val indicatorWidth = with(density) { indicatorWidthPx.toDp() }
     val indicatorHeightPx = with(density) { indicatorHeight.toPx() }
 
-    // [修复] 居中偏移：将指示器居中放置在每个 Tab 单元格内
+    // 居中偏移：将指示器居中放置在每个 Tab 单元格内
     val centerOffsetPx = (itemWidthPx - indicatorWidthPx) / 2f
 
     val scaleState = animateFloatAsState(

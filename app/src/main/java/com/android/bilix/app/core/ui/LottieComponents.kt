@@ -1,4 +1,3 @@
-// 文件路径: core/ui/LottieComponents.kt
 package com.android.bilix.app.core.ui
 
 import com.android.bilix.app.core.ui.components.AppText

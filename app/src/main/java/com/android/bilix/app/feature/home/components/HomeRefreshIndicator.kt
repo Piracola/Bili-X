@@ -1,4 +1,3 @@
-// 文件路径: feature/home/components/HomeRefreshIndicator.kt
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.ui.AppContentColors

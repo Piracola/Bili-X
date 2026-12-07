@@ -68,7 +68,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     private var isPolling = true
 
     /**
-     *  [重构] 统一使用 TV 端二维码登录
+     *  统一使用 TV 端二维码登录
      * 这样登录后自动获得 access_token，支持 4K/HDR/1080P60 高画质视频
      */
     fun loadQrCode() {
@@ -94,7 +94,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
                 val resp = NetworkModule.passportApi.generateQrCode()
 
-                //  核心修复：处理可空类型
+                // 处理可空类型
                 val data = resp.data ?: throw Exception("服务器返回数据为空")
                 val url = data.url ?: throw Exception("二维码 URL 为空")
 
@@ -128,7 +128,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                     val response = NetworkModule.passportApi.pollQrCode(qrcodeKey)
                     val body = response.body()
 
-                    //  核心修复：处理可空类型，默认为 -1 防止空指针
+                    // 处理可空类型，默认为 -1 防止空指针
                     val code = body?.data?.code ?: -1
 
                     Logger.d("LoginDebug", "轮询状态: Code=$code")
@@ -185,7 +185,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                         86090 -> {
-                            //  新增: 已扫描待确认
+                            // 已扫描待确认
                             Logger.d("LoginDebug", " 二维码已扫描，等待确认...")
                             currentBitmap?.let { bitmap ->
                                 withContext(Dispatchers.Main.immediate) {
@@ -256,8 +256,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
         return bmp
     }
-    
-    // ==========  手机号登录方法 ==========
+    // 手机号登录方法
     
     // 当前验证码数据 (极验验证成功后暂存)
     private var currentCaptchaData: CaptchaData? = null
@@ -989,8 +988,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         const val CAPTCHA_RETRY_CODE = -105
     }
     
-    // ==========  TV 端登录方法 (获取 access_token 用于高画质视频) ==========
-    
+    // TV 端登录方法 (获取 access_token 用于高画质视频)
     private var tvAuthCode: String = ""
     private var isTvPolling = false
     

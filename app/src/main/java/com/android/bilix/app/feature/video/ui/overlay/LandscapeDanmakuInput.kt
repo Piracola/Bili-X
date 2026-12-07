@@ -1,4 +1,3 @@
-// 文件路径: feature/video/ui/overlay/LandscapeDanmakuInput.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import androidx.compose.foundation.background

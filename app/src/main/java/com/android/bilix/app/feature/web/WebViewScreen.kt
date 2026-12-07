@@ -73,7 +73,7 @@ fun WebViewScreen(
     onBack: () -> Unit,
     /** 强制移动端 UA，用于官方 H5 页面（如赛事主页）避免被按桌面版渲染。 */
     mobileUserAgent: Boolean = false,
-    // [新增] 链接拦截回调
+    // 链接拦截回调
     onVideoClick: ((bvid: String) -> Unit)? = null,
     onSpaceClick: ((mid: Long) -> Unit)? = null,
     onLiveClick: ((roomId: Long) -> Unit)? = null,

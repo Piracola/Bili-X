@@ -1,4 +1,3 @@
-// 文件路径: feature/live/LivePlayerViewModel.kt
 package com.android.bilix.app.feature.live
 
 import androidx.lifecycle.ViewModel
@@ -60,8 +59,8 @@ data class LiveDanmakuItem(
     val isSelf: Boolean = false, // 是否自己发送
     val emoticon: com.android.bilix.app.data.model.response.LiveMessageEmote? = null,
     val inlineEmotes: Map<String, com.android.bilix.app.data.model.response.LiveMessageEmote> = emptyMap(),
-    val emoticonUrl: String? = null, // [NEW] B站自定义表情 URL
-    // [新增] 视觉优化字段
+    val emoticonUrl: String? = null,  // B站自定义表情 URL
+    // 视觉优化字段
     val medal: com.android.bilix.app.data.model.response.LiveMessageMedal? = null,
     val rawMessage: kotlinx.serialization.json.JsonObject? = null,
     val medalName: String = "",
@@ -154,14 +153,14 @@ sealed class LivePlayerState {
     @androidx.compose.runtime.Immutable
     data class Success(
         val playUrl: String,
-        val allPlayUrls: List<String> = emptyList(),  //  [新增] 所有可用的 CDN URL（用于故障转移）
-        val currentUrlIndex: Int = 0,  //  [新增] 当前使用的 URL 索引
+        val allPlayUrls: List<String> = emptyList(),  // 所有可用的 CDN URL（用于故障转移）
+        val currentUrlIndex: Int = 0,  // 当前使用的 URL 索引
         val currentQuality: Int,
         val qualityList: List<LiveQuality>,
         val roomInfo: RoomInfo = RoomInfo(),
         val anchorInfo: AnchorInfo = AnchorInfo(),
         val isFollowing: Boolean = false,
-        val isDanmakuEnabled: Boolean = true, // [新增] 弹幕开关状态
+        val isDanmakuEnabled: Boolean = true,  // 弹幕开关状态
         val isAudioOnly: Boolean = false,
         val redPocketInfo: LiveRedPocketInfo? = null,
         val danmakuPermission: LiveDanmakuPermission = LiveDanmakuPermission(),
@@ -214,7 +213,7 @@ class LivePlayerViewModel : ViewModel() {
     private val _superChatItems = MutableStateFlow<List<LiveDanmakuItem>>(emptyList())
     val superChatItems = _superChatItems.asStateFlow()
 
-    // [新增] 实时 SC 事件流（仅 WS 实时到达的新 SC，不含历史预加载），驱动全屏大字浮层
+    // 实时 SC 事件流（仅 WS 实时到达的新 SC，不含历史预加载），驱动全屏大字浮层
     private val _superChatFlashFlow = MutableSharedFlow<LiveDanmakuItem>(extraBufferCapacity = 4)
     val superChatFlashFlow: SharedFlow<LiveDanmakuItem> = _superChatFlashFlow
 
@@ -729,7 +728,7 @@ class LivePlayerViewModel : ViewModel() {
     }
     
     /**
-     * [新增] 切换弹幕开关
+     *  切换弹幕开关
      */
     fun toggleDanmaku() {
         val currentState = _uiState.value as? LivePlayerState.Success ?: return
@@ -766,7 +765,7 @@ class LivePlayerViewModel : ViewModel() {
     }
     
     /**
-     *  [新增] 尝试下一个 CDN URL（播放失败时调用）
+     *  尝试下一个 CDN URL（播放失败时调用）
      */
     fun tryNextUrl() {
         val currentState = _uiState.value as? LivePlayerState.Success ?: return
@@ -1159,7 +1158,7 @@ class LivePlayerViewModel : ViewModel() {
         }
     }
     
-    // [新增] 记录最近发送的弹幕（用于去重WebSocket回传）
+    // 记录最近发送的弹幕（用于去重WebSocket回传）
     private var recentSentDanmaku: String? = null
     private var recentSentTime: Long = 0L
     

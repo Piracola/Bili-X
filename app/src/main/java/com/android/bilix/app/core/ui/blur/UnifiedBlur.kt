@@ -1,4 +1,3 @@
-// 文件路径: core/ui/blur/UnifiedBlur.kt
 package com.android.bilix.app.core.ui.blur
 
 import android.os.Build

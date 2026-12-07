@@ -1,4 +1,3 @@
-// File: feature/video/ui/components/DanmakuPoolSheet.kt
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors

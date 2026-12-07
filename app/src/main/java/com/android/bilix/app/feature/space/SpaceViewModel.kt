@@ -299,7 +299,7 @@ class SpaceViewModel(
     fun loadSpaceInfo(mid: Long) {
         if (mid <= 0) return
 
-        // Fix: Prevent reloading if data is already loaded for this mid
+        // Prevent reloading if data is already loaded for this mid
         if (currentMid == mid && _uiState.value is SpaceUiState.Success &&
             currentSpaceAccount == TokenManager.accountIdentity.value) {
             return
@@ -1546,8 +1546,7 @@ class SpaceViewModel(
             .let(::resolveSpaceFavoriteFoldersForDisplay)
     }
     
-    // ==========  主页 Tab 数据加载 ==========
-    
+    // 主页 Tab 数据加载
     /** 主页标签按需加载；返回已加载的空间时保留内容，不重复请求。 */
     fun loadSpaceHome() {
         val current = _uiState.value as? SpaceUiState.Success ?: return
@@ -1616,8 +1615,7 @@ class SpaceViewModel(
             null
         }
     }
-    
-    // ==========  动态 Tab 数据加载 ==========
+    // 动态 Tab 数据加载
     
     /**
      * 加载 Web 动态并补齐官方评论摘要；分页游标、正文和展示顺序仍以 Web 为准。
@@ -1845,8 +1843,7 @@ class SpaceViewModel(
         }
     }
 
-    // ==========  课堂 Tab 数据加载 ==========
-
+    // 课堂 Tab 数据加载
     fun loadSpaceCheese(refresh: Boolean = false) {
         val current = _uiState.value as? SpaceUiState.Success ?: return
         if (current.isLoadingCheese) return
@@ -1929,9 +1926,7 @@ class SpaceViewModel(
             }
         }
     }
-
-    // ==========  Uploads Tab Sub-navigation ==========
-    
+    // Uploads Tab Sub-navigation
 
     fun selectContributionTab(tabId: String) {
         val current = _uiState.value as? SpaceUiState.Success ?: return
@@ -2752,7 +2747,7 @@ class SpaceViewModel(
             null
         }
     }
-    // ==========  关注 / 取关逻辑 ==========
+    // 关注 / 取关逻辑
     
     fun refreshRelation() {
         loadSpaceFollowStatus(currentMid, activeSpaceLoadGeneration)

@@ -1,4 +1,3 @@
-// File: feature/video/ui/overlay/TopControlBar.kt
 package com.android.bilix.app.feature.video.ui.overlay.glass
 
 import com.android.bilix.app.feature.video.ui.components.favoriteFolderMenuSource
@@ -370,7 +369,7 @@ fun TopControlBar(
                 },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // --- Left Section: Back & Info ---
+            // Left Section: Back & Info
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier

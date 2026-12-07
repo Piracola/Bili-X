@@ -1,4 +1,3 @@
-// 文件路径: core/plugin/json/JsonRulePlugin.kt
 package com.android.bilix.app.core.plugin.json
 
 import kotlinx.serialization.KSerializer

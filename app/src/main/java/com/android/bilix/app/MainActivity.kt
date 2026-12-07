@@ -1,4 +1,3 @@
-// 文件路径: app/src/main/java/com/android/bilix/app/MainActivity.kt
 package com.android.bilix.app
 
 import com.android.bilix.app.core.util.toUserFriendlyMessage
@@ -1349,7 +1348,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        //  [新增] 处理 deep link 或分享意图
+        // 处理 deep link 或分享意图
         handleIntent(intent)
         
         // --- 📺 DLNA Service Init ---
@@ -1520,7 +1519,7 @@ class MainActivity : AppCompatActivity() {
                 uiStyle = appThemeSettings.uiStyle
             )
 
-            //  [新增] 根据主题动态更新状态栏/导航栏样式（两条系统栏均保持透明，
+            // 根据主题动态更新状态栏/导航栏样式（两条系统栏均保持透明，
             //  只翻转图标明暗；补传 navigationBarStyle 避免回落到 enableEdgeToEdge 的默认 scrim）
             val edgeToEdgeSystemBarStyle = if (useDarkTheme) {
                 SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -1816,13 +1815,13 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 }
                             )
-                            .background(MaterialTheme.colorScheme.background)  // 📐 [修复] 防止平板端返回后出现黑边
+                            .background(MaterialTheme.colorScheme.background)  // 防止平板端返回后出现黑边
                     ) {
                     AppSurface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        //  [修复] 移除 .haze() 以避免与 hazeSource/hazeEffect 冲突
+                        // 移除 .haze() 以避免与 hazeSource/hazeEffect 冲突
                         // 每个 Screen 自己管理 hazeSource（内容）和 hazeEffect（头部/底栏）
                         Box(
                             modifier = Modifier.fillMaxSize()
@@ -2173,7 +2172,7 @@ class MainActivity : AppCompatActivity() {
                                 miniPlayerManager.currentBvid?.let { bvid ->
                                     miniPlayerManager.isNavigatingToVideo = true
                                     miniPlayerManager.exitMiniMode(animate = false)
-                                    //  [修复] 使用正确的 cid，而不是 0
+                                    // 使用正确的 cid，而不是 0
                                     val cid = miniPlayerManager.currentCid
                                     pendingNavigationRoute = resolveMainActivityVideoRoute(bvid = bvid, cid = cid)
                                 }
@@ -2211,7 +2210,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                     
-                    // [New] Custom Splash Wallpaper Overlay
+                    // Custom Splash Wallpaper Overlay
                     val readCustomSplashPrefs = remember { shouldReadCustomSplashPreferences() }
                     val splashUri = remember(readCustomSplashPrefs) {
                         val fixedUri = SettingsManager.getSplashWallpaperUriSync(context)
@@ -2930,7 +2929,7 @@ class MainActivity : AppCompatActivity() {
         
         miniPlayerManager.updatePlaybackRoutePipRequest(false)
         val audioModeAutoPipEnabled = SettingsManager.getAudioModeAutoPipEnabledSync(this)
-        //  [重构] 使用新的模式判断方法
+        // 使用新的模式判断方法
         val shouldEnterPip = miniPlayerManager.shouldEnterPip()
         val currentMode = miniPlayerManager.getCurrentMode()
         val isActuallyPlaying = miniPlayerManager.player?.isPlaying == true
@@ -3054,7 +3053,7 @@ class MainActivity : AppCompatActivity() {
 
     
     /**
-     *  [新增] 处理 Deep Link 和分享意图
+     *  处理 Deep Link 和分享意图
      */
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return

@@ -1,4 +1,3 @@
-// File: feature/video/usecase/VideoPlaybackUseCase.kt
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 
 package com.android.bilix.app.feature.video.usecase
@@ -81,10 +80,10 @@ sealed class VideoLoadResult {
         val followStatusKnown: Boolean = false,
         // 播放时长（毫秒）：优先播放地址，缺失时回退详情页分集时长。
         val duration: Long = 0,
-        // [New] Codec Info for UI display
+        // Codec Info for UI display
         val videoCodecId: Int = 0,
         val audioCodecId: Int = 0,
-        // [New] AI Translation Info
+        // AI Translation Info
         val aiAudio: AiAudioInfo? = null,
         val curAudioLang: String? = null,
         val adaptiveDashSource: AdaptiveDashPlaybackSource? = null,
@@ -448,20 +447,20 @@ class VideoPlaybackUseCase(
      * Load video data
      * 
      * @param defaultQuality 网络感知的默认清晰度 (WiFi=80/1080P, Mobile=64/720P)
-     * @param aid [修复] 视频 aid，用于移动端推荐流（可能只返回 aid）
+     * @param aid 视频 aid，用于移动端推荐流（可能只返回 aid）
      */
     suspend fun loadVideo(
         bvid: String,
-        aid: Long = 0,  // [修复] 新增 aid 参数
+        aid: Long = 0,  // 新增 aid 参数
         cid: Long = 0L,
         defaultQuality: Int = 64,
         audioQualityPreference: Int = -1,
 
         videoCodecPreference: String = "hev1",
         videoSecondCodecPreference: String = "avc1",
-        audioLang: String? = null, // [New] AI Translation Language
+        audioLang: String? = null,  // AI Translation Language
 
-        playWhenReady: Boolean = true,  // [Added] Control auto-play
+        playWhenReady: Boolean = true,  // Control auto-play
         isAv1SupportedOverride: Boolean? = null,
         isHdrSupportedOverride: Boolean? = null,
         isDolbyVisionSupportedOverride: Boolean? = null,
@@ -636,7 +635,7 @@ class VideoPlaybackUseCase(
                         )
                         maxAccept
                     } else {
-                        // 🚀 [修复] 优先使用用户设置的 defaultQuality，而不是 API 返回的 playData.quality
+                        // 优先使用用户设置的 defaultQuality，而不是 API 返回的 playData.quality
                         if (defaultQuality > 0) defaultQuality else playData.quality
                     }
                     
@@ -671,13 +670,13 @@ class VideoPlaybackUseCase(
                     
                     PlaybackCooldownManager.recordSuccess(bvid)
                     
-                    // [New] 本地强制解锁 VIP 状态 - REVERTED
+                    // 本地强制解锁 VIP 状态 - REVERTED
                     // val isUnlockHighQuality = ...
                     
                     val isEffectiveVip = isVip // || isUnlockHighQuality
                     // if (isUnlockHighQuality) ...
                     
-                    //  [修复] 画质列表优先使用 DASH 实际轨道，避免展示“可选但不可切”的画质。
+                    // 画质列表优先使用 DASH 实际轨道，避免展示“可选但不可切”的画质。
                     val apiQualities = playData.advertisedVideoQualityIds()
                     val dashVideoIds = playData.playableVideoQualityIds()
 
@@ -906,7 +905,7 @@ class VideoPlaybackUseCase(
         currentPos: Long,
         durationMs: Long = 0L,
         playbackQualityMode: PlaybackQualityMode = PlaybackQualityMode.AUTO,
-        audioQualityPreference: Int = -1, // [新增] 传入音频偏好
+        audioQualityPreference: Int = -1,  // 传入音频偏好
         playbackSpeed: Float = 1.0f,
         videoCodecPreference: String = "hev1",
         videoSecondCodecPreference: String = "avc1",
@@ -1043,7 +1042,7 @@ class VideoPlaybackUseCase(
         qualityId: Int,
         currentPos: Long,
         playbackQualityMode: PlaybackQualityMode = PlaybackQualityMode.AUTO,
-        audioQualityPreference: Int = -1, // [新增] 传入音频偏好
+        audioQualityPreference: Int = -1,  // 传入音频偏好
         playbackSpeed: Float = 1.0f,
         videoCodecPreference: String = "hev1",
         videoSecondCodecPreference: String = "avc1",

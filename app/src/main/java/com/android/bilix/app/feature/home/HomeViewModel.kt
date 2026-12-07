@@ -1,4 +1,3 @@
-// 文件路径: feature/home/HomeViewModel.kt
 package com.android.bilix.app.feature.home
 
 import com.android.bilix.app.core.plugin.BuiltinPluginIds
@@ -213,13 +212,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private var backgroundAutoRefreshMinutes: Int =
         com.android.bilix.app.core.store.ContentDisplayPreferences.DEFAULT_HOME_BACKGROUND_AUTO_REFRESH_MINUTES
     
-    //  [新增] 刷新撤销快照
+    // 刷新撤销快照
     private var _undoSnapshot: HomeRefreshUndoSnapshot? = null
     private var undoDismissJob: Job? = null
     private var userInfoRefreshJob: Job? = null
     private var messageUnreadRefreshJob: Job? = null
 
-    // [Feature] Blocked UPs
+    // Blocked UPs
     private val blockedUpRepository = com.android.bilix.app.data.repository.BlockedUpRepository(application)
     private var blockedMids: Set<Long> = emptySet()
     private val todayWatchHistory = TodayWatchHistorySource()
@@ -518,7 +517,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         refreshUserInfoInBackground()
     }
 
-    // [Feature] Re-filter all content when block list changes
+    // Re-filter all content when block list changes
     private fun reFilterAllContent() {
         _uiState.update { oldState ->
             oldState.mapHomeCategoryContent { category, subCategory, content ->
@@ -1011,7 +1010,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         _pendingMemoryRecovery.update { if (it?.id == id) null else it }
     }
 
-    //  [新增] 更新显示的标签页索引（用于特殊分类，不改变内容只更新标签高亮）
+    // 更新显示的标签页索引（用于特殊分类，不改变内容只更新标签高亮）
     fun updateDisplayedTabIndex(index: Int) {
         val normalized = index.coerceAtLeast(0)
         _uiState.update { it.copy(displayedTabIndex = normalized) }
@@ -1027,14 +1026,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     
-    //  [新增] 开始消散动画（触发 UI 播放粒子动画）
+    // 开始消散动画（触发 UI 播放粒子动画）
     fun startVideoDissolve(bvid: String) {
         _uiState.update {
             it.copy(dissolvingVideos = (it.dissolvingVideos + bvid).toImmutableSet())
         }
     }
     
-    //  [新增] 完成消散动画（从列表移除并记录到已过滤集合）
+    // 完成消散动画（从列表移除并记录到已过滤集合）
     fun completeVideoDissolve(bvid: String) {
         val currentCategory = _uiState.value.currentCategory
         val shouldRefilterAfterRemove = pendingNotInterestedRefilterBvids.remove(bvid)
@@ -1250,7 +1249,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         scheduleMissingAvatarsBackfill(HomeCategory.POPULAR, subCategory)
     }
     
-    //  [新增] 添加到稍后再看
+    // 添加到稍后再看
     private val _watchLaterAddedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     val watchLaterAddedEvents = _watchLaterAddedEvents.asSharedFlow()
 
@@ -1617,7 +1616,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     recommendCategoryState = _uiState.value.categoryStates[HomeCategory.RECOMMEND],
                     fallbackVideos = _uiState.value.videos
                 )
-                //  [新增] 刷新前保存推荐视频快照（用于撤销）
+                // 刷新前保存推荐视频快照（用于撤销）
                 val previousRecommendTopBvid = if (refreshingCategory == HomeCategory.RECOMMEND) {
                     (_uiState.value.categoryStates[HomeCategory.RECOMMEND]?.videos
                         ?: _uiState.value.videos).firstOrNull()?.bvid?.takeIf { it.isNotBlank() }
@@ -1748,7 +1747,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    //  [新增] 撤销刷新：恢复刷新前的推荐视频列表
+    // 撤销刷新：恢复刷新前的推荐视频列表
     fun undoRefresh() {
         if (!accountRequests.isCurrent()) return
         val snapshot = _undoSnapshot ?: return
@@ -1767,7 +1766,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         Logger.d("HomeVM", "↩️ Undo refresh: restored ${snapshot.videos.size} videos")
     }
 
-    //  [新增] 取消撤销（超时或用户主动忽略）
+    // 取消撤销（超时或用户主动忽略）
     fun dismissUndo() {
         cancelUndoDismiss()
         _undoSnapshot = null
@@ -2573,7 +2572,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // [Feature] Preview Video URL logic
+    // Preview Video URL logic
     suspend fun getPreviewVideoUrl(bvid: String, cid: Long): String? {
         return try {
             com.android.bilix.app.data.repository.VideoRepository.getPreviewVideoUrl(bvid, cid)

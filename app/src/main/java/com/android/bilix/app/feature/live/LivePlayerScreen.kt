@@ -279,7 +279,7 @@ private fun LiveRoomScreen(
     val bilibiliRoomId = roomId.toLongOrNull() ?: 0L
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
-    // 📺 [新增] 获取小窗管理器
+    // 获取小窗管理器
     val miniPlayerManager = remember { com.android.bilix.app.feature.video.player.MiniPlayerManager.getInstance(context) }
     val configuration = LocalConfiguration.current
     val windowSizeClass = LocalWindowSizeClass.current
@@ -876,7 +876,7 @@ private fun LiveRoomScreen(
         }
     }
 
-    // 📺 [新增] 将播放器注册到 MiniPlayerManager
+    // 将播放器注册到 MiniPlayerManager
     val liveCover = liveCoverForUi
     val liveTitle = liveRoomTitle
     LaunchedEffect(exoPlayer, liveCover, liveTitle, uname) {
@@ -981,7 +981,7 @@ private fun LiveRoomScreen(
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 viewModel.setLivePlaybackRequested(playWhenReady)
             }
-            // 📺 [新增] 直播流结束时自动关闭小窗
+            // 直播流结束时自动关闭小窗
             override fun onPlaybackStateChanged(playbackState: Int) {
                 val isMiniLiveMode = miniPlayerManager.isMiniMode && miniPlayerManager.isLiveMode
                 if (playbackState == Player.STATE_ENDED && isMiniLiveMode) {
@@ -1138,7 +1138,7 @@ private fun LiveRoomScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
             if (isPipRequested) miniPlayerManager.updatePlaybackRoutePipRequest(false)
             playerViewRef = null
-            // 📺 [修改] 仅当 MiniPlayerManager 未持有该播放器时才释放
+            // 仅当 MiniPlayerManager 未持有该播放器时才释放
             if (!miniPlayerManager.isPlayerManaged(exoPlayer)) {
                 exoPlayer.release()
                 Logger.d(TAG, "📺 播放器未被小窗持有，释放")
@@ -1173,7 +1173,7 @@ private fun LiveRoomScreen(
         }
     }
 
-    //  [修复] 离开直播间时恢复系统栏：横屏沉浸只由上方 LaunchedEffect 的翻转分支解除，
+    // 离开直播间时恢复系统栏：横屏沉浸只由上方 LaunchedEffect 的翻转分支解除，
     //  此前 onDispose 不恢复，经小窗/深链等非翻转路径离开会泄漏隐藏的系统栏。
     DisposableEffect(activity) {
         val roomWindow = activity?.window
@@ -1537,7 +1537,7 @@ private fun LiveRoomScreen(
                     danmakuSettingsSource = liveDanmakuSettingsSource,
                     danmakuSettingsVisible = showDanmakuSettingsDialog,
                     onOpenBlockSettings = ::openBlockSettings,
-                    // [新增] 刷新
+                    // 刷新
                     onRefresh = { viewModel.retry() },
                     isAudioOnly = successState?.isAudioOnly ?: false,
                     switchingAudioOnly = switchingAudioOnly,

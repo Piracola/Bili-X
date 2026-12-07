@@ -1,4 +1,3 @@
-// 文件路径: core/plugin/PluginManager.kt
 package com.android.bilix.app.core.plugin
 
 import com.android.bilix.app.core.filter.keepsVideo

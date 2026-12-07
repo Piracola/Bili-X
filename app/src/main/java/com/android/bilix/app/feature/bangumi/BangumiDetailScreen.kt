@@ -1,4 +1,3 @@
-// 文件路径: feature/bangumi/BangumiDetailScreen.kt
 package com.android.bilix.app.feature.bangumi
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter
@@ -74,7 +73,7 @@ import com.android.bilix.app.core.util.LocalWindowSizeClass
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import com.android.bilix.app.core.util.responsiveContentWidth
-// [重构] 使用提取的可复用组件
+// 使用提取的可复用组件
 import com.android.bilix.app.feature.bangumi.ui.detail.RatingRow
 import com.android.bilix.app.feature.bangumi.ui.detail.rememberBangumiEpisodeProgressLookup
 import com.android.bilix.app.feature.bangumi.ui.detail.FollowButton
@@ -805,7 +804,7 @@ private fun MobileBangumiDetailContent(
     onReviewsClick: (Long, String) -> Unit,
     onUserClick: (Long) -> Unit = {}
 ) {
-    //  [修复] 使用 detail 本身作为 key，这样当 ViewModel 更新 detail 时，状态会正确同步
+    // 使用 detail 本身作为 key，这样当 ViewModel 更新 detail 时，状态会正确同步
     val isFollowing = isBangumiFollowed(detail.userStatus)
     val coverUrl = if (detail.seasonType == 10) {
         FormatUtils.resolveVideoCoverUrl(detail.cover, useLowQuality = false)
@@ -814,7 +813,7 @@ private fun MobileBangumiDetailContent(
     }
     var showFollowStatusDialog by remember { mutableStateOf(false) }
 
-    //  [修复] 移除 LaunchedEffect，避免重置用户的点击状态
+    // 移除 LaunchedEffect，避免重置用户的点击状态
     // 状态同步现在通过 remember 的 key 来实现
 
     //  选集相关状态（必须在函数顶层定义）

@@ -1,4 +1,3 @@
-// 文件路径: feature/plugin/SponsorBlockPlugin.kt
 package com.android.bilix.app.feature.plugin
 
 import com.android.bilix.app.core.plugin.BuiltinPluginIds

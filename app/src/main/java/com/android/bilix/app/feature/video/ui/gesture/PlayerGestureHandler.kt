@@ -1,4 +1,3 @@
-// File: feature/video/ui/gesture/PlayerGestureHandler.kt
 package com.android.bilix.app.feature.video.ui.gesture
 
 import android.app.Activity
@@ -197,7 +196,7 @@ fun rememberPlayerGestureState(): PlayerGestureState {
  * Gesture Indicator
  * 
  * Displays current gesture mode and value
- * 🖼️ [修复] 添加 videoshotData 支持，在 Seek 模式下显示视频缩略图
+ *  添加 videoshotData 支持，在 Seek 模式下显示视频缩略图
  */
 @Composable
 fun GestureIndicator(
@@ -206,7 +205,7 @@ fun GestureIndicator(
     seekTime: Long?,
     duration: Long,
     modifier: Modifier = Modifier,
-    // 🖼️ [新增] 视频预览数据
+    // 视频预览数据
     videoshotData: com.android.bilix.app.data.model.response.VideoshotData? = null,
     currentPositionMs: Long = 0L
 ) {

@@ -476,7 +476,7 @@ private fun copyLiveDanmakuInfo(
     Toast.makeText(context, "已复制弹幕信息", Toast.LENGTH_SHORT).show()
 }
 
-// [新增] 用户等级组件
+// 用户等级组件
 @Composable
 private fun UserLevelBadge(level: Int) {
     // 简单的胶囊样式

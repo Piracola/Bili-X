@@ -1,4 +1,3 @@
-// 文件路径: feature/video/player/PlaylistManager.kt
 package com.android.bilix.app.feature.video.player
 
 import android.content.Context
@@ -270,8 +269,7 @@ object PlaylistManager {
         val userEdited: Boolean = false,
     )
     
-    // ========== 状态 ==========
-    
+    // 状态
     private val _playlist = MutableStateFlow<List<PlaylistItem>>(emptyList())
     val playlist = _playlist.asStateFlow()
     
@@ -284,7 +282,7 @@ object PlaylistManager {
     private val _shuffleEnabled = MutableStateFlow(false)
     val shuffleEnabled = _shuffleEnabled.asStateFlow()
     
-    // 🔒 [新增] 外部播放列表标志 - 当为 true 时，不使用推荐视频覆盖
+    // 外部播放列表标志 - 当为 true 时，不使用推荐视频覆盖
     // 适用于：稍后再看全部播放、UP主页全部播放、收藏夹播放等
     private val _isExternalPlaylist = MutableStateFlow(false)
     val isExternalPlaylist = _isExternalPlaylist.asStateFlow()
@@ -357,8 +355,7 @@ object PlaylistManager {
         }
     }
     
-    // ========== 公共 API ==========
-    
+    // 公共 API
     /**
      * 设置播放列表
      * @param items 播放列表
@@ -388,7 +385,7 @@ object PlaylistManager {
     }
     
     /**
-     * 🔒 [新增] 设置外部播放列表（稍后再看、UP主页、收藏夹等）
+     *  设置外部播放列表（稍后再看、UP主页、收藏夹等）
      * 外部播放列表不会被推荐视频覆盖
      * @param items 播放列表
      * @param startIndex 开始播放的索引
