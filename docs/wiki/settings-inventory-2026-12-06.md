@@ -279,7 +279,7 @@
 | 视频转场自定义时长 | video_shared_transition_custom_duration_millis | VIDEO_SHARED_TRANSITION_CUSTOM_DEFAULT_MILLIS（4033-4041） | core/store/SettingsManager.kt:1669-1670、4033-4051 | feature/settings/SettingsViewModel.kt:447；SettingsViewModel.kt:1068-1072（无调用）；navigation/AppNavigation.kt:727、736-738 | 上游带来 | 冗余候选 | 同上，命中③与② |
 | 顶栏液态玻璃 | top_bar_liquid_glass_enabled | 关（HomeSettings 1858） | core/store/SettingsManager.kt:1584、5248-5257、1858 | feature/settings/SettingsViewModel.kt:450（唯一读取）；feature/home/HomeScreen.kt:928（改用 androidNativeLiquidGlassEnabled） | 上游带来 | 冗余候选 | 命中⑤与③：场景化开关已在 791c542de 删除（LiquidGlassScenePreference.kt 整文件移除），渲染改由总开关驱动，setter 5253 无调用 |
 | 首页搜索液态玻璃 | home_search_liquid_glass_enabled | 关（1859-1861） | core/store/SettingsManager.kt:1585-1586、5259-5269 | feature/settings/SettingsViewModel.kt:451；feature/home/HomeScreen.kt:929 | 上游带来 | 冗余候选 | 同上，命中⑤与③ |
-| 底栏液态玻璃 | bottom_bar_liquid_glass_enabled | 回退到旧版 liquid_glass_enabled（1862） | core/store/SettingsManager.kt:1587、5271-5279 | feature/settings/SettingsViewModel.kt:452；feature/onboarding/OnboardingSettingsGuidePolicy.kt:119（引导预设写入，渲染不读）；feature/home/HomeScreen.kt:930 | 上游带来 | 冗余候选 | 命中③与⑤：只写不读，引导预设写入的值不参与渲染 |
+| 底栏液态玻璃 | bottom_bar_liquid_glass_enabled | 回退到旧版 liquid_glass_enabled（1862） | core/store/SettingsManager.kt:1587、5271-5279 | feature/settings/SettingsViewModel.kt:452；feature/home/HomeScreen.kt:930（引导预设写入方已随 3b67e4380 整文件删除） | 上游带来 | 冗余候选 | 命中③与⑤：引导预设写入方已随 3b67e4380 删除，渲染仍不读 |
 | 液态玻璃模式 | liquid_glass_mode | 由旧风格推导（1831-1833） | core/store/SettingsManager.kt:1739、5422-5441 | feature/settings/SettingsViewModel.kt:458、1153-1157（无调用）；feature/home/components/LiquidGlassTuning.kt:65（材质已固定为常量） | 上游带来 | 冗余候选 | 命中③与④：e81a62da4 删除材质配方与调节面板后 resolveLiquidGlassTuning() 恒返回 DefaultLiquidGlassTuning（LiquidGlassTuning.kt:39-65），键值无效果 |
 | 液态玻璃强度 | liquid_glass_strength | 由模式推导（1834-1837） | core/store/SettingsManager.kt:1740、5443-5462 | feature/settings/SettingsViewModel.kt:459、1159-1163（无调用）；feature/home/components/LiquidGlassTuning.kt:39-65 | 上游带来 | 冗余候选 | 同上，命中③与④ |
 | 液态玻璃风格 | liquid_glass_style | SUKISU（1828-1830、5405-5410） | core/store/SettingsManager.kt:5232（键）、5405-5420（读写） | feature/home/components/HomeHeader.kt:1944；feature/home/components/TopBar.kt:3106；feature/home/components/HomeTopTabChrome.kt:250；写入链 SettingsViewModel.kt:1147-1151（无调用） | 上游带来 | 冗余候选 | 命中①：仍被三处渲染读取，但唯一写入链无调用，值恒为默认；feature/search/SearchTopBar.kt:127 另硬编码 CLASSIC |
@@ -289,7 +289,7 @@
 | 旧版顶栏标签玻璃 | android_native_top_tab_liquid_glass_enabled | — | core/store/SettingsManager.kt:1604-1605 | 无（全文件仅声明，无读写） | 上游带来 | ⑦ 状态型内部键 | 声明后无任何引用 |
 | 首页顶栏磨砂模式 | home_header_blur_mode | ALWAYS_OFF（203-214） | core/store/SettingsManager.kt:1575、203-214、5084-5088、5106、5399 | SettingsManager.kt:5071-5079、7484-7495（由它推导顶栏磨砂）；feature/settings 下无任何引用 | 上游带来 | ⑦ 状态型内部键 | 由三个开关联动写入的内部状态键，无独立界面 |
 | 卡片移除消散编码键 | card_removal_dissolve_quick（与 _enabled 共同编码三态） | false（3869） | core/store/SettingsManager.kt:1644、3867-3882 | SettingsManager.kt:3867-3871（readCardRemovalDissolveMode） | 上游带来 | ⑦ 状态型内部键 | 与 _enabled 一起把三态压成两个布尔，无独立界面 |
-| 用当前画面过渡 | live_surface_card_transition_enabled | 关（3893） | core/store/SettingsManager.kt:1646-1647、3890-3899 | feature/video/screen/VideoDetailScreenStateHolder.kt:550（读取并生效）；写入仅 feature/onboarding/OnboardingSettingsGuidePolicy.kt:136 与无调用的 feature/settings/SettingsViewModel.kt:1050-1054 | 上游带来 | ⑦ 状态型内部键 | 键生效但设置界面无入口，用户无法调整；文案 res/values/strings.xml:550 残留 |
+| 用当前画面过渡 | live_surface_card_transition_enabled | 关（1578、3730） | core/store/SettingsManager.kt:1578、3727-3739 | feature/video/screen/VideoDetailScreenStateHolder.kt:550（读取并生效）；写入仅无调用的 feature/settings/SettingsViewModel.kt:950-954（`toggleLiveSurfaceCardTransition`，全仓 0 调用；原引导预设写入方已随 3b67e4380 整文件删除） | 上游带来 | ⑦ 状态型内部键 | 键生效但设置界面无入口，用户无法调整；文案 res/values/strings.xml:550 残留 |
 | 点按文字复制 | animation.global_text_tap_copy_enabled → global_text_tap_copy_enabled | 关（3274） | core/store/SettingsManager.kt:1418-1419、3273-3281 | feature/settings/SettingsTextCopyPreference.kt:20-23（外观页唯一入口） | 上游带来 | 边界项（归属外观域） | 本域只剩 AnimationSettingsScreen.kt:82 的标题映射死分支（该 id 在本文件无其它引用） |
 
 ## 小结
@@ -313,13 +313,13 @@
 ### 界面暴露但无效果 / 只写不读 疑点清单
 
 1. 视频转场速度与自定义时长完全失效：getter 仅 core/store/SettingsManager.kt:4014、4033 被 feature/settings/SettingsViewModel.kt:446-447 读入 state；ViewModel setter 1062-1066、1068-1072 无任何调用；渲染侧 navigation/AppNavigation.kt:727 用 `remember { VideoSharedTransitionSpeedSettings() }` 恒取默认值，736-738 据此算时长。已存值对界面无任何影响。UI 残留：AnimationSettingsScreen.kt:46-55 八个未使用 import、res/values/strings.xml:554 `animation_title_video_speed`。
-2. 顶栏 / 首页搜索 / 底栏液态玻璃只写不读：getter 仅 SettingsViewModel.kt:450-452；setter SettingsManager.kt:5253、5265 无调用，5276 仅被 feature/onboarding/OnboardingSettingsGuidePolicy.kt:119 写入；feature/home/HomeScreen.kt:928-930 三者都改用 androidNativeLiquidGlassEnabled。引导预设写入的玻璃开关不参与渲染。
+2. 顶栏 / 首页搜索 / 底栏液态玻璃没有消费点：getter 仅 SettingsViewModel.kt:450-452；setter SettingsManager.kt:5253、5265 无调用，5276 的原唯一写入方（feature/onboarding 引导预设）已随 3b67e4380 整文件删除；feature/home/HomeScreen.kt:928-930 三者都改用 androidNativeLiquidGlassEnabled。
 3. 液态玻璃模式与强度无效果：getter 仅 SettingsViewModel.kt:458-459；setter 链 SettingsManager.kt:5433、5454 ← SettingsViewModel.kt:1153、1159 无调用；feature/home/components/LiquidGlassTuning.kt:65 已恒返回 DefaultLiquidGlassTuning（39-63 行注释写明「对应设置入口已删除」）。
 4. 液态玻璃风格不可调但仍被渲染读取：读取点 feature/home/components/HomeHeader.kt:1944、TopBar.kt:3106、HomeTopTabChrome.kt:250；唯一写入链 SettingsManager.kt:5412 ← SettingsViewModel.kt:1147 无调用，值恒为默认 SUKISU；feature/search/SearchTopBar.kt:127 另硬编码 CLASSIC。
 5. 智能视觉守卫是死代码：core/store/SettingsManager.kt:4161-4163 读恒 false，4165-4169 写恒 false；SettingsViewModel.kt:448 仍订阅、1074-1078 仍暴露 toggle；feature/home/HomeScreen.kt:935、2732 硬编码 false。
 6. 运行时视觉守卫生效但不可调：键经 SettingsManager.kt:7507 进入 AppThemeConfig，由 core/ui/performance/RuntimeVisualGuardLocals.kt:44 消费；setRuntimeVisualGuardEnabled（4177-4181）无任何调用。
 7. 旧版顶栏标签玻璃键：core/store/SettingsManager.kt:1604-1605 声明后全文件无引用。
-8. 用当前画面过渡无界面：键生效（feature/video/screen/VideoDetailScreenStateHolder.kt:550），但设置界面与搜索目录均无该 id；setter 仅 feature/onboarding/OnboardingSettingsGuidePolicy.kt:136 与无调用的 SettingsViewModel.kt:1050-1054；res/values/strings.xml:550 文案残留。
+8. 用当前画面过渡无界面：键生效（feature/video/screen/VideoDetailScreenStateHolder.kt:550），但设置界面与搜索目录均无该 id；setter 仅无调用的 SettingsViewModel.kt:950-954，原引导预设写入方已随 3b67e4380 整文件删除；res/values/strings.xml:550 文案残留。
 9. 折叠屏动效诊断双入口：AnimationSettingsScreen.kt:885-893 与 feature/settings/ui/SettingsSections.kt:882-895 打开同一个 feature/settings/screen/FoldableUnfoldDiagnosticsSheet.kt:226。
 10. 点按文字复制标题映射死分支：AnimationSettingsScreen.kt:82（真实入口 feature/settings/SettingsTextCopyPreference.kt:20）。
 11. 默认值不一致，可能造成首帧与实际状态不符：AppThemeConfig 首帧快照 SettingsManager.kt:7458（headerBlur = true）、7460（progressiveTopBlur = true）、7470（liquidGlass = true），而实际读取为 7495（headerBlur 由模式推导，未写入即 false）、7497（progressiveTopBlur = false）；getAndroidNativeLiquidGlassEnabled 5389 默认 true，而 HomeSettings 1877-1879 默认 false。
@@ -360,8 +360,8 @@
 | 抗波动缓冲 | `resilient_video_buffer` | false | `core/store/SettingsManager.kt:2237` | `feature/video/state/VideoDetailPlayerFactory.kt:51` 建播放器时加大缓冲；`feature/video/state/VideoPlayerState.kt:247` | 上游带来 | 可选保留 | 弱网缓冲策略，有真实消费 |
 | 弱网降画质提示 | `weak_network_degrade_prompt_enabled` | true | `core/store/SettingsManager.kt:2260` | `feature/video/ui/overlay/WeakNetworkQualityDegradeBanner.kt:387` 控制降画质横幅 | 上游带来 | 可选保留 | 提示开关，有真实消费 |
 | B站定向流量支持 | `bili_directed_traffic` | false | `core/store/SettingsManager.kt:7269` | `core-data/src/main/java/com/android/bilix/app/data/repository/VideoLoadPolicy.kt:165/172` 决定是否走定向流量 | 上游带来 | 可选保留 | 界面已标注实验性；有真实消费 |
-| 省流量模式 | `data_saver_mode`（DataStore）；`mode`（`SharedPreferences("data_saver")`） | `DataSaverMode.MOBILE_ONLY` | `core/store/SettingsManager.kt:8752`；`core/store/DataSaverState.kt:15` | `feature/video/playback/loader/PlaybackLoadPreferences.kt:35` 限制最高画质；`navigation/AppNavigation.kt:955`；`feature/onboarding/OnboardingSettingsGuidePolicy.kt:129` | 上游带来 | 核心必需 | 双写 DataStore 与独立 SharedPreferences，跨进程读取 |
-| 省流量时降低首页封面清晰度 | `low_quality_home_cover_in_data_saver` | false | `core/store/SettingsManager.kt:1699-1700` | 未找到运行时消费点：除设置页（`PlaybackSettingsScreen.kt:1820-1833`）、目录、引导策略写入（`feature/onboarding/OnboardingSettingsGuidePolicy.kt:130`）与单测外，全仓无读取 | 上游带来 | 冗余候选 | 命中③界面暴露但无效果：引导策略会写、设置页可开关，但未检索到图片加载链路读取该键 |
+| 省流量模式 | `data_saver_mode`（DataStore）；`mode`（`SharedPreferences("data_saver")`） | `DataSaverMode.MOBILE_ONLY` | `core/store/SettingsManager.kt:8341`；`core/store/DataSaverState.kt:15` | `feature/video/playback/loader/PlaybackLoadPreferences.kt:35` 限制最高画质；`navigation/AppNavigation.kt:955` | 上游带来 | 核心必需 | 双写 DataStore 与独立 SharedPreferences，跨进程读取 |
+| 省流量时降低首页封面清晰度 | `low_quality_home_cover_in_data_saver` | false | `core/store/SettingsManager.kt:1623` | 未找到运行时消费点：除设置页（`PlaybackSettingsScreen.kt:1619-1637`）、目录与单测外，全仓无读取（原引导策略写入已随 3b67e4380 整文件删除） | 上游带来 | 冗余候选 | 命中③界面暴露但无效果：设置页可开关（引导策略写入已随 3b67e4380 删除），但未检索到图片加载链路读取该键 |
 
 ## 2. 播放行为与续播提示
 
@@ -709,7 +709,7 @@
 - ④重叠但**不**定为冗余（两者都有效，仅记录）：「屏蔽大量重复」(`danmaku_duplicate_suppress_threshold`) 与「合并重复弹幕」三件套；「横屏顶部按钮 · 投屏」与「显示投屏按钮」；「横屏顶部按钮 · 相关推荐」与「显示视频详情页相关推荐」。
 
 **「界面暴露但无效果 / 只写不读」疑点清单（含证据）**：
-1. `low_quality_home_cover_in_data_saver` — 设置页可开关（`PlaybackSettingsScreen.kt:1820-1833`）、引导策略会写（`feature/onboarding/OnboardingSettingsGuidePolicy.kt:130`），但全仓未检索到图片加载链路读取（getter `SettingsManager.kt:4194` 无调用方）。
+1. `low_quality_home_cover_in_data_saver` — 设置页可开关（`PlaybackSettingsScreen.kt:1619-1637`），但全仓未检索到图片加载链路读取（getter `SettingsManager.kt:3971` 无调用方）；原引导策略写入已随 3b67e4380 整文件删除。
 2. `live_portrait_expand_enabled` — 键声明 `SettingsManager.kt:1661-1662`，getter `:3982` / setter `:3987` 全仓无调用方。
 3. `portrait_fullscreen_enabled` — 键声明 `SettingsManager.kt:6917`，getter `:6991` / setter `:6994` 无调用方，仅出现在设置分享快照 `:10377`。
 4. `exp_auto_1080p`（`SettingsManager.kt:6878`）、`exp_prefetch_video`（`:6880`）— 声明后零引用，无 getter。
@@ -807,7 +807,7 @@
 | （无界面）顶栏收起方式 | `home_bar_hide_type` | `SYNC(0)` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1578 | feature/home/HomeScreen.kt:1565、:1638 → feature/home/policy/HomeScrollCoordinator.kt:162-184 | 上游带来 | 冗余候选 | ②只有一处读取且没有界面入口：setHomeBarHideType 全仓无调用者，值恒为默认 SYNC（仅设置分享导入可改） |
 | （无界面）顶栏液态玻璃 | `top_bar_liquid_glass_enabled` | `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1584 | 无 feature 读取：`isTopBarLiquidGlassEnabled` 在 app/src/main 全仓 0 命中；仅 feature/settings/SettingsViewModel.kt:450 收进状态 | 上游带来 | 冗余候选 | ③写进去没人读：HomeSettings 字段无任何消费点（并行「顶栏线」会话正在改顶栏文件，结论可能变化） |
 | （无界面）首页搜索液态玻璃 | `home_search_liquid_glass_enabled` | 回退 `top_bar_liquid_glass_enabled`，默认 `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1586 | 无 feature 读取（`isHomeSearchLiquidGlassEnabled` 全仓 0 命中）；仅 feature/settings/SettingsViewModel.kt:451 | 上游带来 | 冗余候选 | ③同上 |
-| （无界面）底栏液态玻璃 | `bottom_bar_liquid_glass_enabled` | 回退 `liquid_glass_enabled`，默认 `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1587 | 无 feature 读取（`isBottomBarLiquidGlassEnabled` 全仓 0 命中）；仅 feature/onboarding/OnboardingSettingsGuidePolicy.kt:119 写入、SettingsViewModel.kt:452 读状态 | 上游带来 | 冗余候选 | ③同上：引导页会写，但没有任何渲染消费点 |
+| （无界面）底栏液态玻璃 | `bottom_bar_liquid_glass_enabled` | 回退 `liquid_glass_enabled`，默认 `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1587 | 无 feature 读取（`isBottomBarLiquidGlassEnabled` 全仓 0 命中）；原唯一写入方 feature/onboarding 引导预设已随 3b67e4380 整文件删除、SettingsViewModel.kt:452 读状态 | 上游带来 | 冗余候选 | ③同上：引导页已整文件删除，没有任何渲染消费点 |
 | （无界面）旧版顶栏液态玻璃 | `android_native_top_tab_liquid_glass_enabled` | — | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1605 | 无（全文件仅声明，无读写） | 上游带来 | 冗余候选 | 声明后无任何引用 |
 | 顶栏渐进模糊 | `progressive_top_blur_enabled` | 见 SettingsManager 映射 | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1742 | feature/search/SearchScreen.kt:790（经 appThemeConfig）；UI：feature/settings/screen/AnimationSettingsScreen.kt:374 | 上游带来 | 可选保留 | 顶栏视觉，Android 13+ 生效 |
 | 顶栏纯色渐变 | `progressive_top_fade_enabled` | 见 SettingsManager 映射 | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1744 | core/ui/ImmersiveAppScaffold.kt:89；feature/home/components/HomeHeader.kt:1863、:2460；feature/dynamic/components/DynamicTopBar.kt:127 | 上游带来 | 可选保留 | 比模糊省电的顶栏过渡方案 |
@@ -916,7 +916,7 @@
 
 1. 液态玻璃三键整体无消费点（③）
    - `top_bar_liquid_glass_enabled`（SettingsManager.kt:1584）、`home_search_liquid_glass_enabled`（:1586）、`bottom_bar_liquid_glass_enabled`（:1587）
-   - 证据：`isTopBarLiquidGlassEnabled` / `isHomeSearchLiquidGlassEnabled` / `isBottomBarLiquidGlassEnabled` 三个 HomeSettings 字段在 `app/src/main/java` 全仓 0 命中；只有 SettingsViewModel.kt:450-452 把 Flow 收进状态、OnboardingSettingsGuidePolicy.kt:119 写底栏那一个。
+   - 证据：`isTopBarLiquidGlassEnabled` / `isHomeSearchLiquidGlassEnabled` / `isBottomBarLiquidGlassEnabled` 三个 HomeSettings 字段在 `app/src/main/java` 全仓 0 命中；只有 SettingsViewModel.kt:450-452 把 Flow 收进状态；原写底栏那一个的引导预设已随 3b67e4380 整文件删除。
    - 风险提示：并行「顶栏线」会话正在改顶栏相关文件，本条结论可能很快失效，处置前需复核。
 2. 卡片玻璃徽标四键被映射层硬编码（③）
    - `home_cover_glass_badges_visible`（:1701）、`home_info_glass_badges_visible`（:1702）、`home_card_badge_effect_mode`（:1703）、`home_card_info_glass_mode`（:1704）
@@ -1150,7 +1150,7 @@
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
 | AICU 免责声明已同意版本（仅内部） | `aicu_disclaimer_accepted_version` | 0 | A/core/store/AicuConsentStore.kt:15 | A/feature/aicu/AicuViewModel.kt:94 读取、:135 写入 | 上游带来 | 冗余候选 ⑦ | 同意状态，非设置项 |
-| 首次启动推荐界面风格 | 无自有 key（直接写 `SettingsManager.setUiStyle`） | MATERIAL3 | A/core/store/OnboardingSettingsStore.kt:6 | A/feature/onboarding/OnboardingSettingsGuidePolicy.kt:117 调用 | 上游带来 | 冗余候选 ⑦ | 引导期一次性动作 |
+| 首次启动推荐界面风格 | 无自有 key（直接写 `SettingsManager.setUiStyle`） | MATERIAL3 | A/feature/onboarding/FirstLaunchSetupPolicy.kt:16（`uiStyle` 默认值） | A/feature/onboarding/FirstLaunchSetupScreen.kt:265 调用 | 上游带来 | 冗余候选 ⑦ | 引导期一次性动作（原 OnboardingSettingsStore / OnboardingSettingsGuidePolicy 已随 3b67e4380 整文件删除） |
 | 多进程偏好基础设施 | 无 key | — | D/core/store/MultiProcessPreferences.kt:20 | A/feature/message/notification/MessageNotificationSettingsStore.kt:12 等 8 处取用 | 上游带来 | 冗余候选 ⑦ | 基础设施，非设置项 |
 
 ## 15. app-tv（SharedPreferences `tv_preferences`）
@@ -1190,7 +1190,7 @@
 
 **冗余候选按理由归类（共 26 项）**
 
-- **⑦ 状态型内部键（18 项）**：`msg_center`、`up_instance_token`、`wrapped_secret`、`recent_event_ids`、`plugin_data_*`、`bilipai_js_plugin_params`、`github_mirror_prefs` 三键、`update_highlights_*` 三键、`last_auto_cache_clear_at`、`aicu_disclaimer_accepted_version`、`settings_search_history`、`OnboardingSettingsStore`、`MultiProcessPreferences`、TV 的 `search_history` / `last_parts` / `grid_zoom_hint_shown`。这些都不是用户可调项，单列标注即可，不建议按「设置项」口径计入删除收益。
+- **⑦ 状态型内部键（18 项）**：`msg_center`、`up_instance_token`、`wrapped_secret`、`recent_event_ids`、`plugin_data_*`、`bilipai_js_plugin_params`、`github_mirror_prefs` 三键、`update_highlights_*` 三键、`last_auto_cache_clear_at`、`aicu_disclaimer_accepted_version`、`settings_search_history`、`OnboardingSettingsStore`（已随 3b67e4380 整文件删除）、`MultiProcessPreferences`、TV 的 `search_history` / `last_parts` / `grid_zoom_hint_shown`。这些都不是用户可调项，单列标注即可，不建议按「设置项」口径计入删除收益。
 - **③ 界面暴露但无效果（4 项）**：`home_refresh_tip_visible`（同时命中 ④）、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度。
 - **⑥ 纯调试/诊断（4 项）**：`allow_plaintext`、`diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断。
 - **④ 功能重叠（1 项，与 ③ 同时命中）**：`home_refresh_tip_visible` 与 `refresh_locator_button_visible`。
@@ -1734,10 +1734,10 @@
 | `settings_icon_glyphs` | KEY_SETTINGS_ICON_GLYPHS | - | syncSettingsCaches | setSettingsIconGlyphs | feature/settings/screen/AppearanceSettingsScreen.kt:775 | 0 | 1 |
 | `app_line_icon_color` | KEY_APP_LINE_ICON_COLOR | - | shareableSettingDefinitions | setAppLineIconColor | feature/settings/LineIconColorPreference.kt:72 | 0 | 1 |
 | `app_list_item_style` | KEY_APP_LIST_ITEM_STYLE | - | syncSettingsCaches | setAppListItemStyle | feature/settings/SettingsViewModel.kt:899；feature/settings/screen/AppearanceSettingsScreen.kt:721 | 0 | 2 |
-| `top_tab_label_mode` | KEY_TOP_TAB_LABEL_MODE | TopTabLabelMode.TEXT_ONLY | getTopTabLabelMode | setTopTabLabelMode | feature/onboarding/OnboardingSettingsGuidePolicy.kt:125；feature/settings/screen/BottomBarSettingsScreen.kt:643 | 0 | 2 |
+| `top_tab_label_mode` | KEY_TOP_TAB_LABEL_MODE | TopTabLabelMode.TEXT_ONLY | getTopTabLabelMode | setTopTabLabelMode | feature/settings/screen/BottomBarSettingsScreen.kt:643（原引导预设写入点已随 3b67e4380 删除） | 0 | 2 |
 | `home_top_right_action` | KEY_HOME_TOP_RIGHT_ACTION | HomeTopRightAction.SETTINGS.value | getHomeTopRightAction | setHomeTopRightAction | feature/settings/screen/BottomBarSettingsScreen.kt:661 | 0 | 1 |
-| `top_tab_order` | KEY_TOP_TAB_ORDER | DEFAULT_TOP_TAB_ORDER = "RECOMMEND | orderString | setTopTabConfiguration, setTopTabOrder | feature/settings/SettingsViewModel.kt:327；feature/onboarding/OnboardingSettingsGuidePolicy.kt:126 | 0 | 2 |
-| `top_tab_visible_tabs` | KEY_TOP_TAB_VISIBLE_TABS | DEFAULT_TOP_TAB_VISIBLE = "RECOMMEND | tabsString | setTopTabConfiguration, setTopTabVisibleTabs | feature/settings/SettingsViewModel.kt:327；feature/onboarding/OnboardingSettingsGuidePolicy.kt:127 | 0 | 2 |
+| `top_tab_order` | KEY_TOP_TAB_ORDER | DEFAULT_TOP_TAB_ORDER = "RECOMMEND | orderString | setTopTabConfiguration, setTopTabOrder | feature/settings/SettingsViewModel.kt:296（`saveTopTabConfiguration`；原引导预设写入点已随 3b67e4380 删除） | 0 | 2 |
+| `top_tab_visible_tabs` | KEY_TOP_TAB_VISIBLE_TABS | DEFAULT_TOP_TAB_VISIBLE = "RECOMMEND | tabsString | setTopTabConfiguration, setTopTabVisibleTabs | feature/settings/SettingsViewModel.kt:296（`saveTopTabConfiguration`；原引导预设写入点已随 3b67e4380 删除） | 0 | 2 |
 | `search_filter_tab_order` | KEY_SEARCH_FILTER_TAB_ORDER | DEFAULT_SEARCH_FILTER_TAB_ORDER = "video | orderString | setSearchFilterTabOrder | feature/settings/SettingsViewModel.kt:336 | 0 | 1 |
 | `dynamic_tab_visible_tabs` | KEY_DYNAMIC_TAB_VISIBLE_TABS | DEFAULT_DYNAMIC_TAB_VISIBLE = "all | tabsString | setDynamicTabVisibleTabs | feature/settings/HomeFeedSettingsSection.kt:71；feature/settings/screen/SettingsScreen.kt:948 | 0 | 2 |
 | `dynamic_tab_order` | KEY_DYNAMIC_TAB_ORDER | DEFAULT_DYNAMIC_TAB_ORDER = "all | orderString | setDynamicTabOrder | feature/settings/HomeFeedSettingsSection.kt:69；feature/settings/screen/SettingsScreen.kt:957 | 0 | 2 |
@@ -1747,16 +1747,16 @@
 | `splash_scale_mobile` | KEY_SPLASH_SCALE_MOBILE | - | - | - | - | 0 | 0 |
 | `splash_scale_tablet` | KEY_SPLASH_SCALE_TABLET | - | - | - | - | 0 | 0 |
 | `unlock_high_quality` | KEY_UNLOCK_HIGH_QUALITY | - | SPLASH_PREFS_KEY_SCALE_TABLET | - | - | 0 | 0 |
-| `header_blur_enabled` | KEY_HEADER_BLUR_ENABLED | - | shareableSettingDefinitions | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setThemePresentation, setTopBarVisualEffects | feature/onboarding/OnboardingSettingsGuidePolicy.kt:120；feature/settings/SettingsSceneRecipesSection.kt:146 | 0 | 13 |
-| `home_header_blur_mode` | KEY_HOME_HEADER_BLUR_MODE | - | - | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setThemePresentation, setTopBarVisualEffects | feature/onboarding/OnboardingSettingsGuidePolicy.kt:120；feature/settings/SettingsSceneRecipesSection.kt:146 | 0 | 13 |
+| `header_blur_enabled` | KEY_HEADER_BLUR_ENABLED | - | shareableSettingDefinitions | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setThemePresentation, setTopBarVisualEffects | feature/settings/SettingsSceneRecipesSection.kt:153（原引导预设写入点已随 3b67e4380 删除） | 0 | 13 |
+| `home_header_blur_mode` | KEY_HOME_HEADER_BLUR_MODE | - | - | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setThemePresentation, setTopBarVisualEffects | feature/settings/SettingsSceneRecipesSection.kt:153（原引导预设写入点已随 3b67e4380 删除） | 0 | 13 |
 | `home_header_collapse_mode` | KEY_HOME_HEADER_COLLAPSE_MODE | - | shareableSettingDefinitions | setHomeHeaderCollapseMode | feature/settings/screen/BottomBarSettingsScreen.kt:727 | 0 | 1 |
 | `home_bar_hide_type` | KEY_HOME_BAR_HIDE_TYPE | HomeBarHideType.SYNC.value | getHomeBarHideType | setHomeBarHideType | - | 0 | 0 |
 | `common_list_header_collapse_mode` | KEY_COMMON_LIST_HEADER_COLLAPSE_MODE | - | shareableSettingDefinitions | setCommonListHeaderCollapseMode | feature/settings/screen/AppearanceSettingsScreen.kt:2501 | 0 | 1 |
-| `home_top_layout_order` | KEY_HOME_TOP_LAYOUT_ORDER | HomeTopLayoutOrder.SEARCH_THEN_TABS.value | getHomeTopLayoutOrder | setHomeTopLayoutOrder | feature/onboarding/OnboardingSettingsGuidePolicy.kt:128；feature/settings/screen/BottomBarSettingsScreen.kt:704 | 0 | 2 |
+| `home_top_layout_order` | KEY_HOME_TOP_LAYOUT_ORDER | HomeTopLayoutOrder.SEARCH_THEN_TABS.value | getHomeTopLayoutOrder | setHomeTopLayoutOrder | feature/settings/screen/BottomBarSettingsScreen.kt:704（原引导预设写入点已随 3b67e4380 删除） | 0 | 2 |
 | `home_search_liquid_glass_enabled` | KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED | - | shareableSettingDefinitions | setHomeSearchLiquidGlassEnabled | - | 0 | 0 |
 | `bottom_bar_search_auto_expand_mode` | KEY_BOTTOM_BAR_SEARCH_AUTO_EXPAND_MODE | - | - | setBottomBarSearchAutoExpandMode | feature/settings/SettingsViewModel.kt:1130 | 0 | 1 |
 | `bottom_bar_search_layout_mode` | KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE | - | shareableSettingDefinitions | setBottomBarSearchLayoutMode | feature/settings/SettingsViewModel.kt:1136 | 0 | 1 |
-| `android_native_liquid_glass_enabled` | KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED | true | liquidGlassMasterEnabled | setAndroidNativeLiquidGlassEnabled, setThemePresentation | feature/onboarding/OnboardingSettingsGuidePolicy.kt:120；feature/settings/SettingsSceneRecipesSection.kt:146 | 0 | 10 |
+| `android_native_liquid_glass_enabled` | KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED | true | liquidGlassMasterEnabled | setAndroidNativeLiquidGlassEnabled, setThemePresentation | feature/settings/SettingsSceneRecipesSection.kt:153（原引导预设写入点已随 3b67e4380 删除） | 0 | 10 |
 | `android_native_top_tab_liquid_glass_enabled` | KEY_LEGACY_ANDROID_NATIVE_TOP_TAB_LIQUID_GLASS_ENABLED | - | - | - | - | 0 | 0 |
 | `blur_intensity` | KEY_BLUR_INTENSITY | - | shareableSettingDefinitions | setBlurIntensity | feature/settings/SettingsViewModel.kt:1042；feature/settings/screen/AnimationSettingsScreen.kt:491 | 0 | 2 |
 | `grid_column_count_wide_portrait` | KEY_GRID_COLUMN_COUNT_WIDE_PORTRAIT | - | shareableSettingDefinitions | setGridColumnCount, setGridColumnCountWidePortrait | feature/home/FeedGridColumnPreference.kt:103；feature/settings/SettingsViewModel.kt:1175 | 0 | 5 |
@@ -1773,7 +1773,7 @@
 | `foldable_form_factor` | KEY_FOLDABLE_FORM_FACTOR | - | - | - | - | 0 | 0 |
 | `smart_visual_guard_enabled` | KEY_SMART_VISUAL_GUARD_ENABLED | - | - | setSmartVisualGuardEnabled | feature/settings/SettingsViewModel.kt:1076 | 0 | 1 |
 | `runtime_visual_guard_enabled` | KEY_RUNTIME_VISUAL_GUARD_ENABLED | true | getRuntimeVisualGuardEnabled | setRuntimeVisualGuardEnabled | - | 0 | 0 |
-| `low_quality_home_cover_in_data_saver` | KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER | false | getLowQualityHomeCoverInDataSaver | setLowQualityHomeCoverInDataSaver | feature/onboarding/OnboardingSettingsGuidePolicy.kt:130；feature/settings/screen/PlaybackSettingsScreen.kt:1833 | 0 | 2 |
+| `low_quality_home_cover_in_data_saver` | KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER | false | getLowQualityHomeCoverInDataSaver | setLowQualityHomeCoverInDataSaver | feature/settings/screen/PlaybackSettingsScreen.kt:1632（原引导预设写入点已随 3b67e4380 删除） | 0 | 2 |
 | `home_cover_glass_badges_visible` | KEY_HOME_COVER_GLASS_BADGES_VISIBLE | - | - | - | - | 0 | 0 |
 | `home_info_glass_badges_visible` | KEY_HOME_INFO_GLASS_BADGES_VISIBLE | - | - | - | - | 0 | 0 |
 | `home_card_badge_effect_mode` | KEY_HOME_CARD_BADGE_EFFECT_MODE | - | - | setHomeCardBadgeEffectMode | - | 0 | 0 |
@@ -2083,7 +2083,7 @@ animation.back_exit_direction, animation.back_preview_progress, animation.blur_i
 - 竖屏自动全屏：`portrait_fullscreen_enabled`（只在设置分享快照出现）。
 - 实验键：`exp_auto_1080p`、`exp_prefetch_video`、`unlock_high_quality`（声明后零引用）。
 - 播放侧遗留：`preferred_player_volume`、`native_miuix_player_popups`（无 UI、无播放侧读取）。
-- 预计影响文件：`core/store/SettingsManager.kt`、`core/store/PlayerSettingsCache.kt`、`feature/settings/SettingsViewModel.kt`、`feature/settings/screen/AnimationSettingsScreen.kt`、`feature/settings/screen/PlaybackSettingsScreen.kt`、`feature/onboarding/OnboardingSettingsGuidePolicy.kt`、`feature/home/HomeScreen.kt`、`app/src/main/res/values/strings.xml`、`app/src/main/assets/default_settings_profile.json`（⚠ 顶栏线占用，需协调）。
+- 预计影响文件：`core/store/SettingsManager.kt`、`core/store/PlayerSettingsCache.kt`、`feature/settings/SettingsViewModel.kt`、`feature/settings/screen/AnimationSettingsScreen.kt`、`feature/settings/screen/PlaybackSettingsScreen.kt`、`feature/home/HomeScreen.kt`、`app/src/main/res/values/strings.xml`、`app/src/main/assets/default_settings_profile.json`（⚠ 顶栏线占用，需协调）。
 
 ### 第 2 批｜硬编码 / 只读不写 / 无界面入口（约 11 个 key）
 
