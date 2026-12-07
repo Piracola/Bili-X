@@ -448,6 +448,9 @@ class PureApplication : Application(), SingletonImageLoader.Factory, ComponentCa
         }
         startupOrchestrator.runImmediate(::runStartupTask)
         startupOrchestrator.scheduleDeferred(::runStartupTask)
+        // 首屏安定窗口：首帧组合 + 入场动画期间不做离屏预取等猜测性工作。
+        // 正常启动和「恢复失败后重试正常启动」都会走到这里，两者都算全新启动。
+        com.android.bilix.app.core.lifecycle.ForegroundSettleBudget.armColdStart()
     }
 
     /**
