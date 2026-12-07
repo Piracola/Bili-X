@@ -137,8 +137,6 @@ import com.android.bilix.app.core.ui.components.appGlassMenuAvailable
 import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced
 import com.android.bilix.app.core.ui.popup.PopupAnchorOverlap
 import com.android.bilix.app.core.ui.popup.resolveAppGlassSurfaceColor
-import com.android.bilix.app.core.util.Logger
-import com.android.bilix.app.feature.search.BOTTOM_SUGGEST_DIAG_TAG
 import com.android.bilix.app.feature.search.BottomBarSearchPanelViewModel
 import com.android.bilix.app.feature.search.SearchSuggestionList
 import com.android.bilix.app.feature.search.SearchSuggestionUiModel
@@ -555,9 +553,9 @@ internal fun resolveBiliPaiBottomBarSearchFieldExpanded(
 /**
  * 「底栏搜索联想」开启后，点底栏搜索必须在原位展开胶囊输入框，而不是跳搜索页。
  *
- * 真机日志佐证：旧逻辑在默认 FULL_DOCK 模式下让点击走 `onSearchClick()` 进入
- * SearchScreen，输入发生在搜索页顶层输入框，底栏胶囊从未进入输入态，
- * 因此 BottomSuggestDiag 的 input/gate/path 链路一条都不会出现。
+ * 旧逻辑在默认 FULL_DOCK 模式下让点击走 `onSearchClick()` 进入 SearchScreen，
+ * 输入发生在搜索页顶层输入框，底栏胶囊从未进入输入态，
+ * 因此底栏联想的输入 / 门控 / 显示链路一条都不会出现。
  */
 internal fun resolveBottomBarSearchExpansionOverrideOnSuggestionClick(
     suggestionEnabled: Boolean,
@@ -4934,16 +4932,9 @@ private fun BiliPaiFloatingBottomBarChrome(
                     layoutState = searchLayoutState,
                     expanded = visualSearchExpanded,
                     suggestionExpanded = suggestionExpanded,
-                    searchLayoutMode = bottomBarSearchLayoutMode,
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     onCompactClick = {
-                        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                            "stage=click, enabled=$bottomBarSearchSuggestionEnabled, " +
-                                "inline=$inlineSuggestionSearch, " +
-                                "effExpanded=$effectiveSearchExpanded, " +
-                                "mode=$bottomBarSearchLayoutMode"
-                        }
                         val suggestionOverride =
                             resolveBottomBarSearchExpansionOverrideOnSuggestionClick(
                                 suggestionEnabled = bottomBarSearchSuggestionEnabled,
@@ -5423,7 +5414,6 @@ private fun BiliPaiBottomBarSearchSlot(
     expanded: Boolean,
     /** 联想门控展开态（胶囊真实输入展开态），与布局模式无关。 */
     suggestionExpanded: Boolean,
-    searchLayoutMode: BottomBarSearchLayoutMode,
     query: String,
     onQueryChange: (String) -> Unit,
     onCompactClick: () -> Unit,
@@ -5463,8 +5453,6 @@ private fun BiliPaiBottomBarSearchSlot(
         sdkInt = Build.VERSION.SDK_INT,
         lowBlurBudgetForced = lowBlurBudgetForced,
     )
-    val glassActive = surfaceMode == SearchSuggestionSurfaceMode.LIQUID_GLASS
-    val glassMenuAvailable = appGlassMenuAvailable()
     val shouldShow = shouldShowBottomBarSuggestions(
         suggestionEnabled = suggestionEnabled,
         expanded = suggestionExpanded,
@@ -5473,29 +5461,6 @@ private fun BiliPaiBottomBarSearchSlot(
     )
     val hasSuggestions = suggestions.isNotEmpty()
     val showSuggestions = shouldShow && hasSuggestions
-
-    // 临时真机诊断：门控四个入参 + 数据态 + 最终判据。不要在日志里写 query 原文。
-    LaunchedEffect(
-        suggestionEnabled,
-        suggestionExpanded,
-        expanded,
-        query,
-        suggestionDismissed,
-        hasSuggestions,
-        suggestions.size,
-        surfaceMode,
-        glassActive,
-        glassMenuAvailable,
-        searchLayoutMode,
-    ) {
-        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-            "stage=gate, enabled=$suggestionEnabled, effExpanded=$suggestionExpanded, " +
-                "visExpanded=$expanded, mode=$searchLayoutMode, " +
-                "qLen=${query.length}, qBlank=${query.isBlank()}, dismissed=$suggestionDismissed, " +
-                "hasSuggestions=$hasSuggestions, size=${suggestions.size}, show=$showSuggestions, " +
-                "surface=$surfaceMode, glassActive=$glassActive, menuAvail=$glassMenuAvailable"
-        }
-    }
 
     LaunchedEffect(suggestionExpanded, suggestionEnabled) {
         if (!suggestionExpanded || !suggestionEnabled) {
@@ -5516,12 +5481,6 @@ private fun BiliPaiBottomBarSearchSlot(
             expanded = expanded,
             query = query,
             onQueryChange = { next ->
-                // 临时真机诊断：输入到达 + 此刻各门控量的快照。
-                Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                    "stage=input, enabled=$suggestionEnabled, qLen=${next.length}, " +
-                        "qBlank=${next.isBlank()}, effExpanded=$suggestionExpanded, " +
-                        "visExpanded=$expanded, mode=$searchLayoutMode, surface=$surfaceMode"
-                }
                 onQueryChange(next)
                 suggestionDismissed = false
                 if (suggestionEnabled) viewModel.updateQuery(next) else viewModel.clear()
@@ -5594,13 +5553,6 @@ internal fun BottomBarSuggestionOverlay(
 ) {
     val density = LocalDensity.current
     val bounds = capsuleBounds
-    if (show && (bounds == null || bounds.width <= 0f || bounds.height <= 0f)) {
-        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-            "stage=anchorBlocked, boundsNull=${bounds == null}, " +
-                "boundsW=${bounds?.width ?: 0f}, boundsH=${bounds?.height ?: 0f}, " +
-                "size=${suggestions.size}"
-        }
-    }
     if (!show || bounds == null || bounds.width <= 0f || bounds.height <= 0f) return
     val fieldWidth = with(density) { bounds.width.toDp() }
     val gapPx = with(density) { BottomBarSuggestionGap.toPx() }
@@ -5653,14 +5605,6 @@ internal fun BottomBarSuggestionOverlay(
         )
     } else {
         false
-    }
-    Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-        "stage=path, glassActive=$glassActive, menuAvail=$glassMenuAvailable, " +
-            "hostAvailable=$hostAvailable, surface=$surfaceMode, " +
-            "bounds=${bounds.width.roundToInt()}x${bounds.height.roundToInt()}" +
-            "@${bounds.left.roundToInt()},${bounds.top.roundToInt()}, " +
-            "takenOver=$takenOver, path=${if (takenOver) "AppGlassMenu" else "Inline"}, " +
-            "size=${suggestions.size}"
     }
     if (!takenOver) {
         // 兜底必须离开底栏壳体的组合：FloatingBottomBar 的玻璃外壳会裁剪子内容，

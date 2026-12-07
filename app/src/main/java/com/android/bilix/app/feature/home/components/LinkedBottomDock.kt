@@ -51,12 +51,10 @@ import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.ui.graphics.TransformOrigin
 import com.android.bilix.app.core.ui.LocalSystemReduceMotion
 import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced
-import com.android.bilix.app.core.util.Logger
 import com.android.bilix.app.feature.audio.screen.AUDIO_NOW_PLAYING_PRESENCE_ENTER_SLIDE_DP
 import com.android.bilix.app.feature.audio.screen.resolveAudioNowPlayingPresenceAlpha
 import com.android.bilix.app.feature.home.LocalHomeScrollOffset
 import com.android.bilix.app.feature.home.LocalHomeFeedScrollInProgress
-import com.android.bilix.app.feature.search.BOTTOM_SUGGEST_DIAG_TAG
 import com.android.bilix.app.feature.search.BottomBarSearchPanelViewModel
 import com.android.bilix.app.feature.search.resolveSearchSuggestionSurfaceMode
 import dev.chrisbanes.haze.HazeState
@@ -940,11 +938,6 @@ internal fun LinkedBottomDock(
                                             suggestionViewModel.updateQuery(next)
                                         } else {
                                             suggestionViewModel.clear()
-                                        }
-                                        Logger.w(BOTTOM_SUGGEST_DIAG_TAG) {
-                                            "stage=input, linked=true, enabled=$bottomBarSearchSuggestionEnabled, " +
-                                                "qLen=${next.length}, qBlank=${next.isBlank()}, " +
-                                                "phase=$phase, surface=$suggestionSurfaceMode"
                                         }
                                     },
                                     onSubmit = {
