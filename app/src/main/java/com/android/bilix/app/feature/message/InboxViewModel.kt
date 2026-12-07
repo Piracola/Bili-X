@@ -276,7 +276,6 @@ class InboxViewModel : ViewModel() {
     fun toggleTop(session: SessionItem) { val entry = entry(session) ?: return; operate { MessageImRepository.pin(entry) } }
     fun toggleDnd(session: SessionItem) = operate { MessageRepository.setSessionDnd(session.talker_id, session.session_type, session.is_dnd != 1) }
     fun toggleIntercept(session: SessionItem) = operate { MessageRepository.setSessionIntercept(session.talker_id, session.is_intercept != 1) }
-    fun clearError() { _uiState.update { it.copy(error = null) } }
     fun consumeOperationError(id: Long) {
         _uiState.update { if (it.operationError?.id == id) it.copy(operationError = null) else it }
     }

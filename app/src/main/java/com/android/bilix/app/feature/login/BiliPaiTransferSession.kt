@@ -18,8 +18,6 @@ internal inline fun <T> transferCatching(block: () -> T): Result<T> = try {
     Result.failure(error)
 }
 
-enum class BiliPaiTransferMode { RECEIVE, SEND }
-
 sealed interface BiliPaiTransferState {
     data object Idle : BiliPaiTransferState
     data class WaitingForRequest(val request: BiliPaiTransferRequest) : BiliPaiTransferState

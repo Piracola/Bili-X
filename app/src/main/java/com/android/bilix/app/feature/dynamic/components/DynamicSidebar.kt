@@ -568,58 +568,6 @@ private fun CascadeSidebarItem(
     }
 }
 
-/**
- *  侧边栏项目（文字图标）
- */
-@Composable
-fun SidebarItem(
-    icon: String,
-    label: String?,
-    isSelected: Boolean,
-    isLive: Boolean,
-    onClick: () -> Unit
-) {
-    val nativeNavigation = com.android.bilix.app.core.ui.AppInteractionColors.nativeNavigation()
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .appActionClickable(onClick = onClick)
-            .padding(vertical = AppSpacingTokens.Small)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Small)
-                .clip(CircleShape)
-                .background(
-                    if (isSelected) nativeNavigation?.selectedContainer ?: MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            AppText(
-                text = icon,
-                fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                fontWeight = FontWeight.Bold,
-                color = if (isSelected) nativeNavigation?.selectedContent ?: MaterialTheme.colorScheme.onPrimaryContainer else AppContentColors.secondaryText()
-            )
-        }
-
-        if (label != null) {
-            Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
-            AppText(
-                text = label,
-                fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                // The label sits outside the selected icon container, so it uses the
-                // accent role rather than the container's paired content role.
-                color = if (isSelected) nativeNavigation?.selectedContent ?: AppContentColors.accent() else AppContentColors.secondaryText(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
 @Composable
 internal fun DynamicSelfAvatar(face: String, isSelected: Boolean) {
     val faceUrl = remember(face) { resolveDynamicSidebarUserAvatarUrl(face) }

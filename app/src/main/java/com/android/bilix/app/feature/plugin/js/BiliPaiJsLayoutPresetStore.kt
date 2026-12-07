@@ -50,10 +50,6 @@ object BiliPaiJsLayoutPresetStore {
         return runCatching { json.decodeFromString(BiliPaiJsLayoutPreset.serializer(), raw) }.getOrNull()
     }
 
-    fun removePreset(context: Context, pluginId: String, moduleId: String) {
-        prefs(context).edit().remove(prefsKey(pluginId, moduleId)).apply()
-    }
-
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 

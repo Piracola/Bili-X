@@ -46,10 +46,6 @@ internal fun resolveDynamicCommentEmptyLabel(): String = "还没有评论"
 
 internal const val DYNAMIC_COMMENT_ROOT_INPUT_HINT = "发一条友善的评论"
 
-internal fun resolveDynamicCommentLocationLabel(location: String?): String? {
-    return location?.trim()?.takeIf { it.isNotEmpty() }
-}
-
 internal data class DynamicCommentComposerTarget(
     val rootRpid: Long,
     val parentRpid: Long,

@@ -277,7 +277,6 @@ fun LivePlayerControls(
         onDispose { latestInteractionEnabledChange(false) }
     }
     val palette = rememberLiveChromePalette()
-    val controlVisualSpec = remember { resolveLivePlayerControlVisualSpec() }
 
     val autoHide = com.android.bilix.app.feature.video.ui.overlay.rememberPlayerControlsAutoHide(3_000L)
     // 自动隐藏控制器（锁定时保持隐藏）

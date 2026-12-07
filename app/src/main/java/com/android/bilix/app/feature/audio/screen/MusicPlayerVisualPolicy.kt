@@ -143,7 +143,6 @@ internal fun resolveMusicCoverFlowItemEntranceProgress(
 internal fun resolveMusicCoverFlowShadowEntranceProgress(overallProgress: Float): Float =
     ((overallProgress.coerceIn(0f, 1f) - 0.58f) / 0.42f).coerceIn(0f, 1f)
 
-internal const val APPLE_MUSIC_COVER_SCALE = 1.0f
 internal const val APPLE_MUSIC_COVER_SCALE_PLAYING = 1.0f
 internal const val APPLE_MUSIC_COVER_SCALE_PAUSED = 0.88f
 internal const val APPLE_MUSIC_COVER_MOTION_STIFFNESS = 180f

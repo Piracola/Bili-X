@@ -1233,10 +1233,6 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun selectOfficialWallpaper(url: String) {
-        saveWallpaper(url)
-    }
-    
     // [New] Splash Wallpaper Logic
     private val _splashSaveState = MutableStateFlow<WallpaperSaveState>(WallpaperSaveState.Idle)
     val splashSaveState = _splashSaveState.asStateFlow()

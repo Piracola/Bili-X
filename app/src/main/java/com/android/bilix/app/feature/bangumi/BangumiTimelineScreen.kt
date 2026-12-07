@@ -39,47 +39,6 @@ import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.TimelineDay
 import com.android.bilix.app.data.model.response.TimelineEpisode
 
-/**
- * 番剧时间表组件
- */
-@Composable
-fun BangumiTimelineContent(
-    timelineState: TimelineState,
-    onRetry: () -> Unit,
-    onBangumiClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    when (timelineState) {
-        is TimelineState.Loading -> {
-            BangumiTimelineScreenSkeleton(modifier = modifier)
-        }
-        is TimelineState.Error -> {
-            Box(
-                modifier = modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AppText(
-                        text = timelineState.message,
-                        color = AppContentColors.error()
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    AppButton(onClick = onRetry) {
-                        AppText("重试")
-                    }
-                }
-            }
-        }
-        is TimelineState.Success -> {
-            TimelineView(
-                days = timelineState.days,
-                onBangumiClick = onBangumiClick,
-                modifier = modifier
-            )
-        }
-    }
-}
-
 @Composable
 private fun BangumiTimelineScreenSkeleton(modifier: Modifier = Modifier) {
     val animationGate = com.android.bilix.app.core.ui.rememberDecorativeAnimationGate(

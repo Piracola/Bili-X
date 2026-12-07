@@ -118,19 +118,6 @@ fun LiveReportDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun LiveEmoticonSheet(
-    packages: List<LiveEmoticonPackage>,
-    onInsertText: (LiveEmoticonItem) -> Unit,
-    onSendEmoticon: (LiveEmoticonItem) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AppModalBottomSheet(onDismissRequest = onDismiss) {
-        LiveEmoticonPanel(packages, onInsertText, onSendEmoticon)
-    }
-}
-
 @Composable
 fun LiveEmoticonPanel(
     packages: List<LiveEmoticonPackage>,

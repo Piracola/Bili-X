@@ -108,11 +108,6 @@ fun resolveSearchVideoZoneOptions(): List<SearchVideoZoneOption> {
     )
 }
 
-fun resolveSearchVideoZoneLabel(tid: Int): String {
-    return resolveSearchVideoZoneOptions().firstOrNull { it.tid == tid }?.label
-        ?: if (tid == 0) "全部" else "分区$tid"
-}
-
 /**
  * Resolve publish-time filter range. [nowMillis] is injectable for tests.
  * Custom range expects [customBeginEpochSeconds] / [customEndEpochSeconds] already normalized.
@@ -262,5 +257,3 @@ fun resolveSearchTypeTabDragScrollDeltaPx(
     containerHorizontalPaddingPx = containerHorizontalPaddingPx,
     edgePaddingPx = edgePaddingPx,
 )
-
-
