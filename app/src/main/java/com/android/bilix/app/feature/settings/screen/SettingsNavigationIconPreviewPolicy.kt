@@ -111,7 +111,9 @@ internal fun resolveSettingsNavigationPreviewIcon(
             SettingsNavigationIconRole.LIVE -> if (selected) MiuixIcons.Medium.RecordingTape else MiuixIcons.RecordingTape
             SettingsNavigationIconRole.WATCH_LATER -> if (selected) MiuixIcons.Medium.WorldClock else MiuixIcons.WorldClock
             SettingsNavigationIconRole.SETTINGS -> if (selected) MiuixIcons.Medium.Settings else MiuixIcons.Settings
-            SettingsNavigationIconRole.PLUGINS -> if (selected) MiuixIcons.FolderFill else MiuixIcons.Folder
+            SettingsNavigationIconRole.PLUGINS -> ImageVector.vectorResource(
+                if (selected) R.drawable.nav_icon_plugins_filled else R.drawable.nav_icon_plugins_outline,
+            )
             SettingsNavigationIconRole.FOLLOW -> MiuixIcons.Contacts
             SettingsNavigationIconRole.POPULAR -> MiuixIcons.TopDownloads
             SettingsNavigationIconRole.ANIME -> if (selected) MiuixIcons.FavoritesFill else MiuixIcons.Favorites

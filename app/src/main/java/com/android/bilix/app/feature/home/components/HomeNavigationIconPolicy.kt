@@ -10,7 +10,6 @@ import com.android.bilix.app.core.ui.icons.miuix.extended.Community
 import com.android.bilix.app.core.ui.icons.miuix.extended.Contacts
 import com.android.bilix.app.core.ui.icons.miuix.extended.ContactsCircle
 import com.android.bilix.app.core.ui.icons.miuix.extended.Favorites
-import com.android.bilix.app.core.ui.icons.miuix.extended.Folder
 import com.android.bilix.app.core.ui.icons.miuix.extended.GridView
 import com.android.bilix.app.core.ui.icons.miuix.extended.Music
 import com.android.bilix.app.core.ui.icons.miuix.extended.Notes
@@ -106,7 +105,7 @@ private fun resolveMiuixNavigationFilledResource(role: HomeNavigationIconRole): 
     HomeNavigationIconRole.LIVE -> R.drawable.ic_home_nav_live_filled
     HomeNavigationIconRole.WATCH_LATER -> R.drawable.ms_watch_later_fill_24
     HomeNavigationIconRole.SETTINGS -> null
-    HomeNavigationIconRole.PLUGINS -> R.drawable.bp_nav_folder_filled_24
+    HomeNavigationIconRole.PLUGINS -> R.drawable.nav_icon_plugins_filled
     HomeNavigationIconRole.FOLLOW -> R.drawable.ms_person_fill_24
     HomeNavigationIconRole.POPULAR -> R.drawable.ms_trending_up_fill_24
     HomeNavigationIconRole.GAME -> R.drawable.bp_nav_store_filled_24
@@ -196,7 +195,7 @@ private fun resolveMiuixHomeNavigationIcon(
         HomeNavigationIconRole.LIVE -> MiuixIcons.Light.Recording
         HomeNavigationIconRole.WATCH_LATER -> MiuixIcons.Light.Stopwatch
         HomeNavigationIconRole.SETTINGS -> if (selected) MiuixIcons.Demibold.Settings else MiuixIcons.Light.Settings
-        HomeNavigationIconRole.PLUGINS -> MiuixIcons.Light.Folder
+        HomeNavigationIconRole.PLUGINS -> ImageVector.vectorResource(R.drawable.nav_icon_plugins_outline)
         HomeNavigationIconRole.FOLLOW -> MiuixIcons.Light.Contacts
         HomeNavigationIconRole.POPULAR -> MiuixIcons.Light.TopDownloads
         HomeNavigationIconRole.ANIME -> MiuixIcons.Light.Play
