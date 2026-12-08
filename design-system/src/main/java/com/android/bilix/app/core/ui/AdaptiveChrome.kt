@@ -15,18 +15,10 @@ import com.android.bilix.app.core.ui.components.AppChromeOverflowHost
 import com.android.bilix.app.core.ui.components.AppChromeOverflowSlot
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -43,29 +35,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.hazeSource
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.resolveAndroidNativeChromeTokens
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior as rememberMiuixTopAppBarScrollBehavior
 import top.yukonga.miuix.kmp.basic.ScrollBehavior as MiuixTopAppBarScrollBehavior
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar as MiuixSmallTopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils
-
-fun isNativeMiuixEnabled(
-    uiStyle: AppUiStyle
-): Boolean = uiStyle == AppUiStyle.MIUIX
-
-@Composable
-fun rememberIsNativeMiuixEnabled(): Boolean {
-    return isNativeMiuixEnabled(
-        uiStyle = LocalAppUiStyle.current
-    )
-}
 
 enum class AdaptiveTopAppBarStyle {
     SMALL,
@@ -95,13 +72,6 @@ fun Modifier.appTopBarNestedScroll(
     this
 }
 
-data class AdaptiveTopAppBarChromeSpec(
-    val containerCornerRadiusDp: Int,
-    val scrolledContainerAlpha: Float,
-    val scrolledTonalElevationDp: Int,
-    val motionScale: Float
-)
-
 val LocalGlobalWallpaperBackdropVisible = compositionLocalOf { false }
 
 /** Set only around chrome whose background is drawn by the shared immersive blur layer. */
@@ -114,18 +84,6 @@ fun resolveGlobalWallpaperProtectiveColor(
 ): Color {
     val alpha = if (baseColor.luminance() > 0.5f) lightAlpha else darkAlpha
     return baseColor.copy(alpha = alpha.coerceIn(0f, 1f))
-}
-
-fun resolveAdaptiveTopAppBarChromeSpec(
-    uiStyle: AppUiStyle
-): AdaptiveTopAppBarChromeSpec {
-    val chromeTokens = resolveAndroidNativeChromeTokens(uiStyle)
-    return AdaptiveTopAppBarChromeSpec(
-        containerCornerRadiusDp = chromeTokens.containerCornerRadiusDp,
-        scrolledContainerAlpha = 1f,
-        scrolledTonalElevationDp = 0,
-        motionScale = chromeTokens.motionScale
-    )
 }
 
 fun resolveAdaptiveScaffoldContainerColor(
@@ -227,11 +185,8 @@ fun AdaptiveScaffold(
         defaultBackgroundColor = MaterialTheme.colorScheme.background,
         globalWallpaperVisible = LocalGlobalWallpaperBackdropVisible.current
     )
-    val scaffoldRenderer = resolveAdaptiveScaffoldRenderer(
-        uiStyle = LocalAppUiStyle.current
-    )
     // 页面渐进模糊与玻璃图标复用同一份内容录制；未就绪时也不另建临时背景源。
-    // 默认仍由 scaffold 录制，关闭玻璃时不改变 MD3 / Miuix 的原生路径。
+    // 默认仍由 scaffold 录制，关闭玻璃时不改变 Miuix 的原生路径。
     val iconBackdropEnabled = contentBackdropEnabled && LocalAppThemeConfig.current.liquidGlassEnabled
     val localIconBackdropSource = if (iconBackdropEnabled && topBarIconBackdropSource == null) {
         com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
@@ -278,33 +233,17 @@ fun AdaptiveScaffold(
             ) { content(padding) }
         } else content(padding)
     }
-    when (scaffoldRenderer) {
-        AdaptiveScaffoldRenderer.MIUIX_SCAFFOLD_WITH_POPUP_HOST -> {
-        MiuixScaffold(
-            modifier = modifier,
-            topBar = decoratedTopBar,
-            bottomBar = bottomBar,
-            floatingActionButton = floatingActionButton,
-            snackbarHost = snackbarHost,
-            popupHost = { MiuixPopupUtils.MiuixPopupHost() },
-            containerColor = effectiveContainerColor,
-            contentWindowInsets = contentWindowInsets,
-            content = recordedContent
-        )
-        }
-        AdaptiveScaffoldRenderer.MATERIAL3_SCAFFOLD -> {
-        Scaffold(
-            modifier = modifier,
-            topBar = decoratedTopBar,
-            bottomBar = bottomBar,
-            floatingActionButton = floatingActionButton,
-            snackbarHost = snackbarHost,
-            containerColor = effectiveContainerColor,
-            contentWindowInsets = contentWindowInsets,
-            content = recordedContent
-        )
-        }
-    }
+    MiuixScaffold(
+        modifier = modifier,
+        topBar = decoratedTopBar,
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton,
+        snackbarHost = snackbarHost,
+        popupHost = { MiuixPopupUtils.MiuixPopupHost() },
+        containerColor = effectiveContainerColor,
+        contentWindowInsets = contentWindowInsets,
+        content = recordedContent
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -405,9 +344,7 @@ private fun NativeAdaptiveTopAppBar(
     val displayLargeTitle = remember(largeTitle, narrowTitle) {
         if (narrowTitle && largeTitle.length > 12) largeTitle.take(11) + "…" else largeTitle
     }
-    val uiStyle = LocalAppUiStyle.current
     val globalWallpaperVisible = LocalGlobalWallpaperBackdropVisible.current
-    val chromeSpec = resolveAdaptiveTopAppBarChromeSpec(uiStyle)
     val effectiveColors = if (globalWallpaperVisible) {
         colors.copy(
             containerColor = resolveGlobalWallpaperChromeColor(
@@ -439,7 +376,7 @@ private fun NativeAdaptiveTopAppBar(
         else -> effectiveColors
     }
 
-    // 与原生顶栏实际容器色合成，透明顶栏继承外层遮色；不改变 MD3/Miuix 绘制参数。
+    // 与原生顶栏实际容器色合成，透明顶栏继承外层遮色；不改变 Miuix 绘制参数。
     val iconSurfaceColor = topAppBarColors.containerColor.compositeOver(
         com.android.bilix.app.core.ui.components.LocalAppTopBarSurfaceColor.current
     )
@@ -454,120 +391,72 @@ private fun NativeAdaptiveTopAppBar(
         ) { actions() }
     }
 
-    if (rememberIsNativeMiuixEnabled()) {
-        SideEffect {
-            // Native Miuix bars do not consume the caller's Material scroll state. Leaving its
-            // default unbounded limit lets enterAlways swallow every vertical drag indefinitely.
-            // Match the native bar's fixed height, including state restored from another theme.
-            if (collapseBehavior == null) scrollBehavior?.state?.let { state ->
-                state.heightOffsetLimit = 0f
-                state.heightOffset = 0f
-            }
+    SideEffect {
+        // Native Miuix bars do not consume the caller's Material scroll state. Leaving its
+        // default unbounded limit lets enterAlways swallow every vertical drag indefinitely.
+        // Match the native bar's fixed height, including state restored from another theme.
+        if (collapseBehavior == null) scrollBehavior?.state?.let { state ->
+            state.heightOffsetLimit = 0f
+            state.heightOffset = 0f
         }
-        val navigationContent =
-            @Composable {
-                CompositionLocalProvider(
-                    LocalContentColor provides topAppBarColors.navigationIconContentColor
-                ) {
-                    decoratedNavigationIcon()
-                }
-            }
-        val actionsContent: @Composable RowScope.() -> Unit = {
-            CompositionLocalProvider(
-                LocalContentColor provides topAppBarColors.actionIconContentColor
-            ) {
-                decoratedActions()
-            }
-        }
-        when (style) {
-            AdaptiveTopAppBarStyle.LARGE -> {
-                MiuixTopAppBar(
-                    title = displayTitle,
-                    largeTitle = displayLargeTitle,
-                    modifier = modifier,
-                    color = topAppBarColors.containerColor,
-                    navigationIcon = navigationContent,
-                    actions = actionsContent,
-                    scrollBehavior = collapseBehavior?.miuixScrollBehavior,
-                    // Large titles share titlePadding with the collapsed title. Keep upstream
-                    // insets so the expanded heading does not touch the window edge.
-                )
-            }
-
-            AdaptiveTopAppBarStyle.SMALL -> {
-                // 玻璃仅由外层提供材质，标题、操作槽与关闭玻璃时共用原生布局。
-                MiuixSmallTopAppBar(
-                    title = displayTitle,
-                    titleColor = if (smallTitleColor == Color.Unspecified) {
-                        top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurface
-                    } else smallTitleColor,
-                    modifier = modifier,
-                    color = topAppBarColors.containerColor,
-                    navigationIcon = navigationContent,
-                    actions = actionsContent,
-                    titlePadding = 0.dp,
-                    navigationIconPadding = 0.dp,
-                    actionIconPadding = 0.dp,
-                )
-            }
-
-            AdaptiveTopAppBarStyle.CENTERED -> {
-                MiuixSmallTopAppBar(
-                    title = displayTitle,
-                    modifier = modifier,
-                    color = topAppBarColors.containerColor,
-                    navigationIcon = navigationContent,
-                    actions = actionsContent,
-                    titlePadding = 0.dp,
-                    navigationIconPadding = 0.dp,
-                    actionIconPadding = 0.dp,
-                )
-            }
-        }
-        return
     }
-
-    val topBarWindowInsets = WindowInsets.statusBars
+    val navigationContent =
+        @Composable {
+            CompositionLocalProvider(
+                LocalContentColor provides topAppBarColors.navigationIconContentColor
+            ) {
+                decoratedNavigationIcon()
+            }
+        }
+    val actionsContent: @Composable RowScope.() -> Unit = {
+        CompositionLocalProvider(
+            LocalContentColor provides topAppBarColors.actionIconContentColor
+        ) {
+            decoratedActions()
+        }
+    }
     when (style) {
-        AdaptiveTopAppBarStyle.SMALL -> {
-            TopAppBar(
+        AdaptiveTopAppBarStyle.LARGE -> {
+            MiuixTopAppBar(
+                title = displayTitle,
+                largeTitle = displayLargeTitle,
                 modifier = modifier,
-                title = { Text(displayTitle, color = smallTitleColor, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = decoratedNavigationIcon,
-                actions = decoratedActions,
-                colors = topAppBarColors,
-                scrollBehavior = scrollBehavior,
-                windowInsets = topBarWindowInsets
+                color = topAppBarColors.containerColor,
+                navigationIcon = navigationContent,
+                actions = actionsContent,
+                scrollBehavior = collapseBehavior?.miuixScrollBehavior,
+                // Large titles share titlePadding with the collapsed title. Keep upstream
+                // insets so the expanded heading does not touch the window edge.
+            )
+        }
+
+        AdaptiveTopAppBarStyle.SMALL -> {
+            // 玻璃仅由外层提供材质，标题、操作槽与关闭玻璃时共用原生布局。
+            MiuixSmallTopAppBar(
+                title = displayTitle,
+                titleColor = if (smallTitleColor == Color.Unspecified) {
+                    top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurface
+                } else smallTitleColor,
+                modifier = modifier,
+                color = topAppBarColors.containerColor,
+                navigationIcon = navigationContent,
+                actions = actionsContent,
+                titlePadding = 0.dp,
+                navigationIconPadding = 0.dp,
+                actionIconPadding = 0.dp,
             )
         }
 
         AdaptiveTopAppBarStyle.CENTERED -> {
-            CenterAlignedTopAppBar(
+            MiuixSmallTopAppBar(
+                title = displayTitle,
                 modifier = modifier,
-                title = { Text(displayTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = decoratedNavigationIcon,
-                actions = decoratedActions,
-                colors = topAppBarColors,
-                scrollBehavior = scrollBehavior,
-                windowInsets = topBarWindowInsets
-            )
-        }
-
-        AdaptiveTopAppBarStyle.LARGE -> {
-            LargeTopAppBar(
-                modifier = modifier,
-                title = { Text(displayLargeTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = decoratedNavigationIcon,
-                actions = decoratedActions,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = topAppBarColors.containerColor,
-                    scrolledContainerColor = topAppBarColors.scrolledContainerColor,
-                    navigationIconContentColor = topAppBarColors.navigationIconContentColor,
-                    titleContentColor = topAppBarColors.titleContentColor,
-                    actionIconContentColor = topAppBarColors.actionIconContentColor,
-                ),
-                scrollBehavior = scrollBehavior,
-                windowInsets = topBarWindowInsets
+                color = topAppBarColors.containerColor,
+                navigationIcon = navigationContent,
+                actions = actionsContent,
+                titlePadding = 0.dp,
+                navigationIconPadding = 0.dp,
+                actionIconPadding = 0.dp,
             )
         }
     }
@@ -601,31 +490,21 @@ data class AppTopChromePolicy(
 }
 
 fun resolveAppTopChromePolicy(
-    uiStyle: AppUiStyle,
     iconStyle: AppIconStyle = AppIconStyle.AUTO,
-): AppTopChromePolicy = when (uiStyle) {
-    AppUiStyle.MIUIX -> AppTopChromePolicy(
-        // Miuix liquid glass uses the same moving dock indicator contract as the
-        // Material renderer. TONAL_CAPSULE is the retired per-item filled capsule.
-        tabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-        iconFamily = AppSemanticIconFamily.MATERIAL,
-        iconStyle = iconStyle,
-        compactChromeSpec = resolveCompactCapsuleChromeSpec(uiStyle),
-    )
-    AppUiStyle.MATERIAL3 -> AppTopChromePolicy(
-        tabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-        iconFamily = AppSemanticIconFamily.MATERIAL,
-        iconStyle = iconStyle,
-        compactChromeSpec = resolveCompactCapsuleChromeSpec(uiStyle),
-    )
-}
+): AppTopChromePolicy = AppTopChromePolicy(
+    // Miuix liquid glass keeps the moving dock indicator contract.
+    // TONAL_CAPSULE is the retired per-item filled capsule.
+    tabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
+    iconFamily = AppSemanticIconFamily.MATERIAL,
+    iconStyle = iconStyle,
+    compactChromeSpec = AppCompactCapsuleChrome,
+)
 
 @Composable
 fun rememberAppTopChromePolicy(): AppTopChromePolicy {
-    val uiStyle = LocalAppUiStyle.current
     val iconStyle = rememberResolvedAppIconStyle()
-    return remember(uiStyle, iconStyle) {
-        resolveAppTopChromePolicy(uiStyle, iconStyle)
+    return remember(iconStyle) {
+        resolveAppTopChromePolicy(iconStyle)
     }
 }
 

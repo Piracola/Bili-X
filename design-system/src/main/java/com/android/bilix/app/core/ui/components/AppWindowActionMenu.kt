@@ -28,8 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.LocalComponentMotionEnabled
 import com.android.bilix.app.core.ui.LocalSystemReduceMotion
@@ -96,10 +94,9 @@ fun AppWindowActionMenu(
     sourceCapturedByParent: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    // 原生窗口菜单统一使用菜单条目与级联布局；紧凑列表仅用于其他材质。
+    // 原生窗口菜单统一使用菜单条目与级联布局。
     val glassMenuAvailable = appGlassMenuAvailable()
-    val nativeMenu = LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-        LocalAppThemeConfig.current.nativeMiuixPopupsEnabled && !glassMenuAvailable
+    val nativeMenu = LocalAppThemeConfig.current.nativeMiuixPopupsEnabled && !glassMenuAvailable
     if (compact && !nativeMenu) {
         AppCompactWindowActionMenu(
             groups = groups,
@@ -142,8 +139,7 @@ fun AppWindowActionMenu(
     AppStandardWindowActionMenu(
         groups = actionGroups,
         hasActions = hasActions,
-        nativeMenu = LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-            LocalAppThemeConfig.current.nativeMiuixPopupsEnabled && !glassMenuAvailable,
+        nativeMenu = LocalAppThemeConfig.current.nativeMiuixPopupsEnabled && !glassMenuAvailable,
         glassMenuAvailable = glassMenuAvailable,
         modifier = modifier,
         enabled = hasActions,
@@ -333,9 +329,7 @@ private fun AppCompactWindowActionMenu(
                 onExpandedChange?.invoke(true)
             },
         ) { content() }
-        if (LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-            LocalAppThemeConfig.current.nativeMiuixPopupsEnabled && !glassMenuAvailable
-        ) {
+        if (LocalAppThemeConfig.current.nativeMiuixPopupsEnabled && !glassMenuAvailable) {
             WindowListPopup(
                 show = expanded,
                 alignment = PopupPositionProvider.Align.End,

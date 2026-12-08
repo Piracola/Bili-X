@@ -19,13 +19,10 @@ fun AppSurface(
     shape: Shape = RectangleShape,
     color: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified,
-    tonalElevation: Dp = 0.dp,
     shadowElevation: Dp = 0.dp,
     border: BorderStroke? = null,
     content: @Composable () -> Unit,
 ) {
-    // Miuix Surface has no tonal-elevation role. The parameter stays in the shared
-    // signature for existing callers and is deliberately not reinterpreted as a shadow.
     AppMiuixSurface(
         modifier = modifier,
         shape = shape,
@@ -45,13 +42,11 @@ fun AppSurface(
     shape: Shape = RectangleShape,
     color: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified,
-    tonalElevation: Dp = 0.dp,
     shadowElevation: Dp = 0.dp,
     border: BorderStroke? = null,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    // Same tonal-elevation contract as the read-only overload above.
     AppMiuixSurface(
         onClick = onClick,
         modifier = modifier,

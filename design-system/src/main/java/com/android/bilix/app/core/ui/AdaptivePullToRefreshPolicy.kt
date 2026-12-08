@@ -1,13 +1,5 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
-
-fun resolveAdaptivePullToRefreshRenderer(
-    uiStyle: AppUiStyle
-): PresetPrimitiveRenderer {
-    return resolvePresetPrimitiveRenderer(uiStyle)
-}
-
 fun resolveMiuixPullToRefreshTexts(): List<String> = listOf(
     "下拉刷新...",
     "松手刷新",

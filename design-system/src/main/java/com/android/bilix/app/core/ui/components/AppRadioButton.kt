@@ -18,7 +18,7 @@ fun AppRadioButton(
 ) {
     val materialClick = if (onClick != null) appActionWithFeedback(com.android.bilix.app.core.ui.AppHapticScene.MENUS, onClick) else null
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixRadioButton(
+        AppThemeRenderer.MIUIX -> AppMiuixRadioButton(
             selected = selected,
             onClick = onClick,
             modifier = modifier,

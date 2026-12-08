@@ -6,12 +6,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
-import com.android.bilix.app.core.theme.AppUiStyle
-
-internal enum class AppPullRefreshIndicatorRenderer {
-    MATERIAL3,
-    MIUIX,
-}
 
 enum class AppPullRefreshMotionStyle { CUPERTINO, PLATFORM }
 
@@ -27,29 +21,14 @@ data class AppPullRefreshProfile(
     val indicatorStyle: AppPullRefreshIndicatorStyle,
 )
 
-fun resolveAppPullRefreshProfile(
-    renderer: PresetPrimitiveRenderer,
-): AppPullRefreshProfile = when (renderer) {
-    PresetPrimitiveRenderer.MIUIX_BRIDGED -> AppPullRefreshProfile(
-        AppPullRefreshMotionStyle.PLATFORM,
-        AppPullRefreshIndicatorStyle.MIUIX_NATIVE,
-    )
-    PresetPrimitiveRenderer.MATERIAL3 -> AppPullRefreshProfile(
-        AppPullRefreshMotionStyle.PLATFORM,
-        AppPullRefreshIndicatorStyle.MATERIAL_DEFAULT,
-    )
-}
+/** 唯一的刷新档案：平台动效 + 原生 Miuix 指示器。 */
+val AppDefaultPullRefreshProfile = AppPullRefreshProfile(
+    AppPullRefreshMotionStyle.PLATFORM,
+    AppPullRefreshIndicatorStyle.MIUIX_NATIVE,
+)
 
 @Composable
-fun rememberAppPullRefreshProfile(): AppPullRefreshProfile =
-    resolveAppPullRefreshProfile(rememberPresetPrimitiveRenderer())
-
-internal fun resolveAppPullRefreshIndicatorRenderer(
-    uiStyle: AppUiStyle,
-): AppPullRefreshIndicatorRenderer = when (uiStyle) {
-    AppUiStyle.MIUIX -> AppPullRefreshIndicatorRenderer.MIUIX
-    AppUiStyle.MATERIAL3 -> AppPullRefreshIndicatorRenderer.MATERIAL3
-}
+fun rememberAppPullRefreshProfile(): AppPullRefreshProfile = AppDefaultPullRefreshProfile
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,27 +37,14 @@ fun AppPullRefreshLoadingIndicator(
     isRefreshing: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    when (rememberPresetPrimitiveRenderer()) {
-        PresetPrimitiveRenderer.MATERIAL3 -> PullToRefreshDefaults.Indicator(
+    if (isRefreshing) {
+        AppPullRefreshLoadingIndicator(modifier = modifier)
+    } else if (state.distanceFraction > 0f) {
+        PullToRefreshDefaults.Indicator(
             state = state,
-            isRefreshing = isRefreshing,
+            isRefreshing = false,
             modifier = modifier,
-            color = AppContentColors.accent(),
         )
-
-        PresetPrimitiveRenderer.MIUIX_BRIDGED -> {
-            if (isRefreshing) {
-                AppPullRefreshLoadingIndicator(
-                    modifier = modifier,
-                )
-            } else if (state.distanceFraction > 0f) {
-                PullToRefreshDefaults.Indicator(
-                    state = state,
-                    isRefreshing = false,
-                    modifier = modifier,
-                )
-            }
-        }
     }
 }
 
@@ -87,18 +53,10 @@ fun AppPullRefreshLoadingIndicator(
     modifier: Modifier = Modifier,
     color: Color = AppSurfaceTokens.primary(),
 ) {
-    when (rememberPresetPrimitiveRenderer()) {
-        PresetPrimitiveRenderer.MIUIX_BRIDGED -> AdaptiveLoadingIndicator(
-            modifier = modifier,
-            size = AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro,
-            color = color,
-            strokeWidth = AppSpacingTokens.Micro,
-        )
-        PresetPrimitiveRenderer.MATERIAL3 -> AdaptiveLoadingIndicator(
-            modifier = modifier,
-            size = AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.ExtraSmall,
-            color = color,
-            density = AdaptiveLoadingDensity.PAGE,
-        )
-    }
+    AdaptiveLoadingIndicator(
+        modifier = modifier,
+        size = AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro,
+        color = color,
+        strokeWidth = AppSpacingTokens.Micro,
+    )
 }

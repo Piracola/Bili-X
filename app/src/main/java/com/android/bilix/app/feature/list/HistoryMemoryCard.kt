@@ -45,7 +45,6 @@ internal fun HistoryRecapEntryBanner(
         modifier = modifier.fillMaxWidth(),
         shape = AppShapes.container(ContainerLevel.Card),
         color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier
@@ -101,7 +100,6 @@ internal fun HistoryMemoryCard(
             .clickable { onPlay(pick) },
         shape = AppShapes.container(ContainerLevel.Card),
         color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier

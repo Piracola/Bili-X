@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui
 
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.components.shouldUseOpaqueMiuixTabBackdrop
 import com.android.bilix.app.core.ui.components.shouldUseCompactMiuixTabRow
 import com.android.bilix.app.core.ui.components.resolveMeasuredTabMinWidth
@@ -16,7 +15,6 @@ import com.android.bilix.app.core.ui.components.shouldEqualizeMiuixNonGlassTabIt
 import com.android.bilix.app.core.ui.components.shouldStretchMiuixNonGlassTabRowToTrack
 import com.android.bilix.app.core.ui.components.MIUIX_NON_GLASS_TAB_ITEM_SPACING_DP
 import com.android.bilix.app.core.ui.components.MiuixNonGlassTabItemWidthMode
-import com.android.bilix.app.core.ui.components.resolveAppTabSlotGeometry
 import androidx.compose.ui.graphics.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,52 +23,11 @@ import kotlin.test.assertTrue
 
 class AppSegmentedControlPolicyTest {
     @Test
-    fun `fixed slots keep exact widths while scrollable`() {
-        val geometry = resolveAppTabSlotGeometry(5, 60.dp, 8.dp, 180.dp, true)
-        assertEquals(180.dp, geometry.containerWidth)
-        assertEquals(60.dp, geometry.itemWidth)
-        assertEquals(8.dp, geometry.horizontalPadding)
-    }
-
-    @Test
-    fun `fixed slots use requested outer width when parent permits`() {
-        val geometry = resolveAppTabSlotGeometry(3, 60.dp, 8.dp, 400.dp, false)
-        assertEquals(196.dp, geometry.containerWidth)
-        assertEquals(60.dp, geometry.itemWidth)
-        assertEquals(8.dp, geometry.horizontalPadding)
-    }
-
-    @Test
-    fun `non scrollable fixed slots divide available width after padding`() {
-        val geometry = resolveAppTabSlotGeometry(3, 60.dp, 6.dp, 132.dp, false)
-        assertEquals(132.dp, geometry.containerWidth)
-        assertEquals(40.dp, geometry.itemWidth)
-        assertEquals(6.dp, geometry.horizontalPadding)
-    }
-
-    @Test
-    fun `fixed slots cannot overflow a parent narrower than its padding`() {
-        val geometry = resolveAppTabSlotGeometry(2, 60.dp, 8.dp, 10.dp, false)
-        assertEquals(10.dp, geometry.containerWidth)
-        assertEquals(0.dp, geometry.itemWidth)
-        assertEquals(5.dp, geometry.horizontalPadding)
-    }
-
-    @Test
-    fun `empty fixed slots occupy no space`() {
-        val geometry = resolveAppTabSlotGeometry(0, 60.dp, 8.dp, 400.dp, false)
-        assertEquals(0.dp, geometry.containerWidth)
-        assertEquals(0.dp, geometry.itemWidth)
-        assertEquals(0.dp, geometry.horizontalPadding)
-    }
-
-    @Test
     fun nativeOutlinedItemsNeedOpaqueFillOnlyInsideImmersiveChrome() {
         assertTrue(shouldUseOpaqueMiuixTabBackdrop(nonGlassMiuix = true, immersiveTopChrome = true))
         assertFalse(shouldUseOpaqueMiuixTabBackdrop(nonGlassMiuix = true, immersiveTopChrome = false))
         assertFalse(shouldUseOpaqueMiuixTabBackdrop(nonGlassMiuix = false, immersiveTopChrome = true))
     }
-
 
     @Test
     fun `non glass Miuix removes outer dock while keeping readable labels`() {
@@ -237,33 +194,15 @@ class AppSegmentedControlPolicyTest {
         assertFalse(shouldUseCompactMiuixTabRow(2, scrollable = false, compactWhenTwoOptions = false))
     }
 
-    @Test
-    fun `material3 exposes material segmented capabilities`() {
-        val policy = resolveAppSegmentedControlPolicy(AppUiStyle.MATERIAL3)
-
-        assertTrue(policy.usesEmphasizedTitle)
-        assertTrue(policy.usesMaterialFallback)
-        assertTrue(policy.usesMaterialColorTokens)
-        assertFalse(policy.usesNativeTabRow)
-    }
-
-    @Test
-    fun `miuix exposes native tab row capability`() {
-        val policy = resolveAppSegmentedControlPolicy(AppUiStyle.MIUIX)
-
-        assertTrue(policy.usesEmphasizedTitle)
-        assertTrue(policy.usesMaterialFallback)
-        assertTrue(policy.usesNativeTabRow)
-        assertFalse(policy.usesMaterialColorTokens)
-    }
-
+    // 折叠后只剩一份分段控件策略：MATERIAL3 分支及其色板/原生 TabRow 能力已不存在。
     @Test
     fun `segmented policy exposes semantic corners without a shared visual height`() {
-        val material = resolveAppSegmentedControlPolicy(AppUiStyle.MATERIAL3)
-        val miuix = resolveAppSegmentedControlPolicy(AppUiStyle.MIUIX)
-        // Card 圆角 12dp × MD3 缩放 0.9f：Float 乘积比十进制 10.8 小 1 ULP，按容差比较。
-        assertEquals(10.8f, material.preferredCornerRadius.value, 1e-5f)
-        assertEquals(16.dp, miuix.preferredCornerRadius)
+        val policy = AppSegmentedControlSpec
+
+        assertTrue(policy.usesEmphasizedTitle)
+        assertTrue(policy.usesMaterialFallback)
+        assertFalse(policy.usesMaterialColorTokens)
+        assertEquals(16.dp, policy.preferredCornerRadius)
     }
 
     @Test

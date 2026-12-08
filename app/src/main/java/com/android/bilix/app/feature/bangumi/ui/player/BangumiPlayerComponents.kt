@@ -95,7 +95,6 @@ import com.android.bilix.app.core.util.tabletopUpperViewportLayout
 import com.android.bilix.app.feature.video.ui.gesture.detectEdgeSafeDragGestures
 import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelKind
 import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelOverlaySpec
-import com.android.bilix.app.feature.video.ui.gesture.rememberGestureLevelOverlayStyle
 import com.android.bilix.app.feature.video.ui.overlay.PlaybackDebugInfo
 import com.android.bilix.app.feature.video.playback.audio.AudioQualityOption
 import com.android.bilix.app.feature.video.ui.section.FULLSCREEN_PLAYER_BOTTOM_GESTURE_EXCLUSION_DP
@@ -1251,9 +1250,7 @@ fun BangumiQualityMenu(
                 .clip(AppShapes.container(ContainerLevel.Card))
                 .clickable(enabled = false) {},
             color = AppSurfaceTokens.cardContainer(),
-            shape = AppShapes.container(ContainerLevel.Card),
-            tonalElevation = 8.dp
-        ) {
+            shape = AppShapes.container(ContainerLevel.Card),) {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 AppText(
                     text = "画质选择",

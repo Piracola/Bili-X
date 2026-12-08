@@ -42,7 +42,6 @@ import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import com.android.bilix.app.core.ui.components.AppLazyRow as LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.*
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AdaptivePlainTooltipBox
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppShapes
@@ -970,13 +969,7 @@ fun AppearanceSettingsContent(
                                         },
                                         enabled = storedThemeRoleOverrides != ThemeRoleOverrides(),
                                     ) {
-                                        AppText(stringResource(
-                                            if (palettePreviewConfiguration.uiStyle == AppUiStyle.MIUIX) {
-                                                R.string.appearance_theme_restore_miuix_palette
-                                            } else {
-                                                R.string.appearance_theme_restore_md3_palette
-                                            }
-                                        ))
+                                        AppText(stringResource(R.string.appearance_theme_restore_miuix_palette))
                                     }
                                     AppText(
                                         text = stringResource(R.string.appearance_theme_restore_palette_summary),

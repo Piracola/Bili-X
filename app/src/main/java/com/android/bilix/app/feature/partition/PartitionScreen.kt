@@ -30,7 +30,6 @@ import com.android.bilix.app.feature.home.components.VerticalPhoneDockEdgePaddin
 import com.android.bilix.app.feature.home.components.verticalPhoneDockProtectedEdges
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -1041,7 +1040,7 @@ internal fun PartitionSideRail(
         }
     }
     val useVideoListPush = animate && visualWorkActive &&
-        resolveHomeSelectionIndicatorStyle(LocalAppUiStyle.current, liquidGlassIndicatorEnabled) !=
+        resolveHomeSelectionIndicatorStyle(liquidGlassIndicatorEnabled) !=
         HomeSelectionIndicatorStyle.MD3_UNDERLINE
     if (useVideoListPush) {
         val maxVideoPushPx = with(density) { PartitionVideoListMaxPush.toPx() }
@@ -1378,7 +1377,6 @@ private fun PartitionSideRailMovingIndicator(
 ) {
     val density = LocalDensity.current
     val selectionIndicatorStyle = resolveHomeSelectionIndicatorStyle(
-        uiStyle = LocalAppUiStyle.current,
         liquidGlassEnabled = liquidGlassIndicatorEnabled,
     )
     if (selectionIndicatorStyle == HomeSelectionIndicatorStyle.MD3_UNDERLINE) {

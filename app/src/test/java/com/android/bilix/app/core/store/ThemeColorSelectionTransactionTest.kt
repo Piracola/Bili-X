@@ -33,7 +33,7 @@ class ThemeColorSelectionTransactionTest {
         assertEquals(Color(0xFFFF5722), seed)
         val base = createBiliPaiStyleColorScheme(seed, false, false, selected.colorStyle, selected.colorSpec)
         val endpoint = resolveAppThemeEndpointPalette(
-            base, selected.uiStyle, selected.md3ColorSource, false,
+            base, selected.md3ColorSource, false,
             wallpaperOverrides = selected.wallpaperPaletteOverrides, customSeed = seed,
         )
         assertEquals(seed, endpoint.material.primary)

@@ -3,16 +3,12 @@ package com.android.bilix.app.feature.home.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens
@@ -20,7 +16,6 @@ import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.feature.home.resolveOldContentDividerContainerColor
 
 @Composable
 internal fun FeedRefreshDivider(
@@ -29,19 +24,10 @@ internal fun FeedRefreshDivider(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    val uiStyle = LocalAppUiStyle.current
-    val isMiuix = uiStyle == AppUiStyle.MIUIX
-    val shape = if (isMiuix) {
-        AppShapes.resolveContainerShape(ContainerLevel.Card, uiStyle, liquidGlassEnabled = false)
-    } else {
-        RoundedCornerShape(10.dp)
-    }
-    val colors = MaterialTheme.colorScheme
-    val containerColor = if (isMiuix) AppSurfaceTokens.surfaceContainerHigh() else {
-        resolveOldContentDividerContainerColor(colors)
-    }
-    val titleColor = if (isMiuix) AppContentColors.primaryText() else colors.onPrimaryContainer
-    val summaryColor = if (isMiuix) AppContentColors.secondaryText() else titleColor.copy(alpha = 0.8f)
+    val shape = AppShapes.resolveContainerShape(ContainerLevel.Card, liquidGlassEnabled = false)
+    val containerColor = AppSurfaceTokens.surfaceContainerHigh()
+    val titleColor = AppContentColors.primaryText()
+    val summaryColor = AppContentColors.secondaryText()
     val content: @Composable () -> Unit = {
         Column(
             modifier = Modifier

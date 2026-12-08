@@ -19,17 +19,12 @@ internal fun resolveAppBottomNavigationVisualPolicy(
 @Composable
 fun AppBottomNavigationHost(
     androidNativeLiquidGlassEnabled: Boolean,
-    materialContent: @Composable (AppBottomNavigationVisualPolicy) -> Unit,
     platformContent: @Composable (AppBottomNavigationVisualPolicy) -> Unit,
 ) {
-    val renderer = rememberPresetPrimitiveRenderer()
     val policy = remember(androidNativeLiquidGlassEnabled) {
         resolveAppBottomNavigationVisualPolicy(
             androidNativeLiquidGlassEnabled = androidNativeLiquidGlassEnabled,
         )
     }
-    when (renderer) {
-        PresetPrimitiveRenderer.MATERIAL3 -> materialContent(policy)
-        PresetPrimitiveRenderer.MIUIX_BRIDGED -> platformContent(policy)
-    }
+    platformContent(policy)
 }

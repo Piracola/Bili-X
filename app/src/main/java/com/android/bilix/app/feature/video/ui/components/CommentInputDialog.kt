@@ -496,9 +496,7 @@ fun CommentInputDialog(
                             .fillMaxWidth()
                             .then(if (inputExpanded) Modifier.fillMaxHeight() else Modifier.wrapContentHeight()),
                         shape = AppShapes.container(ContainerLevel.Sheet),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 8.dp
-                    ) {
+                        color = MaterialTheme.colorScheme.surface,) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()

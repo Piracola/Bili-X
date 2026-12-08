@@ -555,7 +555,6 @@ internal fun ExternalPlaylistQueueSheet(
                             ),
                         shape = sheetShape,
                         color = AppSurfaceTokens.surface().copy(alpha = 0.74f),
-                        tonalElevation = 0.dp,
                         border = BorderStroke(
                             width = 0.6.dp,
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
@@ -587,7 +586,6 @@ internal fun ExternalPlaylistQueueSheet(
                         .unifiedBlur(hazeState = hazeState, shape = sheetShape),
                     shape = sheetShape,
                     color = AppSurfaceTokens.surface().copy(alpha = 0.80f),
-                    tonalElevation = 0.dp,
                     border = BorderStroke(
                         width = 0.6.dp,
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)

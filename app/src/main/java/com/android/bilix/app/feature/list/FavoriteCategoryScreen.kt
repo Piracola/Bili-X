@@ -52,9 +52,6 @@ import androidx.lifecycle.viewModelScope
 import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppAssistChip
 import com.android.bilix.app.core.ui.components.AppButton
@@ -745,16 +742,13 @@ private fun FavoriteCategoryFilterRow(
     val options = remember(labels) {
         labels.mapIndexed { index, label -> AppSegmentOption(index, label) }
     }
-    val uiStyle = LocalAppUiStyle.current
     val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     val isScrollable = labels.size > 4
-    val horizontalPadding = if (uiStyle == AppUiStyle.MATERIAL3 && isScrollable) 0.dp else AppSpacingTokens.Medium
+    val horizontalPadding = AppSpacingTokens.Medium
     val minTabWidth = if (labels.size <= 3) {
         // Only tighten the glass PGC status dock. Native MD3/Miuix and the two-option
         // notes filter retain their original slots; measured text still supports large fonts.
         if (liquidGlassEnabled && labels.size == 3) 64.dp else 84.dp
-    } else if (uiStyle == AppUiStyle.MATERIAL3) {
-        AppChromeSizeTokens.MinimumTouchTarget
     } else {
         Dp.Unspecified
     }

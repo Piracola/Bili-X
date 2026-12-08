@@ -47,7 +47,6 @@ fun LiveHomeSelectableChip(
         color = container,
         contentColor = content,
         shape = RoundedCornerShape(8.dp),
-        tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
         AppText(

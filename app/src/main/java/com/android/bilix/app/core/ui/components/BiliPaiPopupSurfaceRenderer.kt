@@ -64,7 +64,6 @@ object BiliPaiPopupSurfaceRenderer : AppPopupSurfaceRenderer {
             shape = shape,
             color = surfaceColor,
             contentColor = contentColor,
-            tonalElevation = tonalElevation,
         ) {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.android.bilix.app.core.ui.LocalAppPopupBackdropBase provides backdropBase,

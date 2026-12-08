@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import com.android.bilix.app.feature.home.components.resolveHomeTopSearchContainerShape
 import com.android.bilix.app.feature.home.components.resolveHomeTopSearchPillHeight
@@ -18,30 +17,28 @@ class SearchChromePolicyTest {
 
     @Test
     fun `search fields keep rounded corners instead of semicircular ends at any width`() {
-        for (style in AppUiStyle.entries) {
-            val chrome = resolveAppTopChromePolicy(style)
-            val fields = listOf(
-                resolveSearchInputShape(chrome) to resolveSearchChromeVisualSpec(chrome).inputHeightDp.toFloat(),
-                resolveHomeTopSearchContainerShape(chrome) to resolveHomeTopSearchPillHeight(chrome).value,
-            )
-            for ((shape, heightDp) in fields) {
-                for (density in listOf(Density(1f), Density(2.75f))) {
-                    for (direction in LayoutDirection.entries) {
-                        val heightPx = heightDp * density.density
-                        val narrow = shape.createOutline(Size(200f * density.density, heightPx), direction, density) as Outline.Rounded
-                        val wide = shape.createOutline(Size(720f * density.density, heightPx), direction, density) as Outline.Rounded
-                        val corners = listOf(
-                            narrow.roundRect.topLeftCornerRadius,
-                            narrow.roundRect.topRightCornerRadius,
-                            narrow.roundRect.bottomLeftCornerRadius,
-                            narrow.roundRect.bottomRightCornerRadius,
-                        )
-                        for (corner in corners) {
-                            assertTrue("Search ends must not become a pill: $style", corner.x > 0f && corner.x < heightPx / 2f)
-                            assertEquals(corner.x, corner.y, 0.001f)
-                        }
-                        assertEquals(narrow.roundRect.topLeftCornerRadius, wide.roundRect.topLeftCornerRadius)
+        val chrome = resolveAppTopChromePolicy()
+        val fields = listOf(
+            resolveSearchInputShape(chrome) to resolveSearchChromeVisualSpec(chrome).inputHeightDp.toFloat(),
+            resolveHomeTopSearchContainerShape(chrome) to resolveHomeTopSearchPillHeight(chrome).value,
+        )
+        for ((shape, heightDp) in fields) {
+            for (density in listOf(Density(1f), Density(2.75f))) {
+                for (direction in LayoutDirection.entries) {
+                    val heightPx = heightDp * density.density
+                    val narrow = shape.createOutline(Size(200f * density.density, heightPx), direction, density) as Outline.Rounded
+                    val wide = shape.createOutline(Size(720f * density.density, heightPx), direction, density) as Outline.Rounded
+                    val corners = listOf(
+                        narrow.roundRect.topLeftCornerRadius,
+                        narrow.roundRect.topRightCornerRadius,
+                        narrow.roundRect.bottomLeftCornerRadius,
+                        narrow.roundRect.bottomRightCornerRadius,
+                    )
+                    for (corner in corners) {
+                        assertTrue("Search ends must not become a pill", corner.x > 0f && corner.x < heightPx / 2f)
+                        assertEquals(corner.x, corner.y, 0.001f)
                     }
+                    assertEquals(narrow.roundRect.topLeftCornerRadius, wide.roundRect.topLeftCornerRadius)
                 }
             }
         }

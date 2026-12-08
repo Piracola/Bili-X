@@ -101,7 +101,6 @@ private fun PluginEffectHintChip(
             .widthIn(max = 360.dp),
         shape = AppShapes.container(ContainerLevel.Pill),
         color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 3.dp,
         shadowElevation = 2.dp
     ) {
         Row(

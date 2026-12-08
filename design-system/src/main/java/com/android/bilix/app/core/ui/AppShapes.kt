@@ -10,10 +10,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.resolveAndroidNativeChromeTokens
-import com.android.bilix.app.core.theme.resolveCornerRadiusScale
+import com.android.bilix.app.core.theme.AppNativeChromeTokens
+import com.android.bilix.app.core.theme.CornerRadiusScale
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 
 /** Uses the same upstream path geometry as native Miuix controls. */
@@ -25,9 +23,9 @@ internal data class MiuixContainerShape(val radius: Dp) : Shape {
 }
 
 /**
- * 两值主题的形状 tokens。使用 [AppShapes.container] 而非手写 `RoundedCornerShape(N.dp)`。
- * 基础值按主题风格缩放（MIUIX 更大、MATERIAL3 更紧凑）；Pill 级直接取 chrome tokens，
- * 使各风格保留原生胶囊曲率。
+ * 统一的形状 tokens。使用 [AppShapes.container] 而非手写 `RoundedCornerShape(N.dp)`。
+ * 容器圆角只有一份语义表：Pill 级直接取 chrome tokens，其余按 [ContainerLevel] 定值，
+ * 关闭液态玻璃时再切到原生连续曲率轮廓。
  */
 object AppShapes {
 
@@ -50,51 +48,45 @@ object AppShapes {
 
     fun resolveContainerCornerDp(
         level: ContainerLevel,
-        uiStyle: AppUiStyle,
         liquidGlassEnabled: Boolean = true,
-    ): Dp {
-        if (uiStyle == AppUiStyle.MIUIX) {
-            when (level) {
-                ContainerLevel.Card -> return 16.dp
-                ContainerLevel.MediaCover -> return 12.dp
-                ContainerLevel.ProminentCard -> return 20.dp
-                ContainerLevel.Chip -> return 10.dp
-                ContainerLevel.Dialog -> return 32.dp
-                ContainerLevel.Sheet -> if (!liquidGlassEnabled) {
-                    return top.yukonga.miuix.kmp.layout.BottomSheetDefaults.cornerRadius
-                }
-                else -> Unit
-            }
+    ): Dp = when (level) {
+        ContainerLevel.Card -> 16.dp
+        ContainerLevel.MediaCover -> 12.dp
+        ContainerLevel.ProminentCard -> 20.dp
+        ContainerLevel.Chip -> 10.dp
+        ContainerLevel.Dialog -> 32.dp
+        ContainerLevel.Sheet -> if (!liquidGlassEnabled) {
+            top.yukonga.miuix.kmp.layout.BottomSheetDefaults.cornerRadius
+        } else {
+            scaledBaseCornerDp(level)
         }
-        if (level == ContainerLevel.Pill) {
-            return resolveAndroidNativeChromeTokens(uiStyle).pillCornerRadiusDp.dp
-        }
-        val scale = resolveCornerRadiusScale(uiStyle)
-        return (AppShapeTokens.baseCornerDp(level) * scale).dp
+        ContainerLevel.Pill -> AppNativeChromeTokens.pillCornerRadiusDp.dp
+        ContainerLevel.Micro,
+        ContainerLevel.Tag,
+        ContainerLevel.Field,
+        ContainerLevel.Floating -> scaledBaseCornerDp(level)
     }
+
+    private fun scaledBaseCornerDp(level: ContainerLevel): Dp =
+        (AppShapeTokens.baseCornerDp(level) * CornerRadiusScale).dp
 
     fun resolveContainerShape(
         level: ContainerLevel,
-        uiStyle: AppUiStyle,
         liquidGlassEnabled: Boolean = true,
     ): Shape {
-        val dp = resolveContainerCornerDp(level, uiStyle, liquidGlassEnabled)
-        if (uiStyle == AppUiStyle.MIUIX && !liquidGlassEnabled && level != ContainerLevel.Sheet) {
-            return MiuixContainerShape(dp)
-        }
-        return if (level == ContainerLevel.Sheet) {
-            topRounded(dp)
-        } else {
-            RoundedCornerShape(dp)
+        val dp = resolveContainerCornerDp(level, liquidGlassEnabled)
+        return when {
+            level == ContainerLevel.Sheet -> topRounded(dp)
+            !liquidGlassEnabled -> MiuixContainerShape(dp)
+            else -> RoundedCornerShape(dp)
         }
     }
 
     /** Fill, clipping and border must share the same silhouette. */
     fun resolveBorderedContainerShape(
         level: ContainerLevel,
-        uiStyle: AppUiStyle,
         liquidGlassEnabled: Boolean = true,
-    ): Shape = resolveContainerShape(level, uiStyle, liquidGlassEnabled)
+    ): Shape = resolveContainerShape(level, liquidGlassEnabled)
 
     /** Top corners only (sheet / stacked cover plate). Bottom stays square. */
     fun topRounded(radius: Dp): Shape =
@@ -147,51 +139,30 @@ object AppShapes {
     @Composable
     fun container(level: ContainerLevel): Shape = resolveContainerShape(
         level = level,
-        uiStyle = LocalAppUiStyle.current,
         liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
     )
 
     @Composable
     fun borderedContainer(level: ContainerLevel): Shape = resolveBorderedContainerShape(
         level = level,
-        uiStyle = LocalAppUiStyle.current,
         liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
     )
 
     @Composable
     fun containerCornerDp(level: ContainerLevel): Dp = resolveContainerCornerDp(
         level = level,
-        uiStyle = LocalAppUiStyle.current,
         liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
     )
 
-    /** Uses the 12dp media role in Miuix and preserves each legacy shape in MD3. */
+    /** 媒体封面统一使用 12dp 的 media role。 */
     @Composable
-    fun mediaCover(
-        legacyLevel: ContainerLevel = ContainerLevel.Card,
-    ): Shape = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        container(ContainerLevel.MediaCover)
-    } else {
-        container(legacyLevel)
-    }
+    fun mediaCover(): Shape = container(ContainerLevel.MediaCover)
 
     @Composable
-    fun borderedMediaCover(
-        legacyLevel: ContainerLevel = ContainerLevel.Card,
-    ): Shape = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        borderedContainer(ContainerLevel.MediaCover)
-    } else {
-        borderedContainer(legacyLevel)
-    }
+    fun borderedMediaCover(): Shape = borderedContainer(ContainerLevel.MediaCover)
 
     @Composable
-    fun mediaCoverCornerDp(
-        legacyLevel: ContainerLevel = ContainerLevel.Card,
-    ): Dp = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        containerCornerDp(ContainerLevel.MediaCover)
-    } else {
-        containerCornerDp(legacyLevel)
-    }
+    fun mediaCoverCornerDp(): Dp = containerCornerDp(ContainerLevel.MediaCover)
 
     /** Scale a semantic radius (e.g. long-press hint size multiplier). */
     @Composable

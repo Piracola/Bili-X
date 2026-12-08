@@ -36,10 +36,8 @@ import com.android.bilix.app.core.ui.icons.outlined.Visibility
 import com.android.bilix.app.core.ui.icons.outlined.VisibilityOff
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.ui.components.AppAssistChip
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppContentCard
@@ -72,8 +70,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.core.util.WindowWidthSizeClass
 import com.android.bilix.app.feature.video.note.VideoNoteBlock
@@ -90,7 +86,6 @@ import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.BasicRichText
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
-import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -108,7 +103,6 @@ fun VideoNoteCard(
     modifier: Modifier = Modifier
 ) {
     val hasUnsavedDraft = hasUnsavedVideoNoteDraft(noteState)
-    val isMaterial3 = LocalAppUiStyle.current == AppUiStyle.MATERIAL3
     val primaryActionLabel = resolveVideoNotePrimaryActionLabel(noteState)
     var userExpanded by remember(defaultCollapsed) { mutableStateOf(!defaultCollapsed) }
     val showBody = shouldShowVideoNoteBody(
@@ -124,11 +118,11 @@ fun VideoNoteCard(
     AppContentCard(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = if (isMaterial3) 16.dp else 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = if (isMaterial3) 16.dp else 12.dp,
-            vertical = if (isMaterial3) 14.dp else 10.dp,
+            horizontal = 12.dp,
+            vertical = 10.dp,
         ),
     ) {
         // Header: icon + title/subtitle | primary action
@@ -278,14 +272,6 @@ private fun VideoNotePrimaryActionButton(
     AppButton(
         onClick = onClick,
         enabled = enabled,
-        colors = if (LocalAppUiStyle.current == AppUiStyle.MATERIAL3) {
-            ButtonDefaults.buttonColors(
-                containerColor = colorScheme.primaryContainer,
-                contentColor = colorScheme.onPrimaryContainer,
-            )
-        } else {
-            null // AppButton selects the native Miuix primary colors.
-        },
     ) {
         if (label != "新建") {
             AppIcon(
@@ -527,30 +513,19 @@ internal fun VideoNoteEditorField(
         modifier = modifier
             .verticalScroll(rememberScrollState())
     ) {
-        if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-            // Keep the same rich-text state/history, with Miuix field colors and shape.
-            BasicRichTextEditor(
-                state = richTextState,
-                textStyle = MiuixTheme.textStyles.body1.copy(
-                    color = AppSurfaceTokens.onSurface()
-                ),
-                cursorBrush = SolidColor(AppSurfaceTokens.primary()),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(VideoDetailShapes.field())
-                    .background(AppSurfaceTokens.surfaceContainer())
-                    .padding(10.dp)
-            )
-        } else {
-            RichTextEditor(
-                state = richTextState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(VideoDetailShapes.field())
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .padding(10.dp)
-            )
-        }
+        // Keep the same rich-text state/history, with Miuix field colors and shape.
+        BasicRichTextEditor(
+            state = richTextState,
+            textStyle = MiuixTheme.textStyles.body1.copy(
+                color = AppSurfaceTokens.onSurface()
+            ),
+            cursorBrush = SolidColor(AppSurfaceTokens.primary()),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(VideoDetailShapes.field())
+                .background(AppSurfaceTokens.surfaceContainer())
+                .padding(10.dp)
+        )
     }
 }
 
@@ -1034,30 +1009,16 @@ private fun VideoNoteTimestampChips(
     if (timestamps.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         timestamps.forEach { timestamp ->
-            if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                VideoDetailSecondaryButton(
-                    onClick = { onTimestampClick(timestamp.seconds * 1000L) }
-                ) {
-                    AppIcon(
-                        imageVector = Icons.Outlined.AccessTime,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    AppText(timestamp.label)
-                }
-            } else {
-                AppAssistChip(
-                    onClick = { onTimestampClick(timestamp.seconds * 1000L) },
-                    label = { AppText(timestamp.label) },
-                    leadingIcon = {
-                        AppIcon(
-                            imageVector = Icons.Outlined.AccessTime,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
+            VideoDetailSecondaryButton(
+                onClick = { onTimestampClick(timestamp.seconds * 1000L) }
+            ) {
+                AppIcon(
+                    imageVector = Icons.Outlined.AccessTime,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp)
                 )
+                Spacer(modifier = Modifier.width(6.dp))
+                AppText(timestamp.label)
             }
         }
     }

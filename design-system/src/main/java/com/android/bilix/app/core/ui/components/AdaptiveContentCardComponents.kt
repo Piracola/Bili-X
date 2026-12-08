@@ -1,14 +1,9 @@
 package com.android.bilix.app.core.ui.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
@@ -19,8 +14,6 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -28,9 +21,7 @@ import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 /**
- * Content card that follows the active UI style:
- * - Material 3 → [Card] with the theme's large content-container shape
- * - Miuix → [MiuixCard] with native corner radius
+ * Content card with the native [MiuixCard] corner radius and container treatment.
  *
  * Prefer this over hand-rolled [Surface] + [RoundedCornerShape] for video/detail
  * summary panels so radius and container treatment stay theme-native.
@@ -44,68 +35,30 @@ fun AppContentCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MIUIX -> {
-            if (onClick != null) {
-                MiuixCard(
-                    modifier = modifier,
-                    cornerRadius = MiuixCardDefaults.CornerRadius,
-                    insideMargin = contentPadding,
-                    colors = MiuixCardDefaults.defaultColors(
-                        color = containerColor,
-                        contentColor = contentColor,
-                    ),
-                    pressFeedbackType = PressFeedbackType.Sink,
-                    onClick = onClick,
-                    content = content,
-                )
-            } else {
-                MiuixCard(
-                    modifier = modifier,
-                    cornerRadius = MiuixCardDefaults.CornerRadius,
-                    insideMargin = contentPadding,
-                    colors = MiuixCardDefaults.defaultColors(
-                        color = containerColor,
-                        contentColor = contentColor,
-                    ),
-                    content = content,
-                )
-            }
-        }
-        AppUiStyle.MATERIAL3 -> {
-            if (onClick != null) {
-                Card(
-                    onClick = onClick,
-                    modifier = modifier,
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = containerColor,
-                        contentColor = contentColor,
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(contentPadding),
-                        content = content,
-                    )
-                }
-            } else {
-                Card(
-                    modifier = modifier,
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = containerColor,
-                        contentColor = contentColor,
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(contentPadding),
-                        content = content,
-                    )
-                }
-            }
-        }
+    if (onClick != null) {
+        MiuixCard(
+            modifier = modifier,
+            cornerRadius = MiuixCardDefaults.CornerRadius,
+            insideMargin = contentPadding,
+            colors = MiuixCardDefaults.defaultColors(
+                color = containerColor,
+                contentColor = contentColor,
+            ),
+            pressFeedbackType = PressFeedbackType.Sink,
+            onClick = onClick,
+            content = content,
+        )
+    } else {
+        MiuixCard(
+            modifier = modifier,
+            cornerRadius = MiuixCardDefaults.CornerRadius,
+            insideMargin = contentPadding,
+            colors = MiuixCardDefaults.defaultColors(
+                color = containerColor,
+                contentColor = contentColor,
+            ),
+            content = content,
+        )
     }
 }
 
@@ -192,49 +145,23 @@ fun AppTagChip(
         platformStyle = PlatformTextStyle(includeFontPadding = false),
     )
     val colorScheme = MaterialTheme.colorScheme
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> {
-            AssistChip(
-                onClick = onClick,
-                enabled = enabled,
-                modifier = modifier.then(sizeModifier),
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = colorScheme.surfaceContainerHighest,
-                    labelColor = colorScheme.onSurfaceVariant,
-                ),
-                contentPadding = PaddingValues(
-                    horizontal = metrics.horizontalPadding,
-                    vertical = metrics.verticalPadding,
-                ),
-                label = {
-                    AppText(
-                        text = label,
-                        style = labelStyle,
-                        maxLines = 1,
-                    )
-                },
-            )
-        }
-        AppUiStyle.MIUIX -> {
-            Surface(
-                onClick = onClick,
-                enabled = enabled,
-                modifier = modifier.then(sizeModifier),
-                shape = AppShapes.container(ContainerLevel.Chip),
-                color = colorScheme.surfaceContainerHighest,
-                contentColor = colorScheme.onSurfaceVariant,
-            ) {
-                AppText(
-                    text = label,
-                    style = labelStyle,
-                    maxLines = 1,
-                    modifier = Modifier.padding(
-                        horizontal = metrics.horizontalPadding,
-                        vertical = metrics.verticalPadding,
-                    ),
-                )
-            }
-        }
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.then(sizeModifier),
+        shape = AppShapes.container(ContainerLevel.Chip),
+        color = colorScheme.surfaceContainerHighest,
+        contentColor = colorScheme.onSurfaceVariant,
+    ) {
+        AppText(
+            text = label,
+            style = labelStyle,
+            maxLines = 1,
+            modifier = Modifier.padding(
+                horizontal = metrics.horizontalPadding,
+                vertical = metrics.verticalPadding,
+            ),
+        )
     }
 }
 
@@ -260,10 +187,7 @@ fun AppStatusBadge(
     }
     AppSurface(
         modifier = modifier,
-        shape = when (LocalAppUiStyle.current) {
-            AppUiStyle.MATERIAL3 -> MaterialTheme.shapes.small
-            AppUiStyle.MIUIX -> AppShapes.container(ContainerLevel.Tag)
-        },
+        shape = AppShapes.container(ContainerLevel.Tag),
         color = containerColor,
         contentColor = contentColor,
     ) {

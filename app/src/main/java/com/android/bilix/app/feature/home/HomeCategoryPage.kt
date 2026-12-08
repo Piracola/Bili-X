@@ -8,8 +8,6 @@ import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
 
 import com.android.bilix.app.core.ui.components.AppButton
 
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppSpacingTokens
@@ -1268,10 +1266,6 @@ internal fun PopularSubCategorySegmentedControl(
                 AppSpacingTokens.TripleExtraLarge.value
             ).dp,
             labelFontSize = MaterialTheme.typography.labelMedium.fontSize,
-            // Page-level categories retain equal slots across material changes.
-            forceEqualWidth = LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
-            // Four-character labels fit the cell but not Tab's extra 16dp text padding.
-            allowNativeLabelOverflow = LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
             containerHorizontalPadding = AppSpacingTokens.ExtraSmall,
             containerVerticalPadding = AppSpacingTokens.ExtraSmall,
             miuixBackdrop = null,

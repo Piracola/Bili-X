@@ -1287,11 +1287,9 @@ private fun MobileSettingsNavLayout(
             }
         }
     }
-    val miuixAbout = com.android.bilix.app.core.theme.LocalAppUiStyle.current ==
-        com.android.bilix.app.core.theme.AppUiStyle.MIUIX &&
-        destination is SettingsNavDestination.Category &&
+    val aboutDestination = destination is SettingsNavDestination.Category &&
         canonicalSettingsRootCategory(destination.category) == SettingsRootCategory.SYSTEM_ABOUT
-    if (miuixAbout) {
+    if (aboutDestination) {
         var aboutHeroHeightPx by remember { mutableIntStateOf(0) }
         MiuixAboutAppearanceHost { backgroundSettings, editorVisible, onCustomizeBackground ->
             SettingsPage(
@@ -1314,13 +1312,6 @@ private fun MobileSettingsNavLayout(
                 onAboutHeaderAppearanceClick = onCustomizeBackground,
                 onAboutHeroHeightChanged = { aboutHeroHeightPx = it },
             )
-        }
-    } else if (
-        destination is SettingsNavDestination.Category &&
-        canonicalSettingsRootCategory(destination.category) == SettingsRootCategory.SYSTEM_ABOUT
-    ) {
-        MaterialAboutAppearanceHost { onCustomizeShape ->
-            SettingsPage(onAboutHeaderAppearanceClick = onCustomizeShape)
         }
     } else {
         SettingsPage()

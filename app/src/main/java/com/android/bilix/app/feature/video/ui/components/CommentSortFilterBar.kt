@@ -1,18 +1,14 @@
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import com.android.bilix.app.core.ui.icons.Icons
-import com.android.bilix.app.core.ui.icons.automirrored.outlined.Sort
 import com.android.bilix.app.core.ui.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -148,7 +144,6 @@ fun CommentSortHeader(
     onSearchClick: (() -> Unit)? = null,
     compactTypography: Boolean = false,
 ) {
-    val uiStyle = LocalAppUiStyle.current
     val sortModes = remember { listOf(CommentSortMode.HOT, CommentSortMode.NEWEST) }
     val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     val spec = remember(sortModes.size, liquidGlassEnabled) {
@@ -164,7 +159,7 @@ fun CommentSortHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         CommentListTitle(
-            title = if (uiStyle == AppUiStyle.MIUIX) "评论" else "${sortMode.label}评论",
+            title = "评论",
             count = count,
             liquidGlassEnabled = liquidGlassEnabled,
             compactTypography = compactTypography,
@@ -186,48 +181,30 @@ fun CommentSortHeader(
                     )
                 }
             }
-            if (uiStyle == AppUiStyle.MIUIX) {
-                val sortOptions = remember(sortModes) {
-                    sortModes.map { AppSegmentOption(it, it.label) }
-                }
-                Box(
-                    modifier = Modifier.width((spec.itemWidthDp * sortModes.size).dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    AppThemeAdaptiveTabRow(
-                        // Glass indicator fills the measured slot; native geometry keeps its defaults.
-                        liquidGlassAdaptIndicatorToLabel = !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled,
-                        role = com.android.bilix.app.core.ui.components.AppTabRowRole.FILTER,
-                        options = sortOptions,
-                        selectedValue = sortMode,
-                        onSelectionChange = onSortModeChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        height = spec.heightDp.dp,
-                        indicatorHeight = spec.indicatorHeightDp.dp,
-                        labelFontSize = com.android.bilix.app.core.ui.appTabLabelFontSize(),
-                        compactMiuixWhenTwoOptions = true,
-                        // 排序栏固定为两个槽位，玻璃指示器拖动放大时需要越过轨道边缘绘制。
-                        forceEqualWidth = liquidGlassEnabled,
-                        dragSelectionEnabled = true,
-                        tapPressRefractionEnabled = false,
-                    )
-                }
-            } else {
-                AppTextButton(
-                    onClick = {
-                        onSortModeChange(
-                            if (sortMode == CommentSortMode.HOT) CommentSortMode.NEWEST else CommentSortMode.HOT
-                        )
-                    },
-                ) {
-                    AppIcon(
-                        imageVector = Icons.AutoMirrored.Outlined.Sort,
-                        contentDescription = "切换评论排序",
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    AppText(text = sortMode.label, style = MaterialTheme.typography.bodyMedium)
-                }
+            val sortOptions = remember(sortModes) {
+                sortModes.map { AppSegmentOption(it, it.label) }
+            }
+            Box(
+                modifier = Modifier.width((spec.itemWidthDp * sortModes.size).dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                AppThemeAdaptiveTabRow(
+                    // Glass indicator fills the measured slot; native geometry keeps its defaults.
+                    liquidGlassAdaptIndicatorToLabel = !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled,
+                    role = com.android.bilix.app.core.ui.components.AppTabRowRole.FILTER,
+                    options = sortOptions,
+                    selectedValue = sortMode,
+                    onSelectionChange = onSortModeChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    height = spec.heightDp.dp,
+                    indicatorHeight = spec.indicatorHeightDp.dp,
+                    labelFontSize = com.android.bilix.app.core.ui.appTabLabelFontSize(),
+                    compactMiuixWhenTwoOptions = true,
+                    // 排序栏固定为两个槽位，玻璃指示器拖动放大时需要越过轨道边缘绘制。
+                    forceEqualWidth = liquidGlassEnabled,
+                    dragSelectionEnabled = true,
+                    tapPressRefractionEnabled = false,
+                )
             }
         }
     }

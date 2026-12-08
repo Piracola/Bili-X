@@ -666,7 +666,6 @@ private fun BiliPaiJsPosterCard(
                 }
             ),
         color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 1.dp
     ) {
         Column {
             Box(
@@ -806,8 +805,7 @@ private fun BiliPaiJsMediaItemRow(
                     }
                 }
             ),
-        color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 1.dp
+        color = AppSurfaceTokens.cardContainer()
     ) {
         Row(
             modifier = Modifier.padding(12.dp),

@@ -1,7 +1,5 @@
 package com.android.bilix.app.feature.audio.screen
 
-import com.android.bilix.app.core.theme.AppUiStyle
-
 internal const val MUSIC_WAVY_AMPLITUDE_DP = 6
 internal const val MUSIC_WAVY_WAVELENGTH_DP = 22
 internal const val MUSIC_WAVY_STROKE_DP = 3
@@ -12,24 +10,6 @@ internal fun shouldAnimateMusicWavyProgress(
     isDragging: Boolean,
     reduceMotion: Boolean
 ): Boolean = isPlaying && !isDragging && !reduceMotion
-
-internal fun shouldUseNativeThemeMusicProgress(
-    glassEnabled: Boolean,
-    uiStyle: AppUiStyle
-): Boolean = !glassEnabled || uiStyle == AppUiStyle.MIUIX
-
-internal fun shouldUseMusicWavyProgress(
-    glassEnabled: Boolean,
-    uiStyle: AppUiStyle,
-    isPlaying: Boolean,
-    isDragging: Boolean,
-    reduceMotion: Boolean
-): Boolean = !shouldUseNativeThemeMusicProgress(glassEnabled, uiStyle) &&
-    shouldAnimateMusicWavyProgress(
-        isPlaying = isPlaying,
-        isDragging = isDragging,
-        reduceMotion = reduceMotion
-    )
 
 internal fun resolveMusicProgressFraction(
     value: Float,

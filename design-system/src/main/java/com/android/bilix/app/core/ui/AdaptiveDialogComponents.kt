@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,8 +34,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.components.ProvideAppActionContentColor
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -47,17 +43,13 @@ enum class AppAlertDialogRenderer {
 }
 
 fun resolveAppAlertDialogRenderer(
-    uiStyle: AppUiStyle,
     nativeMiuixPopupsEnabled: Boolean = true,
-): AppAlertDialogRenderer = when (uiStyle) {
+): AppAlertDialogRenderer = if (nativeMiuixPopupsEnabled) {
     // 设置等页对话框常在 AdaptiveScaffold 外层组合；窗口 Dialog 不依赖
     // Miuix Scaffold 的 DialogStates host，点击后状态与弹窗保持一致。
-    AppUiStyle.MIUIX -> if (nativeMiuixPopupsEnabled) {
-        AppAlertDialogRenderer.LOCAL_DIALOG
-    } else {
-        AppAlertDialogRenderer.MATERIAL_ALERT
-    }
-    AppUiStyle.MATERIAL3 -> AppAlertDialogRenderer.MATERIAL_ALERT
+    AppAlertDialogRenderer.LOCAL_DIALOG
+} else {
+    AppAlertDialogRenderer.MATERIAL_ALERT
 }
 
 data class DialogActionLayoutPolicy(
@@ -96,10 +88,8 @@ internal fun AdaptiveAlertDialog(
     androidx.compose.runtime.CompositionLocalProvider(
         LocalAppThemeConfig provides sceneConfig,
     ) popupScene@ {
-        val uiStyle = LocalAppUiStyle.current
         val themeConfig = LocalAppThemeConfig.current
         val renderer = resolveAppAlertDialogRenderer(
-            uiStyle = uiStyle,
             nativeMiuixPopupsEnabled = themeConfig.nativeMiuixPopupsEnabled,
         )
         // Dialog actions are drawn on the dialog fill, not on primary. Keep the picked
@@ -237,7 +227,7 @@ internal fun AdaptiveAlertDialog(
                                 .fillMaxWidth()
                                 .pointerInput(Unit) { detectTapGestures { } },
                             shape = shape ?: if (renderer == AppAlertDialogRenderer.LOCAL_DIALOG) {
-                                AppShapes.resolveContainerShape(ContainerLevel.Dialog, uiStyle, liquidGlassEnabled = false)
+                                AppShapes.resolveContainerShape(ContainerLevel.Dialog, liquidGlassEnabled = false)
                             } else MaterialTheme.shapes.extraLarge,
                             containerColor = containerColor ?: if (renderer == AppAlertDialogRenderer.LOCAL_DIALOG) {
                                 AppSurfaceTokens.cardContainer()
@@ -276,7 +266,6 @@ internal fun AdaptiveAlertDialog(
                 }
                 val dialogShape = shape ?: AppShapes.resolveContainerShape(
                     level = ContainerLevel.Dialog,
-                    uiStyle = uiStyle,
                     liquidGlassEnabled = false,
                 )
                 val dialogColor = containerColor ?: AppSurfaceTokens.cardContainer()
@@ -533,34 +522,16 @@ internal fun AdaptiveDialogAction(
         )
         return
     }
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        val colors = if (LocalNativeMiuixConfirmAction.current) {
-            top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColorsPrimary()
-        } else {
-            top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors()
-        }
-        top.yukonga.miuix.kmp.basic.Button(
-            onClick = onClick,
-            modifier = if (LocalNativeMiuixDialogActionRow.current) modifier.fillMaxWidth() else modifier,
-            colors = colors,
-        ) {
-            ProvideAppActionContentColor(top.yukonga.miuix.kmp.theme.LocalContentColor.current, content)
-        }
-        return
+    val colors = if (LocalNativeMiuixConfirmAction.current) {
+        top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColorsPrimary()
+    } else {
+        top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors()
     }
-    val layoutPolicy = resolveDialogActionLayoutPolicy()
-    Box(
-        modifier = modifier
-            .then(
-                if (layoutPolicy.expandToContainer) {
-                    Modifier.fillMaxSize()
-                } else {
-                    Modifier.defaultMinSize(minWidth = 64.dp, minHeight = 48.dp)
-                }
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+    top.yukonga.miuix.kmp.basic.Button(
+        onClick = onClick,
+        modifier = if (LocalNativeMiuixDialogActionRow.current) modifier.fillMaxWidth() else modifier,
+        colors = colors,
     ) {
-        content()
+        ProvideAppActionContentColor(top.yukonga.miuix.kmp.theme.LocalContentColor.current, content)
     }
 }

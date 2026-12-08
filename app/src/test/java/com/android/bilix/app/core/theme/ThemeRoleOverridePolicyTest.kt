@@ -74,7 +74,7 @@ class ThemeRoleOverridePolicyTest {
         val light = lightColorScheme(background = Color.Red, onBackground = Color.Green)
         val dark = darkColorScheme(background = Color.Blue, onBackground = Color.Yellow)
         for (amoled in listOf(false, true)) {
-            val result = themeRoleOverridesFromSchemes(light, dark, AppUiStyle.MIUIX, amoled)
+            val result = themeRoleOverridesFromSchemes(light, dark, amoled)
             val nativeLight = resolveNativeMiuixColors(light, false, amoled)
             val nativeDark = resolveNativeMiuixColors(dark, true, amoled)
             assertFalse(result.enabled)
@@ -88,28 +88,23 @@ class ThemeRoleOverridePolicyTest {
     }
 
     @Test
-    fun standardCustomColor_alignsExactSeedAcrossStylesAndGlassStates() {
+    fun standardCustomColor_alignsExactSeedAcrossModes() {
         val seed = Color(0xFF007AFF)
-        for (uiStyle in AppUiStyle.entries) {
-            for (dark in listOf(false, true)) {
-                val base = if (dark) darkColorScheme(primary = Color(0xFFA8C7FA)) else lightColorScheme(primary = Color(0xFF005AC1))
-                for (glass in listOf(false, true)) {
-                    val configured = resolveConfiguredMaterialScheme(
-                        base = base,
-                        overrides = ThemeRoleOverrides(),
-                        darkTheme = dark,
-                        paletteStyle = com.materialkolor.PaletteStyle.TonalSpot,
-                        colorSpec = com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025,
-                        colorContrast = com.materialkolor.Contrast.Default,
-                        seedPaletteStyle = SeedPaletteStyle.Standard,
-                        source = Md3ColorSource.CUSTOM,
-                        customSeed = seed,
-                        liquidGlassEnabled = glass,
-                        uiStyle = uiStyle,
-                    )
-                    assertEquals(seed, configured.primary)
-                }
-            }
+        // 折叠后只剩一套界面风格：标准自定义色在明暗两种模式下都对齐所选种子。
+        for (dark in listOf(false, true)) {
+            val base = if (dark) darkColorScheme(primary = Color(0xFFA8C7FA)) else lightColorScheme(primary = Color(0xFF005AC1))
+            val configured = resolveConfiguredMaterialScheme(
+                base = base,
+                overrides = ThemeRoleOverrides(),
+                darkTheme = dark,
+                paletteStyle = com.materialkolor.PaletteStyle.TonalSpot,
+                colorSpec = com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025,
+                colorContrast = com.materialkolor.Contrast.Default,
+                seedPaletteStyle = SeedPaletteStyle.Standard,
+                source = Md3ColorSource.CUSTOM,
+                customSeed = seed,
+            )
+            assertEquals(seed, configured.primary)
         }
     }
 
@@ -185,7 +180,6 @@ class ThemeRoleOverridePolicyTest {
                 onBackground = Color(0xFFD8F6FA),
                 onSurfaceVariant = Color(0xFFA8C9CE)
             ),
-            uiStyle = AppUiStyle.MATERIAL3,
         )
 
         assertFalse(result.enabled)

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
-import com.android.bilix.app.core.ui.rememberContentCardSurfaceSpec
+import com.android.bilix.app.core.ui.AppContentCardSurface
 
 /**
  *  Dynamic 模块专用的 GlassCard 组件
@@ -31,7 +31,7 @@ fun GlassCard(
     borderWidth: Dp? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val surfaceSpec = rememberContentCardSurfaceSpec()
+    val surfaceSpec = AppContentCardSurface
     val resolvedShape = shape ?: AppShapes.borderedContainer(ContainerLevel.Card)
     val usesOutlinedContainer = surfaceSpec.borderWidthDp > 0f
     val resolvedBackground = backgroundColor ?: if (usesOutlinedContainer) {

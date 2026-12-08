@@ -1,57 +1,15 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
-
-/**
- * Visual recipe for indeterminate loading chrome across UI presets.
- *
- * - [MATERIAL3_PAGE_CIRCULAR]: official M3 [androidx.compose.material3.CircularProgressIndicator]
- *   with [ColorScheme.primary] (dynamic color when enabled).
- * - [MATERIAL3_CIRCULAR]: official M3 [androidx.compose.material3.CircularProgressIndicator]
- *   for compact / inline slots with a smaller default size.
- * - [MIUIX_INFINITE]: Miuix orbiting-dot [top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator]
- *   for page-level loading.
- * - [MIUIX_CIRCULAR]: Miuix [top.yukonga.miuix.kmp.basic.CircularProgressIndicator]
- *   for compact / inline slots.
- */
-enum class AdaptiveLoadingVisual {
-    MATERIAL3_PAGE_CIRCULAR,
-    MATERIAL3_CIRCULAR,
-    MIUIX_INFINITE,
-    MIUIX_CIRCULAR,
-}
-
 /**
  * Density of the loading slot.
  *
- * [PAGE] is full-screen / empty-state content loading.
- * [COMPACT] is list footers, buttons, and other tight slots (typically ≤ 32.dp).
+ * [PAGE] is full-screen / empty-state content loading, drawn with the Miuix orbiting dots.
+ * [COMPACT] is list footers, buttons, and other tight slots (typically ≤ 32.dp), drawn with
+ * the Miuix circular progress indicator.
  */
 enum class AdaptiveLoadingDensity {
     PAGE,
     COMPACT,
-}
-
-fun resolveAdaptiveLoadingVisual(
-    uiStyle: AppUiStyle,
-    density: AdaptiveLoadingDensity = AdaptiveLoadingDensity.PAGE,
-): AdaptiveLoadingVisual {
-    val renderer = resolvePresetPrimitiveRenderer(uiStyle)
-    return resolveAdaptiveLoadingVisual(renderer = renderer, density = density)
-}
-
-fun resolveAdaptiveLoadingVisual(
-    renderer: PresetPrimitiveRenderer,
-    density: AdaptiveLoadingDensity = AdaptiveLoadingDensity.PAGE,
-): AdaptiveLoadingVisual = when (renderer) {
-    PresetPrimitiveRenderer.MATERIAL3 -> when (density) {
-        AdaptiveLoadingDensity.PAGE -> AdaptiveLoadingVisual.MATERIAL3_PAGE_CIRCULAR
-        AdaptiveLoadingDensity.COMPACT -> AdaptiveLoadingVisual.MATERIAL3_CIRCULAR
-    }
-    PresetPrimitiveRenderer.MIUIX_BRIDGED -> when (density) {
-        AdaptiveLoadingDensity.PAGE -> AdaptiveLoadingVisual.MIUIX_INFINITE
-        AdaptiveLoadingDensity.COMPACT -> AdaptiveLoadingVisual.MIUIX_CIRCULAR
-    }
 }
 
 /**

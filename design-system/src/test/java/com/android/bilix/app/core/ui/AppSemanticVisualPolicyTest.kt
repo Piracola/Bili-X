@@ -2,7 +2,6 @@ package com.android.bilix.app.core.ui
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,24 +16,16 @@ class AppSemanticVisualPolicyTest {
         error = Color(0xFF445566),
     )
 
+    // 折叠后语义策略只剩一份：图标家族固定 Miuix，并偏好分组列表卡片。
     @Test
-    fun twoValueStylesUseTheirNativeSemanticIconFamily() {
-        listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX).forEach { style ->
-            val policy = resolveAppSemanticVisualPolicy(
-                uiStyle = style,
-                materialPalette = palette,
-            )
+    fun semanticVisualPolicyUsesNativeMiuixIconFamily() {
+        val policy = resolveAppSemanticVisualPolicy(
+            materialPalette = palette,
+        )
 
-            assertEquals(
-                if (style == AppUiStyle.MIUIX) AppSemanticIconFamily.MIUIX else AppSemanticIconFamily.MATERIAL,
-                policy.iconFamily,
-            )
-            assertEquals(
-                style == AppUiStyle.MIUIX,
-                policy.prefersGroupedListCards,
-            )
-            assertEquals(palette, policy.accentPalette)
-        }
+        assertEquals(AppSemanticIconFamily.MIUIX, policy.iconFamily)
+        assertTrue(policy.prefersGroupedListCards)
+        assertEquals(palette, policy.accentPalette)
     }
 
     @Test

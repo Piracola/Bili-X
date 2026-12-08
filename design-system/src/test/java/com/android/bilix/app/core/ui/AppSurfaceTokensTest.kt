@@ -4,7 +4,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.iOSSystemGray6
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +15,7 @@ class AppSurfaceTokensTest {
     fun miuixSelection_keepsTheSameVisibleColorAcrossPageAndDockSurfaces() {
         for (accent in listOf(Color(0xFF007AFF), Color(0xFFAA55CC))) {
             for (page in listOf(Color(0xFFF7F7F7), Color(0xFF121212))) {
-                val selection = AppSurfaceTokens.resolveSelectionContainer(accent, page, AppUiStyle.MIUIX, false)
+                val selection = AppSurfaceTokens.resolveSelectionContainer(accent, page, liquidGlassEnabled = false)
                 assertEquals(1f, selection.alpha)
                 assertEquals(accent.copy(alpha = 0.14f).compositeOver(page), selection)
                 assertEquals(selection, selection.compositeOver(Color.White))
@@ -27,13 +26,11 @@ class AppSurfaceTokensTest {
     }
 
     @Test
-    fun selectionFill_preservesMaterialAndGlassTransparency() {
+    fun selectionFill_preservesGlassTransparency() {
         val accent = Color(0xFF007AFF)
-        for ((style, glass) in listOf(AppUiStyle.MATERIAL3 to false, AppUiStyle.MATERIAL3 to true,
-            AppUiStyle.MIUIX to true)) {
-            assertEquals(accent.copy(alpha = 0.14f),
-                AppSurfaceTokens.resolveSelectionContainer(accent, Color.Black, style, glass))
-        }
+        // 折叠后只有玻璃开关决定透明度，uiStyle 参数已不存在。
+        assertEquals(accent.copy(alpha = 0.14f),
+            AppSurfaceTokens.resolveSelectionContainer(accent, Color.Black, liquidGlassEnabled = true))
     }
 
     @Test
@@ -94,14 +91,6 @@ class AppSurfaceTokensTest {
     fun search_usesHighSurfaceContainerAndMatchingContentRole() {
         assertEquals(Color(0xFFE8E8E8), AppSurfaceTokens.resolveSearchContainer(scheme))
         assertEquals(Color(0xFF666666), AppSurfaceTokens.resolveSearchContent(scheme))
-    }
-
-    @Test
-    fun resolveMiuixSemanticColor_prefersMiuixWhenEnabled() {
-        val miuix = Color(0xFF112233)
-        val material = Color(0xFF445566)
-        assertEquals(miuix, AppSurfaceTokens.resolveMiuixSemanticColor(true, miuix, material))
-        assertEquals(material, AppSurfaceTokens.resolveMiuixSemanticColor(false, miuix, material))
     }
 
     @Test

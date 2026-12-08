@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
-import com.android.bilix.app.core.ui.components.AppTabRowIndicatorPresentation
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.feature.home.components.resolveHomeTopDockMinimumSlotWidth
 import com.android.bilix.app.feature.home.components.resolveFloatingDockCaptureInsets
@@ -323,10 +322,6 @@ fun <T> AppLiquidAwareTabRow(
             label = "glassAsyncAdaptiveTabWidth",
         ).value
     } else measuredTabWidth
-    val nativePresentation = when (role) {
-        AppTabRowRole.PRIMARY, AppTabRowRole.FILTER -> AppTabRowIndicatorPresentation.TONAL_PILL
-        AppTabRowRole.SECONDARY -> AppTabRowIndicatorPresentation.UNDERLINE
-    }
     val isCompact = (compactMiuixWhenTwoOptions && options.size <= 2) ||
         (minTabWidth.isSpecified && !scrollable)
     // Secondary categories and filters wrap their labels; primary navigation may fill its track.
@@ -424,7 +419,6 @@ fun <T> AppLiquidAwareTabRow(
                     containerColorOverride = glassContainerColor,
                     preferInlineContentStyle = preferInlineContentStyle,
                     compactMiuixWhenTwoOptions = compactMiuixWhenTwoOptions,
-                    nativeIndicatorPresentation = nativePresentation,
                     indicatorPositionProvider = indicatorPositionProvider,
                     onIndicatorPositionChanged = { position ->
                         // During pager motion the shared scroll helper lock-steps the rail
@@ -507,7 +501,6 @@ fun <T> AppLiquidAwareTabRow(
                 containerColorOverride = glassContainerColor,
                 preferInlineContentStyle = preferInlineContentStyle,
                 compactMiuixWhenTwoOptions = compactMiuixWhenTwoOptions,
-                nativeIndicatorPresentation = nativePresentation,
                 indicatorPositionProvider = indicatorPositionProvider,
                 isScrollInProgressProvider = isScrollInProgressProvider,
                 isPagerDraggingProvider = isPagerDraggingProvider,

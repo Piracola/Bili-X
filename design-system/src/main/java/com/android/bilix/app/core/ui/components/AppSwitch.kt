@@ -13,7 +13,6 @@ fun AppSwitch(
     thumbContent: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
-    showThumbIcon: Boolean = true,
 ) {
     // Miuix and the glass switch retain their own toggle/drag feedback.
     AppExactTouchTargets {

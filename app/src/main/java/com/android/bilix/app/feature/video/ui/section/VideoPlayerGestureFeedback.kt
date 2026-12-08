@@ -712,7 +712,6 @@ internal fun PlayerLongPressSpeedHint(
             shape = shape,
             color = Color.Black.copy(alpha = (longPressSpeedHintAlpha * 1.12f).coerceIn(0.32f, 0.90f)),
             contentColor = Color.White,
-            tonalElevation = 0.dp,
             modifier = Modifier.border(
                 width = 1.dp,
                 color = Color.White.copy(alpha = 0.14f),
@@ -952,7 +951,6 @@ internal fun PlayerFeedbackSnackbarHost(
             shape = shape,
             color = Color.Black.copy(alpha = (hintAlpha * 1.18f).coerceIn(0.45f, 0.88f)),
             contentColor = Color.White,
-            tonalElevation = 0.dp,
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .border(
@@ -993,7 +991,6 @@ internal fun PlayerLongPressSpeedLockPrompt(
             shape = AppShapes.scaledContainer(ContainerLevel.Floating, hintScale),
             color = Color.Black.copy(alpha = (0.62f * hintAlpha).coerceIn(0f, 1f)),
             contentColor = Color.White,
-            tonalElevation = 0.dp,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

@@ -49,8 +49,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.android.bilix.app.core.theme.resolveAdaptivePrimaryAccentColors
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppHapticScene
 import com.android.bilix.app.core.ui.AppInteractionColors
@@ -225,11 +223,7 @@ private fun BangumiDetailActionRow(
     content: @Composable FlowRowScope.(hasReview: Boolean) -> Unit,
 ) = NavigationControlMotionGroup {
     val review = if (canReviewBangumi(detail.mediaId, detail.rights)) {
-        val shape = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-            RoundedCornerShape(MiuixButtonDefaults.CornerRadius)
-        } else {
-            ButtonDefaults.outlinedShape
-        }
+        val shape = RoundedCornerShape(MiuixButtonDefaults.CornerRadius)
         rememberSystemWindowNavigationControl(BiliPaiNavKey.BangumiReview(detail.mediaId, detail.title), shape) {
             onReviewsClick(detail.mediaId, detail.title)
         }

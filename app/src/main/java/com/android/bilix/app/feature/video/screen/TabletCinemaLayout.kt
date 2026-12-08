@@ -575,7 +575,6 @@ private fun CinemaStagePlayer(
                 modifier = Modifier.fillMaxSize(),
                 shape = AppShapes.container(ContainerLevel.Floating),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                tonalElevation = 4.dp,
             ) {
                 VideoPlayerSection(
                     state = VideoPlayerSectionState(

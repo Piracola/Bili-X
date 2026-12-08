@@ -1543,7 +1543,7 @@ private fun AboutHoneycombFullscreenDialog(
                     if (animateDialog) {
                         Animatable(progress).animateTo(
                             target,
-                            animationSpec = if (closing) exitSpec else AppMotionTokens.resolveSpatialSpec(),
+                            animationSpec = if (closing) exitSpec else AppMotionTokens.spatialSpec(),
                         ) {
                             if (phase == currentPhase) progress = value.coerceIn(0f, 1f)
                         }

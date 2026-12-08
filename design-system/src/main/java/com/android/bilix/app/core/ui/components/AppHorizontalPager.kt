@@ -28,8 +28,6 @@ import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -60,12 +58,12 @@ fun AppHorizontalPager(
     useNativeGestures: Boolean = false,
     pageContent: @Composable PagerScope.(Int) -> Unit,
 ) {
-    val miuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
-    val useMiuixGestures = miuix && !useNativeGestures
+    val useMiuixGestures = !useNativeGestures
     val enabled = userScrollEnabled && !shouldYieldGesture()
-    val resolvedFling = flingBehavior ?: if (miuix) {
-        PagerDefaults.flingBehavior(state, snapAnimationSpec = PagerNavigationSpringSpec)
-    } else PagerDefaults.flingBehavior(state)
+    val resolvedFling = flingBehavior ?: PagerDefaults.flingBehavior(
+        state,
+        snapAnimationSpec = PagerNavigationSpringSpec,
+    )
     val resolvedNestedScroll = pageNestedScrollConnection ?: if (useMiuixGestures) {
         PagerGestureNestedScrollConnection
     } else PagerDefaults.pageNestedScrollConnection(state, Orientation.Horizontal)

@@ -17,7 +17,7 @@ fun AppListItem(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixListItem(
+        AppThemeRenderer.MIUIX -> AppMiuixListItem(
             headlineContent = headlineContent,
             modifier = modifier,
             overlineContent = overlineContent,

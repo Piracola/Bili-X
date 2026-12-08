@@ -45,7 +45,7 @@ fun AppCheckbox(
         )
     } else null
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixCheckbox(
+        AppThemeRenderer.MIUIX -> AppMiuixCheckbox(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = modifier,

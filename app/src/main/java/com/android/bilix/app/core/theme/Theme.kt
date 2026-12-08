@@ -189,9 +189,6 @@ internal fun resolveMiuixColorSchemeMode(
     }
 }
 
-internal fun shouldUseNativeMiuixPalette(uiStyle: AppUiStyle): Boolean =
-    uiStyle == AppUiStyle.MIUIX
-
 internal fun resolvePaletteStylePreference(rawValue: String?): PaletteStyle {
     return runCatching {
         rawValue?.let(PaletteStyle::parse)
@@ -780,7 +777,6 @@ private fun rememberBiliPaiStyleColorScheme(
     amoledDarkTheme: Boolean,
     paletteStyle: PaletteStyle,
     colorSpec: ColorSpec.SpecVersion,
-    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     dynamicBaseScheme: ColorScheme? = null,
     colorContrast: Contrast = Contrast.Default,
     seedPaletteStyle: SeedPaletteStyle = SeedPaletteStyle.Standard,
@@ -790,7 +786,6 @@ private fun rememberBiliPaiStyleColorScheme(
     amoledDarkTheme,
     paletteStyle,
     colorSpec,
-    uiStyle,
     dynamicBaseScheme,
     colorContrast,
     seedPaletteStyle,
@@ -801,7 +796,6 @@ private fun rememberBiliPaiStyleColorScheme(
         amoledDarkTheme = amoledDarkTheme,
         paletteStyle = paletteStyle,
         colorSpec = colorSpec,
-        uiStyle = uiStyle,
         dynamicBaseScheme = dynamicBaseScheme,
         colorContrast = colorContrast,
         seedPaletteStyle = seedPaletteStyle,
@@ -900,7 +894,7 @@ fun PureBiliBiliTheme(
         amoledDarkTheme = amoledDarkTheme,
         uiStyle = uiStyle
     )
-    val shapes = resolveMaterialShapes(uiStyle)
+    val shapes = MiuixAlignedShapes
     val appFontFamily by androidx.compose.runtime.produceState<androidx.compose.ui.text.font.FontFamily?>(
         initialValue = cachedStoredAppFontFamily(appFontFileName),
         key1 = context,
@@ -919,16 +913,14 @@ fun PureBiliBiliTheme(
             loadStoredAppFontFamily(context, appFontFileName)
         }
     }
-    val materialTypography = resolveMaterialTypography(uiStyle, liquidGlassEnabled)
+    val materialTypography = BiliMiuixTypography
         .scaled(fontSizePreset.multiplier)
         .withFontFamily(appFontFamily)
         .withFontWeight(appFontWeightPreset.fontWeight)
-    val materialMotionScheme = remember(uiStyle) {
-        resolveMaterialMotionScheme(uiStyle)
-    }
-    val miuixTextStyles = remember(uiStyle, fontSizePreset, appFontFamily, appFontWeightPreset) {
-        // 两套主题共用同一套默认字号（2026-12-07 对齐）；液态玻璃只改光学材质表面。
-        resolveMiuixTextStyles(uiStyle)
+    val materialMotionScheme = MotionScheme.standard()
+    val miuixTextStyles = remember(fontSizePreset, appFontFamily, appFontWeightPreset) {
+        // 默认字号只有这一套（2026-12-07 对齐）；液态玻璃只改光学材质表面。
+        resolveMiuixTextStyles()
             .scaled(fontSizePreset.multiplier)
             .withFontFamily(appFontFamily)
             .withFontWeight(appFontWeightPreset.fontWeight)
@@ -985,7 +977,6 @@ fun PureBiliBiliTheme(
         amoledDarkTheme = false,
         paletteStyle = colorStyle,
         colorSpec = colorSpec,
-        uiStyle = uiStyle,
         dynamicBaseScheme = dynamicLightBaseScheme,
         colorContrast = colorContrast,
         seedPaletteStyle = seedPaletteStyle,
@@ -996,19 +987,18 @@ fun PureBiliBiliTheme(
         amoledDarkTheme = amoledDarkTheme,
         paletteStyle = colorStyle,
         colorSpec = colorSpec,
-        uiStyle = uiStyle,
         dynamicBaseScheme = dynamicDarkBaseScheme,
         colorContrast = colorContrast,
         seedPaletteStyle = seedPaletteStyle,
     )
 
-    val baseThemeRoleOverrides = remember(lightMaterialScheme, darkMaterialScheme, uiStyle, amoledDarkTheme, liquidGlassEnabled) {
+    val baseThemeRoleOverrides = remember(lightMaterialScheme, darkMaterialScheme, amoledDarkTheme) {
         // 高级编辑器从当前材质的实际色板开始，保留背景、文字与控件的配对关系。
         themeRoleOverridesFromSchemes(
-            lightMaterialScheme, darkMaterialScheme, uiStyle, amoledDarkTheme, liquidGlassEnabled,
+            lightMaterialScheme, darkMaterialScheme, amoledDarkTheme,
         )
     }
-    val effectiveThemeRoleOverrides = remember(md3ColorSource, themeRoleOverrides, uiStyle, baseThemeRoleOverrides, md3CustomColorHex, seedPaletteStyle) {
+    val effectiveThemeRoleOverrides = remember(md3ColorSource, themeRoleOverrides, baseThemeRoleOverrides, md3CustomColorHex, seedPaletteStyle) {
         // Extended palettes own all generated roles. Saved advanced edits remain
         // available when returning to Standard; no seed/primary rewrite in this mode.
         val effective = resolveEffectiveThemeRoleOverrides(md3ColorSource, themeRoleOverrides)
@@ -1018,31 +1008,30 @@ fun PureBiliBiliTheme(
         } else effective
     }
     val resolvedLightMaterialScheme = remember(
-        lightMaterialScheme, effectiveThemeRoleOverrides, colorStyle, colorSpec, uiStyle,
-        liquidGlassEnabled, md3ColorSource, customPrimaryColor, colorContrast, seedPaletteStyle,
+        lightMaterialScheme, effectiveThemeRoleOverrides, colorStyle, colorSpec,
+        md3ColorSource, customPrimaryColor, colorContrast, seedPaletteStyle,
     ) {
         resolveConfiguredMaterialScheme(
             lightMaterialScheme, effectiveThemeRoleOverrides, false, colorStyle, colorSpec,
-            colorContrast, seedPaletteStyle, md3ColorSource, customPrimaryColor, liquidGlassEnabled, uiStyle,
+            colorContrast, seedPaletteStyle, md3ColorSource, customPrimaryColor,
         )
     }
     val resolvedDarkMaterialScheme = remember(
-        darkMaterialScheme, effectiveThemeRoleOverrides, colorStyle, colorSpec, uiStyle,
-        liquidGlassEnabled, md3ColorSource, customPrimaryColor, colorContrast, seedPaletteStyle,
+        darkMaterialScheme, effectiveThemeRoleOverrides, colorStyle, colorSpec,
+        md3ColorSource, customPrimaryColor, colorContrast, seedPaletteStyle,
     ) {
         resolveConfiguredMaterialScheme(
             darkMaterialScheme, effectiveThemeRoleOverrides, true, colorStyle, colorSpec,
-            colorContrast, seedPaletteStyle, md3ColorSource, customPrimaryColor, liquidGlassEnabled, uiStyle,
+            colorContrast, seedPaletteStyle, md3ColorSource, customPrimaryColor,
         )
     }
     val preserveGeneratedPalette = seedPaletteStyle.enabled
     val lightEndpointPalette = remember(
-        resolvedLightMaterialScheme, uiStyle, md3ColorSource, amoledDarkTheme,
+        resolvedLightMaterialScheme, md3ColorSource, amoledDarkTheme,
         wallpaperPaletteOverrides, customPrimaryColor, effectiveThemeRoleOverrides, liquidGlassEnabled, preserveGeneratedPalette,
     ) {
         resolveAppThemeEndpointPalette(
             base = resolvedLightMaterialScheme,
-            uiStyle = uiStyle,
             source = md3ColorSource,
             darkTheme = false,
             amoledDarkTheme = false,
@@ -1054,12 +1043,11 @@ fun PureBiliBiliTheme(
         )
     }
     val darkEndpointPalette = remember(
-        resolvedDarkMaterialScheme, uiStyle, md3ColorSource, amoledDarkTheme,
+        resolvedDarkMaterialScheme, md3ColorSource, amoledDarkTheme,
         wallpaperPaletteOverrides, customPrimaryColor, effectiveThemeRoleOverrides, liquidGlassEnabled, preserveGeneratedPalette,
     ) {
         resolveAppThemeEndpointPalette(
             base = resolvedDarkMaterialScheme,
-            uiStyle = uiStyle,
             source = md3ColorSource,
             darkTheme = true,
             amoledDarkTheme = amoledDarkTheme,
@@ -1119,7 +1107,6 @@ fun PureBiliBiliTheme(
         }
     }
 
-    val platformOverscrollFactory = androidx.compose.foundation.rememberPlatformOverscrollFactory()
     val wallpaperPreviewSchemes = remember(dynamicLightBaseScheme, dynamicDarkBaseScheme) {
         ThemeWallpaperPreviewSchemes(dynamicLightBaseScheme, dynamicDarkBaseScheme)
     }
@@ -1132,17 +1119,11 @@ fun PureBiliBiliTheme(
         LocalBaseThemeRoleOverrides provides baseThemeRoleOverrides,
         com.android.bilix.app.core.ui.LocalLiquidControlThemeColor provides animatedPalette.liquidAccent,
         com.android.bilix.app.core.ui.LocalAppLineIconColor provides (appLineIconColor?.let { Color(it) } ?: Color.Unspecified),
-        LocalAppIconStyle provides resolveAppIconStyle(
-            iconStyle = appIconStyle,
-            uiStyle = uiStyle
-        ),
-        LocalAppListItemStyle provides resolveAppListItemStyle(
-            style = appListItemStyle,
-            uiStyle = uiStyle
-        ),
+        LocalAppIconStyle provides resolveAppIconStyle(iconStyle = appIconStyle),
+        LocalAppListItemStyle provides resolveAppListItemStyle(style = appListItemStyle),
         LocalAppThemeIconPaletteIndex provides themeIconPaletteIndex,
         LocalAppThemeIconPrimary provides targetPalette.material.primary,
-        LocalCornerRadiusScale provides resolveCornerRadiusScale(uiStyle)
+        LocalCornerRadiusScale provides CornerRadiusScale
     ) {
         MiuixTheme(
             controller = controller,
@@ -1155,22 +1136,17 @@ fun PureBiliBiliTheme(
                 shapes = shapes,
                 motionScheme = materialMotionScheme,
                 content = {
-                    val materialIndication = androidx.compose.foundation.LocalIndication.current
                     // Both themes are mounted for shared color tokens. Explicitly select
-                    // scrolling physics and click indication so MD3 keeps ripple/platform
-                    // overscroll while Miuix retains MiuixIndication/MiuixOverscrollFactory.
+                    // scrolling physics and click indication so Miuix feedback stays native.
                     // Glass changes surfaces only; it retains the selected native feedback style.
                     CompositionLocalProvider(
                         androidx.compose.foundation.LocalOverscrollFactory provides
-                            if (uiStyle == AppUiStyle.MIUIX) {
-                                top.yukonga.miuix.kmp.utils.MiuixOverscrollFactory
-                            } else platformOverscrollFactory,
-                        androidx.compose.foundation.LocalIndication provides
-                            if (uiStyle == AppUiStyle.MIUIX) miuixIndication else materialIndication,
+                            top.yukonga.miuix.kmp.utils.MiuixOverscrollFactory,
+                        androidx.compose.foundation.LocalIndication provides miuixIndication,
                     ) {
                         com.android.bilix.app.core.ui.ProvideAppContentColors(
-                            nativeInteractionColors = com.android.bilix.app.core.ui.isMiuixNonGlassEnabled(uiStyle, liquidGlassEnabled),
-                            miuixContentColors = uiStyle == AppUiStyle.MIUIX,
+                            nativeInteractionColors = com.android.bilix.app.core.ui.isMiuixNonGlassEnabled(liquidGlassEnabled),
+                            miuixContentColors = true,
                             content = content,
                         )
                     }

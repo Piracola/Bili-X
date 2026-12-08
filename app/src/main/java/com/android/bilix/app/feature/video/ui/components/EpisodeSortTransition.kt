@@ -76,7 +76,7 @@ internal fun rememberEpisodeSortListTransitionModifier(
 internal fun LazyItemScope.episodeSortItemModifier(enabled: Boolean): Modifier {
     if (!enabled) return Modifier
     val fadeSpec = AppMotionTokens.standardSpec<Float>()
-    val placementSpec = remember { AppMotionTokens.resolveSpatialSpec<IntOffset>() }
+    val placementSpec = remember { AppMotionTokens.spatialSpec<IntOffset>() }
     return Modifier.animateItem(
         fadeInSpec = fadeSpec,
         placementSpec = placementSpec,

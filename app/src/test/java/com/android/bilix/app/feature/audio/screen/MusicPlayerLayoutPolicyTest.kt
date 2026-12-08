@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.audio.screen
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.util.AppFoldPosture
 import com.android.bilix.app.core.util.AppHingeOrientation
 import kotlin.test.Test
@@ -73,20 +72,16 @@ class MusicPlayerLayoutPolicyTest {
         assertEquals(70, MUSIC_PLAYER_COMPACT_DOCK_BOTTOM_PADDING_DP)
     }
 
+    // 折叠后播放器 chrome 只有玻璃开关一条分叉，uiStyle 参数已不存在。
     @Test
     fun `chrome keeps artwork backdrop when liquid refraction is disabled`() {
-        val md3 = resolveMusicPlayerChromeSpec(AppUiStyle.MATERIAL3, glassEnabled = false)
-        assertEquals(18, md3.horizontalPaddingDp)
-        assertEquals(80, md3.playButtonSizeDp)
-        assertTrue(md3.usePaletteImmersiveBackdrop)
-        assertTrue(md3.coverShapeIsCircle)
+        val glassOff = resolveMusicPlayerChromeSpec(glassEnabled = false)
+        assertEquals(16, glassOff.horizontalPaddingDp)
+        assertEquals(68, glassOff.playButtonSizeDp)
+        assertTrue(glassOff.usePaletteImmersiveBackdrop)
+        assertTrue(glassOff.coverShapeIsCircle)
 
-        val miuix = resolveMusicPlayerChromeSpec(AppUiStyle.MIUIX, glassEnabled = false)
-        assertEquals(16, miuix.horizontalPaddingDp)
-        assertEquals(72, miuix.playButtonSizeDp)
-        assertTrue(miuix.usePaletteImmersiveBackdrop)
-
-        val glass = resolveMusicPlayerChromeSpec(AppUiStyle.MATERIAL3, glassEnabled = true)
+        val glass = resolveMusicPlayerChromeSpec(glassEnabled = true)
         assertTrue(glass.usePaletteImmersiveBackdrop)
         assertTrue(glass.coverShapeIsCircle)
     }

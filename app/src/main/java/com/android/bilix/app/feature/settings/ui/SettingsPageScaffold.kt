@@ -65,8 +65,6 @@ import com.android.bilix.app.core.ui.AppTopBar
 import com.android.bilix.app.core.ui.AppTopBarStyle
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AdaptivePlainTooltipBox
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 import com.android.bilix.app.core.ui.LocalSetBottomBarVisible
 import com.android.bilix.app.core.ui.appTopBarNestedScroll
@@ -176,8 +174,7 @@ internal fun SettingsPageScaffold(
     // 设置页导航槽补足窗口边距；大标题沿用顶栏自身的原生边距。
     val navigationStartInset = when {
         topBarStyle == AppTopBarStyle.LARGE -> 0.dp
-        LocalAppUiStyle.current == AppUiStyle.MIUIX -> 12.dp
-        else -> 8.dp
+        else -> 12.dp
     }
     val headerBlurEnabled = topBarBlurEnabled ?: appThemeConfig.headerBlurEnabled
     val lowBlurBudget = isLowBlurBudgetForced()
@@ -220,14 +217,10 @@ internal fun SettingsPageScaffold(
     ) rememberRecoverableHazeState().takeIf { recoverableBlurEnabled(it) } else null
     val hazeReady = hazeState != null
     val topBarBlurActive = progressiveBlurEnabled || hazeReady || fadeActive
-    val pageContainerColor = when (LocalAppUiStyle.current) {
-        // Miuix page canvas is `background` / chromeBackground so the top bar, split
-        // pane, and list share one tone. Cards stay on surfaceContainer.
-        AppUiStyle.MIUIX -> AppSurfaceTokens.chromeBackground()
-        AppUiStyle.MATERIAL3 -> AppSurfaceTokens.groupedListContainer()
-    }
-    val miuixWallpaperPage = LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-        LocalGlobalWallpaperBackdropVisible.current && pageBackgroundModifier == null
+    // Miuix page canvas is `background` / chromeBackground so the top bar, split
+    // pane, and list share one tone. Cards stay on surfaceContainer.
+    val pageContainerColor = AppSurfaceTokens.chromeBackground()
+    val miuixWallpaperPage = LocalGlobalWallpaperBackdropVisible.current && pageBackgroundModifier == null
     val showsRootMovingWallpaper = LocalGlobalWallpaperBackdropVisible.current && LocalRootOwnsMovingWallpaper.current
     val usesTransparentChrome = pageBackgroundModifier != null || miuixWallpaperPage
     val headerMaterial = if (hazeState != null) {
@@ -244,11 +237,7 @@ internal fun SettingsPageScaffold(
         // Settings-only Miuix icons; shared defaults and MD3 remain unchanged in both glass states.
         com.android.bilix.app.core.ui.components.LocalAppPreferenceIconColors provides
             com.android.bilix.app.feature.settings.settingsIconColors(),
-        LocalAppPreferenceGroupPresentation provides if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-            AppPreferenceGroupPresentation.CARD
-        } else {
-            AppPreferenceGroupPresentation.FLAT
-        },
+        LocalAppPreferenceGroupPresentation provides AppPreferenceGroupPresentation.CARD,
     ) {
         AppScaffold(
             modifier = modifier.appTopBarNestedScroll(collapseBehavior),

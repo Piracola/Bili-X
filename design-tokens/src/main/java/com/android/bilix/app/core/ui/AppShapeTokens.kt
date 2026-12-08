@@ -2,7 +2,7 @@ package com.android.bilix.app.core.ui
 
 import androidx.compose.ui.unit.dp
 
-/** Semantic container categories shared by the Material 3 and MIUIX themes. */
+/** Semantic container categories shared by the app surfaces. */
 enum class ContainerLevel {
     /** Progress tracks / hairline chips. base = 1.5dp. */
     Micro,
@@ -14,7 +14,7 @@ enum class ContainerLevel {
     Field,
     /** Standard surface cards. base = 12dp. */
     Card,
-    /** Dense media cover; retains the legacy Card geometry outside non-glass MIUIX. */
+    /** Dense media cover. */
     MediaCover,
     /** Prominent media / hero cards with a full large-radius outline. base = 20dp. */
     ProminentCard,

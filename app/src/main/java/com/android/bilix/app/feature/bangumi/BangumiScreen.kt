@@ -160,10 +160,6 @@ private fun BangumiHubScreen(
     LocalNavigationBackHandler(enabled = backEnabled, onBackCompleted = handleBack)
 
     val themeConfig = LocalAppThemeConfig.current
-    val solidNativeHeader =
-        com.android.bilix.app.core.theme.LocalAppUiStyle.current ==
-            com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 &&
-            !themeConfig.liquidGlassEnabled
     val lowBlurBudget = isLowBlurBudgetForced()
     val headerBlurRequested = themeConfig.headerBlurEnabled
     val hazeState = if (
@@ -233,10 +229,7 @@ private fun BangumiHubScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            if (solidNativeHeader && !chromeActive) MaterialTheme.colorScheme.background
-                            else Color.Transparent
-                        ),
+                        .background(Color.Transparent),
                 ) {
                     if (state.page == BangumiHubPage.SEARCH) {
                         BangumiSearchTopBar(

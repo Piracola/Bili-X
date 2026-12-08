@@ -610,7 +610,6 @@ private fun DanmakuBlockManagerDialog(
                 .padding(horizontal = 20.dp),
             color = panelColors.panelColor,
             shape = AppShapes.container(ContainerLevel.Floating),
-            tonalElevation = 16.dp,
             shadowElevation = 24.dp
         ) {
             Column(

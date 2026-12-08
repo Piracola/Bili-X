@@ -143,8 +143,6 @@ import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 internal fun shouldShowDanmakuSendInput(isPlayerCollapsed: Boolean): Boolean = !isPlayerCollapsed
 
@@ -1217,7 +1215,7 @@ internal fun VideoContentSection(
                     tabs = tabs,
                     // 玻璃外壳对齐 UP 头像：MD3 为 16dp，Miuix 为 12dp；原生保留默认布局。
                     liquidGlassAlignShellStart = true,
-                    liquidGlassTabsOffsetX = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) (-4).dp else 0.dp,
+                    liquidGlassTabsOffsetX = (-4).dp,
                     measurementLabels = listOf(
                         "简介",
                         if (showVideoDetailCommentCount) {
@@ -2309,7 +2307,6 @@ private fun VideoHeaderContent(
         .getVideoNoteEnabled(context)
         .collectAsStateWithLifecycle(initialValue = true
         )
-    val uiStyle = LocalAppUiStyle.current
     val sectionSpacing = 4.dp
     Column(
         modifier = Modifier
@@ -2330,7 +2327,7 @@ private fun VideoHeaderContent(
             showOwnerAvatar = true,
             followerCount = ownerFollowerCount,
             videoCount = ownerVideoCount,
-            horizontalPadding = if (uiStyle == AppUiStyle.MATERIAL3) 16.dp else 12.dp,
+            horizontalPadding = 12.dp,
             transitionEnabled = transitionEnabled,  // 🔗 传递共享元素开关
             isQuickReturnLimitedForSharedElements = isQuickReturnLimitedForSharedElements,
             sourceRouteForSharedElement = sourceRouteForSharedElement
@@ -2457,7 +2454,6 @@ internal fun VideoContentTabBar(
     }
     val liquidChromeSpec = remember(
         liquidGlassEnabledForTabBar,
-        LocalAppUiStyle.current,
         miuixBackdrop,
         layoutSpec
     ) {

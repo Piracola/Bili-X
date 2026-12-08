@@ -15,8 +15,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -33,8 +31,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
@@ -285,8 +281,7 @@ internal fun Modifier.homeFeedPinchZoom(
 }
 
 /**
- * 双指缩放网格列数提示 HUD 胶囊组件。
- * 遵循应用设计规范：在 Material 3 主题下使用原生 MD3 组件（Surface + CircleShape）；在 MIUIX 主题下使用 MIUIX Squircle 容器。
+ * 双指缩放网格列数提示 HUD 胶囊组件：Miuix 连续曲率 Squircle 药丸容器。
  */
 @Composable
 internal fun GridPinchColumnHudPill(
@@ -308,30 +303,12 @@ internal fun GridPinchColumnHudPill(
         ),
         modifier = modifier.zIndex(92f)
     ) {
-        when (LocalAppUiStyle.current) {
-            AppUiStyle.MATERIAL3 -> {
-                // Material 3 原生 HUD 药丸：MD3 Surface + CircleShape + MD3 语义配色与排版
-                androidx.compose.material3.Surface(
-                    shape = CircleShape,
-                    color = hudContainerColor,
-                    contentColor = hudContentColor,
-                    tonalElevation = 6.dp,
-                    shadowElevation = 8.dp,
-                ) {
-                    GridPinchColumnHudContent(columns = columns, color = hudContentColor, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                }
-            }
-            AppUiStyle.MIUIX -> {
-                // MIUIX 风格 HUD 胶囊：Miuix 连续曲率 Squircle 药丸容器
-                AppSurface(
-                    shape = AppShapes.container(ContainerLevel.Pill),
-                    color = hudContainerColor,
-                    tonalElevation = 6.dp,
-                    shadowElevation = 8.dp,
-                ) {
-                    GridPinchColumnHudContent(columns = columns, color = hudContentColor, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                }
-            }
+        AppSurface(
+            shape = AppShapes.container(ContainerLevel.Pill),
+            color = hudContainerColor,
+            shadowElevation = 8.dp,
+        ) {
+            GridPinchColumnHudContent(columns = columns, color = hudContentColor, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
 }
@@ -355,19 +332,11 @@ private fun GridPinchColumnHudContent(
         label = "pinchColumnHudCount",
     ) { columnCount ->
         androidx.compose.foundation.layout.Row(modifier = modifier) {
-            if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                AppText(
-                    text = "$columnCount 列网格",
-                    style = com.android.bilix.app.core.ui.appCompactChipBaseTextStyle(),
-                    color = color,
-                )
-            } else {
-                androidx.compose.material3.Text(
-                    text = "$columnCount 列网格",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = color,
-                )
-            }
+            AppText(
+                text = "$columnCount 列网格",
+                style = com.android.bilix.app.core.ui.appCompactChipBaseTextStyle(),
+                color = color,
+            )
         }
     }
 }

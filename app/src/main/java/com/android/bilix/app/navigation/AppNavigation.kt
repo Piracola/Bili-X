@@ -262,8 +262,6 @@ import com.android.bilix.app.navigation3.shouldUseOpaqueVideoChildBackground
 import com.android.bilix.app.feature.settings.SettingsRootCategory
 import com.android.bilix.app.feature.settings.canonicalSettingsRootCategory
 import com.android.bilix.app.feature.settings.screen.settingsHasPersistentPanes
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.navigation3.BiliPaiProgrammaticBackDispatcher
 import com.android.bilix.app.navigation3.BiliPaiNavCardSourceDirection
 import com.android.bilix.app.navigation3.BiliPaiNavEntryContentRole
@@ -1133,7 +1131,7 @@ fun AppNavigation(
         val aboutEntry = currentNavigation3Key as? BiliPaiNavKey.SettingsCategory
         val customAboutCoversWallpaper = !wallpaperIsStatic && exposeGlobalHomeWallpaperChrome &&
             aboutEntry != null && canonicalSettingsRootCategory(aboutEntry.category) == SettingsRootCategory.SYSTEM_ABOUT &&
-            LocalAppUiStyle.current == AppUiStyle.MIUIX && !settingsHasPersistentPanes()
+            !settingsHasPersistentPanes()
         val opaqueVideoChildCoversWallpaper = !wallpaperIsStatic && exposeGlobalHomeWallpaperChrome &&
             currentNavigation3Key != null && shouldUseOpaqueVideoChildBackground(currentNavigation3Key, navigation3BackStack)
         val bottomBarItemColors = appNavigationSettings.bottomBarItemColors

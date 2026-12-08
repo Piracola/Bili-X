@@ -22,11 +22,11 @@ class AppThemeEndpointPolicyTest {
                         seed, dark, amoled, PaletteStyle.TonalSpot, ColorSpec.SpecVersion.SPEC_2025,
                     )
                     val endpoint = resolveAppThemeEndpointPalette(
-                        base, AppUiStyle.MIUIX, Md3ColorSource.CUSTOM, dark,
+                        base, Md3ColorSource.CUSTOM, dark,
                         amoledDarkTheme = amoled, customSeed = seed, liquidGlassEnabled = false,
                     )
                     val glass = resolveAppThemeEndpointPalette(
-                        base, AppUiStyle.MIUIX, Md3ColorSource.CUSTOM, dark,
+                        base, Md3ColorSource.CUSTOM, dark,
                         amoledDarkTheme = amoled, customSeed = seed, liquidGlassEnabled = true,
                     )
                     val expectedNative = resolveNativeMiuixColors(base, dark, amoled)
@@ -70,7 +70,7 @@ class AppThemeEndpointPolicyTest {
             )
             val expected = alignCustomAccentColorScheme(base, seed)
             val endpoint = resolveAppThemeEndpointPalette(
-                base, AppUiStyle.MATERIAL3, Md3ColorSource.CUSTOM, dark,
+                base, Md3ColorSource.CUSTOM, dark,
                 customSeed = seed, liquidGlassEnabled = false,
             )
             val glassConfigured = alignLiquidAccentColorScheme(
@@ -80,7 +80,7 @@ class AppThemeEndpointPolicyTest {
                 source = Md3ColorSource.CUSTOM,
             )
             val glass = resolveAppThemeEndpointPalette(
-                glassConfigured, AppUiStyle.MATERIAL3, Md3ColorSource.CUSTOM, dark,
+                glassConfigured, Md3ColorSource.CUSTOM, dark,
                 customSeed = seed, liquidGlassEnabled = true,
             )
             assertEquals(seed, endpoint.material.primary)
@@ -113,12 +113,13 @@ class AppThemeEndpointPolicyTest {
             WallpaperPaletteRole.CONTAINER to "#123456",
         )
         val overrides = WallpaperPaletteOverrides(edits, edits)
-        for (style in AppUiStyle.entries) for (dark in listOf(false, true)) {
+        for (dark in listOf(false, true)) {
             val base = createBiliPaiStyleColorScheme(
                 seed, dark, false, PaletteStyle.Expressive, ColorSpec.SpecVersion.SPEC_2025,
             )
+            // 折叠后只剩一套界面风格：壁纸角色编辑只有明暗一条分叉。
             val endpoint = resolveAppThemeEndpointPalette(
-                base, style, Md3ColorSource.WALLPAPER_RETONED, dark, wallpaperOverrides = overrides,
+                base, Md3ColorSource.WALLPAPER_RETONED, dark, wallpaperOverrides = overrides,
             )
             assertEquals(Color(0xFF007AFF), endpoint.material.primary)
             assertEquals(endpoint.material.primary, endpoint.miuix.primary)
@@ -130,7 +131,6 @@ class AppThemeEndpointPolicyTest {
             assertEquals(endpoint.material.primaryContainer, endpoint.miuix.primaryContainer)
             assertEquals(endpoint.material.onPrimary, endpoint.miuix.onPrimary)
             val settings = AppThemeSettings(
-                uiStyle = style,
                 md3ColorSource = Md3ColorSource.WALLPAPER_RETONED,
                 colorStyle = PaletteStyle.Expressive,
                 wallpaperPaletteOverrides = overrides,
@@ -146,17 +146,15 @@ class AppThemeEndpointPolicyTest {
         val base = createBiliPaiStyleColorScheme(
             Color(0xFF8054A8), false, false, PaletteStyle.TonalSpot, ColorSpec.SpecVersion.SPEC_2025,
         )
-        for (style in AppUiStyle.entries) {
-            val fresh = resolveAppThemeEndpointPalette(base, style, Md3ColorSource.WALLPAPER_RETONED, false)
-            val reset = resolveAppThemeEndpointPalette(
-                base, style, Md3ColorSource.WALLPAPER_RETONED, false,
-                wallpaperOverrides = WallpaperPaletteOverrides(),
-            )
-            assertEquals(fresh.material.primary, reset.material.primary)
-            assertEquals(fresh.material.secondary, reset.material.secondary)
-            assertEquals(fresh.material.tertiary, reset.material.tertiary)
-            assertEquals(fresh.material.primaryContainer, reset.material.primaryContainer)
-            assertEquals(fresh.liquidAccent, reset.liquidAccent)
-        }
+        val fresh = resolveAppThemeEndpointPalette(base, Md3ColorSource.WALLPAPER_RETONED, false)
+        val reset = resolveAppThemeEndpointPalette(
+            base, Md3ColorSource.WALLPAPER_RETONED, false,
+            wallpaperOverrides = WallpaperPaletteOverrides(),
+        )
+        assertEquals(fresh.material.primary, reset.material.primary)
+        assertEquals(fresh.material.secondary, reset.material.secondary)
+        assertEquals(fresh.material.tertiary, reset.material.tertiary)
+        assertEquals(fresh.material.primaryContainer, reset.material.primaryContainer)
+        assertEquals(fresh.liquidAccent, reset.liquidAccent)
     }
 }

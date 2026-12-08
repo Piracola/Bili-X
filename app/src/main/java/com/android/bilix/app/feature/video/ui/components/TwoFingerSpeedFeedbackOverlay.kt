@@ -85,7 +85,6 @@ fun BoxScope.TwoFingerSpeedFeedbackOverlay(
                 Color.Black.copy(alpha = 0.72f)
             },
             contentColor = Color.White,
-            tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             shape = shape,
             modifier = Modifier

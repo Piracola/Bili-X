@@ -6,12 +6,7 @@ data class AppNavigationCapabilities(
     val usePlatformSideRail: Boolean,
 )
 
-fun resolveAppNavigationCapabilities(
-    renderer: PresetPrimitiveRenderer,
-): AppNavigationCapabilities = AppNavigationCapabilities(
-    usePlatformSideRail = renderer == PresetPrimitiveRenderer.MIUIX_BRIDGED,
-)
-
+/** 侧栏只有一套原生实现。 */
 @Composable
 fun rememberAppNavigationCapabilities(): AppNavigationCapabilities =
-    resolveAppNavigationCapabilities(rememberPresetPrimitiveRenderer())
+    AppNavigationCapabilities(usePlatformSideRail = true)

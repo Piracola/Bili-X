@@ -20,15 +20,12 @@ internal val LocalBaseThemeRoleOverrides = staticCompositionLocalOf {
 internal fun themeRoleOverridesFromSchemes(
     lightScheme: ColorScheme,
     darkScheme: ColorScheme,
-    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     amoledDarkTheme: Boolean = false,
-    @Suppress("UNUSED_PARAMETER") liquidGlassEnabled: Boolean = true,
 ): ThemeRoleOverrides {
-    fun ColorScheme.nativeStartingScheme(dark: Boolean): ColorScheme =
-        if (shouldUseNativeMiuixPalette(uiStyle)) {
-            val colors = resolveNativeMiuixColors(this, dark, amoledDarkTheme)
-            alignMaterialSurfacesWithMiuix(this, colors)
-        } else this
+    fun ColorScheme.nativeStartingScheme(dark: Boolean): ColorScheme {
+        val colors = resolveNativeMiuixColors(this, dark, amoledDarkTheme)
+        return alignMaterialSurfacesWithMiuix(this, colors)
+    }
 
     fun ColorScheme.toRoles(): ThemeModeRoleOverrides {
         return ThemeModeRoleOverrides(
@@ -221,16 +218,13 @@ internal fun resolveConfiguredMaterialScheme(
     seedPaletteStyle: SeedPaletteStyle,
     source: Md3ColorSource,
     customSeed: Color,
-    liquidGlassEnabled: Boolean,
-    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
 ): ColorScheme {
     val overridden = applyThemeRoleOverrides(base, overrides, darkTheme, paletteStyle, colorSpec, colorContrast)
     if (seedPaletteStyle.enabled || source != Md3ColorSource.CUSTOM) return overridden
-    // Standard custom colors display the exact picked accent in both Miuix and Material 3
-    // regardless of whether liquid glass is enabled or which ColorSpec/PaletteStyle/Contrast
-    // is selected for surfaces. Advanced role overrides keep generated role pairs unless
-    // liquid glass aligns Material 3 controls to the edited control color.
-    if (overrides.enabled && !(liquidGlassEnabled && uiStyle != AppUiStyle.MIUIX)) {
+    // Standard custom colors display the exact picked accent regardless of which
+    // ColorSpec/PaletteStyle/Contrast is selected for surfaces. Advanced role overrides
+    // keep their generated role pairs.
+    if (overrides.enabled) {
         return overridden
     }
     val accent = resolveLiquidControlAccentColor(

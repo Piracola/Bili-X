@@ -12,15 +12,13 @@ import com.android.bilix.app.core.ui.AppTopChromePolicy
 import com.android.bilix.app.core.ui.resolveAppSearchGlyphOpticalScale
 import com.android.bilix.app.core.ui.blur.ProgressiveFadeDefaults
 import com.android.bilix.app.core.ui.AppTopTabPresentation
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.core.ui.resolveAppInboxIcon
 import com.android.bilix.app.core.ui.resolveAppSearchIcon
 import com.android.bilix.app.core.ui.resolveAppSettingsIcon
 import com.android.bilix.app.core.ui.rememberAppSemanticVisualPolicy
 import com.android.bilix.app.core.ui.rememberAppTopChromePolicy
-import com.android.bilix.app.core.ui.rememberContentCardSurfaceSpec
+import com.android.bilix.app.core.ui.AppContentCardSurface
 
 import com.android.bilix.app.core.ui.OpticalContrastPalette
 import com.android.bilix.app.feature.home.HomeVisualPalette
@@ -1707,7 +1705,7 @@ internal fun HomeHeader(
 ) {
     val topChromePolicy = rememberAppTopChromePolicy()
     val semanticVisualPolicy = rememberAppSemanticVisualPolicy()
-    val contentCardSurfaceSpec = rememberContentCardSurfaceSpec()
+    val contentCardSurfaceSpec = AppContentCardSurface
     val usesNativeContainerTreatment = semanticVisualPolicy.prefersNativeChrome
     val usesTonalContainerTreatment = contentCardSurfaceSpec.usesTonalContainerTreatment
     val haptic = rememberHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.NAVIGATION)
@@ -1901,7 +1899,6 @@ internal fun HomeHeader(
     // 开启液态玻璃时保留悬浮玻璃胶囊分栏的折射与透镜形变，顶栏原画退让为通透背景氛围层。
     val usePlainIllustratedTopTabs = hasIllustratedHeader && !topChromeLiquidGlassEnabled
     val compactPlainHeader = shouldReserveUnderlineHomeTopTabRowHeight(
-        uiStyle = LocalAppUiStyle.current,
         liquidGlassEnabled = topChromeLiquidGlassEnabled,
         bottomBarFloating = linkedBottomBarAppearance.isFloating,
         illustratedHeader = hasIllustratedHeader,
@@ -1911,8 +1908,7 @@ internal fun HomeHeader(
         skinSearchCapsule = !uiSkinDecoration?.searchCapsuleImagePath.isNullOrBlank(),
     )
     // 紧凑路径改用自绘胶囊，不再走原生 Miuix 搜索框。
-    val nativeMiuixSearch = LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-        !searchLiquidGlassEnabled && !compactPlainHeader
+    val nativeMiuixSearch = !searchLiquidGlassEnabled && !compactPlainHeader
     val avatarSize = resolveHomeTopAvatarInnerSize(compactPlainHeader)
     val topRightActionSize = resolveHomeTopSettingsButtonSize(topChromePolicy, compactPlainHeader)
     val topRightActionTouchSize = if (compactPlainHeader) resolveHomeTopEdgeControlTouchTarget() else topRightActionSize
@@ -2077,7 +2073,7 @@ internal fun HomeHeader(
     // Until the feed source is ready, keep the tinted/blur fallback without recording ourselves.
     val topActionBackdrop = miuixBackdrop
     val topActionGlassActive = topChromeLiquidGlassEnabled && topActionBackdrop != null
-    val useNativeTopAction = LocalAppUiStyle.current == AppUiStyle.MIUIX && !topChromeLiquidGlassEnabled
+    val useNativeTopAction = !topChromeLiquidGlassEnabled
     val topActionElasticState = rememberAppElasticPressState(
         visualSize = resolveHomeTopSettingsButtonSize(topChromePolicy),
     )
@@ -2811,8 +2807,6 @@ internal fun HomeHeader(
                         isViewportSyncEnabled = isTopTabViewportSyncEnabled,
                         maxDockWidthDp = maxDockWidth.value,
                         compactPlainRowHeight = tabRowHeightDp.takeIf { compactPlainHeader },
-                        forceMaterialUnderline = useLegacyHomeTopTabs &&
-                            LocalAppUiStyle.current == AppUiStyle.MATERIAL3
                     )
                 }
             }

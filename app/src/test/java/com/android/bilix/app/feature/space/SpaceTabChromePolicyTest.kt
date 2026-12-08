@@ -202,10 +202,8 @@ class SpaceTabChromePolicyTest {
             SpaceSecondarySwitchItem("video", "视频", SpaceMainTab.CONTRIBUTION),
             SpaceSecondarySwitchItem("article", "图文", SpaceMainTab.CONTRIBUTION),
         )
-        val m3Spec = resolveSpaceSecondarySwitchChromeSpec(items, "video", uiStyle = AppUiStyle.MATERIAL3)
-        assertEquals(0, m3Spec.horizontalPaddingDp)
-        val miuixSpec = resolveSpaceSecondarySwitchChromeSpec(items, "video", uiStyle = AppUiStyle.MIUIX)
-        assertEquals(0, miuixSpec.horizontalPaddingDp)
+        val spec = resolveSpaceSecondarySwitchChromeSpec(items, "video")
+        assertEquals(0, spec.horizontalPaddingDp)
     }
 
     @Test

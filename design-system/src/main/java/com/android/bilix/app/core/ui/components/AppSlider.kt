@@ -14,7 +14,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixSlider
 
 @Immutable
@@ -71,7 +70,7 @@ fun AppSlider(
         onValueChange(nextValue)
     }
     val liquidControls = useAppLiquidValueControls() && value.isFinite() && valueRange.endInclusive > valueRange.start
-    val height = if (liquidControls) AppLiquidControlGeometry.controlHeight else appSliderGeometry(LocalAppUiStyle.current).height
+    val height = if (liquidControls) AppLiquidControlGeometry.controlHeight else appSliderGeometry().height
     val sizedModifier = modifier.height(height)
     AppExactTouchTargets {
         if (liquidControls) {

@@ -13,8 +13,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -124,10 +122,7 @@ internal fun AppUpdateDialogHost(
         onDismissRequest = onDismissRequest,
     )
 
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> Material3AppUpdateDialog(dialogState, actions, contentScrollState)
-        AppUiStyle.MIUIX -> MiuixAppUpdateDialog(dialogState, actions, contentScrollState)
-    }
+    MiuixAppUpdateDialog(dialogState, actions, contentScrollState)
     if (editCustomMirror) {
         AppUpdateCustomMirrorDialog(
             initialPrefix = mirrorPreference.customPrefix,

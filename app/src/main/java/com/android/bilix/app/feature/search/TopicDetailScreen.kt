@@ -79,7 +79,6 @@ import com.android.bilix.app.feature.dynamic.components.DynamicFeedSkeletonCard
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.R
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.rememberAppChromeLiquidGlassEnabled
 import com.android.bilix.app.core.util.responsiveContentWidth
 import com.android.bilix.app.data.model.response.DynamicPublishTopic
@@ -365,7 +364,6 @@ private fun TopicHeaderCardSkeleton(modifier: Modifier = Modifier) {
     AppSurface(
         shape = AppShapes.container(ContainerLevel.Chip),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
@@ -457,7 +455,6 @@ private fun TopicParticipateButton(
 
     when (
         resolveTopicParticipateChrome(
-            uiStyle = LocalAppUiStyle.current,
             liquidGlassEnabled = liquidGlassEnabled,
         )
     ) {
@@ -508,19 +505,6 @@ private fun TopicParticipateButton(
             AppText("参与话题", fontWeight = FontWeight.SemiBold)
         }
 
-        TopicParticipateChrome.MATERIAL_EXTENDED_FAB ->
-            androidx.compose.material3.ExtendedFloatingActionButton(
-            onClick = onClick,
-            icon = {
-                AppIcon(
-                    painter = topicIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            },
-            text = { AppText("参与话题", fontWeight = FontWeight.SemiBold) },
-            modifier = buttonModifier,
-        )
     }
 }
 
@@ -559,7 +543,6 @@ private fun TopicHeaderCard(
     AppSurface(
         shape = AppShapes.container(ContainerLevel.Chip),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).aspectRatio(1125f / 720f)) {

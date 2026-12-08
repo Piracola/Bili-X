@@ -1,12 +1,10 @@
 package com.android.bilix.app.core.ui
 
 import android.os.Build
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
@@ -21,8 +19,7 @@ import top.yukonga.miuix.kmp.basic.TooltipBox as MiuixTooltipBox
 /**
  * Long-press / hover tooltip bridge.
  *
- * MIUIX uses the official [MiuixTooltipBox] plain-text convenience API.
- * Material 3 uses the official [TooltipBox] with [PlainTooltip].
+ * Uses the official [MiuixTooltipBox] plain-text convenience API.
  * 开启弹窗液态玻璃（Android 13+）时，在提示框表面叠加统一的玻璃弹窗材质与对比度保护。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,37 +66,11 @@ fun AdaptivePlainTooltipBox(
         )
         return
     }
-    when (rememberPresetPrimitiveRenderer()) {
-        PresetPrimitiveRenderer.MIUIX_BRIDGED -> {
-            MiuixTooltipBox(
-                text = text,
-                modifier = modifier,
-                enabled = enabled && text.isNotBlank(),
-                positioning = TooltipAnchorPosition.Below,
-                content = content
-            )
-        }
-        PresetPrimitiveRenderer.MATERIAL3 -> {
-            if (text.isNotBlank() && enabled) {
-                val tooltipState = rememberTooltipState()
-                TooltipBox(
-                    positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                    tooltip = {
-                        PlainTooltip {
-                            Text(text = text)
-                        }
-                    },
-                    state = tooltipState,
-                    modifier = modifier,
-                    focusable = false,
-                    enableUserInput = enabled,
-                    content = content
-                )
-            } else {
-                Box(modifier = modifier) {
-                    content()
-                }
-            }
-        }
-    }
+    MiuixTooltipBox(
+        text = text,
+        modifier = modifier,
+        enabled = enabled && text.isNotBlank(),
+        positioning = TooltipAnchorPosition.Below,
+        content = content,
+    )
 }

@@ -128,7 +128,6 @@ fun PortraitDetailSheet(
                     .clickable(enabled = false) {}, // 拦截点击防止穿透
                 shape = AppShapes.container(ContainerLevel.Sheet),
                 color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp
             ) {
                 Column(
                     modifier = Modifier

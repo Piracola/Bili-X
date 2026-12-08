@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,18 +18,17 @@ class AppDialogComponentsPolicyTest {
     fun miuixAlertDialogUsesWindowDialogWhenOutsideScaffoldHost() {
         assertEquals(
             AppAlertDialogRenderer.LOCAL_DIALOG,
-            resolveAppAlertDialogRenderer(
-                uiStyle = AppUiStyle.MIUIX
-            )
+            resolveAppAlertDialogRenderer()
         )
     }
 
+    // 渲染线折叠后不再看 uiStyle：只有显式关闭原生弹窗才回落到 Material alert。
     @Test
-    fun material3KeepsMaterialAlertDialogRenderer() {
+    fun disableNativeMiuixPopupsKeepsMaterialAlertDialogRenderer() {
         assertEquals(
             AppAlertDialogRenderer.MATERIAL_ALERT,
             resolveAppAlertDialogRenderer(
-                uiStyle = AppUiStyle.MATERIAL3
+                nativeMiuixPopupsEnabled = false
             )
         )
     }

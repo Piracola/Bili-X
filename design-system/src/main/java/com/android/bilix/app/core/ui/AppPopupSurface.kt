@@ -64,7 +64,6 @@ fun AppPopupSurface(
             shape = shape,
             color = containerColor,
             contentColor = resolvedContentColor,
-            tonalElevation = tonalElevation,
             content = content,
         )
     }

@@ -27,8 +27,6 @@ import com.android.bilix.app.feature.home.resolveHomeFeedPinchColumnBounds
 import com.android.bilix.app.core.ui.components.AnimatedVideoListItem
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.appTabLabelFontSize
 import com.android.bilix.app.core.ui.AppAlertDialog
@@ -2440,12 +2438,7 @@ fun CommonListScreen(
                             }
                         }
                         val glassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled
-                        val useNativeMd3Tabs = !glassEnabled && LocalAppUiStyle.current == AppUiStyle.MATERIAL3
-                        val sectionTabHeight = if (useNativeMd3Tabs) {
-                            historyFilterChrome.heightDp.dp
-                        } else {
-                            (historyFilterChrome.heightDp * 0.8f).dp
-                        }
+                        val sectionTabHeight = (historyFilterChrome.heightDp * 0.8f).dp
                         val sectionLabelFontSize = appTabLabelFontSize()
                         AnimatedVisibility(
                             visible = commonListHeaderCollapseMode == CommonListHeaderCollapseMode.ALWAYS_VISIBLE ||
@@ -2493,10 +2486,8 @@ fun CommonListScreen(
                                         },
                                         onPublishedNotesSelected = favoriteCategoryViewModel::selectPublishedNotes,
                                         modifier = Modifier.padding(top = AppSpacingTokens.Small),
-                                        height = if (useNativeMd3Tabs) sectionTabHeight else
-                                            AppChromeSizeTokens.BottomBarMatchedSegmentedControlHeightDp.dp,
-                                        labelFontSize = if (useNativeMd3Tabs) sectionLabelFontSize else
-                                            androidx.compose.ui.unit.TextUnit.Unspecified,
+                                        height = AppChromeSizeTokens.BottomBarMatchedSegmentedControlHeightDp.dp,
+                                        labelFontSize = androidx.compose.ui.unit.TextUnit.Unspecified,
                                     )
                                 }
                             }

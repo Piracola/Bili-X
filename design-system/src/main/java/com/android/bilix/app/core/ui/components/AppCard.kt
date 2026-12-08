@@ -51,7 +51,7 @@ fun AppCard(
         contentColor = com.android.bilix.app.core.ui.AppContentColors.primaryText(),
     )
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixCard(
+        AppThemeRenderer.MIUIX -> AppMiuixCard(
             modifier = modifier,
             shape = shape,
             colors = resolvedColors,

@@ -103,7 +103,6 @@ import com.android.bilix.app.feature.video.ui.gesture.detectPlayerTapGestures
 import com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle
 import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelOverlaySpec
 import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelKind
-import com.android.bilix.app.feature.video.ui.gesture.rememberGestureLevelOverlayStyle
 import com.android.bilix.app.feature.video.ui.section.FULLSCREEN_PLAYER_BOTTOM_GESTURE_EXCLUSION_DP
 import com.android.bilix.app.feature.video.ui.section.FULLSCREEN_PLAYER_EDGE_GESTURE_EXCLUSION_DP
 import com.android.bilix.app.feature.video.ui.section.VideoGestureMode
@@ -1886,7 +1885,7 @@ private fun GestureIndicator(
     modifier: Modifier = Modifier
 ) {
     val playerChromeProfile = rememberAppPlayerChromeProfile()
-    val overlayStyle = rememberGestureLevelOverlayStyle(playerChromeProfile.tabPresentation)
+    val overlayStyle = GestureLevelOverlayStyle.Miuix
     val overlayShape = AppShapes.container(ContainerLevel.Card)
     if (mode == FullscreenGestureMode.Seek) {
         AppSurface(

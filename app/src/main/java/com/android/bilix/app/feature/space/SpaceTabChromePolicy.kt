@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.space
 
 import com.android.bilix.app.data.model.response.VideoSortOrder
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import kotlin.math.roundToInt
 
@@ -83,7 +82,6 @@ internal fun resolveSpaceContributionTabChromeSpec(
 internal fun resolveSpaceSecondarySwitchChromeSpec(
     items: List<SpaceSecondarySwitchItem>,
     selectedId: String,
-    @Suppress("UNUSED_PARAMETER") uiStyle: AppUiStyle = AppUiStyle.MIUIX,
 ): SpaceSegmentedTabChromeSpec {
     val itemWidthDp = resolveSpaceContributionTabItemWidthDpFromTitles(items.map { it.title })
     // 页面列表已经提供左右边距，二级标签不再额外缩窄横向滚动视口。

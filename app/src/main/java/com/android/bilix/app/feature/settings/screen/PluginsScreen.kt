@@ -87,11 +87,8 @@ import com.android.bilix.app.core.ui.components.AppPreferenceGroup
 import com.android.bilix.app.core.ui.components.AppPreferenceDivider
 import com.android.bilix.app.core.ui.components.AppTextField
 import com.android.bilix.app.core.ui.components.AppTextButton
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.resolveAppEntryIconColor
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
 import com.android.bilix.app.core.ui.components.rememberAdaptiveSemanticIconTint
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.core.util.rememberNotificationPermissionState
@@ -569,7 +566,6 @@ fun PluginsContent(
                         .padding(horizontal = 16.dp)
                         .clip(AppShapes.container(ContainerLevel.Card)),
                     color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
                 ) {
                     Column {
                         entries.forEachIndexed { index, pluginInfo ->
@@ -584,7 +580,6 @@ fun PluginsContent(
                                 ) { contentModifier, open ->
                                     PluginItem(
                                         pluginInfo = pluginInfo,
-                                        iconTint = rememberPluginEntryIconTint(plugins.indexOf(pluginInfo)),
                                         onToggle = { enabled -> scope.launch { PluginManager.setEnabled(pluginId, enabled) } },
                                         onOpen = open,
                                         contentModifier = contentModifier,
@@ -761,7 +756,6 @@ fun PluginsContent(
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                             .clip(AppShapes.container(ContainerLevel.Card)),
                         color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp,
                     ) {
                         Column {
                             installedBpxExtensions.forEachIndexed { index, record ->
@@ -861,7 +855,6 @@ fun PluginsContent(
                                     .fillMaxWidth()
                                     .clip(AppShapes.container(ContainerLevel.Card)),
                                 color = MaterialTheme.colorScheme.surface,
-                                tonalElevation = 1.dp,
                             ) {
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     AppText(
@@ -1012,9 +1005,7 @@ fun PluginsContent(
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .clip(AppShapes.container(ContainerLevel.Card)),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp
-                    ) {
+                        color = MaterialTheme.colorScheme.surface,) {
                         Column {
                             jsonPlugins.forEachIndexed { index, loadedPlugin ->
                                 JsonPluginItem(
@@ -1135,9 +1126,7 @@ fun PluginsContent(
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .clip(AppShapes.container(ContainerLevel.Card)),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp
-                    ) {
+                        color = MaterialTheme.colorScheme.surface,) {
                         Column {
                             installedJsPlugins.forEachIndexed { index, installed ->
                                 InstalledJsPluginItem(
@@ -1198,9 +1187,7 @@ fun PluginsContent(
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .clip(AppShapes.container(ContainerLevel.Card)),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp
-                    ) {
+                        color = MaterialTheme.colorScheme.surface,) {
                         Column {
                             buildInstalledExternalPluginUiModels(installedKotlinPackages)
                                 .forEachIndexed { index, installed ->
@@ -1301,9 +1288,7 @@ fun PluginsContent(
                         modifier = Modifier
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                             .clip(AppShapes.container(ContainerLevel.Card)),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp
-                    ) {
+                        color = MaterialTheme.colorScheme.surface,) {
                         Column {
                             installedUiSkins.forEachIndexed { index, skin ->
                                 val isActive = uiSkinState.enabled &&
@@ -1345,9 +1330,7 @@ fun PluginsContent(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .clip(AppShapes.container(ContainerLevel.Card)),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp
-                ) {
+                    color = MaterialTheme.colorScheme.surface,) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2677,10 +2660,9 @@ private fun InstalledUiSkinItem(
     }
 }
 
-/** 插件列表入口色：Miuix 下按列表顺序取入口彩色，其余主题保持中性内容色。 */
+/** 插件列表入口色：按列表顺序取入口彩色。 */
 @Composable
 private fun rememberPluginEntryIconTint(index: Int): Color {
-    if (LocalAppUiStyle.current != AppUiStyle.MIUIX) return AppContentColors.secondaryText()
     return remember(index) { resolveAppEntryIconColor(index) }
 }
 
@@ -2688,15 +2670,12 @@ private fun rememberPluginEntryIconTint(index: Int): Color {
 @Composable
 private fun PluginItem(
     pluginInfo: PluginInfo,
-    iconTint: Color,
     onToggle: (Boolean) -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
 ) {
     val plugin = pluginInfo.plugin
-    val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(iconTint)
-    val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
     val eyeActivityFlow = remember(plugin.id) {
         PluginManager.getPlugin(EyeProtectionPluginApi::class)?.isNightModeActive
             ?: kotlinx.coroutines.flow.MutableStateFlow(false)
@@ -2728,40 +2707,18 @@ private fun PluginItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // 图标
-            if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-                SettingsFunctionIcon(
-                    title = plugin.name,
-                    imageVector = when (plugin.id) {
-                        BuiltinPluginIds.SUBSCRIPTION_FEED ->
-                            rememberSettingsVector(
-                                settingsIconResource(R.drawable.ph_rss_24, R.drawable.ms_rss_feed_24),
-                            )
-                        else -> plugin.icon ?: rememberSettingsVector(
-                            settingsIconResource(R.drawable.ph_puzzle_piece_24, R.drawable.ms_extension_24),
+            SettingsFunctionIcon(
+                title = plugin.name,
+                imageVector = when (plugin.id) {
+                    BuiltinPluginIds.SUBSCRIPTION_FEED ->
+                        rememberSettingsVector(
+                            settingsIconResource(R.drawable.ph_rss_24, R.drawable.ms_rss_feed_24),
                         )
-                    },
-                )
-            } else Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .adaptiveSquircleBackground(effectiveIconTint, 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(
-                    imageVector = when (plugin.id) {
-                        BuiltinPluginIds.SUBSCRIPTION_FEED ->
-                            rememberSettingsVector(
-                                settingsIconResource(R.drawable.ph_rss_24, R.drawable.ms_rss_feed_24),
-                            )
-                        else -> plugin.icon ?: rememberSettingsVector(
-                            settingsIconResource(R.drawable.ph_puzzle_piece_24, R.drawable.ms_extension_24),
-                        )
-                    },
-                    contentDescription = null,
-                    tint = iconContentColor,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+                    else -> plugin.icon ?: rememberSettingsVector(
+                        settingsIconResource(R.drawable.ph_puzzle_piece_24, R.drawable.ms_extension_24),
+                    )
+                },
+            )
 
             Spacer(modifier = Modifier.width(14.dp))
 
@@ -2941,7 +2898,6 @@ private fun InstalledJsPluginItem(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val iconTint = rememberPluginEntryIconTint(index)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -2949,24 +2905,10 @@ private fun InstalledJsPluginItem(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-                SettingsFunctionIcon(
-                    title = installed.manifest.title,
-                    imageVector = rememberSettingsVector(R.drawable.ph_brackets_curly_24, R.drawable.ms_data_object_fill_24),
-                )
-            } else Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .adaptiveSquircleBackground(iconTint, 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(
-                    imageVector = rememberSettingsVector(R.drawable.ph_brackets_curly_24, R.drawable.ms_data_object_fill_24),
-                    contentDescription = null,
-                    tint = rememberAdaptivePreferenceIconContentColor(iconTint),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            SettingsFunctionIcon(
+                title = installed.manifest.title,
+                imageVector = rememberSettingsVector(R.drawable.ph_brackets_curly_24, R.drawable.ms_data_object_fill_24),
+            )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 AppText(
@@ -3245,15 +3187,11 @@ private fun JsonPluginStatsNotificationSection(
     onEnabledChange: (Boolean) -> Unit,
     onSendTest: () -> Unit
 ) {
-    val notificationIconTint = rememberAdaptivePreferenceIconContainerColor(AppContentColors.accent())
-    val notificationIconContentColor = rememberAdaptivePreferenceIconContentColor(notificationIconTint)
     AppSurface(
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .clip(AppShapes.container(ContainerLevel.Card)),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
-    ) {
+        color = MaterialTheme.colorScheme.surface,) {
         Column {
             Row(
                 modifier = Modifier
@@ -3261,24 +3199,10 @@ private fun JsonPluginStatsNotificationSection(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-                    SettingsFunctionIcon(
-                        title = "插件统计通知",
-                        imageVector = rememberSettingsVector(R.drawable.ph_bell_24, R.drawable.ms_notifications_24),
-                    )
-                } else Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .adaptiveSquircleBackground(notificationIconTint, 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon(
-                        imageVector = rememberSettingsVector(R.drawable.ph_bell_24, R.drawable.ms_notifications_24),
-                        contentDescription = null,
-                        tint = notificationIconContentColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                SettingsFunctionIcon(
+                    title = "插件统计通知",
+                    imageVector = rememberSettingsVector(R.drawable.ph_bell_24, R.drawable.ms_notifications_24),
+                )
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     AppText(
@@ -3353,9 +3277,9 @@ internal fun JsonPluginItem(
                 // 图标
                 Box(
                     modifier = Modifier
-                        .size(if ((LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) && plugin.iconUrl.isNullOrBlank()) 32.dp else 36.dp)
+                        .size(if (plugin.iconUrl.isNullOrBlank()) 32.dp else 36.dp)
                         .adaptiveSquircleBackground(
-                            if ((LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) && plugin.iconUrl.isNullOrBlank()) Color.Transparent else jsonPluginTint,
+                            if (plugin.iconUrl.isNullOrBlank()) Color.Transparent else jsonPluginTint,
                             10.dp,
                         ),
                     contentAlignment = Alignment.Center

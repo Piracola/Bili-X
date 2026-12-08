@@ -1,9 +1,6 @@
 package com.android.bilix.app.feature.settings
 
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
-import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
@@ -34,8 +31,6 @@ import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.resolveBottomSafeAreaPadding
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
 import com.android.bilix.app.core.ui.components.rememberAdaptiveSemanticIconTint
 import com.android.bilix.app.core.ui.components.AppPreferenceSectionTitle
 import com.android.bilix.app.core.plugin.BuiltinPluginIds
@@ -320,33 +315,16 @@ private fun TipItem(
     val title = stringResource(titleResId)
     val content = stringResource(contentResId)
     val icon = rememberSettingsVector(iconResId)
-    val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(iconTint)
-    val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
         verticalAlignment = Alignment.Top
     ) {
-        if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-            SettingsFunctionIcon(
-                title = title,
-                imageVector = icon,
-            )
-        } else Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(AppShapes.container(ContainerLevel.Field))
-                .background(effectiveIconTint),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppIcon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconContentColor,
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        SettingsFunctionIcon(
+            title = title,
+            imageVector = icon,
+        )
         Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
         Column {
             AppText(

@@ -214,7 +214,6 @@ private fun PersonalRecapUpRow(
         modifier = modifier,
         shape = AppShapes.container(ContainerLevel.Card),
         color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier

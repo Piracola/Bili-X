@@ -5,19 +5,11 @@ import com.android.bilix.app.core.ui.components.liquidDockScrollViewport
 
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
-import com.android.bilix.app.core.ui.components.AppMaterial3Toolbar
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,13 +28,9 @@ import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.adaptive.MotionTier
-import com.android.bilix.app.core.ui.blur.BlurSurfaceType
 import com.android.bilix.app.core.ui.blur.currentUnifiedBlurIntensity
-import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.appTextStyleWithLineHeightStyle
@@ -69,15 +57,9 @@ internal fun shouldHomeTopTabChromeDrawOuterShell(
     innerOwnsFloatingDock: Boolean,
 ): Boolean = drawOuterChrome && !innerOwnsFloatingDock
 
-internal fun shouldUseOfficialMd3HomeTopToolbar(
-    uiStyle: AppUiStyle,
-    liquidGlassEnabled: Boolean,
-): Boolean = uiStyle == AppUiStyle.MATERIAL3 && !liquidGlassEnabled
-
 internal fun shouldUseOfficialMiuixHomeTopTabs(
-    uiStyle: AppUiStyle,
     liquidGlassEnabled: Boolean,
-): Boolean = uiStyle == AppUiStyle.MIUIX && !liquidGlassEnabled
+): Boolean = !liquidGlassEnabled
 
 /** Glass exports the selected glyph in the exact accent, matching the bottom dock.
  * Its translucent shell alone is not the composited backdrop for contrast checks.
@@ -198,7 +180,7 @@ internal fun HomeTopTabFloatingDock(
     isPagerNavigatingProvider: (() -> Boolean)? = null,
 ) {
     if (categories.isEmpty()) return
-    if (shouldUseOfficialMiuixHomeTopTabs(LocalAppUiStyle.current, liquidGlassEffectsEnabled) && showText && !showIcon) {
+    if (shouldUseOfficialMiuixHomeTopTabs(liquidGlassEffectsEnabled) && showText && !showIcon) {
         com.android.bilix.app.core.ui.components.AppNativeTabRow(
             options = categories.mapIndexed { index, label -> com.android.bilix.app.core.ui.components.AppSegmentOption(index, label) },
             selectedValue = selectedIndex,
@@ -209,82 +191,6 @@ internal fun HomeTopTabFloatingDock(
         return
     }
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(0.01f)
-    if (
-        shouldUseOfficialMd3HomeTopToolbar(
-            uiStyle = LocalAppUiStyle.current,
-            liquidGlassEnabled = liquidGlassEffectsEnabled,
-        )
-    ) {
-        val useBlur = backdropBlurEnabled && hazeState != null
-        val toolbarShape = MaterialTheme.shapes.extraLarge
-        val toolbarContainerColor = if (useBlur) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer
-        val toolbarModifier = if (backdropBlurEnabled && hazeState != null) {
-            Modifier.unifiedBlur(
-                hazeState = hazeState,
-                shape = toolbarShape,
-                surfaceType = BlurSurfaceType.HEADER,
-                motionTier = motionTier,
-                isScrolling = false,
-                isTransitionRunning = isTransitionRunning,
-                forceLowBudget = forceLowBlurBudget,
-            )
-        } else {
-            Modifier
-        }
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            val toolbarContent: @Composable RowScope.() -> Unit = {
-                categories.forEachIndexed { index, label ->
-                    val selected = selectedIndex == index
-                    val categoryKey = categoryKeys.getOrNull(index) ?: label
-                    val icon: @Composable () -> Unit = {
-                        AppIcon(
-                            imageVector = resolveTopTabCategoryIcon(
-                                categoryKey = categoryKey,
-                                iconFamily = AppSemanticIconFamily.MATERIAL,
-                                selected = selected,
-                            ),
-                            contentDescription = if (showText) null else label,
-                            modifier = if (showIcon && !showText) {
-                                Modifier.size(
-                                    resolveHomeTopDockIconSizeDp(1, liquidGlassEnabled = false).dp,
-                                )
-                            } else {
-                                Modifier
-                            },
-                        )
-                    }
-                    val onClick = {
-                        if (selected) onReselected() else onSelected(index)
-                    }
-                    when {
-                        showIcon && showText && selected -> FilledTonalButton(
-                            onClick = onClick,
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                        ) {
-                            icon()
-                            Spacer(modifier = Modifier.width(AppSpacingTokens.Small))
-                            AppText(text = label, maxLines = 1, tapToCopyEnabled = false)
-                        }
-                        showIcon && selected -> FilledTonalIconButton(onClick = onClick) { icon() }
-                        showIcon -> IconButton(onClick = onClick) { icon() }
-                        selected -> FilledTonalButton(onClick = onClick) {
-                            AppText(text = label, maxLines = 1, tapToCopyEnabled = false)
-                        }
-                        else -> TextButton(onClick = onClick) {
-                            AppText(text = label, maxLines = 1, tapToCopyEnabled = false)
-                        }
-                    }
-                }
-            }
-            AppMaterial3Toolbar(
-                modifier = toolbarModifier,
-                containerColor = toolbarContainerColor,
-                shape = toolbarShape,
-                content = toolbarContent,
-            )
-        }
-        return
-    }
     val isDarkTheme = resolveBottomBarDarkTheme(AppSurfaceTokens.background())
     val isBlurActive = liquidGlassEffectsEnabled || (miuixBackdrop != null)
     val bottomBarTuning = resolveAndroidNativeBottomBarTuning(
@@ -307,7 +213,7 @@ internal fun HomeTopTabFloatingDock(
         darkTheme = isDarkTheme,
         liquidGlassTuning = liquidGlassTuning,
     )
-    val selectedContentColor = if (shouldUseOfficialMiuixHomeTopTabs(LocalAppUiStyle.current, liquidGlassEffectsEnabled)) {
+    val selectedContentColor = if (shouldUseOfficialMiuixHomeTopTabs(liquidGlassEffectsEnabled)) {
         com.android.bilix.app.core.ui.AppInteractionColors.nativeNavigation()?.selectedContent
             ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackground
     } else resolveHomeTopTabSelectedContentColor(
@@ -358,9 +264,8 @@ internal fun HomeTopTabFloatingDock(
         miuixBackdrop = miuixBackdrop,
         containerColorOverride = shellColor,
         // 图标分类保留自绘布局，非玻璃选中底色遵循原生标签；玻璃与 MD3 独立取色。
-        indicatorIdleSurfaceColorOverride = if (
-            LocalAppUiStyle.current == AppUiStyle.MIUIX && !liquidGlassEffectsEnabled
-        ) com.android.bilix.app.core.ui.AppInteractionColors.nativeNavigation()?.selectedContainer
+        indicatorIdleSurfaceColorOverride = if (!liquidGlassEffectsEnabled)
+            com.android.bilix.app.core.ui.AppInteractionColors.nativeNavigation()?.selectedContainer
             ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer else null,
         selectedTextColorOverride = selectedContentColor,
         unselectedTextColorOverride = unselectedContentColor,

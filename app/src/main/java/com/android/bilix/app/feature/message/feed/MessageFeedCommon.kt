@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.ui.rememberContentCardSurfaceSpec
+import com.android.bilix.app.core.ui.AppContentCardSurface
 import com.android.bilix.app.core.ui.skeleton.ContentSkeletonBlock
 import com.android.bilix.app.core.ui.skeleton.rememberStaticSkeletonBlockColor
 import com.android.bilix.app.feature.message.messageGlassContainer
@@ -253,7 +253,7 @@ internal fun MessageFeedCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val surfaceSpec = rememberContentCardSurfaceSpec()
+    val surfaceSpec = AppContentCardSurface
     val shape = AppShapes.borderedContainer(surfaceSpec.cornerLevel)
     val defaultContainerColor = if (surfaceSpec.usesTonalContainerTreatment) {
         AppSurfaceTokens.surfaceContainer()

@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppDialogAction
@@ -115,12 +113,8 @@ import kotlinx.coroutines.launch
 import com.android.bilix.app.core.ui.wallpaper.sharedGlobalWallpaperBackground
 
 internal fun resolveDynamicDetailBottomBarColor(
-    uiStyle: AppUiStyle,
     colorScheme: ColorScheme,
-): Color = when (uiStyle) {
-    AppUiStyle.MIUIX -> colorScheme.background
-    AppUiStyle.MATERIAL3 -> colorScheme.surface
-}
+): Color = colorScheme.background
 
 @Composable
 private fun DynamicDetailCommentDock(
@@ -153,8 +147,7 @@ private fun DynamicDetailCommentDock(
                 AppHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 AppSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = resolveDynamicDetailBottomBarColor(LocalAppUiStyle.current, MaterialTheme.colorScheme),
-                    tonalElevation = 0.dp,
+                    color = resolveDynamicDetailBottomBarColor(MaterialTheme.colorScheme),
                     shadowElevation = 0.dp,
                 ) {
                     Box(

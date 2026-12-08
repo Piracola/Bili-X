@@ -104,13 +104,10 @@ import com.android.bilix.app.core.ui.AppScaffold
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.ui.components.AppTabRowIndicatorPresentation
 import com.android.bilix.app.core.theme.resolveAccessibleContainerColors
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.AppSpacingTokens
-import com.android.bilix.app.core.ui.rememberContentCardSurfaceSpec
+import com.android.bilix.app.core.ui.AppContentCardSurface
 import com.android.bilix.app.feature.home.components.BottomBarLiquidSegmentedControl
 import com.android.bilix.app.feature.home.components.resolveHomeTopSearchContainerShape
 import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
@@ -309,11 +306,8 @@ internal data class SearchComponentSpacingSpec(
     val actionGapDp: Int,
 )
 
-internal fun resolveSearchComponentSpacingSpec(uiStyle: AppUiStyle): SearchComponentSpacingSpec =
-    when (uiStyle) {
-        AppUiStyle.MATERIAL3 -> SearchComponentSpacingSpec(16, 8, 0, 12)
-        AppUiStyle.MIUIX -> SearchComponentSpacingSpec(12, 8, 0, 8)
-    }
+internal fun resolveSearchComponentSpacingSpec(): SearchComponentSpacingSpec =
+    SearchComponentSpacingSpec(12, 8, 0, 8)
 
 internal data class SearchChromeVisualSpec(
     val inputHeightDp: Int,
@@ -650,7 +644,7 @@ fun SearchScreen(
 ) {
     val topChromePolicy = rememberAppTopChromePolicy()
     val semanticVisualPolicy = rememberAppSemanticVisualPolicy()
-    val contentCardSurfaceSpec = rememberContentCardSurfaceSpec()
+    val contentCardSurfaceSpec = AppContentCardSurface
     val backToTopButtonEnabled = rememberBackToTopButtonEnabled()
     val searchChromeSpec = remember(topChromePolicy) { resolveSearchChromeVisualSpec(topChromePolicy) }
     val searchState = viewModel.uiState.collectAsStateWithLifecycle()
@@ -875,8 +869,7 @@ fun SearchScreen(
     val searchHeaderCollapseMode = homeSettings.commonListHeaderCollapseMode
     val headerScrollDirection = remember(searchHeaderCollapseMode, state.searchType) { floatArrayOf(0f) }
     val isSearchCollapseEnabled = searchHeaderCollapseMode != CommonListHeaderCollapseMode.ALWAYS_VISIBLE
-    val pinSearchInput = LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-        !appThemeConfig.liquidGlassEnabled
+    val pinSearchInput = !appThemeConfig.liquidGlassEnabled
     var searchCollapsibleHeightPx by remember(pinSearchInput) { mutableIntStateOf(0) }
     var searchHeaderOffsetPx by remember(pinSearchInput) { mutableFloatStateOf(0f) }
     var searchHeaderSettleJob by remember(pinSearchInput) { mutableStateOf<Job?>(null) }
@@ -2222,7 +2215,7 @@ private fun SearchResultTypeTabRow(
     onTabClick: (Int, SearchType) -> Unit,
     miuixBackdrop: MiuixBackdrop? = null,
 ) {
-    val componentSpacing = resolveSearchComponentSpacingSpec(LocalAppUiStyle.current)
+    val componentSpacing = resolveSearchComponentSpacingSpec()
     if (tabs.isEmpty()) return
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
@@ -2298,7 +2291,6 @@ private fun SearchResultTypeTabRow(
             indicatorHeight = AppChromeSizeTokens.BottomBarMatchedSegmentedIndicatorHeightDp.dp,
             labelFontSize = MaterialTheme.typography.labelMedium.fontSize,
             allowNativeLabelOverflow = true,
-            nativeIndicatorPresentation = AppTabRowIndicatorPresentation.TONAL_PILL,
             miuixBackdrop = miuixBackdrop,
             liquidGlassEffectsEnabled = true,
             tapPressRefractionEnabled = !useScrollableRail,
@@ -2437,13 +2429,8 @@ fun SearchFilterBar(
     }
     if (filterControls.isEmpty()) return
 
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
-    val filterRowPadding = if (useMiuixPresentation) {
-        Modifier.padding(horizontal = AppSpacingTokens.Large, vertical = AppSpacingTokens.Small)
-    } else {
-        Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-    }
-    val chipSpacing = if (useMiuixPresentation) 9.dp else 10.dp
+    val filterRowPadding = Modifier.padding(horizontal = AppSpacingTokens.Large, vertical = AppSpacingTokens.Small)
+    val chipSpacing = 9.dp
     val centerWideFilters = LocalWindowSizeClass.current.let { it.isTabletDevice && it.isTablet }
     Column(
         modifier = Modifier
@@ -2456,7 +2443,7 @@ fun SearchFilterBar(
                     chipSpacing,
                     if (centerWideFilters) Alignment.CenterHorizontally else Alignment.Start,
                 ),
-                verticalArrangement = Arrangement.spacedBy(if (useMiuixPresentation) AppSpacingTokens.Small else 8.dp)
+                verticalArrangement = Arrangement.spacedBy(AppSpacingTokens.Small)
             ) {
                 if (SearchFilterControl.VIDEO_ORDER in filterControls) {
                 com.android.bilix.app.core.ui.components.AppGlassMenuAnchor(onOpen = { showOrderMenu = true }) {
@@ -2781,7 +2768,7 @@ private fun SearchResultCardSurface(
     navigationTarget: BiliPaiNavKey? = null,
     content: @Composable () -> Unit
 ) {
-    val surfaceSpec = rememberContentCardSurfaceSpec()
+    val surfaceSpec = AppContentCardSurface
     val shape = AppShapes.borderedContainer(surfaceSpec.cornerLevel)
     val color = if (surfaceSpec.usesTonalContainerTreatment) {
         AppSurfaceTokens.surfaceContainer()
@@ -2813,11 +2800,6 @@ private fun SearchResultCardSurface(
             onClick = control?.onClick ?: onClick,
             color = color,
             shape = shape,
-            tonalElevation = if (surfaceSpec.usesTonalContainerTreatment) {
-                surfaceSpec.tonalElevationDp.dp
-            } else {
-                appearance.tonalElevationDp.dp
-            },
             shadowElevation = if (surfaceSpec.usesTonalContainerTreatment) {
                 surfaceSpec.shadowElevationDp.dp
             } else {
@@ -2832,11 +2814,6 @@ private fun SearchResultCardSurface(
             modifier = modifier.fillMaxWidth(),
             color = color,
             shape = shape,
-            tonalElevation = if (surfaceSpec.usesTonalContainerTreatment) {
-                surfaceSpec.tonalElevationDp.dp
-            } else {
-                appearance.tonalElevationDp.dp
-            },
             shadowElevation = if (surfaceSpec.usesTonalContainerTreatment) {
                 surfaceSpec.shadowElevationDp.dp
             } else {
@@ -2897,7 +2874,6 @@ fun SearchResultCard(
     index: Int,
     onClick: (String) -> Unit
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val coverUrl = remember(video.bvid) {
         FormatUtils.fixImageUrl(if (video.pic.startsWith("//")) "https:${video.pic}" else video.pic)
     }
@@ -2907,7 +2883,7 @@ fun SearchResultCard(
             .fillMaxWidth()
             .clip(AppShapes.container(ContainerLevel.Card))
             .appActionClickable { onClick(video.bvid) }
-            .padding(bottom = if (useMiuixPresentation) AppSpacingTokens.Small else 8.dp)
+            .padding(bottom = AppSpacingTokens.Small)
     ) {
         // 封面
         val cardContext = LocalContext.current
@@ -2953,7 +2929,7 @@ fun SearchResultCard(
 
         Spacer(
             modifier = Modifier.height(
-                if (useMiuixPresentation) AppSpacingTokens.Small else 8.dp
+                AppSpacingTokens.Small
             )
         )
 
@@ -2971,7 +2947,7 @@ fun SearchResultCard(
 
         Spacer(
             modifier = Modifier.height(
-                if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 6.dp
+                AppSpacingTokens.ExtraSmall
             )
         )
         HorizontalVideoStatRow(
@@ -2986,7 +2962,7 @@ fun SearchResultCard(
 
         Spacer(
             modifier = Modifier.height(
-                if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 6.dp
+                AppSpacingTokens.ExtraSmall
             )
         )
 
@@ -2995,10 +2971,10 @@ fun SearchResultCard(
             modifier = Modifier.padding(horizontal = 2.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(
-                if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 2.dp
+                AppSpacingTokens.ExtraSmall
             ),
             verticalArrangement = Arrangement.spacedBy(
-                if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 2.dp
+                AppSpacingTokens.ExtraSmall
             )
         ) {
             UpBadgeName(
@@ -3057,7 +3033,6 @@ internal fun UpSearchResultCard(
     onTransitionClick: ((String) -> Unit)? = null,
     onLiveClick: (() -> Unit)? = null,
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val cleanedItem = remember(upItem) { upItem.cleanupFields() }
     val container = com.android.bilix.app.core.ui.rememberNativeCardContainerTransition(
         com.android.bilix.app.navigation3.BiliPaiNavKey.Space(upItem.mid), onClick,
@@ -3072,7 +3047,7 @@ internal fun UpSearchResultCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 12.dp
+                    AppSpacingTokens.Medium
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -3136,7 +3111,7 @@ internal fun UpSearchResultCard(
 
             Spacer(
                 modifier = Modifier.width(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 10.dp
+                    AppSpacingTokens.Medium
                 )
             )
 
@@ -3146,7 +3121,7 @@ internal fun UpSearchResultCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(
-                        if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 6.dp
+                        AppSpacingTokens.ExtraSmall
                     )
                 ) {
                     SearchResultText(
@@ -3186,7 +3161,7 @@ internal fun UpSearchResultCard(
 
                 Spacer(
                     modifier = Modifier.height(
-                        if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 2.dp
+                        AppSpacingTokens.ExtraSmall
                     )
                 )
                 SearchResultText(
@@ -3209,7 +3184,7 @@ internal fun UpSearchResultCard(
                 if (verifyBadge != null && verifyBadge.text.isNotBlank()) {
                     Spacer(
                         modifier = Modifier.height(
-                            if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 2.dp
+                            AppSpacingTokens.ExtraSmall
                         )
                     )
                     SearchResultText(
@@ -3237,7 +3212,6 @@ internal fun BangumiSearchResultCard(
     categoryLabel: String? = null,
     onTransitionClick: ((String) -> Unit)? = null,
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val container = com.android.bilix.app.core.ui.rememberNativeCardContainerTransition(
         com.android.bilix.app.navigation3.BiliPaiNavKey.BangumiDetail(item.seasonId), onClick,
     )
@@ -3250,7 +3224,7 @@ internal fun BangumiSearchResultCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 12.dp
+                    AppSpacingTokens.Medium
                 ),
             verticalAlignment = Alignment.Top
         ) {
@@ -3476,7 +3450,6 @@ internal fun LiveSearchResultCard(
     appearance: SearchResultCardAppearance,
     onClick: () -> Unit
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     SearchResultCardSurface(
         appearance = appearance,
         onClick = onClick,
@@ -3486,7 +3459,7 @@ internal fun LiveSearchResultCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 12.dp
+                    AppSpacingTokens.Medium
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -3577,7 +3550,7 @@ internal fun LiveSearchResultCard(
                 )
                 Spacer(
                     modifier = Modifier.height(
-                        if (useMiuixPresentation) AppSpacingTokens.ExtraSmall else 2.dp
+                        AppSpacingTokens.ExtraSmall
                     )
                 )
                 // 分区
@@ -3669,7 +3642,6 @@ internal fun LiveUserSearchResultCard(
     target: SearchResultNavigationTarget,
     onClick: () -> Unit
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val cleaned = remember(item.uid, item.uname, item.uface) { item.cleanupFields() }
     val navigationTarget = when (target) {
         is SearchResultNavigationTarget.LiveRoom ->
@@ -3686,7 +3658,7 @@ internal fun LiveUserSearchResultCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 12.dp
+                    AppSpacingTokens.Medium
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -3754,7 +3726,6 @@ internal fun TopicSearchResultCard(
     appearance: SearchResultCardAppearance,
     onClick: () -> Unit
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val cleaned = remember(item.topicId, item.title, item.cover) { item.cleanupFields() }
     SearchResultCardSurface(
         appearance = appearance,
@@ -3765,7 +3736,7 @@ internal fun TopicSearchResultCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 12.dp
+                    AppSpacingTokens.Medium
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -3823,7 +3794,6 @@ internal fun PhotoSearchResultCard(
     item: SearchPhotoItem,
     appearance: SearchResultCardAppearance
 ) {
-    val useMiuixPresentation = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val cleaned = remember(item.id, item.title, item.cover) { item.cleanupFields() }
     SearchResultCardSurface(
         appearance = appearance.copy(
@@ -3835,7 +3805,7 @@ internal fun PhotoSearchResultCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    if (useMiuixPresentation) AppSpacingTokens.Medium else 12.dp
+                    AppSpacingTokens.Medium
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {

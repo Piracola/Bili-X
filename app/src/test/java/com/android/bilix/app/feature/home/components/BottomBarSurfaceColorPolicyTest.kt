@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
 import androidx.compose.ui.graphics.luminance
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
 import com.android.bilix.app.core.theme.UiPreset
@@ -329,33 +328,17 @@ class BottomBarSurfaceColorPolicyTest {
     }
 
     @Test
-    fun `segmented controls route non glass indicator by ui theme`() {
-        assertEquals(
-            SegmentedControlChromeStyle.ANDROID_NATIVE_UNDERLINE,
-            resolveSegmentedControlChromeStyle(
-                uiStyle = AppUiStyle.MATERIAL3,
-                prefersNativeChrome = true,
-                androidNativeLiquidGlassEnabled = false
+    fun `segmented controls keep the liquid pill indicator with or without glass`() {
+        // 折叠后不再按界面风格分叉：非玻璃样式也统一是胶囊指示条。
+        for (glass in listOf(false, true)) {
+            assertEquals(
+                SegmentedControlChromeStyle.LIQUID_PILL,
+                resolveSegmentedControlChromeStyle(
+                    prefersNativeChrome = true,
+                    androidNativeLiquidGlassEnabled = glass
+                )
             )
-        )
-
-        assertEquals(
-            SegmentedControlChromeStyle.LIQUID_PILL,
-            resolveSegmentedControlChromeStyle(
-                uiStyle = AppUiStyle.MATERIAL3,
-                prefersNativeChrome = true,
-                androidNativeLiquidGlassEnabled = true
-            )
-        )
-
-        assertEquals(
-            SegmentedControlChromeStyle.LIQUID_PILL,
-            resolveSegmentedControlChromeStyle(
-                uiStyle = AppUiStyle.MIUIX,
-                prefersNativeChrome = false,
-                androidNativeLiquidGlassEnabled = false
-            )
-        )
+        }
     }
 
     @Test

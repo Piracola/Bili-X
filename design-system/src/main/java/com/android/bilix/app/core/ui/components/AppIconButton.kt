@@ -6,8 +6,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixIconButton
 
 @Immutable
@@ -97,8 +95,7 @@ private fun AppIconButtonImpl(
     }
     // 玻璃图标的弹性由外层 dock 提供，普通图标保留原生涟漪与固定形状。
     val elasticFeedbackEnabled = enabled &&
-        ((LocalAppUiStyle.current == AppUiStyle.MIUIX &&
-            com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled) ||
+        (com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled ||
             LocalAppIconButtonGlassSurfaceProvided.current)
     ProvideAppElasticFeedback(enabled = elasticFeedbackEnabled) {
         AppMiuixIconButton(

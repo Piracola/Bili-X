@@ -3,9 +3,7 @@ package com.android.bilix.app.feature.home.components
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.theme.AndroidNativeVariant
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.UiPreset
-import com.android.bilix.app.core.theme.resolveUiStyle
 import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import androidx.compose.ui.unit.dp
@@ -18,45 +16,11 @@ import org.junit.Test
 
 class TopTabStylePolicyTest {
 
+    // 折叠后顶栏只剩 Miuix 一条路径，官方 MD3 悬浮工具栏已删除。
     @Test
-    fun `md3 top tabs use official floating toolbar only when liquid glass is off`() {
-        assertTrue(
-            shouldUseOfficialMd3HomeTopToolbar(
-                uiStyle = AppUiStyle.MATERIAL3,
-                liquidGlassEnabled = false,
-            )
-        )
-        assertFalse(
-            shouldUseOfficialMd3HomeTopToolbar(
-                uiStyle = AppUiStyle.MATERIAL3,
-                liquidGlassEnabled = true,
-            )
-        )
-        assertFalse(
-            shouldUseOfficialMd3HomeTopToolbar(
-                uiStyle = AppUiStyle.MIUIX,
-                liquidGlassEnabled = false,
-            )
-        )
-        assertTrue(
-            shouldUseOfficialMiuixHomeTopTabs(
-                uiStyle = AppUiStyle.MIUIX,
-                liquidGlassEnabled = false,
-            )
-        )
-        assertFalse(
-            shouldUseOfficialMiuixHomeTopTabs(
-                uiStyle = AppUiStyle.MIUIX,
-                liquidGlassEnabled = true,
-            )
-        )
-        assertFalse(
-            shouldUseOfficialMiuixHomeTopTabs(
-                uiStyle = AppUiStyle.MATERIAL3,
-                liquidGlassEnabled = false,
-            )
-        )
-
+    fun `official miuix home top tabs are used only without liquid glass`() {
+        assertTrue(shouldUseOfficialMiuixHomeTopTabs(liquidGlassEnabled = false))
+        assertFalse(shouldUseOfficialMiuixHomeTopTabs(liquidGlassEnabled = true))
     }
 
     @Test
@@ -437,7 +401,7 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `ios lightweight top tab capsule uses gray white while content keeps theme primary`() {
+    fun `ios lightweight top tab capsule uses gray white`() {
         val colorScheme = lightColorScheme(primary = Color(0xFF2D6A4F))
         val capsuleColor = resolveIosTopTabCapsuleContainerColor(
             isDarkTheme = false,
@@ -449,10 +413,7 @@ class TopTabStylePolicyTest {
         assertEquals(bottomIndicatorColor.green, capsuleColor.green, 0.001f)
         assertEquals(bottomIndicatorColor.blue, capsuleColor.blue, 0.001f)
         assertEquals(0.28f, capsuleColor.alpha, 0.002f)
-        assertEquals(
-            colorScheme.primary,
-            resolveIosTopTabSelectedContentColor(colorScheme)
-        )
+        // 折叠后不再单独解析 iOS 选中内容色，胶囊容器保持独立的灰白蒙层。
         assertFalse(capsuleColor == colorScheme.primary.copy(alpha = 0.10f))
     }
 
@@ -626,15 +587,15 @@ class TopTabStylePolicyTest {
 
         assertEquals(
             colorScheme.primary,
-            resolveMd3TopTabSelectedContainerColor(colorScheme, uiStyle = AppUiStyle.MATERIAL3)
+            resolveMd3TopTabSelectedContainerColor(colorScheme)
         )
         assertEquals(
             colorScheme.primary,
-            resolveMd3TopTabSelectedIconColor(colorScheme, uiStyle = AppUiStyle.MATERIAL3)
+            resolveMd3TopTabSelectedIconColor(colorScheme)
         )
         assertEquals(
             colorScheme.primary,
-            resolveMd3TopTabSelectedLabelColor(colorScheme, uiStyle = AppUiStyle.MATERIAL3)
+            resolveMd3TopTabSelectedLabelColor(colorScheme)
         )
         assertEquals(colorScheme.onSurfaceVariant, resolveMd3TopTabUnselectedIconColor(colorScheme))
         assertEquals(colorScheme.onSurfaceVariant, resolveMd3TopTabUnselectedLabelColor(colorScheme))
@@ -651,37 +612,9 @@ class TopTabStylePolicyTest {
             onSurfaceVariant = Color(0xFF6A5E61)
         )
 
-        assertEquals(
-            colorScheme.primary,
-            resolveMd3TopTabSelectedContainerColor(
-                colorScheme = colorScheme,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                uiStyle = AppUiStyle.MIUIX
-            )
-        )
-        assertEquals(
-            colorScheme.primary,
-            resolveMd3TopTabSelectedIconColor(
-                colorScheme = colorScheme,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                uiStyle = AppUiStyle.MIUIX
-            )
-        )
-        assertEquals(
-            colorScheme.primary,
-            resolveMd3TopTabSelectedLabelColor(
-                colorScheme = colorScheme,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                uiStyle = AppUiStyle.MIUIX
-            )
-        )
-        assertEquals(
-            colorScheme.primary,
-            resolveIosTopTabSelectedContentColor(
-                colorScheme = colorScheme,
-                uiStyle = AppUiStyle.MIUIX
-            )
-        )
+        assertEquals(colorScheme.primary, resolveMd3TopTabSelectedContainerColor(colorScheme))
+        assertEquals(colorScheme.primary, resolveMd3TopTabSelectedIconColor(colorScheme))
+        assertEquals(colorScheme.primary, resolveMd3TopTabSelectedLabelColor(colorScheme))
     }
 
 
@@ -863,13 +796,14 @@ class TopTabStylePolicyTest {
         )
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun topStyle(
         uiPreset: UiPreset,
         androidNativeVariant: AndroidNativeVariant,
         labelMode: Int = 2,
     ): HomeTopPresetStyle = resolveHomeTopPresetStyle(
-        // 兼容桥接：旧 pair 输入经迁移表落到两值风格。
-        chromePolicy = resolveAppTopChromePolicy(resolveUiStyle(uiPreset, androidNativeVariant)),
+        // 兼容桥接：折叠后顶部 chrome 只剩一套语义，旧 pair 输入不再影响结果。
+        chromePolicy = resolveAppTopChromePolicy(),
         labelMode = labelMode,
     )
 }

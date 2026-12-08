@@ -1,8 +1,8 @@
 package com.android.bilix.app.core.ui
 
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -12,18 +12,16 @@ class AppShapesTest {
 
     @Test
     fun nonGlassMiuix_fillAndBorderShareUpstreamSquircleGeometry() {
-        val fill = AppShapes.resolveContainerShape(ContainerLevel.Card, AppUiStyle.MIUIX, false)
-        val border = AppShapes.resolveBorderedContainerShape(ContainerLevel.Card, AppUiStyle.MIUIX, false)
+        val fill = AppShapes.resolveContainerShape(ContainerLevel.Card, liquidGlassEnabled = false)
+        val border = AppShapes.resolveBorderedContainerShape(ContainerLevel.Card, liquidGlassEnabled = false)
         assertEquals(MiuixContainerShape(16.dp), fill)
         assertEquals(fill, border)
         assertIs<RoundedCornerShape>(
-            AppShapes.resolveContainerShape(ContainerLevel.Card, AppUiStyle.MATERIAL3, false)
-        )
-        assertIs<RoundedCornerShape>(
-            AppShapes.resolveContainerShape(ContainerLevel.Card, AppUiStyle.MIUIX, true)
+            AppShapes.resolveContainerShape(ContainerLevel.Card, liquidGlassEnabled = true)
         )
     }
 
+    // 折叠后圆角表只剩一份，两种 uiStyle 的差异已不存在。
     @Test
     fun nonGlassMiuix_usesRoleCornersWithoutChangingOtherModes() {
         val expected = mapOf(
@@ -33,152 +31,62 @@ class AppShapesTest {
             ContainerLevel.Chip to 10.dp,
         )
         expected.forEach { (role, radius) ->
-            assertEquals(radius, AppShapes.resolveContainerCornerDp(role, AppUiStyle.MIUIX, false))
-            assertEquals(AppShapes.resolveContainerCornerDp(role, AppUiStyle.MATERIAL3),
-                AppShapes.resolveContainerCornerDp(role, AppUiStyle.MATERIAL3, false))
+            assertEquals(radius, AppShapes.resolveContainerCornerDp(role, liquidGlassEnabled = false))
+            assertEquals(radius, AppShapes.resolveContainerCornerDp(role, liquidGlassEnabled = true))
         }
-        assertEquals(12.dp,
-            AppShapes.resolveContainerCornerDp(ContainerLevel.MediaCover, AppUiStyle.MIUIX, true))
     }
 
     @Test
-    fun pillRadius_material3_is28Dp() {
-        val dp = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Pill,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-        assertEquals(28.dp, dp)
+    fun pillRadius_is22Dp() {
+        assertEquals(22.dp, AppShapes.resolveContainerCornerDp(ContainerLevel.Pill, liquidGlassEnabled = false))
+        assertEquals(22.dp, AppShapes.resolveContainerCornerDp(ContainerLevel.Pill, liquidGlassEnabled = true))
     }
 
     @Test
-    fun pillRadius_miuix_is22Dp() {
-        val dp = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Pill,
-            uiStyle = AppUiStyle.MIUIX
-        )
-        assertEquals(22.dp, dp)
+    fun dialogRadius_is32Dp() {
+        assertEquals(32.dp, AppShapes.resolveContainerCornerDp(ContainerLevel.Dialog, liquidGlassEnabled = false))
+        assertEquals(32.dp, AppShapes.resolveContainerCornerDp(ContainerLevel.Dialog, liquidGlassEnabled = true))
     }
 
     @Test
-    fun cardRadius_scalesByStyle() {
-        val material3 = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Card,
-            uiStyle = AppUiStyle.MATERIAL3
+    fun scaledRoleCorners_useTheSingleCornerScale() {
+        // Field 基准 10dp × 1.15 = 11.5dp，Tag 基准 4dp × 1.15 = 4.6dp。
+        assertEquals(
+            11.5f,
+            AppShapes.resolveContainerCornerDp(ContainerLevel.Field, liquidGlassEnabled = true).value,
+            1e-3f,
         )
-        val miuix = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Card,
-            uiStyle = AppUiStyle.MIUIX
+        assertEquals(
+            4.6f,
+            AppShapes.resolveContainerCornerDp(ContainerLevel.Tag, liquidGlassEnabled = true).value,
+            1e-3f,
         )
-        // MATERIAL3 = base * 0.90, Miuix = base * 1.15
-        assertTrue(miuix.value > material3.value, "Miuix card radius should be larger than MATERIAL3")
     }
 
     @Test
     fun prominentCard_isFullyRoundedWhileSheetIsTopRounded() {
         val prominentCard = AppShapes.resolveContainerShape(
             level = ContainerLevel.ProminentCard,
-            uiStyle = AppUiStyle.MATERIAL3
+            liquidGlassEnabled = true,
         )
         val sheet = AppShapes.resolveContainerShape(
             level = ContainerLevel.Sheet,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-
-        assertEquals(RoundedCornerShape(18.dp), prominentCard)
-        assertEquals(RoundedCornerShape(18.dp, 18.dp, 0.dp, 0.dp), sheet)
-    }
-
-    @Test
-    fun dialogRadius_scalesByStyle() {
-        val material3 = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Dialog,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-        val miuix = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Dialog,
-            uiStyle = AppUiStyle.MIUIX
-        )
-        assertTrue(miuix.value > material3.value)
-    }
-
-    @Test
-    fun fieldRadius_scalesByStyle() {
-        val material3 = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Field,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-        val miuix = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Field,
-            uiStyle = AppUiStyle.MIUIX
-        )
-        assertTrue(miuix.value > material3.value)
-    }
-
-    @Test
-    fun tagRadius_scalesByStyle() {
-        val material3 = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Tag,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-        val miuix = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Tag,
-            uiStyle = AppUiStyle.MIUIX
-        )
-        assertTrue(miuix.value > material3.value)
-    }
-
-    @Test
-    fun chipRadius_scalesByStyle() {
-        val material3 = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Chip,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-        val miuix = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Chip,
-            uiStyle = AppUiStyle.MIUIX
-        )
-        assertTrue(miuix.value > material3.value)
-    }
-
-    @Test
-    fun floatingRadius_scalesByStyle() {
-        val material3 = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Floating,
-            uiStyle = AppUiStyle.MATERIAL3
-        )
-        val miuix = AppShapes.resolveContainerCornerDp(
-            level = ContainerLevel.Floating,
-            uiStyle = AppUiStyle.MIUIX
-        )
-        assertTrue(miuix.value > material3.value, "Miuix floating radius should be larger")
-    }
-
-    @Test
-    fun containerShape_usesRoundedCornerShapeForBothStyles() {
-        listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX).forEach { style ->
-            val shape = AppShapes.resolveContainerShape(
-                level = ContainerLevel.Card,
-                uiStyle = style
-            )
-            assertIs<RoundedCornerShape>(shape)
-        }
-    }
-
-    @Test
-    fun sheetContainerShape_isTopRounded() {
-        val shape = AppShapes.resolveContainerShape(
-            level = ContainerLevel.Sheet,
-            uiStyle = AppUiStyle.MATERIAL3
+            liquidGlassEnabled = true,
         ) as RoundedCornerShape
-        // MATERIAL3 Sheet = 20 * 0.90 = 18，仅顶部圆角。
-        assertEquals(RoundedCornerShape(18.dp, 18.dp, 0.dp, 0.dp), shape)
+
+        assertEquals(RoundedCornerShape(20.dp), prominentCard)
+        // Sheet 只有顶部圆角：底部保持直角，两个顶角相等且非零。
+        assertEquals(CornerSize(0.dp), sheet.bottomStart)
+        assertEquals(CornerSize(0.dp), sheet.bottomEnd)
+        assertEquals(sheet.topStart, sheet.topEnd)
+        assertTrue(sheet.topStart != CornerSize(0.dp))
     }
 
     @Test
     fun borderedContainerShape_usesRoundedCornerShape() {
         val shape = AppShapes.resolveBorderedContainerShape(
             level = ContainerLevel.Dialog,
-            uiStyle = AppUiStyle.MIUIX
+            liquidGlassEnabled = true,
         )
         assertIs<RoundedCornerShape>(shape)
     }

@@ -25,7 +25,7 @@ fun AppBadge(
         resolvedContainer, preferredContent, scheme,
     )
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixBadge(
+        AppThemeRenderer.MIUIX -> AppMiuixBadge(
             modifier = modifier,
             containerColor = resolvedContainer,
             contentColor = resolvedContent,

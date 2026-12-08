@@ -35,7 +35,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -63,6 +62,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalConfiguration
+import com.android.bilix.app.core.theme.AppNativeChromeTokens
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
@@ -73,9 +73,6 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.navigationevent.findViewTreeNavigationEventDispatcherOwner
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.resolveAndroidNativeChromeTokens
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults as MiuixBottomSheetDefaults
@@ -149,13 +146,11 @@ internal data class AdaptiveBottomSheetMotionSpec(
 )
 
 fun resolveAdaptiveBottomSheetVisualSpec(
-    uiStyle: AppUiStyle,
     miuixNonGlass: Boolean = false,
 ): AdaptiveBottomSheetVisualSpec {
     val level = if (miuixNonGlass) ContainerLevel.Sheet else ContainerLevel.Pill
     val cornerRadiusDp = AppShapes.resolveContainerCornerDp(
         level = level,
-        uiStyle = uiStyle,
         liquidGlassEnabled = !miuixNonGlass,
     ).value.toInt()
     return AdaptiveBottomSheetVisualSpec(
@@ -165,11 +160,10 @@ fun resolveAdaptiveBottomSheetVisualSpec(
 }
 
 internal fun resolveAdaptiveBottomSheetMotionSpec(
-    uiStyle: AppUiStyle,
     reducedMotion: Boolean = false,
 ): AdaptiveBottomSheetMotionSpec {
     if (reducedMotion) return AdaptiveBottomSheetMotionSpec(120, 90, 120, 90)
-    val tokens = resolveAndroidNativeChromeTokens(uiStyle)
+    val tokens = AppNativeChromeTokens
     return AdaptiveBottomSheetMotionSpec(
         scrimEnterDurationMillis = tokens.motionEmphasizedMillis,
         scrimExitDurationMillis = tokens.expressiveMotionDurationMillis,
@@ -181,45 +175,33 @@ internal fun resolveAdaptiveBottomSheetMotionSpec(
 /** Window-level hosts do not depend on an AdaptiveScaffold overlay host. */
 enum class BottomSheetHost {
     MIUIX_WINDOW,
-    MATERIAL3,
 }
 
-fun resolveBottomSheetHost(uiStyle: AppUiStyle): BottomSheetHost = when (uiStyle) {
-    AppUiStyle.MIUIX -> BottomSheetHost.MIUIX_WINDOW
-    AppUiStyle.MATERIAL3 -> BottomSheetHost.MATERIAL3
-}
+fun resolveBottomSheetHost(): BottomSheetHost = BottomSheetHost.MIUIX_WINDOW
 
-internal fun bottomSheetScrimEnterTransition(
-    uiStyle: AppUiStyle,
-): EnterTransition = fadeIn(
-    AppMotionTokens.resolveBottomSheetFadeEnterSpec(uiStyle)
+internal fun bottomSheetScrimEnterTransition(): EnterTransition = fadeIn(
+    AppMotionTokens.bottomSheetFadeEnterSpec()
 )
 
-internal fun bottomSheetScrimExitTransition(
-    uiStyle: AppUiStyle,
-): ExitTransition = fadeOut(
-    AppMotionTokens.resolveBottomSheetFadeExitSpec(uiStyle)
+internal fun bottomSheetScrimExitTransition(): ExitTransition = fadeOut(
+    AppMotionTokens.bottomSheetFadeExitSpec()
 )
 
-internal fun bottomSheetContentEnterTransition(
-    uiStyle: AppUiStyle,
-): EnterTransition {
+internal fun bottomSheetContentEnterTransition(): EnterTransition {
     return slideInVertically(
         initialOffsetY = { it },
-        animationSpec = AppMotionTokens.resolveBottomSheetSlideSpec(uiStyle)
+        animationSpec = AppMotionTokens.bottomSheetSlideSpec()
     ) + fadeIn(
-        AppMotionTokens.resolveBottomSheetFadeEnterSpec(uiStyle)
+        AppMotionTokens.bottomSheetFadeEnterSpec()
     )
 }
 
-internal fun bottomSheetContentExitTransition(
-    uiStyle: AppUiStyle,
-): ExitTransition {
+internal fun bottomSheetContentExitTransition(): ExitTransition {
     return slideOutVertically(
         targetOffsetY = { it },
-        animationSpec = AppMotionTokens.resolveBottomSheetSlideExitSpec(uiStyle)
+        animationSpec = AppMotionTokens.bottomSheetSlideExitSpec()
     ) + fadeOut(
-        AppMotionTokens.resolveBottomSheetFadeExitSpec<Float>(uiStyle)
+        AppMotionTokens.bottomSheetFadeExitSpec()
     )
 }
 
@@ -293,13 +275,13 @@ private fun appModalSheetBackModifier(
 }
 
 /**
- * Compact windows use the theme's native sheet; wide windows use a centered dialog.
- * Material SheetState controls the Material branch only. Miuix owns its drag/exit state.
+ * Compact windows use the native sheet; wide windows use a centered dialog.
+ * Material SheetState controls the glass sheet host only. Miuix owns its drag/exit state.
  * Hinge-safe presentation keeps the existing region host to avoid spanning a fold.
  * Controlled callers keep this composable mounted when [visible] becomes false;
  * [onDismissRequest] reports completion after native hiding finishes.
- * [useWindowPredictiveBack] opts the MD3 sheet into window-scoped navigation;
- * Miuix and adaptive dialog hosts keep their existing window gesture handling.
+ * [useWindowPredictiveBack] opts the glass sheet host into window-scoped navigation;
+ * Miuix window and adaptive dialog hosts keep their existing window gesture handling.
  */
 enum class AppSheetBackdropPolicy {
     FOLLOW_THEME,
@@ -318,12 +300,10 @@ internal const val APP_SHEET_MIUIX_SUBTLE_BLUR_RADIUS_DP = 12f
 
 /**
  * 解析底部弹窗的底层模糊与玻璃表面策略：
- * - 开启弹窗液态玻璃（Android 13+）：MD3 与 Miuix 原生底部弹窗均叠加玻璃弹窗表面与 24dp 实时背景模糊（合集等 timed-slide 弹窗默认保持背后清晰）。
- * - 纯 Miuix 主题（未开液态玻璃，Android 12+）：底部弹窗保留克制的 12dp 底层微模糊，不改变 Miuix 原生底色与控件。
- * - 纯 MD3 主题（未开液态玻璃）：默认保持原生 MD3 无模糊实色外观。
+ * - 开启弹窗液态玻璃（Android 13+）：叠加玻璃弹窗表面与 24dp 实时背景模糊（合集等 timed-slide 弹窗默认保持背后清晰）。
+ * - 未开液态玻璃（Android 12+）：底部弹窗保留克制的 12dp 底层微模糊，不改变 Miuix 原生底色与控件。
  */
 internal fun resolveAppSheetBackdropSpec(
-    uiStyle: AppUiStyle,
     popupGlassEnabled: Boolean,
     sdkInt: Int,
     backgroundBlurBehind: Boolean,
@@ -338,7 +318,7 @@ internal fun resolveAppSheetBackdropSpec(
             backgroundBlurBehind -> sdkInt >= 31
             useTimedSlideMotion -> false
             glassCapable -> true
-            uiStyle == AppUiStyle.MIUIX && sdkInt >= 31 -> true
+            sdkInt >= 31 -> true
             else -> false
         }
     }
@@ -399,11 +379,8 @@ fun AppModalBottomSheet(
             }
         }
         if (!visible && !retained) return@popupScene
-        val uiStyle = LocalAppUiStyle.current
-        val miuix = uiStyle == AppUiStyle.MIUIX
         val nativeMiuix = isMiuixNonGlassEnabled()
         val backdropSpec = resolveAppSheetBackdropSpec(
-            uiStyle = uiStyle,
             popupGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
             sdkInt = android.os.Build.VERSION.SDK_INT,
             backgroundBlurBehind = backgroundBlurBehind,
@@ -419,8 +396,7 @@ fun AppModalBottomSheet(
         }
         val centered = (presentationOverride ?: layoutSpec.presentation) == AppModalPresentation.CenteredDialog
         val resolvedColor = if (containerColor == MaterialTheme.colorScheme.surface) {
-            if (miuix) MiuixBottomSheetDefaults.backgroundColor()
-            else MaterialTheme.colorScheme.surfaceContainerLow
+            MiuixBottomSheetDefaults.backgroundColor()
         } else containerColor
         val glassWindowMaterial = backdropSpec.useGlassPopupSurface
         val windowColor = if (glassWindowMaterial && blurBehind) {
@@ -498,8 +474,7 @@ fun AppModalBottomSheet(
                 modifier = modifier,
                 shape = shape ?: when {
                     nativeMiuix -> AppShapes.topRounded(MiuixBottomSheetDefaults.cornerRadius)
-                    miuix -> RoundedCornerShape(28.dp)
-                    else -> BottomSheetDefaults.ExpandedShape
+                    else -> RoundedCornerShape(28.dp)
                 },
                 containerColor = windowColor,
                 contentColor = contentColor,
@@ -515,7 +490,7 @@ fun AppModalBottomSheet(
 
         // 液态玻璃的 Miuix 原生 WindowBottomSheet 会先绘制自身手柄，透明色仍会被
         // 库内按 alpha 覆盖为可见色；改走单一玻璃弹窗路径，避免顶部出现两个手柄。
-        if (miuix && hingeSafeRegions == null && !glassWindowMaterial) {
+        if (hingeSafeRegions == null && !glassWindowMaterial) {
             val nativeRadius = if (nativeMiuix) {
                 shape?.miuixWindowCornerRadius(LocalDensity.current, centered)
             } else null
@@ -667,35 +642,20 @@ fun AppModalBottomSheet(
                                 val surfaceContent: @Composable () -> Unit = {
                                     Column(Modifier.then(sheetSurfaceModifier), content = content)
                                 }
-                                if (miuix || glassWindowMaterial) {
-                                    val surfaceShape = shape ?: when {
-                                        hingeBottomSheet && miuix -> AppShapes.topRounded(MiuixBottomSheetDefaults.cornerRadius)
-                                        hingeBottomSheet -> BottomSheetDefaults.ExpandedShape
-                                        nativeMiuix -> MiuixContainerShape(top.yukonga.miuix.kmp.layout.DialogDefaults.CornerRadius)
-                                        miuix -> RoundedCornerShape(28.dp)
-                                        else -> MaterialTheme.shapes.extraLarge
-                                    }
-                                    AppPopupSurface(
-                                        type = if (hingeBottomSheet) AppPopupSurfaceType.SHEET else AppPopupSurfaceType.DIALOG,
-                                        modifier = surfaceModifier,
-                                        shape = surfaceShape,
-                                        containerColor = resolvedColor,
-                                        contentColor = contentColor,
-                                        tonalElevation = if (miuix) 0.dp else tonalElevation,
-                                        content = surfaceContent,
-                                    )
-                                } else {
-                                    Surface(
-                                        modifier = surfaceModifier,
-                                        shape = shape ?: if (hingeBottomSheet) {
-                                            BottomSheetDefaults.ExpandedShape
-                                        } else MaterialTheme.shapes.extraLarge,
-                                        color = resolvedColor,
-                                        contentColor = contentColor,
-                                        tonalElevation = tonalElevation,
-                                        content = surfaceContent,
-                                    )
+                                val surfaceShape = shape ?: when {
+                                    hingeBottomSheet -> AppShapes.topRounded(MiuixBottomSheetDefaults.cornerRadius)
+                                    nativeMiuix -> MiuixContainerShape(top.yukonga.miuix.kmp.layout.DialogDefaults.CornerRadius)
+                                    else -> RoundedCornerShape(28.dp)
                                 }
+                                AppPopupSurface(
+                                    type = if (hingeBottomSheet) AppPopupSurfaceType.SHEET else AppPopupSurfaceType.DIALOG,
+                                    modifier = surfaceModifier,
+                                    shape = surfaceShape,
+                                    containerColor = resolvedColor,
+                                    contentColor = contentColor,
+                                    tonalElevation = 0.dp,
+                                    content = surfaceContent,
+                                )
                             }
                         }
                         if (hingeSafeRegions != null) {
@@ -747,11 +707,7 @@ fun AppModalBottomSheet(
             appModalSheetBackModifier(windowBackState.transitionState, dismissOnBackPress)
         } else Modifier
         val dismissScope = rememberCoroutineScope()
-        val materialSheetShape = shape ?: if (miuix) {
-            AppShapes.topRounded(MiuixBottomSheetDefaults.cornerRadius)
-        } else {
-            BottomSheetDefaults.ExpandedShape
-        }
+        val materialSheetShape = shape ?: AppShapes.topRounded(MiuixBottomSheetDefaults.cornerRadius)
         ModalBottomSheet(
             onDismissRequest = finishDismiss,
             modifier = modifier.then(windowBackModifier),
@@ -846,17 +802,16 @@ data class AppBottomSheetMotion(
 
 @Composable
 fun rememberAppBottomSheetMotion(): AppBottomSheetMotion {
-    val uiStyle = LocalAppUiStyle.current
-    // Only custom overlay consumers use this contract. Native MD3/Miuix window
+    // Only custom overlay consumers use this contract. Native Miuix window
     // sheets above keep their own motion, geometry and theme defaults.
     val reducedMotion = LocalSystemReduceMotion.current || !LocalComponentMotionEnabled.current
-    return remember(uiStyle, reducedMotion) {
-        val motionSpec = resolveAdaptiveBottomSheetMotionSpec(uiStyle, reducedMotion)
+    return remember(reducedMotion) {
+        val motionSpec = resolveAdaptiveBottomSheetMotionSpec(reducedMotion)
         AppBottomSheetMotion(
-            scrimEnter = if (reducedMotion) fadeIn(tween(120)) else bottomSheetScrimEnterTransition(uiStyle),
-            scrimExit = if (reducedMotion) fadeOut(tween(90)) else bottomSheetScrimExitTransition(uiStyle),
-            contentEnter = if (reducedMotion) fadeIn(tween(120)) else bottomSheetContentEnterTransition(uiStyle),
-            contentExit = if (reducedMotion) fadeOut(tween(90)) else bottomSheetContentExitTransition(uiStyle),
+            scrimEnter = if (reducedMotion) fadeIn(tween(120)) else bottomSheetScrimEnterTransition(),
+            scrimExit = if (reducedMotion) fadeOut(tween(90)) else bottomSheetScrimExitTransition(),
+            contentEnter = if (reducedMotion) fadeIn(tween(120)) else bottomSheetContentEnterTransition(),
+            contentExit = if (reducedMotion) fadeOut(tween(90)) else bottomSheetContentExitTransition(),
             scrimEnterDurationMillis = motionSpec.scrimEnterDurationMillis,
             scrimExitDurationMillis = motionSpec.scrimExitDurationMillis,
             contentEnterFadeDurationMillis = motionSpec.contentEnterFadeDurationMillis,

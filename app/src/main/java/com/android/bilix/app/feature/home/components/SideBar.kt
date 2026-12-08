@@ -134,25 +134,6 @@ fun FrostedSideBar(
                 onToggleSidebar = onToggleSidebar,
                 onAccountSwitchClick = onAccountSwitchClick,
             )
-        } else if (
-            com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 &&
-            !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
-            uiSkinDecoration == null && itemColorIndices.isEmpty()
-        ) {
-            MaterialSideBar(
-                currentItem = currentItem,
-                onItemClick = onItemClick,
-                visibleItems = visibleItems,
-                itemLabels = itemLabels,
-                expanded = sidebarExpanded,
-                onExpandedChange = onSidebarExpandedChange,
-                onHomeDoubleTap = onHomeDoubleTap,
-                onDynamicDoubleTap = onDynamicDoubleTap,
-                onToggleSidebar = onToggleSidebar,
-                onAccountSwitchClick = onAccountSwitchClick,
-                firstItemModifier = firstItemModifier,
-                modifier = groupedModifier,
-            )
         } else {
             FrostedSideBarContent(
                 currentItem = currentItem,

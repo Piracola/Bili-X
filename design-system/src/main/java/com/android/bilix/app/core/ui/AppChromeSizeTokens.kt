@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.resolveAndroidNativeChromeTokens
+import com.android.bilix.app.core.theme.AppNativeChromeTokens
 import androidx.compose.ui.unit.dp
 
 object AppChromeSizeTokens {
@@ -33,7 +32,7 @@ object AppChromeSizeTokens {
 }
 
 /**
- * 高频胶囊控件的尺寸基准。
+ * 胶囊控件的尺寸基准。
  *
  * 这里不承载颜色和动画，只约束搜索栏、分段控件、筛选 chip、小操作按钮等
  * 常用 chrome 的尺寸、留白和圆角，避免各页面继续散落相近但不一致的硬编码。
@@ -55,63 +54,24 @@ data class CompactCapsuleChromeSpec(
     val standardGapDp: Int
 )
 
-fun resolveCompactCapsuleChromeSpec(
-    uiStyle: AppUiStyle
-): CompactCapsuleChromeSpec {
-    val chromeTokens = resolveAndroidNativeChromeTokens(uiStyle)
-    val secondarySize = AppChromeSizeTokens.CompactActionHeight.value.toInt()
-    return when (uiStyle) {
-        // primaryCornerRadius must stay well below height/2 or search/filter bars
-        // become full sausages (same failure mode as 48dp TabRow + 22–28dp Pill).
-        AppUiStyle.MIUIX -> {
-            val primaryHeight = 44
-            CompactCapsuleChromeSpec(
-                primaryHeightDp = primaryHeight,
-                secondaryButtonSizeDp = secondarySize,
-                chipHeightDp = 32,
-                compactChipHeightDp = 28,
-                primaryCornerRadiusDp = minOf(
-                    chromeTokens.containerCornerRadiusDp, // 20
-                    (primaryHeight * 0.3f).toInt(),
-                ),
-                secondaryButtonCornerRadiusDp = minOf(
-                    chromeTokens.containerCornerRadiusDp,
-                    (secondarySize * 0.3f).toInt(),
-                ),
-                chipCornerRadiusDp = minOf(16, (32 * 0.3f).toInt()), // 9 → keep 9
-                compactChipCornerRadiusDp = minOf(14, (28 * 0.3f).toInt()),
-                iconSizeDp = 20,
-                smallIconSizeDp = 16,
-                inputHorizontalPaddingDp = 14,
-                chipHorizontalPaddingDp = 12,
-                compactChipHorizontalPaddingDp = 10,
-                standardGapDp = 8
-            )
-        }
-        AppUiStyle.MATERIAL3 -> {
-            val primaryHeight = 48
-            CompactCapsuleChromeSpec(
-                primaryHeightDp = primaryHeight,
-                secondaryButtonSizeDp = secondarySize,
-                chipHeightDp = 32,
-                compactChipHeightDp = 28,
-                primaryCornerRadiusDp = minOf(
-                    chromeTokens.containerCornerRadiusDp, // 24
-                    (primaryHeight * 0.3f).toInt(),
-                ),
-                secondaryButtonCornerRadiusDp = minOf(
-                    chromeTokens.containerCornerRadiusDp,
-                    (secondarySize * 0.3f).toInt(),
-                ),
-                chipCornerRadiusDp = 8,
-                compactChipCornerRadiusDp = 8,
-                iconSizeDp = 24,
-                smallIconSizeDp = 18,
-                inputHorizontalPaddingDp = 16,
-                chipHorizontalPaddingDp = 16,
-                compactChipHorizontalPaddingDp = 12,
-                standardGapDp = 12
-            )
-        }
-    }
-}
+/**
+ * 全应用唯一的胶囊 chrome 基准。
+ * primaryCornerRadius must stay well below height/2 or search/filter bars
+ * become full sausages (same failure mode as 48dp TabRow + 22–28dp Pill).
+ */
+val AppCompactCapsuleChrome = CompactCapsuleChromeSpec(
+    primaryHeightDp = 44,
+    secondaryButtonSizeDp = AppChromeSizeTokens.CompactActionHeight.value.toInt(),
+    chipHeightDp = 32,
+    compactChipHeightDp = 28,
+    primaryCornerRadiusDp = minOf(AppNativeChromeTokens.containerCornerRadiusDp, (44 * 0.3f).toInt()),
+    secondaryButtonCornerRadiusDp = minOf(AppNativeChromeTokens.containerCornerRadiusDp, (40 * 0.3f).toInt()),
+    chipCornerRadiusDp = minOf(16, (32 * 0.3f).toInt()), // 9 → keep 9
+    compactChipCornerRadiusDp = minOf(14, (28 * 0.3f).toInt()),
+    iconSizeDp = 20,
+    smallIconSizeDp = 16,
+    inputHorizontalPaddingDp = 14,
+    chipHorizontalPaddingDp = 12,
+    compactChipHorizontalPaddingDp = 10,
+    standardGapDp = 8
+)

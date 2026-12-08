@@ -138,7 +138,6 @@ internal fun AppFloatingSelectionToolbar(
             AppSurface(
                 shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 6.dp,
             shadowElevation = 8.dp,
             border = BorderStroke(
                 width = 0.5.dp,

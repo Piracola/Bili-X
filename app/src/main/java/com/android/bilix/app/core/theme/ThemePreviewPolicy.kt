@@ -42,7 +42,7 @@ internal fun resolveThemePreviewPalette(
 ): AppThemePalette {
     val base = createBiliPaiStyleColorScheme(
         seed, darkTheme, configuration.amoledDarkTheme, style, spec,
-        uiStyle = configuration.uiStyle, colorContrast = contrast, seedPaletteStyle = seedStyle,
+        colorContrast = contrast, seedPaletteStyle = seedStyle,
         dynamicBaseScheme = if (configuration.source == Md3ColorSource.FOLLOW_WALLPAPER) {
             if (darkTheme) configuration.wallpaperSchemes.dark else configuration.wallpaperSchemes.light
         } else null,
@@ -52,10 +52,10 @@ internal fun resolveThemePreviewPalette(
         .let { if (configuration.syncControlAccentToSeed) syncThemeRoleControlAccent(it, formatMd3CustomColorHex(seed)) else it }
     val configured = resolveConfiguredMaterialScheme(
         base, overrides, darkTheme, style, spec, contrast, seedStyle,
-        configuration.source, seed, configuration.liquidGlassEnabled, configuration.uiStyle,
+        configuration.source, seed,
     )
     return resolveAppThemeEndpointPalette(
-        configured, configuration.uiStyle, configuration.source, darkTheme,
+        configured, configuration.source, darkTheme,
         amoledDarkTheme = configuration.amoledDarkTheme,
         wallpaperOverrides = configuration.wallpaperOverrides,
         customSeed = seed, roleOverrides = overrides,

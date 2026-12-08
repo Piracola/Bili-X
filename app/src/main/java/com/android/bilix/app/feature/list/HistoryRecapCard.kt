@@ -125,7 +125,6 @@ private fun HistoryRecapCardContent(
         modifier = modifier,
         shape = AppShapes.container(ContainerLevel.Card),
         color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

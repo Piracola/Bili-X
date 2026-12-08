@@ -106,12 +106,7 @@ fun LongPressSpeedPreferenceControl(
                 }
             }
             if (useGlassAnchorMenu) {
-                val valueTextStyle = if (
-                    com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MIUIX ||
-                    com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle() == com.android.bilix.app.core.ui.AppListItemStyle.NATIVE
-                ) {
-                    MaterialTheme.typography.bodySmall
-                } else MaterialTheme.typography.bodyMedium
+                val valueTextStyle = MaterialTheme.typography.bodySmall
                 val valueTint = com.android.bilix.app.core.ui.AppContentColors.secondaryText()
                 AppGlassMenuAnchor(
                     onOpen = { glassMenuExpanded = true },

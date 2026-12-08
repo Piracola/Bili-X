@@ -12,8 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.CommentWindowNavigation
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -91,7 +89,6 @@ fun SubReplySheet(
             }
         }
         val panelColor = rememberVideoCommentAppearance().panelColor
-        val useMiuixSheet = LocalAppUiStyle.current == AppUiStyle.MIUIX
         com.android.bilix.app.core.ui.AppModalBottomSheet(
             onDismissRequest = onDismiss,
             dismissOnBackPress = false,
@@ -102,10 +99,10 @@ fun SubReplySheet(
             // Miuix WindowBottomSheet 内部按 wrapContentHeight + heightIn(max = windowHeight - topInset) 贴底排版；
             // 若在外层 modifier 施加 fillMaxHeight，会把受限面板在全屏高度内垂直居中，导致顶部侵占状态栏且底部露出半个状态栏高度。
             sheetSurfaceModifier = sheetSurfaceModifier
-                .then(if (useMiuixSheet) Modifier.fillMaxHeight(maxHeightFraction) else Modifier)
+                .fillMaxHeight(maxHeightFraction)
                 .background(panelColor)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
-            modifier = (if (useMiuixSheet) Modifier else Modifier.fillMaxHeight(maxHeightFraction))
+            modifier = Modifier
                 .then(threadDrag.containerModifier)
                 .graphicsLayer {
                     translationY = threadDrag.offsetPx.value +

@@ -70,7 +70,7 @@ internal fun DanmakuSettingsPanelHost(
         }) return
     val offset = remember { mutableFloatStateOf(1f) }
     val reduceMotion = rememberSystemReduceMotion() || !LocalComponentMotionEnabled.current
-    val motion = if (reduceMotion) snap<Float>() else AppMotionTokens.resolveBottomSheetSlideSpec<Float>(uiStyle)
+    val motion = if (reduceMotion) snap<Float>() else AppMotionTokens.bottomSheetSlideSpec<Float>()
     var gestureStart by remember { mutableFloatStateOf(0f) }
     var closing by remember { mutableStateOf(false) }
     var settlement by remember { mutableStateOf<Job?>(null) }

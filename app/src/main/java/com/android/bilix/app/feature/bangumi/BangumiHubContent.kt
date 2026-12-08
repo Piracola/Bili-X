@@ -84,8 +84,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.AdaptivePullToRefreshBox
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
@@ -556,7 +554,6 @@ private fun TimelineSection(
     val today = state.days.firstOrNull { it.isToday == 1 } ?: state.days.firstOrNull()
     var selectedDate by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedDay = state.days.firstOrNull { it.date == selectedDate } ?: today
-    val uiStyle = LocalAppUiStyle.current
     val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         AppText("追番时间表", style = MaterialTheme.typography.titleMedium)
@@ -565,7 +562,7 @@ private fun TimelineSection(
             state.error != null && state.days.isEmpty() -> InlineError(state.error, onRetry)
             selectedDay == null -> Unit
             else -> {
-                val timelineDayMinWidth = if (liquidGlassEnabled || uiStyle == AppUiStyle.MATERIAL3) {
+                val timelineDayMinWidth = if (liquidGlassEnabled) {
                     AppChromeSizeTokens.MinimumTouchTarget
                 } else {
                     112.dp
@@ -809,10 +806,7 @@ private fun IndexFilterRow(
         )
         if (selectedChoice != null) {
             val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
-            val filterChoiceMinWidth = if (
-                liquidGlassEnabled ||
-                LocalAppUiStyle.current == AppUiStyle.MATERIAL3
-            ) {
+            val filterChoiceMinWidth = if (liquidGlassEnabled) {
                 AppChromeSizeTokens.MinimumTouchTarget
             } else 88.dp
             val choiceOptions = remember(group, liquidGlassEnabled) {
@@ -1023,7 +1017,6 @@ private fun FollowBatchBar(
 ) {
     AppSurface(
         color = AppSurfaceTokens.surfaceContainerHigh(),
-        tonalElevation = 4.dp,
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding(),
@@ -1080,13 +1073,8 @@ private fun BangumiSearchContent(
         val categoryOptions = remember(categories) {
             categories.map { category -> AppSegmentOption(category, category.label) }
         }
-        val uiStyle = LocalAppUiStyle.current
-        val searchCategoryMinWidth = if (uiStyle == AppUiStyle.MATERIAL3) {
-            AppChromeSizeTokens.MinimumTouchTarget
-        } else {
-            104.dp
-        }
-        val searchTabHorizontalPadding = if (uiStyle == AppUiStyle.MATERIAL3) 0.dp else 12.dp
+        val searchCategoryMinWidth = 104.dp
+        val searchTabHorizontalPadding = 12.dp
         AppThemeAdaptiveTabRow(
             // Glass indicator fills the measured slot; native geometry keeps its defaults.
             liquidGlassAdaptIndicatorToLabel = !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled,

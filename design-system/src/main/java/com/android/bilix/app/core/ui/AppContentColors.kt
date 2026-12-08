@@ -84,7 +84,7 @@ private val LocalAppContentPalette = staticCompositionLocalOf<AppContentPalette?
 @Composable
 fun ProvideAppContentColors(
     nativeInteractionColors: Boolean = nativeInteractionColorsEnabled(),
-    miuixContentColors: Boolean = com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MIUIX,
+    miuixContentColors: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     // 主题可在运行时配置 Provider 外层组合，材质边界由主题显式传入。

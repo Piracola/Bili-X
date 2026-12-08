@@ -19,13 +19,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.android.bilix.app.core.ui.components.AppIconButton
-import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextField
 import androidx.compose.runtime.Composable
@@ -205,21 +203,7 @@ fun SettingsShareScreen(
 
             item {
                 AppPreferenceSectionTitle("操作")
-                if (com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
-                    MaterialSettingsTransferActions(
-                        enabled = !uiState.isBusy && persistedIncludeDeviceDebug != null,
-                        onExport = {
-                            exportLauncher.launch(buildSettingsShareFileName(
-                                appVersion = BuildConfig.VERSION_NAME,
-                                epochMs = System.currentTimeMillis(),
-                            ))
-                        },
-                        onShare = { viewModel.prepareShare() },
-                        onImport = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
-                        onSave = { profileName = ""; showSaveProfileDialog = true },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                } else                 AppPreferenceGroup {
+                AppPreferenceGroup {
                     AppPreference(
                         icon = rememberSettingsVector(R.drawable.ph_download_simple_24, R.drawable.ms_download_fill_24),
                         title = "导出到文件",
@@ -264,28 +248,18 @@ fun SettingsShareScreen(
             item {
                 AppPreferenceSectionTitle("本机保存的设置")
                 AppPreferenceGroup {
-                    if (com.android.bilix.app.core.theme.LocalAppUiStyle.current != com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
-                        AppPreference(
-                            icon = rememberSettingsVector(R.drawable.ph_archive_24, R.drawable.ms_download_fill_24),
-                            title = "保存当前配置",
-                            subtitle = "自定义名称，保存后可一键恢复",
-                            onClick = {
-                                profileName = ""
-                                showSaveProfileDialog = true
-                            },
-                            iconTint = AppContentColors.secondaryText(),
-                        )
-                    }
-                    if (com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 && uiState.savedProfiles.isEmpty()) {
-                        com.android.bilix.app.core.ui.components.AppText(
-                            "暂无保存的配置，可使用上方按钮保存。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppContentColors.secondaryText(),
-                            modifier = Modifier.padding(16.dp),
-                        )
-                    }
+                    AppPreference(
+                        icon = rememberSettingsVector(R.drawable.ph_archive_24, R.drawable.ms_download_fill_24),
+                        title = "保存当前配置",
+                        subtitle = "自定义名称，保存后可一键恢复",
+                        onClick = {
+                            profileName = ""
+                            showSaveProfileDialog = true
+                        },
+                        iconTint = AppContentColors.secondaryText(),
+                    )
                     uiState.savedProfiles.forEachIndexed { index, profile ->
-                        if (index > 0 || com.android.bilix.app.core.theme.LocalAppUiStyle.current != com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
+                        if (index > 0) {
                             AppPreferenceDivider(startIndent = 66.dp)
                         }
                         AppPreference(
