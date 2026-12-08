@@ -8,8 +8,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppPreferenceIconPalette
 import com.android.bilix.app.core.ui.components.preferenceIconColorForKey
@@ -47,13 +45,7 @@ private val settingsFunctionIconColors: Map<String, Color> by lazy {
 }
 
 @Composable
-internal fun settingsIconColors(): Map<String, Color>? =
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX ||
-        com.android.bilix.app.core.ui.LocalAppIconStyle.current in setOf(
-            com.android.bilix.app.core.ui.AppIconStyle.SOFT_COLORFUL,
-            com.android.bilix.app.core.ui.AppIconStyle.VIVID_COLORFUL,
-        )
-    ) settingsFunctionIconColors else null
+internal fun settingsIconColors(): Map<String, Color>? = settingsFunctionIconColors
 
 /** Also works for dialogs composed beside the page scaffold and the tablet sidebar. */
 @Composable
@@ -66,8 +58,7 @@ internal fun SettingsFunctionIcon(
     tint: Color = AppContentColors.primaryText(),
     nativeSize: Dp = 24.dp,
 ) {
-    // Miuix opts in by default; explicit colorful choices also opt MD3 in. Both
-    // glass states share icon geometry. AUTO retains native MD3 defaults.
+    // Always uses the Miuix entry palette; both glass states share icon geometry.
     CompositionLocalProvider(LocalAppPreferenceIconColors provides settingsIconColors()) {
         AppPreferenceLeadingIcon(
             title = title,

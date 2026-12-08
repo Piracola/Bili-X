@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.android.bilix.app.R
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.feature.home.components.HomeTopChromeRenderMode
 import com.android.bilix.app.feature.home.components.LocalLiquidGlassRenderConfig
@@ -84,7 +83,7 @@ fun SearchTopBar(
     verticalPaddingDp: Int = SEARCH_TOP_BAR_VERTICAL_PADDING_DP,
     onInputBoundsChanged: ((Rect) -> Unit)? = null,
 ) {
-    val componentSpacing = resolveSearchComponentSpacingSpec(LocalAppUiStyle.current)
+    val componentSpacing = resolveSearchComponentSpacingSpec()
     val topChromePolicy = rememberAppTopChromePolicy()
     val chromeSpec = remember(topChromePolicy) { resolveSearchChromeVisualSpec(topChromePolicy) }
     val inputHeightDp = rememberSearchInputHeightDp(chromeSpec.inputHeightDp)

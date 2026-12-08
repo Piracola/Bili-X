@@ -4,8 +4,6 @@ import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppSpacingTokens
 
@@ -47,7 +45,6 @@ import coil3.compose.AsyncImage
 import com.android.bilix.app.R
 import com.android.bilix.app.core.ui.animation.entrance
 import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.adaptiveSquircleBackground
 import com.android.bilix.app.core.ui.AppSemanticAccentRole
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
@@ -113,11 +110,7 @@ internal fun SettingsCardGroup(
     content: @Composable ColumnScope.() -> Unit
 ) {
     SettingsGroup(
-        presentation = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-            AppPreferenceGroupPresentation.CARD
-        } else {
-            AppPreferenceGroupPresentation.FLAT
-        },
+        presentation = AppPreferenceGroupPresentation.CARD,
     ) {
         content()
     }
@@ -238,7 +231,6 @@ internal fun SettingsRootCategoryListSection(
 ) {
     val context = LocalContext.current
     val themeConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
-    val uiStyle = com.android.bilix.app.core.theme.LocalAppUiStyle.current
     val sleepFadeEnabled by remember(context) {
         com.android.bilix.app.core.store.SettingsManager.getSleepTimerFadeOutEnabled(context)
     }.collectAsStateWithLifecycle(
@@ -287,7 +279,7 @@ internal fun SettingsRootCategoryListSection(
             } else {
                 when (category) {
                     SettingsRootCategory.APPEARANCE_THEME -> resolveAppearanceCategoryHighlightSubtitle(
-                        uiStyleLabel = if (uiStyle == com.android.bilix.app.core.theme.AppUiStyle.MIUIX) "Miuix" else "Material 3",
+                        uiStyleLabel = "Miuix",
                         liquidGlassEnabled = themeConfig.liquidGlassEnabled,
                         dynamicColorEnabled = dynamicColorEnabled,
                         amoledDarkEnabled = darkThemeStyle == com.android.bilix.app.feature.settings.DarkThemeStyle.AMOLED,
@@ -320,8 +312,6 @@ internal fun SettingsRootCategoryListSection(
                     iconColorKey = category.title,
                     icon = visual.icon,
                     iconPainter = visual.iconResId?.let { painterResource(id = it) },
-                    iconTint = siblingTints[index],
-                    iconSizeDp = visual.iconSizeDp,
                     onClick = open,
                     contentModifier = contentModifier,
                 )
@@ -334,8 +324,6 @@ internal fun SettingsRootCategoryListSection(
                 subtitle = settingsDestinationCopy(SettingsSearchTarget.DONATE).summary,
                 icon = donateVisual.icon,
                 iconPainter = donateVisual.iconResId?.let { painterResource(id = it) },
-                iconTint = siblingTints.last(),
-                iconSizeDp = donateVisual.iconSizeDp,
                 onClick = onDonateClick,
             )
         }
@@ -355,7 +343,7 @@ private fun SettingsCategoryContainerOrigin(
         onClick = onClick,
         first = first,
         last = false,
-        flatGroup = LocalAppUiStyle.current != AppUiStyle.MIUIX,
+        flatGroup = false,
         content = content,
     )
 }
@@ -367,15 +355,11 @@ private fun SettingsRootCategoryRow(
     iconColorKey: String = title,
     icon: ImageVector?,
     iconPainter: androidx.compose.ui.graphics.painter.Painter?,
-    iconTint: Color,
-    iconSizeDp: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
 ) {
     val visualSpec = resolveSettingsVisualSpec()
-    val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(iconTint)
-    val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -388,30 +372,7 @@ private fun SettingsRootCategoryRow(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-            SettingsFunctionIcon(title = iconColorKey, imageVector = icon, painter = iconPainter)
-        } else Box(
-            modifier = Modifier
-                .size(visualSpec.categoryIconBubbleSize)
-                .clip(AppShapes.container(ContainerLevel.Field))
-                .background(effectiveIconTint),
-            contentAlignment = Alignment.Center,
-        ) {
-            when {
-                iconPainter != null -> AppIcon(
-                    painter = iconPainter,
-                    contentDescription = null,
-                    tint = iconContentColor,
-                    modifier = Modifier.size(iconSizeDp.dp),
-                )
-                icon != null -> AppIcon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconContentColor,
-                    modifier = Modifier.size(iconSizeDp.dp),
-                )
-            }
-        }
+        SettingsFunctionIcon(title = iconColorKey, imageVector = icon, painter = iconPainter)
         Spacer(modifier = Modifier.width(14.dp))
         AppPreferenceRowContent(
             title = title,
@@ -848,11 +809,7 @@ private fun SettingsAboutCategoryContent(
                         iconTint = AppContentColors.secondaryText(),
                     )
                 }
-                if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                } else {
-                    SettingsAdaptiveDivider()
-                }
+                Spacer(modifier = Modifier.height(12.dp))
                 SettingsCardGroup {
                     SettingsItemAnchor("diagnostics.foldable_unfold_diagnostics") {
                         SettingClickableItem(
@@ -864,11 +821,7 @@ private fun SettingsAboutCategoryContent(
                         )
                     }
                 }
-                if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                } else {
-                    SettingsAdaptiveDivider()
-                }
+                Spacer(modifier = Modifier.height(12.dp))
                 PerformanceCaptureSection(
                     onOpenMemory = actions.onProcessMemoryClick,
                     onOpenHistory = actions.onPerformanceHistoryClick,
@@ -975,11 +928,10 @@ private fun SettingsAboutCategoryContent(
             SettingsCardGroup {
                 SettingClickableItem(
                     icon = rememberSettingsSemanticIcon(
-                        if (LocalAppUiStyle.current == AppUiStyle.MIUIX) SettingsIconRole.APPEARANCE
-                        else SettingsIconRole.ABOUT_CARD_SHAPE,
+                        SettingsIconRole.APPEARANCE,
                     ),
-                    title = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) "自定义背景" else "自定义卡片形状",
-                    subtitle = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) "调整关于页渐变与柔光" else "调整关于页卡片的四角形状",
+                    title = "自定义背景",
+                    subtitle = "调整关于页渐变与柔光",
                     onClick = onHeaderAppearanceClick,
                 )
             }
@@ -1160,9 +1112,7 @@ fun FeedApiSection(
     onDynamicTabOrderChange: (List<String>) -> Unit,
 ) {
     ContentDisplayPreferences()
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
-    }
+    Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
     val siblingTints = rememberSettingsSiblingIconTints(10, paletteOffset = 1)
     val feedIcon = rememberSettingsSemanticIcon(SettingsIconRole.FEED_API)
     val refreshIcon = rememberSettingsSemanticIcon(SettingsIconRole.REFRESH_COUNT)
@@ -1267,7 +1217,6 @@ fun FeedApiSection(
             onTabVisibilityChange = onDynamicTabVisibilityChange,
             tabOrder = dynamicTabOrder,
             onTabOrderChange = onDynamicTabOrderChange,
-            iconTint = siblingTints[7]
         )
     }
 }
@@ -1278,14 +1227,10 @@ private fun FeedDynamicTabVisibilityItem(
     visibleTabIds: Set<String>,
     onTabVisibilityChange: (String) -> Unit,
     tabOrder: List<String>,
-    onTabOrderChange: (List<String>) -> Unit,
-    iconTint: Color
+    onTabOrderChange: (List<String>) -> Unit
 ) {
     val listCapabilities = rememberAdaptiveListVisualCapabilities()
-    val visualSpec = listCapabilities.componentSpec
     val rowSpec = listCapabilities.rowSpec
-    val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(iconTint)
-    val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1296,27 +1241,10 @@ private fun FeedDynamicTabVisibilityItem(
     ) {
         // 图标与文字列竖向居中统一：原来是 Top，文字行会被钉在图标上沿之外。
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-                SettingsFunctionIcon(
-                    title = "动态分类",
-                    imageVector = icon,
-                )
-            } else Box(
-                modifier = Modifier
-                    .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
-                    .adaptiveSquircleBackground(
-                        color = effectiveIconTint,
-                        cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(
-                    icon,
-                    contentDescription = null,
-                    tint = iconContentColor,
-                    modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp))
-                )
-            }
+            SettingsFunctionIcon(
+                title = "动态分类",
+                imageVector = icon,
+            )
             Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
             AppPreferenceRowContent(
                 title = "动态分类",
@@ -1923,7 +1851,6 @@ private fun DiagnosticsSection(
 ) {
     val siblingTints = rememberSettingsSiblingIconTints(2, paletteOffset = 5)
     val exportLogsVisual = rememberSettingsEntryVisual(SettingsSearchTarget.EXPORT_LOGS)
-    val useMd3ExportLogsDescription = LocalAppUiStyle.current == AppUiStyle.MATERIAL3
     val exportLogsDescription = "默认导出崩溃摘要，详细错误记录需另选"
     var showEnhancedDiagnosticConsent by remember { mutableStateOf(false) }
 
@@ -1950,8 +1877,8 @@ private fun DiagnosticsSection(
             icon = exportLogsVisual.icon,
             iconPainter = exportLogsVisual.iconResId?.let { painterResource(id = it) },
             title = settingsDestinationCopy(SettingsSearchTarget.EXPORT_LOGS).title,
-            subtitle = exportLogsDescription.takeIf { useMd3ExportLogsDescription },
-            value = exportLogsDescription.takeUnless { useMd3ExportLogsDescription },
+            subtitle = null,
+            value = exportLogsDescription,
             onClick = onExportLogsClick,
             iconTint = siblingTints[1],
         )
@@ -2254,24 +2181,14 @@ fun AboutSection(
         )
     }
 
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        MiuixAboutOverview(
-            versionName = versionName,
-            appIconRes = appIconRes,
-            versionHint = versionHint,
-            onVersionClick = onVersionClick,
-            modifier = Modifier.fillMaxWidth(),
-            onHeroHeightChanged = onMiuixHeroHeightChanged,
-        )
-    } else {
-        MaterialAboutOverview(
-            versionName = versionName,
-            appIconRes = appIconRes,
-            versionHint = versionHint,
-            onVersionClick = onVersionClick,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    MiuixAboutOverview(
+        versionName = versionName,
+        appIconRes = appIconRes,
+        versionHint = versionHint,
+        onVersionClick = onVersionClick,
+        modifier = Modifier.fillMaxWidth(),
+        onHeroHeightChanged = onMiuixHeroHeightChanged,
+    )
     Spacer(modifier = Modifier.height(12.dp))
 
     afterOverview?.invoke()

@@ -1,32 +1,33 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AdaptiveBottomSheetPolicyTest {
+    // 折叠后弹层规格只剩玻璃开关一条分叉，uiStyle 参数已不存在。
     @Test
-    fun `material3 style uses material drag handle and material corner radius`() {
-        val spec = resolveAdaptiveBottomSheetVisualSpec(AppUiStyle.MATERIAL3)
+    fun `sheet visual spec keeps material drag handle across glass modes`() {
+        val nonGlass = resolveAdaptiveBottomSheetVisualSpec(miuixNonGlass = true)
+        val glass = resolveAdaptiveBottomSheetVisualSpec(miuixNonGlass = false)
 
-        assertEquals(28, spec.cornerRadiusDp)
-        assertTrue(spec.useMaterialDragHandle)
+        assertTrue(nonGlass.useMaterialDragHandle)
+        assertTrue(glass.useMaterialDragHandle)
+        // 玻璃弹层使用胶囊档位 22dp；非玻璃沿用 Miuix 原生 sheet 圆角。
+        assertEquals(22, glass.cornerRadiusDp)
+        assertEquals(
+            AppShapes.resolveContainerCornerDp(
+                level = ContainerLevel.Sheet,
+                liquidGlassEnabled = false,
+            ).value.toInt(),
+            nonGlass.cornerRadiusDp,
+        )
     }
 
     @Test
-    fun `miuix style uses native drag handle and miuix corner radius`() {
-        val spec = resolveAdaptiveBottomSheetVisualSpec(AppUiStyle.MIUIX)
-
-        // 两值风格统一使用胶囊圆角（MIUIX 22 / MATERIAL3 28）。
-        assertEquals(22, spec.cornerRadiusDp)
-        assertTrue(spec.useMaterialDragHandle)
-    }
-
-    @Test
-    fun `miuix style uses softer sheet motion`() {
-        val spec = resolveAdaptiveBottomSheetMotionSpec(AppUiStyle.MIUIX)
+    fun `default sheet motion keeps enter slower than exit`() {
+        val spec = resolveAdaptiveBottomSheetMotionSpec()
 
         assertEquals(240, spec.scrimEnterDurationMillis)
         assertEquals(180, spec.scrimExitDurationMillis)
@@ -35,22 +36,13 @@ class AdaptiveBottomSheetPolicyTest {
     }
 
     @Test
-    fun `material3 style keeps sheet dismiss faster than enter`() {
-        val spec = resolveAdaptiveBottomSheetMotionSpec(AppUiStyle.MATERIAL3)
+    fun `reduced custom sheet motion uses brief consistent fades`() {
+        val spec = resolveAdaptiveBottomSheetMotionSpec(reducedMotion = true)
 
-        assertTrue(spec.scrimExitDurationMillis < spec.scrimEnterDurationMillis)
-        assertTrue(spec.contentExitFadeDurationMillis < spec.contentEnterFadeDurationMillis)
-    }
-
-    @Test
-    fun `reduced custom sheet motion uses brief consistent fades for both themes`() {
-        listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX).forEach { style ->
-            val spec = resolveAdaptiveBottomSheetMotionSpec(style, reducedMotion = true)
-            assertEquals(120, spec.scrimEnterDurationMillis)
-            assertEquals(120, spec.contentEnterFadeDurationMillis)
-            assertEquals(90, spec.scrimExitDurationMillis)
-            assertEquals(90, spec.contentExitFadeDurationMillis)
-        }
+        assertEquals(120, spec.scrimEnterDurationMillis)
+        assertEquals(120, spec.contentEnterFadeDurationMillis)
+        assertEquals(90, spec.scrimExitDurationMillis)
+        assertEquals(90, spec.contentExitFadeDurationMillis)
     }
 
     @Test
@@ -63,23 +55,11 @@ class AdaptiveBottomSheetPolicyTest {
         assertEquals(AppModalPresentation.CenteredDialog, tablet.presentation)
         assertEquals(420, tablet.maxWidthDp)
         assertEquals(640, glassTablet.maxWidthDp)
-
-        val nonGlassVisual = resolveAdaptiveBottomSheetVisualSpec(
-            uiStyle = AppUiStyle.MIUIX,
-            miuixNonGlass = true,
-        )
-        val glassVisual = resolveAdaptiveBottomSheetVisualSpec(
-            uiStyle = AppUiStyle.MIUIX,
-            miuixNonGlass = false,
-        )
-        assertEquals(28, nonGlassVisual.cornerRadiusDp)
-        assertEquals(22, glassVisual.cornerRadiusDp)
     }
 
     @Test
-    fun `host contract resolves miuix to window host and material3 to material host`() {
-        assertEquals(BottomSheetHost.MIUIX_WINDOW, resolveBottomSheetHost(AppUiStyle.MIUIX))
-        assertEquals(BottomSheetHost.MATERIAL3, resolveBottomSheetHost(AppUiStyle.MATERIAL3))
+    fun `window host is the only sheet host`() {
+        assertEquals(BottomSheetHost.MIUIX_WINDOW, resolveBottomSheetHost())
     }
 
     @Test
@@ -119,29 +99,17 @@ class AdaptiveBottomSheetPolicyTest {
     }
 
     @Test
-    fun `sheet backdrop policy applies glass blur for both themes and subtle blur for non-glass miuix`() {
-        val glassMd3 = resolveAppSheetBackdropSpec(
-            uiStyle = AppUiStyle.MATERIAL3,
+    fun `sheet backdrop policy applies glass blur and subtle blur for non-glass miuix`() {
+        val glass = resolveAppSheetBackdropSpec(
             popupGlassEnabled = true,
             sdkInt = 33,
             backgroundBlurBehind = false,
         )
-        assertTrue(glassMd3.blurBehind)
-        assertEquals(APP_SHEET_GLASS_BLUR_RADIUS_DP, glassMd3.blurRadiusDp)
-        assertTrue(glassMd3.useGlassPopupSurface)
-
-        val glassMiuix = resolveAppSheetBackdropSpec(
-            uiStyle = AppUiStyle.MIUIX,
-            popupGlassEnabled = true,
-            sdkInt = 33,
-            backgroundBlurBehind = false,
-        )
-        assertTrue(glassMiuix.blurBehind)
-        assertEquals(APP_SHEET_GLASS_BLUR_RADIUS_DP, glassMiuix.blurRadiusDp)
-        assertTrue(glassMiuix.useGlassPopupSurface)
+        assertTrue(glass.blurBehind)
+        assertEquals(APP_SHEET_GLASS_BLUR_RADIUS_DP, glass.blurRadiusDp)
+        assertTrue(glass.useGlassPopupSurface)
 
         val collectionTimedSlide = resolveAppSheetBackdropSpec(
-            uiStyle = AppUiStyle.MIUIX,
             popupGlassEnabled = true,
             sdkInt = 33,
             backgroundBlurBehind = false,
@@ -151,7 +119,6 @@ class AdaptiveBottomSheetPolicyTest {
         assertTrue(collectionTimedSlide.useGlassPopupSurface)
 
         val pureMiuix = resolveAppSheetBackdropSpec(
-            uiStyle = AppUiStyle.MIUIX,
             popupGlassEnabled = false,
             sdkInt = 33,
             backgroundBlurBehind = false,
@@ -160,18 +127,7 @@ class AdaptiveBottomSheetPolicyTest {
         assertEquals(APP_SHEET_MIUIX_SUBTLE_BLUR_RADIUS_DP, pureMiuix.blurRadiusDp)
         assertFalse(pureMiuix.useGlassPopupSurface)
 
-        val pureMd3 = resolveAppSheetBackdropSpec(
-            uiStyle = AppUiStyle.MATERIAL3,
-            popupGlassEnabled = false,
-            sdkInt = 33,
-            backgroundBlurBehind = false,
-        )
-        assertFalse(pureMd3.blurBehind)
-        assertEquals(0f, pureMd3.blurRadiusDp)
-        assertFalse(pureMd3.useGlassPopupSurface)
-
         val forceSharp = resolveAppSheetBackdropSpec(
-            uiStyle = AppUiStyle.MIUIX,
             popupGlassEnabled = true,
             sdkInt = 33,
             backgroundBlurBehind = true,

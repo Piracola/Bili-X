@@ -17,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import top.yukonga.miuix.kmp.basic.ColorPicker
 import top.yukonga.miuix.kmp.basic.HsvHueSlider
 import top.yukonga.miuix.kmp.basic.HsvSaturationSlider
@@ -43,7 +41,7 @@ fun AppColorPicker(
         }
     }
     val liquid = useAppLiquidValueControls()
-    val miuix = LocalAppUiStyle.current == AppUiStyle.MIUIX && !liquid
+    val miuix = !liquid
     if (miuix && alphaEnabled) {
         ColorPicker(color = color, onColorChanged = onColorChanged, modifier = modifier)
         return

@@ -1536,7 +1536,6 @@ private fun SubscriptionFeedCard(
             },
             // 材质已由 drawBackdrop + drawBehind 绘制，Surface 不再覆盖一层实心底色。
             color = Color.Transparent,
-            tonalElevation = 0.dp,
         ) {
             if (compactHorizontal) {
                 Row(
@@ -1771,7 +1770,6 @@ private fun SubscriptionFeedSkeletonCard(
         modifier = Modifier.fillMaxWidth(),
         color = AppSurfaceTokens.cardContainer(),
         shape = cardShape,
-        tonalElevation = 0.dp,
     ) {
         if (compactHorizontal) {
             Row(
@@ -2384,7 +2382,6 @@ private fun SubscriptionArticleScreen(
                 )
         },
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
     ) {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalGlobalWallpaperBackdropVisible provides false) {

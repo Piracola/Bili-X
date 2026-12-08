@@ -6,11 +6,8 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.IntOffset
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.resolveAndroidNativeChromeTokens
+import com.android.bilix.app.core.theme.AppNativeChromeTokens
 import top.yukonga.miuix.kmp.anim.folmeSpring
 
 fun <T> emphasizedEnterTween(durationMillis: Int): TweenSpec<T> =
@@ -76,57 +73,24 @@ fun indicatorSpring(): SpringSpec<Float> =
     )
 
 /**
- * 两值主题的运动 tokens。Screens should call the @Composable accessors
- * (e.g. [AppMotionTokens.standardSpec]) instead of writing literal `tween(...)`
- * or `spring(...)` calls. MIUIX resolves to denser tween durations; MATERIAL3
- * resolves to the standard Material tween durations. Durations are single-sourced
- * from [resolveAndroidNativeChromeTokens] so both token layers stay in sync.
+ * 单一运动 token 表。Screens should call these accessors instead of writing
+ * literal `tween(...)` / `spring(...)` calls. Durations are single-sourced from
+ * [AppNativeChromeTokens].
  */
 object AppMotionTokens {
 
-    fun <T> resolveStandardSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<T> {
-        val tokens = resolveAndroidNativeChromeTokens(uiStyle)
-        return when (uiStyle) {
-            AppUiStyle.MIUIX -> continuityTween(tokens.motionStandardMillis)
-            AppUiStyle.MATERIAL3 -> tween(
-                durationMillis = tokens.motionStandardMillis,
-                easing = AppMotionEasing.Md3Standard
-            )
-        }
-    }
+    fun <T> standardSpec(): FiniteAnimationSpec<T> =
+        continuityTween(AppNativeChromeTokens.motionStandardMillis)
 
-    fun <T> resolveEmphasizedSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<T> {
-        val tokens = resolveAndroidNativeChromeTokens(uiStyle)
-        return when (uiStyle) {
-            AppUiStyle.MIUIX -> emphasizedEnterTween(tokens.motionEmphasizedMillis)
-            AppUiStyle.MATERIAL3 -> tween(
-                durationMillis = tokens.motionEmphasizedMillis,
-                easing = AppMotionEasing.Md3EmphasizedDecelerate
-            )
-        }
-    }
+    fun <T> emphasizedSpec(): FiniteAnimationSpec<T> =
+        emphasizedEnterTween(AppNativeChromeTokens.motionEmphasizedMillis)
 
-    fun <T> resolveExpressiveSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<T> {
-        val tokens = resolveAndroidNativeChromeTokens(uiStyle)
-        return when (uiStyle) {
-            AppUiStyle.MIUIX -> tween(
-                durationMillis = tokens.expressiveMotionDurationMillis,
-                easing = AppMotionEasing.EmphasizedExit
-            )
-            AppUiStyle.MATERIAL3 -> tween(
-                durationMillis = tokens.expressiveMotionDurationMillis,
-                easing = AppMotionEasing.Md3EmphasizedAccelerate
-            )
-        }
-    }
+    fun <T> expressiveSpec(): FiniteAnimationSpec<T> = tween(
+        durationMillis = AppNativeChromeTokens.expressiveMotionDurationMillis,
+        easing = AppMotionEasing.EmphasizedExit
+    )
 
-    fun <T> resolveSpatialSpec(): FiniteAnimationSpec<T> = spring(
+    fun <T> spatialSpec(): FiniteAnimationSpec<T> = spring(
         dampingRatio = 0.82f,
         stiffness = 380f
     )
@@ -151,42 +115,14 @@ object AppMotionTokens {
         response: Float = 0.35f,
     ): SpringSpec<T> = folmeSpring(damping = damping, response = response)
 
-    @Composable
-    fun <T> standardSpec(): FiniteAnimationSpec<T> = resolveStandardSpec(
-        uiStyle = LocalAppUiStyle.current
-    )
+    fun <T> bottomSheetSlideSpec(): FiniteAnimationSpec<T> =
+        continuityTween(AppNativeChromeTokens.motionStandardMillis)
 
-    @Composable
-    fun <T> emphasizedSpec(): FiniteAnimationSpec<T> = resolveEmphasizedSpec(
-        uiStyle = LocalAppUiStyle.current
-    )
+    /** 抽屉淡入沿用鸣入曲线，淡出沿用退出曲线。 */
+    fun <T> bottomSheetFadeEnterSpec(): FiniteAnimationSpec<T> = emphasizedSpec()
 
-    @Composable
-    fun <T> expressiveSpec(): FiniteAnimationSpec<T> = resolveExpressiveSpec(
-        uiStyle = LocalAppUiStyle.current
-    )
+    fun <T> bottomSheetFadeExitSpec(): FiniteAnimationSpec<T> = expressiveSpec()
 
-    fun <T> spatialSpec(): FiniteAnimationSpec<T> = resolveSpatialSpec()
-
-    fun <T> resolveBottomSheetSlideSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<T> {
-        val tokens = resolveAndroidNativeChromeTokens(uiStyle)
-        return continuityTween(tokens.motionStandardMillis)
-    }
-
-    fun <T> resolveBottomSheetFadeEnterSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<T> = resolveEmphasizedSpec(uiStyle)
-
-    fun <T> resolveBottomSheetFadeExitSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<T> = resolveExpressiveSpec(uiStyle)
-
-    fun resolveBottomSheetSlideExitSpec(
-        uiStyle: AppUiStyle
-    ): FiniteAnimationSpec<IntOffset> {
-        val tokens = resolveAndroidNativeChromeTokens(uiStyle)
-        return emphasizedExitTween(tokens.expressiveMotionDurationMillis)
-    }
+    fun bottomSheetSlideExitSpec(): FiniteAnimationSpec<IntOffset> =
+        emphasizedExitTween(AppNativeChromeTokens.expressiveMotionDurationMillis)
 }

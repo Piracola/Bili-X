@@ -222,9 +222,7 @@ private fun RuleEditor(
         modifier = Modifier
             .fillMaxWidth()
             .clip(AppShapes.container(ContainerLevel.Card)),
-        color = AppSurfaceTokens.cardContainer(),
-        tonalElevation = 2.dp
-    ) {
+        color = AppSurfaceTokens.cardContainer(),) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

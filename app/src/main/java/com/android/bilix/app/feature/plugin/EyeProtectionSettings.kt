@@ -522,38 +522,6 @@ private fun TimePickerDropdown(
     label: String
 ) {
     var expanded by remember { mutableStateOf(false) }
-    if (com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
-        AppOutlinedButton(onClick = { expanded = true }, modifier = modifier.fillMaxWidth()) {
-            AppText("$label：${formatClockHour(selectedHour)}")
-        }
-        if (expanded) {
-            val timeState = androidx.compose.material3.rememberTimePickerState(
-                initialHour = selectedHour,
-                initialMinute = 0,
-                is24Hour = true,
-            )
-            com.android.bilix.app.core.ui.AppAlertDialog(
-                onDismissRequest = { expanded = false },
-                title = { AppText(label) },
-                text = {
-                    Column {
-                        androidx.compose.material3.TimeInput(state = timeState)
-                        AppText("当前定时按整点保存，分钟请保持 00。")
-                    }
-                },
-                confirmButton = {
-                    com.android.bilix.app.core.ui.components.AppTextButton(
-                        enabled = timeState.minute == 0,
-                        onClick = { onHourSelected(timeState.hour); expanded = false },
-                    ) { AppText("确定") }
-                },
-                dismissButton = {
-                    com.android.bilix.app.core.ui.components.AppTextButton(onClick = { expanded = false }) { AppText("取消") }
-                },
-            )
-        }
-        return
-    }
     com.android.bilix.app.core.ui.components.AppGlassMenuAnchor(modifier = modifier.fillMaxWidth(), onOpen = { expanded = true }) {
         AppOutlinedButton(
             onClick = { expanded = true },

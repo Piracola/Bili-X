@@ -82,166 +82,123 @@ fun AdaptivePullToRefreshBox(
         )
     }
 
-    when (rememberPresetPrimitiveRenderer()) {
-        PresetPrimitiveRenderer.MIUIX_BRIDGED -> {
-            // MIUIX has no gesture-enabled flag. Move, rather than remount, the list
-            // when bypassing its refresh container so comment row state is retained.
-            val stableContent = remember {
-                movableContentOf<Alignment, @Composable BoxScope.() -> Unit> { alignment, body ->
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = alignment,
-                        content = body,
+    // MIUIX has no gesture-enabled flag. Move, rather than remount, the list
+    // when bypassing its refresh container so comment row state is retained.
+    val stableContent = remember {
+        movableContentOf<Alignment, @Composable BoxScope.() -> Unit> { alignment, body ->
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = alignment,
+                content = body,
+            )
+        }
+    }
+    val mountMiuixRefresh = shouldMountMiuixPullToRefresh(
+        enabled = enabled,
+        isRefreshing = isRefreshing,
+        allowContentScrollWhileRefreshing = allowContentScrollWhileRefreshing,
+        reduceMotion = reduceMotion,
+        inViewport = refreshGate.inViewport,
+        resumed = refreshGate.resumed,
+    )
+    Box(modifier = modifier.then(refreshGate.modifier), contentAlignment = contentAlignment) {
+        if (mountMiuixRefresh) {
+            // The native container owns its drag/refresh animation scope. Discard that
+            // state with the container when player expansion temporarily disables refresh;
+            // otherwise a cancelled Pulling/RefreshComplete session can consume later
+            // comment drags. movableContent below still preserves the list and its offset.
+            val miuixState = rememberMiuixPullToRefreshState()
+            val reboundGuard = remember(miuixState) {
+                MiuixPullReboundGuard(
+                    currentRefreshState = { miuixState.refreshState },
+                    currentDragOffset = { miuixState.dragOffset },
+                )
+            }
+            val reboundGuardConnection = remember(reboundGuard) {
+                miuixReboundGuardConnection(reboundGuard)
+            }
+            val reboundPointerTracker = remember(reboundGuard) {
+                Modifier.pointerInput(reboundGuard) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            reboundGuard.onPointerEvent(
+                                event.changes.any { it.pressed },
+                            )
+                        }
+                    }
+                }
+            }
+            // 松手回弹被再次上滑取消时，原生松手锁可能让指示器停在拉长位置。
+            // 只在确认回弹弹簧已启动的短窗口内消费上滑，让卡片随弹簧一起回位。
+            LaunchedEffect(reboundGuard.armed, miuixState, isRefreshing) {
+                if (!reboundGuard.armed) return@LaunchedEffect
+                snapshotFlow {
+                    miuixState.dragOffset to miuixState.refreshState
+                }.collect { (offset, refreshState) ->
+                    reboundGuard.onOffsetChanged(
+                        offset = offset,
+                        refreshState = refreshState,
+                        isRefreshing = isRefreshing,
                     )
                 }
             }
-            val mountMiuixRefresh = shouldMountMiuixPullToRefresh(
-                enabled = enabled,
-                isRefreshing = isRefreshing,
-                allowContentScrollWhileRefreshing = allowContentScrollWhileRefreshing,
-                reduceMotion = reduceMotion,
-                inViewport = refreshGate.inViewport,
-                resumed = refreshGate.resumed,
-            )
-            Box(modifier = modifier.then(refreshGate.modifier), contentAlignment = contentAlignment) {
-                if (mountMiuixRefresh) {
-                    // The native container owns its drag/refresh animation scope. Discard that
-                    // state with the container when player expansion temporarily disables refresh;
-                    // otherwise a cancelled Pulling/RefreshComplete session can consume later
-                    // comment drags. movableContent below still preserves the list and its offset.
-                    val miuixState = rememberMiuixPullToRefreshState()
-                    val reboundGuard = remember(miuixState) {
-                        MiuixPullReboundGuard(
-                            currentRefreshState = { miuixState.refreshState },
-                            currentDragOffset = { miuixState.dragOffset },
-                        )
-                    }
-                    val reboundGuardConnection = remember(reboundGuard) {
-                        miuixReboundGuardConnection(reboundGuard)
-                    }
-                    val reboundPointerTracker = remember(reboundGuard) {
-                        Modifier.pointerInput(reboundGuard) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    reboundGuard.onPointerEvent(
-                                        event.changes.any { it.pressed },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    // 松手回弹被再次上滑取消时，原生松手锁可能让指示器停在拉长位置。
-                    // 只在确认回弹弹簧已启动的短窗口内消费上滑，让卡片随弹簧一起回位。
-                    LaunchedEffect(reboundGuard.armed, miuixState, isRefreshing) {
-                        if (!reboundGuard.armed) return@LaunchedEffect
-                        snapshotFlow {
-                            miuixState.dragOffset to miuixState.refreshState
-                        }.collect { (offset, refreshState) ->
-                            reboundGuard.onOffsetChanged(
-                                offset = offset,
-                                refreshState = refreshState,
-                                isRefreshing = isRefreshing,
-                            )
-                        }
-                    }
-                    LaunchedEffect(reboundGuard.armGeneration) {
-                        if (reboundGuard.armGeneration == 0) return@LaunchedEffect
-                        repeat(MiuixPullReboundGuard.SPRING_START_CONFIRM_FRAMES) {
-                            withFrameNanos { }
-                        }
-                        reboundGuard.confirmSpringStarted()
-                    }
-                    CompositionLocalProvider(LocalHapticFeedback provides refreshHaptic) {
-                        MiuixPullToRefresh(
-                            isRefreshing = isRefreshing,
-                            onRefresh = onRefresh,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(reboundGuardConnection)
-                                .then(reboundPointerTracker),
-                            pullToRefreshState = miuixState,
-                            contentPadding = mergedContentPadding,
-                            color = AppSurfaceTokens.primary(),
-                            refreshTexts = resolveMiuixPullToRefreshTexts(),
-                            content = {
-                                CompositionLocalProvider(LocalHapticFeedback provides contentHaptic) {
-                                    stableContent(contentAlignment, content)
-                                }
-                            },
-                        )
-                    }
-                } else {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = contentAlignment) {
-                        stableContent(contentAlignment, content)
-                        // 非阻塞刷新或减少动态效果时，静态提示与列表分开，避免保留旋转任务。
-                        if (shouldShowMiuixNonBlockingRefreshHint(
-                                allowContentScrollWhileRefreshing = allowContentScrollWhileRefreshing,
-                                reduceMotion = reduceMotion,
-                                isRefreshing = isRefreshing,
-                                inViewport = refreshGate.inViewport,
-                                resumed = refreshGate.resumed,
-                            )
-                        ) {
-                            com.android.bilix.app.core.ui.components.AppText(
-                                text = "正在刷新…",
-                                color = AppSurfaceTokens.primary(),
-                                style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
-                                tapToCopyEnabled = false,
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .padding(top = indicatorTopInset + 8.dp),
-                            )
-                        }
-                    }
+            LaunchedEffect(reboundGuard.armGeneration) {
+                if (reboundGuard.armGeneration == 0) return@LaunchedEffect
+                repeat(MiuixPullReboundGuard.SPRING_START_CONFIRM_FRAMES) {
+                    withFrameNanos { }
                 }
+                reboundGuard.confirmSpringStarted()
             }
-        }
-        PresetPrimitiveRenderer.MATERIAL3 -> {
             CompositionLocalProvider(LocalHapticFeedback provides refreshHaptic) {
-                ComfortablePullToRefreshBox(
+                MiuixPullToRefresh(
                     isRefreshing = isRefreshing,
                     onRefresh = onRefresh,
-                    modifier = modifier.then(refreshGate.modifier),
-                    state = state,
-                    contentAlignment = contentAlignment,
-                    enabled = enabled,
-                    indicator = {
-                        if (shouldRenderMaterialPullToRefreshIndicator(
-                                gateActive = refreshGate.active,
-                                distanceFraction = state.distanceFraction,
-                                isRefreshing = isRefreshing,
-                                inViewport = refreshGate.inViewport,
-                                resumed = refreshGate.resumed,
-                            )
-                        ) {
-                            if (reduceMotion && isRefreshing) {
-                                com.android.bilix.app.core.ui.components.AppText(
-                                    text = "正在刷新…",
-                                    color = AppSurfaceTokens.primary(),
-                                    style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
-                                    tapToCopyEnabled = false,
-                                    modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .padding(top = indicatorTopInset + 8.dp),
-                                )
-                            } else indicator()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(reboundGuardConnection)
+                        .then(reboundPointerTracker),
+                    pullToRefreshState = miuixState,
+                    contentPadding = mergedContentPadding,
+                    color = AppSurfaceTokens.primary(),
+                    refreshTexts = resolveMiuixPullToRefreshTexts(),
+                    content = {
+                        CompositionLocalProvider(LocalHapticFeedback provides contentHaptic) {
+                            stableContent(contentAlignment, content)
                         }
                     },
-                    content = {
-                        CompositionLocalProvider(LocalHapticFeedback provides contentHaptic) { content() }
-                    },
                 )
+            }
+        } else {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = contentAlignment) {
+                stableContent(contentAlignment, content)
+                // 非阻塞刷新或减少动态效果时，静态提示与列表分开，避免保留旋转任务。
+                if (shouldShowMiuixNonBlockingRefreshHint(
+                        allowContentScrollWhileRefreshing = allowContentScrollWhileRefreshing,
+                        reduceMotion = reduceMotion,
+                        isRefreshing = isRefreshing,
+                        inViewport = refreshGate.inViewport,
+                        resumed = refreshGate.resumed,
+                    )
+                ) {
+                    com.android.bilix.app.core.ui.components.AppText(
+                        text = "正在刷新…",
+                        color = AppSurfaceTokens.primary(),
+                        style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                        tapToCopyEnabled = false,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = indicatorTopInset + 8.dp),
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Default pull-to-refresh chrome for [AdaptivePullToRefreshBox].
- *
- * - Material 3: official [PullToRefreshDefaults.Indicator] with circular progress.
- * - Miuix: unused — the Miuix branch mounts native [MiuixPullToRefresh] instead.
+ * Default pull-to-refresh chrome for [AdaptivePullToRefreshBox]:
+ * the official [PullToRefreshDefaults.Indicator] with circular progress.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -254,21 +211,10 @@ fun BoxScope.AdaptivePullToRefreshDefaultIndicator(
     val indicatorModifier = modifier
         .align(Alignment.TopCenter)
         .padding(top = indicatorTopInset)
-    when (rememberPresetPrimitiveRenderer()) {
-        PresetPrimitiveRenderer.MATERIAL3 -> {
-            PullToRefreshDefaults.Indicator(
-                modifier = indicatorModifier,
-                isRefreshing = isRefreshing,
-                state = state,
-                color = AppContentColors.accent(),
-            )
-        }
-        PresetPrimitiveRenderer.MIUIX_BRIDGED -> {
-            PullToRefreshDefaults.Indicator(
-                modifier = indicatorModifier,
-                isRefreshing = isRefreshing,
-                state = state,
-            )
-        }
-    }
+    PullToRefreshDefaults.Indicator(
+        modifier = indicatorModifier,
+        isRefreshing = isRefreshing,
+        state = state,
+        color = AppContentColors.accent(),
+    )
 }

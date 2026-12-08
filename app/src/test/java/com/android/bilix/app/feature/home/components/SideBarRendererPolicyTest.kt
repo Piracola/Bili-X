@@ -1,29 +1,11 @@
 package com.android.bilix.app.feature.home.components
 
-import com.android.bilix.app.core.ui.PresetPrimitiveRenderer
-import com.android.bilix.app.core.ui.resolveAppNavigationCapabilities
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SideBarRendererPolicyTest {
-
-    @Test
-    fun miuixVariantRoutesToOfficialNavigationRail() {
-        assertEquals(
-            true,
-            resolveAppNavigationCapabilities(PresetPrimitiveRenderer.MIUIX_BRIDGED).usePlatformSideRail
-        )
-    }
-
-    @Test
-    fun materialKeepsFrostedSideBar() {
-        assertEquals(
-            false,
-            resolveAppNavigationCapabilities(PresetPrimitiveRenderer.MATERIAL3).usePlatformSideRail
-        )
-    }
 
     @Test
     fun expandableRailOnlyOnExpandedWidthClass() {

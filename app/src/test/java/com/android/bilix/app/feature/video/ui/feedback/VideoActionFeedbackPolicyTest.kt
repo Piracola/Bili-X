@@ -74,24 +74,11 @@ class VideoActionFeedbackPolicyTest {
 
         val colors = resolveVideoDetailActionActiveColors(
             primary = primary,
-            secondary = secondary
+            secondary = secondary,
         )
 
+        // 折叠后所有激活动作色统一取 primary，不再按 uiStyle 分流。
         assertEquals(primary, colors.primaryAction)
-        assertEquals(primary, colors.watchLater)
-        assertEquals(secondary, colors.downloadInProgress)
-        assertEquals(primary, colors.downloaded)
-    }
-
-    @Test
-    fun `miuix active actions do not inherit neutral secondary color`() {
-        val primary = Color(0xFF3366FF)
-        val colors = resolveVideoDetailActionActiveColors(
-            primary = primary,
-            secondary = Color.Gray,
-            uiStyle = AppUiStyle.MIUIX,
-        )
-
         assertEquals(primary, colors.watchLater)
         assertEquals(primary, colors.downloadInProgress)
         assertEquals(primary, colors.downloaded)

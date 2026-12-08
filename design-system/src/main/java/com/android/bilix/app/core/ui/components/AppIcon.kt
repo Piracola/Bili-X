@@ -7,10 +7,7 @@ import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.currentAppContentColor
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3Icon
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixIcon
 
 @Composable
@@ -19,10 +16,7 @@ fun AppIcon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = currentAppContentColor(),
-) = when (LocalAppUiStyle.current) {
-    AppUiStyle.MATERIAL3 -> AppMaterial3Icon(imageVector, contentDescription, modifier, tint)
-    AppUiStyle.MIUIX -> AppMiuixIcon(imageVector, contentDescription, modifier, tint)
-}
+) = AppMiuixIcon(imageVector, contentDescription, modifier, tint)
 
 @Composable
 fun AppIcon(
@@ -30,10 +24,7 @@ fun AppIcon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = currentAppContentColor(),
-) = when (LocalAppUiStyle.current) {
-    AppUiStyle.MATERIAL3 -> AppMaterial3Icon(bitmap, contentDescription, modifier, tint)
-    AppUiStyle.MIUIX -> AppMiuixIcon(bitmap, contentDescription, modifier, tint)
-}
+) = AppMiuixIcon(bitmap, contentDescription, modifier, tint)
 
 @Composable
 fun AppIcon(
@@ -41,10 +32,7 @@ fun AppIcon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = currentAppContentColor(),
-) = when (LocalAppUiStyle.current) {
-    AppUiStyle.MATERIAL3 -> AppMaterial3Icon(painter, contentDescription, modifier, tint)
-    AppUiStyle.MIUIX -> AppMiuixIcon(painter, contentDescription, modifier, tint)
-}
+) = AppMiuixIcon(painter, contentDescription, modifier, tint)
 
 @Composable
 fun AppIcon(
@@ -52,7 +40,4 @@ fun AppIcon(
     tint: ColorProducer?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-) = when (LocalAppUiStyle.current) {
-    AppUiStyle.MATERIAL3 -> AppMaterial3Icon(painter, tint, contentDescription, modifier)
-    AppUiStyle.MIUIX -> AppMiuixIcon(painter, tint, contentDescription, modifier)
-}
+) = AppMiuixIcon(painter, tint, contentDescription, modifier)

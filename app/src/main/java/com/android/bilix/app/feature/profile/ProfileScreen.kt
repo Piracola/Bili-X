@@ -3142,7 +3142,6 @@ private fun ProfileIdentityDrawer(
             shape = shape,
             color = containerColor,
             border = BorderStroke(0.6.dp, borderColor),
-            tonalElevation = 0.dp,
             shadowElevation = 0.dp
         ) {
             Column(
@@ -3723,9 +3722,7 @@ private fun ProfileSpacePosterCard(
         shape = cardShape,
         color = contentChrome.cardMetadataColor,
         border = BorderStroke(0.5.dp, contentChrome.cardBorderColor),
-        shadowElevation = contentChrome.cardShadowElevationDp.dp,
-        tonalElevation = 0.dp
-    ) {
+        shadowElevation = contentChrome.cardShadowElevationDp.dp,) {
         Column {
             Box(
                 modifier = Modifier
@@ -5307,7 +5304,6 @@ private fun ProfileWallpaperMenuButton(
         shape = shape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, borderColor),
-        tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -5410,7 +5406,6 @@ private fun ProfileWallpaperSheetActionRow(
             .clickable(enabled = enabled, onClick = onClick),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (enabled) 0.54f else 0.30f),
-        tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
         Row(
@@ -5607,7 +5602,6 @@ private fun ProfileWallpaperActionButton(
         shape = shape,
         color = if (enabled) containerColor else containerColor.copy(alpha = 0.55f),
         border = BorderStroke(0.5.dp, borderColor),
-        tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
         Row(
@@ -6030,9 +6024,7 @@ fun ServicesSection(
                     .padding(horizontal = 16.dp)
                     .clip(AppShapes.container(ContainerLevel.Floating)),
                 color = containerColor,
-                shadowElevation = 0.dp,
-                tonalElevation = 0.dp // Ensure no extra overlay
-            ) {
+                shadowElevation = 0.dp,) {
                 Column {
                     if (queryAicu != null) {
                         AppPreference(icon = historyIcon, title = "评论与弹幕查询",
@@ -6123,9 +6115,7 @@ private fun ProfileServicesListIsland(
         shape = AppShapes.container(ContainerLevel.Floating),
         color = containerColor,
         border = borderColor?.let { BorderStroke(0.5.dp, it) },
-        shadowElevation = 0.dp,
-        tonalElevation = 0.dp
-    ) {
+        shadowElevation = 0.dp,) {
         Column(content = content)
     }
 }
@@ -6244,9 +6234,7 @@ private fun ProfileAccountActionArea(
             } else {
                 borderColor?.let { BorderStroke(0.5.dp, it.copy(alpha = 0.72f)) }
             },
-            shadowElevation = 0.dp,
-            tonalElevation = 0.dp
-        ) {
+            shadowElevation = 0.dp,) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui.components
 
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,46 +8,34 @@ import kotlin.test.assertTrue
 
 class AppPrimitiveRendererPolicyTest {
 
+    // 折叠后文本框策略只看玻璃与前后缀，不再按 uiStyle 分叉。
     @Test
     fun outlinedTextFieldKeepsMiuixWithPrefixOrSuffix() {
         assertTrue(
             shouldUseMiuixOutlinedTextField(
-                uiStyle = AppUiStyle.MIUIX,
                 hasPrefix = false,
                 hasSuffix = false,
             )
         )
         assertTrue(
             shouldUseMiuixOutlinedTextField(
-                uiStyle = AppUiStyle.MIUIX,
                 hasPrefix = true,
                 hasSuffix = false,
+                liquidGlassEnabled = false,
             )
         )
-        assertTrue(shouldUseMiuixOutlinedTextField(AppUiStyle.MIUIX, hasPrefix = true, hasSuffix = true))
-        assertFalse(shouldUseMiuixOutlinedTextField(AppUiStyle.MIUIX, hasPrefix = true, hasSuffix = false, liquidGlassEnabled = true))
-        assertTrue(shouldUseMiuixOutlinedTextField(AppUiStyle.MIUIX, hasPrefix = false, hasSuffix = false, liquidGlassEnabled = true))
-        assertFalse(
-            shouldUseMiuixOutlinedTextField(
-                uiStyle = AppUiStyle.MATERIAL3,
-                hasPrefix = false,
-                hasSuffix = false,
-            )
-        )
+        assertTrue(shouldUseMiuixOutlinedTextField(hasPrefix = true, hasSuffix = true))
+        assertFalse(shouldUseMiuixOutlinedTextField(hasPrefix = true, hasSuffix = false, liquidGlassEnabled = true))
+        assertTrue(shouldUseMiuixOutlinedTextField(hasPrefix = false, hasSuffix = false, liquidGlassEnabled = true))
     }
 
     @Test
-    fun actionPrimitivesUseMiuixWheneverUiStyleIsMiuix() {
-        assertTrue(shouldUseMiuixActionPrimitive(AppUiStyle.MIUIX))
-        assertFalse(shouldUseMiuixActionPrimitive(AppUiStyle.MATERIAL3))
+    fun actionPrimitivesAlwaysUseMiuix() {
+        assertTrue(shouldUseMiuixActionPrimitive())
         @Suppress("DEPRECATION")
-        assertTrue(shouldUseMiuixNonGlassActionPrimitive(AppUiStyle.MIUIX, liquidGlassEnabled = true))
+        assertTrue(shouldUseMiuixNonGlassActionPrimitive(liquidGlassEnabled = true))
         @Suppress("DEPRECATION")
-        assertTrue(shouldUseMiuixNonGlassActionPrimitive(AppUiStyle.MIUIX, liquidGlassEnabled = false))
-        @Suppress("DEPRECATION")
-        assertFalse(shouldUseMiuixNonGlassActionPrimitive(AppUiStyle.MATERIAL3, liquidGlassEnabled = true))
-        @Suppress("DEPRECATION")
-        assertFalse(shouldUseMiuixNonGlassActionPrimitive(AppUiStyle.MATERIAL3, liquidGlassEnabled = false))
+        assertTrue(shouldUseMiuixNonGlassActionPrimitive(liquidGlassEnabled = false))
     }
 
     @Test

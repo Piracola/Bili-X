@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
@@ -1030,23 +1029,6 @@ enum class GestureLevelIconStyle {
     Md3,
     Ios,
     Miuix
-}
-
-internal fun resolveGestureLevelIconStyle(
-    presentation: AppTopTabPresentation,
-): GestureLevelIconStyle {
-    return when (
-        com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelOverlayStyle(
-            presentation = presentation,
-        )
-    ) {
-        com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Md3 ->
-            GestureLevelIconStyle.Md3
-        com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Ios ->
-            GestureLevelIconStyle.Ios
-        com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Miuix ->
-            GestureLevelIconStyle.Miuix
-    }
 }
 
 private fun GestureLevelIconStyle.toOverlayStyle():

@@ -46,7 +46,6 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.feature.live.rememberLiveCardContainerTransition
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.skeleton.ContentMediaListSkeleton
 import com.android.bilix.app.core.ui.skeleton.ContentVideoGridSkeletonFixedColumns
@@ -631,10 +630,7 @@ internal fun SearchResultPageContent(
                     // 直播卡片和历史页/直播区走同一套容器转场
                     // （rememberLiveCardContainerTransition），
                     // 之前这里直接 pushNavigation3Key，所以是旧动画。
-                    val cardCornerRadius = AppShapes.resolveContainerCornerDp(
-                        level = ContainerLevel.Card,
-                        uiStyle = LocalAppUiStyle.current,
-                    )
+                    val cardCornerRadius = AppShapes.resolveContainerCornerDp(level = ContainerLevel.Card)
                     val liveContainerTransition =
                         if (video.contentType == "live_room") {
                             rememberLiveCardContainerTransition(
@@ -809,7 +805,7 @@ internal fun SearchResultPageContent(
                 }
             }
 
-                // 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
+                // 双指缩放切换网格列数 HUD 胶囊 (Miuix)
                 GridPinchColumnHudPill(
                     visible = isPinchPillVisible,
                     columns = effectiveSearchGridColumns,

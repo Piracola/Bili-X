@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.search
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,11 +8,10 @@ import kotlin.test.assertTrue
 class TopicDetailVisualPolicyTest {
 
     @Test
-    fun miuixWithoutLiquidGlassUsesCompactButton() {
+    fun withoutLiquidGlassUsesCompactButton() {
         assertEquals(
             TopicParticipateChrome.MIUIX_COMPACT_BUTTON,
             resolveTopicParticipateChrome(
-                uiStyle = AppUiStyle.MIUIX,
                 liquidGlassEnabled = false,
             )
         )
@@ -22,12 +20,11 @@ class TopicDetailVisualPolicyTest {
 
     @Test
     fun liquidGlassOverridesThemeWithReusableDock() {
-        AppUiStyle.entries.forEach { uiStyle ->
-            assertEquals(
-                TopicParticipateChrome.LIQUID_GLASS_DOCK,
-                resolveTopicParticipateChrome(uiStyle, liquidGlassEnabled = true),
-            )
-        }
+        // 折叠后玻璃开关是唯一分叉，不再按界面风格循环。
+        assertEquals(
+            TopicParticipateChrome.LIQUID_GLASS_DOCK,
+            resolveTopicParticipateChrome(liquidGlassEnabled = true),
+        )
     }
 
     @Test

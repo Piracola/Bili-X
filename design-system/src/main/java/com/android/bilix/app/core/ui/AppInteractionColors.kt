@@ -10,8 +10,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.android.bilix.app.core.theme.AdaptiveAccentColors
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.resolveFilledSelectionAccentColors
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -49,7 +47,6 @@ object AppInteractionColors {
     @Composable
     @ReadOnlyComposable
     fun miuixContentSelection(): AdaptiveAccentColors? {
-        if (LocalAppUiStyle.current != AppUiStyle.MIUIX) return null
         val scheme = MiuixTheme.colorScheme
         return AdaptiveAccentColors(scheme.primaryContainer, scheme.onPrimaryContainer)
     }

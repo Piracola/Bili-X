@@ -8,6 +8,7 @@ import com.android.bilix.app.core.theme.iOSPink
 import com.android.bilix.app.core.theme.iOSRed
 import com.android.bilix.app.core.ui.AppSemanticAccentPalette
 import com.android.bilix.app.core.ui.AppSemanticVisualPolicy
+import com.android.bilix.app.core.ui.resolveAppSemanticVisualPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -25,7 +26,7 @@ class SettingsEntryVisualPolicyTest {
         assertEquals(phosphor.copy(iconResId = R.drawable.ms_home_24), original)
     }
 
-    private val materialPolicy = AppSemanticVisualPolicy.material(
+    private val materialPolicy = resolveAppSemanticVisualPolicy(
         AppSemanticAccentPalette(
             primary = Color(0xFF112233),
             secondary = Color(0xFF223344),

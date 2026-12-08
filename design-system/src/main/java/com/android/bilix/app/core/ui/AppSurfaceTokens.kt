@@ -1,5 +1,4 @@
 package com.android.bilix.app.core.ui
-
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -7,8 +6,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -27,7 +24,6 @@ object AppSurfaceTokens {
 
     /** Standard frosted glass surface scrim opacity to prevent scrolling content bleed-through. */
     const val FrostedScrimAlpha = 0.65f
-
     fun resolveCardContainer(colorScheme: ColorScheme): Color = colorScheme.surfaceContainer
 
     /** 视频卡片保留主题容器色；玻璃的透明度与采样由卡片材质层独立处理。 */
@@ -40,17 +36,11 @@ object AppSurfaceTokens {
     @ReadOnlyComposable
     fun videoCardContainer(glassEnabled: Boolean = false): Color =
         resolveVideoCardContainer(MaterialTheme.colorScheme, glassEnabled)
-
     fun resolveBackground(colorScheme: ColorScheme): Color = colorScheme.background
-
     fun resolveGroupedListContainer(colorScheme: ColorScheme): Color = resolveBackground(colorScheme)
-
     fun resolveChromeBackground(colorScheme: ColorScheme): Color = resolveBackground(colorScheme)
-
     fun resolveDivider(colorScheme: ColorScheme): Color = colorScheme.outlineVariant
-
     fun resolveSearchContainer(colorScheme: ColorScheme): Color = colorScheme.surfaceContainerHigh
-
     fun resolveSearchContent(colorScheme: ColorScheme): Color = colorScheme.onSurfaceVariant
 
     @Composable
@@ -71,45 +61,27 @@ object AppSurfaceTokens {
 
     @Composable
     @ReadOnlyComposable
-    fun searchContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.surfaceContainerHigh,
-        materialFallback = resolveSearchContainer(MaterialTheme.colorScheme)
-    )
+    fun searchContainer(): Color = MiuixTheme.colorScheme.surfaceContainerHigh
 
     @Composable
     @ReadOnlyComposable
-    fun searchContent(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceContainerHigh,
-        materialFallback = resolveSearchContent(MaterialTheme.colorScheme)
-    )
+    fun searchContent(): Color = MiuixTheme.colorScheme.onSurfaceContainerHigh
 
     @Composable
     @ReadOnlyComposable
-    fun onSurfaceVariantSummary(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        materialFallback = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    fun onSurfaceVariantSummary(): Color = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
     @Composable
     @ReadOnlyComposable
-    fun onSurfaceVariantActions(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceVariantActions,
-        materialFallback = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    fun onSurfaceVariantActions(): Color = MiuixTheme.colorScheme.onSurfaceVariantActions
 
     @Composable
     @ReadOnlyComposable
-    fun secondaryContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.secondaryContainer,
-        materialFallback = MaterialTheme.colorScheme.secondaryContainer
-    )
+    fun secondaryContainer(): Color = MiuixTheme.colorScheme.secondaryContainer
 
     @Composable
     @ReadOnlyComposable
-    fun onSecondaryContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSecondaryContainer,
-        materialFallback = MaterialTheme.colorScheme.onSecondaryContainer
-    )
+    fun onSecondaryContainer(): Color = MiuixTheme.colorScheme.onSecondaryContainer
 
     @Composable
     @ReadOnlyComposable
@@ -119,149 +91,82 @@ object AppSurfaceTokens {
 
     @Composable
     @ReadOnlyComposable
-    fun surface(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.surface,
-        materialFallback = MaterialTheme.colorScheme.surface
-    )
+    fun surface(): Color = MiuixTheme.colorScheme.surface
 
     @Composable
     @ReadOnlyComposable
-    fun surfaceContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.surfaceContainer,
-        materialFallback = MaterialTheme.colorScheme.surfaceContainer
-    )
+    fun surfaceContainer(): Color = MiuixTheme.colorScheme.surfaceContainer
 
     @Composable
     @ReadOnlyComposable
-    fun surfaceContainerHigh(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.surfaceContainerHigh,
-        materialFallback = MaterialTheme.colorScheme.surfaceContainerHigh
-    )
+    fun surfaceContainerHigh(): Color = MiuixTheme.colorScheme.surfaceContainerHigh
 
     @Composable
     @ReadOnlyComposable
-    fun surfaceContainerHighest(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.surfaceContainerHighest,
-        materialFallback = MaterialTheme.colorScheme.surfaceContainerHighest
-    )
+    fun surfaceContainerHighest(): Color = MiuixTheme.colorScheme.surfaceContainerHighest
 
     @Composable
     @ReadOnlyComposable
-    fun onSurface(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurface,
-        materialFallback = MaterialTheme.colorScheme.onSurface
-    )
+    fun onSurface(): Color = MiuixTheme.colorScheme.onSurface
 
     @Composable
     @ReadOnlyComposable
-    fun onSurfaceSecondary(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceSecondary,
-        materialFallback = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    fun onSurfaceSecondary(): Color = MiuixTheme.colorScheme.onSurfaceSecondary
 
     @Composable
     @ReadOnlyComposable
-    fun onSurfaceContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceContainer,
-        materialFallback = MaterialTheme.colorScheme.onSurface
-    )
+    fun onSurfaceContainer(): Color = MiuixTheme.colorScheme.onSurfaceContainer
 
     @Composable
     @ReadOnlyComposable
-    fun onSurfaceContainerHigh(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceContainerHigh,
-        materialFallback = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    fun onSurfaceContainerHigh(): Color = MiuixTheme.colorScheme.onSurfaceContainerHigh
 
     @Composable
     @ReadOnlyComposable
-    fun onSurfaceContainerHighest(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onSurfaceContainerHighest,
-        materialFallback = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    fun onSurfaceContainerHighest(): Color = MiuixTheme.colorScheme.onSurfaceContainerHighest
 
     @Composable
     @ReadOnlyComposable
-    fun primary(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.primary,
-        materialFallback = MaterialTheme.colorScheme.primary
-    )
+    fun primary(): Color = MiuixTheme.colorScheme.primary
 
     /** 原生 Miuix 统一先合成到页面底色，避免同一选中态随 dock、列表底面变色。 */
     fun resolveSelectionContainer(
         accent: Color,
         pageSurface: Color,
-        uiStyle: AppUiStyle,
         liquidGlassEnabled: Boolean,
     ): Color {
         val tint = accent.copy(alpha = 0.14f)
-        return if (isMiuixNonGlassEnabled(uiStyle, liquidGlassEnabled)) {
+        return if (isMiuixNonGlassEnabled(liquidGlassEnabled)) {
             tint.compositeOver(pageSurface.copy(alpha = 1f))
         } else tint
     }
 
-    /** MD3 与玻璃保留原有透明度；原生 Miuix 的导航、分类共用不透明选中底色。 */
+    /** 玻璃保留原有透明度；关闭玻璃后原生 Miuix 的导航、分类共用不透明选中底色。 */
     @Composable
     @ReadOnlyComposable
     fun selectionContainer(): Color = resolveSelectionContainer(
         accent = primary(),
         pageSurface = background(),
-        uiStyle = LocalAppUiStyle.current,
         liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
     )
 
     @Composable
     @ReadOnlyComposable
-    fun primaryContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.primaryContainer,
-        materialFallback = MaterialTheme.colorScheme.primaryContainer,
-    )
+    fun primaryContainer(): Color = MiuixTheme.colorScheme.primaryContainer
 
     @Composable
     @ReadOnlyComposable
-    fun onPrimaryContainer(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.onPrimaryContainer,
-        materialFallback = MaterialTheme.colorScheme.onPrimaryContainer,
-    )
+    fun onPrimaryContainer(): Color = MiuixTheme.colorScheme.onPrimaryContainer
 
     @Composable
     @ReadOnlyComposable
-    fun outline(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.outline,
-        materialFallback = MaterialTheme.colorScheme.outline
-    )
+    fun outline(): Color = MiuixTheme.colorScheme.outline
 
     @Composable
     @ReadOnlyComposable
-    fun error(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.error,
-        materialFallback = MaterialTheme.colorScheme.error
-    )
+    fun error(): Color = MiuixTheme.colorScheme.error
 
     @Composable
     @ReadOnlyComposable
-    fun disabledContent(): Color = resolveMiuixSemanticColorComposable(
-        miuixColor = MiuixTheme.colorScheme.disabledOnSurface,
-        materialFallback = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-    )
-
-    fun resolveMiuixSemanticColor(
-        isMiuix: Boolean,
-        miuixColor: Color,
-        materialFallback: Color
-    ): Color = if (isMiuix) miuixColor else materialFallback
-
-    @Composable
-    @ReadOnlyComposable
-    private fun resolveMiuixSemanticColorComposable(
-        miuixColor: Color,
-        materialFallback: Color
-    ): Color {
-        val isMiuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
-        return resolveMiuixSemanticColor(
-            isMiuix = isMiuix,
-            miuixColor = miuixColor,
-            materialFallback = materialFallback
-        )
-    }
+    fun disabledContent(): Color = MiuixTheme.colorScheme.disabledOnSurface
 }

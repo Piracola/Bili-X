@@ -1945,7 +1945,7 @@ private fun VideoPlayerOverlayContent(
 
         val settingsUiStyle = com.android.bilix.app.core.theme.LocalAppUiStyle.current
         // 通用播放菜单使用媒体样式，更多操作面板单独继承应用设定。
-        com.android.bilix.app.feature.video.ui.components.PlayerNativeMenuTheme {
+        com.android.bilix.app.feature.video.ui.components.PlayerNativeMenuTheme(com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
         VideoShareSheetHost(
             payload = pendingVideoShare,
             glassSource = shareMenuSource,
@@ -2660,7 +2660,7 @@ private fun VideoPlayerOverlayContent(
             buildCastMediaSourceSignature(currentAid, cid, currentQuality, currentVideoUrl, currentAudioUrl)
         }
         if (showCastDialog) {
-            com.android.bilix.app.feature.video.ui.components.PlayerNativeMenuTheme {
+            com.android.bilix.app.feature.video.ui.components.PlayerNativeMenuTheme(com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
             DeviceListDialog(
                 onDismissRequest = { showCastDialog = false },
                 onPluginCastDeviceSelected = { plugin, route ->

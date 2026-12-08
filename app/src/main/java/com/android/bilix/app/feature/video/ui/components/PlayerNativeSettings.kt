@@ -48,7 +48,7 @@ internal fun playerNativeMenuConfig(config: com.android.bilix.app.core.ui.AppThe
 /** 保留播放器自有弹窗宿主。设置面板可显式传入用户选择的组件风格。 */
 @Composable
 internal fun PlayerNativeMenuTheme(
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     content: @Composable () -> Unit,
 ) {
     val config = LocalAppThemeConfig.current

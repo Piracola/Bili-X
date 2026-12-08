@@ -57,8 +57,6 @@ import com.android.bilix.app.data.model.response.SearchType
 import com.android.bilix.app.feature.search.defaultSearchFilterTabOrder
 import com.android.bilix.app.feature.search.resolveSearchFilterTabs
 import com.android.bilix.app.core.theme.LocalSettingsLiquidGlassEnabled
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.core.ui.rememberAppSemanticVisualPolicy
 import com.android.bilix.app.core.ui.adaptive.resolveDeviceUiProfile
@@ -188,8 +186,7 @@ fun BottomBarSettingsContent(
     val windowSizeClass = LocalWindowSizeClass.current
     val adaptiveInfo = LocalAppWindowAdaptiveInfo.current
     val displayContext = adaptiveInfo.displayContext
-    val isMiuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
-    val standaloneHorizontalPadding = if (isMiuix) 16.dp else 0.dp
+    val standaloneHorizontalPadding = 16.dp
     val bottomInset = maxOf(
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
         com.android.bilix.app.core.ui.LocalBottomBarContentPadding.current,
@@ -222,8 +219,8 @@ fun BottomBarSettingsContent(
     )
     val homeConfiguration = rememberSettingsHomeConfiguration()
     val navigationConfiguration = rememberSettingsNavigationConfiguration()
-    // 与首页 MiuixBottomBar 保持一致：Miuix 主题下底栏预览与项目列表统一使用 Miuix 官方图标。
-    val bottomBarIconFamily = if (isMiuix) AppSemanticIconFamily.MIUIX else iconFamily
+    // 与首页 MiuixBottomBar 保持一致：底栏预览与项目列表统一使用 Miuix 官方图标。
+    val bottomBarIconFamily = AppSemanticIconFamily.MIUIX
     val allBottomBarTabs = resolveAllBottomBarTabs(bottomBarIconFamily)
     val allTopTabs = resolveAllTopTabs(iconFamily)
 
@@ -356,7 +353,7 @@ fun BottomBarSettingsContent(
         modifier = modifier
             .fillMaxSize(),
         contentPadding = settingsScrollContentPadding(
-            extraHorizontal = if (isMiuix) 0.dp else 16.dp,
+            extraHorizontal = 0.dp,
             extraVertical = 16.dp,
             extraBottom = bottomInset,
         ),
@@ -1215,9 +1212,7 @@ private fun BottomBarPreview(
         modifier = Modifier
             .weight(1f)
             .clip(AppShapes.container(ContainerLevel.Dialog)),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        tonalElevation = 2.dp
-    ) {
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1362,7 +1357,6 @@ private fun BottomBarPreview(
                 .size(48.dp)
                 .clip(androidx.compose.foundation.shape.CircleShape),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            tonalElevation = 2.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 AppIcon(

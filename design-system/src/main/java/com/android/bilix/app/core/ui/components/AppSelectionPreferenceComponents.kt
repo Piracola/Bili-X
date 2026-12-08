@@ -41,8 +41,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AdaptiveAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppContentDialogLayoutPolicy
@@ -216,8 +214,8 @@ fun <T> AppSingleChoicePreference(
                         AppGlassChoiceValueText(
                             text = selectedLabel.orEmpty(),
                             // Match the corresponding native preference value; glass only changes the control surface.
-                            style = if (LocalAppUiStyle.current == AppUiStyle.MIUIX ||
-                                com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle() == com.android.bilix.app.core.ui.AppListItemStyle.NATIVE
+                            style = if (com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle() ==
+                                com.android.bilix.app.core.ui.AppListItemStyle.NATIVE
                             ) {
                                 MaterialTheme.typography.bodySmall
                             } else MaterialTheme.typography.bodyMedium,

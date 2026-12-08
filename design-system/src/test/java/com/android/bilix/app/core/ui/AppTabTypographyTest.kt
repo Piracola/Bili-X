@@ -4,7 +4,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.BiliMiuixTypography
 import com.android.bilix.app.core.theme.Md3Typography
 import com.android.bilix.app.core.theme.resolveMiuixTextStyles
@@ -50,11 +49,8 @@ class AppTabTypographyTest {
         assertEquals(md3Slots.map { it.letterSpacing }, miuixSlots.map { it.letterSpacing })
         assertEquals(md3Slots.map { it.fontWeight }, miuixSlots.map { it.fontWeight })
 
-        // Theme.kt 实际消费的入口：原生 Miuix 组件字阶同样必须一致。
-        val md3Roles = resolveMiuixTextStyles(AppUiStyle.MATERIAL3).roles()
-        val miuixRoles = resolveMiuixTextStyles(AppUiStyle.MIUIX).roles()
-        assertEquals(md3Roles.map { it.fontSize }, miuixRoles.map { it.fontSize })
-        assertEquals(md3Roles.map { it.lineHeight }, miuixRoles.map { it.lineHeight })
+        // 折叠后只剩一份 Miuix 字阶桥接；断言它仍完整暴露全部 14 个角色。
+        assertEquals(14, resolveMiuixTextStyles().roles().size)
 
         // 紧凑芯片统一走 labelLarge（14sp）。
         assertEquals(14.sp, resolveCompactChipBaseTextStyle(BiliMiuixTypography).fontSize)

@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui
 
-import androidx.compose.material3.LocalContentColor as MaterialLocalContentColor
 import androidx.compose.material3.LocalTextStyle as MaterialLocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -12,25 +11,21 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.isSpecified
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import top.yukonga.miuix.kmp.theme.LocalContentColor as MiuixLocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 原生组件槽位可局部提供字阶，未提供时沿用各材质自己的默认字阶。 */
+/** 原生组件槽位可局部提供字阶，未提供时沿用 Miuix 的默认字阶。 */
 internal val LocalAppTextStyleOverride = androidx.compose.runtime.staticCompositionLocalOf<TextStyle?> { null }
 
 /** Theme-value bridge only; visible components remain isolated in renderer packages. */
 @Composable
 @ReadOnlyComposable
-internal fun currentAppTextStyle(): TextStyle = LocalAppTextStyleOverride.current ?: when (LocalAppUiStyle.current) {
-    AppUiStyle.MATERIAL3 -> MaterialLocalTextStyle.current
-    AppUiStyle.MIUIX -> MiuixTheme.textStyles.main
-}
+internal fun currentAppTextStyle(): TextStyle =
+    LocalAppTextStyleOverride.current ?: MiuixTheme.textStyles.main
 
 /**
  * 为容器内未显式传 `style` 的 [AppText] 与原生 `Text` 同步提供槽位字阶，
- * 避免 Miuix 下回落到 `main`（16sp，与 MD3 bodyLarge 一致）。
+ * 避免回落到 `main`（16sp，与 bodyLarge 一致）。
  */
 @Composable
 fun ProvideAppTextStyle(
@@ -53,10 +48,7 @@ internal fun resolveCompactChipBaseTextStyle(
     typography: androidx.compose.material3.Typography,
 ): TextStyle = typography.labelLarge
 
-/**
- * 紧凑标签/筛选芯片的基准字阶：两套主题统一使用 14sp `labelLarge`。
- * （2026-12-07 字号对齐后 Miuix 的 `labelLarge` 不再对应 17sp `button`。）
- */
+/** 紧凑标签/筛选芯片的基准字阶：14sp `labelLarge`。 */
 @Composable
 @ReadOnlyComposable
 fun appCompactChipBaseTextStyle(): TextStyle = resolveCompactChipBaseTextStyle(
@@ -65,7 +57,7 @@ fun appCompactChipBaseTextStyle(): TextStyle = resolveCompactChipBaseTextStyle(
 
 /**
  * 面板/设置分组小标题及紧凑胶囊的基准字阶：
- * 与 [appCompactChipBaseTextStyle] 共用同一套语义映射（两套主题均为 14sp `labelLarge`）。
+ * 与 [appCompactChipBaseTextStyle] 共用同一套语义映射（14sp `labelLarge`）。
  */
 @Composable
 @ReadOnlyComposable
@@ -85,7 +77,7 @@ fun appIconGlyphTextStyle(): TextStyle = currentAppTextStyle().copy(
 
 /**
  * Shared text style with the given line height style applied on top of the current
- * UI path's base style, for label texts whose line boxes must hug the glyphs
+ * base style, for label texts whose line boxes must hug the glyphs
  * (for example single-line dock labels in fixed, equally divided slots).
  */
 @Composable
@@ -102,7 +94,4 @@ fun appParagraphTextStyle(): TextStyle =
 /** Resolves the content color from the active native component tree. */
 @Composable
 @ReadOnlyComposable
-internal fun currentAppContentColor(): Color = when (LocalAppUiStyle.current) {
-    AppUiStyle.MATERIAL3 -> MaterialLocalContentColor.current
-    AppUiStyle.MIUIX -> MiuixLocalContentColor.current
-}
+internal fun currentAppContentColor(): Color = MiuixLocalContentColor.current

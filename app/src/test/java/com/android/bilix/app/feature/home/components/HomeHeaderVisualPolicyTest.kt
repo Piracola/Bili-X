@@ -14,7 +14,6 @@ import com.android.bilix.app.core.ui.blur.BlurSurfaceType
 import com.android.bilix.app.feature.home.HomeGlassResolvedColors
 import com.android.bilix.app.core.ui.blur.BlurIntensity
 import com.android.bilix.app.core.theme.AndroidNativeVariant
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import com.android.bilix.app.core.ui.AppTopTabPresentation
@@ -581,13 +580,11 @@ class HomeHeaderVisualPolicyTest {
 
     @Test
     fun `top controls width tracks container changes and clamps narrow containers`() {
-        for (style in listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX)) {
-            val policy = resolveAppTopChromePolicy(style)
-            assertEquals(0.dp, resolveHomeTopControlsContentWidthDp(0.dp, policy))
-            val narrower = resolveHomeTopControlsContentWidthDp(320.dp, policy)
-            val wider = resolveHomeTopControlsContentWidthDp(360.dp, policy)
-            assertEquals(40.dp, wider - narrower)
-        }
+        val policy = resolveAppTopChromePolicy()
+        assertEquals(0.dp, resolveHomeTopControlsContentWidthDp(0.dp, policy))
+        val narrower = resolveHomeTopControlsContentWidthDp(320.dp, policy)
+        val wider = resolveHomeTopControlsContentWidthDp(360.dp, policy)
+        assertEquals(40.dp, wider - narrower)
     }
 
     @Test
@@ -650,28 +647,26 @@ class HomeHeaderVisualPolicyTest {
 
     @Test
     fun `reserved list padding includes each measured header height`() {
-        for (style in listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX)) {
-            val policy = resolveAppTopChromePolicy(style)
-            val base = resolveHomeTopReservedListPadding(
-                statusBarHeight = 17.dp,
-                searchBarHeight = 37.dp,
-                tabRowHeight = 43.dp,
-                chromePolicy = policy,
-            )
-            assertTrue(base >= 97.dp)
-            assertEquals(
-                base + 13.dp,
-                resolveHomeTopReservedListPadding(30.dp, 37.dp, 43.dp, policy),
-            )
-            assertEquals(
-                base + 23.dp,
-                resolveHomeTopReservedListPadding(17.dp, 60.dp, 43.dp, policy),
-            )
-            assertEquals(
-                base + 19.dp,
-                resolveHomeTopReservedListPadding(17.dp, 37.dp, 62.dp, policy),
-            )
-        }
+        val policy = resolveAppTopChromePolicy()
+        val base = resolveHomeTopReservedListPadding(
+            statusBarHeight = 17.dp,
+            searchBarHeight = 37.dp,
+            tabRowHeight = 43.dp,
+            chromePolicy = policy,
+        )
+        assertTrue(base >= 97.dp)
+        assertEquals(
+            base + 13.dp,
+            resolveHomeTopReservedListPadding(30.dp, 37.dp, 43.dp, policy),
+        )
+        assertEquals(
+            base + 23.dp,
+            resolveHomeTopReservedListPadding(17.dp, 60.dp, 43.dp, policy),
+        )
+        assertEquals(
+            base + 19.dp,
+            resolveHomeTopReservedListPadding(17.dp, 37.dp, 62.dp, policy),
+        )
     }
 
 
@@ -1760,46 +1755,40 @@ class HomeHeaderVisualPolicyTest {
         assertEquals(32.dp, resolveHomeTopAvatarInnerSize(compact = true))
         assertEquals(
             32.dp,
-            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MATERIAL3), compact = true),
+            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(), compact = true),
         )
         assertEquals(
             36.dp,
-            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MIUIX)),
+            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy()),
         )
-        // 紧凑路径下两种界面风格的可见尺寸与面板内边距一致。
-        assertEquals(
-            32.dp,
-            resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy(AppUiStyle.MIUIX), compact = true),
-        )
+        // 折叠后只剩一套界面风格，紧凑路径的可见尺寸与面板内边距不再分叉。
         assertEquals(
             6.dp,
             resolveHomeTopUnifiedPanelInnerPadding(
-                chromePolicy = resolveAppTopChromePolicy(AppUiStyle.MIUIX),
+                chromePolicy = resolveAppTopChromePolicy(),
                 compactPlainHeader = true,
             ),
         )
     }
 
     @Test
-    fun `compact plain header keeps one search row height across ui styles`() {
-        val md3 = resolveAppTopChromePolicy(AppUiStyle.MATERIAL3)
-        val miuix = resolveAppTopChromePolicy(AppUiStyle.MIUIX)
-        // 紧凑路径按点击区下限预留，Material 3 与 Miuix 同一行高。
-        assertEquals(48.dp, resolveHomeTopSearchBarHeight(md3, compactPlainHeader = true))
-        assertEquals(48.dp, resolveHomeTopSearchBarHeight(miuix, compactPlainHeader = true))
+    fun `compact plain header keeps one search row height`() {
+        val policy = resolveAppTopChromePolicy()
+        // 紧凑路径按点击区下限预留，与预设行高无关。
+        assertEquals(48.dp, resolveHomeTopSearchBarHeight(policy, compactPlainHeader = true))
         // 紧凑路径不启用原生 Miuix 搜索框。
         assertEquals(
             48.dp,
-            resolveHomeTopSearchBarHeight(miuix, nativeMiuixSearch = true, compactPlainHeader = true),
+            resolveHomeTopSearchBarHeight(policy, nativeMiuixSearch = true, compactPlainHeader = true),
         )
-        // 非紧凑路径保持各自原有高度。
+        // 非紧凑路径保持预设行高。
         assertEquals(
-            resolveHomeTopPresetStyle(chromePolicy = md3, labelMode = 2).searchBarHeight,
-            resolveHomeTopSearchBarHeight(md3),
+            resolveHomeTopPresetStyle(chromePolicy = policy, labelMode = 2).searchBarHeight,
+            resolveHomeTopSearchBarHeight(policy),
         )
         assertTrue(
-            resolveHomeTopSearchBarHeight(miuix, nativeMiuixSearch = true) >=
-                resolveHomeTopPresetStyle(chromePolicy = miuix, labelMode = 2).searchBarHeight,
+            resolveHomeTopSearchBarHeight(policy, nativeMiuixSearch = true) >=
+                resolveHomeTopPresetStyle(chromePolicy = policy, labelMode = 2).searchBarHeight,
         )
     }
 }

@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
@@ -111,14 +109,11 @@ internal fun Modifier.liquidDockViewport(
     leadingBloomOverflowPx: (() -> Float)? = null,
     trailingBloomOverflowPx: (() -> Float)? = null,
 ): Modifier {
-    val uiStyle = LocalAppUiStyle.current
     val liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled
     val shape = if (liquidGlassEnabled) {
         CircleShape
-    } else if (uiStyle == AppUiStyle.MIUIX) {
-        AppShapes.container(ContainerLevel.Card)
     } else {
-        CircleShape
+        AppShapes.container(ContainerLevel.Card)
     }
     if ((!liquidGlassEnabled && !allowNativeOverflow) || (verticalOverflow.isSpecified && verticalOverflow <= 0.dp)) {
         return this.clip(shape)

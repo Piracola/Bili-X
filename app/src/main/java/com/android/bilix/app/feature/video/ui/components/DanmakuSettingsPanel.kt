@@ -7,6 +7,7 @@ import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
+import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.resolveAccessibleContainerColors
 
 import com.android.bilix.app.core.store.DanmakuPanelWidthMode
@@ -325,7 +326,7 @@ fun DanmakuSettingsPanel(
     onFullscreenFontScaleChange: ((Float) -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
-    PlayerNativeMenuTheme {
+    PlayerNativeMenuTheme(LocalAppUiStyle.current) {
     var showExtraSettings by remember { mutableStateOf(false) }
     val settingsContext = LocalContext.current
     val settingsScopeCoroutine = rememberCoroutineScope()
@@ -363,6 +364,7 @@ fun DanmakuSettingsPanel(
         isFullscreen = isFullscreen,
         layoutPolicy = layoutPolicy,
         onDismiss = onDismiss,
+        uiStyle = LocalAppUiStyle.current,
         blurContainerOnly = isFullscreen && layoutPolicy.anchor == DanmakuSettingsPanelAnchor.End,
     ) { requestPanelDismiss ->
             DanmakuSettingsPanelFrame(
@@ -1422,7 +1424,6 @@ private fun DanmakuBlockManagerDialog(
                 .padding(horizontal = 20.dp),
             color = panelColors.panelColor,
             shape = AppShapes.container(ContainerLevel.Floating),
-            tonalElevation = 16.dp,
             shadowElevation = 24.dp
         ) {
             Column(

@@ -13,28 +13,15 @@ data class AppDrawerVisualPolicy(
     val profileChevronSizeDp: Int,
 )
 
-fun resolveAppDrawerVisualPolicy(
-    renderer: PresetPrimitiveRenderer,
-    blurEnabled: Boolean,
-): AppDrawerVisualPolicy = when (renderer) {
-    PresetPrimitiveRenderer.MATERIAL3,
-    PresetPrimitiveRenderer.MIUIX_BRIDGED -> AppDrawerVisualPolicy(
-        containerTreatment = if (blurEnabled) {
-            AppDrawerContainerTreatment.TRANSLUCENT
-        } else {
-            AppDrawerContainerTreatment.OPAQUE
-        },
-        profileChevronSizeDp = 20,
-    )
-}
+fun resolveAppDrawerVisualPolicy(blurEnabled: Boolean): AppDrawerVisualPolicy = AppDrawerVisualPolicy(
+    containerTreatment = if (blurEnabled) {
+        AppDrawerContainerTreatment.TRANSLUCENT
+    } else {
+        AppDrawerContainerTreatment.OPAQUE
+    },
+    profileChevronSizeDp = 20,
+)
 
 @Composable
-fun rememberAppDrawerVisualPolicy(blurEnabled: Boolean): AppDrawerVisualPolicy {
-    val renderer = rememberPresetPrimitiveRenderer()
-    return remember(renderer, blurEnabled) {
-        resolveAppDrawerVisualPolicy(
-            renderer = renderer,
-            blurEnabled = blurEnabled,
-        )
-    }
-}
+fun rememberAppDrawerVisualPolicy(blurEnabled: Boolean): AppDrawerVisualPolicy =
+    remember(blurEnabled) { resolveAppDrawerVisualPolicy(blurEnabled = blurEnabled) }

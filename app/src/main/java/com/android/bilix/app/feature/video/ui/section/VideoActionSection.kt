@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -135,16 +134,13 @@ fun ActionButtonsRow(
     modifier: Modifier = Modifier.fillMaxWidth()
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val uiStyle = LocalAppUiStyle.current
     val activeColors = remember(
-        uiStyle,
         colorScheme.primary,
         colorScheme.secondary
     ) {
         resolveVideoDetailActionActiveColors(
             primary = colorScheme.primary,
             secondary = colorScheme.secondary,
-            uiStyle = uiStyle,
         )
     }
     val haptic = rememberHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.VIDEO_ACTIONS)

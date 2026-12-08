@@ -1,9 +1,6 @@
 package com.android.bilix.app.feature.search
 
-import com.android.bilix.app.core.theme.AppUiStyle
-
 internal enum class TopicParticipateChrome {
-    MATERIAL_EXTENDED_FAB,
     MIUIX_COMPACT_BUTTON,
     LIQUID_GLASS_DOCK,
 }
@@ -14,12 +11,11 @@ internal const val TOPIC_TAG_CAPSULE_SIZE_DP = 54
 internal const val TOPIC_TAG_CAPSULE_ICON_SIZE_DP = 28
 
 internal fun resolveTopicParticipateChrome(
-    uiStyle: AppUiStyle,
     liquidGlassEnabled: Boolean,
-): TopicParticipateChrome = when {
-    liquidGlassEnabled -> TopicParticipateChrome.LIQUID_GLASS_DOCK
-    uiStyle == AppUiStyle.MIUIX -> TopicParticipateChrome.MIUIX_COMPACT_BUTTON
-    else -> TopicParticipateChrome.MATERIAL_EXTENDED_FAB
+): TopicParticipateChrome = if (liquidGlassEnabled) {
+    TopicParticipateChrome.LIQUID_GLASS_DOCK
+} else {
+    TopicParticipateChrome.MIUIX_COMPACT_BUTTON
 }
 
 internal fun resolveTopicSortControlWidthDp(optionCount: Int): Int =

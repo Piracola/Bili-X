@@ -51,11 +51,7 @@ internal fun HorizontalVideoCardFrame(
 ) {
     // 普通列表使用透明横卡；玻璃、MD3、Miuix 共用几何，紧凑分区保留独立布局。
     val plainRow = plainHorizontal && !compactPartition && !stacked
-    val coverShape = if (plainHorizontal && !compactPartition) {
-        AppShapes.mediaCover(ContainerLevel.MediaCover)
-    } else {
-        AppShapes.mediaCover()
-    }
+    val coverShape = AppShapes.mediaCover()
     val effectiveAspectRatio = coverAspectRatio.takeIf {
         it.isFinite() && if (allowPortraitCover) it > 0f else it > 1f
     }

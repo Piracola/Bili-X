@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui.components
 
-import com.android.bilix.app.core.theme.AppUiStyle
 
 enum class AppClickableItemRenderer {
     CUPERTINO,
@@ -10,29 +9,20 @@ enum class AppClickableItemRenderer {
 }
 
 fun resolveAppClickableItemRenderer(
-    uiStyle: AppUiStyle,
     onClick: (() -> Unit)?,
     showChevron: Boolean,
     centered: Boolean,
 ): AppClickableItemRenderer = when {
     centered -> AppClickableItemRenderer.CUPERTINO
-    uiStyle == AppUiStyle.MIUIX -> {
-        if (onClick != null && showChevron) {
-            AppClickableItemRenderer.MIUIX_ARROW
-        } else {
-            AppClickableItemRenderer.MIUIX_BASIC
-        }
-    }
-    else -> AppClickableItemRenderer.MD3_BASIC
+    onClick != null && showChevron -> AppClickableItemRenderer.MIUIX_ARROW
+    else -> AppClickableItemRenderer.MIUIX_BASIC
 }
 
 fun shouldRouteClickableItemToMiuixArrowPreference(
-    uiStyle: AppUiStyle,
     onClick: (() -> Unit)?,
     showChevron: Boolean,
     centered: Boolean,
 ): Boolean = resolveAppClickableItemRenderer(
-    uiStyle = uiStyle,
     onClick = onClick,
     showChevron = showChevron,
     centered = centered

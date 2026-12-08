@@ -1,12 +1,8 @@
 package com.android.bilix.app.core.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import kotlin.math.max
 
 data class RoundedControlVisualGeometry(
     val height: Dp,
@@ -44,7 +40,7 @@ fun resolveRoundedControlVisualGeometry(
     val safeRatio = maxCornerRatio.coerceIn(0.15f, 0.45f)
     val radiusDrivenHeight = resolveRadiusDrivenHeight(safeCorner.value, safeRatio)
     return RoundedControlVisualGeometry(
-        height = max(safeMinimumHeight.value, radiusDrivenHeight).dp,
+        height = maxOf(safeMinimumHeight.value, radiusDrivenHeight).dp,
         cornerRadius = safeCorner,
     )
 }
@@ -66,43 +62,18 @@ private fun resolveRadiusDrivenHeight(corner: Float, ratio: Float): Float {
 data class AppSegmentedControlPolicy(
     val usesEmphasizedTitle: Boolean,
     val usesMaterialFallback: Boolean,
-    val usesNativeTabRow: Boolean,
     val usesMaterialColorTokens: Boolean,
     /** Semantic item corner; each native renderer resolves compatible visual geometry. */
     val preferredCornerRadius: Dp,
 )
 
-internal fun resolveAppSegmentedControlPolicy(
-    uiStyle: AppUiStyle,
-): AppSegmentedControlPolicy {
-    // Prefer Card-level corners, never the full Pill token. Native renderers keep this corner and
-    // derive any required visual height from it instead of forcing a shared 48dp container.
-    val preferred = AppShapes.resolveContainerCornerDp(
-        level = ContainerLevel.Card,
-        uiStyle = uiStyle,
-    )
-    return when (uiStyle) {
-        AppUiStyle.MIUIX -> AppSegmentedControlPolicy(
-            usesEmphasizedTitle = true,
-            usesMaterialFallback = true,
-            usesNativeTabRow = true,
-            usesMaterialColorTokens = false,
-            preferredCornerRadius = preferred,
-        )
-        AppUiStyle.MATERIAL3 -> AppSegmentedControlPolicy(
-            usesEmphasizedTitle = true,
-            usesMaterialFallback = true,
-            usesNativeTabRow = false,
-            usesMaterialColorTokens = true,
-            preferredCornerRadius = preferred,
-        )
-    }
-}
+/** 分段控件唯一的视觉策略：Card 级圆角，使用原生渲染。 */
+internal val AppSegmentedControlSpec = AppSegmentedControlPolicy(
+    usesEmphasizedTitle = true,
+    usesMaterialFallback = true,
+    usesMaterialColorTokens = false,
+    preferredCornerRadius = AppShapes.resolveContainerCornerDp(level = ContainerLevel.Card),
+)
 
 @Composable
-fun rememberAppSegmentedControlPolicy(): AppSegmentedControlPolicy {
-    val uiStyle = LocalAppUiStyle.current
-    return remember(uiStyle) {
-        resolveAppSegmentedControlPolicy(uiStyle)
-    }
-}
+fun rememberAppSegmentedControlPolicy(): AppSegmentedControlPolicy = AppSegmentedControlSpec

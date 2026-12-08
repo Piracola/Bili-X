@@ -73,7 +73,6 @@ fun BoxScope.VideoActionFeedbackHost(
             color = Color.Black.copy(alpha = backgroundAlpha),
             contentColor = Color.White,
             shape = AppShapes.container(ContainerLevel.Floating),
-            tonalElevation = 0.dp,
             shadowElevation = 12.dp,
             modifier = Modifier
                 .clip(AppShapes.container(ContainerLevel.Floating))

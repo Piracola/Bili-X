@@ -16,8 +16,6 @@ import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.resolveMd3TabUnderlineTopPx
 import com.android.bilix.app.core.ui.components.resolveScrollableTabIndicatorFollowDeltaPx
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 import com.android.bilix.app.core.ui.OpticalContrastPalette
 import com.android.bilix.app.feature.home.HomeVisualPalette
@@ -49,7 +47,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.android.bilix.app.core.ui.components.appActionClickable
@@ -854,7 +851,6 @@ fun FluidHomeTopBar(
             shape = AppShapes.borderedContainer(ContainerLevel.Floating),
             color = AppSurfaceTokens.cardContainer(),  //  使用预设感知表面色，适配深色模式
             shadowElevation = AppSpacingTokens.ExtraSmall + AppSpacingTokens.Micro,  // 添加阴影增加层次感
-            tonalElevation = AppSpacingTokens.None,
             border = androidx.compose.foundation.BorderStroke(
                 width = AppSpacingTokens.Micro / 2,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
@@ -981,11 +977,6 @@ internal fun resolveTopTabUnselectedColor(isLightMode: Boolean): Color {
         OpticalContrastPalette.Highlight.copy(alpha = 0.72f)
     }
 }
-
-internal fun resolveIosTopTabSelectedContentColor(
-    colorScheme: ColorScheme,
-    uiStyle: AppUiStyle = AppUiStyle.MIUIX
-): Color = colorScheme.primary
 
 internal fun resolveIosTopTabCapsuleContainerColor(
     isDarkTheme: Boolean,
@@ -1139,7 +1130,7 @@ private fun LightweightHomeTopTabs(
     val showIcon = shouldShowTopTabIcon(normalizedLabelMode)
     val showText = shouldShowTopTabText(normalizedLabelMode)
     val effectivePresentation = when {
-        skinPlainStyle || forceMaterialUnderline || LocalAppUiStyle.current == AppUiStyle.MATERIAL3 ->
+        skinPlainStyle || forceMaterialUnderline ->
             AppTopTabPresentation.MATERIAL_UNDERLINE
         // Retired Miuix TONAL_CAPSULE callers must not revive the old per-item fill.
         presentation == AppTopTabPresentation.TONAL_CAPSULE ->
@@ -1153,9 +1144,8 @@ private fun LightweightHomeTopTabs(
         presentation = effectivePresentation,
         liquidGlassEnabled = isLiquidGlassEnabled,
         selectionIndicatorStyle = resolveHomeSelectionIndicatorStyle(
-            uiStyle = LocalAppUiStyle.current,
             liquidGlassEnabled = isLiquidGlassEnabled,
-            forceMaterialUnderline = forceMaterialUnderline || LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
+            forceMaterialUnderline = forceMaterialUnderline,
         ),
     )
     val topTabMotionSpec = remember { resolveSegmentedControlMotionSpec() }
@@ -1297,7 +1287,6 @@ private fun LightweightHomeTopTabs(
             )
     ) {
         val isMiuixOfficialTabs = shouldUseOfficialMiuixHomeTopTabs(
-            uiStyle = LocalAppUiStyle.current,
             liquidGlassEnabled = isLiquidGlassEnabled,
         )
         val wrapDock = (wrapDockWidth ?: shouldWrapTopTabDockWidth(
@@ -1526,12 +1515,8 @@ private fun LightweightHomeTopTabs(
         }
         val textMeasurer = rememberTextMeasurer()
         val fixedTabTypography = MaterialTheme.typography
-        val alignMd3UnderlineToContent = !isLiquidGlassEnabled && LocalAppUiStyle.current == AppUiStyle.MATERIAL3
-        val md3LabelLineHeight = if (alignMd3UnderlineToContent) {
-            resolveTopTabLabelLineHeightSp(normalizedLabelMode, fixedTabTypography).sp
-        } else {
-            androidx.compose.ui.unit.TextUnit.Unspecified
-        }
+        val alignMd3UnderlineToContent = false
+        val md3LabelLineHeight = androidx.compose.ui.unit.TextUnit.Unspecified
         val (md3ContentWidths, md3UnderlineContentHeight) = remember(
             categories,
             normalizedLabelMode,
@@ -1712,9 +1697,8 @@ private fun LightweightHomeTopTabs(
             !skinPlainStyle &&
             !hasSkinStickerIcons
         val homeSelectionIndicatorStyle = resolveHomeSelectionIndicatorStyle(
-            uiStyle = LocalAppUiStyle.current,
             liquidGlassEnabled = isLiquidGlassEnabled,
-            forceMaterialUnderline = forceMaterialUnderline || LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
+            forceMaterialUnderline = forceMaterialUnderline,
         )
         val shouldUseHomeCapsule =
             homeSelectionIndicatorStyle == HomeSelectionIndicatorStyle.CAPSULE
@@ -1939,37 +1923,21 @@ private fun LightweightHomeTopTabs(
                 topTabIndicatorOwnsPosition = topTabIndicatorOwnsPosition,
                 // Native MD3 follows the pager for taps, drags and release alike, as in
                 // video detail. Glass and Miuix retain their existing animation owners.
-                pagerDrivesIndicator = pagerState != null && !isLiquidGlassEnabled &&
-                    LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
+                pagerDrivesIndicator = false,
             )
-        val isMiuixUnderline = LocalAppUiStyle.current == AppUiStyle.MIUIX
         val leftAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (shouldAnimateMd3Tap) {
-            if (isMiuixUnderline) {
-                spring(
-                    dampingRatio = if (movingRight) 0.68f else 0.78f,
-                    stiffness = if (movingRight) Spring.StiffnessMedium else Spring.StiffnessLow
-                )
-            } else {
-                tween(
-                    durationMillis = MD3_TOP_TAB_INDICATOR_DURATION_MILLIS,
-                    easing = if (movingRight) Md3TopTabIndicatorAccelerate else Md3TopTabIndicatorDecelerate
-                )
-            }
+            spring(
+                dampingRatio = if (movingRight) 0.68f else 0.78f,
+                stiffness = if (movingRight) Spring.StiffnessMedium else Spring.StiffnessLow
+            )
         } else {
             snap()
         }
         val rightAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (shouldAnimateMd3Tap) {
-            if (isMiuixUnderline) {
-                spring(
-                    dampingRatio = if (movingRight) 0.78f else 0.68f,
-                    stiffness = if (movingRight) Spring.StiffnessLow else Spring.StiffnessMedium
-                )
-            } else {
-                tween(
-                    durationMillis = MD3_TOP_TAB_INDICATOR_DURATION_MILLIS,
-                    easing = if (movingRight) Md3TopTabIndicatorDecelerate else Md3TopTabIndicatorAccelerate
-                )
-            }
+            spring(
+                dampingRatio = if (movingRight) 0.78f else 0.68f,
+                stiffness = if (movingRight) Spring.StiffnessLow else Spring.StiffnessMedium
+            )
         } else {
             snap()
         }
@@ -2333,38 +2301,7 @@ private fun LightweightHomeTopTabs(
                 )
                 } // stable export + visible content with indicator-only motion
 
-                // 非玻璃 MD3 与皮肤顶栏使用单层短指示线，始终位于内容底部居中。
-                val useNativeTonalPill = shouldUseMd3NativeUnderline &&
-                    !skinPlainStyle && !forceMaterialUnderline &&
-                    LocalAppUiStyle.current == AppUiStyle.MATERIAL3
-                if (useNativeTonalPill) {
-                    val pillColor = MaterialTheme.colorScheme.secondaryContainer
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            // This is a sibling of the content container. Child zIndex
-                            // cannot lift glyphs above a later sibling's opaque fill.
-                            .zIndex(-1f)
-                            .drawBehind {
-                                val pillWidth = (itemWidth.toPx() - 8.dp.toPx()).coerceAtLeast(0f)
-                                val pillHeight = (size.height - 8.dp.toPx()).coerceAtLeast(0f)
-                                val left = resolveMd3TopTabIndicatorTranslationPx(
-                                    absolutePagerPosition = topTabIndicatorPositionState.value,
-                                    itemWidthPx = itemWidth.toPx(),
-                                    rowScrollOffsetPx = rowScrollOffsetPxState.value,
-                                    indicatorWidthPx = pillWidth,
-                                    contentPaddingPx = topTabHorizontalPadding.toPx(),
-                                )
-                                drawRoundRect(
-                                    color = pillColor,
-                                    topLeft = androidx.compose.ui.geometry.Offset(left, 4.dp.toPx()),
-                                    size = androidx.compose.ui.geometry.Size(pillWidth, pillHeight),
-                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(pillHeight / 2f),
-                                )
-                            },
-                    )
-                }
-                if (shouldUseMd3NativeUnderline && !useNativeTonalPill) {
+                if (shouldUseMd3NativeUnderline) {
                     LightweightTopTabMd3Underline(
                         positionState = topTabIndicatorPositionState,
                         density = density,
@@ -2839,7 +2776,6 @@ private fun LightweightTopTabItem(
     onClick: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val uiStyle = LocalAppUiStyle.current
     val isDarkTheme = resolveBottomBarDarkTheme(AppSurfaceTokens.background())
     val selected = selectionFraction > 0.5f || index == selectedIndex
     val skinIconPath = skinIconPaths?.pathFor(selected)
@@ -2856,14 +2792,7 @@ private fun LightweightTopTabItem(
     val selectedColor = when {
         skinPlainStyle -> skinPlainContentColor ?: colorScheme.onSurface
         com.android.bilix.app.core.ui.isMiuixNonGlassEnabled() -> top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackground
-        uiStyle == AppUiStyle.MIUIX -> colorScheme.onSurface
-        presentation == AppTopTabPresentation.MOVING_CAPSULE ->
-            resolveIosTopTabSelectedContentColor(colorScheme, uiStyle)
-        presentation == AppTopTabPresentation.MATERIAL_UNDERLINE ->
-            resolveMd3TopTabSelectedLabelColor(colorScheme, presentation, uiStyle)
-        presentation == AppTopTabPresentation.TONAL_CAPSULE ->
-            resolveMd3TopTabSelectedLabelColor(colorScheme, presentation, uiStyle)
-        else -> colorScheme.primary
+        else -> colorScheme.onSurface
     }
     val unselectedColor = if (skinPlainStyle) {
         resolveHomeSkinTopTabUnselectedContentColor(skinPlainContentColor ?: colorScheme.onSurface)
@@ -3107,7 +3036,7 @@ fun CategoryTabRow(
         isTransitionRunning = isTransitionRunning,
         showPartitionAction = showPartitionAction,
         isViewportSyncEnabled = isViewportSyncEnabled,
-        forceMaterialUnderline = forceMaterialUnderline || LocalAppUiStyle.current == AppUiStyle.MATERIAL3,
+        forceMaterialUnderline = forceMaterialUnderline,
         dockHorizontalPadding = dockHorizontalPadding,
         compactPlainRowHeight = compactPlainRowHeight,
     )

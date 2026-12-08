@@ -6,7 +6,7 @@
   "profileName": "BiliPai 首次安装推荐配置",
   "sections": {
     "appearance": {
-      "theme_selection_v1": "MATERIAL3",
+      "theme_selection_v1": "MIUIX",
       "dynamic_color": true,
       "md3_color_source": "FOLLOW_WALLPAPER",
       "md3_custom_color_hex": "#007AFF",

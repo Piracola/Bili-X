@@ -244,7 +244,7 @@ fun GestureIndicator(
         }
         GestureMode.Brightness, GestureMode.Volume -> {
             val playerChromeProfile = rememberAppPlayerChromeProfile()
-            val overlayStyle = rememberGestureLevelOverlayStyle(playerChromeProfile.tabPresentation)
+            val overlayStyle = GestureLevelOverlayStyle.Miuix
             val mappedMode = if (mode == GestureMode.Brightness) {
                 VideoGestureMode.Brightness
             } else {

@@ -3,8 +3,6 @@ package com.android.bilix.app.core.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 data class BottomBarContentPaddingSpec(
     val floatingBodyHeight: Dp,
@@ -13,34 +11,15 @@ data class BottomBarContentPaddingSpec(
     val contentGap: Dp,
 )
 
+/** These are the actual shell extents used by the renderers. Label mode changes item
+ *  content, but it does not change the navigation shell's occupied height. */
 fun resolveBottomBarContentPaddingSpec(
-    bottomBarLabelMode: Int,
-    isTablet: Boolean,
-    uiStyle: AppUiStyle,
     hasUiSkinDecoration: Boolean,
 ): BottomBarContentPaddingSpec {
-    // These are the actual shell extents used by the renderers. Label mode
-    // changes item content, but it does not change the navigation shell's
-    // occupied height.
-    return resolveBottomBarContentPaddingSpec(
-        compactDockedBar = uiStyle == AppUiStyle.MIUIX,
-        hasUiSkinDecoration = hasUiSkinDecoration,
-    )
-}
-
-private fun resolveBottomBarContentPaddingSpec(
-    compactDockedBar: Boolean,
-    hasUiSkinDecoration: Boolean,
-): BottomBarContentPaddingSpec {
-    val floatingBodyHeight = if (hasUiSkinDecoration) 88.dp else 64.dp
-    val dockedBodyHeight = if (compactDockedBar) {
-        if (hasUiSkinDecoration) 88.dp else 64.dp
-    } else {
-        80.dp
-    }
+    val bodyHeight = if (hasUiSkinDecoration) 88.dp else 64.dp
     return BottomBarContentPaddingSpec(
-        floatingBodyHeight = floatingBodyHeight,
-        dockedBodyHeight = dockedBodyHeight,
+        floatingBodyHeight = bodyHeight,
+        dockedBodyHeight = bodyHeight,
         floatingInset = 12.dp,
         contentGap = AppSpacingTokens.Medium,
     )
@@ -50,28 +29,17 @@ fun resolveBottomBarContentPadding(
     navigationBarsBottom: Dp,
     reserveBottomBar: Boolean,
     isBottomBarFloating: Boolean,
-    bottomBarLabelMode: Int,
-    isTablet: Boolean,
-    uiStyle: AppUiStyle,
     hasUiSkinDecoration: Boolean,
     extraContentPadding: Dp = AppSpacingTokens.Small,
     isVerticalDock: Boolean = false,
-): Dp {
-    val spec = resolveBottomBarContentPaddingSpec(
-        bottomBarLabelMode = bottomBarLabelMode,
-        isTablet = isTablet,
-        uiStyle = uiStyle,
-        hasUiSkinDecoration = hasUiSkinDecoration,
-    )
-    return calculateBottomBarContentPadding(
-        navigationBarsBottom = navigationBarsBottom,
-        reserveBottomBar = reserveBottomBar,
-        isBottomBarFloating = isBottomBarFloating,
-        spec = spec,
-        extraContentPadding = extraContentPadding,
-        isVerticalDock = isVerticalDock,
-    )
-}
+): Dp = calculateBottomBarContentPadding(
+    navigationBarsBottom = navigationBarsBottom,
+    reserveBottomBar = reserveBottomBar,
+    isBottomBarFloating = isBottomBarFloating,
+    spec = resolveBottomBarContentPaddingSpec(hasUiSkinDecoration = hasUiSkinDecoration),
+    extraContentPadding = extraContentPadding,
+    isVerticalDock = isVerticalDock,
+)
 
 @Composable
 fun rememberAppBottomBarContentPadding(
@@ -81,21 +49,14 @@ fun rememberAppBottomBarContentPadding(
     hasUiSkinDecoration: Boolean,
     extraContentPadding: Dp = AppSpacingTokens.Small,
     isVerticalDock: Boolean = false,
-): Dp {
-    val uiStyle = LocalAppUiStyle.current
-    val spec = resolveBottomBarContentPaddingSpec(
-        compactDockedBar = uiStyle == AppUiStyle.MIUIX,
-        hasUiSkinDecoration = hasUiSkinDecoration,
-    )
-    return calculateBottomBarContentPadding(
-        navigationBarsBottom = navigationBarsBottom,
-        reserveBottomBar = reserveBottomBar,
-        isBottomBarFloating = isBottomBarFloating,
-        spec = spec,
-        extraContentPadding = extraContentPadding,
-        isVerticalDock = isVerticalDock,
-    )
-}
+): Dp = resolveBottomBarContentPadding(
+    navigationBarsBottom = navigationBarsBottom,
+    reserveBottomBar = reserveBottomBar,
+    isBottomBarFloating = isBottomBarFloating,
+    hasUiSkinDecoration = hasUiSkinDecoration,
+    extraContentPadding = extraContentPadding,
+    isVerticalDock = isVerticalDock,
+)
 
 private fun calculateBottomBarContentPadding(
     navigationBarsBottom: Dp,

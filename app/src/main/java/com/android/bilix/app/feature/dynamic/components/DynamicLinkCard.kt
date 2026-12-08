@@ -67,7 +67,6 @@ internal fun DynamicLinkCard(
                 .clip(AppShapes.container(ContainerLevel.Card))
                 .then(if (clickEnabled) Modifier.appActionClickable(onClick = onClick) else Modifier),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = AppSpacingTokens.None,
             shape = AppShapes.container(ContainerLevel.Card)
         ) {
             Row(

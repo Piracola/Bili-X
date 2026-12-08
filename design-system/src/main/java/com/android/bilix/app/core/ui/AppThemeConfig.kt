@@ -10,8 +10,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.blur.BlurIntensity
 
 /**
@@ -38,15 +36,12 @@ data class AppThemeConfig(
     val focusViewingHideStatsEnabled: Boolean = false,
 )
 
-fun isMiuixNonGlassEnabled(uiStyle: AppUiStyle, liquidGlassEnabled: Boolean): Boolean =
-    uiStyle == AppUiStyle.MIUIX && !liquidGlassEnabled
+/** 原生 Miuix 表面只在关闭液态玻璃时生效。 */
+fun isMiuixNonGlassEnabled(liquidGlassEnabled: Boolean): Boolean = !liquidGlassEnabled
 
 @Composable
 @ReadOnlyComposable
-fun isMiuixNonGlassEnabled(): Boolean = isMiuixNonGlassEnabled(
-    LocalAppUiStyle.current,
-    LocalAppThemeConfig.current.liquidGlassEnabled,
-)
+fun isMiuixNonGlassEnabled(): Boolean = !LocalAppThemeConfig.current.liquidGlassEnabled
 
 enum class AppChromeMaterial { SOLID, BLUR, LIQUID_GLASS }
 

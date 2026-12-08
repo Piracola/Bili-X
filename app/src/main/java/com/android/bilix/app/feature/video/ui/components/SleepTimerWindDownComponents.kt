@@ -255,7 +255,6 @@ internal fun SleepTimerGoodnightOverlay(
         AppSurface(
             shape = AppShapes.container(ContainerLevel.Card),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
-            tonalElevation = 6.dp,
             shadowElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth()

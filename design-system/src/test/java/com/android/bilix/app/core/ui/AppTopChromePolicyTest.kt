@@ -1,18 +1,15 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AppTopChromePolicyTest {
+    // 折叠后顶部 chrome 只有一套语义表现，两种 uiStyle 的差异已不存在。
     @Test
-    fun twoValueStylesMapToSemanticTopChromeTreatments() {
-        val miuix = resolveAppTopChromePolicy(AppUiStyle.MIUIX)
-        val material3 = resolveAppTopChromePolicy(AppUiStyle.MATERIAL3)
+    fun topChromeKeepsSemanticUnderlineTreatment() {
+        val policy = resolveAppTopChromePolicy()
 
-        assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, miuix.tabPresentation)
-        assertEquals(AppSemanticIconFamily.MATERIAL, miuix.iconFamily)
-        assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, material3.tabPresentation)
-        assertEquals(AppSemanticIconFamily.MATERIAL, material3.iconFamily)
+        assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, policy.tabPresentation)
+        assertEquals(AppSemanticIconFamily.MATERIAL, policy.iconFamily)
     }
 }

@@ -600,7 +600,6 @@ fun SearchSuggestionDropdown(
             }
         ),
         shape = AppShapes.container(ContainerLevel.Card),
-        tonalElevation = if (glassActive) 0.dp else 8.dp,
         shadowElevation = if (glassActive) 0.dp else 10.dp,
         color = if (glassActive) Color.Transparent else AppSurfaceTokens.surface(),
     ) {
@@ -975,7 +974,6 @@ private fun SearchDiscoverOriginalCell(
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         shape = AppShapes.container(ContainerLevel.Field),
         color = colors.containerColor,
-        tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
         Column(

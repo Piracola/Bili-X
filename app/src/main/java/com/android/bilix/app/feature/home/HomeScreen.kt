@@ -106,7 +106,6 @@ import com.android.bilix.app.feature.home.components.FrostedSideBar
 import com.android.bilix.app.feature.home.components.CategoryTabRow
 import com.android.bilix.app.feature.home.components.HomeHeader
 import com.android.bilix.app.feature.home.components.HomeRefreshIndicator
-import com.android.bilix.app.feature.home.components.nativeMd3TopTabSelectionSpec
 import com.android.bilix.app.feature.home.components.HomeInteractionMotionBudget
 import com.android.bilix.app.feature.home.components.rememberHomeUiSkinDecoration
 import com.android.bilix.app.feature.home.components.resolveHomeInteractionMotionBudget
@@ -449,13 +448,6 @@ internal fun HomeScreen(
             pagerState.scrollToPage(target)
         }
     }
-    // Only native MD3 opts into detail's pager timing; glass and Miuix keep their defaults.
-    val nativeMd3TabMotion = com.android.bilix.app.core.theme.LocalAppUiStyle.current ==
-        com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 &&
-        !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
-    val homeTabSelectionAnimationSpec = remember(nativeMd3TabMotion) {
-        if (nativeMd3TabMotion) nativeMd3TopTabSelectionSpec<Float>() else null
-    }
     val heroCarouselPointerActive = remember { mutableStateOf(false) }
     val onHeroCarouselGestureActiveChange = remember(heroCarouselPointerActive) {
         { active: Boolean -> heroCarouselPointerActive.value = active }
@@ -492,10 +484,8 @@ internal fun HomeScreen(
         if (selectedEntry is HomeTopTabEntry.Category) {
             pagerCoordinator.lastDrivenCategory = selectedEntry.category
         }
-        if (pagerState.currentPage != index ||
-            (nativeMd3TabMotion && pagerState.isScrollInProgress)
-        ) {
-            pagerCoordinator.selectPage(index, homeTabSelectionAnimationSpec, coroutineScope)
+        if (pagerState.currentPage != index) {
+            pagerCoordinator.selectPage(index, null, coroutineScope)
         }
         if (selectedEntry is HomeTopTabEntry.Category) {
             viewModel.switchCategory(selectedEntry.category)
@@ -618,7 +608,7 @@ internal fun HomeScreen(
         displayedTabIndex = displayedTabIndexFromState,
         displayedTabEntry = displayedTabEntryFromState,
         isTopLevelActive = isTopLevelActive,
-        animationSpec = homeTabSelectionAnimationSpec,
+        animationSpec = null,
         onDisplayedTabChange = viewModel::updateDisplayedTab,
         onCategoryChange = viewModel::switchCategory,
     )
@@ -1002,7 +992,6 @@ internal fun HomeScreen(
         ) && !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
     val shouldCaptureHomeChromeBackdrop = isLiquidGlassEnabled || isHeaderBlurEnabled ||
         isBottomBarBlurEnabled || progressiveTopBlurNeedsBackdrop
-    val appUiStyle = com.android.bilix.app.core.theme.LocalAppUiStyle.current
     val isDataSaverActive = homePerformanceConfig.isDataSaverActive
     val preloadAheadCount = homePerformanceConfig.preloadAheadCount
     val homeWallpaperSelection = com.android.bilix.app.core.ui.wallpaper.LocalHomeWallpaperSelection.current
@@ -1478,7 +1467,6 @@ internal fun HomeScreen(
         !homeUiSkinDecoration?.topAtmosphereImagePath.isNullOrBlank() ||
             !homeUiSkinDecoration?.topTabBackgroundImagePath.isNullOrBlank()
     val compactPlainHeader = shouldReserveUnderlineHomeTopTabRowHeight(
-        uiStyle = appUiStyle,
         liquidGlassEnabled = homePerformanceConfig.topBarLiquidGlassEnabled,
         bottomBarFloating = isBottomBarFloating,
         illustratedHeader = hasIllustratedHomeHeader,
@@ -1486,8 +1474,7 @@ internal fun HomeScreen(
         searchLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
         skinSearchCapsule = !homeUiSkinDecoration?.searchCapsuleImagePath.isNullOrBlank(),
     )
-    val nativeMiuixSearch = appUiStyle == com.android.bilix.app.core.theme.AppUiStyle.MIUIX &&
-        !homeSettings.androidNativeLiquidGlassEnabled && !compactPlainHeader
+    val nativeMiuixSearch = !homeSettings.androidNativeLiquidGlassEnabled && !compactPlainHeader
     val homeTopSearchMetrics = resolveHomeTopSearchRowMetrics(
         // 与顶栏搜索场景使用相同测量，避免原生入口变高后内容预留与折叠距离仍用旧值。
         configuredHeight = resolveHomeTopSearchBarHeight(topChromePolicy, nativeMiuixSearch, compactPlainHeader),
@@ -1552,10 +1539,7 @@ internal fun HomeScreen(
         (if (effectiveHomeSettings.hideTopTabs) {
             AppSpacingTokens.Small
         } else {
-            homeTopPresetStyle.tabsToContentSpacing + floatingDockLift -
-                resolveHomeTabsToContentTighteningDp(
-                    appUiStyle, homePerformanceConfig.topBarLiquidGlassEnabled, compactPlainHeader,
-                )
+            homeTopPresetStyle.tabsToContentSpacing + floatingDockLift
         }).coerceAtLeast(AppSpacingTokens.None) +
         legacyTopChromeSafetyGap
 
@@ -1908,11 +1892,7 @@ internal fun HomeScreen(
         chromeContentReady && it.isReady
     }?.backdrop
 
-    val shouldCaptureHomeHaze = shouldCaptureHomeChromeBackdrop &&
-        com.android.bilix.app.feature.home.components.shouldUseOfficialMd3HomeTopToolbar(
-            uiStyle = appUiStyle,
-            liquidGlassEnabled = isLiquidGlassEnabled,
-        ) && (!appThemeConfig.progressiveTopBlurEnabled || isHeaderBlurEnabled)
+    val shouldCaptureHomeHaze = false
     val hazeState = if (shouldCaptureHomeHaze &&
         shouldAllowRenderEffectBackedHazeEffect(Build.VERSION.SDK_INT) &&
         !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
@@ -3087,7 +3067,7 @@ internal fun HomeScreen(
             liquidGlassTuning = homeLiquidGlassTuning,
         )
 
-        // 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
+        // 双指缩放切换网格列数 HUD 胶囊 (Miuix)
         GridPinchColumnHudPill(
             visible = isPinchPillVisible,
             columns = effectiveGridColumns,

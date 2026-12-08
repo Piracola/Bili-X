@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui
 
 import com.android.bilix.app.core.ui.blur.BlurIntensity
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,11 +24,9 @@ class AppThemeConfigTest {
     }
 
     @Test
-    fun `non glass design is scoped to Miuix without changing blur preferences`() {
-        for (style in AppUiStyle.entries) {
-            for (glass in listOf(false, true)) {
-                assertEquals(style == AppUiStyle.MIUIX && !glass, isMiuixNonGlassEnabled(style, glass))
-            }
+    fun `non glass design is scoped to the glass switch without changing blur preferences`() {
+        for (glass in listOf(false, true)) {
+            assertEquals(!glass, isMiuixNonGlassEnabled(glass))
         }
         val config = AppThemeConfig(liquidGlassEnabled = false, bottomBarBlurEnabled = true)
         assertTrue(config.headerBlurEnabled)

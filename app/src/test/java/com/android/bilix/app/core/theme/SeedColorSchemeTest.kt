@@ -51,7 +51,6 @@ class SeedColorSchemeTest {
                 for (glass in listOf(false, true)) {
                     val result = resolveAppThemeEndpointPalette(
                         base = generated,
-                        uiStyle = AppUiStyle.MATERIAL3,
                         source = Md3ColorSource.CUSTOM,
                         darkTheme = dark,
                         customSeed = Color.Red,
@@ -72,7 +71,6 @@ class SeedColorSchemeTest {
         val base = createSeedColorScheme(seed, false, SeedPaletteStyle.Jolly)
         fun endpoint(glass: Boolean) = resolveAppThemeEndpointPalette(
             base = base,
-            uiStyle = AppUiStyle.MIUIX,
             source = Md3ColorSource.CUSTOM,
             darkTheme = false,
             customSeed = Color.Red,

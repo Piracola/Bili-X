@@ -62,7 +62,7 @@ class BundledDefaultFreshStoreTest {
     @Test
     fun startupMigrationKeysOnly_isStillFresh() {
         val preferences = mutablePreferencesOf(
-            KEY_THEME_SELECTION to AppUiStyle.MATERIAL3.name,
+            KEY_THEME_SELECTION to AppUiStyle.MIUIX.name,
             booleanPreferencesKey("listen_video_bottom_tab_migration_complete") to true,
         )
 
@@ -71,7 +71,7 @@ class BundledDefaultFreshStoreTest {
 
     @Test
     fun themeChangedByUser_isNotFresh() {
-        val preferences = mutablePreferencesOf(KEY_THEME_SELECTION to AppUiStyle.MIUIX.name)
+        val preferences = mutablePreferencesOf(KEY_THEME_SELECTION to AppUiStyle.MATERIAL3.name)
 
         assertFalse(isFreshSettingsStore(preferences, profileSettings))
     }
@@ -162,7 +162,7 @@ class BundledDefaultFreshStoreTest {
         assertTrue(freshInstall)
         val preferences = context.settingsDataStore.data.first()
         assertEquals(false, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
-        assertEquals(AppUiStyle.MATERIAL3.name, preferences[KEY_THEME_SELECTION])
+        assertEquals(AppUiStyle.MIUIX.name, preferences[KEY_THEME_SELECTION])
 
         // 反过来的顺序：档案先落、启动期迁移后跑，迁移不能覆盖档案写下的值。
         ensureThemeSelectionMigrated(
@@ -173,7 +173,7 @@ class BundledDefaultFreshStoreTest {
         NavigationSettingsStore.ensureListenVideoBottomTabMigration(context)
 
         val afterMigrations = context.settingsDataStore.data.first()
-        assertEquals(AppUiStyle.MATERIAL3.name, afterMigrations[KEY_THEME_SELECTION])
+        assertEquals(AppUiStyle.MIUIX.name, afterMigrations[KEY_THEME_SELECTION])
         assertEquals(
             "HOME,DYNAMIC,HISTORY,LISTEN_VIDEO,PROFILE",
             afterMigrations[stringPreferencesKey("bottom_bar_order")]
@@ -219,7 +219,7 @@ class BundledDefaultFreshStoreTest {
         assertTrue(SettingsShareService.hasBundledDefaultMarker(context))
         val preferences = context.settingsDataStore.data.first()
         assertEquals(false, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
-        assertEquals(AppUiStyle.MATERIAL3.name, preferences[KEY_THEME_SELECTION])
+        assertEquals(AppUiStyle.MIUIX.name, preferences[KEY_THEME_SELECTION])
     }
 
     @Test

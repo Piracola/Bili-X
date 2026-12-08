@@ -1,30 +1,14 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AppChromeSizeTokensTest {
 
+    // 折叠后胶囊 chrome 只剩一份 Miuix 基准，MATERIAL3 的分支已不存在。
     @Test
-    fun `material3 compact capsule tokens keep search and action geometry independent of touch targets`() {
-        val spec = resolveCompactCapsuleChromeSpec(AppUiStyle.MATERIAL3)
-
-        assertEquals(48, spec.primaryHeightDp)
-        assertEquals(40, spec.secondaryButtonSizeDp)
-        assertEquals(32, spec.chipHeightDp)
-        assertEquals(28, spec.compactChipHeightDp)
-        // Compact corners stay proportional to the visual sizes.
-        assertEquals(14, spec.primaryCornerRadiusDp)
-        // 40 * 0.3 = 12
-        assertEquals(12, spec.secondaryButtonCornerRadiusDp)
-        assertEquals(24, spec.iconSizeDp)
-        assertEquals(12, spec.standardGapDp)
-    }
-
-    @Test
-    fun `miuix compact capsules share the action size while keeping native proportions`() {
-        val spec = resolveCompactCapsuleChromeSpec(AppUiStyle.MIUIX)
+    fun `compact capsules share the action size while keeping native proportions`() {
+        val spec = AppCompactCapsuleChrome
         assertEquals(44, spec.primaryHeightDp)
         assertEquals(40, spec.secondaryButtonSizeDp)
         assertEquals(13, spec.primaryCornerRadiusDp)

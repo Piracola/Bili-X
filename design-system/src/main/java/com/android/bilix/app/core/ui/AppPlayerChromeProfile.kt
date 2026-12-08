@@ -22,7 +22,7 @@ data class AppPlayerChromeProfile(
 fun rememberAppPlayerChromeProfile(): AppPlayerChromeProfile {
     val topChromePolicy = rememberAppTopChromePolicy()
     val semanticVisualPolicy = rememberAppSemanticVisualPolicy()
-    val contentCardSurfaceSpec = rememberContentCardSurfaceSpec()
+    val contentCardSurfaceSpec = AppContentCardSurface
     return remember(topChromePolicy, semanticVisualPolicy, contentCardSurfaceSpec) {
         AppPlayerChromeProfile(
             tabPresentation = topChromePolicy.tabPresentation,

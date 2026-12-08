@@ -57,7 +57,6 @@ class SeedTextContrastPolicyTest {
         )
         fun endpoint(glass: Boolean) = resolveAppThemeEndpointPalette(
             base = base,
-            uiStyle = AppUiStyle.MATERIAL3,
             source = Md3ColorSource.WALLPAPER_RETONED,
             darkTheme = false,
             wallpaperOverrides = overrides,

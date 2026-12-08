@@ -6,8 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.LocalDynamicColorActive
 
 enum class AppSemanticIconFamily {
@@ -40,20 +38,8 @@ enum class AppIconStyle {
     VIVID_COLORFUL,
 }
 
-/**
- * AUTO 跟随原生主题的图标形状：Miuix 的普通设置入口沿用七彩图标色，
- * Material 3 使用中性色，仅 MATERIAL3 预设解析为官方推荐样式。
- */
-fun resolveAppIconStyle(
-    iconStyle: AppIconStyle,
-    uiStyle: AppUiStyle,
-): AppIconStyle = when (iconStyle) {
-    AppIconStyle.AUTO -> when (uiStyle) {
-        AppUiStyle.MATERIAL3 -> AppIconStyle.MD3_STANDARD
-        AppUiStyle.MIUIX -> AppIconStyle.AUTO
-    }
-    else -> iconStyle
-}
+/** AUTO 不再是主题别名：运行时只有一套原生图标家族，AUTO 即保留用户所选值。 */
+fun resolveAppIconStyle(iconStyle: AppIconStyle): AppIconStyle = iconStyle
 
 /** 从持久化字符串解析 [AppIconStyle],非法或缺失值回退 [AppIconStyle.AUTO]。 */
 fun resolveAppIconStylePreference(rawValue: String?): AppIconStyle {
@@ -75,13 +61,7 @@ val LocalAppLineIconColor = staticCompositionLocalOf { Color.Unspecified }
 
 /** 解析当前生效的图标呈现样式(处理 AUTO 跟随运行时主题)。 */
 @Composable
-fun rememberResolvedAppIconStyle(): AppIconStyle {
-    val iconStyle = LocalAppIconStyle.current
-    val uiStyle = LocalAppUiStyle.current
-    return remember(iconStyle, uiStyle) {
-        resolveAppIconStyle(iconStyle, uiStyle)
-    }
-}
+fun rememberResolvedAppIconStyle(): AppIconStyle = LocalAppIconStyle.current
 
 enum class AppSemanticAccentRole {
     PRIMARY,
@@ -124,15 +104,6 @@ data class AppSemanticVisualPolicy(
             AppSemanticAccentRole.ERROR -> palette.error
         }
     }
-
-    companion object {
-        fun material(palette: AppSemanticAccentPalette) = AppSemanticVisualPolicy(
-            iconFamily = AppSemanticIconFamily.MATERIAL,
-            accentPalette = palette,
-            prefersNativeChrome = true,
-            supportsIndependentLiquidGlass = false,
-        )
-    }
 }
 
 fun resolveAppSemanticAccentPalette(
@@ -146,27 +117,24 @@ fun resolveAppSemanticAccentPalette(
 )
 
 fun resolveAppSemanticVisualPolicy(
-    uiStyle: AppUiStyle,
     materialPalette: AppSemanticAccentPalette,
     iconStyle: AppIconStyle = AppIconStyle.AUTO,
-): AppSemanticVisualPolicy = when (uiStyle) {
-    AppUiStyle.MATERIAL3 -> AppSemanticVisualPolicy.material(materialPalette).copy(iconStyle = iconStyle)
-    AppUiStyle.MIUIX -> AppSemanticVisualPolicy.material(materialPalette).copy(
-        iconFamily = AppSemanticIconFamily.MIUIX,
-        prefersGroupedListCards = true,
-        iconStyle = iconStyle,
-    )
-}
+): AppSemanticVisualPolicy = AppSemanticVisualPolicy(
+    iconFamily = AppSemanticIconFamily.MIUIX,
+    iconStyle = iconStyle,
+    accentPalette = materialPalette,
+    prefersNativeChrome = true,
+    supportsIndependentLiquidGlass = false,
+    prefersGroupedListCards = true,
+)
 
 @Composable
 fun rememberAppSemanticVisualPolicy(): AppSemanticVisualPolicy {
-    val uiStyle = LocalAppUiStyle.current
     val dynamicColorActive = LocalDynamicColorActive.current
     val colorScheme = MaterialTheme.colorScheme
     val iconStyle = rememberResolvedAppIconStyle()
-    return remember(uiStyle, dynamicColorActive, colorScheme, iconStyle) {
+    return remember(dynamicColorActive, colorScheme, iconStyle) {
         resolveAppSemanticVisualPolicy(
-            uiStyle = uiStyle,
             materialPalette = resolveAppSemanticAccentPalette(
                 colorScheme = colorScheme,
                 useSemanticAccentRoles = dynamicColorActive,

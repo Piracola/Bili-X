@@ -255,9 +255,7 @@ fun RelatedVideoItem(
     // 透明横卡只由封面自身裁剪圆角；整行及共享转场外框不能再切掉封面左侧。
     val cardShape = androidx.compose.ui.graphics.RectangleShape
     val cardCornerRadiusDp = 0
-    val coverCornerDp = com.android.bilix.app.core.ui.AppShapes.mediaCoverCornerDp(
-        com.android.bilix.app.core.ui.ContainerLevel.MediaCover,
-    )
+    val coverCornerDp = com.android.bilix.app.core.ui.AppShapes.mediaCoverCornerDp()
     val context = LocalContext.current
     // Keep the request stable and skip image crossfade during the Miuix page transition.
     val stationaryCoverUrl = remember(video.pic) {

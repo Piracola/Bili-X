@@ -119,7 +119,6 @@ internal fun HomeRefreshDeltaTip(
                     } else {
                         null
                     },
-                    tonalElevation = refreshTipAppearance.tonalElevationDp.dp,
                     shadowElevation = refreshTipAppearance.shadowElevationDp.dp,
                     content = label,
                 )

@@ -1,71 +1,49 @@
 package com.android.bilix.app.feature.home.components
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HomeSelectionIndicatorPolicyTest {
 
     @Test
-    fun `miuix keeps capsule when liquid glass is disabled`() {
+    fun `non glass keeps capsule`() {
         assertEquals(
             HomeSelectionIndicatorStyle.CAPSULE,
             resolveHomeSelectionIndicatorStyle(
-                uiStyle = AppUiStyle.MIUIX,
                 liquidGlassEnabled = false,
             ),
         )
     }
 
     @Test
-    fun `material3 uses underline when liquid glass is disabled`() {
+    fun `liquid glass uses capsule`() {
         assertEquals(
-            HomeSelectionIndicatorStyle.MD3_UNDERLINE,
+            HomeSelectionIndicatorStyle.CAPSULE,
             resolveHomeSelectionIndicatorStyle(
-                uiStyle = AppUiStyle.MATERIAL3,
-                liquidGlassEnabled = false,
+                liquidGlassEnabled = true,
             ),
         )
-    }
-
-    @Test
-    fun `liquid glass uses capsule in every theme`() {
-        AppUiStyle.entries.forEach { uiStyle ->
-            assertEquals(
-                HomeSelectionIndicatorStyle.CAPSULE,
-                resolveHomeSelectionIndicatorStyle(
-                    uiStyle = uiStyle,
-                    liquidGlassEnabled = true,
-                ),
-            )
-        }
     }
 
     @Test
     fun `liquid glass takes priority over forced material underline`() {
-        AppUiStyle.entries.forEach { uiStyle ->
-            assertEquals(
-                HomeSelectionIndicatorStyle.CAPSULE,
-                resolveHomeSelectionIndicatorStyle(
-                    uiStyle = uiStyle,
-                    liquidGlassEnabled = true,
-                    forceMaterialUnderline = true,
-                ),
-            )
-        }
+        assertEquals(
+            HomeSelectionIndicatorStyle.CAPSULE,
+            resolveHomeSelectionIndicatorStyle(
+                liquidGlassEnabled = true,
+                forceMaterialUnderline = true,
+            ),
+        )
     }
 
     @Test
-    fun `legacy home tabs force underline in every theme`() {
-        AppUiStyle.entries.forEach { uiStyle ->
-            assertEquals(
-                HomeSelectionIndicatorStyle.MD3_UNDERLINE,
-                resolveHomeSelectionIndicatorStyle(
-                    uiStyle = uiStyle,
-                    liquidGlassEnabled = false,
-                    forceMaterialUnderline = true,
-                ),
-            )
-        }
+    fun `legacy home tabs force underline`() {
+        assertEquals(
+            HomeSelectionIndicatorStyle.MD3_UNDERLINE,
+            resolveHomeSelectionIndicatorStyle(
+                liquidGlassEnabled = false,
+                forceMaterialUnderline = true,
+            ),
+        )
     }
 }

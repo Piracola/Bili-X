@@ -29,8 +29,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import top.yukonga.miuix.kmp.basic.ScrollBarAdapter
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import kotlin.math.abs
@@ -65,7 +63,7 @@ fun AppLazyVerticalStaggeredGrid(
                 userScrollEnabled = userScrollEnabled, overscrollEffect = overscrollEffect, content = content,
             )
         }
-        if (LocalAppUiStyle.current == AppUiStyle.MIUIX && userScrollEnabled && LocalScrollBarAllowed.current) {
+        if (userScrollEnabled && LocalScrollBarAllowed.current) {
             val density = LocalDensity.current
             val direction = LocalLayoutDirection.current
             val horizontalPadding = with(density) {

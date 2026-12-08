@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
-import com.android.bilix.app.core.ui.components.AppTabRowIndicatorPresentation
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.feature.home.components.resolveHomeTopDockMinimumSlotWidth
 import com.android.bilix.app.feature.home.components.resolveFloatingDockCaptureInsets
@@ -48,7 +47,7 @@ private const val LIQUID_GLASS_COMPACT_SCROLL_SNAP_MAX_WIDTH_DP = 280f
  * 液态玻璃可滚动标签栏的槽位与溢出裁决：
  * 1) 默认间距溢出时先在安全最小内边距内紧凑排布，尽量整条放下避免无谓裁剪；
  * 2) 仍需滚动时优先按整数个完整槽位收口视口，避免右侧露半个标签；
- * 3) 原生 MD3 / Miuix 与非玻璃路径保持原有默认几何。
+ * 3) 原生 Miuix 与非玻璃路径保持原有默认几何。
  */
 internal fun resolveLiquidGlassTabRowScrollSpec(
     liquidGlassEnabled: Boolean,
@@ -142,7 +141,7 @@ internal fun resolveLiquidGlassTabRowScrollSpec(
     }
 }
 
-/** Required intent for MD3 tabs when glass is disabled; never inferred from row order. */
+/** Row role shared by the glass and native render paths; never inferred from row order. */
 enum class AppTabRowRole {
     PRIMARY,
     SECONDARY,
@@ -257,7 +256,7 @@ fun <T> AppLiquidAwareTabRow(
 ) {
     if (options.isEmpty()) return
     // Material boundary: glass-only spacing, wrapping and typography must never change
-    // the disabled MD3/Miuix paths. Keep their original defaults when adding glass tuning.
+    // the disabled Miuix paths. Keep their original defaults when adding glass tuning.
     val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     val resolvedLabelFontSize = when (role) {
         AppTabRowRole.PRIMARY, AppTabRowRole.SECONDARY ->
@@ -280,30 +279,6 @@ fun <T> AppLiquidAwareTabRow(
             minTabWidth = resolveAppAdaptiveTabMinWidth(minTabWidth),
             compactMiuixWhenTwoOptions = compactMiuixWhenTwoOptions,
             labelFontSize = resolvedLabelFontSize,
-            indicatorPositionProvider = indicatorPositionProvider,
-        )
-        return
-    }
-    // MD3 可滚动胶囊按每项文字独立测量，避免最长分类撑宽所有短标签。
-    // 仅修正原生内容宽度策略；玻璃槽位、Miuix 以及显式等宽导航保留原有几何。
-    if (
-        !liquidGlassEnabled &&
-        com.android.bilix.app.core.theme.LocalAppUiStyle.current == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 &&
-        scrollable && !forceEqualWidth && role != AppTabRowRole.SECONDARY
-    ) {
-        AppNativeTabRow(
-            options = options,
-            selectedValue = selectedValue,
-            onSelectionChange = onSelectionChange,
-            modifier = modifier,
-            enabled = enabled,
-            centerContent = centerContent,
-            scrollable = true,
-            minTabWidth = resolveAppAdaptiveTabMinWidth(minTabWidth),
-            height = height,
-            labelFontSize = resolvedLabelFontSize,
-            forceMaterial3 = true,
-            indicatorPresentation = AppTabRowIndicatorPresentation.TONAL_PILL,
             indicatorPositionProvider = indicatorPositionProvider,
         )
         return
@@ -333,7 +308,7 @@ fun <T> AppLiquidAwareTabRow(
     )
     val selectedIndex = options.indexOfFirst { it.value == selectedValue }.coerceAtLeast(0)
     val resolvedDragSelectionEnabled = dragSelectionEnabled ?: (enabled && options.size > 1)
-    // Data-driven width changes are opt-in and glass-only. Native MD3/Miuix keep
+    // Data-driven width changes are opt-in and glass-only. Native Miuix keeps
     // their measured slots and defaults, even when a caller enables this hint.
     // A reservation is a geometry contract: metadata updates must not start width animations.
     val animateLabelWidths = liquidGlassEnabled && liquidGlassAnimateLabelWidthChanges &&
@@ -347,10 +322,6 @@ fun <T> AppLiquidAwareTabRow(
             label = "glassAsyncAdaptiveTabWidth",
         ).value
     } else measuredTabWidth
-    val nativePresentation = when (role) {
-        AppTabRowRole.PRIMARY, AppTabRowRole.FILTER -> AppTabRowIndicatorPresentation.TONAL_PILL
-        AppTabRowRole.SECONDARY -> AppTabRowIndicatorPresentation.UNDERLINE
-    }
     val isCompact = (compactMiuixWhenTwoOptions && options.size <= 2) ||
         (minTabWidth.isSpecified && !scrollable)
     // Secondary categories and filters wrap their labels; primary navigation may fill its track.
@@ -448,7 +419,6 @@ fun <T> AppLiquidAwareTabRow(
                     containerColorOverride = glassContainerColor,
                     preferInlineContentStyle = preferInlineContentStyle,
                     compactMiuixWhenTwoOptions = compactMiuixWhenTwoOptions,
-                    nativeIndicatorPresentation = nativePresentation,
                     indicatorPositionProvider = indicatorPositionProvider,
                     onIndicatorPositionChanged = { position ->
                         // During pager motion the shared scroll helper lock-steps the rail
@@ -492,7 +462,7 @@ fun <T> AppLiquidAwareTabRow(
             // A short scrollable rail still owns fixed glass slots, even when it
             // fits without scrolling. Do not redistribute them across the viewport.
             // 玻璃等宽槽位按实测最宽标签定宽，不再把整条胶囊拉满视口，
-            // 避免少选项时长胶囊内出现大片空隙；原生 MD3/Miuix 保持填满默认。
+            // 避免少选项时长胶囊内出现大片空隙；原生 Miuix 保持填满默认。
             val rowItemWidth = when {
                 contentSizedRail -> resolvedTabWidth
                 forceEqualWidth && liquidGlassEnabled -> resolvedTabWidth
@@ -531,7 +501,6 @@ fun <T> AppLiquidAwareTabRow(
                 containerColorOverride = glassContainerColor,
                 preferInlineContentStyle = preferInlineContentStyle,
                 compactMiuixWhenTwoOptions = compactMiuixWhenTwoOptions,
-                nativeIndicatorPresentation = nativePresentation,
                 indicatorPositionProvider = indicatorPositionProvider,
                 isScrollInProgressProvider = isScrollInProgressProvider,
                 isPagerDraggingProvider = isPagerDraggingProvider,

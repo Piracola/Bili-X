@@ -1,16 +1,12 @@
 package com.android.bilix.app.core.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 /**
  * 列表条目呈现样式(用户可切换)。
- * - [AUTO]:跟随运行时主题 —— MATERIAL3→[NATIVE],MIUIX→[NATIVE]。
- * - [CUSTOM]:项目自定义条目(圆角图标容器 + 自定义 Row),两个预设均可选用。
- * - [NATIVE]:各预设原生组件 —— MATERIAL3→M3 ListItem,MIUIX→Miuix 原生条目。
+ * - [AUTO] / [NATIVE]:各预设原生条目。
+ * - [CUSTOM]:项目自定义条目(圆角图标容器 + 自定义 Row)。
  */
 enum class AppListItemStyle {
     AUTO,
@@ -18,15 +14,10 @@ enum class AppListItemStyle {
     NATIVE,
 }
 
-fun resolveAppListItemStyle(
-    style: AppListItemStyle,
-    uiStyle: AppUiStyle,
-): AppListItemStyle = when (style) {
-    AppListItemStyle.AUTO -> when (uiStyle) {
-        AppUiStyle.MATERIAL3 -> AppListItemStyle.NATIVE
-        AppUiStyle.MIUIX -> AppListItemStyle.NATIVE
-    }
-    else -> style
+fun resolveAppListItemStyle(style: AppListItemStyle): AppListItemStyle = when (style) {
+    AppListItemStyle.AUTO -> AppListItemStyle.NATIVE
+    AppListItemStyle.CUSTOM -> AppListItemStyle.CUSTOM
+    AppListItemStyle.NATIVE -> AppListItemStyle.NATIVE
 }
 
 /** 从持久化字符串解析 [AppListItemStyle],非法或缺失值回退 [AppListItemStyle.AUTO]。 */
@@ -41,12 +32,7 @@ val LocalAppListItemStyle = staticCompositionLocalOf {
     AppListItemStyle.AUTO
 }
 
-/** 解析当前生效的列表条目样式(处理 AUTO 跟随运行时主题)。 */
+/** 解析当前生效的列表条目样式(处理 AUTO 折叠)。 */
 @Composable
-fun rememberResolvedAppListItemStyle(): AppListItemStyle {
-    val style = LocalAppListItemStyle.current
-    val uiStyle = LocalAppUiStyle.current
-    return remember(style, uiStyle) {
-        resolveAppListItemStyle(style, uiStyle)
-    }
-}
+fun rememberResolvedAppListItemStyle(): AppListItemStyle =
+    resolveAppListItemStyle(LocalAppListItemStyle.current)

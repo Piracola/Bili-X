@@ -78,7 +78,7 @@ import com.android.bilix.app.feature.video.ui.gesture.LockedTwoFingerSpeedAxis
 import com.android.bilix.app.feature.video.ui.gesture.TwoFingerSpeedGestureMode
 import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelIcon
 import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelKind
-import com.android.bilix.app.feature.video.ui.gesture.rememberGestureLevelOverlayStyle
+import com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle
 import com.android.bilix.app.feature.video.ui.gesture.resolveLockedTwoFingerSpeedAxis
 import com.android.bilix.app.feature.video.ui.gesture.resolveTwoFingerGesturePlaybackSpeed
 import com.android.bilix.app.feature.video.ui.gesture.resolveTwoFingerSpeedGestureMode
@@ -1665,8 +1665,7 @@ private fun VideoPlayerSectionContent(
     val gestureMotionSpec = remember { resolveVideoGestureMotionSpec() }
     val playerChromeProfile = rememberAppPlayerChromeProfile()
     val manualStartPlayIcon = painterResource(R.drawable.ic_pili_tv_play)
-    val gestureLevelOverlayStyle =
-        rememberGestureLevelOverlayStyle(playerChromeProfile.tabPresentation)
+    val gestureLevelOverlayStyle = GestureLevelOverlayStyle.Miuix
     val forceCoverDuringReturnAnimation = shouldForceCoverDuringReturnAnimation(
         forceCoverOnly = forceCoverOnly
     )

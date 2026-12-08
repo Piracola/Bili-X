@@ -59,8 +59,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.android.bilix.app.core.ui.LocalComponentMotionEnabled
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
 import com.android.bilix.app.core.ui.UserAvatarCornerMarkBadge
@@ -321,9 +319,7 @@ fun CommentSearchSheet(
                                 .bottomBarMatchedCaptureOverflow(captureSafeInset)
                                 .then(filterBackdropSource.modifier)
                                 .background(
-                                    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                                        MaterialTheme.colorScheme.surfaceContainer
-                                    } else MaterialTheme.colorScheme.surfaceContainerLow
+                                    MaterialTheme.colorScheme.surfaceContainer
                                 ),
                         )
                     }

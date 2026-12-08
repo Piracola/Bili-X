@@ -61,28 +61,28 @@ class ThemePreviewPolicyTest {
     )
 
     @Test
-    fun previewMatchesFinalAppEndpointsAcrossBothNativeStylesGlassAndDarkModes() {
-        for (uiStyle in AppUiStyle.entries) for (dark in listOf(false, true)) {
+    fun previewMatchesFinalAppEndpointsAcrossGlassAndDarkModes() {
+        for (dark in listOf(false, true)) {
             for (glass in listOf(false, true)) for (seedStyle in listOf(SeedPaletteStyle.Standard, SeedPaletteStyle.CandyPop)) {
                 val configuration = ThemePreviewConfiguration(
-                    uiStyle = uiStyle, source = Md3ColorSource.CUSTOM,
+                    source = Md3ColorSource.CUSTOM,
                     liquidGlassEnabled = glass, amoledDarkTheme = true, roleOverrides = overrides,
                 )
                 val effective = resolveEffectiveThemeRoleOverrides(Md3ColorSource.CUSTOM, overrides)
                     .let { if (seedStyle.enabled) it.copy(enabled = false) else it }
                 val base = createBiliPaiStyleColorScheme(
                     seed, dark, true, PaletteStyle.TonalSpot, ColorSpec.SpecVersion.SPEC_2025,
-                    uiStyle = uiStyle, seedPaletteStyle = seedStyle,
+                    seedPaletteStyle = seedStyle,
                 )
                 val edited = applyThemeRoleOverrides(base, effective, dark)
                 val configured = if (seedStyle.enabled) edited else alignLiquidAccentColorScheme(
                     edited, resolveLiquidControlAccentColor(
                         Md3ColorSource.CUSTOM, seed, edited.primary, effective.enabled,
                         if (dark) effective.dark.controlAccentHex else effective.light.controlAccentHex,
-                    ), glass && uiStyle != AppUiStyle.MIUIX, Md3ColorSource.CUSTOM,
+                    ), glass, Md3ColorSource.CUSTOM,
                 )
                 val expected = resolveAppThemeEndpointPalette(
-                    configured, uiStyle, Md3ColorSource.CUSTOM, dark, amoledDarkTheme = true,
+                    configured, Md3ColorSource.CUSTOM, dark, amoledDarkTheme = true,
                     customSeed = seed, roleOverrides = effective, liquidGlassEnabled = glass,
                     preserveGeneratedPalette = seedStyle.enabled,
                 )
@@ -111,7 +111,7 @@ class ThemePreviewPolicyTest {
         for (dark in listOf(false, true)) for (glass in listOf(false, true)) {
             for (amoled in listOf(false, true)) {
                 val configuration = ThemePreviewConfiguration(
-                    uiStyle = AppUiStyle.MIUIX, liquidGlassEnabled = glass,
+                    liquidGlassEnabled = glass,
                     amoledDarkTheme = amoled, roleOverrides = edits,
                 )
                 fun preview(config: ThemePreviewConfiguration, style: SeedPaletteStyle = SeedPaletteStyle.Standard) =
@@ -125,7 +125,6 @@ class ThemePreviewPolicyTest {
                 assertEquals(parseMd3CustomColorHex(roles.secondaryTextHex), edited.material.onSurfaceVariant)
                 val base = createBiliPaiStyleColorScheme(
                     seed, dark, amoled, PaletteStyle.TonalSpot, ColorSpec.SpecVersion.SPEC_2025,
-                    uiStyle = AppUiStyle.MIUIX,
                 )
                 assertEquals(applyThemeRoleOverrides(base, edits, dark).primary, edited.material.primary)
                 assertEquals(edited.material.background, edited.miuix.surface)
@@ -157,7 +156,7 @@ class ThemePreviewPolicyTest {
             for (source in Md3ColorSource.entries) for (style in listOf(SeedPaletteStyle.Standard, SeedPaletteStyle.CandyPop)) {
                 for (roles in listOf(ThemeRoleOverrides(), overrides)) {
                     val config = ThemePreviewConfiguration(
-                        uiStyle = AppUiStyle.MIUIX, source = source,
+                        source = source,
                         amoledDarkTheme = amoled, roleOverrides = roles,
                     )
                     fun palette(glass: Boolean) = resolveThemePreviewPalette(
@@ -202,57 +201,55 @@ class ThemePreviewPolicyTest {
     @Test
     fun standardCustomSeedStaysExactAcrossPaletteStylesWhileSeedPalettesGenerateDistinctRoles() {
         val blue = Color(0xFF007AFF)
-        for (uiStyle in AppUiStyle.entries) {
-            for (dark in listOf(false, true)) {
-                val config = ThemePreviewConfiguration(
-                    uiStyle = uiStyle,
-                    source = Md3ColorSource.CUSTOM,
-                    liquidGlassEnabled = true,
-                )
-                val defaultPreview = resolveThemePreviewPalette(
-                    seed = blue,
-                    darkTheme = dark,
-                    style = PaletteStyle.TonalSpot,
-                    spec = ColorSpec.SpecVersion.SPEC_2025,
-                    contrast = Contrast.Default,
-                    seedStyle = SeedPaletteStyle.Standard,
-                    configuration = config,
-                )
-                val cmfPreview = resolveThemePreviewPalette(
-                    seed = blue,
-                    darkTheme = dark,
-                    style = PaletteStyle.Cmf(),
-                    spec = ColorSpec.SpecVersion.SPEC_2026,
-                    contrast = Contrast.High,
-                    seedStyle = SeedPaletteStyle.Standard,
-                    configuration = config,
-                )
-                val monochromePreview = resolveThemePreviewPalette(
-                    seed = blue,
-                    darkTheme = dark,
-                    style = PaletteStyle.TonalSpot,
-                    spec = ColorSpec.SpecVersion.SPEC_2025,
-                    contrast = Contrast.Default,
-                    seedStyle = SeedPaletteStyle.Monochrome,
-                    configuration = config,
-                )
-                val expressivePreview = resolveThemePreviewPalette(
-                    seed = blue,
-                    darkTheme = dark,
-                    style = PaletteStyle.TonalSpot,
-                    spec = ColorSpec.SpecVersion.SPEC_2025,
-                    contrast = Contrast.Default,
-                    seedStyle = SeedPaletteStyle.Expressive,
-                    configuration = config,
-                )
-                assertEquals(blue, defaultPreview.material.primary)
-                assertEquals(blue, defaultPreview.liquidAccent)
-                assertEquals(blue, cmfPreview.material.primary)
-                assertEquals(blue, cmfPreview.liquidAccent)
-                assertNotEquals(blue, monochromePreview.material.primary)
-                assertNotEquals(blue, expressivePreview.material.primary)
-                assertNotEquals(monochromePreview.material.primary, expressivePreview.material.primary)
-            }
+        // 折叠后只剩一套界面风格：种子精确性只按明暗模式分支。
+        for (dark in listOf(false, true)) {
+            val config = ThemePreviewConfiguration(
+                source = Md3ColorSource.CUSTOM,
+                liquidGlassEnabled = true,
+            )
+            val defaultPreview = resolveThemePreviewPalette(
+                seed = blue,
+                darkTheme = dark,
+                style = PaletteStyle.TonalSpot,
+                spec = ColorSpec.SpecVersion.SPEC_2025,
+                contrast = Contrast.Default,
+                seedStyle = SeedPaletteStyle.Standard,
+                configuration = config,
+            )
+            val cmfPreview = resolveThemePreviewPalette(
+                seed = blue,
+                darkTheme = dark,
+                style = PaletteStyle.Cmf(),
+                spec = ColorSpec.SpecVersion.SPEC_2026,
+                contrast = Contrast.High,
+                seedStyle = SeedPaletteStyle.Standard,
+                configuration = config,
+            )
+            val monochromePreview = resolveThemePreviewPalette(
+                seed = blue,
+                darkTheme = dark,
+                style = PaletteStyle.TonalSpot,
+                spec = ColorSpec.SpecVersion.SPEC_2025,
+                contrast = Contrast.Default,
+                seedStyle = SeedPaletteStyle.Monochrome,
+                configuration = config,
+            )
+            val expressivePreview = resolveThemePreviewPalette(
+                seed = blue,
+                darkTheme = dark,
+                style = PaletteStyle.TonalSpot,
+                spec = ColorSpec.SpecVersion.SPEC_2025,
+                contrast = Contrast.Default,
+                seedStyle = SeedPaletteStyle.Expressive,
+                configuration = config,
+            )
+            assertEquals(blue, defaultPreview.material.primary)
+            assertEquals(blue, defaultPreview.liquidAccent)
+            assertEquals(blue, cmfPreview.material.primary)
+            assertEquals(blue, cmfPreview.liquidAccent)
+            assertNotEquals(blue, monochromePreview.material.primary)
+            assertNotEquals(blue, expressivePreview.material.primary)
+            assertNotEquals(monochromePreview.material.primary, expressivePreview.material.primary)
         }
     }
 }

@@ -53,7 +53,6 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppNativeTabRow
 import com.android.bilix.app.core.ui.components.AppSegmentOption
-import com.android.bilix.app.core.ui.components.AppTabRowIndicatorPresentation
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.util.FormatUtils
@@ -121,7 +120,6 @@ fun SpaceUpowerRankScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 6.dp),
-                    indicatorPresentation = AppTabRowIndicatorPresentation.TONAL_PILL,
                 )
             }
 

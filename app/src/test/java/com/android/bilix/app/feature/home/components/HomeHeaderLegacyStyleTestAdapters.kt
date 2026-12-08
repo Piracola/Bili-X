@@ -6,17 +6,17 @@ import androidx.compose.ui.unit.Dp
 import com.android.bilix.app.core.store.HomeSettings
 import com.android.bilix.app.core.theme.AndroidNativeVariant
 import com.android.bilix.app.core.theme.UiPreset
-import com.android.bilix.app.core.theme.resolveUiStyle
 import com.android.bilix.app.core.ui.AppTopChromePolicy
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import com.android.bilix.app.feature.home.HomeGlassResolvedColors
 
 /** Keeps legacy style fixtures readable while production helpers consume neutral capabilities. */
-// 兼容桥接：旧 pair 输入经迁移表落到两值风格，批 5 清理桥接后随适配器收敛。
+// 兼容桥接：折叠后顶部 chrome 只剩一套语义，旧 pair 输入不再影响结果。
+@Suppress("UNUSED_PARAMETER")
 private fun legacyHomeChromePolicy(
     uiPreset: UiPreset = UiPreset.IOS,
     androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): AppTopChromePolicy = resolveAppTopChromePolicy(resolveUiStyle(uiPreset, androidNativeVariant))
+): AppTopChromePolicy = resolveAppTopChromePolicy()
 
 private fun UiPreset.usesNativeContainerTreatment(): Boolean = this == UiPreset.MD3
 

@@ -131,7 +131,6 @@ fun QuickContentFilterHost(
                 AppSurface(
                     shape = AppShapes.container(ContainerLevel.Card),
                     color = AppSurfaceTokens.surfaceContainerHigh(),
-                    tonalElevation = 4.dp,
                     shadowElevation = 6.dp,
                     modifier = Modifier.widthIn(max = 460.dp),
                 ) {

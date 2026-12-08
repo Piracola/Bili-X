@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.AppThemeRenderer
 import com.android.bilix.app.core.ui.rememberAppThemeRenderer
 import com.android.bilix.app.core.ui.renderer.glass.AppGlassCheckbox
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3Checkbox
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixCheckbox
 
 @Immutable
@@ -46,14 +45,6 @@ fun AppCheckbox(
         )
     } else null
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3 -> AppMaterial3Checkbox(
-            checked = checked,
-            onCheckedChange = materialChange,
-            modifier = modifier,
-            enabled = enabled,
-            colors = colors,
-            interactionSource = interactionSource,
-        )
         AppThemeRenderer.MIUIX -> AppMiuixCheckbox(
             checked = checked,
             onCheckedChange = onCheckedChange,

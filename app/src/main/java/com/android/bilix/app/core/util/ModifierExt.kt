@@ -12,8 +12,6 @@ import com.android.bilix.app.core.ui.skeleton.skeletonBackground
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 /**
  * 骨架屏闪光特效 Modifier（深浅色主题自适应）。
@@ -181,19 +179,18 @@ fun Modifier.iOSCardTapEffect(
     hapticEnabled: Boolean = true,
     onClick: () -> Unit
 ): Modifier = composed {
-    val uiStyle = LocalAppUiStyle.current
     val motionEnabled = com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current &&
         !com.android.bilix.app.core.ui.LocalSystemReduceMotion.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val haptic = rememberHapticFeedback()
     val targetScale = if (isPressed && motionEnabled) {
-        if (uiStyle == AppUiStyle.MATERIAL3) 0.985f else pressScale
+        pressScale
     } else {
         1f
     }
     val targetTranslation = if (isPressed && motionEnabled) {
-        if (uiStyle == AppUiStyle.MATERIAL3) 2f else pressTranslationY
+        pressTranslationY
     } else {
         0f
     }
@@ -201,8 +198,8 @@ fun Modifier.iOSCardTapEffect(
     val animatedScale = animateFloatAsState(
         targetValue = targetScale,
         animationSpec = if (!motionEnabled) snap() else spring(
-            dampingRatio = if (uiStyle == AppUiStyle.MATERIAL3) 0.92f else if (isPressed) 0.75f else 0.55f,
-            stiffness = if (uiStyle == AppUiStyle.MATERIAL3) 700f else if (isPressed) 600f else 300f
+            dampingRatio = if (isPressed) 0.75f else 0.55f,
+            stiffness = if (isPressed) 600f else 300f
         ),
         label = "card_tap_scale"
     )
@@ -210,8 +207,8 @@ fun Modifier.iOSCardTapEffect(
     val animatedTranslationY = animateFloatAsState(
         targetValue = targetTranslation,
         animationSpec = if (!motionEnabled) snap() else spring(
-            dampingRatio = if (uiStyle == AppUiStyle.MATERIAL3) 0.95f else if (isPressed) 0.85f else 0.5f,
-            stiffness = if (uiStyle == AppUiStyle.MATERIAL3) 850f else if (isPressed) 800f else 250f
+            dampingRatio = if (isPressed) 0.85f else 0.5f,
+            stiffness = if (isPressed) 800f else 250f
         ),
         label = "card_tap_translationY"
     )

@@ -11,33 +11,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class GestureLevelOverlayPolicyTest {
-
-    @Test
-    fun overlayStyle_mapsChromePresentation() {
-        assertEquals(
-            GestureLevelOverlayStyle.Md3,
-            resolveGestureLevelOverlayStyle(AppTopTabPresentation.MATERIAL_UNDERLINE)
-        )
-        assertEquals(
-            GestureLevelOverlayStyle.Ios,
-            resolveGestureLevelOverlayStyle(AppTopTabPresentation.MOVING_CAPSULE)
-        )
-        assertEquals(
-            GestureLevelOverlayStyle.Miuix,
-            resolveGestureLevelOverlayStyle(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                uiStyle = AppUiStyle.MIUIX,
-            )
-        )
-    }
 
     @Test
     fun overlaySpec_differsByThemeLayout() {

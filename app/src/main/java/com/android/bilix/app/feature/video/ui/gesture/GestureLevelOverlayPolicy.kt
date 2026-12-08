@@ -15,15 +15,10 @@ import com.android.bilix.app.core.ui.icons.filled.BrightnessMedium
 import com.android.bilix.app.core.ui.icons.filled.LightMode
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.feature.video.ui.section.VideoGestureMode
 
 /**
@@ -64,31 +59,6 @@ data class GestureLevelOverlaySpec(
     val iconSizeDp: Int,
     val topInsetDp: Int
 )
-
-fun resolveGestureLevelOverlayStyle(
-    presentation: AppTopTabPresentation,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
-): GestureLevelOverlayStyle {
-    if (uiStyle == AppUiStyle.MIUIX) return GestureLevelOverlayStyle.Miuix
-    return when (presentation) {
-        AppTopTabPresentation.TONAL_CAPSULE -> GestureLevelOverlayStyle.Miuix
-        AppTopTabPresentation.MOVING_CAPSULE -> GestureLevelOverlayStyle.Ios
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> GestureLevelOverlayStyle.Md3
-    }
-}
-
-@Composable
-fun rememberGestureLevelOverlayStyle(
-    presentation: AppTopTabPresentation,
-): GestureLevelOverlayStyle {
-    val uiStyle = LocalAppUiStyle.current
-    return remember(uiStyle, presentation) {
-        resolveGestureLevelOverlayStyle(
-            presentation = presentation,
-            uiStyle = uiStyle,
-        )
-    }
-}
 
 fun resolveGestureLevelKind(mode: VideoGestureMode): GestureLevelKind? {
     return when (mode) {

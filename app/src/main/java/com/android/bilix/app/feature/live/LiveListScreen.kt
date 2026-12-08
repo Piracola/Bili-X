@@ -84,8 +84,6 @@ import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.components.AppTextButton
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow

@@ -874,7 +874,6 @@ fun FollowingListScreen(
                 // Page placement is shared by native and glass UI; keep component geometry
                 // at its own defaults and let Scaffold reserve the measured bottom-bar height.
                 AppSurface(
-                    tonalElevation = AppSpacingTokens.ExtraSmall - AppSpacingTokens.Micro / 2,
                     shadowElevation = AppSpacingTokens.ExtraSmall - AppSpacingTokens.Micro / 2
                 ) {
                     FlowRow(

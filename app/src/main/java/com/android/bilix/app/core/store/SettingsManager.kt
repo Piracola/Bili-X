@@ -554,7 +554,7 @@ enum class SettingsIconGlyphs {
 }
 
 data class AppThemeSettings(
-    val uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    val uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     val darkThemeSchedule: DarkThemeSchedule = DarkThemeSchedule(),
     val darkThemeStyle: DarkThemeStyle = DarkThemeStyle.DEFAULT,
@@ -2442,7 +2442,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val rawDpiOverride = preferences[KEY_APP_DPI_OVERRIDE_PERCENT] ?: 0
         val defaultRoleOverrides = ThemeRoleOverrides()
         // 两值运行时模型：优先新键；缺失时回退旧键解析并归一化。
-        // 新用户缺失主题键默认 Material 3；历史/非法组合由迁移表兼容为 MIUIX。
+        // 新用户缺失主题键默认 Miuix；历史 iOS/非法组合同样归一化为 Miuix。
         val uiStyle = resolveThemeSelectionFromPreferences(
             preferences,
             KEY_UI_PRESET,

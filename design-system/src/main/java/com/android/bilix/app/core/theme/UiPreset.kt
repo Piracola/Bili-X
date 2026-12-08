@@ -41,7 +41,7 @@ enum class AppUiStyle {
 
     companion object {
         /**
-         * 按迁移表解析历史旧键：全量缺失使用新用户默认的 Material 3；
+         * 按迁移表解析历史旧键：全量缺失使用新用户默认的 Miuix；
          * 历史 iOS 或非法组合迁移为 MIUIX；
          * 仅 MD3 + 合法变体保留有效选择。
          */
@@ -54,7 +54,7 @@ enum class AppUiStyle {
                 AndroidNativeVariant::fromValueOrNull
             )
             return when {
-                rawUiPreset == null && rawAndroidNativeVariant == null -> AppUiStyle.MATERIAL3
+                rawUiPreset == null && rawAndroidNativeVariant == null -> AppUiStyle.MIUIX
                 // 非法或历史 iOS 组合保留旧用户的 MIUIX 兼容行为。
                 uiPreset == null || androidNativeVariant == null -> AppUiStyle.MIUIX
                 else -> resolveUiStyle(uiPreset, androidNativeVariant)
@@ -76,6 +76,6 @@ fun resolveUiStyle(
 }
 
 /** 两值运行时主题 Local。 */
-val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.MATERIAL3 }
+val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.MIUIX }
 val LocalDynamicColorActive = staticCompositionLocalOf { false }
 val LocalSettingsLiquidGlassEnabled = staticCompositionLocalOf { false }

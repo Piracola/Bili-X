@@ -12,7 +12,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppDialogBackState
 import com.android.bilix.app.core.ui.AppDialogPredictiveBackHandler
 import com.android.bilix.app.core.ui.motion.AppMotionTokens
@@ -36,10 +35,9 @@ internal fun rememberInputPanelMotion(
     onClosed: () -> Unit,
 ): InputPanelMotion {
     val motion = rememberAppBottomSheetMotion()
-    val style = LocalAppUiStyle.current
     val panel = remember { InputPanelMotion(Animatable(0f), AppDialogBackState()) }
     val latestOnClosed by rememberUpdatedState(onClosed)
-    LaunchedEffect(active, motion, style, panel) {
+    LaunchedEffect(active, motion, panel) {
         if (active) {
             panel.mounted = true
             if (panel.back.progress > 0f) {
@@ -53,7 +51,7 @@ internal fun rememberInputPanelMotion(
         val spec = if (motion.reducedMotion) {
             tween<Float>(if (active) motion.contentEnterFadeDurationMillis else motion.contentExitFadeDurationMillis)
         } else {
-            AppMotionTokens.resolveBottomSheetSlideSpec<Float>(style)
+            AppMotionTokens.bottomSheetSlideSpec<Float>()
         }
         panel.visibility.animateTo(if (active) 1f else 0f, spec)
         panel.isOpen = active

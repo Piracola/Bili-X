@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,31 +9,24 @@ class AppThemeRendererPolicyTest {
     fun `liquid glass selects dedicated glass renderer on API 33 and above`() {
         assertEquals(
             AppThemeRenderer.LIQUID_GLASS,
-            resolveAppThemeRenderer(AppUiStyle.MATERIAL3, liquidGlassEnabled = true, sdkInt = 33),
+            resolveAppThemeRenderer(liquidGlassEnabled = true, sdkInt = 33),
         )
         assertEquals(
             AppThemeRenderer.LIQUID_GLASS,
-            resolveAppThemeRenderer(AppUiStyle.MIUIX, liquidGlassEnabled = true, sdkInt = 35),
+            resolveAppThemeRenderer(liquidGlassEnabled = true, sdkInt = 35),
         )
     }
 
+    // 折叠后渲染线只剩 MIUIX / LIQUID_GLASS，MATERIAL3 渲染线已不存在。
     @Test
     fun `unsupported sdk or disabled glass falls back cleanly to native renderer`() {
         assertEquals(
-            AppThemeRenderer.MATERIAL3,
-            resolveAppThemeRenderer(AppUiStyle.MATERIAL3, liquidGlassEnabled = true, sdkInt = 32),
+            AppThemeRenderer.MIUIX,
+            resolveAppThemeRenderer(liquidGlassEnabled = true, sdkInt = 32),
         )
         assertEquals(
             AppThemeRenderer.MIUIX,
-            resolveAppThemeRenderer(AppUiStyle.MIUIX, liquidGlassEnabled = true, sdkInt = 32),
-        )
-        assertEquals(
-            AppThemeRenderer.MATERIAL3,
-            resolveAppThemeRenderer(AppUiStyle.MATERIAL3, liquidGlassEnabled = false, sdkInt = 34),
-        )
-        assertEquals(
-            AppThemeRenderer.MIUIX,
-            resolveAppThemeRenderer(AppUiStyle.MIUIX, liquidGlassEnabled = false, sdkInt = 34),
+            resolveAppThemeRenderer(liquidGlassEnabled = false, sdkInt = 34),
         )
     }
 }

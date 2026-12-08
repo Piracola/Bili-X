@@ -40,7 +40,7 @@ internal fun DanmakuSettingsPanelHost(
     modifier: Modifier = Modifier,
     source: com.android.bilix.app.core.ui.components.AppGlassMenuSource? =
         com.android.bilix.app.core.ui.components.LocalAppGlassMenuSource.current,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     blurContainerOnly: Boolean = false,
     allowUserDismiss: () -> Boolean = { true },
     content: @Composable (requestDismiss: () -> Unit) -> Unit,
@@ -70,7 +70,7 @@ internal fun DanmakuSettingsPanelHost(
         }) return
     val offset = remember { mutableFloatStateOf(1f) }
     val reduceMotion = rememberSystemReduceMotion() || !LocalComponentMotionEnabled.current
-    val motion = if (reduceMotion) snap<Float>() else AppMotionTokens.resolveBottomSheetSlideSpec<Float>(uiStyle)
+    val motion = if (reduceMotion) snap<Float>() else AppMotionTokens.bottomSheetSlideSpec<Float>()
     var gestureStart by remember { mutableFloatStateOf(0f) }
     var closing by remember { mutableStateOf(false) }
     var settlement by remember { mutableStateOf<Job?>(null) }

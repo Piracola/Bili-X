@@ -26,12 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.outlined.FilterList
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,8 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.AppModalBottomSheet
@@ -161,7 +156,7 @@ fun SearchVideoFilterActions(
     modifier: Modifier = Modifier,
     miuixBackdrop: MiuixBackdrop? = null,
 ) {
-    val componentSpacing = resolveSearchComponentSpacingSpec(LocalAppUiStyle.current)
+    val componentSpacing = resolveSearchComponentSpacingSpec()
     val chromeSpec = resolveSearchChromeVisualSpec(
         com.android.bilix.app.core.ui.rememberAppTopChromePolicy()
     )
@@ -474,98 +469,76 @@ private fun SearchDatePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (Long) -> Unit
 ) {
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        val utcZone = remember { TimeZone.getTimeZone("UTC") }
-        val initialCalendar = remember(initialEpochMillis) {
-            Calendar.getInstance(utcZone).apply { timeInMillis = initialEpochMillis }
-        }
-        val currentYear = remember { Calendar.getInstance(utcZone).get(Calendar.YEAR) }
-        val minYear = minOf(2009, initialCalendar.get(Calendar.YEAR))
-        val maxYear = maxOf(currentYear, initialCalendar.get(Calendar.YEAR))
-        var selectedYear by remember(initialEpochMillis) { mutableStateOf(initialCalendar.get(Calendar.YEAR)) }
-        var selectedMonth by remember(initialEpochMillis) { mutableStateOf(initialCalendar.get(Calendar.MONTH) + 1) }
-        var selectedDay by remember(initialEpochMillis) { mutableStateOf(initialCalendar.get(Calendar.DAY_OF_MONTH)) }
-        val maxDay = remember(selectedYear, selectedMonth) {
-            Calendar.getInstance(utcZone).apply {
-                clear()
-                set(selectedYear, selectedMonth - 1, 1)
-            }.getActualMaximum(Calendar.DAY_OF_MONTH)
-        }
-        val clampedDay = selectedDay.coerceIn(1, maxDay)
-        AppAlertDialog(
-            onDismissRequest = onDismiss,
-            title = { AppText("选择日期") },
-            text = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacingTokens.Small),
-                ) {
-                    AppNumberPicker(
-                        value = selectedYear,
-                        onValueChange = { year ->
-                            selectedYear = year
-                            val nextMaxDay = Calendar.getInstance(utcZone).apply {
-                                clear()
-                                set(year, selectedMonth - 1, 1)
-                            }.getActualMaximum(Calendar.DAY_OF_MONTH)
-                            if (selectedDay > nextMaxDay) selectedDay = nextMaxDay
-                        },
-                        range = minYear..maxYear,
-                        label = "年",
-                        modifier = Modifier.weight(1.2f),
-                    )
-                    AppNumberPicker(
-                        value = selectedMonth,
-                        onValueChange = { month ->
-                            selectedMonth = month
-                            val nextMaxDay = Calendar.getInstance(utcZone).apply {
-                                clear()
-                                set(selectedYear, month - 1, 1)
-                            }.getActualMaximum(Calendar.DAY_OF_MONTH)
-                            if (selectedDay > nextMaxDay) selectedDay = nextMaxDay
-                        },
-                        range = 1..12,
-                        label = "月",
-                        modifier = Modifier.weight(1f),
-                    )
-                    AppNumberPicker(
-                        value = clampedDay,
-                        onValueChange = { selectedDay = it },
-                        range = 1..maxDay,
-                        label = "日",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            },
-            confirmButton = {
-                AppTextButton(
-                    onClick = {
-                        val selectedMillis = Calendar.getInstance(utcZone).apply {
-                            clear()
-                            set(selectedYear, selectedMonth - 1, clampedDay, 0, 0, 0)
-                        }.timeInMillis
-                        onConfirm(selectedMillis)
-                    }
-                ) {
-                    AppText("确定")
-                }
-            },
-            dismissButton = {
-                AppTextButton(onClick = onDismiss) {
-                    AppText("取消")
-                }
-            },
-        )
-        return
+    val utcZone = remember { TimeZone.getTimeZone("UTC") }
+    val initialCalendar = remember(initialEpochMillis) {
+        Calendar.getInstance(utcZone).apply { timeInMillis = initialEpochMillis }
     }
-    val state = rememberDatePickerState(initialSelectedDateMillis = initialEpochMillis)
-    DatePickerDialog(
+    val currentYear = remember { Calendar.getInstance(utcZone).get(Calendar.YEAR) }
+    val minYear = minOf(2009, initialCalendar.get(Calendar.YEAR))
+    val maxYear = maxOf(currentYear, initialCalendar.get(Calendar.YEAR))
+    var selectedYear by remember(initialEpochMillis) { mutableStateOf(initialCalendar.get(Calendar.YEAR)) }
+    var selectedMonth by remember(initialEpochMillis) { mutableStateOf(initialCalendar.get(Calendar.MONTH) + 1) }
+    var selectedDay by remember(initialEpochMillis) { mutableStateOf(initialCalendar.get(Calendar.DAY_OF_MONTH)) }
+    val maxDay = remember(selectedYear, selectedMonth) {
+        Calendar.getInstance(utcZone).apply {
+            clear()
+            set(selectedYear, selectedMonth - 1, 1)
+        }.getActualMaximum(Calendar.DAY_OF_MONTH)
+    }
+    val clampedDay = selectedDay.coerceIn(1, maxDay)
+    AppAlertDialog(
         onDismissRequest = onDismiss,
+        title = { AppText("选择日期") },
+        text = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(AppSpacingTokens.Small),
+            ) {
+                AppNumberPicker(
+                    value = selectedYear,
+                    onValueChange = { year ->
+                        selectedYear = year
+                        val nextMaxDay = Calendar.getInstance(utcZone).apply {
+                            clear()
+                            set(year, selectedMonth - 1, 1)
+                        }.getActualMaximum(Calendar.DAY_OF_MONTH)
+                        if (selectedDay > nextMaxDay) selectedDay = nextMaxDay
+                    },
+                    range = minYear..maxYear,
+                    label = "年",
+                    modifier = Modifier.weight(1.2f),
+                )
+                AppNumberPicker(
+                    value = selectedMonth,
+                    onValueChange = { month ->
+                        selectedMonth = month
+                        val nextMaxDay = Calendar.getInstance(utcZone).apply {
+                            clear()
+                            set(selectedYear, month - 1, 1)
+                        }.getActualMaximum(Calendar.DAY_OF_MONTH)
+                        if (selectedDay > nextMaxDay) selectedDay = nextMaxDay
+                    },
+                    range = 1..12,
+                    label = "月",
+                    modifier = Modifier.weight(1f),
+                )
+                AppNumberPicker(
+                    value = clampedDay,
+                    onValueChange = { selectedDay = it },
+                    range = 1..maxDay,
+                    label = "日",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        },
         confirmButton = {
             AppTextButton(
                 onClick = {
-                    val selected = state.selectedDateMillis ?: return@AppTextButton
-                    onConfirm(selected)
+                    val selectedMillis = Calendar.getInstance(utcZone).apply {
+                        clear()
+                        set(selectedYear, selectedMonth - 1, clampedDay, 0, 0, 0)
+                    }.timeInMillis
+                    onConfirm(selectedMillis)
                 }
             ) {
                 AppText("确定")
@@ -575,10 +548,8 @@ private fun SearchDatePickerDialog(
             AppTextButton(onClick = onDismiss) {
                 AppText("取消")
             }
-        }
-    ) {
-        DatePicker(state = state)
-    }
+        },
+    )
 }
 
 

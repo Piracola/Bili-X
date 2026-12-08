@@ -2,8 +2,6 @@ package com.android.bilix.app.feature.settings.screen
 
 import com.android.bilix.app.core.ui.rememberAppBackIcon
 import com.android.bilix.app.feature.settings.SettingsFunctionIcon
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.AppUiStyle
 import androidx.compose.foundation.focusGroup
 import com.android.bilix.app.core.ui.AppContentColors
 
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -32,24 +29,19 @@ import com.android.bilix.app.core.ui.components.AppNavigationDrawerItem
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
 import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.R
-import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AppTopBar
-import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.foldable.FoldableHingePaneSide
 import com.android.bilix.app.core.ui.foldable.foldableHingePaneParallax
@@ -74,10 +66,8 @@ import com.android.bilix.app.feature.settings.useSettingsSearchContentBackdrop
 import com.android.bilix.app.feature.settings.SettingsRootCategory
 import com.android.bilix.app.feature.settings.canonicalSettingsRootCategory
 import com.android.bilix.app.feature.settings.rememberSettingsEntryVisual
-import com.android.bilix.app.feature.settings.rememberSettingsSiblingIconTints
 import com.android.bilix.app.feature.settings.resolveSettingsRootCategoryOrder
 import com.android.bilix.app.feature.settings.resolveSettingsTabletLayoutPolicy
-import com.android.bilix.app.feature.settings.resolveSettingsVisualSpec
 import com.android.bilix.app.feature.settings.subtitleResource
 import com.android.bilix.app.feature.settings.titleResource
 import com.android.bilix.app.feature.settings.shouldRenderSettingsTabletDetailPane
@@ -109,7 +99,6 @@ fun SettingsTabletShell(
         selectedCategory = selectedCategory,
         isSearchActive = isSearchActive,
     )
-    val categoryIconTints = rememberSettingsSiblingIconTints(categories.size)
     val wallpaperVisible = LocalGlobalWallpaperBackdropVisible.current
     val movingWallpaper = wallpaperVisible && LocalRootOwnsMovingWallpaper.current
     val paneBackground = if (movingWallpaper) Modifier
@@ -263,10 +252,6 @@ fun SettingsTabletShell(
                     ) {
                         itemsIndexed(categories, key = { _, category -> category.name }, contentType = { _, _ -> "settings_category" }) { index, category ->
                             val visual = rememberSettingsEntryVisual(category.searchTarget)
-                            val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(
-                                categoryIconTints[index]
-                            )
-                            val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
                             val selected = selectedCategory?.let(::canonicalSettingsRootCategory) == category
                             AppNavigationDrawerItem(
                                 label = {
@@ -289,28 +274,11 @@ fun SettingsTabletShell(
                                     }
                                 },
                                 icon = {
-                                    if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-                                        SettingsFunctionIcon(
-                                            title = category.title,
-                                            imageVector = visual.icon,
-                                            painter = visual.iconResId?.let { androidx.compose.ui.res.painterResource(it) },
-                                        )
-                                    } else Box(
-                                        modifier = Modifier
-                                            .size(resolveSettingsVisualSpec().categoryIconBubbleSize)
-                                            .clip(AppShapes.container(ContainerLevel.Field))
-                                            .background(effectiveIconTint),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        if (visual.icon != null) {
-                                            AppIcon(
-                                                imageVector = visual.icon,
-                                                contentDescription = null,
-                                                tint = iconContentColor,
-                                                modifier = Modifier.size(visual.iconSizeDp.dp),
-                                            )
-                                        }
-                                    }
+                                    SettingsFunctionIcon(
+                                        title = category.title,
+                                        imageVector = visual.icon,
+                                        painter = visual.iconResId?.let { androidx.compose.ui.res.painterResource(it) },
+                                    )
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             )

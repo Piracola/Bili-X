@@ -31,11 +31,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import com.android.bilix.app.core.ui.components.resolveMeasuredTabVisibilityDelta
 import androidx.compose.runtime.remember
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.unit.LayoutDirection
 import com.android.bilix.app.core.ui.LocalImmersiveTopChromeActive
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.isMiuixNonGlassEnabled
@@ -69,12 +64,7 @@ import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppSegmentedControlColors
 import com.android.bilix.app.core.ui.components.resolveAppMiuixSegmentedColors
 import com.android.bilix.app.core.ui.components.resolveAppSegmentedSelectionIndex
-import com.android.bilix.app.core.ui.resolveRoundedControlVisualGeometry
 import com.android.bilix.app.core.ui.resolveMiuixNonGlassControlGeometry
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import top.yukonga.miuix.kmp.basic.TabRow
-import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -148,122 +138,27 @@ internal fun <T> AppMiuixTabRow(
 ) {
     // Native Miuix controls keep measured, padding-aware slots under either material.
     // Actual liquid dock rendering is selected outside this renderer.
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX || fixedItemWidth != null ||
-        labelFontSize.isSpecified || containerHorizontalPadding != 0.dp
-    ) {
-        AppMiuixNonGlassTabs(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            compact = options.size <= 2 && (!scrollable || isMiuixNonGlassEnabled()),
-            scrollable = scrollable,
-            minTabWidth = minTabWidth,
-            colors = colors,
-            height = height,
-            modifier = modifier,
-            fixedItemWidth = fixedItemWidth,
-            labelFontSize = labelFontSize,
-            containerHorizontalPadding = containerHorizontalPadding,
-            indicatorPositionProvider = indicatorPositionProvider,
-            centerSelectedTab = centerSelectedTab,
-            drawTrack = drawNonGlassTrack,
-            centerContent = centerContent,
-            equalizeScrollableItemWidths = equalizeScrollableItemWidths,
-            contentSizedMaxItemWidth = contentSizedNonGlassMaxItemWidth,
-            stretchToFill = stretchToFill,
-            onSelectionChange = onSelectionChange,
-        )
-        return
-    }
-    if (contentSizedNonGlassItems && scrollable) {
-        AppMiuixNonGlassTabs(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            compact = false,
-            scrollable = true,
-            minTabWidth = minTabWidth,
-            colors = colors,
-            height = height,
-            modifier = modifier,
-            equalizeScrollableItemWidths = equalizeScrollableItemWidths,
-            centerContent = centerContent,
-            contentSizedItems = true,
-            contentSizedMaxItemWidth = contentSizedNonGlassMaxItemWidth,
-            centerSelectedTab = centerSelectedTab,
-            drawTrack = drawNonGlassTrack,
-            stretchToFill = stretchToFill,
-            onSelectionChange = onSelectionChange,
-        )
-        return
-    }
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        if (options.size <= 2 && !scrollable) {
-            AppMiuixSegmentedControl(
-                options = options,
-                selectedValue = selectedValue,
-                enabled = enabled,
-                colors = colors,
-                height = height,
-                modifier = modifier,
-                indicatorPositionProvider = indicatorPositionProvider,
-                onSelectionChange = onSelectionChange,
-            )
-            return
-        }
-        AppMiuixNonGlassTabs(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            compact = !scrollable && options.size <= 2,
-            scrollable = scrollable,
-            minTabWidth = minTabWidth,
-            colors = colors,
-            height = height,
-            modifier = modifier,
-            equalizeScrollableItemWidths = equalizeScrollableItemWidths,
-            centerContent = centerContent,
-            contentSizedItems = contentSizedNonGlassItems,
-            contentSizedMaxItemWidth = contentSizedNonGlassMaxItemWidth,
-            centerSelectedTab = centerSelectedTab,
-            drawTrack = drawNonGlassTrack,
-            stretchToFill = stretchToFill,
-            onSelectionChange = onSelectionChange,
-        )
-        return
-    }
-    val selectedIndex = resolveAppSegmentedSelectionIndex(options, selectedValue)
-    val scrollState = rememberLazyListState()
-    val tabColors = resolveAppMiuixSegmentedColors(colors)
-    val geometry = resolveRoundedControlVisualGeometry(
-        preferredCornerRadius = preferredCornerRadius,
-        nativeMinimumHeight = height ?: AppChromeSizeTokens.MinimumTouchTarget,
-    )
-    TabRow(
-        tabs = options.map { it.label },
-        selectedTabIndex = selectedIndex,
-        onTabSelected = { index ->
-            if (enabled) options.getOrNull(index)?.let { onSelectionChange(it.value) }
-        },
-        // Respect the caller's measured width so compact two-option controls do not
-        // expand to the full parent and consume the adjacent action area.
-        // Upstream paints a rectangular track and only rounds the selected item.
-        // Clip the stationary viewport as well, including during horizontal scrolling.
-        modifier = modifier.squircleClip(geometry.cornerRadius),
-        colors = TabRowDefaults.tabRowColors(
-            backgroundColor = tabColors.backgroundColor,
-            contentColor = tabColors.contentColor,
-            selectedBackgroundColor = tabColors.selectedBackgroundColor,
-            selectedContentColor = tabColors.selectedContentColor,
-        ),
-        // 非 scrollable（如频道/状态切换）：交给 Miuix 按容器宽度均分，与 Material TabRow
-        // 一致；scrollable（如时间表/分类）：minTabWidth 兜底保证可读。
-        minWidth = if (scrollable) minTabWidth else 0.dp,
-        maxWidth = Dp.Infinity,
-        height = height ?: geometry.height,
-        cornerRadius = geometry.cornerRadius,
-        itemSpacing = 12.dp,
-        listState = if (scrollable) scrollState else null,
+    AppMiuixNonGlassTabs(
+        options = options,
+        selectedValue = selectedValue,
+        enabled = enabled,
+        compact = options.size <= 2 && (!scrollable || isMiuixNonGlassEnabled()),
+        scrollable = scrollable,
+        minTabWidth = minTabWidth,
+        colors = colors,
+        height = height,
+        modifier = modifier,
+        fixedItemWidth = fixedItemWidth,
+        labelFontSize = labelFontSize,
+        containerHorizontalPadding = containerHorizontalPadding,
+        indicatorPositionProvider = indicatorPositionProvider,
+        centerSelectedTab = centerSelectedTab,
+        drawTrack = drawNonGlassTrack,
+        centerContent = centerContent,
+        equalizeScrollableItemWidths = equalizeScrollableItemWidths,
+        contentSizedMaxItemWidth = contentSizedNonGlassMaxItemWidth,
+        stretchToFill = stretchToFill,
+        onSelectionChange = onSelectionChange,
     )
 }
 
@@ -281,7 +176,6 @@ private fun <T> AppMiuixNonGlassTabs(
     modifier: Modifier,
     equalizeScrollableItemWidths: Boolean = false,
     centerContent: Boolean = isMiuixNonGlassEnabled(),
-    contentSizedItems: Boolean = false,
     contentSizedMaxItemWidth: Dp = 320.dp,
     drawTrack: Boolean = true,
     fixedItemWidth: Dp? = null,
@@ -329,120 +223,41 @@ private fun <T> AppMiuixNonGlassTabs(
     val geometry = resolveMiuixNonGlassControlGeometry(compact, textHeight)
     // Native Miuix controls keep measured, padding-aware slots under either material.
     // Actual liquid dock rendering is selected outside this renderer.
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX || fixedItemWidth != null ||
-        labelFontSize.isSpecified || containerHorizontalPadding != 0.dp
-    ) {
-        AppMiuixSizedTabs(
-            options = options,
-            selectedIndex = selectedIndex,
-            centerSelectedTab = centerSelectedTab,
-            enabled = enabled,
-            scrollable = scrollable,
-            fixedItemWidth = fixedItemWidth,
-            measuredItemWidths = resolveMiuixNonGlassContentTabItemWidths(
-                labelSizes.map { with(density) { it.width.toDp() } },
-                maxOf(minTabWidth, AppChromeSizeTokens.MinimumTouchTarget),
-                if (nativeStyle) Dp.Infinity else contentSizedMaxItemWidth,
-                horizontalContentPadding = horizontalContentPadding,
-            ),
-            equalizeItemWidths = equalizeScrollableItemWidths,
-            colors = nativeNavigation?.let { palette -> AppSegmentedControlColors(
-                outerContainerColor = MiuixTheme.colorScheme.surface,
-                activeContainerColor = palette.selectedContainer,
-                activeContentColor = palette.selectedContent,
-                inactiveContentColor = palette.unselectedContent,
-            ) } ?: if (nativeStyle) AppSegmentedControlColors(
-                outerContainerColor = MiuixTheme.colorScheme.surface,
-                activeContainerColor = MiuixTheme.colorScheme.primaryContainer,
-                activeContentColor = MiuixTheme.colorScheme.onPrimaryContainer,
-                inactiveContentColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            ) else colors,
-            height = maxOf(height ?: geometry.height, geometry.height),
-            cornerRadius = geometry.cornerRadius,
-            labelStyle = style,
-            containerHorizontalPadding = containerHorizontalPadding,
-            indicatorPositionProvider = indicatorPositionProvider,
-            modifier = modifier,
-            drawTrack = drawTrack,
-            centerContent = centerContent,
-            stretchToFill = stretchToFill,
-            onSelectionChange = onSelectionChange,
-        )
-        return
-    }
-    if (contentSizedItems && scrollable) {
-        AppMiuixContentSizedNonGlassTabs(
-            options = options,
-            selectedValue = selectedValue,
-            selectedIndex = selectedIndex,
-            enabled = enabled,
-            itemWidths = resolveMiuixNonGlassContentTabItemWidths(
-                labelWidths = labelSizes.map { with(density) { it.width.toDp() } },
-                minTabWidth = minTabWidth,
-                maxTabWidth = contentSizedMaxItemWidth,
-                horizontalContentPadding = horizontalContentPadding,
-            ),
-            colors = colors,
-            height = height ?: geometry.height,
-            modifier = modifier,
-            centerContent = centerContent,
-            drawTrack = drawTrack,
-            onSelectionChange = onSelectionChange,
-        )
-        return
-    }
-    // Share upstream's item geometry with the drawing layer; read offsets only during draw.
-    val listState = rememberLazyListState()
-    val opaqueItems = shouldUseOpaqueMiuixTabBackdrop(true, LocalImmersiveTopChromeActive.current)
-    val itemBackground = AppSurfaceTokens.groupedListContainer()
-    // Keep the upstream TabRow defaults for a scrollable rail. The app-level 48dp
-    // accessibility minimum is too narrow once upstream's 12dp item padding is
-    // applied, which turns otherwise readable Chinese labels into ellipses.
-    val tabRowMinWidth = if (scrollable) {
-        maxOf(minTabWidth, TabRowDefaults.TabRowMinWidth)
-    } else {
-        0.dp
-    }
-    val tabRowMaxWidth = if (scrollable) {
-        maxOf(TabRowDefaults.TabRowMaxWidth, tabRowMinWidth)
-    } else {
-        Dp.Infinity
-    }
-    val itemSquirclePath = remember { Path() }
-    TabRow(
-        tabs = labels,
-        selectedTabIndex = selectedIndex,
-        onTabSelected = { index ->
-            if (enabled) options.getOrNull(index)?.let { onSelectionChange(it.value) }
-        },
-        modifier = modifier
-            .squircleClip(geometry.cornerRadius)
-            .drawBehind {
-                if (opaqueItems) clipRect {
-                    val cornerPx = geometry.cornerRadius.toPx()
-                    listState.layoutInfo.visibleItemsInfo.forEach { item ->
-                        val left = if (layoutDirection == LayoutDirection.Rtl) {
-                            size.width - item.offset - item.size
-                        } else item.offset.toFloat()
-                        itemSquirclePath.rewind()
-                        itemSquirclePath.addSquircleRect(item.size.toFloat(), size.height, cornerPx)
-                        translate(left = left) { drawPath(itemSquirclePath, itemBackground) }
-                    }
-                }
-            }
-            .then(if (!enabled) Modifier.semantics { disabled() } else Modifier),
-        colors = TabRowDefaults.tabRowColors(
-            backgroundColor = if (drawTrack) tabColors.backgroundColor else Color.Transparent,
-            contentColor = tabColors.contentColor,
-            selectedBackgroundColor = tabColors.selectedBackgroundColor,
-            selectedContentColor = tabColors.selectedContentColor,
+    AppMiuixSizedTabs(
+        options = options,
+        selectedIndex = selectedIndex,
+        centerSelectedTab = centerSelectedTab,
+        enabled = enabled,
+        scrollable = scrollable,
+        fixedItemWidth = fixedItemWidth,
+        measuredItemWidths = resolveMiuixNonGlassContentTabItemWidths(
+            labelSizes.map { with(density) { it.width.toDp() } },
+            maxOf(minTabWidth, AppChromeSizeTokens.MinimumTouchTarget),
+            if (nativeStyle) Dp.Infinity else contentSizedMaxItemWidth,
+            horizontalContentPadding = horizontalContentPadding,
         ),
-        minWidth = tabRowMinWidth,
-        maxWidth = tabRowMaxWidth,
-        height = height ?: geometry.height,
+        equalizeItemWidths = equalizeScrollableItemWidths,
+        colors = nativeNavigation?.let { palette -> AppSegmentedControlColors(
+            outerContainerColor = MiuixTheme.colorScheme.surface,
+            activeContainerColor = palette.selectedContainer,
+            activeContentColor = palette.selectedContent,
+            inactiveContentColor = palette.unselectedContent,
+        ) } ?: if (nativeStyle) AppSegmentedControlColors(
+            outerContainerColor = MiuixTheme.colorScheme.surface,
+            activeContainerColor = MiuixTheme.colorScheme.primaryContainer,
+            activeContentColor = MiuixTheme.colorScheme.onPrimaryContainer,
+            inactiveContentColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        ) else colors,
+        height = maxOf(height ?: geometry.height, geometry.height),
         cornerRadius = geometry.cornerRadius,
-        itemSpacing = 12.dp,
-        listState = listState,
+        labelStyle = style,
+        containerHorizontalPadding = containerHorizontalPadding,
+        indicatorPositionProvider = indicatorPositionProvider,
+        modifier = modifier,
+        drawTrack = drawTrack,
+        centerContent = centerContent,
+        stretchToFill = stretchToFill,
+        onSelectionChange = onSelectionChange,
     )
 }
 

@@ -1,109 +1,46 @@
 package com.android.bilix.app.core.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class AndroidNativeVariantThemePolicyTest {
 
-    @Test
-    fun themeTypographyUsesDedicatedGlassScaleWhenGlassEnabled() {
-        assertSame(BiliMiuixTypography, resolveMaterialTypography(AppUiStyle.MIUIX, false))
-        assertSame(Md3Typography, resolveMaterialTypography(AppUiStyle.MATERIAL3, false))
-        assertSame(BiliMiuixTypography, resolveMaterialTypography(AppUiStyle.MIUIX, true))
-        assertSame(Md3Typography, resolveMaterialTypography(AppUiStyle.MATERIAL3, true))
-    }
-
+    // 折叠后不再按 uiStyle 选字阶：两套 Typography 必须保持同一份相对字号规格。
     @Test
     fun themeTextSupportsRelativeSizingAcrossMaterials() {
-        for (uiStyle in AppUiStyle.entries) {
-            for (glassEnabled in listOf(false, true)) {
-                for (preset in AppFontSizePreset.entries) {
-                    val typography = resolveMaterialTypography(uiStyle, glassEnabled).scaled(preset.multiplier)
-                    val styles = listOf(
-                        typography.displayLarge, typography.displayMedium, typography.displaySmall,
-                        typography.headlineLarge, typography.headlineMedium, typography.headlineSmall,
-                        typography.titleLarge, typography.titleMedium, typography.titleSmall,
-                        typography.bodyLarge, typography.bodyMedium, typography.bodySmall,
-                        typography.labelLarge, typography.labelMedium, typography.labelSmall,
+        for (typography in listOf(Md3Typography, BiliMiuixTypography)) {
+            for (preset in AppFontSizePreset.entries) {
+                val styles = typography.scaled(preset.multiplier).let { scaled ->
+                    listOf(
+                        scaled.displayLarge, scaled.displayMedium, scaled.displaySmall,
+                        scaled.headlineLarge, scaled.headlineMedium, scaled.headlineSmall,
+                        scaled.titleLarge, scaled.titleMedium, scaled.titleSmall,
+                        scaled.bodyLarge, scaled.bodyMedium, scaled.bodySmall,
+                        scaled.labelLarge, scaled.labelMedium, scaled.labelSmall,
                     )
-                    for (style in styles) {
-                        // 页面会直接缩放行高；未指定单位会在这里复现崩溃。
-                        assertTrue((style.fontSize * 0.9f).isSp)
-                        assertTrue((style.lineHeight * 0.9f).isSp)
-                        assertTrue((style.letterSpacing * 0.9f).isSp)
-                    }
+                }
+                for (style in styles) {
+                    // 页面会直接缩放行高；未指定单位会在这里复现崩溃。
+                    assertTrue((style.fontSize * 0.9f).isSp)
+                    assertTrue((style.lineHeight * 0.9f).isSp)
+                    assertTrue((style.letterSpacing * 0.9f).isSp)
                 }
             }
         }
     }
 
+    // 原生 chrome 只剩一份 token 表：MATERIAL3 的 24dp/300ms/48dp 分支已不存在。
     @Test
-    fun miuixVariant_enablesSmoothRoundingAndLargerCornerScale() {
-        assertTrue(shouldUseMiuixSmoothRounding(AppUiStyle.MIUIX))
-        assertEquals(
-            MIUIX_CORNER_RADIUS_SCALE,
-            resolveCornerRadiusScale(AppUiStyle.MIUIX)
-        )
-    }
-
-    @Test
-    fun material3Variant_keepsCompactCornerScaleWithoutSmoothRounding() {
-        assertFalse(shouldUseMiuixSmoothRounding(AppUiStyle.MATERIAL3))
-        assertEquals(
-            MD3_CORNER_RADIUS_SCALE,
-            resolveCornerRadiusScale(AppUiStyle.MATERIAL3)
-        )
-    }
-
-    @Test
-    fun material3Variant_usesStandardMotionScheme() {
-        val motionScheme = resolveMaterialMotionScheme(AppUiStyle.MATERIAL3)
-
-        assertSame(MotionScheme.standard(), motionScheme)
-    }
-
-    @Test
-    fun miuixVariant_keepsStandardMotionScheme() {
-        val miuix = resolveMaterialMotionScheme(AppUiStyle.MIUIX)
-
-        assertSame(MotionScheme.standard(), miuix)
-    }
-
-    @Test
-    fun dualValueStyles_resolveChromeTokens() {
-        val miuix = resolveAndroidNativeChromeTokens(AppUiStyle.MIUIX)
-        val material = resolveAndroidNativeChromeTokens(AppUiStyle.MATERIAL3)
-
-        assertEquals(24, material.containerCornerRadiusDp)
-        assertEquals(20, miuix.containerCornerRadiusDp)
-        assertTrue(material.pillCornerRadiusDp > miuix.pillCornerRadiusDp)
-        assertTrue(material.selectedContainerAlpha < miuix.selectedContainerAlpha)
-        assertEquals(1f, material.motionScale)
-        assertEquals(1f, miuix.motionScale)
-        assertEquals(3, material.tonalSurfaceElevationDp)
-        assertEquals(0, miuix.tonalSurfaceElevationDp)
-        assertEquals(240, miuix.motionEmphasizedMillis)
-        assertEquals(300, material.motionEmphasizedMillis)
-        assertEquals(180, miuix.motionStandardMillis)
-        assertEquals(200, material.motionStandardMillis)
-        assertEquals(44, miuix.rowMinTouchTargetDp)
-        assertEquals(48, material.rowMinTouchTargetDp)
-    }
-
-    @Test
-    fun dualValueStyles_resolveShapes() {
-        val miuix = resolveMaterialShapes(AppUiStyle.MIUIX)
-        val material = resolveMaterialShapes(AppUiStyle.MATERIAL3)
-
-        assertSame(MiuixAlignedShapes, miuix)
-        assertSame(Md3Shapes, material)
+    fun singleChromeTokens_exposeNativeGeometry() {
+        assertEquals(20, AppNativeChromeTokens.containerCornerRadiusDp)
+        assertEquals(22, AppNativeChromeTokens.pillCornerRadiusDp)
+        assertEquals(44, AppNativeChromeTokens.rowMinTouchTargetDp)
+        assertEquals(0, AppNativeChromeTokens.tonalSurfaceElevationDp)
+        assertEquals(1f, AppNativeChromeTokens.motionScale)
     }
 
     @Test
@@ -118,5 +55,19 @@ class AndroidNativeVariantThemePolicyTest {
 
         assertEquals(expected, Md3Shapes)
         assertEquals(Shapes(), Md3Shapes)
+    }
+
+    // Miuix 对齐后的形状槽位是独立的一套值，不与 Md3Shapes 共用实例。
+    @Test
+    fun miuixAlignedShapes_useTheirOwnTonalStepScale() {
+        val expected = Shapes(
+            extraSmall = RoundedCornerShape(8.dp),
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(16.dp),
+            large = RoundedCornerShape(20.dp),
+            extraLarge = RoundedCornerShape(28.dp)
+        )
+
+        assertEquals(expected, MiuixAlignedShapes)
     }
 }

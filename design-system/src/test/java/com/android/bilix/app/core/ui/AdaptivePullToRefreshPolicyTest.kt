@@ -1,32 +1,11 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AdaptivePullToRefreshPolicyTest {
-
-    @Test
-    fun `miuix style routes to miuix bridged renderer`() {
-        assertEquals(
-            PresetPrimitiveRenderer.MIUIX_BRIDGED,
-            resolveAdaptivePullToRefreshRenderer(
-                uiStyle = AppUiStyle.MIUIX
-            )
-        )
-    }
-
-    @Test
-    fun `material3 style keeps material renderer`() {
-        assertEquals(
-            PresetPrimitiveRenderer.MATERIAL3,
-            resolveAdaptivePullToRefreshRenderer(
-                uiStyle = AppUiStyle.MATERIAL3
-            )
-        )
-    }
 
     @Test
     fun `miuix refresh texts use localized home hints`() {

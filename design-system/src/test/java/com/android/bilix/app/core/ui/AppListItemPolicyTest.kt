@@ -1,36 +1,29 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AppListItemPolicyTest {
 
+    // 折叠后 AUTO 只剩一条折叠路径，不再区分运行时主题。
     @Test
-    fun `auto style follows runtime theme`() {
-        // MATERIAL3 和 MIUIX 在 AUTO 模式下均默认原生条目
+    fun `auto style resolves to native item`() {
         assertEquals(
             AppListItemStyle.NATIVE,
-            resolveAppListItemStyle(AppListItemStyle.AUTO, AppUiStyle.MATERIAL3),
-        )
-        assertEquals(
-            AppListItemStyle.NATIVE,
-            resolveAppListItemStyle(AppListItemStyle.AUTO, AppUiStyle.MIUIX),
+            resolveAppListItemStyle(AppListItemStyle.AUTO),
         )
     }
 
     @Test
-    fun `explicit style applies to both presets`() {
-        listOf(AppUiStyle.MATERIAL3, AppUiStyle.MIUIX).forEach { uiStyle ->
-            assertEquals(
-                AppListItemStyle.NATIVE,
-                resolveAppListItemStyle(AppListItemStyle.NATIVE, uiStyle),
-            )
-            assertEquals(
-                AppListItemStyle.CUSTOM,
-                resolveAppListItemStyle(AppListItemStyle.CUSTOM, uiStyle),
-            )
-        }
+    fun `explicit style is preserved`() {
+        assertEquals(
+            AppListItemStyle.NATIVE,
+            resolveAppListItemStyle(AppListItemStyle.NATIVE),
+        )
+        assertEquals(
+            AppListItemStyle.CUSTOM,
+            resolveAppListItemStyle(AppListItemStyle.CUSTOM),
+        )
     }
 
     @Test

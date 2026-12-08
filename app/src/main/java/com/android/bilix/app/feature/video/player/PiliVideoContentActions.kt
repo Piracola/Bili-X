@@ -171,7 +171,7 @@ private fun rememberPiliVideoContentActionsForIdentity(
             }
         }
     }
-    PlayerNativeMenuTheme {
+    PlayerNativeMenuTheme(com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
     coverToSave?.let { targetUrl ->
         AppAlertDialog(
             onDismissRequest = { if (!savingCover) coverToSave = null },

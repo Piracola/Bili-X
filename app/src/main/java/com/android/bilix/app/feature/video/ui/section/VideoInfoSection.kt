@@ -89,8 +89,6 @@ import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.resolveUpNameColor
 import com.android.bilix.app.core.ui.components.UserUpBadge
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.transition.LocalVideoSharedTransitionSpeedSettings
 import com.android.bilix.app.core.ui.transition.resolveVideoMetadataSharedTransitionMotionSpec
 import com.android.bilix.app.core.ui.transition.shouldEnableVideoCoverSharedTransition
@@ -121,9 +119,7 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.feature.web.PublicWebLinkText
 
-private val useMiuixSpring: Boolean
-    @Composable get() = com.android.bilix.app.core.theme.LocalAppUiStyle.current ==
-        com.android.bilix.app.core.theme.AppUiStyle.MIUIX
+private val useMiuixSpring: Boolean = true
 
 internal const val VIDEO_DESCRIPTION_URL_TAG = "VIDEO_DESCRIPTION_URL"
 private val VIDEO_DESCRIPTION_URL_PATTERN =
@@ -532,8 +528,7 @@ fun VideoTitleWithDesc(
     trailingStatsContent: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val isMaterial3 = LocalAppUiStyle.current == AppUiStyle.MATERIAL3
-    val horizontalPadding = if (isMaterial3) 16.dp else 12.dp
+    val horizontalPadding = 12.dp
     val defaultExpanded by remember(context) {
         com.android.bilix.app.core.store.SettingsManager.getVideoInfoDefaultExpanded(context)
     }.collectAsStateWithLifecycle(initialValue = false)
@@ -618,7 +613,7 @@ fun VideoTitleWithDesc(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = horizontalPadding, vertical = if (isMaterial3) 4.dp else 3.dp)
+            .padding(horizontal = horizontalPadding, vertical = 3.dp)
     ) {
         val stackSponsorLabel = sponsorLabel.isNotBlank() && shouldStackSponsorLabelAboveTitle(sponsorLabel)
         if (stackSponsorLabel) {
@@ -636,7 +631,7 @@ fun VideoTitleWithDesc(
                     onClickLabel = if (expanded) "收起简介" else "展开简介",
                     onClick = toggleExpanded,
                 )
-                .padding(bottom = if (isMaterial3) 4.dp else 3.dp),
+                .padding(bottom = 3.dp),
             verticalAlignment = Alignment.Top
         ) {
             //  共享元素过渡 - 标题
@@ -1188,10 +1183,7 @@ private fun VideoInfoChip(
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
-    val shape = when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> MaterialTheme.shapes.extraSmall
-        AppUiStyle.MIUIX -> AppShapes.container(ContainerLevel.Tag)
-    }
+    val shape = AppShapes.container(ContainerLevel.Tag)
     Box(
         modifier = modifier
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),

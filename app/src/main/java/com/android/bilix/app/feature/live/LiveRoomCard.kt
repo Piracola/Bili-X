@@ -115,7 +115,6 @@ internal fun LiveRoomCard(
         shape = RoundedCornerShape(metrics.cardRadiusDp.dp),
         color = if (wallpaperVisible) Color.Transparent else cardColor,
         border = null,
-        tonalElevation = AppSpacingTokens.None,
         shadowElevation = AppSpacingTokens.None,
         modifier = Modifier.fillMaxWidth(),
     ) {

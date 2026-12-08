@@ -1,8 +1,6 @@
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
@@ -37,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.android.bilix.app.R
 import com.android.bilix.app.core.ui.components.*
-import com.android.bilix.app.core.ui.adaptiveSquircleBackground
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
 import com.android.bilix.app.feature.settings.ui.LocalSettingsTopContentPadding
@@ -273,9 +270,6 @@ private fun PermissionItem(
     val description = stringResource(info.descriptionResId)
     val grantedLabel = stringResource(R.string.permission_status_granted)
     val deniedLabel = stringResource(R.string.permission_status_not_granted)
-    val visualSpec = rememberAdaptiveListVisualCapabilities().componentSpec
-    val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(info.iconTint)
-    val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
     val grantedTint = AppContentColors.success()
     val deniedTint = AppContentColors.error()
     Row(
@@ -286,27 +280,10 @@ private fun PermissionItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 图标
-        if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
-            SettingsFunctionIcon(
-                title = name,
-                imageVector = permissionIcon,
-            )
-        } else Box(
-            modifier = Modifier
-                .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
-                .adaptiveSquircleBackground(
-                    color = effectiveIconTint,
-                    cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            AppIcon(
-                permissionIcon,
-                contentDescription = null,
-                tint = iconContentColor,
-                modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp))
-            )
-        }
+        SettingsFunctionIcon(
+            title = name,
+            imageVector = permissionIcon,
+        )
 
         Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 

@@ -2,8 +2,7 @@ package com.android.bilix.app.feature.home
 
 import com.android.bilix.app.core.ui.AppPullRefreshIndicatorStyle
 import com.android.bilix.app.core.ui.AppPullRefreshMotionStyle
-import com.android.bilix.app.core.ui.PresetPrimitiveRenderer
-import com.android.bilix.app.core.ui.resolveAppPullRefreshProfile
+import com.android.bilix.app.core.ui.AppDefaultPullRefreshProfile
 import com.android.bilix.app.core.ui.resolvePullRefreshThresholdDp
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
@@ -12,31 +11,20 @@ import org.junit.Test
 
 class HomePullRefreshUiPolicyTest {
 
+    // 折叠后只剩一份刷新档案：平台动效 + 原生 Miuix 指示器。
     @Test
-    fun `material md3 preset uses native refresh motion style`() {
+    fun `default profile uses native refresh motion style`() {
         assertEquals(
             AppPullRefreshMotionStyle.PLATFORM,
-            resolveAppPullRefreshProfile(PresetPrimitiveRenderer.MATERIAL3).motionStyle
+            AppDefaultPullRefreshProfile.motionStyle
         )
     }
 
     @Test
-    fun `miuix variant keeps material pull motion for previous md3 behavior`() {
-        assertEquals(
-            AppPullRefreshMotionStyle.PLATFORM,
-            resolveAppPullRefreshProfile(PresetPrimitiveRenderer.MIUIX_BRIDGED).motionStyle
-        )
-    }
-
-    @Test
-    fun `pull refresh indicator style routes native material and miuix separately`() {
-        assertEquals(
-            AppPullRefreshIndicatorStyle.MATERIAL_DEFAULT,
-            resolveAppPullRefreshProfile(PresetPrimitiveRenderer.MATERIAL3).indicatorStyle
-        )
+    fun `default profile uses native miuix indicator`() {
         assertEquals(
             AppPullRefreshIndicatorStyle.MIUIX_NATIVE,
-            resolveAppPullRefreshProfile(PresetPrimitiveRenderer.MIUIX_BRIDGED).indicatorStyle
+            AppDefaultPullRefreshProfile.indicatorStyle
         )
     }
 

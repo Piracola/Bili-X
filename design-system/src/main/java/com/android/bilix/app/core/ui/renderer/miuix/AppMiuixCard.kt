@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.components.AppCardColors
@@ -80,7 +79,6 @@ internal fun AppMiuixCard(
 private fun AppCardShape.toMiuixCornerRadius(): Dp = when (this) {
     is AppCardShape.Semantic -> AppShapes.resolveContainerCornerDp(
         level = level,
-        uiStyle = AppUiStyle.MIUIX,
         liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
     )
     is AppCardShape.Uniform -> cornerRadius

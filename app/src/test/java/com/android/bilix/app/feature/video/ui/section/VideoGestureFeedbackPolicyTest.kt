@@ -11,7 +11,6 @@ import com.android.bilix.app.core.ui.icons.filled.BrightnessHigh
 import com.android.bilix.app.core.ui.icons.filled.BrightnessLow
 import com.android.bilix.app.core.ui.icons.filled.BrightnessMedium
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.feature.video.ui.components.GesturePercentTransitionDirection
 import com.android.bilix.app.feature.video.ui.components.resolveGesturePercentTransitionDirection
 import com.android.bilix.app.feature.video.ui.components.shouldTriggerGesturePercentHaptic
@@ -35,22 +34,6 @@ class VideoGestureFeedbackPolicyTest {
     @Test
     fun `resolveGestureIndicatorLabel returns empty for non level mode`() {
         assertEquals("", resolveGestureIndicatorLabel(VideoGestureMode.Seek))
-    }
-
-    @Test
-    fun `resolveGestureLevelIconStyle maps three distinct themes`() {
-        assertEquals(
-            GestureLevelIconStyle.Md3,
-            resolveGestureLevelIconStyle(AppTopTabPresentation.MATERIAL_UNDERLINE)
-        )
-        assertEquals(
-            GestureLevelIconStyle.Ios,
-            resolveGestureLevelIconStyle(AppTopTabPresentation.MOVING_CAPSULE)
-        )
-        assertEquals(
-            GestureLevelIconStyle.Miuix,
-            resolveGestureLevelIconStyle(AppTopTabPresentation.TONAL_CAPSULE)
-        )
     }
 
     @Test

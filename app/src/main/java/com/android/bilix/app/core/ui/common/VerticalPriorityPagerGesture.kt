@@ -12,8 +12,6 @@ import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.pager.PagerDefaults
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import com.android.bilix.app.core.ui.components.ScrollBoundaryFeedback
@@ -178,7 +176,7 @@ internal fun Modifier.verticalPriorityHorizontalPagerSwipe(
 ): Modifier = composed {
     if (!enabled || (state.pageCount < 2 && onEdgeBackwardSwipe == null)) return@composed this
     // Non-list surfaces can retain Miuix's cross-axis takeover behavior.
-    if (!forceVerticalPriority && LocalAppUiStyle.current == AppUiStyle.MIUIX) {
+    if (!forceVerticalPriority) {
         if (shouldYield()) return@composed this
         return@composed appMiuixPagerGesture(
             state = state,

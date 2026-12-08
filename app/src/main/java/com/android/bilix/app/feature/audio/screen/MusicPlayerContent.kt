@@ -111,7 +111,6 @@ import com.android.bilix.app.core.ui.foldable.foldableHingePaneParallax
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.calculateContrastRatio
 import com.android.bilix.app.core.ui.components.AppFilledIconButton
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -756,7 +755,6 @@ internal fun MusicPlayerContent(
         .collectAsStateWithLifecycle<Boolean?>(initialValue = null)
     val audioSpectrumEnabled = storedAudioSpectrumEnabled == true
     val chromeSpec = resolveMusicPlayerChromeSpec(
-        uiStyle = LocalAppUiStyle.current,
         glassEnabled = glassEnabled,
         coverStyle = coverStyle
     )
@@ -5075,7 +5073,6 @@ private fun LyricsPrimaryControls(
     showProgress: Boolean = true,
 ) {
     val chromeSpec = resolveMusicPlayerChromeSpec(
-        uiStyle = LocalAppUiStyle.current,
         glassEnabled = glassEnabled
     )
     val panelColor = resolveMusicImmersivePanelColor(
@@ -5108,16 +5105,7 @@ private fun LyricsPrimaryControls(
         shape = panelShape,
         // color = Color.Transparent
         color = if (miuixBackdrop != null) Color.Transparent else panelColor,
-        contentColor = panelContentColor,
-        tonalElevation = if (
-            chromeSpec.uiStyle == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 &&
-            miuixBackdrop == null
-        ) {
-            1.dp
-        } else {
-            0.dp
-        }
-    ) {
+        contentColor = panelContentColor,) {
         CompositionLocalProvider(LocalMusicPlayerMaterial provides panelMaterial) {
             Column(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),

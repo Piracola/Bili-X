@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.AppThemeRenderer
 import com.android.bilix.app.core.ui.rememberAppThemeRenderer
 import com.android.bilix.app.core.ui.renderer.glass.AppGlassBadge
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3Badge
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixBadge
 
 @Composable
@@ -26,12 +25,6 @@ fun AppBadge(
         resolvedContainer, preferredContent, scheme,
     )
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3 -> AppMaterial3Badge(
-            modifier = modifier,
-            containerColor = resolvedContainer,
-            contentColor = resolvedContent,
-            content = content,
-        )
         AppThemeRenderer.MIUIX -> AppMiuixBadge(
             modifier = modifier,
             containerColor = resolvedContainer,

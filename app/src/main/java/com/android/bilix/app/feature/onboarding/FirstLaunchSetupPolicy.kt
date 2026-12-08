@@ -13,7 +13,7 @@ enum class FirstLaunchSetupStep {
 }
 
 data class FirstLaunchSetupDraft(
-    val uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    val uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     val dynamicColor: Boolean = false,
     val themeColorIndex: Int = 0,

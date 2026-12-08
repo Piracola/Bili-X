@@ -59,8 +59,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
@@ -232,9 +230,9 @@ fun AppFloatingBulletinHost(
                 if (reduceMotion) {
                     EnterTransition.None togetherWith ExitTransition.None using SizeTransform(clip = false)
                 } else {
-                    (slideInVertically(animationSpec = AppMotionTokens.resolveSpatialSpec()) { it / 2 } +
+                    (slideInVertically(animationSpec = AppMotionTokens.spatialSpec()) { it / 2 } +
                         fadeIn(animationSpec = standardFloatSpec) +
-                        scaleIn(initialScale = 0.94f, animationSpec = AppMotionTokens.resolveSpatialSpec())) togetherWith
+                        scaleIn(initialScale = 0.94f, animationSpec = AppMotionTokens.spatialSpec())) togetherWith
                         (slideOutVertically(animationSpec = standardOffsetSpec) { it / 2 } +
                             fadeOut(animationSpec = standardFloatSpec) +
                             scaleOut(targetScale = 0.96f, animationSpec = standardFloatSpec)) using
@@ -289,7 +287,6 @@ private fun AppFloatingBulletinCard(
     }
 
     val isDark = isAppInDarkTheme()
-    val uiStyle = LocalAppUiStyle.current
     val shape = if (glassEnabled) {
         AppGlassTokens.containerShape(ContainerLevel.Card)
     } else {
@@ -332,15 +329,15 @@ private fun AppFloatingBulletinCard(
                         onDismiss()
                     } else {
                         scope.launch {
-                            launch { dragX.animateTo(0f, AppMotionTokens.resolveSpatialSpec()) }
-                            launch { dragY.animateTo(0f, AppMotionTokens.resolveSpatialSpec()) }
+                            launch { dragX.animateTo(0f, AppMotionTokens.spatialSpec()) }
+                            launch { dragY.animateTo(0f, AppMotionTokens.spatialSpec()) }
                         }
                     }
                 },
                 onDragCancel = {
                     scope.launch {
-                        launch { dragX.animateTo(0f, AppMotionTokens.resolveSpatialSpec()) }
-                        launch { dragY.animateTo(0f, AppMotionTokens.resolveSpatialSpec()) }
+                        launch { dragX.animateTo(0f, AppMotionTokens.spatialSpec()) }
+                        launch { dragY.animateTo(0f, AppMotionTokens.spatialSpec()) }
                     }
                 },
             )
@@ -396,7 +393,7 @@ private fun AppFloatingBulletinCard(
                     text = spec.message,
                     tapToCopyEnabled = false,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (uiStyle == AppUiStyle.MIUIX) FontWeight.Medium else null,
+                    fontWeight = FontWeight.Medium,
                     color = AppContentColors.primaryText(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -467,7 +464,6 @@ private fun AppFloatingBulletinCard(
         AppSurface(
             shape = shape,
             color = AppSurfaceTokens.surfaceContainerHigh(),
-            tonalElevation = 4.dp,
             shadowElevation = 6.dp,
             modifier = containerModifier,
         ) {

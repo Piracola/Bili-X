@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 
 /** Content-sized menu geometry, independent of the popup's native surface and positioning. */
@@ -154,15 +152,10 @@ fun AppCompactMenuItem(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        val isMiuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
                         AppText(
                             text = text,
                             color = contentColor,
-                            style = if (isMiuix) {
-                                MaterialTheme.typography.bodyMedium
-                            } else {
-                                MaterialTheme.typography.labelLarge
-                            },
+                            style = MaterialTheme.typography.bodyMedium,
                             tapToCopyEnabled = false,
                         )
                         if (summary != null) {

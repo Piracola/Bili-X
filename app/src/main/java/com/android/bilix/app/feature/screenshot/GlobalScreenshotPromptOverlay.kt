@@ -123,7 +123,6 @@ fun GlobalScreenshotPromptOverlay(
                     .fillMaxWidth(),
                 shape = shape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp,
                 shadowElevation = 10.dp,
                 border = BorderStroke(1.dp, outlineColor),
             ) {

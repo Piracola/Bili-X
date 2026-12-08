@@ -511,7 +511,6 @@ private fun HomeHeroCarouselCard(
         AppSurface(
         shape = cardShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        tonalElevation = AppSpacingTokens.None,
         shadowElevation = AppSpacingTokens.None,
         modifier = Modifier
             .testTag("home_hero_video_card")

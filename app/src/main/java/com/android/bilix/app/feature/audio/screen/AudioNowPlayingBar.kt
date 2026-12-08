@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import com.android.bilix.app.core.ui.transition.videoCardSourceAnchor
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.LocalSettingsLiquidGlassEnabled
 import dev.chrisbanes.haze.HazeState
 import com.android.bilix.app.core.ui.AppSurfaceTokens
@@ -453,7 +452,6 @@ internal fun AudioNowPlayingBar(
         }
 
         val chrome = resolveMusicPlayerChromeSpec(
-            uiStyle = LocalAppUiStyle.current,
             glassEnabled = glassEnabled
         )
         val shape = resolveSharedBottomBarCapsuleShape()
@@ -515,7 +513,6 @@ internal fun AudioNowPlayingBar(
                         liftAboveBottomBar -> 72.dp
                         // 独立入口显式统一各材质间距；首页保留原有宿主布局和默认值。
                         bottomSpacing != null -> bottomSpacing
-                        !glassActive && chrome.uiStyle == com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3 -> 16.dp
                         else -> 8.dp
                     }
                 )

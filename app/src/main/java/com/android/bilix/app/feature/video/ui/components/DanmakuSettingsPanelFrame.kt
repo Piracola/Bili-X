@@ -62,7 +62,6 @@ internal fun DanmakuSettingsPanelFrame(
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {},
         color = if (glassSurface || backdrop != null) Color.Transparent else containerColor,
         shape = shape,
-        tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         content = content,
     )

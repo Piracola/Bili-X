@@ -1,11 +1,9 @@
 package com.android.bilix.app.core.ui
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.ACCESSIBLE_TEXT_MIN_CONTRAST
 import com.android.bilix.app.core.theme.calculateContrastRatio
 import com.android.bilix.app.core.theme.opaqueCompositeOver
@@ -59,26 +57,5 @@ class ButtonVisualPolicyTest {
         assertEquals(light.onPrimary, resolveFilledButtonContentColor(light))
         assertEquals(dark.primary, resolveFilledButtonContainerColor(dark))
         assertEquals(dark.onPrimary, resolveFilledButtonContentColor(dark))
-    }
-
-    @Test
-    fun `buttons preserve native default and caller padding`() {
-        val defaultPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
-        val custom = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-
-        // 保留 Material 官方默认内边距以及调用方的显式布局。
-        assertEquals(
-            defaultPadding,
-            resolveAppButtonContentPadding(AppUiStyle.MATERIAL3, defaultPadding, defaultPadding),
-        )
-        assertEquals(
-            custom,
-            resolveAppButtonContentPadding(AppUiStyle.MATERIAL3, custom, defaultPadding),
-        )
-        // MIUIX:原样透传,由 AppMiuixButton 的 insideMargin 管线控制。
-        assertEquals(
-            defaultPadding,
-            resolveAppButtonContentPadding(AppUiStyle.MIUIX, defaultPadding, defaultPadding),
-        )
     }
 }

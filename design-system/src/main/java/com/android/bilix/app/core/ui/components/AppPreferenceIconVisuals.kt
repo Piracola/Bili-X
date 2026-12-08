@@ -21,24 +21,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.adaptiveSquircleBackground
 import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.rememberResolvedAppIconStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 
-/** Opt-in at the settings boundary; other preferences and MD3 retain their defaults. */
+/** Opt-in at the settings boundary; other preferences retain their defaults. */
 val LocalAppPreferenceIconColors = staticCompositionLocalOf<Map<String, Color>?> { null }
 
 @Composable
 fun useColorfulPreferenceIcons(): Boolean = resolveUsesColorfulPreferenceIcons(
-    rememberResolvedAppIconStyle(), LocalAppUiStyle.current, LocalAppPreferenceIconColors.current != null,
+    rememberResolvedAppIconStyle(), LocalAppPreferenceIconColors.current != null,
 )
 
-internal fun resolveUsesColorfulPreferenceIcons(style: AppIconStyle, uiStyle: AppUiStyle, settingsScope: Boolean): Boolean = when (style) {
+internal fun resolveUsesColorfulPreferenceIcons(style: AppIconStyle, settingsScope: Boolean): Boolean = when (style) {
     AppIconStyle.SOFT_COLORFUL, AppIconStyle.VIVID_COLORFUL -> true
-    AppIconStyle.AUTO -> uiStyle == AppUiStyle.MIUIX && settingsScope
+    AppIconStyle.AUTO -> settingsScope
     else -> false
 }
 

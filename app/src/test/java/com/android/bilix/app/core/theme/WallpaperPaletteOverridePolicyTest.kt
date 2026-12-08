@@ -78,7 +78,7 @@ class WallpaperPaletteOverridePolicyTest {
         val native = resolveNativeMiuixColors(base, false)
         assertEquals(native.secondary, resolveNativeMiuixColors(scheme, false).secondary)
         val edited = resolveAppThemeEndpointPalette(
-            base, AppUiStyle.MIUIX, source, false,
+            base, source, false,
             wallpaperOverrides = WallpaperPaletteOverrides(
                 light = mapOf(WallpaperPaletteRole.SECONDARY to "#007AFF"),
             ),

@@ -108,7 +108,6 @@ private fun LiveMatchSeasonContent(
                 options = listOf(AppSegmentOption(0, "晋级与积分"), AppSegmentOption(1, "全部赛程")),
                 selectedValue = tab, onSelectionChange = { tab = it },
                 modifier = Modifier.fillMaxWidth(),
-                indicatorPresentation = AppTabRowIndicatorPresentation.TONAL_PILL,
             )
         }
         if (tab == 0) {

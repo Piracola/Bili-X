@@ -39,18 +39,6 @@ class BottomBarMiuixPolicyTest {
     }
 
     @Test
-    fun `floating android native bottom bar adopts miuix chrome defaults`() {
-        val spec = resolveMd3BottomBarFloatingChromeSpec(isFloating = true)
-
-        assertEquals(50f, spec.cornerRadiusDp)
-        assertEquals(36f, spec.horizontalOutsidePaddingDp)
-        assertEquals(12f, spec.innerHorizontalPaddingDp)
-        assertEquals(12f, spec.itemSpacingDp)
-        assertEquals(1f, spec.shadowElevationDp)
-        assertFalse(spec.showDivider)
-    }
-
-    @Test
     fun `material label mode maps to matching miuix display mode`() {
         assertEquals(
             Md3BottomBarDisplayMode.IconAndText,

@@ -1,6 +1,5 @@
 package com.android.bilix.app.core.ui.components
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,11 +8,10 @@ import kotlin.test.assertTrue
 class AdaptiveListItemPolicyTest {
 
     @Test
-    fun `miuix clickable item with chevron routes to arrow preference`() {
+    fun `clickable item with chevron routes to arrow preference`() {
         assertEquals(
             AppClickableItemRenderer.MIUIX_ARROW,
             resolveAppClickableItemRenderer(
-                uiStyle = AppUiStyle.MIUIX,
                 onClick = {},
                 showChevron = true,
                 centered = false
@@ -21,7 +19,6 @@ class AdaptiveListItemPolicyTest {
         )
         assertTrue(
             shouldRouteClickableItemToMiuixArrowPreference(
-                uiStyle = AppUiStyle.MIUIX,
                 onClick = {},
                 showChevron = true,
                 centered = false
@@ -30,11 +27,10 @@ class AdaptiveListItemPolicyTest {
     }
 
     @Test
-    fun `miuix clickable item without chevron routes to basic component`() {
+    fun `clickable item without chevron routes to basic component`() {
         assertEquals(
             AppClickableItemRenderer.MIUIX_BASIC,
             resolveAppClickableItemRenderer(
-                uiStyle = AppUiStyle.MIUIX,
                 onClick = {},
                 showChevron = false,
                 centered = false
@@ -42,30 +38,8 @@ class AdaptiveListItemPolicyTest {
         )
         assertFalse(
             shouldRouteClickableItemToMiuixArrowPreference(
-                uiStyle = AppUiStyle.MIUIX,
                 onClick = {},
                 showChevron = false,
-                centered = false
-            )
-        )
-    }
-
-    @Test
-    fun `material3 clickable item routes to basic component`() {
-        assertEquals(
-            AppClickableItemRenderer.MD3_BASIC,
-            resolveAppClickableItemRenderer(
-                uiStyle = AppUiStyle.MATERIAL3,
-                onClick = {},
-                showChevron = true,
-                centered = false
-            )
-        )
-        assertFalse(
-            shouldRouteClickableItemToMiuixArrowPreference(
-                uiStyle = AppUiStyle.MATERIAL3,
-                onClick = {},
-                showChevron = true,
                 centered = false
             )
         )
@@ -76,7 +50,6 @@ class AdaptiveListItemPolicyTest {
         assertEquals(
             AppClickableItemRenderer.CUPERTINO,
             resolveAppClickableItemRenderer(
-                uiStyle = AppUiStyle.MIUIX,
                 onClick = {},
                 showChevron = true,
                 centered = true

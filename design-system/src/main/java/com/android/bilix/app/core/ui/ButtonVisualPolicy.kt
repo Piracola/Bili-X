@@ -1,10 +1,8 @@
 package com.android.bilix.app.core.ui
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.ACCESSIBLE_TEXT_MIN_CONTRAST
 import com.android.bilix.app.core.theme.opaqueCompositeOver
 import com.android.bilix.app.core.theme.calculateContrastRatio
@@ -43,10 +41,3 @@ fun resolveButtonContentColor(
         calculateContrastRatio(opaqueCompositeOver(it, background), background) >= ACCESSIBLE_TEXT_MIN_CONTRAST
     } ?: candidates.maxBy { calculateContrastRatio(opaqueCompositeOver(it, background), background) }
 }
-
-/** Keep the native component padding unless the caller explicitly supplies another value. */
-fun resolveAppButtonContentPadding(
-    uiStyle: AppUiStyle,
-    requested: PaddingValues,
-    defaultPadding: PaddingValues,
-): PaddingValues = requested

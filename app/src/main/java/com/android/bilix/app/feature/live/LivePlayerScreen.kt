@@ -227,7 +227,7 @@ fun LivePlayerScreen(
 ) {
     val settingsStyle = LocalAppUiStyle.current
     val settingsIconStyle = LocalAppIconStyle.current
-    LiveRoomTheme {
+    LiveRoomTheme(uiStyle = settingsStyle) {
         com.android.bilix.app.core.ui.popup.AppGlassPopupHost(
             glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                 com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),

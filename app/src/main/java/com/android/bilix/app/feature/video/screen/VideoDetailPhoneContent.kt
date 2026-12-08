@@ -576,7 +576,6 @@ private fun ExternalPlaylistQueueCollapsedBar(
             ),
         shape = shape,
         color = AppSurfaceTokens.cardContainer().copy(alpha = 0.74f),
-        tonalElevation = 0.dp,
         border = BorderStroke(
             width = 0.6.dp,
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)

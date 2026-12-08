@@ -27,7 +27,6 @@ import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens
@@ -150,7 +149,7 @@ private fun DynamicLiveRoomCard(
         title = title.orEmpty(),
         hostName = "",
         color = containerColor,
-        cornerRadius = AppShapes.resolveContainerCornerDp(ContainerLevel.Card, LocalAppUiStyle.current),
+        cornerRadius = AppShapes.resolveContainerCornerDp(ContainerLevel.Card),
         onClick = { onLiveClick(roomId, title.orEmpty(), "") },
     )
     AppCard(

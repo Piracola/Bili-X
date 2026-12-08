@@ -12,7 +12,6 @@ import com.android.bilix.app.core.ui.icons.automirrored.outlined.KeyboardArrowLe
 import com.android.bilix.app.core.ui.icons.automirrored.outlined.KeyboardArrowRight
 import com.android.bilix.app.core.ui.icons.outlined.Public
 import com.android.bilix.app.core.ui.icons.outlined.Refresh
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
@@ -37,8 +36,6 @@ import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AppTopBar
 import com.android.bilix.app.core.ui.ImmersiveAppScaffold
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.components.*
 import com.android.bilix.app.data.model.response.LiveMatchContest
 import com.android.bilix.app.data.model.response.LiveMatchTeam
@@ -155,7 +152,6 @@ private fun LiveMatchContent(
                         selectedValue = state.gameId,
                         onSelectionChange = onSelectGame,
                         scrollable = true,
-                        indicatorPresentation = AppTabRowIndicatorPresentation.TONAL_PILL,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -313,11 +309,7 @@ internal fun LiveMatchCard(
                 LiveMatchTeamContent(contest.away, Modifier.weight(1f))
             }
             NavigationControlMotionGroup {
-                val sourceShape = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-                    RoundedCornerShape(MiuixButtonDefaults.CornerRadius)
-                } else {
-                    ButtonDefaults.textShape
-                }
+                val sourceShape = RoundedCornerShape(MiuixButtonDefaults.CornerRadius)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

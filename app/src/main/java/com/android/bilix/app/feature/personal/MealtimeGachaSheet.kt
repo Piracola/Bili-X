@@ -221,7 +221,6 @@ internal fun MealtimeGachaSheet(
                     AppSurface(
                         shape = AppShapes.container(ContainerLevel.Card),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        tonalElevation = 2.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(AppShapes.container(ContainerLevel.Card))

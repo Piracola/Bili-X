@@ -15,11 +15,7 @@ import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.LocalImmersiveTopChromeActive
 import com.android.bilix.app.core.ui.rememberAppSegmentedControlPolicy
 import com.android.bilix.app.core.ui.roundMatchedLiquidIndicatorHeightDp
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3SegmentedControl
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3TabRow
 import com.android.bilix.app.core.ui.isMiuixNonGlassEnabled
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixSegmentedControl
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixTabRow
 
@@ -32,23 +28,9 @@ data class AppSegmentOption<T>(
     val measurementLabel: String? = null,
 )
 
-/**
- * MD3 非玻璃 Tab 行的指示器形态:下划线(PiliPlus 首页/视频详情)或
- * tonal 胶囊(PiliPlus 搜索页)。MIUIX 与液态玻璃分支不消费该参数。
- */
-enum class AppTabRowIndicatorPresentation {
-    UNDERLINE,
-    TONAL_PILL,
-}
-
 enum class AppSegmentedChrome {
     LIQUID,
     NATIVE,
-}
-
-enum class AppSegmentedRenderer {
-    MATERIAL3,
-    MIUIX,
 }
 
 data class AppSegmentedControlColors(
@@ -82,9 +64,6 @@ fun resolveAppSegmentedChrome(
 } else {
     AppSegmentedChrome.LIQUID
 }
-
-fun resolveAppSegmentedRenderer(usesNativeTabRow: Boolean): AppSegmentedRenderer =
-    if (usesNativeTabRow) AppSegmentedRenderer.MIUIX else AppSegmentedRenderer.MATERIAL3
 
 fun resolveAppSegmentedLabelFontSizeSp(
     optionCount: Int,
@@ -126,28 +105,6 @@ fun resolveCompactMiuixTabRowWidth(
 ): Dp = if (optionCount == 2 && !scrollable) minTabWidth * 2 else viewportWidth
 
 
-internal data class AppTabSlotGeometry(
-    val containerWidth: Dp,
-    val itemWidth: Dp,
-    val horizontalPadding: Dp,
-)
-
-/** Fixed slots shrink only when a non-scrollable viewport cannot contain them. */
-internal fun resolveAppTabSlotGeometry(
-    itemCount: Int,
-    fixedItemWidth: Dp,
-    containerHorizontalPadding: Dp,
-    maxWidth: Dp,
-    scrollable: Boolean,
-): AppTabSlotGeometry {
-    if (itemCount == 0) return AppTabSlotGeometry(0.dp, 0.dp, 0.dp)
-    val width = minOf(fixedItemWidth * itemCount + containerHorizontalPadding * 2, maxWidth)
-    val padding = minOf(containerHorizontalPadding, width / 2)
-    val slot = if (scrollable) fixedItemWidth else {
-        minOf(fixedItemWidth, ((width - padding * 2) / itemCount).coerceAtLeast(0.dp))
-    }
-    return AppTabSlotGeometry(width, slot, padding)
-}
 /** Glass-only slot breathing room. Native renderers retain their existing 12dp default. */
 val LiquidGlassTabSlotHorizontalPadding: Dp = 10.dp
 
@@ -174,15 +131,6 @@ fun resolveLiquidGlassTabMinWidth(
     return maxOf(requestedMinWidth, estimatedWidth.coerceAtMost(320).dp)
 }
 
-/** Legacy liquid-glass compact sizing retained independently of non-glass measurement. */
-private fun resolveLiquidGlassLabelContentMinWidth(labels: List<String>): Dp {
-    if (labels.isEmpty()) return 0.dp
-    val estimatedWidth = labels.maxOfOrNull { label ->
-        val textWidth = label.sumOf { char -> if (char.code in 0..127) 8 else 16 }
-        textWidth + if (textWidth > 64) 28 else 24
-    } ?: 0
-    return estimatedWidth.coerceIn(48, 320).dp
-}
 
 @Composable
 fun rememberMeasuredTabMinWidth(
@@ -384,20 +332,7 @@ fun <T> AppNativeSegmentedControl(
         miuixOnSurfaceVariantSummary = inactiveTextColor,
     )
     AppExactTouchTargets {
-    when (resolveAppSegmentedRenderer(policy.usesNativeTabRow)) {
-        AppSegmentedRenderer.MATERIAL3 -> AppMaterial3SegmentedControl(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            colors = colors,
-            modifier = modifier,
-            height = height,
-            itemWidth = itemWidth,
-            labelFontSize = labelFontSize,
-            containerHorizontalPadding = containerHorizontalPadding,
-            onSelectionChange = onSelectionChange,
-        )
-        AppSegmentedRenderer.MIUIX -> AppMiuixSegmentedControl(
+        AppMiuixSegmentedControl(
             options = options,
             selectedValue = selectedValue,
             enabled = enabled,
@@ -411,13 +346,11 @@ fun <T> AppNativeSegmentedControl(
             onSelectionChange = onSelectionChange,
         )
     }
-    }
 }
 
 /**
- * Theme-adaptive page tabs. Material 3 renders a primary tab row; MIUIX renders
- * its native TabRow. Use this for sibling pages, and segmented buttons for
- * compact option selection inside a page.
+ * Theme-adaptive page tabs backed by the native Miuix TabRow. Use this for
+ * sibling pages, and segmented buttons for compact option selection inside a page.
  */
 @Composable
 fun <T> AppNativeTabRow(
@@ -435,8 +368,6 @@ fun <T> AppNativeTabRow(
     labelFontSize: TextUnit = TextUnit.Unspecified,
     containerHorizontalPadding: Dp = 0.dp,
     allowLabelOverflow: Boolean = false,
-    forceMaterial3: Boolean = false,
-    indicatorPresentation: AppTabRowIndicatorPresentation = AppTabRowIndicatorPresentation.UNDERLINE,
     indicatorPositionProvider: (() -> Float)? = null,
     miuixNonGlassItemWidthMode: MiuixNonGlassTabItemWidthMode =
         MiuixNonGlassTabItemWidthMode.CONTENT,
@@ -451,18 +382,17 @@ fun <T> AppNativeTabRow(
     if (options.isEmpty()) return
     // This entry renders native controls even when the page also uses glass docks.
     // Label measurement and native slot spacing follow the renderer, not the glass switch.
-    val nativeMiuix = !forceMaterial3 && LocalAppUiStyle.current == AppUiStyle.MIUIX
     val labels = androidx.compose.runtime.remember(options) { options.map { it.label } }
     val measurementLabels = androidx.compose.runtime.remember(options) {
         options.map { it.measurementLabel ?: it.label }
     }
     // 确定会滚动的内容宽度标签由原生渲染器逐项测量，无需先计算统一宽度。
-    val useKnownScrollableMiuixContentWidths = nativeMiuix && !forceEqualWidth &&
+    val useKnownScrollableMiuixContentWidths = !forceEqualWidth &&
         miuixNonGlassItemWidthMode == MiuixNonGlassTabItemWidthMode.CONTENT &&
         (scrollable || (fixedItemWidth == null && options.size > 3))
     val labelContentMinWidth = if (fixedItemWidth != null) {
         fixedItemWidth
-    } else if (nativeMiuix && !useKnownScrollableMiuixContentWidths) {
+    } else if (!useKnownScrollableMiuixContentWidths) {
         val defaultLabelStyle = top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.main.copy(
             fontSize = top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.body1.fontSize,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -474,20 +404,12 @@ fun <T> AppNativeTabRow(
             textStyle = labelStyle,
         )
     } else AppChromeSizeTokens.MinimumTouchTarget
-    val resolvedLabelContentMinWidth = fixedItemWidth ?: if (nativeMiuix) {
-        labelContentMinWidth
-    } else {
-        resolveLiquidGlassLabelContentMinWidth(measurementLabels)
-    }
-    val readableMinTabWidth = fixedItemWidth ?: if (nativeMiuix) {
-        maxOf(minTabWidth, labelContentMinWidth)
-    } else {
-        resolveLiquidGlassTabMinWidth(minTabWidth, measurementLabels, allowLabelOverflow)
-    }
+    val resolvedLabelContentMinWidth = fixedItemWidth ?: labelContentMinWidth
+    val readableMinTabWidth = fixedItemWidth ?: maxOf(minTabWidth, labelContentMinWidth)
     val compactItemWidth = maxOf(minTabWidth, readableMinTabWidth, resolvedLabelContentMinWidth)
     val equalizeMiuixNonGlassItems = shouldEqualizeMiuixNonGlassTabItems(
         widthMode = miuixNonGlassItemWidthMode,
-        isMiuixNonGlass = nativeMiuix,
+        isMiuixNonGlass = true,
         optionCount = options.size,
     )
     val effectiveScrollable = if (fixedItemWidth != null) scrollable && !forceEqualWidth else {
@@ -497,7 +419,7 @@ fun <T> AppNativeTabRow(
     }
     // Ordinary Miuix rails own each item's surface and hit target. Upstream TabRow
     // uses one moving background with cached equal-width geometry instead.
-    val useContentSizedMiuixItems = nativeMiuix &&
+    val useContentSizedMiuixItems =
         miuixNonGlassItemWidthMode == MiuixNonGlassTabItemWidthMode.CONTENT &&
         effectiveScrollable
     val policy = rememberAppSegmentedControlPolicy()
@@ -531,28 +453,7 @@ fun <T> AppNativeTabRow(
         compactItemWidth
     }
     AppExactTouchTargets {
-    when (if (forceMaterial3) AppSegmentedRenderer.MATERIAL3 else resolveAppSegmentedRenderer(policy.usesNativeTabRow)) {
-        AppSegmentedRenderer.MATERIAL3 -> AppMaterial3TabRow(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            scrollable = effectiveScrollable,
-            centerContent = centerContent,
-            // MD3 underlines follow PiliPlus: each tab is as wide as its label.
-            // Miuix keeps the touch/content floor above.
-            minTabWidth = resolvePiliPlusScrollableUnderlineMinWidth(),
-            allowLabelOverflow = allowLabelOverflow,
-            indicatorPresentation = indicatorPresentation,
-            indicatorPositionProvider = indicatorPositionProvider,
-            height = height,
-            fixedItemWidth = fixedItemWidth,
-            labelFontSize = labelFontSize,
-            containerHorizontalPadding = containerHorizontalPadding,
-            modifier = modifier,
-            centerSelectedTab = centerSelectedTab,
-            onSelectionChange = onSelectionChange,
-        )
-        AppSegmentedRenderer.MIUIX -> AppMiuixTabRow(
+        AppMiuixTabRow(
             options = options,
             selectedValue = selectedValue,
             enabled = enabled,
@@ -573,7 +474,7 @@ fun <T> AppNativeTabRow(
             modifier = if (fixedItemWidth == null && shouldUseCompactMiuixTabRow(options.size, effectiveScrollable, compactMiuixWhenTwoOptions)) {
                 // 与实际渲染的间距一致，避免两个标签刚好放得下时误进入滚动布局。
                 val itemSpacing = if (isMiuixNonGlass) MIUIX_NON_GLASS_TAB_ITEM_SPACING_DP.dp
-                    else if (nativeMiuix) AppSpacingTokens.Small else 0.dp
+                    else AppSpacingTokens.Small
                 modifier.width(
                     compactItemWidth * options.size + containerHorizontalPadding * 2 +
                         itemSpacing * (options.size - 1),
@@ -591,6 +492,5 @@ fun <T> AppNativeTabRow(
             centerSelectedTab = centerSelectedTab,
             onSelectionChange = onSelectionChange,
         )
-    }
     }
 }

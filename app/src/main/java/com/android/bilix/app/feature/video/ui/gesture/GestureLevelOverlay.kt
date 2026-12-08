@@ -123,7 +123,7 @@ fun BoxScope.GestureLevelOverlayHost(
     val kind = resolveGestureLevelKind(mode) ?: return
     val glass = glassEnabled && com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     val playerChromeProfile = rememberAppPlayerChromeProfile()
-    val style = rememberGestureLevelOverlayStyle(playerChromeProfile.tabPresentation)
+    val style = GestureLevelOverlayStyle.Miuix
     val motionSpec = remember { resolveVideoGestureMotionSpec() }
     val reduceMotion = rememberSystemReduceMotion()
     val brightnessColor = colorResource(R.color.player_brightness_accent)
@@ -433,9 +433,7 @@ private fun IosGestureLevelCapsule(
         shape = shape,
         color = spec.containerColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, spec.borderColor),
-        shadowElevation = 10.dp,
-        tonalElevation = 0.dp
-    ) {
+        shadowElevation = 10.dp,) {
         Column(
             modifier = Modifier
                 .widthIn(min = spec.capsuleMinWidthDp.dp, max = 188.dp)

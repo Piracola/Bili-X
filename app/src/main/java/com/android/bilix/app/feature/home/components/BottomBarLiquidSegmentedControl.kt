@@ -6,8 +6,6 @@ import com.android.bilix.app.core.ui.AppContentColors
 import android.os.Build
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.AppSpacingTokens
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 
 import com.android.bilix.app.core.ui.OpticalContrastPalette
 
@@ -39,7 +37,6 @@ import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.MiuixNonGlassTabItemWidthMode
 import com.android.bilix.app.core.ui.components.AppExactTouchTargets
 import com.android.bilix.app.core.ui.components.AppNativeSegmentedControl
-import com.android.bilix.app.core.ui.components.AppTabRowIndicatorPresentation
 import com.android.bilix.app.core.ui.components.rememberMeasuredTabMinWidth
 import com.android.bilix.app.core.ui.components.resolveLiquidGlassTabSlotHorizontalPadding
 import androidx.compose.runtime.Composable
@@ -135,7 +132,6 @@ private const val SEGMENTED_CONTROL_MAX_INDICATOR_ASPECT_RATIO = 3.2f
 private const val SEGMENTED_CONTROL_INDICATOR_HORIZONTAL_INSET_DP = 4f
 
 internal fun resolveSegmentedControlChromeStyle(
-    uiStyle: AppUiStyle,
     prefersNativeChrome: Boolean,
     androidNativeLiquidGlassEnabled: Boolean,
     preferInlineContentStyle: Boolean = false
@@ -146,7 +142,6 @@ internal fun resolveSegmentedControlChromeStyle(
     val ignoredInline = preferInlineContentStyle
     return when (
         resolveHomeSelectionIndicatorStyle(
-            uiStyle = uiStyle,
             liquidGlassEnabled = androidNativeLiquidGlassEnabled,
         )
     ) {
@@ -416,7 +411,6 @@ fun BottomBarLiquidSegmentedControl(
     forceEqualWidth: Boolean = false,
     compactMiuixWhenTwoOptions: Boolean = true,
     nativeSegmentedControl: Boolean = false,
-    nativeIndicatorPresentation: AppTabRowIndicatorPresentation = AppTabRowIndicatorPresentation.UNDERLINE,
     equalizeMiuixNonGlassItemWidths: Boolean = false,
     // Keep non-glass Miuix tabs as two independent items instead of adding a
     // redundant middle dock behind them.
@@ -545,7 +539,6 @@ fun BottomBarLiquidSegmentedControl(
                     containerHorizontalPadding = horizontalPadding,
                     compactMiuixWhenTwoOptions = compactMiuixWhenTwoOptions,
                     allowLabelOverflow = allowNativeLabelOverflow,
-                    indicatorPresentation = nativeIndicatorPresentation,
                     indicatorPositionProvider = indicatorPositionProvider,
                     miuixNonGlassItemWidthMode = if (equalizeMiuixNonGlassItemWidths) {
                         MiuixNonGlassTabItemWidthMode.EQUAL_TO_LONGEST_LABEL
@@ -558,7 +551,6 @@ fun BottomBarLiquidSegmentedControl(
             return@BoxWithConstraints
         }
         val chromeStyle = resolveSegmentedControlChromeStyle(
-            uiStyle = LocalAppUiStyle.current,
             prefersNativeChrome = visualPolicy.prefersNativeChrome,
             androidNativeLiquidGlassEnabled = androidNativeLiquidGlassEnabled,
             preferInlineContentStyle = preferInlineContentStyle,

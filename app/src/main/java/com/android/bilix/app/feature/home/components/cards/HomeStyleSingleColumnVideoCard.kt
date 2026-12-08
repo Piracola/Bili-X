@@ -167,9 +167,7 @@ internal fun HomeStyleSingleColumnVideoCard(
     val cardShape = if (compactPartition) AppShapes.container(ContainerLevel.Card)
         else androidx.compose.ui.graphics.RectangleShape
     val cardCornerDp = if (compactPartition) AppShapes.containerCornerDp(ContainerLevel.Card) else 0.dp
-    val coverCornerDp = AppShapes.mediaCoverCornerDp(
-        if (compactPartition) ContainerLevel.Card else ContainerLevel.MediaCover,
-    )
+    val coverCornerDp = AppShapes.mediaCoverCornerDp()
     val useCardShellSharedBounds = shouldUseVideoCardShellSharedBounds(
         sourceRoute = sourceRoute,
         transitionEnabled = sharedReady,

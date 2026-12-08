@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.core.ui.AppDrawerContainerTreatment
-import com.android.bilix.app.core.ui.PresetPrimitiveRenderer
 import com.android.bilix.app.core.ui.resolveAppDrawerVisualPolicy
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
@@ -55,30 +54,20 @@ class MineSideDrawerVisualPolicyTest {
         assertTrue(transitioning.hazeBackgroundAlpha > stable.hazeBackgroundAlpha)
     }
 
+    // 折叠后抽屉视觉只剩模糊开关一条分叉，renderer 参数已不存在。
     @Test
-    fun `material drawer should use opaque containers and larger chevron when blur is off`() {
-        val policy = resolveAppDrawerVisualPolicy(
-            renderer = PresetPrimitiveRenderer.MATERIAL3,
-            blurEnabled = false
-        )
+    fun `drawer uses opaque containers when blur is off`() {
+        val policy = resolveAppDrawerVisualPolicy(blurEnabled = false)
 
         assertEquals(AppDrawerContainerTreatment.OPAQUE, policy.containerTreatment)
         assertEquals(20, policy.profileChevronSizeDp)
     }
 
     @Test
-    fun `material-family drawers keep translucent glass while blur is active`() {
-        listOf(
-            PresetPrimitiveRenderer.MATERIAL3,
-            PresetPrimitiveRenderer.MIUIX_BRIDGED,
-        ).forEach { renderer ->
-            val policy = resolveAppDrawerVisualPolicy(
-                renderer = renderer,
-                blurEnabled = true,
-            )
+    fun `drawer keeps translucent glass while blur is active`() {
+        val policy = resolveAppDrawerVisualPolicy(blurEnabled = true)
 
-            assertEquals(AppDrawerContainerTreatment.TRANSLUCENT, policy.containerTreatment)
-            assertEquals(20, policy.profileChevronSizeDp)
-        }
+        assertEquals(AppDrawerContainerTreatment.TRANSLUCENT, policy.containerTreatment)
+        assertEquals(20, policy.profileChevronSizeDp)
     }
 }

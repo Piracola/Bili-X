@@ -39,7 +39,6 @@ internal fun resolvePlaybackNotificationAccentColor(
         val scheme = createSeedColorScheme(seed, darkTheme, settings.seedPaletteStyle, pureBlack, settings.colorSpec)
         return com.android.bilix.app.core.theme.resolveAppThemeEndpointPalette(
             base = scheme,
-            uiStyle = settings.uiStyle,
             source = settings.md3ColorSource,
             darkTheme = darkTheme,
             amoledDarkTheme = pureBlack,
@@ -56,12 +55,10 @@ internal fun resolvePlaybackNotificationAccentColor(
             amoledDarkTheme = amoled,
             paletteStyle = settings.colorStyle,
             colorSpec = settings.colorSpec,
-            uiStyle = settings.uiStyle,
             colorContrast = settings.colorContrast,
         )
         return com.android.bilix.app.core.theme.resolveAppThemeEndpointPalette(
             base = scheme,
-            uiStyle = settings.uiStyle,
             source = settings.md3ColorSource,
             darkTheme = darkTheme,
             amoledDarkTheme = amoled,
@@ -114,8 +111,7 @@ internal fun resolvePlaybackNotificationColor(context: Context, settings: AppThe
                 amoledDarkTheme = appearance.useAmoledDarkTheme,
                 paletteStyle = settings.colorStyle,
                 colorSpec = settings.colorSpec,
-                uiStyle = settings.uiStyle,
-                colorContrast = settings.colorContrast,
+                    colorContrast = settings.colorContrast,
                 seedPaletteStyle = settings.seedPaletteStyle,
             ).primary
         }

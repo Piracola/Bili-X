@@ -1,29 +1,24 @@
 package com.android.bilix.app.core.ui.components
 
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.isMiuixNonGlassEnabled
 
 internal fun shouldUseMiuixOutlinedTextField(
-    uiStyle: AppUiStyle,
     hasPrefix: Boolean,
     hasSuffix: Boolean,
     liquidGlassEnabled: Boolean = false,
-): Boolean = uiStyle == AppUiStyle.MIUIX && (!liquidGlassEnabled || (!hasPrefix && !hasSuffix))
+): Boolean = !liquidGlassEnabled || (!hasPrefix && !hasSuffix)
 
 /**
- * Native Miuix action primitives are used when UI style is MIUIX.
+ * Native Miuix action primitives are always used.
  * Liquid glass affects dock and indicator chrome while preserving standard Miuix action primitives.
  */
-internal fun shouldUseMiuixActionPrimitive(
-    uiStyle: AppUiStyle,
-): Boolean = uiStyle == AppUiStyle.MIUIX
+internal fun shouldUseMiuixActionPrimitive(): Boolean = true
 
 @Deprecated("Action primitives now consistently follow Miuix theme regardless of liquid glass.")
 internal fun shouldUseMiuixNonGlassActionPrimitive(
-    uiStyle: AppUiStyle,
     liquidGlassEnabled: Boolean = false,
-): Boolean = uiStyle == AppUiStyle.MIUIX
+): Boolean = true
 
 internal enum class AppMiuixActionTone {
     PRIMARY,

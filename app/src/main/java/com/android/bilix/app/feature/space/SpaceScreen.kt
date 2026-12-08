@@ -205,8 +205,6 @@ import coil3.request.ImageRequest
 import com.android.bilix.app.feature.profile.buildForProfileFusion
 import coil3.size.Scale
 import com.android.bilix.app.R
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppScaffold
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced
@@ -231,7 +229,6 @@ import com.android.bilix.app.core.ui.resolveOfficialVerifyBadge
 import com.android.bilix.app.core.ui.resolveUserAvatarCornerMark
 import com.android.bilix.app.core.ui.components.AppLiquidAwareSearchField
 import com.android.bilix.app.core.ui.components.AppNativeTabRow
-import com.android.bilix.app.core.ui.components.AppTabRowIndicatorPresentation
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.MiuixNonGlassTabItemWidthMode
 import com.android.bilix.app.core.ui.components.KeepScrollableTabSelectionVisible
@@ -3746,7 +3743,7 @@ private fun SpaceContent(
             }
         }
 
-        // 双指缩放切换网格列数 HUD 胶囊 (自适应 MD3 / MIUIX)
+        // 双指缩放切换网格列数 HUD 胶囊 (Miuix)
         GridPinchColumnHudPill(
             visible = isPinchPillVisible,
             columns = visibleColumns,
@@ -4564,22 +4561,16 @@ private fun SpaceSecondarySwitchRow(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uiStyle = LocalAppUiStyle.current
-    val spec = remember(items, selectedId, uiStyle) {
+    val spec = remember(items, selectedId) {
         resolveSpaceSecondarySwitchChromeSpec(
             items = items,
             selectedId = selectedId,
-            uiStyle = uiStyle,
         )
     }
     val themeConfig = LocalAppThemeConfig.current
     // Contribution categories keep the same content-sized Miuix buttons with
     // either glass preference. Scope the override to this row only.
-    val tabThemeConfig = if (uiStyle == AppUiStyle.MIUIX) {
-        themeConfig.copy(liquidGlassEnabled = false)
-    } else {
-        themeConfig
-    }
+    val tabThemeConfig = themeConfig.copy(liquidGlassEnabled = false)
     CompositionLocalProvider(LocalAppThemeConfig provides tabThemeConfig) {
         Box(
             modifier = modifier
@@ -4594,7 +4585,6 @@ private fun SpaceSecondarySwitchRow(
                 modifier = Modifier.fillMaxWidth(),
                 scrollable = shouldScrollSpaceSecondarySwitchForNonGlass(items.size),
                 minTabWidth = resolveSpaceSecondarySwitchNonGlassMinTabWidthDp().dp,
-                indicatorPresentation = AppTabRowIndicatorPresentation.TONAL_PILL,
                 compactMiuixWhenTwoOptions = false,
                 // Let the shared renderer size each Miuix item from its own label;
                 // long labels remain fully visible inside the horizontal rail.

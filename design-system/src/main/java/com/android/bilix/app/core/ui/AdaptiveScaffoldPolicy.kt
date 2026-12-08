@@ -1,20 +1,11 @@
 package com.android.bilix.app.core.ui
 
-import com.android.bilix.app.core.theme.AppUiStyle
-
 enum class AdaptiveScaffoldRenderer {
-    MATERIAL3_SCAFFOLD,
     MIUIX_SCAFFOLD_WITH_POPUP_HOST
 }
 
-fun resolveAdaptiveScaffoldRenderer(
-    uiStyle: AppUiStyle
-): AdaptiveScaffoldRenderer = when (uiStyle) {
-    AppUiStyle.MIUIX -> AdaptiveScaffoldRenderer.MIUIX_SCAFFOLD_WITH_POPUP_HOST
-    AppUiStyle.MATERIAL3 -> AdaptiveScaffoldRenderer.MATERIAL3_SCAFFOLD
-}
-
-fun shouldMountMiuixPopupHostOnAdaptiveScaffold(
-    uiStyle: AppUiStyle
-): Boolean = resolveAdaptiveScaffoldRenderer(uiStyle) ==
+fun resolveAdaptiveScaffoldRenderer(): AdaptiveScaffoldRenderer =
     AdaptiveScaffoldRenderer.MIUIX_SCAFFOLD_WITH_POPUP_HOST
+
+fun shouldMountMiuixPopupHostOnAdaptiveScaffold(): Boolean =
+    resolveAdaptiveScaffoldRenderer() == AdaptiveScaffoldRenderer.MIUIX_SCAFFOLD_WITH_POPUP_HOST

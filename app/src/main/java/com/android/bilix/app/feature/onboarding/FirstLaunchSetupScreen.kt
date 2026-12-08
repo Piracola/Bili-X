@@ -1046,14 +1046,14 @@ private fun ThemeDeviceMockupOption(
     val spatialFloatSpec: FiniteAnimationSpec<Float> = when {
         reduceMotion -> snap()
         style == AppUiStyle.MIUIX -> AppMotionTokens.folmeDefaultSpring()
-        else -> AppMotionTokens.resolveStandardSpec(style)
+        else -> AppMotionTokens.standardSpec()
     }
     val spatialDpSpec: FiniteAnimationSpec<Dp> = when {
         reduceMotion -> snap()
         style == AppUiStyle.MIUIX -> AppMotionTokens.folmeDefaultSpring()
-        else -> AppMotionTokens.resolveStandardSpec(style)
+        else -> AppMotionTokens.standardSpec()
     }
-    val colorSpec: FiniteAnimationSpec<Color> = if (reduceMotion) snap() else AppMotionTokens.resolveStandardSpec(style)
+    val colorSpec: FiniteAnimationSpec<Color> = if (reduceMotion) snap() else AppMotionTokens.standardSpec()
 
     val scaleState = selectionTransition.animateFloat(
         transitionSpec = { spatialFloatSpec },
@@ -1080,7 +1080,7 @@ private fun ThemeDeviceMockupOption(
 
     val deviceCornerRadius = if (style == AppUiStyle.MIUIX) 28.dp else 22.dp
     val deviceShape = RoundedCornerShape(deviceCornerRadius)
-    val radioIconSpec: FiniteAnimationSpec<Float> = if (reduceMotion) snap() else AppMotionTokens.resolveStandardSpec(style)
+    val radioIconSpec: FiniteAnimationSpec<Float> = if (reduceMotion) snap() else AppMotionTokens.standardSpec()
 
     Column(
         modifier = modifier

@@ -116,7 +116,7 @@ import com.android.bilix.app.feature.video.ui.components.schedulePlayerViewViewp
 import com.android.bilix.app.feature.video.ui.components.toVideoAspectRatio
 import com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayContent
 import com.android.bilix.app.feature.video.ui.gesture.SwipeToFullscreenHint
-import com.android.bilix.app.feature.video.ui.gesture.rememberGestureLevelOverlayStyle
+import com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle
 import com.android.bilix.app.core.util.AppFoldPosture
 import com.android.bilix.app.core.util.tabletopUpperViewportLayout
 import com.android.bilix.app.feature.video.ui.gesture.detectEdgeSafeDragGestures
@@ -248,8 +248,7 @@ fun OfflineVideoPlayerScreen(
     val backIcon = rememberAppBackIcon()
     val commentIcon = rememberAppCommentIcon()
     val playIcon = rememberAppPlayIcon()
-    val gestureLevelOverlayStyle =
-        rememberGestureLevelOverlayStyle(playerChromeProfile.tabPresentation)
+    val gestureLevelOverlayStyle = GestureLevelOverlayStyle.Miuix
 
     val tasks by DownloadManager.tasks.collectAsStateWithLifecycle()
     var currentTaskId by remember(taskId) { mutableStateOf(taskId) }

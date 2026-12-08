@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.video.ui.overlay
 
-import com.android.bilix.app.core.ui.AppContentColors
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
@@ -28,8 +27,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.Player
 import coil3.compose.AsyncImage
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -177,13 +174,10 @@ private fun NextWatchCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val miuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
-    val shape = if (miuix) AppShapes.container(ContainerLevel.Card) else androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-    val container = if (miuix) top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.surfaceContainerHigh
-    val content = if (miuix) top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurface
-        else AppContentColors.primaryText()
-    AppSurface(modifier = modifier, shape = shape, color = container, tonalElevation = 3.dp) {
+    val shape = AppShapes.container(ContainerLevel.Card)
+    val container = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainerHigh
+    val content = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurface
+    AppSurface(modifier = modifier, shape = shape, color = container) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(10.dp),

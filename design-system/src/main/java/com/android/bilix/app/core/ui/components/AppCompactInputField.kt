@@ -24,8 +24,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 
@@ -38,7 +36,7 @@ fun AppCompactInputField(
     placeholder: String = "",
     height: Dp = 40.dp,
     containerColor: Color = AppSurfaceTokens.searchContainer(),
-    shape: Shape = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) RoundedCornerShape(12.dp) else CircleShape,
+    shape: Shape = RoundedCornerShape(12.dp),
     readOnly: Boolean = false,
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else 4,
@@ -230,7 +228,7 @@ fun AppCompactInputField(
     placeholder: String = "",
     height: Dp = 40.dp,
     containerColor: Color = AppSurfaceTokens.searchContainer(),
-    shape: Shape = if (LocalAppUiStyle.current == AppUiStyle.MIUIX) RoundedCornerShape(12.dp) else CircleShape,
+    shape: Shape = RoundedCornerShape(12.dp),
     readOnly: Boolean = false,
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else 4,

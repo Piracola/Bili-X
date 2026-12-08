@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
@@ -45,7 +43,7 @@ internal fun AppMenuScrollbar(
     glass: Boolean = false,
 ) {
     if (scrollState.viewportSize <= 0 || scrollState.maxValue <= 0 || scrollState.maxValue == Int.MAX_VALUE) return
-    if (!glass && LocalAppUiStyle.current == AppUiStyle.MIUIX) {
+    if (!glass) {
         VerticalScrollBar(
             adapter = rememberScrollBarAdapter(scrollState),
             modifier = modifier.fillMaxHeight(),

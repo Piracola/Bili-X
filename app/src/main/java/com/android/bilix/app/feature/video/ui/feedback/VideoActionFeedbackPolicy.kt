@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ui.feedback
 
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.theme.AppUiStyle
 
 enum class VideoFeedbackAnchor {
     BottomCenter,
@@ -31,12 +30,11 @@ data class VideoDetailActionActiveColors(
 fun resolveVideoDetailActionActiveColors(
     primary: Color,
     secondary: Color,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
 ): VideoDetailActionActiveColors {
     return VideoDetailActionActiveColors(
         primaryAction = primary,
         watchLater = primary,
-        downloadInProgress = if (uiStyle == AppUiStyle.MIUIX) primary else secondary,
+        downloadInProgress = primary,
         downloaded = primary
     )
 }

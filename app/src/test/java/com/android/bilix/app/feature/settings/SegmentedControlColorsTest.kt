@@ -2,29 +2,11 @@ package com.android.bilix.app.feature.settings
 
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.components.AppSegmentedControlColors
-import com.android.bilix.app.core.ui.components.AppSegmentedRenderer
 import com.android.bilix.app.core.ui.components.resolveAppMiuixSegmentedColors
-import com.android.bilix.app.core.ui.components.resolveAppSegmentedRenderer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class SegmentedControlRendererPolicyTest {
-
-    @Test
-    fun `miuix variant routes md3 segmented chrome to tab row`() {
-        assertEquals(
-            AppSegmentedRenderer.MIUIX,
-            resolveAppSegmentedRenderer(usesNativeTabRow = true)
-        )
-    }
-
-    @Test
-    fun `material3 variant keeps segmented buttons renderer`() {
-        assertEquals(
-            AppSegmentedRenderer.MATERIAL3,
-            resolveAppSegmentedRenderer(usesNativeTabRow = false)
-        )
-    }
+class SegmentedControlColorsTest {
 
     @Test
     fun `miuix segmented tab row colors map secondary container roles`() {
@@ -32,7 +14,7 @@ class SegmentedControlRendererPolicyTest {
             outerContainerColor = Color(0xFF302322),
             activeContainerColor = Color(0xFF7A4828),
             activeContentColor = Color(0xFFFFE0D1),
-            inactiveContentColor = Color(0xFFEAD0CD)
+            inactiveContentColor = Color(0xFFEAD0CD),
         )
         val colors = resolveAppMiuixSegmentedColors(tokens)
 

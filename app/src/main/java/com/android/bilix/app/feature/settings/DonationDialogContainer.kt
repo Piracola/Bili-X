@@ -25,9 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.AppPopupSurface
 import com.android.bilix.app.core.ui.AppPopupSurfaceType
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.LocalComponentMotionEnabled
 import com.android.bilix.app.core.ui.motion.rememberSystemReduceMotion
 import com.android.bilix.app.core.ui.components.adaptivePreferenceGroupContainerColor
@@ -70,13 +67,12 @@ internal fun DonationDialogOrigin(content: @Composable () -> Unit) {
     if (origin == null || !motionEnabled) { content(); return }
     val layer = rememberGraphicsLayer()
     val density = LocalDensity.current
-    val nativeGroup = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val radius = rememberAdaptiveListVisualCapabilities().componentSpec.groupCornerRadiusDp
-    val color = if (nativeGroup) adaptivePreferenceGroupContainerColor() else AppSurfaceTokens.groupedListContainer()
+    val color = adaptivePreferenceGroupContainerColor()
     SideEffect {
         origin.layer = layer
         origin.color = color
-        origin.bottomRadius = if (nativeGroup) with(density) { radius.dp.toPx() } else 0f
+        origin.bottomRadius = with(density) { radius.dp.toPx() }
     }
     DisposableEffect(origin, layer) {
         onDispose {
