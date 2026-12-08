@@ -28,7 +28,6 @@ import com.android.bilix.app.core.ui.icons.outlined.*
 import androidx.compose.runtime.*
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppListItem
@@ -43,18 +42,16 @@ import com.android.bilix.app.core.ui.rememberAppSpeedIcon
 internal val LocalPlayerGlassSettingsSurface = compositionLocalOf { false }
 internal const val PLAYER_TOP_SHORTCUT_TITLE = "顶部快捷位"
 
-internal fun playerNativeMenuConfig(config: com.android.bilix.app.core.ui.AppThemeConfig) =
-    config.copy(nativeMiuixPopupsEnabled = false)
 /** 保留播放器自有弹窗宿主。设置面板可显式传入用户选择的组件风格。 */
 @Composable
 internal fun PlayerNativeMenuTheme(
     uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     content: @Composable () -> Unit,
 ) {
-    val config = LocalAppThemeConfig.current
+    // 播放器菜单不再改写应用主题配置：不再按玻璃开关把样式压成 MATERIAL3，
+    // 也不再关闭原生 Miuix 弹窗分派，通用入口随调用方给定的样式渲染。
     CompositionLocalProvider(
-        LocalAppThemeConfig provides playerNativeMenuConfig(config),
-        LocalAppUiStyle provides (if (config.liquidGlassEnabled) AppUiStyle.MATERIAL3 else uiStyle),
+        LocalAppUiStyle provides uiStyle,
         content = content,
     )
 }

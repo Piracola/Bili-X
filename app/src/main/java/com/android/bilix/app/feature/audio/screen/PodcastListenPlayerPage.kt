@@ -210,8 +210,10 @@ private fun <T> PodcastAnchoredOptionMenu(
     // 菜单玻璃是菜单自身视觉，只随设备能力与同窗宿主，不跟随主题「玻璃」开关。
     val glassMenu = com.android.bilix.app.core.ui.components.appGlassMenuAvailable()
     CompositionLocalProvider(
+        // 菜单玻璃不跟随主题开关，采样底也不能再按主题开关丢：本页有背板就一直交给菜单，
+        // 没有时退回宿主提供的 ambient（宿主侧最终还会回落到窗口采样源，非空）。
         LocalAppGlassMenuBackdrop provides
-            (miuixBackdrop.takeIf { glassEnabled } ?: LocalAppGlassMenuBackdrop.current),
+            (miuixBackdrop ?: LocalAppGlassMenuBackdrop.current),
     ) {
         if (glassMenu) {
             AppGlassMenu(

@@ -34,7 +34,7 @@ import com.android.bilix.app.core.ui.AppContentColors
 @Composable
 fun AppCompactMenuColumn(
     modifier: Modifier = Modifier,
-    minWidth: Dp = 120.dp,
+    minWidth: Dp = 0.dp,
     maxWidth: Dp = 288.dp,
     // DropdownMenu already owns scrolling and measures its content with unbounded height.
     scrollable: Boolean = true,
