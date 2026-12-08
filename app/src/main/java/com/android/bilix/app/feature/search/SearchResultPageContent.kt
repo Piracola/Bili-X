@@ -315,11 +315,14 @@ internal fun SearchResultPageContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    com.android.bilix.app.core.ui.EmptyState(
-                        message = copy.title,
-                        subtitle = copy.subtitle,
-                        actionText = stringResource(R.string.search_again),
-                        onAction = { onRetrySearch(pageResultState.query) },
+                    com.android.bilix.app.core.ui.components.AppEmptyState(
+                        title = copy.title,
+                        message = copy.subtitle,
+                        presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
+                        primaryAction = com.android.bilix.app.core.ui.components.AppContentStateAction(
+                            label = stringResource(R.string.search_again),
+                            onClick = { onRetrySearch(pageResultState.query) },
+                        ),
                     )
                     if (onSwitchSearchType != null) {
                         val alternativeTypes = remember(targetSearchType) {
@@ -760,9 +763,10 @@ internal fun SearchResultPageContent(
                                 .padding(vertical = 64.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            com.android.bilix.app.core.ui.EmptyState(
-                                message = pageEmptyStateCopy.title,
-                                subtitle = pageEmptyStateCopy.subtitle,
+                            com.android.bilix.app.core.ui.components.AppEmptyState(
+                                title = pageEmptyStateCopy.title,
+                                message = pageEmptyStateCopy.subtitle,
+                                presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                             )
                         }
                     }
@@ -860,9 +864,10 @@ internal fun SearchResultPageContent(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            com.android.bilix.app.core.ui.EmptyState(
-                                message = pageEmptyStateCopy.title,
-                                subtitle = pageEmptyStateCopy.subtitle,
+                            com.android.bilix.app.core.ui.components.AppEmptyState(
+                                title = pageEmptyStateCopy.title,
+                                message = pageEmptyStateCopy.subtitle,
+                                presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                             )
                         }
                     }
@@ -963,9 +968,10 @@ internal fun SearchResultPageContent(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            com.android.bilix.app.core.ui.EmptyState(
-                                message = pageEmptyStateCopy.title,
-                                subtitle = pageEmptyStateCopy.subtitle,
+                            com.android.bilix.app.core.ui.components.AppEmptyState(
+                                title = pageEmptyStateCopy.title,
+                                message = pageEmptyStateCopy.subtitle,
+                                presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                             )
                         }
                     }
@@ -1014,9 +1020,10 @@ internal fun SearchResultPageContent(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            com.android.bilix.app.core.ui.EmptyState(
-                                message = pageEmptyStateCopy.title,
-                                subtitle = pageEmptyStateCopy.subtitle,
+                            com.android.bilix.app.core.ui.components.AppEmptyState(
+                                title = pageEmptyStateCopy.title,
+                                message = pageEmptyStateCopy.subtitle,
+                                presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                             )
                         }
                     }
@@ -1140,9 +1147,10 @@ internal fun SearchResultPageContent(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            com.android.bilix.app.core.ui.EmptyState(
-                                message = pageEmptyStateCopy.title,
-                                subtitle = pageEmptyStateCopy.subtitle,
+                            com.android.bilix.app.core.ui.components.AppEmptyState(
+                                title = pageEmptyStateCopy.title,
+                                message = pageEmptyStateCopy.subtitle,
+                                presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                             )
                         }
                     }

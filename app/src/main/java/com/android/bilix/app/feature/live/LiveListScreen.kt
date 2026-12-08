@@ -42,7 +42,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.distinctUntilChanged
 import android.widget.Toast
-import com.android.bilix.app.core.ui.components.AppBadge
 import com.android.bilix.app.core.ui.components.AppIcon
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppOutlinedButton

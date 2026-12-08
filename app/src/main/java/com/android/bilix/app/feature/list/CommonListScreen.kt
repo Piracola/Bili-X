@@ -3291,11 +3291,16 @@ internal fun CommonListContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 headerContent()
-                com.android.bilix.app.core.ui.EmptyState(message = "暂无数据")
+                com.android.bilix.app.core.ui.components.AppEmptyState(
+                    title = "暂无数据",
+                    presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
+                )
             }
         } else {
             Box(modifier = emptyViewportModifier, contentAlignment = Alignment.Center) {
-                com.android.bilix.app.core.ui.EmptyState(message = "暂无数据")
+                com.android.bilix.app.core.ui.components.AppEmptyState(
+                    title = "暂无数据",
+                )
             }
         }
     } else {
@@ -3365,8 +3370,9 @@ internal fun CommonListContent(
                         onRetry = onRetry,
                         modifier = Modifier.fillMaxWidth().padding(AppSpacingTokens.Medium),
                     )
-                    else -> com.android.bilix.app.core.ui.EmptyState(
-                        message = "没有找到相关视频",
+                    else -> com.android.bilix.app.core.ui.components.AppEmptyState(
+                        title = "没有找到相关视频",
+                        presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                     )
                 }
              }
@@ -3789,9 +3795,12 @@ private fun FavoriteSubscribedFolderList(
             contentAlignment = Alignment.Center
         ) {
             when {
-                error != null -> com.android.bilix.app.core.ui.ErrorState(
-                    message = error,
-                    onRetry = onRetry,
+                error != null -> com.android.bilix.app.core.ui.components.AppErrorState(
+                    title = error,
+                    primaryAction = com.android.bilix.app.core.ui.components.AppContentStateAction(
+                        label = "重试",
+                        onClick = onRetry,
+                    ),
                 )
                 isLoadingMore || hasMore -> Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -3803,8 +3812,9 @@ private fun FavoriteSubscribedFolderList(
                         color = AppContentColors.secondaryText(),
                     )
                 }
-                else -> com.android.bilix.app.core.ui.EmptyState(
-                    message = if (searchQuery.isNotBlank()) "没有找到相关追更" else "暂无追更合集",
+                else -> com.android.bilix.app.core.ui.components.AppEmptyState(
+                    title = if (searchQuery.isNotBlank()) "没有找到相关追更" else "暂无追更合集",
+                    presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                 )
             }
         }

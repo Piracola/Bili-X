@@ -27,20 +27,6 @@ internal fun AppMiuixCircularProgressIndicator(
     },
 )
 
-@Composable
-internal fun AppMiuixCircularProgressIndicator(
-    modifier: Modifier,
-    color: Color,
-    strokeWidth: Dp,
-    trackColor: Color,
-) = CircularProgressIndicator(
-    modifier = modifier,
-    progress = null,
-    colors = resolveProgressIndicatorColors(color, trackColor),
-    strokeWidth = strokeWidth.takeOrElse {
-        ProgressIndicatorDefaults.DefaultCircularProgressIndicatorStrokeWidth
-    },
-)
 
 @Composable
 internal fun AppMiuixLinearProgressIndicator(

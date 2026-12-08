@@ -73925,7 +73925,6 @@ PLcom/android/bilix/app/core/ui/ButtonSlotColorKt;->getLocalAppButtonSlotPalette
 PLcom/android/bilix/app/core/ui/ClientVisualAssetsKt$$ExternalSyntheticLambda2;-><init>(Landroidx/compose/ui/Modifier;Ljava/lang/String;II)V
 PLcom/android/bilix/app/core/ui/ClientVisualAssetsKt;-><clinit>()V
 PLcom/android/bilix/app/core/ui/ClientVisualAssetsKt;->ClientAiSummaryIcon(Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
-PLcom/android/bilix/app/core/ui/ComfortablePullToRefreshBoxKt;->ComfortablePullToRefreshBox(ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/material3/pulltorefresh/PullToRefreshState;Landroidx/compose/ui/Alignment;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 PLcom/android/bilix/app/core/ui/CommentWindowNavigationKt;->CommentWindowNavigation(Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 PLcom/android/bilix/app/core/ui/CompactCapsuleChromeSpec;->equals(Ljava/lang/Object;)Z
 PLcom/android/bilix/app/core/ui/CompactCapsuleChromeSpec;->getChipCornerRadiusDp()I
