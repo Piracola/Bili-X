@@ -7,7 +7,7 @@ import org.junit.Test
 
 class DlnaCastRoutePolicyTest {
 
-    // ── toDlnaCastRoute ────────────────────────────────────────────────────────
+    // toDlnaCastRoute
 
     @Test
     fun `ssdp route uses location and visible labels`() {
@@ -29,7 +29,7 @@ class DlnaCastRoutePolicyTest {
         assertEquals("Xiaomi", route.description)
     }
 
-    // ── resolveDlnaRouteSelection ──────────────────────────────────────────────
+    // resolveDlnaRouteSelection
 
     @Test
     fun `route selection resolves ssdp route from cache`() {
@@ -57,7 +57,7 @@ class DlnaCastRoutePolicyTest {
         assertNull(resolveDlnaRouteSelection("bad", emptyMap()))
     }
 
-    // ── buildDlnaRouteSnapshot ──────────────────────────────────────────────────
+    // buildDlnaRouteSnapshot
 
     @Test
     fun `snapshot builds routes and cache from ssdp devices`() {

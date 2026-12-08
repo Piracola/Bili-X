@@ -204,7 +204,7 @@ fun CollectionSheet(
                 .fillMaxWidth()
                 .then(if (inlinePanel) Modifier.fillMaxSize() else Modifier.heightIn(max = sheetMaxHeight))
         ) {
-            // ── 工具栏（PiliPlus：标题 + 收藏 + 跳转/定位 + 排序 + 关闭）──
+            // 工具栏（PiliPlus：标题 + 收藏 + 跳转/定位 + 排序 + 关闭）
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -294,7 +294,7 @@ fun CollectionSheet(
 
             AppHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            // ── 合集简介（接口 intro 字段，可展开）──
+            // 合集简介（接口 intro 字段，可展开）
             val collectionIntro = ugcSeason.displayIntro
             if (collectionIntro.isNotBlank()) {
                 var introExpanded by remember(ugcSeason.id) { mutableStateOf(false) }
@@ -362,7 +362,7 @@ fun CollectionSheet(
                 }
             }
 
-            // ── 分区切换（仅多 section 时展示）──
+            // 分区切换（仅多 section 时展示）
             // 液态玻璃开启时由 AppThemeAdaptiveTabRow 委托底栏同款玻璃分段控件
             // （胶囊指示器/拖拽选档/按压折射），关闭时回落主题原生样式
             if (sections.size > 1) {
@@ -391,7 +391,7 @@ fun CollectionSheet(
                 )
             }
 
-            // ── 视频列表 ──
+            // 视频列表
             LazyColumn(
                 state = listState,
                 modifier = Modifier
