@@ -531,7 +531,7 @@ fun AspectRatioMenu(
         modifier = modifier,
         placement = placement,
         anchorBounds = anchorBounds,
-        minWidth = 160.dp,
+        minWidth = 0.dp,
     ) {
         val options = listOf(VideoAspectRatio.STRETCH, VideoAspectRatio.FIT, VideoAspectRatio.FILL,
             VideoAspectRatio.FIT_WIDTH, VideoAspectRatio.FIT_HEIGHT, VideoAspectRatio.ORIGINAL,
