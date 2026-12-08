@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -132,7 +133,7 @@ internal fun PerformanceHistoryContent(
 ) {
     if (entries.isEmpty()) {
         Column(modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppText("还没有性能历史", style = MaterialTheme.typography.titleMedium)
+            AppText("还没有性能历史", style = appPreferenceSectionTitleStyle())
             AppText("完成一次性能采集后，这里会保留报告、显示排行与坐标图；两次记录可选择基准对比。")
         }
         return
@@ -175,7 +176,7 @@ internal fun PerformanceHistoryContent(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppIcon(ImageVector.vectorResource(R.drawable.ic_settings_performance_history_24), null, Modifier.size(24.dp))
-                    AppText("最近 ${entries.size} 次采集", style = MaterialTheme.typography.titleMedium)
+                    AppText("最近 ${entries.size} 次采集", style = appPreferenceSectionTitleStyle())
                 }
                 AppText("本地保留最近 $PERFORMANCE_HISTORY_LIMIT 次；同次采集的检查点更新同一条记录。", color = secondary, style = MaterialTheme.typography.bodySmall)
                 PerformanceHistoryPicker("当前记录", current.id, entries.map { it.id to historyCaption(it) }, selection::selectCurrent, Modifier.fillMaxWidth())
@@ -219,7 +220,7 @@ internal fun PerformanceHistoryContent(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppIcon(ImageVector.vectorResource(settingsIconResource(R.drawable.ph_arrows_horizontal_24, R.drawable.ms_compare_arrows_24)), null, Modifier.size(24.dp))
-                    AppText("记录对比", style = MaterialTheme.typography.titleMedium)
+                    AppText("记录对比", style = appPreferenceSectionTitleStyle())
                 }
                 PerformanceHistoryPicker("基准记录", selection.baselineId.orEmpty(),
                     listOf("" to "不对比") + entries.filter { it.id != current.id }.map { it.id to historyCaption(it) },
@@ -234,7 +235,7 @@ internal fun PerformanceHistoryContent(
             }
         }
         item(key = "ranking_title", contentType = "heading") {
-            AppText("同条件性能排行 · 高值优先排查", style = MaterialTheme.typography.titleMedium)
+            AppText("同条件性能排行 · 高值优先排查", style = appPreferenceSectionTitleStyle())
             AppText("按当前指标降序；不跨设备、系统、构建、材质、采集口径或面板刷新率范围排名。", color = secondary, style = MaterialTheme.typography.bodySmall)
             if (ranking.isEmpty()) AppText("所选场景暂无同条件的已完成记录；未知指标不参与排行。")
         }

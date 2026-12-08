@@ -61,6 +61,7 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppSwitchPreference
 import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.ui.components.appTabularNumberTextStyle
 import com.android.bilix.app.core.ui.isAppInDarkTheme
 import com.android.bilix.app.core.ui.rememberVisualWorkActive
@@ -301,8 +302,7 @@ private fun MemoryBreakdown(snapshot: ProcessMemorySnapshot, modifier: Modifier 
         ) {
             AppText(
                 stringResource(R.string.process_memory_breakdown),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = appPreferenceSectionTitleStyle(),
             )
             val legend: @Composable (Modifier) -> Unit = { legendModifier ->
                 MemoryLegend(

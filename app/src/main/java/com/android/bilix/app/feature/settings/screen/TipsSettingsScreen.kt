@@ -4,6 +4,9 @@ import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
@@ -326,7 +329,7 @@ private fun TipItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
             SettingsFunctionIcon(
@@ -347,18 +350,16 @@ private fun TipItem(
                 modifier = Modifier.size(20.dp),
             )
         }
-        Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
         Column {
             AppText(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = appPreferenceItemTitleStyle(),
                 color = AppContentColors.primaryText()
             )
-            Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
             AppText(
                 text = content,
-                style = MaterialTheme.typography.bodyMedium,
+                style = appPreferenceItemSubtitleStyle(),
                 color = AppContentColors.secondaryText()
             )
             if (actionLabel != null && onAction != null) {

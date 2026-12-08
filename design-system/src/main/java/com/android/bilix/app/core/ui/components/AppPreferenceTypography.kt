@@ -29,9 +29,10 @@ import com.android.bilix.app.core.ui.AppContentColors
  * 设置页排版唯一来源：设置项标题、说明文案、分组标题与图标—文字间距都从这里取值。
  *
  * 行高取值依据：偏好行竖向居中，左侧图标容器最矮为 32dp（多彩图标），
- * 标题 18sp 行高 + 说明 14sp 行高 = 32dp，在「字体大小」档位为 1.0、且标题与说明各占一行时
- * 恰好不高于图标容器，文字列不会“顶出”图标。文案本身折行、或档位调大时行盒会随之变高，
- * 这里不截断文案也不压制字号——那是文案长度与用户字号选择的结果，不是间距造成的。
+ * 标题 18sp 行高 + 说明 14sp 行高 = 32dp，在「字体大小」档位为 1.0 时恰好不超过图标容器 32dp。
+ * 图标容器与字形也按同一倍率放大（见 AppPreferenceRowBody），所以把档位调到偏大 / 更大 / 特大 /
+ * 超大时，文字与图标一起变大，“文字列不高于图标”在两行单行的前提下始终成立。
+ * 只有说明文案自身折成两行以上时行盒会更高——那是文案长度，这里不截断文案。
  */
 internal const val APP_PREFERENCE_ITEM_TITLE_SIZE_SP = 16
 internal const val APP_PREFERENCE_ITEM_TITLE_LINE_HEIGHT_SP = 18
@@ -77,7 +78,7 @@ private val PreferenceTextLineHeightStyle = LineHeightStyle(
  * 与当前主题值的比值反推倍率再乘到目标字号上，两个主题的字阶都能跟随档位。
  */
 @Composable
-private fun rememberAppPreferenceFontScale(): Float {
+internal fun rememberAppPreferenceFontScale(): Float {
     val current = MaterialTheme.typography.titleLarge.fontSize.value
     return if (current > 0f) current / APP_PREFERENCE_FONT_SCALE_BASELINE_SP else 1f
 }
@@ -197,15 +198,20 @@ internal fun AppPreferenceRowBody(
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         val hasLeading = leading != null || icon != null || iconPainter != null
+        // 图标容器与字形随「字体大小」档位同步缩放：文字列和图标一起变大，相对比例不被档位破坏。
+        val iconScale = rememberAppPreferenceFontScale()
+        val scaledContainerSize = iconContainerSize * iconScale
+        val scaledGlyphSize = iconGlyphSize * iconScale
+        val scaledCornerRadius = iconCornerRadius * iconScale
         if (leading != null) {
             leading()
         } else if (icon != null || iconPainter != null) {
             Box(
                 modifier = Modifier
-                    .size(iconContainerSize)
+                    .size(scaledContainerSize)
                     .appPreferenceIconBackground(
                         color = iconContainerColor.copy(alpha = iconBackgroundAlpha),
-                        cornerRadius = iconCornerRadius,
+                        cornerRadius = scaledCornerRadius,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
@@ -214,14 +220,14 @@ internal fun AppPreferenceRowBody(
                         imageVector = icon,
                         contentDescription = null,
                         tint = iconContentColor,
-                        modifier = Modifier.size(iconGlyphSize),
+                        modifier = Modifier.size(scaledGlyphSize),
                     )
                 } else if (iconPainter != null) {
                     Icon(
                         painter = iconPainter,
                         contentDescription = null,
                         tint = iconContentColor,
-                        modifier = Modifier.size(iconGlyphSize),
+                        modifier = Modifier.size(scaledGlyphSize),
                     )
                 }
             }

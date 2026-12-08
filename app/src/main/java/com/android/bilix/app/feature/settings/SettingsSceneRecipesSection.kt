@@ -53,6 +53,7 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppPreferenceDivider
 import com.android.bilix.app.core.ui.components.AppPreferenceSectionTitle
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
@@ -438,8 +439,7 @@ private fun SceneRecipeCard(
                 )
                 AppText(
                     text = title,
-                    style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                     color = AppContentColors.primaryText(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -527,8 +527,7 @@ internal fun SettingsHiddenGemsSpotlightCard(
             }
             AppText(
                 text = current.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = appPreferenceSectionTitleStyle(),
                 color = AppContentColors.primaryText(),
             )
             AppText(

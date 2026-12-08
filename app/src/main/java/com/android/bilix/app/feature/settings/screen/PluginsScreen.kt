@@ -3208,7 +3208,7 @@ private fun PluginCapabilityDetailSection(
     ) {
         AppText(
             text = if (showAuthorizationLabels) "权限与用途" else "功能",
-            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+            style = appPreferenceSectionTitleStyle(),
             color = AppContentColors.accent()
         )
         models.forEach { model ->

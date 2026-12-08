@@ -3,6 +3,7 @@
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -242,7 +243,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "按键图标与适配方案",
-                    style = appPreferenceItemTitleStyle(),
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 AppText(
                     text = if (uiConfig.controllerProfileOverride == GamepadControllerProfile.AUTO) {
@@ -333,7 +334,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "虚拟光标大小",
-                    style = appPreferenceItemTitleStyle(),
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -357,7 +358,7 @@ fun GamepadControlSettingsBody(
                 Spacer(modifier = Modifier.height(4.dp))
                 AppText(
                     text = "虚拟光标配色",
-                    style = appPreferenceItemTitleStyle(),
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -426,7 +427,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "默认操控模式",
-                    style = appPreferenceItemTitleStyle(),
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 AppText(
                     text = "随时可按 ${
@@ -524,7 +525,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "按住 $rtLabel 倍速档位",
-                    style = appPreferenceItemTitleStyle(),
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -542,7 +543,7 @@ fun GamepadControlSettingsBody(
                 Spacer(modifier = Modifier.height(4.dp))
                 AppText(
                     text = "快进 / 快退步长（按住 $ltLabel + 肩键可切换上下分 P）",
-                    style = appPreferenceItemTitleStyle(),
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -666,7 +667,7 @@ private fun GamepadKeyBindingScopeSection(
     GamepadSettingsCard {
         AppText(
             text = groupTitle,
-            style = appPreferenceItemTitleStyle(),
+            style = appPreferenceSectionTitleStyle(),
             color = AppContentColors.accent(),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         )
