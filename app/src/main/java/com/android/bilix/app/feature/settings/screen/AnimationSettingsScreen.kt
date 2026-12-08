@@ -3,7 +3,6 @@ package com.android.bilix.app.feature.settings
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.feature.settings.screen.FoldableUnfoldDiagnosticsSheet
 import com.android.bilix.app.feature.settings.screen.FoldableUnfoldLivePreviewCard
-import com.android.bilix.app.feature.settings.screen.rememberFoldableDiagnosticsEntrySubtitle
 import androidx.compose.ui.platform.LocalConfiguration
 import com.android.bilix.app.core.ui.findHostActivity
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -42,16 +41,8 @@ import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.adaptive.resolveDeviceUiProfile
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_MAX_MILLIS
 import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
-import com.android.bilix.app.core.ui.transition.VIDEO_SHARED_TRANSITION_CUSTOM_MIN_MILLIS
-import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeed
-import com.android.bilix.app.core.ui.transition.VideoSharedTransitionSpeedSettings
-import com.android.bilix.app.core.ui.transition.VideoTransitionAdaptiveInfo
-import com.android.bilix.app.core.ui.transition.resolveVideoSharedTransitionDurationMillis
-import com.android.bilix.app.core.ui.adaptive.toAdaptiveFoldPosture
 import com.android.bilix.app.core.util.LocalAppWindowAdaptiveInfo
-import com.android.bilix.app.core.ui.transition.normalizeVideoSharedTransitionCustomDurationMillis
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.navigation3.predictiveback.BiliPaiPredictiveBackAnimationStyle
 import com.android.bilix.app.navigation3.predictiveback.BiliPaiPredictiveBackExitDirection
@@ -74,7 +65,6 @@ private fun localizedAnimationSettingTitle(settingId: String): String {
             "animation.foldable_unfold_effect_enabled" -> R.string.animation_title_foldable_unfold
             "animation.foldable_unfold_effect_intensity" -> R.string.animation_title_foldable_unfold_intensity
             "animation.foldable_unfold_effect_mode" -> R.string.animation_title_foldable_unfold_mode
-            "animation.foldable_unfold_diagnostics" -> R.string.animation_title_foldable_unfold_diagnostics
             "animation.global_drag_feedback_enabled" -> R.string.animation_title_drag_feedback
             "animation.haptic_feedback_enabled" -> R.string.animation_title_haptic
             HAPTIC_TEXTURE_SETTING_ID -> R.string.animation_title_haptic_texture
@@ -885,18 +875,6 @@ fun AnimationSettingsContent(
                                         null
                                     },
                                 )
-                                if (developerModeEnabled) {
-                                    AppPreferenceDivider()
-                                    SettingsItemAnchor("animation.foldable_unfold_diagnostics") {
-                                        AppPreference(
-                                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLDABLE_UNFOLD_DIAGNOSTICS),
-                                            title = localizedAnimationSettingTitle("animation.foldable_unfold_diagnostics"),
-                                            subtitle = rememberFoldableDiagnosticsEntrySubtitle(),
-                                            onClick = { showFoldableDiagnosticsSheet = true },
-                                            iconTint = AppContentColors.secondaryText(),
-                                        )
-                                    }
-                                }
                             }
                         }
                         AppPreferenceDivider()
