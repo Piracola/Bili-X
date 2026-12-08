@@ -47,7 +47,7 @@ private val STARTUP_MIGRATION_KEYS = setOf(
 /**
  * 全新安装判定，必须在写入档案的同一个 DataStore 事务里调用：
  * 存储里的每个键都要是启动期迁移键；迁移键若与档案同键，值必须与档案一致
- * （主题迁移在新装时写 MATERIAL3，与档案相同；被改成别的值就说明用户选过）。
+ * （主题迁移在新装时写 MIUIX，与档案相同；被改成别的值就说明用户选过）。
  */
 internal fun isFreshSettingsStore(
     preferences: Preferences,

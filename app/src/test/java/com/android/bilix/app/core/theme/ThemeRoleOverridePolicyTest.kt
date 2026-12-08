@@ -184,7 +184,8 @@ class ThemeRoleOverridePolicyTest {
                 background = Color(0xFF071416),
                 onBackground = Color(0xFFD8F6FA),
                 onSurfaceVariant = Color(0xFFA8C9CE)
-            )
+            ),
+            uiStyle = AppUiStyle.MATERIAL3,
         )
 
         assertFalse(result.enabled)

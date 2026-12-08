@@ -27,7 +27,7 @@ internal fun liveRoomThemeConfig(appConfig: AppThemeConfig): AppThemeConfig = ap
 
 @Composable
 internal fun LiveRoomTheme(
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     iconStyle: AppIconStyle = AppIconStyle.MD3_STANDARD,
     content: @Composable () -> Unit,
 ) {

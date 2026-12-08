@@ -24,11 +24,17 @@ class GestureLevelOverlayPolicyTest {
     fun overlayStyle_mapsChromePresentation() {
         assertEquals(
             GestureLevelOverlayStyle.Md3,
-            resolveGestureLevelOverlayStyle(AppTopTabPresentation.MATERIAL_UNDERLINE)
+            resolveGestureLevelOverlayStyle(
+                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
+                uiStyle = AppUiStyle.MATERIAL3,
+            )
         )
         assertEquals(
             GestureLevelOverlayStyle.Ios,
-            resolveGestureLevelOverlayStyle(AppTopTabPresentation.MOVING_CAPSULE)
+            resolveGestureLevelOverlayStyle(
+                presentation = AppTopTabPresentation.MOVING_CAPSULE,
+                uiStyle = AppUiStyle.MATERIAL3,
+            )
         )
         assertEquals(
             GestureLevelOverlayStyle.Miuix,

@@ -22,6 +22,7 @@ class ThemePreviewPolicyTest {
         for (glass in listOf(false, true)) for (isDark in listOf(false, true)) {
             for (amoled in listOf(false, true)) {
                 val configuration = ThemePreviewConfiguration(
+                    uiStyle = AppUiStyle.MATERIAL3,
                     source = Md3ColorSource.FOLLOW_WALLPAPER,
                     liquidGlassEnabled = glass,
                     amoledDarkTheme = amoled,

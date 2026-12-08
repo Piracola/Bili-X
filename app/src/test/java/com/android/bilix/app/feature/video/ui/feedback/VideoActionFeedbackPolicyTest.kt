@@ -74,7 +74,8 @@ class VideoActionFeedbackPolicyTest {
 
         val colors = resolveVideoDetailActionActiveColors(
             primary = primary,
-            secondary = secondary
+            secondary = secondary,
+            uiStyle = AppUiStyle.MATERIAL3,
         )
 
         assertEquals(primary, colors.primaryAction)

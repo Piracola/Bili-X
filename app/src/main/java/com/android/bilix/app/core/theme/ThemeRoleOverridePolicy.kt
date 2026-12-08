@@ -20,7 +20,7 @@ internal val LocalBaseThemeRoleOverrides = staticCompositionLocalOf {
 internal fun themeRoleOverridesFromSchemes(
     lightScheme: ColorScheme,
     darkScheme: ColorScheme,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     amoledDarkTheme: Boolean = false,
     @Suppress("UNUSED_PARAMETER") liquidGlassEnabled: Boolean = true,
 ): ThemeRoleOverrides {
@@ -222,7 +222,7 @@ internal fun resolveConfiguredMaterialScheme(
     source: Md3ColorSource,
     customSeed: Color,
     liquidGlassEnabled: Boolean,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
 ): ColorScheme {
     val overridden = applyThemeRoleOverrides(base, overrides, darkTheme, paletteStyle, colorSpec, colorContrast)
     if (seedPaletteStyle.enabled || source != Md3ColorSource.CUSTOM) return overridden

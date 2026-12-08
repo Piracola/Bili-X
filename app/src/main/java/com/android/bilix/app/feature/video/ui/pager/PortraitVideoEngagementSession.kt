@@ -494,7 +494,7 @@ internal fun PortraitVideoEngagementUi(
         }
     }
     if (visible) {
-        PlayerNativeMenuTheme {
+        PlayerNativeMenuTheme(com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3) {
             CoinDialog(
                 visible = state.coinDialogVisible,
                 contentKey = state.subject to state.accountSession,

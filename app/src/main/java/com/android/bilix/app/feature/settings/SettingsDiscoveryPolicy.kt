@@ -185,7 +185,7 @@ internal fun collectCustomizedAppearanceSettings(
     dynamicColorEnabled: Boolean,
     focusViewingHideStatsEnabled: Boolean,
 ): List<CustomizedSettingSummary> = buildList {
-    if (!isDefaultUiStyle) add(CustomizedSettingSummary("界面风格", uiStyleLabel, "Material 3"))
+    if (!isDefaultUiStyle) add(CustomizedSettingSummary("界面风格", uiStyleLabel, "Miuix"))
     if (!isFollowSystemTheme) add(CustomizedSettingSummary("深浅主题", themeModeLabel, "跟随系统"))
     if (amoledDarkEnabled) add(CustomizedSettingSummary("深色模式风格", "AMOLED 纯黑", "普通黑"))
     if (!liquidGlassEnabled) add(CustomizedSettingSummary("液态玻璃", "已关闭", "已开启"))

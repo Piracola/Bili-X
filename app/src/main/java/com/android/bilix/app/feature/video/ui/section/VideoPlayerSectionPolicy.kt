@@ -1034,10 +1034,12 @@ enum class GestureLevelIconStyle {
 
 internal fun resolveGestureLevelIconStyle(
     presentation: AppTopTabPresentation,
+    uiStyle: com.android.bilix.app.core.theme.AppUiStyle = com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3,
 ): GestureLevelIconStyle {
     return when (
         com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelOverlayStyle(
             presentation = presentation,
+            uiStyle = uiStyle,
         )
     ) {
         com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Md3 ->

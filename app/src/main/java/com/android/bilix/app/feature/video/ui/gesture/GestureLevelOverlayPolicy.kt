@@ -67,7 +67,7 @@ data class GestureLevelOverlaySpec(
 
 fun resolveGestureLevelOverlayStyle(
     presentation: AppTopTabPresentation,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
 ): GestureLevelOverlayStyle {
     if (uiStyle == AppUiStyle.MIUIX) return GestureLevelOverlayStyle.Miuix
     return when (presentation) {

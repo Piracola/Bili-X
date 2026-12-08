@@ -780,7 +780,7 @@ private fun rememberBiliPaiStyleColorScheme(
     amoledDarkTheme: Boolean,
     paletteStyle: PaletteStyle,
     colorSpec: ColorSpec.SpecVersion,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     dynamicBaseScheme: ColorScheme? = null,
     colorContrast: Contrast = Contrast.Default,
     seedPaletteStyle: SeedPaletteStyle = SeedPaletteStyle.Standard,
@@ -814,7 +814,7 @@ internal fun createBiliPaiStyleColorScheme(
     amoledDarkTheme: Boolean,
     paletteStyle: PaletteStyle,
     colorSpec: ColorSpec.SpecVersion,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     dynamicBaseScheme: ColorScheme? = null,
     colorContrast: Contrast = Contrast.Default,
     seedPaletteStyle: SeedPaletteStyle = SeedPaletteStyle.Standard,
@@ -854,7 +854,7 @@ internal fun createBiliPaiStyleColorScheme(
 
 @Composable
 fun PureBiliBiliTheme(
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,

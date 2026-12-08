@@ -31,7 +31,7 @@ data class VideoDetailActionActiveColors(
 fun resolveVideoDetailActionActiveColors(
     primary: Color,
     secondary: Color,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
 ): VideoDetailActionActiveColors {
     return VideoDetailActionActiveColors(
         primaryAction = primary,

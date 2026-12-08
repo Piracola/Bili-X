@@ -504,7 +504,7 @@ internal fun resolveMd3TopTabVisualSpec(
 internal fun resolveMd3TopTabSelectedContainerColor(
     colorScheme: ColorScheme,
     presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX
 ): androidx.compose.ui.graphics.Color = when {
     uiStyle == AppUiStyle.MIUIX -> colorScheme.primary
     presentation == AppTopTabPresentation.TONAL_CAPSULE -> colorScheme.secondaryContainer
@@ -514,7 +514,7 @@ internal fun resolveMd3TopTabSelectedContainerColor(
 internal fun resolveMd3TopTabSelectedIconColor(
     colorScheme: ColorScheme,
     presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX
 ): androidx.compose.ui.graphics.Color = when {
     uiStyle == AppUiStyle.MIUIX -> colorScheme.primary
     presentation == AppTopTabPresentation.TONAL_CAPSULE -> colorScheme.onSecondaryContainer
@@ -524,7 +524,7 @@ internal fun resolveMd3TopTabSelectedIconColor(
 internal fun resolveMd3TopTabSelectedLabelColor(
     colorScheme: ColorScheme,
     presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX
 ): androidx.compose.ui.graphics.Color = when {
     uiStyle == AppUiStyle.MIUIX -> colorScheme.primary
     presentation == AppTopTabPresentation.TONAL_CAPSULE -> colorScheme.onSecondaryContainer
@@ -543,7 +543,7 @@ internal fun resolveMd3TopTabIconTint(
     selectionFraction: Float,
     colorScheme: ColorScheme,
     presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX
 ) = androidx.compose.ui.graphics.lerp(
     resolveMd3TopTabUnselectedIconColor(colorScheme),
     resolveMd3TopTabSelectedIconColor(colorScheme, presentation, uiStyle),
@@ -554,7 +554,7 @@ internal fun resolveMd3TopTabLabelTint(
     selectionFraction: Float,
     colorScheme: ColorScheme,
     presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX
 ) = androidx.compose.ui.graphics.lerp(
     resolveMd3TopTabUnselectedLabelColor(colorScheme),
     resolveMd3TopTabSelectedLabelColor(colorScheme, presentation, uiStyle),

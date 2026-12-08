@@ -624,9 +624,18 @@ class TopTabStylePolicyTest {
             onSurfaceVariant = Color(0xFF6A5E61)
         )
 
-        assertEquals(colorScheme.primary, resolveMd3TopTabSelectedContainerColor(colorScheme))
-        assertEquals(colorScheme.primary, resolveMd3TopTabSelectedIconColor(colorScheme))
-        assertEquals(colorScheme.primary, resolveMd3TopTabSelectedLabelColor(colorScheme))
+        assertEquals(
+            colorScheme.primary,
+            resolveMd3TopTabSelectedContainerColor(colorScheme, uiStyle = AppUiStyle.MATERIAL3)
+        )
+        assertEquals(
+            colorScheme.primary,
+            resolveMd3TopTabSelectedIconColor(colorScheme, uiStyle = AppUiStyle.MATERIAL3)
+        )
+        assertEquals(
+            colorScheme.primary,
+            resolveMd3TopTabSelectedLabelColor(colorScheme, uiStyle = AppUiStyle.MATERIAL3)
+        )
         assertEquals(colorScheme.onSurfaceVariant, resolveMd3TopTabUnselectedIconColor(colorScheme))
         assertEquals(colorScheme.onSurfaceVariant, resolveMd3TopTabUnselectedLabelColor(colorScheme))
     }

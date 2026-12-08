@@ -101,7 +101,7 @@ internal fun AppearanceSceneRecipesSection(
     val customizedItems = remember(uiStyle, themeMode, darkThemeStyle, themeConfig.liquidGlassEnabled, dynamicColorEnabled, themeConfig.focusViewingHideStatsEnabled) {
         collectCustomizedAppearanceSettings(
             uiStyleLabel = if (uiStyle == AppUiStyle.MIUIX) "Miuix" else "Material 3",
-            isDefaultUiStyle = uiStyle == AppUiStyle.MATERIAL3,
+            isDefaultUiStyle = uiStyle == AppUiStyle.MIUIX,
             themeModeLabel = themeMode.label,
             isFollowSystemTheme = themeMode == AppThemeMode.FOLLOW_SYSTEM,
             amoledDarkEnabled = darkThemeStyle == DarkThemeStyle.AMOLED,
@@ -170,11 +170,11 @@ internal fun AppearanceSceneRecipesSection(
             SceneRecipeCard(
                 icon = Icons.Outlined.Restore,
                 title = "恢复默认风格",
-                subtitle = "Material 3 · 跟随系统",
+                subtitle = "Miuix · 跟随系统",
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     scope.launch {
-                        SettingsManager.setUiStyle(context, AppUiStyle.MATERIAL3)
+                        SettingsManager.setUiStyle(context, AppUiStyle.MIUIX)
                         SettingsManager.setThemeMode(context, AppThemeMode.FOLLOW_SYSTEM)
                         SettingsManager.setDarkThemeStyle(context, DarkThemeStyle.DEFAULT)
                         SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)

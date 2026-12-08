@@ -40,7 +40,7 @@ internal fun DanmakuSettingsPanelHost(
     modifier: Modifier = Modifier,
     source: com.android.bilix.app.core.ui.components.AppGlassMenuSource? =
         com.android.bilix.app.core.ui.components.LocalAppGlassMenuSource.current,
-    uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     blurContainerOnly: Boolean = false,
     allowUserDismiss: () -> Boolean = { true },
     content: @Composable (requestDismiss: () -> Unit) -> Unit,

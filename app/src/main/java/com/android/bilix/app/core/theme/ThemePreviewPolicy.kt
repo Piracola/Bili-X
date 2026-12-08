@@ -19,7 +19,7 @@ internal data class ThemeWallpaperPreviewSchemes(
 internal val LocalThemeWallpaperPreviewSchemes = staticCompositionLocalOf { ThemeWallpaperPreviewSchemes() }
 
 internal data class ThemePreviewConfiguration(
-    val uiStyle: AppUiStyle = AppUiStyle.MATERIAL3,
+    val uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     val source: Md3ColorSource = Md3ColorSource.CUSTOM,
     val liquidGlassEnabled: Boolean = false,
     val amoledDarkTheme: Boolean = false,
