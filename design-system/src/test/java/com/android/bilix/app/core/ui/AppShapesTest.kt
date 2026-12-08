@@ -165,6 +165,25 @@ class AppShapesTest {
     }
 
     @Test
+    fun cornerRadiusOverride_replacesTokenWithoutChangingTheLevel() {
+        // 首页网格卡在 4dp 间距下改用 8dp：覆盖值原样生效。
+        assertEquals(
+            RoundedCornerShape(8.dp),
+            AppShapes.resolveContainerShape(ContainerLevel.Card, AppUiStyle.MATERIAL3, true, 8.dp),
+        )
+        // MIUIX 非玻璃仍走同一条 squircle 轮廓，只是半径变小。
+        assertEquals(
+            MiuixContainerShape(8.dp),
+            AppShapes.resolveContainerShape(ContainerLevel.Card, AppUiStyle.MIUIX, false, 8.dp),
+        )
+        // 不传覆盖时沿用档次 token，其余页面圆角不变。
+        assertEquals(
+            RoundedCornerShape(AppShapes.resolveContainerCornerDp(ContainerLevel.Card, AppUiStyle.MATERIAL3)),
+            AppShapes.resolveContainerShape(ContainerLevel.Card, AppUiStyle.MATERIAL3),
+        )
+    }
+
+    @Test
     fun sheetContainerShape_isTopRounded() {
         val shape = AppShapes.resolveContainerShape(
             level = ContainerLevel.Sheet,

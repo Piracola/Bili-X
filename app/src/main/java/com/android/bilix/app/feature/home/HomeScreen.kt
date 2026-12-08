@@ -2064,6 +2064,9 @@ internal fun HomeScreen(
                                 nativeMiuix = nativeMiuixFeed,
                                 gridSpacingDpOverride =
                                     if (isSingleColumnMode) null else HOME_FEED_FEED_GRID_SPACING_DP,
+                                // 与收紧后的 4dp 间距配套的卡片圆角；单列故事流保持原圆角。
+                                cardCornerDpOverride =
+                                    if (isSingleColumnMode) null else HOME_FEED_GRID_CARD_CORNER_DP,
                                 // 默认档（16:9）才对齐官方首页的 3:2；用户显式选了
                                 // 4:3 / 16:10 时仍按设置来。
                                 feedCoverAspectRatioOverride = if (
@@ -2563,6 +2566,7 @@ internal fun HomeScreen(
                                               wallpaperEffectMode = homeSettings.homeWallpaperEffectMode,
                                               isDataSaverActive = isDataSaverActive,
                                               coverAspectRatio = homeFeedCoverAspectRatio,
+                                              cardCornerRadiusDp = pageCardLayout.cardCornerDp?.dp,
                                               compactMetadata = pageCardLayout.compactMetadata,
                                               compactStatsOnCover = homeSettings.compactVideoStatsOnCover || pageCardLayout.compactStatsOnCover,
                                               titleMinLines = if (useRegularHomeGrid) pageCardLayout.titleMaxLines else pageCardLayout.titleMinLines,

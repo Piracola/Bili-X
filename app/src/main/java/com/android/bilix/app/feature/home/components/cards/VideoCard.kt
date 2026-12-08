@@ -636,6 +636,8 @@ internal fun ElegantVideoCard(
     // Home's regular grid bounds metadata to rows; other lists retain wrapping metadata.
     regularGridMetadata: Boolean = false,
     compactCornerFooter: Boolean = false,
+    /** 首页网格在 4dp 间距下的卡片圆角覆盖；null 时沿用 AppShapes 的 Card 档次圆角。 */
+    cardCornerRadiusDp: Dp? = null,
     // 手机窄屏首页默认：发布时间并入作者行，信息区不再为它单独占一行。
     inlinePublishTime: Boolean = false,
     // Only equal-height rows should consume spare height; carousels remain content-sized.
@@ -838,7 +840,7 @@ internal fun ElegantVideoCard(
         PlaybackProgressManager.getInstance(context)
     }
 
-    val cardCornerRadius = AppShapes.containerCornerDp(ContainerLevel.Card)
+    val cardCornerRadius = cardCornerRadiusDp ?: AppShapes.containerCornerDp(ContainerLevel.Card)
     val durationBadgeStyle = remember { resolveVideoCardDurationBadgeVisualStyle() }
     // 统计文案组合规则已下沉 core-data（resolveVideoCardStatsTexts）。
     val cardTexts = remember(video.duration, video.stat.view, video.stat.reply, video.stat.danmaku, video.progress) {
@@ -1452,7 +1454,7 @@ internal fun ElegantVideoCard(
     val coordinateEnterWithTransition = remember(animationEnabled, transitionEnabled) {
         animationEnabled && transitionEnabled
     }
-    val adaptiveHoverShape = AppShapes.container(ContainerLevel.Card)
+    val adaptiveHoverShape = AppShapes.container(ContainerLevel.Card, cardCornerRadiusDp)
     Box(
         propagateMinConstraints = true,
         modifier = modifier
@@ -1563,7 +1565,7 @@ internal fun ElegantVideoCard(
         }
         val requestCoverUrl = pinnedSharedReturnCover?.first ?: coverUrl
         val requestCoverCacheKey = pinnedSharedReturnCover?.second ?: coverCacheKey
-        val cardShellShape = AppShapes.container(ContainerLevel.Card)
+        val cardShellShape = AppShapes.container(ContainerLevel.Card, cardCornerRadiusDp)
         // sharedBounds 与卡片底色拆开：
         // - 外层 Box 量尺寸 + 画 surface（只在源布局层，不进 overlay）
         // - 内层 Column 挂 sharedBounds（封面/标题等，无 solid fill）
