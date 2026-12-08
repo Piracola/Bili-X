@@ -1,4 +1,3 @@
-// 文件路径: core/theme/Shape.kt
 package com.android.bilix.app.core.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape

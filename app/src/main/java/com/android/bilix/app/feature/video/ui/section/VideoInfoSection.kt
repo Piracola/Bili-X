@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-//  已改用 AppContentColors.accent()
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.repository.VideoRepository
 import com.android.bilix.app.data.model.response.UgcSeason

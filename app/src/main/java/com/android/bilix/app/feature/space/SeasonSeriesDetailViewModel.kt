@@ -362,7 +362,7 @@ class SeasonSeriesDetailViewModel(application: Application) : BaseListViewModel(
     }
 
 
-    // ---- 收藏夹详情批量管理 ----
+    // 收藏夹详情批量管理
 
     private val _transferFolders = MutableStateFlow<List<FavFolder>>(emptyList())
     val transferFolders = _transferFolders.asStateFlow()

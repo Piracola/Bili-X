@@ -1,4 +1,3 @@
-// 文件路径: core/ui/animation/DampedDragAnimation.kt
 package com.android.bilix.app.core.ui.animation
 
 import android.os.SystemClock

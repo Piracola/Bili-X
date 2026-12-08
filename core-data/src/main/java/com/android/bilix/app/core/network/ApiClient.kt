@@ -1,4 +1,3 @@
-// 文件路径: core/network/ApiClient.kt
 package com.android.bilix.app.core.network
 
 import android.content.Context
@@ -206,7 +205,7 @@ interface BilibiliApi {
     @POST("x/internal/gaia-gateway/ExClimbWuzhi")
     suspend fun activateSessionBuvid(@retrofit2.http.Body payload: Map<String, String>): SimpleApiResponse
 
-    // ==================== 用户信息模块 ====================
+    // 用户信息模块
     @GET("x/web-interface/zone")
     suspend fun getIpZone(): IpLocationResponse
 
@@ -254,7 +253,7 @@ interface BilibiliApi {
         @retrofit2.http.Header(FORCE_COOKIE_HEADER) cookie: String
     ): ProfileUpdateResponse
 
-    //  [New] 获取用户卡片信息 (轻量级用户信息)
+    // 获取用户卡片信息 (轻量级用户信息)
     @GET("x/web-interface/card")
     suspend fun getUserCard(
         @Query("mid") mid: Long,
@@ -396,7 +395,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String,
     ): SimpleApiResponse
 
-    // [新增] 创建收藏夹
+    // 创建收藏夹
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v3/fav/folder/add")
     suspend fun createFavFolder(
@@ -463,7 +462,7 @@ interface BilibiliApi {
         @retrofit2.http.Tag accountSession: AccountCookieSession,
     ): SimpleApiResponse
 
-    // [新增] 批量删除收藏资源 (取消收藏)
+    // 批量删除收藏资源 (取消收藏)
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v3/fav/resource/batch-del")
     suspend fun batchDelFavResource(
@@ -578,7 +577,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String,
     ): SimpleApiResponse
 
-    // ==================== 推荐/热门模块 ====================
+    // 推荐/热门模块
     @GET("x/web-interface/wbi/index/top/feed/rcmd")
     suspend fun getRecommendParams(@QueryMap params: Map<String, String>): RecommendResponse
     
@@ -627,7 +626,7 @@ interface BilibiliApi {
         @Query("number") number: Int
     ): PopularSeriesOneResponse
     
-    //  [修复] 分区视频 - 使用 dynamic/region API 返回完整 stat（包含播放量）
+    // 分区视频 - 使用 dynamic/region API 返回完整 stat（包含播放量）
     // 原 newlist API 不返回 stat 数据
     @GET("x/web-interface/dynamic/region")
     suspend fun getRegionVideos(
@@ -645,7 +644,7 @@ interface BilibiliApi {
         @Query("ps") ps: Int = 30
     ): RegionVideosResponse
     
-    // ==================== 直播模块 ====================
+    // 直播模块
     // 直播列表 - 使用 v3 API (经测试确认可用)
     @GET("https://api.live.bilibili.com/room/v3/area/getRoomList")
     suspend fun getLiveList(
@@ -662,7 +661,7 @@ interface BilibiliApi {
         @Query("web_location") webLocation: String = "333.1007"
     ): LiveRecommendResponse
     
-    //  [新增] 获取关注的直播 - 需要登录
+    // 获取关注的直播 - 需要登录
     @GET("https://api.live.bilibili.com/xlive/web-ucenter/user/following")
     suspend fun getFollowedLive(
         @Query("page") page: Int = 1,
@@ -671,7 +670,7 @@ interface BilibiliApi {
         @Query("hit_ab") hitAb: Boolean = true
     ): FollowedLiveResponse
     
-    //  [新增] 获取直播分区列表
+    // 获取直播分区列表
     @GET("https://api.live.bilibili.com/room/v1/Area/getList")
     suspend fun getLiveAreaList(): LiveAreaListResponse
 
@@ -685,7 +684,7 @@ interface BilibiliApi {
     @POST("https://api.live.bilibili.com/xlive/app-interface/v2/second/set_fav_tag")
     suspend fun setLiveFavoriteTagsRaw(@FieldMap params: Map<String, String>): okhttp3.ResponseBody
     
-    //  [新增] 分区推荐直播列表 (xlive API)
+    // 分区推荐直播列表 (xlive API)
     @GET("https://api.live.bilibili.com/xlive/web-interface/v1/second/getList")
     suspend fun getLiveSecondAreaList(
         @Query("platform") platform: String = "web",
@@ -715,13 +714,13 @@ interface BilibiliApi {
         @QueryMap params: Map<String, String>
     ): com.android.bilix.app.data.model.response.LiveAppSecondListResponse
     
-    //  [新增] 获取直播间初始化信息 (真实房间号)
+    // 获取直播间初始化信息 (真实房间号)
     @GET("https://api.live.bilibili.com/room/v1/Room/room_init")
     suspend fun getLiveRoomInit(
         @Query("id") roomId: Long
     ): LiveRoomInitResponse
     
-    //  [新增] 获取直播间详细信息 (含主播信息)
+    // 获取直播间详细信息 (含主播信息)
     @GET("https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByRoom")
     suspend fun getLiveRoomDetail(
         @Query("room_id") roomId: Long
@@ -748,32 +747,32 @@ interface BilibiliApi {
         @QueryMap params: Map<String, String>
     ): ResponseBody
     
-    //  [新增] 获取直播弹幕 WebSocket 信息
+    // 获取直播弹幕 WebSocket 信息
     @GET("https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuInfo")
     suspend fun getDanmuInfo(
         @Query("id") roomId: Long,
         @Query("type") type: Int = 0
     ): LiveDanmuInfoResponse
     
-    //  [新增] 获取直播弹幕 WebSocket 信息 (Wbi 签名版 - 解决 -352 风控)
+    // 获取直播弹幕 WebSocket 信息 (Wbi 签名版 - 解决 -352 风控)
     @GET("https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuInfo")
     suspend fun getDanmuInfoWbi(
         @QueryMap params: Map<String, String>
     ): LiveDanmuInfoResponse
     
-    //  [新增] 获取直播间详情（包含在线人数）
+    // 获取直播间详情（包含在线人数）
     @GET("https://api.live.bilibili.com/room/v1/Room/get_info")
     suspend fun getRoomInfo(
         @Query("room_id") roomId: Long
     ): RoomInfoResponse
     
-    //  [新增] 获取直播流 URL - 使用更可靠的 xlive API
+    // 获取直播流 URL - 使用更可靠的 xlive API
     @GET("https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo")
     suspend fun getLivePlayUrl(
         @QueryMap params: Map<String, String>
     ): LivePlayUrlResponse
     
-    //  [新增] 旧版直播流 API - 可靠返回 quality_description 画质列表
+    // 旧版直播流 API - 可靠返回 quality_description 画质列表
     @GET("https://api.live.bilibili.com/room/v1/Room/playUrl")
     suspend fun getLivePlayUrlLegacy(
         @Query("cid") cid: Long,              // 房间号 (room_id)
@@ -781,7 +780,7 @@ interface BilibiliApi {
         @Query("platform") platform: String = "web"
     ): LivePlayUrlResponse
 
-    //  [新增] 发送直播弹幕
+    // 发送直播弹幕
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("https://api.live.bilibili.com/msg/send")
     suspend fun sendLiveDanmaku(
@@ -826,7 +825,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf_token") csrfToken: String
     ): SimpleApiResponse
 
-    //  [新增] 获取直播弹幕表情
+    // 获取直播弹幕表情
     @GET("https://api.live.bilibili.com/xlive/web-ucenter/v2/emoticon/GetEmoticons")
     suspend fun getLiveEmoticons(
         @Query("platform") platform: String = "pc",
@@ -960,11 +959,11 @@ interface BilibiliApi {
     ): LiveContributionRankResponse
 
 
-    // ==================== 视频播放模块 ====================
+    // 视频播放模块
     @GET("x/web-interface/view")
     suspend fun getVideoInfo(@Query("bvid") bvid: String): VideoDetailResponse
     
-    // [修复] 通过 aid 获取视频信息 - 用于移动端推荐流（可能只返回 aid）
+    // 通过 aid 获取视频信息 - 用于移动端推荐流（可能只返回 aid）
     @GET("x/web-interface/view")
     suspend fun getVideoInfoByAid(@Query("aid") aid: Long): VideoDetailResponse
 
@@ -978,7 +977,7 @@ interface BilibiliApi {
     @GET("x/tag/archive/tags")
     suspend fun getVideoTags(@Query("bvid") bvid: String): VideoTagResponse
 
-    // [新增] 获取 AI 视频总结 (WBI 签名)
+    // 获取 AI 视频总结 (WBI 签名)
     @GET("x/web-interface/view/conclusion/get")
     suspend fun getAiConclusion(@QueryMap params: Map<String, String>): AiSummaryResponse
 
@@ -993,14 +992,14 @@ interface BilibiliApi {
     @GET("x/player/wbi/playurl")
     suspend fun getPlayUrlHtml5(@QueryMap params: Map<String, String>): PlayUrlResponse
     
-    //  [新增] 上报播放心跳（记录播放历史）
+    // 上报播放心跳（记录播放历史）
     @retrofit2.http.FormUrlEncoded
     @POST("x/click-interface/web/heartbeat")
     suspend fun reportHeartbeat(
         @retrofit2.http.FieldMap fields: Map<String, String>
     ): BaseResponse
 
-    //  [新增] 无 WBI 签名的旧版 API (可能绕过 412)
+    // 无 WBI 签名的旧版 API (可能绕过 412)
     @GET("x/player/playurl")
     suspend fun getPlayUrlLegacy(
         @Query("bvid") bvid: String,
@@ -1013,11 +1012,11 @@ interface BilibiliApi {
         @Query("high_quality") highQuality: Int = 1
     ): PlayUrlResponse
     
-    //  [新增] APP playurl API - 使用 access_token 获取高画质视频流 (4K/HDR/1080P60)
+    // APP playurl API - 使用 access_token 获取高画质视频流 (4K/HDR/1080P60)
     @GET("https://api.bilibili.com/x/player/playurl")
     suspend fun getPlayUrlApp(@QueryMap params: Map<String, String>): PlayUrlResponse
 
-    //  [新增] TV 投屏 playurl（投屏优先使用）
+    // TV 投屏 playurl（投屏优先使用）
     @GET("x/tv/playurl")
     suspend fun getTvPlayUrl(@QueryMap params: Map<String, String>): PlayUrlResponse
 
@@ -1035,7 +1034,7 @@ interface BilibiliApi {
         @Query("aid") aid: Long? = null
     ): ResponseBody
     
-    //  [修复] 获取播放器信息（包含章节/看点数据）— 使用 WBI 签名版本
+    // 获取播放器信息（包含章节/看点数据）— 使用 WBI 签名版本
     @GET("x/player/wbi/v2")
     suspend fun getPlayerInfo(
         @QueryMap params: Map<String, String>
@@ -1048,7 +1047,7 @@ interface BilibiliApi {
         @retrofit2.http.Tag session: AccountCookieSession,
     ): PlayerInfoResponse
 
-    //  [新增] 获取视频的完整 BGM 列表
+    // 获取视频的完整 BGM 列表
     @GET("x/copyright-music-publicity/bgm/multiple/music")
     suspend fun getBgmMultipleMusic(
         @Query("aid") aid: Long,
@@ -1093,11 +1092,11 @@ interface BilibiliApi {
     @GET("x/web-interface/archive/related")
     suspend fun getRelatedVideos(@Query("bvid") bvid: String): RelatedResponse
 
-    //  [修复] 使用 comment.bilibili.com 弹幕端点，避免 412 错误
+    // 使用 comment.bilibili.com 弹幕端点，避免 412 错误
     @GET("https://comment.bilibili.com/{cid}.xml")
     suspend fun getDanmakuXml(@retrofit2.http.Path("cid") cid: Long): ResponseBody
     
-    //  [新增] Protobuf 弹幕 API - 分段加载 (每段 6 分钟)
+    // Protobuf 弹幕 API - 分段加载 (每段 6 分钟)
     @GET("https://api.bilibili.com/x/v2/dm/web/seg.so")
     suspend fun getDanmakuSeg(
         @Query("type") type: Int = 1,              // 视频类型: 1=视频
@@ -1105,7 +1104,7 @@ interface BilibiliApi {
         @Query("segment_index") segmentIndex: Int  // 分段索引 (从 1 开始)
     ): ResponseBody
     
-    // [新增] 弹幕元数据 API (x/v2/dm/web/view)
+    // 弹幕元数据 API (x/v2/dm/web/view)
     // 返回 DmWebViewReply Protobuf 数据，包含高级弹幕、代码弹幕 URL、互动指令等
     @GET("https://api.bilibili.com/x/v2/dm/web/view")
     suspend fun getDanmakuView(
@@ -1114,7 +1113,7 @@ interface BilibiliApi {
         @Query("pid") pid: Long
     ): ResponseBody
     
-    // [新增] 发送弹幕
+    // 发送弹幕
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/dm/post")
     suspend fun sendDanmaku(
@@ -1157,11 +1156,11 @@ interface BilibiliApi {
         @Header("Range") range: String
     ): Response<ResponseBody>
 
-    // [新增] 云端弹幕屏蔽规则列表
+    // 云端弹幕屏蔽规则列表
     @retrofit2.http.GET("x/dm/filter/user")
     suspend fun getDanmakuFilterRules(): DanmakuFilterRulesResponse
 
-    // [新增] 添加云端弹幕屏蔽规则 (type: 0=关键词, 1=正则, 2=UID crc32 hex)
+    // 添加云端弹幕屏蔽规则 (type: 0=关键词, 1=正则, 2=UID crc32 hex)
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/dm/filter/user/add")
     suspend fun addDanmakuFilterRule(
@@ -1170,7 +1169,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): DanmakuFilterAddResponse
 
-    // [新增] 删除云端弹幕屏蔽规则
+    // 删除云端弹幕屏蔽规则
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/dm/filter/user/del")
     suspend fun deleteDanmakuFilterRule(
@@ -1178,7 +1177,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): DanmakuActionResponse
 
-    // [新增] 打分弹幕提交 (x/v2/dm/command/grade/post)
+    // 打分弹幕提交 (x/v2/dm/command/grade/post)
     // 互动投票/打分弹幕的提交端点；grade_score 为偶数，最大 10
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/dm/command/grade/post")
@@ -1191,7 +1190,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): com.android.bilix.app.data.model.response.SimpleApiResponse
 
-    // [新增] 撤回弹幕 (2分钟内可撤回，每天3次)
+    // 撤回弹幕 (2分钟内可撤回，每天3次)
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/dm/recall")
     suspend fun recallDanmaku(
@@ -1200,7 +1199,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): DanmakuActionResponse
 
-    // [新增] 点赞弹幕
+    // 点赞弹幕
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/dm/thumbup/add")
     suspend fun likeDanmaku(
@@ -1217,14 +1216,14 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): DanmakuActionResponse
 
-    // [新增] 查询弹幕点赞状态与票数
+    // 查询弹幕点赞状态与票数
     @GET("x/v2/dm/thumbup/stats")
     suspend fun getDanmakuThumbupStats(
         @Query("oid") oid: Long,                              // 视频 cid
         @Query("ids") ids: String                             // 逗号分隔 dmid 列表
     ): com.android.bilix.app.data.model.response.DanmakuThumbupStatsResponse
 
-    // [新增] 举报弹幕
+    // 举报弹幕
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/dm/report/add")
     suspend fun reportDanmaku(
@@ -1235,7 +1234,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): DanmakuActionResponse
 
-    // ==================== 评论模块 ====================
+    // 评论模块
     // 评论主列表 (需 WBI 签名)
     @GET("x/v2/reply/wbi/main")
     suspend fun getReplyList(
@@ -1247,7 +1246,7 @@ interface BilibiliApi {
     @GET("x/v2/reply/main")
     suspend fun getReplyListMain(@QueryMap params: Map<String, String>): ReplyResponse
     
-    //  [新增] 旧版评论 API - 用于时间排序 (sort=0)
+    // 旧版评论 API - 用于时间排序 (sort=0)
     // 此 API 不需要 WBI 签名，分页更稳定
     @GET("x/v2/reply")
     suspend fun getReplyListLegacy(
@@ -1296,7 +1295,7 @@ interface BilibiliApi {
         @Query("web_location") location: String = "333.1365",
     ): com.android.bilix.app.data.model.response.DynamicTopicSearchResponse
 
-    // [新增] 发送评论
+    // 发送评论
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/reply/add")
     suspend fun addReply(
@@ -1311,7 +1310,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): AddReplyResponse
 
-    // [新增] 评论图片上传（复用动态图片上传接口）
+    // 评论图片上传（复用动态图片上传接口）
     @retrofit2.http.Multipart
     @retrofit2.http.POST("x/dynamic/feed/draw/upload_bfs")
     suspend fun uploadCommentImage(
@@ -1342,7 +1341,7 @@ interface BilibiliApi {
         @QueryMap params: Map<String, String>
     ): com.android.bilix.app.data.model.response.EmoteResponse
     
-    // [新增] 点赞评论
+    // 点赞评论
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/reply/action")
     suspend fun likeReply(
@@ -1353,7 +1352,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    // [新增] 点踩评论
+    // 点踩评论
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/reply/hate")
     suspend fun hateReply(
@@ -1364,7 +1363,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    // [新增] 删除评论
+    // 删除评论
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/reply/del")
     suspend fun deleteReply(
@@ -1384,7 +1383,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    // [新增] 举报评论
+    // 举报评论
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/reply/report")
     suspend fun reportReply(
@@ -1396,7 +1395,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    // ==================== 用户交互模块 ====================
+    // 用户交互模块
     // 查询与 UP 主的关注关系
     @GET("x/relation")
     suspend fun getRelation(
@@ -1464,7 +1463,7 @@ interface BilibiliApi {
         @retrofit2.http.Tag accountSession: AccountCookieSession? = null,
     ): com.android.bilix.app.data.model.response.RelationTagFollowingsResponse
     
-    //  [新增] 查询视频是否已收藏
+    // 查询视频是否已收藏
     @GET("x/v2/fav/video/favoured")
     suspend fun checkFavoured(
         @Query("aid") aid: Long
@@ -1476,7 +1475,7 @@ interface BilibiliApi {
         @Query("bvid") bvid: String? = null
     ): VideoRelationResponse
     
-    //  [新增] 关注/取关 UP 主
+    // 关注/取关 UP 主
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/relation/modify")
     suspend fun modifyRelation(
@@ -1494,7 +1493,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    //  [新增] 收藏/取消收藏视频
+    // 收藏/取消收藏视频
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v3/fav/resource/deal")
     suspend fun dealFavorite(
@@ -1521,7 +1520,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    //  [新增] 点赞/取消点赞视频
+    // 点赞/取消点赞视频
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/web-interface/archive/like")
     suspend fun likeVideo(
@@ -1530,7 +1529,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    //  [新增] 查询是否已点赞
+    // 查询是否已点赞
     @GET("x/web-interface/archive/has/like")
     suspend fun hasLiked(
         @Query("aid") aid: Long
@@ -1546,7 +1545,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("access_key") accessKey: String? = null
     ): SimpleApiResponse
     
-    //  [新增] 投币（Web 端点；风控严格，第三方客户端常返回"非法访问"，仅作无 App token 时的回退）
+    // 投币（Web 端点；风控严格，第三方客户端常返回"非法访问"，仅作无 App token 时的回退）
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/web-interface/coin/add")
     suspend fun coinVideo(
@@ -1570,13 +1569,13 @@ interface BilibiliApi {
         @retrofit2.http.Field("sign") sign: String
     ): SimpleApiResponse
     
-    //  [新增] 查询已投币数
+    // 查询已投币数
     @GET("x/web-interface/archive/coins")
     suspend fun hasCoined(
         @Query("aid") aid: Long
     ): HasCoinedResponse
     
-    //  [新增] 获取关注列表（用于首页显示"已关注"标签）
+    // 获取关注列表（用于首页显示"已关注"标签）
     @GET("x/relation/followings")
     suspend fun getFollowings(
         @Query("vmid") vmid: Long,        // 用户 mid
@@ -1604,7 +1603,7 @@ interface BilibiliApi {
         @Query("cid") cid: Long
     ): OnlineResponse
     
-    // ==================== 稍后再看模块 ====================
+    // 稍后再看模块
     @GET("x/v2/history/toview")
     suspend fun getWatchLaterList(): WatchLaterResponse
 
@@ -1613,7 +1612,7 @@ interface BilibiliApi {
         @QueryMap params: Map<String, String>,
     ): WatchLaterResponse
     
-    //  [新增] 添加到稍后再看
+    // 添加到稍后再看
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/history/toview/add")
     suspend fun addToWatchLater(
@@ -1621,7 +1620,7 @@ interface BilibiliApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    //  [新增] 从稍后再看删除
+    // 从稍后再看删除
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/history/toview/del")
     suspend fun deleteFromWatchLater(
@@ -1664,7 +1663,7 @@ interface BilibiliApi {
     ): SimpleApiResponse
 }
 
-//  [新增] Buvid SPI 响应模型 (用于获取正确的设备指纹)
+// Buvid SPI 响应模型 (用于获取正确的设备指纹)
 @kotlinx.serialization.Serializable
 data class BuvidSpiData(
     val b_3: String = "",  // buvid3
@@ -1677,7 +1676,7 @@ data class BuvidSpiResponse(
     val data: BuvidSpiData? = null
 )
 
-//  [新增] Buvid API
+// Buvid API
 interface BuvidApi {
     @GET("x/frontend/finger/spi")
     suspend fun getSpi(): BuvidSpiResponse
@@ -1690,14 +1689,14 @@ interface BuvidApi {
     ): SimpleApiResponse
 }
 
-//  [新增] 开屏/壁纸 API
+// 开屏/壁纸 API
 interface SplashApi {
     @GET("https://app.bilibili.com/x/v2/splash/list")
     suspend fun getSplashList(
         @QueryMap params: Map<String, String> // 包含 appkey, ts, sign 等
     ): com.android.bilix.app.data.model.response.SplashResponse
     
-    // [新增] 品牌开屏壁纸列表 (无广告，高质量)
+    // 品牌开屏壁纸列表 (无广告，高质量)
     @GET("https://app.bilibili.com/x/v2/splash/brand/list")
     suspend fun getSplashBrandList(
         @QueryMap params: Map<String, String>
@@ -1732,7 +1731,7 @@ interface SearchApi {
     @GET("x/web-interface/wbi/search/all/v2")
     suspend fun searchAll(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.SearchAllResponse
     
-    //  [修复] 分类搜索 - 支持排序和时长筛选
+    // 分类搜索 - 支持排序和时长筛选
     @Headers(
         "Origin: https://search.bilibili.com",
         "Referer: https://search.bilibili.com/"
@@ -1740,7 +1739,7 @@ interface SearchApi {
     @GET("x/web-interface/wbi/search/type")
     suspend fun search(@QueryMap params: Map<String, String>): SearchTypeResponse
     
-    //  [新增] UP主搜索 - 专用解析
+    // UP主搜索 - 专用解析
     @Headers(
         "Origin: https://search.bilibili.com",
         "Referer: https://search.bilibili.com/"
@@ -1748,7 +1747,7 @@ interface SearchApi {
     @GET("x/web-interface/wbi/search/type")
     suspend fun searchUp(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.SearchUpResponse
     
-    //  [新增] 番剧搜索 - search_type=media_bangumi
+    // 番剧搜索 - search_type=media_bangumi
     @Headers(
         "Origin: https://search.bilibili.com",
         "Referer: https://search.bilibili.com/"
@@ -1756,7 +1755,7 @@ interface SearchApi {
     @GET("x/web-interface/wbi/search/type")
     suspend fun searchBangumi(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.BangumiSearchResponse
 
-    //  [新增] 影视搜索 - search_type=media_ft
+    // 影视搜索 - search_type=media_ft
     @Headers(
         "Origin: https://search.bilibili.com",
         "Referer: https://search.bilibili.com/"
@@ -1764,7 +1763,7 @@ interface SearchApi {
     @GET("x/web-interface/wbi/search/type")
     suspend fun searchMediaFt(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.BangumiSearchResponse
     
-    //  [新增] 直播搜索 - search_type=live_room
+    // 直播搜索 - search_type=live_room
     @Headers(
         "Origin: https://search.bilibili.com",
         "Referer: https://search.bilibili.com/"
@@ -1779,7 +1778,7 @@ interface SearchApi {
     @GET("x/web-interface/wbi/search/type")
     suspend fun searchLiveUser(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.SearchLiveUserResponse
 
-    //  [新增] 专栏搜索 - search_type=article
+    // 专栏搜索 - search_type=article
     @Headers(
         "Origin: https://search.bilibili.com",
         "Referer: https://search.bilibili.com/"
@@ -1850,7 +1849,7 @@ interface ArticleApi {
     ): com.android.bilix.app.data.model.response.ArticleDetailResponse
 }
 
-//  [新增] 故事模式 (竖屏短视频) API
+// 故事模式 (竖屏短视频) API
 interface StoryApi {
     // 获取故事流 (竖屏短视频列表)
     @GET("x/v2/feed/index/story")
@@ -2013,7 +2012,7 @@ interface DynamicApi {
         @QueryMap params: Map<String, String>
     ): DynamicFeedResponse
 
-    //  [新增] 动态未读数（红点）轻量接口：只返回更新基线以上的新动态条数，
+    // 动态未读数（红点）轻量接口：只返回更新基线以上的新动态条数，
     //  供底部导航轮询使用，避免每次拉全量 feed。
     @GET("x/polymer/web-dynamic/v1/feed/all/update")
     suspend fun getDynamicUpdateCount(
@@ -2065,7 +2064,7 @@ interface DynamicApi {
         @Query("features") features: String = DYNAMIC_FEED_FEATURES
     ): TopicFeedResponse
     
-    //  [新增] 获取动态评论列表 (type=17 表示动态)
+    // 获取动态评论列表 (type=17 表示动态)
     @GET("x/v2/reply")
     suspend fun getDynamicReplies(
         @Query("oid") oid: Long,       // 动态 id_str (转为 Long)
@@ -2075,7 +2074,7 @@ interface DynamicApi {
         @Query("sort") sort: Int = 0   // 0=按时间, 1=按点赞
     ): ReplyResponse
     
-    //  [新增] 发表动态评论
+    // 发表动态评论
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("x/v2/reply/add")
     suspend fun addDynamicReply(
@@ -2085,7 +2084,7 @@ interface DynamicApi {
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
     
-    //  [修复] 点赞动态 - 使用新版 API
+    // 点赞动态 - 使用新版 API
     @retrofit2.http.POST("x/dynamic/feed/dyn/thumb")
     suspend fun likeDynamic(
         @Query("csrf") csrf: String,
@@ -2263,7 +2262,7 @@ interface DynamicApi {
     ): SimpleApiResponse
 }
 
-//  [新增] UP主空间 API
+// UP主空间 API
 interface SpaceApi {
     @retrofit2.http.Headers(
         "User-Agent: Mozilla/5.0 BiliDroid/8.43.0 (bbcallen@gmail.com) os/android model/android mobi_app/android build/8430300 channel/master innerVer/8430300 osVer/15 network/2",
@@ -2404,7 +2403,7 @@ interface SpaceApi {
         @Query("features") features: String = SPACE_DYNAMIC_FEATURES
     ): com.android.bilix.app.data.model.response.SpaceDynamicResponse
     
-    //  [New] Get User Audio List
+    // Get User Audio List
     @GET("https://api.bilibili.com/audio/music-service/web/song/upper")
     suspend fun getSpaceAudioList(
         @Query("uid") uid: Long,
@@ -2534,7 +2533,7 @@ fun buildSpaceLikedArchiveParams(
     }
 }
 
-//  [新增] 番剧/影视 API
+// 番剧/影视 API
 interface BangumiApi {
     @GET("pgc/season/episode/community")
     suspend fun getBangumiEpisodeCommunity(
@@ -2561,7 +2560,7 @@ interface BangumiApi {
     @GET("pgc/season/index/result")
     suspend fun getBangumiIndex(
         @Query("season_type") seasonType: Int,   // 1=番剧 2=电影 3=纪录片 4=国创 5=电视剧 7=综艺
-        @Query("st") st: Int,                    //  [修复] 必需参数，与 season_type 相同
+        @Query("st") st: Int,                    // 必需参数，与 season_type 相同
         @Query("page") page: Int = 1,
         @Query("pagesize") pageSize: Int = 20,
         @Query("order") order: Int = 3,          // 3=综合排序，2=播放量
@@ -2682,7 +2681,7 @@ interface BangumiApi {
         @retrofit2.http.Field("csrf") csrf: String,
     ): com.android.bilix.app.data.model.response.SimpleApiResponse
     
-    //  [新增] 我的追番列表
+    // 我的追番列表
     @GET("x/space/bangumi/follow/list")
     suspend fun getMyFollowBangumi(
         @Query("vmid") vmid: Long,          // 用户 mid (登录用户的 mid)
@@ -2803,7 +2802,7 @@ interface PassportApi {
         @retrofit2.http.FieldMap signedParams: Map<String, String>,
     ): QrAuthorizationResponse
     
-    // ==========  极验验证 + 手机号/密码登录 ==========
+    // 极验验证 + 手机号/密码登录
 
     /**
      * 国际冠字码列表。
@@ -2887,7 +2886,7 @@ interface PassportApi {
         @retrofit2.http.FieldMap params: @JvmSuppressWildcards Map<String, String>
     ): Response<LoginResponse>
 
-    // ========== 密码登录风控（安全中心手机验证） ==========
+    // 密码登录风控（安全中心手机验证）
 
     @GET("x/safecenter/user/info")
     suspend fun safeCenterGetInfo(
@@ -2917,7 +2916,7 @@ interface PassportApi {
         @retrofit2.http.FieldMap params: @JvmSuppressWildcards Map<String, String>
     ): Response<LoginResponse>
     
-    // ==========  TV 端登录 (获取 access_token 用于高画质视频) ==========
+    // TV 端登录 (获取 access_token 用于高画质视频)
     
     // HD 扫码申请与轮询使用查询参数签名。
     @retrofit2.http.POST("https://passport.bilibili.com/x/passport-tv-login/qrcode/auth_code")
@@ -2956,7 +2955,7 @@ interface PassportApi {
         @retrofit2.http.Header("Buvid") buvidHeader: String = "",
     ): QrAuthorizationResponse
 
-    //  [新增] TV 端刷新 Token
+    // TV 端刷新 Token
     @retrofit2.http.FormUrlEncoded
     @retrofit2.http.POST("https://passport.bilibili.com/x/passport-tv-login/h5/refresh")
     suspend fun refreshToken(
@@ -2964,7 +2963,7 @@ interface PassportApi {
     ): com.android.bilix.app.data.model.response.TvTokenRefreshResponse
 }
 
-// ==================== 音频 API ====================
+// 音频 API
 interface AudioApi {
     // 🎵 获取音频基本信息
     @GET("audio/music-service-c/web/song/info")
@@ -2987,7 +2986,7 @@ interface AudioApi {
     ): com.android.bilix.app.data.model.response.SongLyricResponse
 }
 
-// ==================== 私信 API (api.vc.bilibili.com) ====================
+// 私信 API (api.vc.bilibili.com)
 interface MessageApi {
     @GET("https://api.bilibili.com/x/relation/followings/search")
     suspend fun searchMessageContacts(
@@ -3549,11 +3548,11 @@ object NetworkModule {
             .addInterceptor(ResponseCompressionInterceptor)
             .protocols(resolveSharedNetworkProtocols())
             .proxySelector(buildAppProxySelector())
-            //  [新增] 超时配置，提高网络稳定性
+            // 超时配置，提高网络稳定性
             .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
             .writeTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            //  [性能优化] HTTP 磁盘缓存 - 32MB，减少重复请求；context 未就绪时跳过
+            // HTTP 磁盘缓存 - 32MB，减少重复请求；context 未就绪时跳过
             .apply {
                 resolveHttpCacheDirectory("okhttp_cache")?.let { dir ->
                     cache(okhttp3.Cache(
@@ -3562,13 +3561,13 @@ object NetworkModule {
                     ))
                 }
             }
-            //  [性能优化] 连接池优化 - 保持更多空闲连接
+            // 连接池优化 - 保持更多空闲连接
             .connectionPool(okhttp3.ConnectionPool(
                 maxIdleConnections = 10,
                 keepAliveDuration = 5,
                 timeUnit = java.util.concurrent.TimeUnit.MINUTES
             ))
-            //  [新增] 自动重试和重定向
+            // 自动重试和重定向
             .retryOnConnectionFailure(true)
             .followRedirects(true)
             .followSslRedirects(true)
@@ -3616,7 +3615,7 @@ object NetworkModule {
                     referer = "https://space.bilibili.com/$mid"
                 }
                 
-                //  [新增] 直播 API Referer 处理
+                // 直播 API Referer 处理
                 if (url.host == "api.live.bilibili.com") {
                     val roomId = url.queryParameter("room_id") ?: url.queryParameter("id")
                     referer = if (!roomId.isNullOrEmpty()) {
@@ -3626,12 +3625,12 @@ object NetworkModule {
                     }
                 }
                 
-                //  [修复] 弹幕 API 需要使用视频页面作为 Referer (解决 412 问题)
+                // 弹幕 API 需要使用视频页面作为 Referer (解决 412 问题)
                 if (url.encodedPath.contains("/dm/list.so") || url.encodedPath.contains("/x/v1/dm/")) {
                     referer = "https://www.bilibili.com/video/"
                 }
 
-                //  [修复] 动态接口使用动态页 Referer/Origin，降低 412 触发概率
+                // 动态接口使用动态页 Referer/Origin，降低 412 触发概率
                 val isDynamicEndpoint = url.encodedPath.contains("/x/polymer/web-dynamic/") ||
                     url.encodedPath.contains("/x/dynamic/")
                 if (isDynamicEndpoint) {
@@ -3791,7 +3790,7 @@ object NetworkModule {
         buildPlaybackOkHttpClient(okHttpClient)
     }
     
-    //  [新增] Guest OkHttpClient - 不带登录凭证，用于风控时的降级
+    // Guest OkHttpClient - 不带登录凭证，用于风控时的降级
     // 当登录用户遭遇风控 (-351) 时，可以尝试以游客身份获取视频
     val guestOkHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -3899,7 +3898,7 @@ object NetworkModule {
             .build()
     }
     
-    //  [新增] Guest API - 使用 guestOkHttpClient，用于风控降级
+    // Guest API - 使用 guestOkHttpClient，用于风控降级
     val guestApi: BilibiliApi by lazy {
         Retrofit.Builder().baseUrl("https://api.bilibili.com/").client(guestOkHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()
@@ -3956,42 +3955,42 @@ object NetworkModule {
             .create(BuvidApi::class.java)
     }
     
-    //  [新增] UP主空间 API
+    // UP主空间 API
     val spaceApi: SpaceApi by lazy {
         Retrofit.Builder().baseUrl("https://api.bilibili.com/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()
             .create(SpaceApi::class.java)
     }
     
-    //  [新增] 番剧/影视 API
+    // 番剧/影视 API
     val bangumiApi: BangumiApi by lazy {
         Retrofit.Builder().baseUrl("https://api.bilibili.com/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()
             .create(BangumiApi::class.java)
     }
     
-    //  [新增] 故事模式 (竖屏短视频) API - 使用 app.bilibili.com
+    // 故事模式 (竖屏短视频) API - 使用 app.bilibili.com
     val storyApi: StoryApi by lazy {
         Retrofit.Builder().baseUrl("https://app.bilibili.com/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()
             .create(StoryApi::class.java)
     }
     
-    //  [新增] 开屏/壁纸 API
+    // 开屏/壁纸 API
     val splashApi: SplashApi by lazy {
         Retrofit.Builder().baseUrl("https://app.bilibili.com/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()
             .create(SplashApi::class.java)
     }
     
-    //  [新增] 私信 API - 使用 api.vc.bilibili.com
+    // 私信 API - 使用 api.vc.bilibili.com
     val messageApi: MessageApi by lazy {
         Retrofit.Builder().baseUrl("https://api.vc.bilibili.com/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()
             .create(MessageApi::class.java)
     }
     
-    //  [新增] 音频 API - 使用 www.bilibili.com
+    // 音频 API - 使用 www.bilibili.com
     val audioApi: AudioApi by lazy {
         Retrofit.Builder().baseUrl("https://www.bilibili.com/").client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType())).build()

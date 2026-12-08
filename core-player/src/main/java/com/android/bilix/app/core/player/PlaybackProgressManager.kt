@@ -1,4 +1,3 @@
-// File: feature/video/controller/PlaybackProgressManager.kt
 package com.android.bilix.app.core.player
 
 import android.content.Context
@@ -52,7 +51,7 @@ class PlaybackProgressManager internal constructor(
     private var appContext: Context? = null
     private var prefs: SharedPreferences? = null
 
-    // [性能优化] 使用 ConcurrentHashMap 保障主线程在滑动渲染热路径上的无锁极速读取（O(1) Lock-free）
+    // 使用 ConcurrentHashMap 保障主线程在滑动渲染热路径上的无锁极速读取（O(1) Lock-free）
     private val memoryCache = java.util.concurrent.ConcurrentHashMap<String, ProgressEntry>()
 
     private fun effectiveAccountMid(): Long {

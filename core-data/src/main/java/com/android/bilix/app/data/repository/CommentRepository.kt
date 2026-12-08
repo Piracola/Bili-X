@@ -1153,7 +1153,7 @@ object CommentRepository {
     }
     
     /**
-     * [新增] 发送评论
+     * 发送评论
      * @param aid 视频 aid
      * @param message 评论内容
      * @param root 根评论 rpid（回复时需要）
@@ -1456,7 +1456,7 @@ object CommentRepository {
     }
     
     /**
-     * [新增] 点赞评论
+     * 点赞评论
      */
     suspend fun likeComment(aid: Long, rpid: Long, like: Boolean): Result<Unit> {
         return likeCommentForSubject(oid = aid, type = 1, rpid = rpid, like = like)
@@ -1495,7 +1495,7 @@ object CommentRepository {
     }
     
     /**
-     * [新增] 点踩评论
+     * 点踩评论
      */
     suspend fun hateComment(aid: Long, rpid: Long, hate: Boolean): Result<Unit> =
         hateCommentForSubject(oid = aid, type = 1, rpid = rpid, hate = hate)
@@ -1533,7 +1533,7 @@ object CommentRepository {
     }
     
     /**
-     * [新增] 删除评论
+     * 删除评论
      */
     suspend fun deleteComment(aid: Long, rpid: Long): Result<Unit> =
         deleteCommentForSubject(oid = aid, type = 1, rpid = rpid)
@@ -1617,7 +1617,7 @@ object CommentRepository {
     }
     
     /**
-     * [新增] 举报评论
+     * 举报评论
      * @param reason 举报原因: 0=其他, 1=垃圾广告, 2=色情, 3=刷屏, 4=引战, 5=剧透, 6=政治, 7=人身攻击
      */
     suspend fun reportComment(aid: Long, rpid: Long, reason: Int, content: String = ""): Result<Unit> =

@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/BangumiModels.kt
 package com.android.bilix.app.data.model.response
 
 import kotlinx.serialization.SerialName
@@ -6,7 +5,7 @@ import kotlinx.serialization.Serializable
 import com.android.bilix.app.core.util.IdUtils
 
 
-// ========== 番剧/影视响应模型 ==========
+// 番剧/影视响应模型
 
 /**
  * 番剧时间表响应
@@ -260,7 +259,7 @@ data class BangumiDetail(
     val episodes: List<BangumiEpisode>? = null,
     val seasons: List<SeasonInfo>? = null,      // 关联季度
     val areas: List<AreaInfo>? = null,          // 地区
-    val styles: List<String>? = null,           //  [修复] 风格是字符串数组，不是对象数组
+    val styles: List<String>? = null,           // 风格是字符串数组，不是对象数组
     val actors: String = "",                     // 演员/声优
     val staff: String = "",                      // 制作人员
     @SerialName("season_type")
@@ -569,7 +568,7 @@ enum class BangumiType(val value: Int, val label: String) {
     VARIETY(7, "综艺")
 }
 
-// ========== 番剧搜索响应 ==========
+// 番剧搜索响应
 
 /**
  * 番剧搜索响应
@@ -677,7 +676,7 @@ data class BangumiSearchEpisode(
     val badges: List<BangumiSearchBadge>? = null
 )
 
-// ========== 我的追番列表响应 ==========
+// 我的追番列表响应
 
 /**
  * 我的追番列表响应
@@ -737,7 +736,7 @@ data class FollowBangumiItem(
     val renewalTime: String? = null
 )
 
-// ========== 筛选条件 ==========
+// 筛选条件
 
 /**
  * 番剧筛选条件
@@ -826,7 +825,7 @@ data class BangumiFilter(
     }
 }
 
-// ========== 课堂 (PUGV) 响应与映射模型 ==========
+// 课堂 (PUGV) 响应与映射模型
 
 @Serializable
 data class PugvSeasonResponse(

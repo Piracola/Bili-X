@@ -83,7 +83,7 @@ class VideoCastPolicyTest {
         assertNull(extractTvCastPlayableUrl(emptyPayload))
     }
 
-    // --- Cast DASH video selection (legacy Chromecast compatibility) ---
+    // Cast DASH video selection (legacy Chromecast compatibility)
 
     @Test
     fun `selectCastDashVideo prefers AVC over HEVC at target quality for Chromecast 2 compatibility`() {
@@ -198,7 +198,7 @@ class VideoCastPolicyTest {
         assertEquals("https://cdn.example.com/video-low.m4s", selected.baseUrl)
     }
 
-    // --- Cast DASH audio selection (AAC/mp4a only, ignore dolby/flac) ---
+    // Cast DASH audio selection (AAC/mp4a only, ignore dolby/flac)
 
     @Test
     fun `selectCastDashAudio prefers AAC mp4a from normal dash audio tracks`() {
@@ -275,7 +275,7 @@ class VideoCastPolicyTest {
         assertNull(selected)
     }
 
-    // --- Cast DASH manifest availability ---
+    // Cast DASH manifest availability
 
     @Test
     fun `isCastDashManifestAvailable returns true when both playable video and AAC audio exist`() {

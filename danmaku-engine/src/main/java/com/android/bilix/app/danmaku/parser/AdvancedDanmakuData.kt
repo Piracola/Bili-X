@@ -50,7 +50,7 @@ data class AdvancedDanmakuData(
     val rotateZ: Float = 0f,
     val rotateY: Float = 0f,
 
-    // [新增] 高能弹幕计数动画属性
+    // 高能弹幕计数动画属性
     // 如果 maxCount > 1，渲染时会根据时间动态显示 "x1" -> "x{maxCount}" 的增长过程
     val maxCount: Int = 0,
     // 计数增长的持续时间 (毫秒)，在这段时间内数字从 1 涨到 maxCount

@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/HistoryModels.kt
 package com.android.bilix.app.data.model.response
 
 import kotlinx.serialization.Serializable
@@ -8,7 +7,7 @@ import kotlinx.serialization.Serializable
  * 从 ListModels.kt 拆分出来，提高代码可维护性
  */
 
-// --- 历史记录响应（支持游标分页）---
+// 历史记录响应（支持游标分页）
 @Serializable
 data class HistoryResponse(
     val code: Int = 0,
@@ -37,7 +36,7 @@ data class HistoryCursor(
     val ps: Int = 30
 )
 
-// --- 历史记录数据项 ---
+// 历史记录数据项
 @Serializable
 data class HistoryData(
     val title: String = "",

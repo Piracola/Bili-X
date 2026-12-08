@@ -681,7 +681,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         refreshCacheSize()
     }
 
-    // --- 功能方法 ---
+    // 功能方法
 
     // 同时获取缓存大小和详细统计
     fun refreshCacheSize() {

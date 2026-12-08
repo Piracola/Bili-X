@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
     replaceWith = ReplaceWith("Md3Typography")
 )
 val BiliTypography = Typography(
-    // === Headline 大标题 ===
+    // Headline 大标题
     headlineLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
@@ -42,7 +42,7 @@ val BiliTypography = Typography(
         letterSpacing = 0.35.sp
     ),
 
-    // === Title 标题 ===
+    // Title 标题
     titleLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
@@ -65,7 +65,7 @@ val BiliTypography = Typography(
         letterSpacing = (-0.24).sp
     ),
 
-    // === Body 正文 ===
+    // Body 正文
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
@@ -88,7 +88,7 @@ val BiliTypography = Typography(
         letterSpacing = (-0.08).sp
     ),
 
-    // === Label 标签/按钮 ===
+    // Label 标签/按钮
     labelLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,

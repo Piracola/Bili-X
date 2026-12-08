@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
  * 页面内容使用 AppContentColors / AppSurfaceTokens，主题构造由 Theme.kt 负责。
  * iOS 前缀保留历史命名；仅供固定色板、主题后备与明确的领域配色使用。
  */
-// --- B站核心品牌色 ---
+// B站核心品牌色
 val BiliPink = Color(0xFFFA7298)
 val BiliPinkDim = Color(0xFFE6688C) // 品牌深粉
 val BiliPinkLight = Color(0xFFFFEBF0) // 品牌浅粉
@@ -15,20 +15,20 @@ val BiliPinkLight = Color(0xFFFFEBF0) // 品牌浅粉
 // 经典蓝主题种子与后备色；最终主题色由主题配置决定。
 val iOSSystemBlue = Color(0xFF007AFF)
 
-// --- 经典浅色色板；页面表面使用 AppSurfaceTokens ---
+// 经典浅色色板；页面表面使用 AppSurfaceTokens
 val BiliBackground = Color(0xFFF1F2F3) // 经典淡灰
 val SurfaceCard = Color(0xFFFFFFFF)    // 经典纯白
 
-// --- 经典文字色板；页面文字使用 AppContentColors ---
+// 经典文字色板；页面文字使用 AppContentColors
 val TextPrimary = Color(0xFF18191C)   // 主要文字 (接近黑)
 val TextSecondary = Color(0xFF61666D) // 次要文字 (深灰)
 val TextTertiary = Color(0xFF9499A0)  // 辅助文字 (浅灰)
 
-// --- 基础色 ---
+// 基础色
 val White = Color(0xFFFFFFFF)
 val Black = Color(0xFF000000)
 
-// --- 深色色板；由主题构造或明确的深色领域表面使用 ---
+// 深色色板；由主题构造或明确的深色领域表面使用
 val DarkBackground = Color(0xFF0D0D0D)     // 深黑背景
 val DarkSurface = Color(0xFF1A1A1A)        // 卡片/表面颜色
 val DarkSurfaceVariant = Color(0xFF262626) // 次级表面 (分隔区域)
@@ -37,7 +37,7 @@ val TextPrimaryDark = Color(0xFFE8E8E8)    // 主要文字 (柔和白)
 val TextSecondaryDark = Color(0xFFB0B0B0)  // 次要文字 (中灰)
 val TextTertiaryDark = Color(0xFF707070)   // 辅助文字 (深灰)
 
-// --- 固定多彩色板；Miuix 入口图标与用户自定义色板按各自策略取色 ---
+// 固定多彩色板；Miuix 入口图标与用户自定义色板按各自策略取色
 val iOSPink = Color(0xFFFF2D55)      // 粉色
 val iOSYellow = Color(0xFFFFD60A)    // 黄色
 val iOSOrange = Color(0xFFFF9500)    // 橙色
@@ -49,7 +49,7 @@ val iOSRed = Color(0xFFFF3B30)       // iOS 系统红色
 val iOSCoral = Color(0xFFFF6B6B)     // 珊瑚红
 val iOSLightBlue = Color(0xFF64D2FF) // 浅蓝色
 
-// --- 固定浅色灰阶；功能组件的文字、边框与表面仍从当前主题取色 ---
+// 固定浅色灰阶；功能组件的文字、边框与表面仍从当前主题取色
 val iOSSystemGray = Color(0xFF8E8E93)   // 中灰 (次要文字、图标)
 val iOSSystemGray2 = Color(0xFFAEAEB2)  // 浅中灰
 val iOSSystemGray3 = Color(0xFFC7C7CC)  // 浅灰 (边框、分隔线)
@@ -65,7 +65,7 @@ val iOSSystemGray4Dark = Color(0xFF3A3A3C)
 val iOSSystemGray5Dark = Color(0xFF2C2C2E)
 val iOSSystemGray6Dark = Color(0xFF1C1C1E)
 
-// --- 预设主题种子；索引用于已保存的用户设置，顺序保持稳定 ---
+// 预设主题种子；索引用于已保存的用户设置，顺序保持稳定
 val ThemeColors = listOf(
     Color(0xFF007AFF),  // 0: iOS 蓝色 (默认)
     Color(0xFFFA7298),  // 1: 樱花粉 (BiliPink)
@@ -126,7 +126,7 @@ val ThemeColorNames = listOf(
 fun normalizeThemeColorIndex(index: Int): Int =
     index.coerceIn(0, ThemeColors.lastIndex)
 
-//  --- 底栏项目可选颜色调色板 ---
+// 底栏项目可选颜色调色板
 /**
  * 底栏项目可选的颜色调色板
  * 用户可以为每个底栏项目选择其中一种颜色

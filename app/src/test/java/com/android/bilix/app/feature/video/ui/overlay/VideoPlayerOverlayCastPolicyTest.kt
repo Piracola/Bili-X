@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 class VideoPlayerOverlayCastPolicyTest {
 
-    // --- cast dialog dismissal timing ---
+    // cast dialog dismissal timing
 
     @Test
     fun shouldDismissCastDialogImmediatelyOnUrlFailure() {
@@ -28,7 +28,7 @@ class VideoPlayerOverlayCastPolicyTest {
         assertFalse(shouldDismissCastDialogOnUrlFailure("http://127.0.0.1:8901/proxy"))
     }
 
-    // --- effective progress resolution with plugin state ---
+    // effective progress resolution with plugin state
 
     @Test
     fun effectiveProgressUsesLocalWhenPluginIsNull() {
@@ -60,7 +60,7 @@ class VideoPlayerOverlayCastPolicyTest {
         assertEquals(20000L, result.buffered)
     }
 
-    // --- effective playing state resolution ---
+    // effective playing state resolution
 
     @Test
     fun effectivePlayingUsesLocalWhenPluginNull() {
@@ -81,7 +81,7 @@ class VideoPlayerOverlayCastPolicyTest {
         assertFalse(resolveEffectivePlayingState(localIsPlaying = true, pluginState = active))
     }
 
-    // --- shouldActivatePluginPlaybackAfterCast ---
+    // shouldActivatePluginPlaybackAfterCast
 
     @Test
     fun activatesPluginPlaybackWhenCastPlaybackIsActive() {
@@ -95,7 +95,7 @@ class VideoPlayerOverlayCastPolicyTest {
         assertFalse(shouldActivatePluginPlaybackAfterCast(state))
     }
 
-    // --- CastMediaSourceSignature ---
+    // CastMediaSourceSignature
 
     @Test
     fun `CastMediaSourceSignature changes when quality changes`() {
@@ -114,7 +114,7 @@ class VideoPlayerOverlayCastPolicyTest {
         assertNotEquals(sig1, sig2)
     }
 
-    // --- shouldReloadActiveCastAfterMediaSourceChange ---
+    // shouldReloadActiveCastAfterMediaSourceChange
 
     @Test
     fun `shouldReloadActiveCast returns true when plugin route state and signature differ`() {
@@ -218,7 +218,7 @@ class VideoPlayerOverlayCastPolicyTest {
         )
     }
 
-    // --- resolveCastDashDurationMs ---
+    // resolveCastDashDurationMs
 
     @Test
     fun `resolveCastDashDurationMs prefers timelength in ms over dash duration`() {

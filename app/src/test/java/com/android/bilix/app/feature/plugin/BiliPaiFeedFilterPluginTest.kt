@@ -82,7 +82,7 @@ class BiliPaiFeedFilterPluginTest {
             ?.let { Regex(it, RegexOption.IGNORE_CASE) }
     )
 
-    // ==================== 基础规则 ====================
+    // 基础规则
 
     @Test
     fun `default config shows everything`() {
@@ -148,7 +148,7 @@ class BiliPaiFeedFilterPluginTest {
         assertTrue(show(cfg, video(tname = "音乐区")))
     }
 
-    // ==================== 已关注豁免 ====================
+    // 已关注豁免
 
     @Test
     fun `followed videos exempt in recommend feed`() {
@@ -173,7 +173,7 @@ class BiliPaiFeedFilterPluginTest {
         assertFalse(show(cfg, video(duration = 10, isFollowed = true), kind = FeedKind.HOME_POPULAR))
     }
 
-    // ==================== 按来源开关 ====================
+    // 按来源开关
 
     @Test
     fun `hot feed filtered only when applyToHotVideos on`() {
@@ -202,7 +202,7 @@ class BiliPaiFeedFilterPluginTest {
         assertFalse(show(cfgOn, video(duration = 10), kind = FeedKind.HOME_RANK))
     }
 
-    // ==================== 启动等待(插件标识一致性) ====================
+    // 启动等待(插件标识一致性)
 
     @Test
     fun `plugin id matches the startup await constant`() {
@@ -212,7 +212,7 @@ class BiliPaiFeedFilterPluginTest {
         assertEquals(BuiltinPluginIds.FEED_FILTER, BiliPaiFeedFilterPlugin().id)
     }
 
-    // ==================== 工具函数 ====================
+    // 工具函数
 
     @Test
     fun `parseBanWordToRegex joins lines with pipe`() {

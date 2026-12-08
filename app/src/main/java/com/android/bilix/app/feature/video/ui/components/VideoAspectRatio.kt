@@ -23,7 +23,6 @@ import com.android.bilix.app.feature.anime4k.gl.Anime4KDisplayScaleMode
 import kotlin.math.roundToInt
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
-//  已改用 AppContentColors.accent()
 
 /**
  * 视频比例枚举

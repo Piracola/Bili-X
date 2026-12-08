@@ -1781,7 +1781,7 @@ private fun PlaybackInteractionSettingsSection(
     }
 
     AppPreferenceGroup {
-        // --- Click to Play ---
+        // Click to Play
         val clickToPlayEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getClickToPlay(context) }.collectAsStateWithLifecycle(initialValue = true)
 
             if (playbackControls) {

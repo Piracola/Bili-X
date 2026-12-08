@@ -96,8 +96,8 @@ class ThemeColorSchemeCompletenessTest {
         assertTrue(monotonic, "$label surfaceContainer 五级必须单调递进,实际=$lightOrder")
     }
 
-    // --- iOS 静态方案 ---
-    // --- 自定义种子 MD3 方案(运行时走 createBiliPaiStyleColorScheme → MaterialKolor HCT) ---
+    // iOS 静态方案
+    // 自定义种子 MD3 方案(运行时走 createBiliPaiStyleColorScheme → MaterialKolor HCT)
 
     @Test
     fun `custom seed md3 light scheme explicitly sets all roles`() {
@@ -154,7 +154,7 @@ class ThemeColorSchemeCompletenessTest {
         assertEquals(Color.Black, scheme.scrim)
     }
 
-    // --- materialkolor 动态路径 ---
+    // materialkolor 动态路径
 
     @Test
     fun `materialkolor dynamic scheme generates all roles for light and dark`() {

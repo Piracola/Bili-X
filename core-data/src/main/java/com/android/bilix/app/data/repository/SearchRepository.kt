@@ -70,7 +70,7 @@ object SearchRepository {
     private val navApi = NetworkModule.api
     private val WBI_INVALID_CODES = setOf(-352, -403, -412)
 
-    //  [新增] 搜索分页信息
+    // 搜索分页信息
     data class SearchPageInfo(
         val currentPage: Int,
         val totalPages: Int,
@@ -434,7 +434,7 @@ object SearchRepository {
         }
     }
     
-    //  [新增] 番剧搜索
+    // 番剧搜索
     suspend fun searchBangumi(
         keyword: String,
         page: Int = 1
@@ -480,7 +480,7 @@ object SearchRepository {
         }
     }
 
-    //  [新增] 影视搜索
+    // 影视搜索
     suspend fun searchMediaFt(
         keyword: String,
         page: Int = 1
@@ -527,7 +527,7 @@ object SearchRepository {
         }
     }
     
-    //  [新增] 直播搜索
+    // 直播搜索
     suspend fun searchLive(
         keyword: String,
         page: Int = 1,

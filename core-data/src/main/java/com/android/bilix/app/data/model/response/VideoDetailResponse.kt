@@ -54,7 +54,7 @@ data class ViewInfo(
     @SerialName("is_stein_gate")
     val isSteinGate: Int = 0,
     val dimension: Dimension? = null,  //  视频尺寸信息
-    val ugc_season: UgcSeason? = null,  //  [新增] 视频合集信息
+    val ugc_season: UgcSeason? = null,  // 视频合集信息
     val copyright: Int = 1,  //  1=原创,2=转载,0=历史脏数据(按原创处理)
     val staff: List<VideoStaff> = emptyList(),
     val rights: VideoDetailRights = VideoDetailRights(),
@@ -219,7 +219,7 @@ data class VideoTagCount(
     val atten: Int = 0
 )
 
-//  [新增] 视频合集 (UGC Season) 数据结构
+// 视频合集 (UGC Season) 数据结构
 @Serializable
 data class UgcSeason(
     val id: Long = 0,

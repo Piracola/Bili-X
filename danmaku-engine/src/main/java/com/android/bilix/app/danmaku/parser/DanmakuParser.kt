@@ -1,4 +1,3 @@
-// 文件路径: danmaku-engine/.../danmaku/parser/DanmakuParser.kt(自 app 抽取,共享引擎)
 package com.android.bilix.app.danmaku.parser
 
 import android.util.Log
@@ -26,7 +25,7 @@ object DanmakuParser {
     private const val TAG = "DanmakuParser"
     
     /**
-     *  [新增] 解析 Protobuf 弹幕数据 (推荐)
+     * 解析 Protobuf 弹幕数据 (推荐)
      * 
      * @param segments Protobuf 分段数据列表
      * @return ParsedDanmaku (标准弹幕 + 高级弹幕)

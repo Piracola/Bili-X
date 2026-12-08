@@ -127,7 +127,7 @@ object ExternalPlaylistRepository {
             .build()
     }
 
-    // ---------------------------------------------------------------- 输入解析
+    // 输入解析
 
     /** 从分享链接或纯数字 id 解析 (来源, 歌单 id)；来源无法识别时返回 null。 */
     fun parsePlaylistInput(input: String): Pair<Source, String>? {
@@ -158,7 +158,7 @@ object ExternalPlaylistRepository {
         return null
     }
 
-    // ---------------------------------------------------------------- 歌单拉取
+    // 歌单拉取
 
     suspend fun fetchPlaylist(
         source: Source,
@@ -425,7 +425,7 @@ object ExternalPlaylistRepository {
         )
     }
 
-    // ---------------------------------------------------------------- B站匹配
+    // B站匹配
 
     /**
      * 在 B 站搜索一首歌并返回最佳匹配。

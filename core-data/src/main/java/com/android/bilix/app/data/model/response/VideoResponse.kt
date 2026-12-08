@@ -10,7 +10,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.net.URI
 
-// --- 播放地址 Response (参考 PiliPala url.dart) ---
+// 播放地址 Response (参考 PiliPala url.dart)
 @Serializable
 data class PlayUrlResponse(
     val code: Int = 0,
@@ -40,7 +40,7 @@ data class PlayUrlData(
     @SerialName("last_play_cid")
     val lastPlayCid: Long? = null,
     
-    // [New] AI Original Sound Translation
+    // AI Original Sound Translation
     @SerialName("cur_language")
     val curLanguage: String? = null,
     @SerialName("dolby_type")

@@ -143,9 +143,7 @@ internal fun Modifier.appPreferenceValueTextModifier(): Modifier = layout { meas
     }
 }
 
-// ═══════════════════════════════════════════════════
 //  Common iOS List Components (Reused across Settings, Profile, etc.)
-// ═══════════════════════════════════════════════════
 
 data class AdaptiveListComponentVisualSpec(
     val sectionStartPaddingDp: Int,

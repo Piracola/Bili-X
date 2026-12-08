@@ -3,7 +3,7 @@ package com.android.bilix.app.data.model.response
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// ========== 极验验证相关 ==========
+// 极验验证相关
 
 @Serializable
 data class CaptchaResponse(
@@ -31,7 +31,7 @@ data class TencentData(
     val appid: String = ""
 )
 
-// ========== 国际冠字码（短信登录） ==========
+// 国际冠字码（短信登录）
 // docs: passport.bilibili.com/web/generic/country/list
 // cid 使用条目 id；country_id 为拨号区号字符串。
 
@@ -56,7 +56,7 @@ data class PassportCountryItem(
     val countryId: String = "",
 )
 
-// ========== 短信验证码相关 ==========
+// 短信验证码相关
 
 @Serializable
 data class SmsCodeResponse(
@@ -77,7 +77,7 @@ data class SmsCodeData(
     val recaptchaUrl: String = "",
 )
 
-// ========== RSA 密钥相关 ==========
+// RSA 密钥相关
 
 @Serializable
 data class WebKeyResponse(
@@ -92,7 +92,7 @@ data class WebKeyData(
     val key: String = ""    // RSA 公钥
 )
 
-// ========== 登录响应 ==========
+// 登录响应
 
 @Serializable
 data class LoginResponse(
@@ -139,7 +139,7 @@ data class CookieItem(
     val expires: Long = 0
 )
 
-// ========== 密码登录风控（安全中心） ==========
+// 密码登录风控（安全中心）
 
 @Serializable
 data class SafeCenterInfoResponse(

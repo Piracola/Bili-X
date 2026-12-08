@@ -1,4 +1,3 @@
-// 文件路径: test/.../DanmakuCloudRuleSyncPolicyTest.kt
 package com.android.bilix.app.feature.video.danmaku
 
 import com.android.bilix.app.data.repository.DanmakuCloudFilterRule

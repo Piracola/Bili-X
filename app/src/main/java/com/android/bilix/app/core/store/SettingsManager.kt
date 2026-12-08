@@ -3074,7 +3074,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 触感反馈 ---
+    // 触感反馈
     fun getHapticFeedbackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HAPTIC_FEEDBACK_ENABLED] ?: true } // 默认开启
         .distinctUntilChanged()
@@ -3142,7 +3142,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("show_continue_part_notice", value).apply()
     }
 
-    // --- 手势灵敏度 (0.5 ~ 2.0, 默认 1.0) ---
+    // 手势灵敏度 (0.5 ~ 2.0, 默认 1.0)
     fun getGestureSensitivity(context: Context): Flow<Float> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_GESTURE_SENSITIVITY] ?: 1.0f }
 
@@ -3179,7 +3179,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 双击跳转秒数 ---
+    // 双击跳转秒数
     fun getDoubleTapSeekEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_DOUBLE_TAP_SEEK_ENABLED] ?: false } // 新用户默认关闭，已保存用户不受影响
 
@@ -3530,7 +3530,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getPreferredPlayerVolumeSync(context: Context): Float =
         PlayerSettingsStore.getPreferredPlayerVolumeSync(context)
 
-    // --- 主题色索引 (默认 0 = 经典蓝) ---
+    // 主题色索引 (默认 0 = 经典蓝)
     fun getThemeColorIndex(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> normalizeThemeColorIndex(preferences[KEY_THEME_COLOR_INDEX] ?: 0) }
 
@@ -3561,7 +3561,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 网格列数 ---
+    // 网格列数
     fun getGridColumnCount(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_GRID_COLUMN_COUNT] ?: 0 }
 
@@ -3676,7 +3676,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 卡片进场动画开关 ---
+    // 卡片进场动画开关
     fun getCardAnimationEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_CARD_ANIMATION_ENABLED] ?: false }  // 默认关闭
 
@@ -3836,7 +3836,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 界面入场动画 master 开关(全 App 统一入场动效) ---
+    // 界面入场动画 master 开关(全 App 统一入场动效)
     fun getGlobalDragFeedbackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_GLOBAL_DRAG_FEEDBACK_ENABLED] ?: true }
         .distinctUntilChanged()
@@ -3956,7 +3956,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 视频卡片统计信息贴封面 ---
+    // 视频卡片统计信息贴封面
     internal fun getVideoStatsOnCoverPreference(context: Context): Flow<Boolean?> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] }
 
@@ -4264,7 +4264,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 应用图标 ---
+    // 应用图标
     fun getAppIcon(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> normalizeAppIconKey(preferences[KEY_APP_ICON]) }
 
@@ -4293,7 +4293,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
     
-    // --- 开屏壁纸 ---
+    // 开屏壁纸
     fun getSplashWallpaperUri(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SPLASH_WALLPAPER_URI] ?: "" }
 
@@ -4483,7 +4483,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return resolveAppIconAppearance(storedValue)
     }
 
-    // --- 底部栏样式 ---
+    // 底部栏样式
     fun getBottomBarFloating(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BOTTOM_BAR_FLOATING] ?: false }
 
@@ -4576,7 +4576,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_SHARE_INCLUDE_DEVICE_DEBUG] = value }
     }
     
-    // --- 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
+    // 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
     fun getBottomBarLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BOTTOM_BAR_LABEL_MODE] ?: 0 }  // 默认图标+文字
 
@@ -4584,7 +4584,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_BOTTOM_BAR_LABEL_MODE] = value }
     }
 
-    // --- 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字) ---
+    // 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
     fun getTopTabLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_TOP_TAB_LABEL_MODE] ?: TopTabLabelMode.TEXT_ONLY }
 
@@ -4653,7 +4653,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 顶部标签顺序配置 ---
+    // 顶部标签顺序配置
     fun getTopTabOrder(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
         val orderString = prefs[KEY_TOP_TAB_ORDER] ?: DEFAULT_TOP_TAB_ORDER
         orderString.split(",").filter { it.isNotBlank() }
@@ -4672,7 +4672,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 顶部标签可见项配置 ---
+    // 顶部标签可见项配置
     fun getTopTabVisibleTabs(context: Context): Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->
         val tabsString = prefs[KEY_TOP_TAB_VISIBLE_TABS] ?: DEFAULT_TOP_TAB_VISIBLE
         tabsString.split(",").filter { it.isNotBlank() }.toSet()
@@ -4852,7 +4852,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 搜索框模糊效果 ---
+    // 搜索框模糊效果
     fun getHeaderBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
             val mode = resolveHomeHeaderBlurModePreference(
@@ -4984,7 +4984,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
     
-    // --- 底栏模糊效果 ---
+    // 底栏模糊效果
     fun getBottomBarBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] ?: false }
         .distinctUntilChanged()
@@ -5121,7 +5121,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // --- 模糊强度 (THIN, THICK, APPLE_DOCK) ---
+    // 模糊强度 (THIN, THICK, APPLE_DOCK)
     fun getBlurIntensity(context: Context): Flow<BlurIntensity> = context.settingsDataStore.data
         .map { preferences ->
             when (preferences[KEY_BLUR_INTENSITY]) {
@@ -8366,7 +8366,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return DataSaverState.get(context).active.value
     }
     
-    // --- 底栏顺序配置 ---
+    // 底栏顺序配置
     // 默认顺序: HOME,DYNAMIC,HISTORY,PROFILE
     fun getBottomBarOrder(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
         val orderString = prefs[KEY_BOTTOM_BAR_ORDER] ?: DEFAULT_BOTTOM_BAR_ORDER
@@ -8386,7 +8386,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // --- 底栏可见项配置 ---
+    // 底栏可见项配置
     // 默认可见: HOME,DYNAMIC,HISTORY,PROFILE
     // 可选项: HOME,DYNAMIC,HISTORY,PROFILE,FAVORITE,LIVE,WATCHLATER
     fun getBottomBarVisibleTabs(context: Context): Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->

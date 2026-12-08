@@ -34,7 +34,7 @@ data class SplashItem(
     @SerialName("schema_title") val schemaTitle: String = ""
 )
 
-// [新增] 品牌开屏壁纸响应 (无广告)
+// 品牌开屏壁纸响应 (无广告)
 @Serializable
 data class SplashBrandResponse(
     val code: Int = 0,

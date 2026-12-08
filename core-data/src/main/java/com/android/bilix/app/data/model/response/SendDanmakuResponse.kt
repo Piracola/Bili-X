@@ -1,4 +1,3 @@
-// 文件路径: data/model/response/SendDanmakuResponse.kt
 package com.android.bilix.app.data.model.response
 
 import kotlinx.serialization.SerialName

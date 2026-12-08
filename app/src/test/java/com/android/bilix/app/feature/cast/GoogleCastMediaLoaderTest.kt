@@ -169,7 +169,7 @@ class GoogleCastMediaLoaderTest {
         assertEquals("Bili X Video", policy.title)
     }
 
-    // --- session wait policy ---
+    // session wait policy
 
     @Test
     fun `shouldContinueWaiting with no session and no remote client within timeout`() {
