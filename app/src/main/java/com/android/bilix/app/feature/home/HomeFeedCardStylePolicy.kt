@@ -31,6 +31,12 @@ internal const val HOME_FEED_FULL_COVER_ASPECT_RATIO = 16f / 9f
 /** @deprecated 使用 [HOME_FEED_FULL_COVER_ASPECT_RATIO] */
 internal const val HOME_FEED_CURRENT_COVER_ASPECT_RATIO = HOME_FEED_FULL_COVER_ASPECT_RATIO
 
+/** 官方 B 站 App 首页推荐流封面框，实测约 1.47:1，这里取 3:2 对齐。 */
+internal const val HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO = 3f / 2f
+
+/** 官方 B 站 App 首页的网格外边距与卡间距，实测约 3.6dp。 */
+internal const val HOME_FEED_FEED_GRID_SPACING_DP = 4
+
 internal fun resolveHomeFeedCoverContentScale(coverAspectRatio: Float): ContentScale =
     if (coverAspectRatio == HOME_FEED_FULL_COVER_ASPECT_RATIO) ContentScale.Fit else ContentScale.Crop
 
@@ -55,8 +61,10 @@ internal fun resolveHomeFeedCardLayout(
     gridColumns: Int = 2,
     widthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     nativeMiuix: Boolean = false,
+    gridSpacingDpOverride: Int? = null,
+    feedCoverAspectRatioOverride: Float? = null,
 ): HomeFeedCardLayout {
-    val coverAspectRatio = resolveHomeFeedCoverAspectRatio(
+    val coverAspectRatio = feedCoverAspectRatioOverride ?: resolveHomeFeedCoverAspectRatio(
         style = style,
         gridColumns = gridColumns,
         widthSizeClass = widthSizeClass,
@@ -66,9 +74,9 @@ internal fun resolveHomeFeedCardLayout(
         gridColumns = gridColumns,
         widthSizeClass = widthSizeClass,
     )
-    // 网格采用应用的 4dp 间距刻度。原生 Miuix 的外边距和卡间距统一，
-    // 其他样式保留既有紧凑网格。
-    val gridSpacingDp = if (nativeMiuix) 8 else 6
+    // 首页网格按官方 B 站收紧间距时传 [gridSpacingDpOverride]，其余页面保留既有紧凑网格。
+    // 原生 Miuix 的外边距和卡间距统一为 8dp，但首页覆盖优先。
+    val gridSpacingDp = gridSpacingDpOverride ?: if (nativeMiuix) 8 else 6
     return HomeFeedCardLayout(
         coverAspectRatio = coverAspectRatio,
         outerPaddingDp = gridSpacingDp,
@@ -85,7 +93,8 @@ internal fun resolveHomeFeedCardLayout(
 /**
  * 手机窄屏首页网格的默认卡片层级。
  *
- * 只改变窄屏首页推荐网格；用同一结果渲染占位和实际卡片。
+ * 只改变窄屏首页推荐网格的信息层级；封面比例与网格间距由
+ * [resolveHomeFeedCardLayout] 的首页覆盖参数统一决定。
  */
 internal fun resolvePhoneHomeFeedCardLayout(
     category: HomeCategory,
