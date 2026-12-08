@@ -1,4 +1,3 @@
-// 文件路径: test/.../ViewPointSegmentBarPolicyTest.kt
 package com.android.bilix.app.feature.video.ui.overlay
 
 import com.android.bilix.app.data.model.response.ViewPoint
