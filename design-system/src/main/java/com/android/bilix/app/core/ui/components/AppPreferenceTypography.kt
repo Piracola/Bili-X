@@ -75,12 +75,18 @@ internal const val APP_PREFERENCE_ITEM_SUBTITLE_LINE_HEIGHT_SP = 15
 internal const val APP_PREFERENCE_TITLE_SUBTITLE_GAP_DP = 2
 
 /**
- * 分组标题：18sp。比设置项标题(16sp)大一档；页面顶栏标题取 theme 的 titleLarge(22sp)，
- * 18sp 仍在它之下，层级不破，也不会再出现“分组标题比设置项标题还小”。
+ * 分组标题：17sp / 行高 21sp。比设置项标题(16sp)大一档；页面顶栏标题取 theme 的 titleLarge(22sp)，
+ * 17sp 仍在它之下，层级不破，也不会再出现“分组标题比设置项标题还小”。
  * 字重沿用主题字阶（受 AppFontWeightPreset 全局字重档位控制），不在这里写死。
  */
-internal const val APP_PREFERENCE_SECTION_TITLE_SIZE_SP = 18
-internal const val APP_PREFERENCE_SECTION_TITLE_LINE_HEIGHT_SP = 22
+internal const val APP_PREFERENCE_SECTION_TITLE_SIZE_SP = 17
+internal const val APP_PREFERENCE_SECTION_TITLE_LINE_HEIGHT_SP = 21
+
+/**
+ * 设置分组的水平外边距：分组卡片与列表左右边缘之间的距离。
+ * 分组标题与设置项图标对齐要靠它参与计算，不要再写第二份 16dp。
+ */
+internal const val APP_PREFERENCE_GROUP_HORIZONTAL_MARGIN_DP = 16
 
 /** 左侧图标与文字列的固定间距；所有设置行共用，不再逐页写 10/12/16。 */
 val AppPreferenceIconTextGap = 14.dp

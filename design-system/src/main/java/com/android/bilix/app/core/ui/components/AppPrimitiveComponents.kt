@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.core.animateDpAsState
@@ -879,6 +880,7 @@ fun AppDropdownMenu(
             Column(
                 modifier = Modifier
                     .widthIn(max = 288.dp)
+                    .width(IntrinsicSize.Max)
                     .verticalScroll(scrollState)
                     .padding(vertical = if (com.android.bilix.app.core.ui.isMiuixNonGlassEnabled()) {
                         DropdownDefaults.FirstLastVerticalPadding - DropdownDefaults.MiddleVerticalPadding

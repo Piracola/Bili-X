@@ -23,8 +23,13 @@ import androidx.compose.ui.unit.dp
  * The first migration phase delegates to the proven adaptive renderers so callers can move
  * away from historical IOS* names without changing layout, interaction, or persistence.
  */
+/**
+ * 分组标题。默认缩进落在设置行图标左缘（卡片外边距 + 行内容内边距）；
+ * 页面若自己给卡片加了水平内边距、或外层已按图标位置留白，用 [startPaddingDp] 传本地缩进。
+ */
 @Composable
-fun AppPreferenceSectionTitle(title: String) = AdaptivePreferenceSectionTitleRenderer(title)
+fun AppPreferenceSectionTitle(title: String, startPaddingDp: Int? = null) =
+    AdaptivePreferenceSectionTitleRenderer(title, startPaddingDp = startPaddingDp)
 
 enum class AppPreferenceGroupPresentation {
     CARD,

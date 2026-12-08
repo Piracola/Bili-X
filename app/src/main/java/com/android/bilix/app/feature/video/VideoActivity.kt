@@ -382,13 +382,12 @@ open class VideoActivity : FragmentActivity() {
                 ) {
                 // VideoDetailScreen handles its own UI state and player initialization
                 // 独立播放窗口同样装配同窗玻璃菜单宿主：玻璃态的播放器菜单不再降级到
-                // Miuix 独立窗口弹窗在视频面上空采样 backdrop；关闭玻璃时不提供
-                // presenter，原生 Miuix / MD3 菜单路径保持不变。
+                // Miuix 独立窗口弹窗在视频面上空采样 backdrop。可用性只随设备能力，
+                // 主题「玻璃」关闭时菜单仍走玻璃宿主，SDK < 33 才退回原生菜单。
                 com.android.bilix.app.core.ui.popup.AppGlassPopupHost(
-                    glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
-                        com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(
-                            android.os.Build.VERSION.SDK_INT,
-                        ),
+                    glassAvailable = com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(
+                        android.os.Build.VERSION.SDK_INT,
+                    ),
                     tuning = com.android.bilix.app.feature.home.components.LocalLiquidGlassRenderConfig.current.tuning,
                 ) {
                 com.android.bilix.app.feature.nearby.NearbyHandoffHost(

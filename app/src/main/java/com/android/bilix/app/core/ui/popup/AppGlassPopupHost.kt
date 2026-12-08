@@ -367,8 +367,8 @@ internal class PopupMorphState {
  *
  * 玻璃卡片必须与页面内容同窗渲染（miuix-blur 的 Backdrop 图层不能跨平台窗口读取），
  * 页面内容只录制一次供屏幕与玻璃重放，弹窗是采样源之外的兄弟层。
- * 宿主仅在液态玻璃可用时装配；玻璃关闭时不提供 presenter，
- * 单选条目保持 Miuix 滚轮 / MD3 菜单 / 居中弹窗的原生路径不变。
+ * [glassAvailable] 只表示设备能力（SDK ≥ 33 才有模糊宿主），不再叠加主题「玻璃」开关：
+ * 弹窗与菜单的玻璃属于弹层自身的视觉，主题关闭时仍保持，SDK < 33 才退回 Miuix 原生路径。
  *
  * [bottomInset] 为覆盖在页面底部的导航栏高度，弹窗与手势拦截区都让出该区域。
  */
@@ -456,6 +456,7 @@ private fun AppGlassPopupContentHost(
     }
     SideEffect { if (parentExiting) controller.dismissWithParent() }
     val hostView = LocalView.current
+    // 菜单与同事主用同一个可用性判定：玻璃弹窗只随设备能力，不随主题「玻璃」开关。
     val menuPresenter = if (!glassAvailable) null else remember(controller, hostView) {
         object : AppGlassMenuPresenter {
             override val ownerView = hostView

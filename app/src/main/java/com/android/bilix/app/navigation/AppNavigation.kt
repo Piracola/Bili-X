@@ -3700,8 +3700,10 @@ fun AppNavigation(
                 }
             }
             com.android.bilix.app.core.ui.popup.AppGlassPopupHost(
-                glassAvailable = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
-                    com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+                // 弹窗玻璃只随设备能力，不随主题「玻璃」开关；SDK < 33 没有模糊宿主时自然退回原生。
+                glassAvailable = com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(
+                    android.os.Build.VERSION.SDK_INT,
+                ),
                 tuning = liquidGlassRenderConfig.tuning,
             ) {
             val imagePreviewPageMotion = remember { ImagePreviewPageMotion() }

@@ -192,11 +192,16 @@ data class AdaptiveListVisualCapabilities(
     val showExplicitActionChevron: Boolean,
 )
 
+/** 行内容相对卡片内容起点的水平内边距；图标与分组标题的对齐都以此为准。 */
+private const val ROW_INSIDE_HORIZONTAL_PADDING_DP = 16
+
 internal fun resolveAdaptiveListComponentVisualSpec(): AdaptiveListComponentVisualSpec {
     val chromeTokens = AppNativeChromeTokens
     val compactChrome = AppCompactCapsuleChrome
     return AdaptiveListComponentVisualSpec(
-        sectionStartPaddingDp = chromeTokens.denseHorizontalSpacingDp,
+        // 分组标题要对齐下方设置项图标的左边缘，而不是卡片背景的内边距边缘：
+        // 图标位于「卡片外边距 + 行内容内边距」处，标题必须复现同一个缩进。
+        sectionStartPaddingDp = APP_PREFERENCE_GROUP_HORIZONTAL_MARGIN_DP + ROW_INSIDE_HORIZONTAL_PADDING_DP,
         groupCornerRadiusDp = 16,
         groupTonalElevationDp = chromeTokens.tonalSurfaceElevationDp,
         iconCornerRadiusDp = 10,
@@ -229,7 +234,7 @@ internal fun resolveAdaptiveListRowVisualSpec(): AdaptiveListRowVisualSpec {
     // Miuix rows use native internal spacing.
     // Native renderers retain their intrinsic content height; long text can grow the row.
     return AdaptiveListRowVisualSpec(
-        insideHorizontalPaddingDp = 16,
+        insideHorizontalPaddingDp = ROW_INSIDE_HORIZONTAL_PADDING_DP,
         insideVerticalPaddingDp = 16,
         trailingIconSizeDp = 14,
         trailingSpacingDp = AppChromeSizeTokens.MiuixPreferenceActionGapDp,
@@ -501,16 +506,18 @@ fun AppAdaptiveSwitch(
 )
 
 @Composable
-fun AdaptivePreferenceSectionTitleRenderer(title: String) {
+fun AdaptivePreferenceSectionTitleRenderer(title: String, startPaddingDp: Int? = null) {
     val visualSpec = rememberAdaptiveListComponentVisualSpec()
-    // 分组标题统一走共享字阶（18sp，字重跟随主题字阶 / 全局字重档位）：MD3 与 Miuix 不再分别取 titleSmall / 原生 SmallTitle，
+    // 分组标题统一走共享字阶（17sp，字重跟随主题字阶 / 全局字重档位），
     // 切换主题时字号不跳动，也不会再比设置项标题小。
+    // 默认缩进 = 卡片外边距 + 行内容内边距，正好落在设置行图标的左缘；
+    // 卡片不是共享分组渲染器画的、外层已经有水平内边距的页面，用 [startPaddingDp] 覆盖成本地缩进。
     Text(
         text = appSearchHighlightedText(title),
         style = appPreferenceSectionTitleStyle(),
         color = AppContentColors.secondaryText(),
         modifier = Modifier.padding(
-            start = visualSpec.sectionStartPaddingDp.dp,
+            start = (startPaddingDp ?: visualSpec.sectionStartPaddingDp).dp,
             top = APP_PREFERENCE_SECTION_TITLE_TOP_PADDING_DP.dp,
             bottom = APP_PREFERENCE_SECTION_TITLE_BOTTOM_PADDING_DP.dp
         )
@@ -561,7 +568,7 @@ fun AdaptivePreferenceGroupRenderer(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = APP_PREFERENCE_GROUP_HORIZONTAL_MARGIN_DP.dp)
                 .then(segmentSurface),
             content = content,
         )
@@ -577,7 +584,7 @@ fun AdaptivePreferenceGroupRenderer(
             com.android.bilix.app.core.ui.renderer.glass.AppGlassTokens.cardRimColor(),
         )
         Surface(
-            modifier = modifier.padding(horizontal = 16.dp),
+            modifier = modifier.padding(horizontal = APP_PREFERENCE_GROUP_HORIZONTAL_MARGIN_DP.dp),
             shape = glassShape,
             color = resolvedContainerColor,
             shadowElevation = 0.dp,
@@ -590,7 +597,7 @@ fun AdaptivePreferenceGroupRenderer(
     }
 
     MiuixCard(
-        modifier = modifier.padding(horizontal = 16.dp),
+        modifier = modifier.padding(horizontal = APP_PREFERENCE_GROUP_HORIZONTAL_MARGIN_DP.dp),
         cornerRadius = visualSpec.groupCornerRadiusDp.dp,
         insideMargin = PaddingValues(0.dp),
         colors = MiuixCardDefaults.defaultColors(color = resolvedContainerColor)

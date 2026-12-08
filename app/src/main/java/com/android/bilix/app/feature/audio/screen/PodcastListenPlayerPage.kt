@@ -207,7 +207,8 @@ private fun <T> PodcastAnchoredOptionMenu(
     miuixBackdrop: MiuixBackdrop?,
     fallbackAlignment: PopupPositionProvider.Align,
 ) {
-    val glassMenu = glassEnabled && com.android.bilix.app.core.ui.components.appGlassMenuAvailable()
+    // 菜单玻璃是菜单自身视觉，只随设备能力与同窗宿主，不跟随主题「玻璃」开关。
+    val glassMenu = com.android.bilix.app.core.ui.components.appGlassMenuAvailable()
     CompositionLocalProvider(
         LocalAppGlassMenuBackdrop provides
             (miuixBackdrop.takeIf { glassEnabled } ?: LocalAppGlassMenuBackdrop.current),

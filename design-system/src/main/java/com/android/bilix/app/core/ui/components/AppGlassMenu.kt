@@ -101,11 +101,14 @@ val LocalAppGlassMenuScope = compositionLocalOf<AppGlassMenuScope?> { null }
 /** Interactive panels can finish their action after the shared popup has returned to its source. */
 val LocalAppGlassPanelDismissAction = compositionLocalOf<((() -> Unit) -> Unit)?> { null }
 
+/**
+ * 菜单玻璃只受设备能力约束（宿主装了 presenter 且同窗），不跟随主题「玻璃」开关；
+ * 与 [AppGlassMenu] 的接管条件保持一致，避免调用点与菜单本体对「是否玻璃」判断不一。
+ */
 @Composable
 fun appGlassMenuAvailable(): Boolean {
     val presenter = LocalAppGlassMenuPresenter.current
-    return com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
-        presenter != null && presenter.ownerView === LocalView.current
+    return presenter != null && presenter.ownerView === LocalView.current
 }
 
 /** 返回是否已由同窗玻璃宿主接管；不具备同窗采样时由调用点继续原生路径。 */
@@ -118,7 +121,8 @@ fun AppGlassMenu(
     placement: AppGlassMenuPlacement = AppGlassMenuPlacement.ANCHOR_END,
     anchorBounds: Rect? = null,
     offset: DpOffset = DpOffset.Zero,
-    minWidth: Dp = 160.dp,
+    // 宽度由内容决定：不设最小宽度，只有这个上限。
+    minWidth: Dp = 0.dp,
     maxWidth: Dp = 280.dp,
     maxHeight: Dp? = null,
     scrollState: ScrollState = rememberScrollState(),
@@ -128,6 +132,7 @@ fun AppGlassMenu(
     onSourceVisibilityChange: (Boolean) -> Unit = {},
     interactiveContent: Boolean = false,
     showScrollbar: Boolean = false,
+    // 宽度随内容：false 时正文按内容测量（宿主走 IntrinsicSize.Max），true 会让正文撑满 maxWidth。
     fillContentWidth: Boolean = false,
     showScrollHint: Boolean = true,
     fitWholeItems: Boolean = false,
@@ -139,8 +144,9 @@ fun AppGlassMenu(
     content: @Composable () -> Unit,
 ): Boolean {
     val presenter = LocalAppGlassMenuPresenter.current
-    if (!com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled ||
-        presenter == null || presenter.ownerView !== LocalView.current) return false
+    // 菜单玻璃是菜单自身的视觉，不跟随主题「玻璃」开关：只要宿主提供了 presenter、
+    // 且与当前窗口同源就用它；SDK < 33 的设备不装宿主，仍退回 Miuix 原生菜单。
+    if (presenter == null || presenter.ownerView !== LocalView.current) return false
     // 关闭时保留来源身份供退场使用，但不订阅随列表滚动变化的边界。
     val activeSource = source?.takeIf { it.enabled && (!expanded || it.isAvailable) }
     val suppliedBackdrop = LocalAppGlassMenuBackdrop.current
