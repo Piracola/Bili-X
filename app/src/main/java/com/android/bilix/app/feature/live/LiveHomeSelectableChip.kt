@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.live
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,10 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.AppInteractionColors
-import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.components.AppSurface
@@ -38,31 +35,28 @@ fun LiveHomeSelectableChip(
         )
         return
     }
-    val nativeMaterial = LocalAppUiStyle.current == AppUiStyle.MATERIAL3 &&
-        !LocalAppThemeConfig.current.liquidGlassEnabled
-    val selection = if (selected && nativeMaterial) AppInteractionColors.rememberMaterialNavigationSelection() else null
-    val container = if (selected) selection?.backgroundColor ?: MaterialTheme.colorScheme.secondaryContainer
-        else Color.Transparent
-    val content = if (selected) selection?.contentColor ?: MaterialTheme.colorScheme.onSecondaryContainer
-        else AppSurfaceTokens.onSurfaceVariantSummary()
+    val container = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+    val content = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        AppSurfaceTokens.onSurfaceVariantSummary()
+    }
     AppSurface(
         onClick = onClick,
         modifier = modifier,
         color = container,
         contentColor = content,
-        // 原生 MD3 与同类 tonal 标签共用胶囊圆角；其他材质保留自身几何。
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(
-            if (nativeMaterial) {
-                com.android.bilix.app.core.ui.renderer.material3.resolveTonalPillTabCornerRadius()
-            } else 8.dp
-        ),
+        shape = RoundedCornerShape(8.dp),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
         AppText(
             text = label,
             color = content,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (compact) 13.sp else 14.sp, lineHeight = if (compact) 13.sp else 14.sp),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = if (compact) 13.sp else 14.sp,
+                lineHeight = if (compact) 13.sp else 14.sp,
+            ),
             fontWeight = FontWeight.Normal,
             modifier = Modifier.padding(
                 horizontal = AppSpacingTokens.Small,

@@ -9,11 +9,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3HorizontalDivider
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3Surface
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3VerticalDivider
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixHorizontalDivider
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixSurface
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixVerticalDivider
@@ -29,28 +24,17 @@ fun AppSurface(
     border: BorderStroke? = null,
     content: @Composable () -> Unit,
 ) {
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3Surface(
-            modifier = modifier,
-            shape = shape,
-            color = color,
-            contentColor = contentColor,
-            tonalElevation = tonalElevation,
-            shadowElevation = shadowElevation,
-            border = border,
-            content = content,
-        )
-        AppUiStyle.MIUIX -> AppMiuixSurface(
-            // Miuix Surface has no tonal-elevation role; do not reinterpret it as a shadow.
-            modifier = modifier,
-            shape = shape,
-            color = color,
-            contentColor = contentColor,
-            shadowElevation = shadowElevation,
-            border = border,
-            content = content,
-        )
-    }
+    // Miuix Surface has no tonal-elevation role. The parameter stays in the shared
+    // signature for existing callers and is deliberately not reinterpreted as a shadow.
+    AppMiuixSurface(
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        contentColor = contentColor,
+        shadowElevation = shadowElevation,
+        border = border,
+        content = content,
+    )
 }
 
 @Composable
@@ -67,34 +51,19 @@ fun AppSurface(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3Surface(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            color = color,
-            contentColor = contentColor,
-            tonalElevation = tonalElevation,
-            shadowElevation = shadowElevation,
-            border = border,
-            interactionSource = interactionSource,
-            content = content,
-        )
-        AppUiStyle.MIUIX -> AppMiuixSurface(
-            // Miuix Surface has no tonal-elevation role; do not reinterpret it as a shadow.
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            color = color,
-            contentColor = contentColor,
-            shadowElevation = shadowElevation,
-            border = border,
-            interactionSource = interactionSource,
-            content = content,
-        )
-    }
+    // Same tonal-elevation contract as the read-only overload above.
+    AppMiuixSurface(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = shape,
+        color = color,
+        contentColor = contentColor,
+        shadowElevation = shadowElevation,
+        border = border,
+        interactionSource = interactionSource,
+        content = content,
+    )
 }
 
 @Composable
@@ -102,37 +71,19 @@ fun AppHorizontalDivider(
     modifier: Modifier = Modifier,
     thickness: Dp = Dp.Unspecified,
     color: Color = Color.Unspecified,
-) {
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3HorizontalDivider(
-            modifier = modifier,
-            thickness = thickness,
-            color = color,
-        )
-        AppUiStyle.MIUIX -> AppMiuixHorizontalDivider(
-            modifier = modifier,
-            thickness = thickness,
-            color = color,
-        )
-    }
-}
+) = AppMiuixHorizontalDivider(
+    modifier = modifier,
+    thickness = thickness,
+    color = color,
+)
 
 @Composable
 fun AppVerticalDivider(
     modifier: Modifier = Modifier,
     thickness: Dp = Dp.Unspecified,
     color: Color = Color.Unspecified,
-) {
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3VerticalDivider(
-            modifier = modifier,
-            thickness = thickness,
-            color = color,
-        )
-        AppUiStyle.MIUIX -> AppMiuixVerticalDivider(
-            modifier = modifier,
-            thickness = thickness,
-            color = color,
-        )
-    }
-}
+) = AppMiuixVerticalDivider(
+    modifier = modifier,
+    thickness = thickness,
+    color = color,
+)

@@ -15,8 +15,6 @@ import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.LocalImmersiveTopChromeActive
 import com.android.bilix.app.core.ui.rememberAppSegmentedControlPolicy
 import com.android.bilix.app.core.ui.roundMatchedLiquidIndicatorHeightDp
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3SegmentedControl
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3TabRow
 import com.android.bilix.app.core.ui.isMiuixNonGlassEnabled
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
@@ -33,8 +31,9 @@ data class AppSegmentOption<T>(
 )
 
 /**
- * MD3 非玻璃 Tab 行的指示器形态:下划线(PiliPlus 首页/视频详情)或
- * tonal 胶囊(PiliPlus 搜索页)。MIUIX 与液态玻璃分支不消费该参数。
+ * Tab 行指示器形态的历史标记:下划线(PiliPlus 首页/视频详情)或
+ * tonal 胶囊(PiliPlus 搜索页)。Material 3 渲染器删除后，Miuix 与液态玻璃
+ * 渲染器都不消费该参数；保留到 app 层折叠时一并清理。
  */
 enum class AppTabRowIndicatorPresentation {
     UNDERLINE,
@@ -44,11 +43,6 @@ enum class AppTabRowIndicatorPresentation {
 enum class AppSegmentedChrome {
     LIQUID,
     NATIVE,
-}
-
-enum class AppSegmentedRenderer {
-    MATERIAL3,
-    MIUIX,
 }
 
 data class AppSegmentedControlColors(
@@ -82,9 +76,6 @@ fun resolveAppSegmentedChrome(
 } else {
     AppSegmentedChrome.LIQUID
 }
-
-fun resolveAppSegmentedRenderer(usesNativeTabRow: Boolean): AppSegmentedRenderer =
-    if (usesNativeTabRow) AppSegmentedRenderer.MIUIX else AppSegmentedRenderer.MATERIAL3
 
 fun resolveAppSegmentedLabelFontSizeSp(
     optionCount: Int,
@@ -384,20 +375,7 @@ fun <T> AppNativeSegmentedControl(
         miuixOnSurfaceVariantSummary = inactiveTextColor,
     )
     AppExactTouchTargets {
-    when (resolveAppSegmentedRenderer(policy.usesNativeTabRow)) {
-        AppSegmentedRenderer.MATERIAL3 -> AppMaterial3SegmentedControl(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            colors = colors,
-            modifier = modifier,
-            height = height,
-            itemWidth = itemWidth,
-            labelFontSize = labelFontSize,
-            containerHorizontalPadding = containerHorizontalPadding,
-            onSelectionChange = onSelectionChange,
-        )
-        AppSegmentedRenderer.MIUIX -> AppMiuixSegmentedControl(
+        AppMiuixSegmentedControl(
             options = options,
             selectedValue = selectedValue,
             enabled = enabled,
@@ -411,13 +389,11 @@ fun <T> AppNativeSegmentedControl(
             onSelectionChange = onSelectionChange,
         )
     }
-    }
 }
 
 /**
- * Theme-adaptive page tabs. Material 3 renders a primary tab row; MIUIX renders
- * its native TabRow. Use this for sibling pages, and segmented buttons for
- * compact option selection inside a page.
+ * Theme-adaptive page tabs backed by the native Miuix TabRow. Use this for
+ * sibling pages, and segmented buttons for compact option selection inside a page.
  */
 @Composable
 fun <T> AppNativeTabRow(
@@ -435,7 +411,6 @@ fun <T> AppNativeTabRow(
     labelFontSize: TextUnit = TextUnit.Unspecified,
     containerHorizontalPadding: Dp = 0.dp,
     allowLabelOverflow: Boolean = false,
-    forceMaterial3: Boolean = false,
     indicatorPresentation: AppTabRowIndicatorPresentation = AppTabRowIndicatorPresentation.UNDERLINE,
     indicatorPositionProvider: (() -> Float)? = null,
     miuixNonGlassItemWidthMode: MiuixNonGlassTabItemWidthMode =
@@ -451,7 +426,7 @@ fun <T> AppNativeTabRow(
     if (options.isEmpty()) return
     // This entry renders native controls even when the page also uses glass docks.
     // Label measurement and native slot spacing follow the renderer, not the glass switch.
-    val nativeMiuix = !forceMaterial3 && LocalAppUiStyle.current == AppUiStyle.MIUIX
+    val nativeMiuix = LocalAppUiStyle.current == AppUiStyle.MIUIX
     val labels = androidx.compose.runtime.remember(options) { options.map { it.label } }
     val measurementLabels = androidx.compose.runtime.remember(options) {
         options.map { it.measurementLabel ?: it.label }
@@ -531,28 +506,7 @@ fun <T> AppNativeTabRow(
         compactItemWidth
     }
     AppExactTouchTargets {
-    when (if (forceMaterial3) AppSegmentedRenderer.MATERIAL3 else resolveAppSegmentedRenderer(policy.usesNativeTabRow)) {
-        AppSegmentedRenderer.MATERIAL3 -> AppMaterial3TabRow(
-            options = options,
-            selectedValue = selectedValue,
-            enabled = enabled,
-            scrollable = effectiveScrollable,
-            centerContent = centerContent,
-            // MD3 underlines follow PiliPlus: each tab is as wide as its label.
-            // Miuix keeps the touch/content floor above.
-            minTabWidth = resolvePiliPlusScrollableUnderlineMinWidth(),
-            allowLabelOverflow = allowLabelOverflow,
-            indicatorPresentation = indicatorPresentation,
-            indicatorPositionProvider = indicatorPositionProvider,
-            height = height,
-            fixedItemWidth = fixedItemWidth,
-            labelFontSize = labelFontSize,
-            containerHorizontalPadding = containerHorizontalPadding,
-            modifier = modifier,
-            centerSelectedTab = centerSelectedTab,
-            onSelectionChange = onSelectionChange,
-        )
-        AppSegmentedRenderer.MIUIX -> AppMiuixTabRow(
+        AppMiuixTabRow(
             options = options,
             selectedValue = selectedValue,
             enabled = enabled,
@@ -591,6 +545,5 @@ fun <T> AppNativeTabRow(
             centerSelectedTab = centerSelectedTab,
             onSelectionChange = onSelectionChange,
         )
-    }
     }
 }

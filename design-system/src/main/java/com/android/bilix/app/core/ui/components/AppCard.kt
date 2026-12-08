@@ -10,7 +10,6 @@ import com.android.bilix.app.core.ui.AppThemeRenderer
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.rememberAppThemeRenderer
 import com.android.bilix.app.core.ui.renderer.glass.AppGlassCard
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3Card
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixCard
 
 @Immutable
@@ -28,11 +27,6 @@ data class AppCardColors(
     val contentColor: Color = Color.Unspecified,
 )
 
-enum class AppCardVariant {
-    Filled,
-    Elevated,
-}
-
 object AppCardDefaults {
     fun colors(
         containerColor: Color,
@@ -48,7 +42,6 @@ fun AppCard(
     modifier: Modifier = Modifier,
     shape: AppCardShape? = null,
     colors: AppCardColors? = null,
-    variant: AppCardVariant = AppCardVariant.Filled,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -58,17 +51,7 @@ fun AppCard(
         contentColor = com.android.bilix.app.core.ui.AppContentColors.primaryText(),
     )
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3 -> AppMaterial3Card(
-            modifier = modifier,
-            shape = shape,
-            colors = resolvedColors,
-            variant = variant,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            content = content,
-        )
-        AppThemeRenderer.MIUIX -> AppMiuixCard(
-            // Miuix exposes one native Card variant; both app variants map to that component.
+        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixCard(
             modifier = modifier,
             shape = shape,
             colors = resolvedColors,

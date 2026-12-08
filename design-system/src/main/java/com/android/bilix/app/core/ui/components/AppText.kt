@@ -16,10 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.currentAppTextStyle
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3Text
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixText
 
 internal fun shouldCopyGlobalTextTap(
@@ -67,18 +64,11 @@ fun AppText(
         return
     }
     val effectiveModifier = if (tapToCopyEnabled) modifier.globalTextTapCopy(text) else modifier
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3Text(
-            text, effectiveModifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, onTextLayout, style,
-        )
-        AppUiStyle.MIUIX -> AppMiuixText(
-            text, effectiveModifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, onTextLayout, style,
-        )
-    }
+    AppMiuixText(
+        text, effectiveModifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
+        letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
+        minLines, onTextLayout, style,
+    )
 }
 
 @Composable
@@ -115,18 +105,11 @@ fun AppText(
         return
     }
     val effectiveModifier = if (tapToCopyEnabled) modifier.globalTextTapCopy(text) else modifier
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3Text(
-            text, color, effectiveModifier, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, onTextLayout, style,
-        )
-        AppUiStyle.MIUIX -> AppMiuixText(
-            text, color, effectiveModifier, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, onTextLayout, style,
-        )
-    }
+    AppMiuixText(
+        text, color, effectiveModifier, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
+        letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
+        minLines, onTextLayout, style,
+    )
 }
 
 @Composable
@@ -153,18 +136,11 @@ fun AppText(
     tapToCopyEnabled: Boolean = true,
 ) {
     val effectiveModifier = if (tapToCopyEnabled) modifier.globalTextTapCopy(text.text) else modifier
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3Text(
-            text, effectiveModifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, inlineContent, onTextLayout, style,
-        )
-        AppUiStyle.MIUIX -> AppMiuixText(
-            text, effectiveModifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, inlineContent, onTextLayout, style,
-        )
-    }
+    AppMiuixText(
+        text, effectiveModifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
+        letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
+        minLines, inlineContent, onTextLayout, style,
+    )
 }
 
 @Composable
@@ -191,16 +167,9 @@ fun AppText(
     tapToCopyEnabled: Boolean = true,
 ) {
     val effectiveModifier = if (tapToCopyEnabled) modifier.globalTextTapCopy(text.text) else modifier
-    when (LocalAppUiStyle.current) {
-        AppUiStyle.MATERIAL3 -> AppMaterial3Text(
-            text, color, effectiveModifier, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, inlineContent, onTextLayout, style,
-        )
-        AppUiStyle.MIUIX -> AppMiuixText(
-            text, color, effectiveModifier, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
-            letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
-            minLines, inlineContent, onTextLayout, style,
-        )
-    }
+    AppMiuixText(
+        text, color, effectiveModifier, autoSize, fontSize, fontStyle, fontWeight, fontFamily,
+        letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines,
+        minLines, inlineContent, onTextLayout, style,
+    )
 }

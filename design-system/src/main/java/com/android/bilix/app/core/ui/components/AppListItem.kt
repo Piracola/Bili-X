@@ -5,7 +5,6 @@ import androidx.compose.ui.Modifier
 import com.android.bilix.app.core.ui.AppThemeRenderer
 import com.android.bilix.app.core.ui.rememberAppThemeRenderer
 import com.android.bilix.app.core.ui.renderer.glass.AppGlassListItem
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3ListItem
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixListItem
 
 @Composable
@@ -18,15 +17,7 @@ fun AppListItem(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     when (rememberAppThemeRenderer()) {
-        AppThemeRenderer.MATERIAL3 -> AppMaterial3ListItem(
-            headlineContent = headlineContent,
-            modifier = modifier,
-            overlineContent = overlineContent,
-            supportingContent = supportingContent,
-            leadingContent = leadingContent,
-            trailingContent = trailingContent,
-        )
-        AppThemeRenderer.MIUIX -> AppMiuixListItem(
+        AppThemeRenderer.MATERIAL3, AppThemeRenderer.MIUIX -> AppMiuixListItem(
             headlineContent = headlineContent,
             modifier = modifier,
             overlineContent = overlineContent,

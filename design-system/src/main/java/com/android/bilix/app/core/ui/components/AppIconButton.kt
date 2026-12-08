@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.renderer.material3.AppMaterial3IconButton
 import com.android.bilix.app.core.ui.renderer.miuix.AppMiuixIconButton
 
 @Immutable
@@ -96,36 +95,25 @@ private fun AppIconButtonImpl(
         }
         return@AppExactTouchTargets
     }
-    // 玻璃图标的弹性由外层 dock 提供，普通 MD3 图标保留原生涟漪与固定形状。
+    // 玻璃图标的弹性由外层 dock 提供，普通图标保留原生涟漪与固定形状。
     val elasticFeedbackEnabled = enabled &&
         ((LocalAppUiStyle.current == AppUiStyle.MIUIX &&
             com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled) ||
             LocalAppIconButtonGlassSurfaceProvided.current)
     ProvideAppElasticFeedback(enabled = elasticFeedbackEnabled) {
-        when (LocalAppUiStyle.current) {
-            AppUiStyle.MATERIAL3 -> AppMaterial3IconButton(
-                onClick = feedbackClick,
-                modifier = modifier,
-                enabled = enabled,
-                colors = colors,
-                interactionSource = interactionSource,
-                variant = variant,
-                content = content,
-            )
-            AppUiStyle.MIUIX -> AppMiuixIconButton(
-                onClick = feedbackClick,
-                modifier = modifier.appElasticPress(
-                    enabled = elasticFeedbackEnabled,
-                    highlightShape = androidx.compose.foundation.shape.RoundedCornerShape(
-                        com.android.bilix.app.core.ui.AppChromeSizeTokens.MiuixNativeCompactCornerRadiusDp.dp,
-                    ),
+        AppMiuixIconButton(
+            onClick = feedbackClick,
+            modifier = modifier.appElasticPress(
+                enabled = elasticFeedbackEnabled,
+                highlightShape = androidx.compose.foundation.shape.RoundedCornerShape(
+                    com.android.bilix.app.core.ui.AppChromeSizeTokens.MiuixNativeCompactCornerRadiusDp.dp,
                 ),
-                enabled = enabled,
-                colors = colors,
-                interactionSource = interactionSource,
-                variant = variant,
-                content = content,
-            )
-        }
+            ),
+            enabled = enabled,
+            colors = colors,
+            interactionSource = interactionSource,
+            variant = variant,
+            content = content,
+        )
     }
 }
