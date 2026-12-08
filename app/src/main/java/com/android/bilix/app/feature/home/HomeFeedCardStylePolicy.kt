@@ -62,8 +62,9 @@ internal fun resolveHomeFeedCardLayout(
     widthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     nativeMiuix: Boolean = false,
     gridSpacingDpOverride: Int? = null,
+    feedCoverAspectRatioOverride: Float? = null,
 ): HomeFeedCardLayout {
-    val coverAspectRatio = resolveHomeFeedCoverAspectRatio(
+    val coverAspectRatio = feedCoverAspectRatioOverride ?: resolveHomeFeedCoverAspectRatio(
         style = style,
         gridColumns = gridColumns,
         widthSizeClass = widthSizeClass,
@@ -90,11 +91,11 @@ internal fun resolveHomeFeedCardLayout(
 }
 
 /**
- * 首页推荐网格的几何与层级：对齐官方 B 站 App 的封面框比例（3:2）与网格间距（4dp）。
+ * 手机窄屏首页网格的默认卡片层级。
  *
- * 占位骨架和实际卡片共用同一结果；单列故事流不经过这里。
+ * 只改变窄屏首页推荐网格的信息层级；封面比例与网格间距由
+ * [resolveHomeFeedCardLayout] 的首页覆盖参数统一决定。
  */
-@Suppress("UNUSED_PARAMETER") // Width class no longer gates the official feed layout.
 internal fun resolvePhoneHomeFeedCardLayout(
     category: HomeCategory,
     layout: HomeFeedCardLayout,
@@ -104,14 +105,10 @@ internal fun resolvePhoneHomeFeedCardLayout(
     statsOnCoverPreference: Boolean? = null,
     showOnlineCount: Boolean = false,
 ): HomeFeedCardLayout {
-    if (category != HomeCategory.RECOMMEND || displayMode == 1 || gridColumns < 2) {
+    if (category != HomeCategory.RECOMMEND || !usesCompactRecommendGrid(gridColumns, widthSizeClass, displayMode)) {
         return layout
     }
     return layout.copy(
-        coverAspectRatio = HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO,
-        outerPaddingDp = HOME_FEED_FEED_GRID_SPACING_DP,
-        itemSpacingDp = HOME_FEED_FEED_GRID_SPACING_DP,
-        verticalItemSpacingDp = HOME_FEED_FEED_GRID_SPACING_DP,
         density = resolvePhoneHomeFeedCardDensityPolicy(statsOnCoverPreference ?: !showOnlineCount),
     )
 }
