@@ -732,9 +732,9 @@ fun DownloadListScreen(
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                com.android.bilix.app.core.ui.EmptyState(
-                    message = "暂无缓存视频",
-                    subtitle = "在视频详情页点击「缓存」按钮下载",
+                com.android.bilix.app.core.ui.components.AppEmptyState(
+                    title = "暂无缓存视频",
+                    message = "在视频详情页点击「缓存」按钮下载",
                 )
             }
         } else if (displayEntries.isEmpty()) {
@@ -748,13 +748,14 @@ fun DownloadListScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AppSpacingTokens.Small),
                 ) {
-                    com.android.bilix.app.core.ui.EmptyState(
-                        message = if (hasActiveSearch) "未找到匹配的缓存视频" else "当前筛选下暂无内容",
-                        subtitle = if (hasActiveSearch) {
+                    com.android.bilix.app.core.ui.components.AppEmptyState(
+                        title = if (hasActiveSearch) "未找到匹配的缓存视频" else "当前筛选下暂无内容",
+                        message = if (hasActiveSearch) {
                             "试试更换标题、合集、UP 主、BV 号或画质关键词"
                         } else {
                             "可切换其他筛选分类查看已缓存内容"
                         },
+                        presentation = com.android.bilix.app.core.ui.components.AppContentStatePresentation.INLINE,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (hasActiveSearch) {

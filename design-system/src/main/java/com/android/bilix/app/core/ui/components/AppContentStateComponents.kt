@@ -3,8 +3,9 @@ package com.android.bilix.app.core.ui.components
 import com.android.bilix.app.core.ui.AppContentColors
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -129,12 +130,23 @@ private fun AppContentState(
             vertical = layoutSpec.verticalPadding,
         )
 
-    Box(
+    // PAGE 档必须有「矮视口可滚」兜底：横屏或系统大字体下内容会高于可视区，
+    // 否则底部的主/次动作（尤其「重试」）会被裁掉且滚不到。
+    BoxWithConstraints(
         modifier = containerModifier,
         contentAlignment = Alignment.Center,
     ) {
+        val scrollable = layoutSpec.fillsAvailableHeight && constraints.hasBoundedHeight
         Column(
-            modifier = Modifier.widthIn(max = 520.dp),
+            modifier = Modifier
+                .widthIn(max = 520.dp)
+                .then(
+                    if (scrollable) {
+                        Modifier.heightIn(max = maxHeight).appVerticalScroll(rememberScrollState())
+                    } else {
+                        Modifier
+                    },
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
