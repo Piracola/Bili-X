@@ -38,7 +38,7 @@ internal const val APP_PREFERENCE_ITEM_SUBTITLE_SIZE_SP = 12
 internal const val APP_PREFERENCE_ITEM_SUBTITLE_LINE_HEIGHT_SP = 14
 
 /**
- * 分组标题：18sp。比设置项标题(16sp)大一档；页面顶栏标题取 theme 的 titleLarge(20sp)，
+ * 分组标题：18sp。比设置项标题(16sp)大一档；页面顶栏标题取 theme 的 titleLarge(22sp)，
  * 18sp 仍在它之下，层级不破，也不会再出现“分组标题比设置项标题还小”。
  * 字重沿用主题字阶（受 AppFontWeightPreset 全局字重档位控制），不在这里写死。
  */
@@ -72,8 +72,8 @@ private val PreferenceTextLineHeightStyle = LineHeightStyle(
  * 设置页字号倍率。
  *
  * 主题先把整套字阶按「字体大小」档位缩放过，这里的目标字号却是固定值；直接把 sp 写死会让设置页
- * 完全不受该档位影响。所以用 titleLarge（基线 20sp）与当前主题值的比值反推倍率再乘到目标字号上，
- * 两个主题的字阶都能跟随档位。
+ * 完全不受该档位影响。所以用 titleLarge（Material3 基线 22sp，两个主题都取 Typography() 默认值）
+ * 与当前主题值的比值反推倍率再乘到目标字号上，两个主题的字阶都能跟随档位。
  */
 @Composable
 private fun rememberAppPreferenceFontScale(): Float {
@@ -81,7 +81,7 @@ private fun rememberAppPreferenceFontScale(): Float {
     return if (current > 0f) current / APP_PREFERENCE_FONT_SCALE_BASELINE_SP else 1f
 }
 
-private const val APP_PREFERENCE_FONT_SCALE_BASELINE_SP = 20f
+private const val APP_PREFERENCE_FONT_SCALE_BASELINE_SP = 22f
 
 @Composable
 fun appPreferenceItemTitleStyle(): TextStyle {
