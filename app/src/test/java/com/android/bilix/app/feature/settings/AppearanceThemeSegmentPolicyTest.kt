@@ -49,7 +49,7 @@ class AppearanceThemeSegmentPolicyTest {
 
         assertEquals(5, options.size)
         assertEquals(AppIconStyle.AUTO, options[0].value)
-        assertEquals("跟随预设", options[0].label)
+        assertEquals("默认", options[0].label)
         assertEquals(AppIconStyle.SOFT_COLORFUL, options[1].value)
         assertEquals("柔和彩色", options[1].label)
         assertEquals(AppIconStyle.VIVID_COLORFUL, options[2].value)
@@ -66,7 +66,7 @@ class AppearanceThemeSegmentPolicyTest {
 
         assertEquals(3, options.size)
         assertEquals(AppListItemStyle.AUTO, options[0].value)
-        assertEquals("跟随预设", options[0].label)
+        assertEquals("默认", options[0].label)
         assertEquals(AppListItemStyle.CUSTOM, options[1].value)
         assertEquals("自定义条目", options[1].label)
         assertEquals(AppListItemStyle.NATIVE, options[2].value)

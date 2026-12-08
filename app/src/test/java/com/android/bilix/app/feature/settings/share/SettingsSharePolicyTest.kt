@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.settings.share
 
+import com.android.bilix.app.core.store.SettingsManager
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -182,5 +183,17 @@ class SettingsSharePolicyTest {
         )
         assertEquals("vivo", profile.deviceDebug?.manufacturer)
         assertEquals(1216, profile.deviceDebug?.widthPixels)
+    }
+
+    @Test
+    fun shareableAppearanceKeys_excludeRetiredThemeSelectionKeys() {
+        val appearanceKeys = SettingsManager.getShareableSettingsEntryDefinitions()
+            .filter { it.section == SettingsShareSection.APPEARANCE }
+            .mapTo(mutableSetOf()) { it.storageKey }
+
+        // 主题选择入口已撤掉：主题键不再参与分享，避免导入时重新生成旧键。
+        assertFalse("theme_selection_v1" in appearanceKeys)
+        assertFalse("ui_preset" in appearanceKeys)
+        assertFalse("android_native_variant_v1" in appearanceKeys)
     }
 }

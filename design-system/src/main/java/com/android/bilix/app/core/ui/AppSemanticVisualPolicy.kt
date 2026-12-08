@@ -24,7 +24,7 @@ fun resolveAppSearchGlyphOpticalScale(family: AppSemanticIconFamily): Float = wh
 
 /**
  * 全局图标呈现样式(用户可切换的两套方案)。
- * - [AUTO]:跟随运行时主题 —— MIUIX 设置使用柔和彩色，MATERIAL3 解析为官方推荐。
+ * - [AUTO]:默认 —— 设置页内使用彩色容器图标，其他页面保持单色。
  * - [THEME_CONTAINER]:主题色容器 —— 图标置于主题色(primaryContainer)
  *   圆角容器内,图标用 onPrimaryContainer,对齐官方 Settings 容器图标规范。
  * - [MD3_STANDARD]:MD3 官方推荐 —— onSurfaceVariant 单色图标、无容器。
@@ -50,7 +50,7 @@ fun resolveAppIconStylePreference(rawValue: String?): AppIconStyle {
 
 /**
  * 全局图标呈现样式 CompositionLocal。
- * 默认 [AppIconStyle.AUTO] 由 UI 预设推导;主题层提供用户显式选择后全局生效。
+ * 默认 [AppIconStyle.AUTO]:设置页内彩色、其他页面单色;主题层提供用户显式选择后全局生效。
  */
 val LocalAppIconStyle = staticCompositionLocalOf {
     AppIconStyle.AUTO
@@ -59,7 +59,7 @@ val LocalAppIconStyle = staticCompositionLocalOf {
 /** 仅覆盖单色线性偏好图标；未指定时保留当前主题的原生颜色。 */
 val LocalAppLineIconColor = staticCompositionLocalOf { Color.Unspecified }
 
-/** 解析当前生效的图标呈现样式(处理 AUTO 跟随运行时主题)。 */
+/** 解析当前生效的图标呈现样式：AUTO 的具体形态由使用处按作用域决定。 */
 @Composable
 fun rememberResolvedAppIconStyle(): AppIconStyle = LocalAppIconStyle.current
 

@@ -5,7 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * 列表条目呈现样式(用户可切换)。
- * - [AUTO] / [NATIVE]:各预设原生条目。
+ * - [AUTO] / [NATIVE]:系统原生条目（AUTO 与 NATIVE 等价）。
  * - [CUSTOM]:项目自定义条目(圆角图标容器 + 自定义 Row)。
  */
 enum class AppListItemStyle {

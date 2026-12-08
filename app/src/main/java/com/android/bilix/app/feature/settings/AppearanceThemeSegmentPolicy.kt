@@ -203,7 +203,7 @@ internal fun resolveMd3ColorSourceOptions(): List<AppSegmentOption<Md3ColorSourc
 
 internal fun resolveAppIconStyleOptions(): List<AppSegmentOption<AppIconStyle>> {
     return listOf(
-        AppSegmentOption(AppIconStyle.AUTO, "跟随预设"),
+        AppSegmentOption(AppIconStyle.AUTO, "默认"),
         AppSegmentOption(AppIconStyle.SOFT_COLORFUL, "柔和彩色"),
         AppSegmentOption(AppIconStyle.VIVID_COLORFUL, "鲜明彩色"),
         AppSegmentOption(AppIconStyle.THEME_CONTAINER, "主题色容器"),
@@ -213,7 +213,7 @@ internal fun resolveAppIconStyleOptions(): List<AppSegmentOption<AppIconStyle>> 
 
 internal fun resolveAppListItemStyleOptions(): List<AppSegmentOption<AppListItemStyle>> {
     return listOf(
-        AppSegmentOption(AppListItemStyle.AUTO, "跟随预设"),
+        AppSegmentOption(AppListItemStyle.AUTO, "默认"),
         AppSegmentOption(AppListItemStyle.CUSTOM, "自定义条目"),
         AppSegmentOption(AppListItemStyle.NATIVE, "原生组件")
     )

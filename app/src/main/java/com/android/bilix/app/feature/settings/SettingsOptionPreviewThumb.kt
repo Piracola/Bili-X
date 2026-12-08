@@ -31,10 +31,10 @@ internal sealed interface SettingsOptionPreview {
     data class Density(val scale: Float) : SettingsOptionPreview
     data class Choice(val anchored: Boolean) : SettingsOptionPreview
 
-    /** 列表条目样式小样:0 跟随预设(双风格)、1 项目自定义、2 原生组件。 */
+    /** 列表条目样式小样:0 默认(双风格)、1 项目自定义、2 原生组件。 */
     data class ListItem(val mode: Int) : SettingsOptionPreview
 
-    /** 图标风格小样:0 跟随预设、1 主题色容器、2 MD3 单色、3 柔和彩色、4 鲜明彩色。 */
+    /** 图标风格小样:0 默认、1 主题色容器、2 MD3 单色、3 柔和彩色、4 鲜明彩色。 */
     data class IconChip(val mode: Int) : SettingsOptionPreview
 }
 
@@ -138,7 +138,7 @@ internal fun SettingsOptionPreviewThumb(
                         if (index == 0) accent else muted) }
                 }
                 is SettingsOptionPreview.ListItem -> {
-                    // 行小样:0 跟随预设(上行彩色容器 / 下行单色)、1 项目自定义(行容器背景)、2 原生组件。
+                    // 行小样:0 默认(上行彩色容器 / 下行单色)、1 项目自定义(行容器背景)、2 原生组件。
                     val customRow = preview.mode == 1
                     repeat(2) { row ->
                         val y = 3f + row * 13f
@@ -160,7 +160,7 @@ internal fun SettingsOptionPreviewThumb(
                     // 单枚图标芯片的呈现差异:容器有无、颜色饱和度与形状。
                     when (preview.mode) {
                         0 -> {
-                            // 跟随预设:左 Miuix 彩色容器、右 MD3 单色,两枚并列。
+                            // 默认:左 Miuix 彩色容器、右 MD3 单色,两枚并列。
                             tile(5f, 7f, 14f, 14f, accent.copy(alpha = 0.24f), 3.4f)
                             tile(9.5f, 11.5f, 5f, 5f, accent, 1.2f)
                             tile(25f, 11f, 6f, 6f, muted, 1.4f)

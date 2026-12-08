@@ -289,7 +289,7 @@ fun AppearanceSettingsContent(
     val appListItemStyleOptions = remember(context) {
         resolveAppListItemStyleOptions().map { option ->
             option.copy(label = context.getString(when (option.value) {
-                AppListItemStyle.AUTO -> R.string.appearance_option_follow_preset
+                AppListItemStyle.AUTO -> R.string.appearance_option_default
                 AppListItemStyle.CUSTOM -> R.string.appearance_option_custom_list_items
                 AppListItemStyle.NATIVE -> R.string.appearance_option_native_components
             }))
@@ -298,7 +298,7 @@ fun AppearanceSettingsContent(
     val appIconStyleOptions = remember(context) {
         resolveAppIconStyleOptions().map { option ->
             option.copy(label = context.getString(when (option.value) {
-                AppIconStyle.AUTO -> R.string.appearance_option_follow_preset
+                AppIconStyle.AUTO -> R.string.appearance_option_default
                 AppIconStyle.SOFT_COLORFUL -> R.string.appearance_option_soft_colorful
                 AppIconStyle.VIVID_COLORFUL -> R.string.appearance_option_vivid_colorful
                 AppIconStyle.THEME_CONTAINER -> R.string.appearance_option_theme_container

@@ -36,12 +36,10 @@ import com.android.bilix.app.core.theme.AppFontWeightPreset
 import com.android.bilix.app.core.theme.AppFontSizePreset
 import com.android.bilix.app.core.ui.components.AppTagChipSize
 import com.android.bilix.app.core.theme.AppUiScalePreset
-import com.android.bilix.app.core.theme.AndroidNativeVariant
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.normalizeThemeColorIndex
 import com.android.bilix.app.core.theme.resolveColorContrastPreference
 import com.android.bilix.app.core.theme.resolveColorSpecPreference
-import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.theme.resolvePaletteStylePreference
 import com.android.bilix.app.data.model.response.LiveFavoriteTagEntry
 import com.android.bilix.app.feature.settings.share.SettingsShareApplyResult
@@ -131,7 +129,7 @@ internal fun normalizeLongPressSpeedHintAlpha(value: Float): Float =
     else value.coerceIn(LONG_PRESS_SPEED_HINT_ALPHA_MIN, LONG_PRESS_SPEED_HINT_ALPHA_MAX)
 
 enum class HomeHeaderBlurMode(val value: Int, val label: String) {
-    FOLLOW_PRESET(0, "跟随预设"),
+    FOLLOW_PRESET(0, "开启"),
     ALWAYS_ON(1, "始终开启"),
     ALWAYS_OFF(2, "始终关闭");
 
@@ -747,14 +745,6 @@ internal fun resolveHomeHeaderCollapseModeForSearch(
     collapseSearch: Boolean
 ): HomeHeaderCollapseMode {
     return resolveHomeHeaderCollapseModeForTopBarHide(collapseSearch)
-}
-
-internal fun resolveUiPresetPreferenceValue(rawValue: Int?): UiPreset {
-    return UiPreset.fromValue(rawValue ?: UiPreset.MD3.value)
-}
-
-internal fun resolveAndroidNativeVariantPreferenceValue(rawValue: Int?): AndroidNativeVariant {
-    return AndroidNativeVariant.fromValue(rawValue ?: AndroidNativeVariant.MATERIAL3.value)
 }
 
 enum class DanmakuPanelWidthMode(val value: Int, val label: String, val widthFraction: Float) {
