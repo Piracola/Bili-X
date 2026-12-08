@@ -1643,6 +1643,8 @@ private fun AppGlassChoicePopupCard(
                         .selectableGroup()
                         .padding(menuSpacing.panelInset)
                         .then(if (!interactivePanel && request.menu?.showScrollbar == true) Modifier.padding(end = 12.dp) else Modifier),
+                    // 条目间距同样按屏幕档位：手机档紧贴，大屏档拉开一点。
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(menuSpacing.itemGap),
                 ) {
                     request.menu?.let { menu ->
                         Box(menu.modifier) { menu.content(contentMenuScope) }
