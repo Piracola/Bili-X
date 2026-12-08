@@ -3,7 +3,6 @@
 package com.android.bilix.app.feature.home
 
 import com.android.bilix.app.core.util.LocalWindowSizeClass
-import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.resolveFilledButtonContainerColor
 import com.android.bilix.app.core.ui.resolveFilledButtonContentColor
 import com.android.bilix.app.core.ui.components.AppText
@@ -55,29 +54,6 @@ contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme))) {
         },
         containerColor = AppSurfaceTokens.cardContainer()
     )
-}
-
-/**
- * 错误状态展示
- */
-@Composable
-fun ErrorState(message: String, onRetry: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            AppText(text = message, color = AppContentColors.error())
-            Spacer(modifier = Modifier.height(AppSpacingTokens.Large))
-            AppButton(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = resolveFilledButtonContainerColor(MaterialTheme.colorScheme),
-contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme))
-            ) {
-                AppText("重试")
-            }
-        }
-    }
 }
 
 // 直播子分类组件
