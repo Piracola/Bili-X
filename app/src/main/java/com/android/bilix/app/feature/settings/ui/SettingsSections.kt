@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
@@ -406,19 +408,11 @@ private fun SettingsRootCategoryRow(
             }
         }
         Spacer(modifier = Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            AppText(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = AppContentColors.primaryText(),
-            )
-            AppText(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppContentColors.secondaryText(),
-            )
-        }
+        AppPreferenceRowContent(
+            title = title,
+            subtitle = subtitle,
+            modifier = Modifier.weight(1f),
+        )
         AppIcon(
             imageVector = rememberSettingsVector(R.drawable.ph_caret_right_24, R.drawable.ms_keyboard_arrow_right_24),
             contentDescription = null,
@@ -1062,7 +1056,7 @@ fun ReleaseChannelPinnedCard(
                 Column(modifier = Modifier.weight(1f)) {
                     AppText(
                         text = "官方渠道：GitHub · 频道 · 群组",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = appPreferenceItemTitleStyle(),
                         color = AppContentColors.primaryText()
                     )
                     AppText(
@@ -1315,19 +1309,11 @@ private fun FeedDynamicTabVisibilityItem(
                 )
             }
             Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = "动态分类",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppContentColors.primaryText()
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                AppText(
-                    text = "选择动态分类和顺序，至少保留一个；点关注用户可在“全部”中查看其动态。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText()
-                )
-            }
+            AppPreferenceRowContent(
+                title = "动态分类",
+                subtitle = "选择动态分类和顺序，至少保留一个；点关注用户可在“全部”中查看其动态。",
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(modifier = Modifier.height(8.dp))
         val orderedTabs = remember(tabOrder) {
@@ -2063,7 +2049,7 @@ private fun NetworkProxyEditDialog(
                 ) {
                     AppText(
                         text = "启用代理",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = appPreferenceItemTitleStyle(),
                     )
                     AppAdaptiveSwitch(
                         checked = enabled,
@@ -2077,17 +2063,11 @@ private fun NetworkProxyEditDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        AppText(
-                            text = "仅指定域名走代理",
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        AppText(
-                            text = "开启后只在访问下方域名时使用代理，其余请求直连",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppContentColors.secondaryText(),
-                        )
-                    }
+                    AppPreferenceRowContent(
+                        title = "仅指定域名走代理",
+                        subtitle = "开启后只在访问下方域名时使用代理，其余请求直连",
+                        modifier = Modifier.weight(1f),
+                    )
                     AppAdaptiveSwitch(
                         checked = splitByDomain,
                         onCheckedChange = { splitByDomain = it },

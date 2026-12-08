@@ -1,0 +1,240 @@
+package com.android.bilix.app.core.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.android.bilix.app.core.ui.AppContentColors
+
+/**
+ * 设置页排版唯一来源：设置项标题、说明文案、分组标题与图标—文字间距都从这里取值。
+ *
+ * 行高取值依据：偏好行竖向居中，左侧图标容器最矮为 32dp（多彩图标），
+ * 标题 18sp 行高 + 说明 14sp 行高 = 32dp，在「字体大小」档位为 1.0 时恰好不高于图标容器，
+ * 文字列不会“顶出”图标；档位调大后字号会跟着放大，这里不做压制。
+ */
+internal const val APP_PREFERENCE_ITEM_TITLE_SIZE_SP = 16
+internal const val APP_PREFERENCE_ITEM_TITLE_LINE_HEIGHT_SP = 18
+internal const val APP_PREFERENCE_ITEM_SUBTITLE_SIZE_SP = 12
+internal const val APP_PREFERENCE_ITEM_SUBTITLE_LINE_HEIGHT_SP = 14
+
+/**
+ * 分组标题：18sp。比设置项标题(16sp)大一档；页面顶栏标题取 theme 的 titleLarge(20sp)，
+ * 18sp 仍在它之下，层级不破，也不会再出现“分组标题比设置项标题还小”。
+ * 字重沿用主题字阶（受 AppFontWeightPreset 全局字重档位控制），不在这里写死。
+ */
+internal const val APP_PREFERENCE_SECTION_TITLE_SIZE_SP = 18
+internal const val APP_PREFERENCE_SECTION_TITLE_LINE_HEIGHT_SP = 22
+
+/** 左侧图标与文字列的固定间距；所有设置行共用，不再逐页写 10/12/16。 */
+val AppPreferenceIconTextGap = 14.dp
+
+/** 尾部箭头尺寸；MD3 原生、Miuix 原生与自定义行统一为 16dp。 */
+val AppPreferenceChevronSize = 16.dp
+
+/**
+ * 标题字重下限为 SemiBold。用户把全局字重档位调到更粗（Bold）时保留其选择，
+ * 只保证“不比 SemiBold 更细”，因此同一页内所有设置项标题字重不会再不一致。
+ */
+internal fun resolveAppPreferenceItemTitleWeight(themeWeight: FontWeight?): FontWeight {
+    val weight = themeWeight ?: FontWeight.Normal
+    return if (weight.weight >= FontWeight.SemiBold.weight) weight else FontWeight.SemiBold
+}
+
+private val PreferenceTextPlatformStyle = PlatformTextStyle(includeFontPadding = false)
+
+// 关闭字体额外留白并按行高裁剪，标题与说明的行盒高度等于上面的取值，行高可精确核算。
+private val PreferenceTextLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.Both,
+)
+
+/**
+ * 设置页字号倍率。
+ *
+ * 主题先把整套字阶按「字体大小」档位缩放过，这里的目标字号却是固定值；直接把 sp 写死会让设置页
+ * 完全不受该档位影响。所以用 titleLarge（基线 20sp）与当前主题值的比值反推倍率再乘到目标字号上，
+ * 两个主题的字阶都能跟随档位。
+ */
+@Composable
+private fun rememberAppPreferenceFontScale(): Float {
+    val current = MaterialTheme.typography.titleLarge.fontSize.value
+    return if (current > 0f) current / APP_PREFERENCE_FONT_SCALE_BASELINE_SP else 1f
+}
+
+private const val APP_PREFERENCE_FONT_SCALE_BASELINE_SP = 20f
+
+@Composable
+fun appPreferenceItemTitleStyle(): TextStyle {
+    val base = MaterialTheme.typography.bodyLarge
+    val weight = resolveAppPreferenceItemTitleWeight(base.fontWeight)
+    val scale = rememberAppPreferenceFontScale()
+    return remember(base, weight, scale) {
+        base.copy(
+            fontSize = (APP_PREFERENCE_ITEM_TITLE_SIZE_SP * scale).sp,
+            lineHeight = (APP_PREFERENCE_ITEM_TITLE_LINE_HEIGHT_SP * scale).sp,
+            fontWeight = weight,
+            platformStyle = PreferenceTextPlatformStyle,
+            lineHeightStyle = PreferenceTextLineHeightStyle,
+        )
+    }
+}
+
+@Composable
+fun appPreferenceItemSubtitleStyle(): TextStyle {
+    val base = MaterialTheme.typography.bodySmall
+    val scale = rememberAppPreferenceFontScale()
+    return remember(base, scale) {
+        base.copy(
+            fontSize = (APP_PREFERENCE_ITEM_SUBTITLE_SIZE_SP * scale).sp,
+            lineHeight = (APP_PREFERENCE_ITEM_SUBTITLE_LINE_HEIGHT_SP * scale).sp,
+            platformStyle = PreferenceTextPlatformStyle,
+            lineHeightStyle = PreferenceTextLineHeightStyle,
+        )
+    }
+}
+
+/** 分组标题样式：app 层自绘分组标题（插件中心、搜索页等）也取这一份，不再各写 titleSmall。 */
+@Composable
+fun appPreferenceSectionTitleStyle(): TextStyle {
+    val base = MaterialTheme.typography.titleMedium
+    val scale = rememberAppPreferenceFontScale()
+    return remember(base, scale) {
+        base.copy(
+            fontSize = (APP_PREFERENCE_SECTION_TITLE_SIZE_SP * scale).sp,
+            lineHeight = (APP_PREFERENCE_SECTION_TITLE_LINE_HEIGHT_SP * scale).sp,
+            letterSpacing = 0.sp,
+            platformStyle = PreferenceTextPlatformStyle,
+            lineHeightStyle = PreferenceTextLineHeightStyle,
+        )
+    }
+}
+
+/**
+ * 设置项文字列：标题在上、说明在下，两者间距为 0。
+ * 所有偏好行（可点击、开关、滑块、单选、手写行）都渲染这一份内容，避免各页各写一套字阶。
+ */
+@Composable
+fun AppPreferenceRowContent(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    titleColor: Color = AppContentColors.primaryText(),
+    subtitleColor: Color = AppContentColors.secondaryText(),
+    titleTrailingContent: (@Composable () -> Unit)? = null,
+) {
+    // 空串说明不占行，避免不同调用点因为 null / "" 出现 14sp 的行高差。
+    val subtitleText = subtitle?.takeIf { it.isNotBlank() }
+    Column(modifier = modifier) {
+        if (titleTrailingContent == null) {
+            Text(
+                text = appSearchHighlightedText(title),
+                style = appPreferenceItemTitleStyle(),
+                color = titleColor,
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = appSearchHighlightedText(title),
+                    style = appPreferenceItemTitleStyle(),
+                    color = titleColor,
+                    modifier = Modifier.weight(1f),
+                )
+                titleTrailingContent()
+            }
+        }
+        if (subtitleText != null) {
+            Text(
+                text = appSearchHighlightedText(subtitleText),
+                style = appPreferenceItemSubtitleStyle(),
+                color = subtitleColor,
+            )
+        }
+    }
+}
+
+/**
+ * 设置行统一几何：[左侧图标][14dp][标题 + 说明]，两者竖向居中。
+ * 图标与文字列都从同一份取值渲染，图标与文字不会再各自对齐。
+ */
+@Composable
+internal fun AppPreferenceRowBody(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
+    icon: ImageVector? = null,
+    iconPainter: Painter? = null,
+    iconContainerSize: Dp,
+    iconGlyphSize: Dp,
+    iconCornerRadius: Dp,
+    iconContainerColor: Color,
+    iconContentColor: Color,
+    iconBackgroundAlpha: Float,
+    titleColor: Color,
+    subtitleColor: Color,
+    titleTrailingContent: (@Composable () -> Unit)? = null,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        val hasLeading = leading != null || icon != null || iconPainter != null
+        if (leading != null) {
+            leading()
+        } else if (icon != null || iconPainter != null) {
+            Box(
+                modifier = Modifier
+                    .size(iconContainerSize)
+                    .appPreferenceIconBackground(
+                        color = iconContainerColor.copy(alpha = iconBackgroundAlpha),
+                        cornerRadius = iconCornerRadius,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconContentColor,
+                        modifier = Modifier.size(iconGlyphSize),
+                    )
+                } else if (iconPainter != null) {
+                    Icon(
+                        painter = iconPainter,
+                        contentDescription = null,
+                        tint = iconContentColor,
+                        modifier = Modifier.size(iconGlyphSize),
+                    )
+                }
+            }
+        }
+        if (hasLeading) {
+            Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
+        }
+        AppPreferenceRowContent(
+            title = title,
+            subtitle = subtitle,
+            modifier = Modifier.weight(1f),
+            titleColor = titleColor,
+            subtitleColor = subtitleColor,
+            titleTrailingContent = titleTrailingContent,
+        )
+    }
+}

@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.animation.jiggleOnDissolve
 import com.android.bilix.app.core.ui.components.AppText
@@ -465,8 +467,7 @@ private fun BlockedUpItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppText(
                     text = name.ifBlank { "UP主$mid" },
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = appPreferenceItemTitleStyle(),
                     color = AppContentColors.primaryText(),
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
@@ -476,7 +477,6 @@ private fun BlockedUpItem(
                     UserLevelBadge(level = it, height = 12.dp)
                 }
             }
-            Spacer(modifier = Modifier.height(3.dp))
             AppText(
                 text = buildBlockedUpMetaLine(
                     mid = mid,
@@ -487,12 +487,11 @@ private fun BlockedUpItem(
                     archiveCount = archiveCount,
                     isDeleted = isDeleted
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = appPreferenceItemSubtitleStyle(),
                 color = if (isDeleted) AppContentColors.error() else AppContentColors.secondaryText(),
                 maxLines = 2
             )
             if (sign.isNotBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
                 AppText(
                     text = sign.trim(),
                     style = MaterialTheme.typography.bodySmall,

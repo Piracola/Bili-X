@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
 import com.android.bilix.app.core.store.navigation.PhoneDockPlacement
 import com.android.bilix.app.core.store.navigation.SidebarPlacement
@@ -1405,33 +1407,24 @@ private fun BottomBarTabItem(
             modifier = Modifier.size(24.dp)
         )
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 
         // 名称
-        Column(
+        AppPreferenceRowContent(
+            title = displayLabel,
+            subtitle = if (customLabel.isBlank()) {
+                "点击名称自定义文字"
+            } else {
+                "默认：${tab.label}；点击名称修改"
+            },
             modifier = Modifier
                 .weight(1f)
                 .clickable {
                     labelDraft = customLabel
                     showLabelEditor = true
                 }
-                .padding(vertical = 4.dp)
-        ) {
-            AppText(
-                text = displayLabel,
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppContentColors.primaryText()
-            )
-            AppText(
-                text = if (customLabel.isBlank()) {
-                    "点击名称自定义文字"
-                } else {
-                    "默认：${tab.label}；点击名称修改"
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = AppContentColors.secondaryText()
-            )
-        }
+                .padding(vertical = 4.dp),
+        )
 
         // 开关
         AppAdaptiveSwitch(

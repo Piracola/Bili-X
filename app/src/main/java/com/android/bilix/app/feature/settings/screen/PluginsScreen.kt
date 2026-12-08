@@ -1,5 +1,8 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
@@ -173,7 +176,7 @@ private fun PluginCenterSectionTitle(title: String, modifier: Modifier = Modifie
     AppText(
         text = title,
         modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.titleSmall,
+        style = appPreferenceSectionTitleStyle(),
         color = AppContentColors.secondaryText(),
     )
 }
@@ -782,8 +785,7 @@ fun PluginsContent(
                                         ) {
                                             AppText(
                                                 text = record.manifest.name,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                fontWeight = FontWeight.Medium,
+                                                style = appPreferenceItemTitleStyle(),
                                                 color = AppContentColors.primaryText(),
                                             )
                                             AppText(
@@ -866,8 +868,7 @@ fun PluginsContent(
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     AppText(
                                         text = loaded.manifest?.name ?: loaded.sourceUrl,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = appPreferenceItemTitleStyle(),
                                         color = AppContentColors.primaryText(),
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
@@ -1216,7 +1217,7 @@ fun PluginsContent(
                                         ) {
                                             AppText(
                                                 text = installed.title,
-                                                style = MaterialTheme.typography.bodyLarge,
+                                                style = appPreferenceItemTitleStyle(),
                                                 color = AppContentColors.primaryText()
                                             )
                                             AppText(
@@ -1362,18 +1363,11 @@ fun PluginsContent(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            AppText(
-                                text = "显示插件生效提示",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = AppContentColors.primaryText()
-                            )
-                            AppText(
-                                text = "去广告、内容过滤或弹幕增强命中时显示提示",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppContentColors.secondaryText()
-                            )
-                        }
+                        AppPreferenceRowContent(
+                            title = "显示插件生效提示",
+                            subtitle = "去广告、内容过滤或弹幕增强命中时显示提示",
+                            modifier = Modifier.weight(1f),
+                        )
                         Spacer(modifier = Modifier.width(12.dp))
                         AppAdaptiveSwitch(
                             checked = effectMatchHintsEnabled,
@@ -2645,7 +2639,7 @@ private fun InstalledUiSkinItem(
             AppText(
                 text = skin.displayName,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
+                style = appPreferenceItemTitleStyle(),
                 color = AppContentColors.primaryText(),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -2768,7 +2762,7 @@ private fun PluginItem(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AppText(
                     text = plugin.name,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = appPreferenceItemTitleStyle(),
                     color = AppContentColors.primaryText(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -2971,7 +2965,7 @@ private fun InstalledJsPluginItem(
             Column(modifier = Modifier.weight(1f)) {
                 AppText(
                     text = installed.manifest.title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = appPreferenceItemTitleStyle(),
                     color = AppContentColors.primaryText()
                 )
                 AppText(
@@ -3090,7 +3084,7 @@ private fun JsPluginTestDialog(
                     if (currentModule != null) {
                         AppText(
                             text = currentModule.title,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = appPreferenceItemTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                     }
@@ -3280,18 +3274,11 @@ private fun JsonPluginStatsNotificationSection(
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    AppText(
-                        text = "插件统计通知",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = AppContentColors.primaryText()
-                    )
-                    AppText(
-                        text = "每天汇总 JSON 规则插件过滤数量",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.secondaryText()
-                    )
-                }
+                AppPreferenceRowContent(
+                    title = "插件统计通知",
+                    subtitle = "每天汇总 JSON 规则插件过滤数量",
+                    modifier = Modifier.weight(1f),
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 AppAdaptiveSwitch(
                     checked = enabled,
@@ -3384,7 +3371,7 @@ internal fun JsonPluginItem(
                 AppText(
                     text = plugin.name,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = appPreferenceItemTitleStyle(),
                     color = AppContentColors.primaryText(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

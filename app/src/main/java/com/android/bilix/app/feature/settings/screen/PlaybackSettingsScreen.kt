@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppSurface
@@ -490,18 +491,11 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "倍速提示大小",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = AppContentColors.primaryText()
-                                    )
-                                    Text(
-                                        text = "调整长按加速提示的整体大小",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = AppContentColors.secondaryText()
-                                    )
-                                }
+                                AppPreferenceRowContent(
+                                    title = "倍速提示大小",
+                                    subtitle = "调整长按加速提示的整体大小",
+                                    modifier = Modifier.weight(1f),
+                                )
                                 AppSurface(
                                     shape = AppShapes.container(ContainerLevel.Pill),
                                     color = MaterialTheme.colorScheme.primaryContainer
@@ -536,18 +530,11 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "播放浮层背景深浅",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = AppContentColors.primaryText()
-                                    )
-                                    Text(
-                                        text = "调高后，倍速提示与播放器提示浮层的背景更深",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = AppContentColors.secondaryText()
-                                    )
-                                }
+                                AppPreferenceRowContent(
+                                    title = "播放浮层背景深浅",
+                                    subtitle = "调高后，倍速提示与播放器提示浮层的背景更深",
+                                    modifier = Modifier.weight(1f),
+                                )
                                 AppSurface(
                                     shape = AppShapes.container(ContainerLevel.Pill),
                                     color = MaterialTheme.colorScheme.primaryContainer
@@ -2883,22 +2870,15 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    AppText(
-                        text = "双击快进或后退",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = AppContentColors.primaryText()
-                    )
-                    AppText(
-                        text = if (doubleTapSeekEnabled) {
-                            "双击右侧快进 ${seekForwardSeconds} 秒，双击左侧后退 ${seekBackwardSeconds} 秒"
-                        } else {
-                            "双击只切换播放或暂停"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.secondaryText()
-                    )
-                }
+                AppPreferenceRowContent(
+                    title = "双击快进或后退",
+                    subtitle = if (doubleTapSeekEnabled) {
+                        "双击右侧快进 ${seekForwardSeconds} 秒，双击左侧后退 ${seekBackwardSeconds} 秒"
+                    } else {
+                        "双击只切换播放或暂停"
+                    },
+                    modifier = Modifier.weight(1f),
+                )
                 AppAdaptiveSwitch(
                     checked = doubleTapSeekEnabled,
                     onCheckedChange = {
