@@ -138,12 +138,16 @@ class HomeFeedCardStylePolicyTest {
             gridSpacingDpOverride = HOME_FEED_FEED_GRID_SPACING_DP,
             feedCoverAspectRatioOverride = HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO,
         )
-        assertEquals(3f / 2f, feed.coverAspectRatio, 0.0001f)
+        assertEquals(HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO, feed.coverAspectRatio, 0.0001f)
         assertEquals(ContentScale.Crop, resolveHomeFeedCoverContentScale(feed.coverAspectRatio))
         assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, feed.outerPaddingDp)
         assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, feed.itemSpacingDp)
         assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, feed.verticalItemSpacingDp)
-        assertEquals(4, feed.itemSpacingDp)
+
+        // 单列故事流（首页传 null + null）保持用户档位的比例与 6dp 间距。
+        val story = resolveHomeFeedCardLayout(HomeFeedCardStyle.BILIPAI)
+        assertEquals(HOME_FEED_BILIPAI_COVER_ASPECT_RATIO, story.coverAspectRatio, 0.0001f)
+        assertEquals(6, story.itemSpacingDp)
     }
 
     @Test

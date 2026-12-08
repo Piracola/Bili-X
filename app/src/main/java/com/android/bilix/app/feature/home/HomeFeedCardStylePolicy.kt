@@ -74,8 +74,8 @@ internal fun resolveHomeFeedCardLayout(
         gridColumns = gridColumns,
         widthSizeClass = widthSizeClass,
     )
-    // 首页网格按官方 B 站收紧间距时传 [gridSpacingDpOverride]，
-    // 其余页面保留既有紧凑网格；原生 Miuix 的外边距和卡间距统一。
+    // 首页网格按官方 B 站收紧间距时传 [gridSpacingDpOverride]，其余页面保留既有紧凑网格。
+    // 原生 Miuix 的外边距和卡间距统一为 8dp，但首页覆盖优先。
     val gridSpacingDp = gridSpacingDpOverride ?: if (nativeMiuix) 8 else 6
     return HomeFeedCardLayout(
         coverAspectRatio = coverAspectRatio,

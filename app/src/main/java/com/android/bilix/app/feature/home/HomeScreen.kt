@@ -2062,9 +2062,14 @@ internal fun HomeScreen(
                                 gridColumns = effectiveGridColumns,
                                 widthSizeClass = windowSizeClass.widthSizeClass,
                                 nativeMiuix = nativeMiuixFeed,
-                                gridSpacingDpOverride = HOME_FEED_FEED_GRID_SPACING_DP,
-                                feedCoverAspectRatioOverride =
-                                    if (isSingleColumnMode) null else HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO,
+                                gridSpacingDpOverride =
+                                    if (isSingleColumnMode) null else HOME_FEED_FEED_GRID_SPACING_DP,
+                                // 默认档（16:9）才对齐官方首页的 3:2；用户显式选了
+                                // 4:3 / 16:10 时仍按设置来。
+                                feedCoverAspectRatioOverride = if (
+                                    isSingleColumnMode ||
+                                    homeFeedCardStyle != com.android.bilix.app.core.store.HomeFeedCardStyle.CURRENT
+                                ) null else HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO,
                             )
                             // 竖向 Dock 悬浮在视频流上方，网格沿用内容区的完整宽度。
                             val gridContentWidthDp = maxWidth.value - homeFeedCardLayout.outerPaddingDp * 2f
