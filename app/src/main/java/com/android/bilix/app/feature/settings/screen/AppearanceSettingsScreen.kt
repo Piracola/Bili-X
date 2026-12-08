@@ -2792,7 +2792,7 @@ internal fun ThemeRoleModeEditor(
         roles.controlAccentHex
     )
     Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        AppText(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        AppText(title, style = appPreferenceSectionTitleStyle())
         Row(
             modifier = Modifier
                 .fillMaxWidth()

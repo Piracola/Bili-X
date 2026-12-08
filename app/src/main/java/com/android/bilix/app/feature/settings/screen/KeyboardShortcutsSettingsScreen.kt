@@ -43,6 +43,7 @@ import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 import com.android.bilix.app.core.ui.components.AppOutlinedButton
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.ui.components.AppPreferenceSectionTitle
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
@@ -340,12 +341,10 @@ private fun ShortcutRow(
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppText(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = AppContentColors.primaryText(),
-            modifier = Modifier.weight(1f)
+        AppPreferenceRowContent(
+            title = title,
+            subtitle = null,
+            modifier = Modifier.weight(1f),
         )
         Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
         AppText(

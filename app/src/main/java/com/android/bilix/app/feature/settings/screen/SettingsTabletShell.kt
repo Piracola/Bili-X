@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import com.android.bilix.app.core.ui.components.AppNavigationDrawerItem
 import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
 import androidx.compose.runtime.Composable
@@ -268,7 +269,7 @@ fun SettingsTabletShell(
                             AppNavigationDrawerItem(
                                 label = {
                                     Column {
-                                        AppText(stringResource(category.titleResource()), fontWeight = FontWeight.Medium)
+                                        AppText(stringResource(category.titleResource()), style = appPreferenceItemTitleStyle())
                                         AppText(
                                             text = stringResource(category.subtitleResource()),
                                             style = MaterialTheme.typography.bodySmall,

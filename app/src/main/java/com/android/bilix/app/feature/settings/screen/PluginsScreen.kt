@@ -903,8 +903,7 @@ fun PluginsContent(
                                                     ) {
                                                         AppText(
                                                             text = entry.name,
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            fontWeight = FontWeight.Medium,
+                                                            style = appPreferenceItemTitleStyle(),
                                                             color = AppContentColors.primaryText(),
                                                         )
                                                         if (hasUpdate && installed != null) {

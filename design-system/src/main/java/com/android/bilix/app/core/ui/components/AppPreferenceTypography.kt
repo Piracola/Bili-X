@@ -29,8 +29,9 @@ import com.android.bilix.app.core.ui.AppContentColors
  * 设置页排版唯一来源：设置项标题、说明文案、分组标题与图标—文字间距都从这里取值。
  *
  * 行高取值依据：偏好行竖向居中，左侧图标容器最矮为 32dp（多彩图标），
- * 标题 18sp 行高 + 说明 14sp 行高 = 32dp，在「字体大小」档位为 1.0 时恰好不高于图标容器，
- * 文字列不会“顶出”图标；档位调大后字号会跟着放大，这里不做压制。
+ * 标题 18sp 行高 + 说明 14sp 行高 = 32dp，在「字体大小」档位为 1.0、且标题与说明各占一行时
+ * 恰好不高于图标容器，文字列不会“顶出”图标。文案本身折行、或档位调大时行盒会随之变高，
+ * 这里不截断文案也不压制字号——那是文案长度与用户字号选择的结果，不是间距造成的。
  */
 internal const val APP_PREFERENCE_ITEM_TITLE_SIZE_SP = 16
 internal const val APP_PREFERENCE_ITEM_TITLE_LINE_HEIGHT_SP = 18

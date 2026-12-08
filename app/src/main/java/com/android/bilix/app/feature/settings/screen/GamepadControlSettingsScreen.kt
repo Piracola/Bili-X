@@ -666,8 +666,7 @@ private fun GamepadKeyBindingScopeSection(
     GamepadSettingsCard {
         AppText(
             text = groupTitle,
-            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
-            fontWeight = FontWeight.SemiBold,
+            style = appPreferenceItemTitleStyle(),
             color = AppContentColors.accent(),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         )
