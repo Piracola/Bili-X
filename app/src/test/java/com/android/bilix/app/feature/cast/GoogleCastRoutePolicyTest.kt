@@ -8,7 +8,7 @@ import org.junit.Test
 
 class GoogleCastRoutePolicyTest {
 
-    // --- toCastPluginRoute ---
+    // toCastPluginRoute
 
     @Test
     fun `returns null for default route when isDefaultOrBluetooth true`() {

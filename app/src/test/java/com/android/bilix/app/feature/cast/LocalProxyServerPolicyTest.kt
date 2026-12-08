@@ -30,7 +30,7 @@ class LocalProxyServerPolicyTest {
         assertFalse(LocalProxyServer.isSupportedTargetUrl("javascript:alert(1)"))
     }
 
-    // --- DASH manifest routing ---
+    // DASH manifest routing
 
     @Test
     fun `dash manifest URL uses dash key mpd path`() {
@@ -43,7 +43,7 @@ class LocalProxyServerPolicyTest {
         assertEquals("application/dash+xml", LocalProxyServer.DASH_CONTENT_TYPE)
     }
 
-    // --- CORS ---
+    // CORS
 
     @Test
     fun `cors headers include Access-Control-Allow-Origin star`() {

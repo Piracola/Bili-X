@@ -19,7 +19,7 @@ class SsdpDevicePresentationPolicyTest {
         assertTrue(visible.single().subtitle.contains("重试"))
     }
 
-    // --- associateNotNullBy (per-device exception isolation) ---
+    // associateNotNullBy (per-device exception isolation)
 
     @Test
     fun `associateNotNullBy maps successful devices while ignoring failed ones`() {
