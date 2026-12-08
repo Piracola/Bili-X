@@ -2062,6 +2062,7 @@ internal fun HomeScreen(
                                 gridColumns = effectiveGridColumns,
                                 widthSizeClass = windowSizeClass.widthSizeClass,
                                 nativeMiuix = nativeMiuixFeed,
+                                gridSpacingDpOverride = HOME_FEED_FEED_GRID_SPACING_DP,
                             )
                             // 竖向 Dock 悬浮在视频流上方，网格沿用内容区的完整宽度。
                             val gridContentWidthDp = maxWidth.value - homeFeedCardLayout.outerPaddingDp * 2f

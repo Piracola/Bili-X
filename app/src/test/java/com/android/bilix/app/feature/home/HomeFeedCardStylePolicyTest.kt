@@ -102,7 +102,7 @@ class HomeFeedCardStylePolicyTest {
     }
 
     @Test
-    fun phoneNarrowGrid_promotesCoverStatsWithoutChangingCoverRatio() {
+    fun phoneRecommendGrid_matchesOfficialBilibiliSpacingAndCoverRatio() {
         val base = resolveHomeFeedCardLayout(
             HomeFeedCardStyle.CURRENT,
             gridColumns = 2,
@@ -121,10 +121,26 @@ class HomeFeedCardStylePolicyTest {
         assertEquals(2, layout.titleMaxLines)
         assertEquals(true, layout.compactStatsOnCover)
         assertEquals(true, layout.inlinePublishTime)
-        // 只调整信息层级，不动用户选的封面比例与网格间距。
-        assertEquals(base.coverAspectRatio, layout.coverAspectRatio, 0.0001f)
-        assertEquals(base.itemSpacingDp, layout.itemSpacingDp)
-        assertEquals(base.outerPaddingDp, layout.outerPaddingDp)
+        // 首页推荐流对齐官方 B 站：封面 3:2、外边距与卡间距 4dp。
+        assertEquals(HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO, layout.coverAspectRatio, 0.0001f)
+        assertEquals(3f / 2f, layout.coverAspectRatio, 0.0001f)
+        assertEquals(ContentScale.Crop, resolveHomeFeedCoverContentScale(layout.coverAspectRatio))
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, layout.outerPaddingDp)
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, layout.itemSpacingDp)
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, layout.verticalItemSpacingDp)
+        assertEquals(4, layout.itemSpacingDp)
+    }
+
+    @Test
+    fun officialSpacing_followsTheOverrideWithoutTouchingOtherPages() {
+        assertEquals(6, resolveHomeFeedCardLayout(HomeFeedCardStyle.CURRENT).itemSpacingDp)
+        val feedLayout = resolveHomeFeedCardLayout(
+            HomeFeedCardStyle.CURRENT,
+            gridSpacingDpOverride = HOME_FEED_FEED_GRID_SPACING_DP,
+        )
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, feedLayout.outerPaddingDp)
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, feedLayout.itemSpacingDp)
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, feedLayout.verticalItemSpacingDp)
     }
 
     @Test
@@ -145,8 +161,9 @@ class HomeFeedCardStylePolicyTest {
             assertEquals(true, layout.compactStatsOnCover)
             assertEquals(true, layout.inlinePublishTime)
         }
-        // 层级一致，只有封面比例跟随用户选择的风格。
-        assertTrue(layouts[0].coverAspectRatio != layouts[1].coverAspectRatio)
+        // 首页推荐流统一使用官方 3:2 封面框，层级与比例都不再跟随基础风格。
+        assertEquals(HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO, layouts[0].coverAspectRatio, 0.0001f)
+        assertEquals(layouts[0].coverAspectRatio, layouts[1].coverAspectRatio, 0.0001f)
     }
 
     @Test
@@ -193,15 +210,16 @@ class HomeFeedCardStylePolicyTest {
             widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Compact,
         )
 
-        assertTrue(
-            resolvePhoneHomeFeedCardLayout(
-                category = HomeCategory.RECOMMEND,
-                layout = medium,
-                gridColumns = 3,
-                widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Medium,
-                displayMode = 0,
-            ) === medium,
+        // 横屏/平板的中等宽度档同样对齐官方比例与间距，只是不做窄屏信息层级压缩。
+        val mediumLayout = resolvePhoneHomeFeedCardLayout(
+            category = HomeCategory.RECOMMEND,
+            layout = medium,
+            gridColumns = 3,
+            widthSizeClass = com.android.bilix.app.core.util.WindowWidthSizeClass.Medium,
+            displayMode = 0,
         )
+        assertEquals(HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO, mediumLayout.coverAspectRatio, 0.0001f)
+        assertEquals(HOME_FEED_FEED_GRID_SPACING_DP, mediumLayout.itemSpacingDp)
         // 单列故事流（displayMode = 1）不走网格层级。
         assertTrue(
             resolvePhoneHomeFeedCardLayout(
