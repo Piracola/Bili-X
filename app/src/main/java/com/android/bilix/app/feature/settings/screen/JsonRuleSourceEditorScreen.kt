@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -170,7 +171,7 @@ internal fun JsonRuleSourceEditorScreen(
             }
             saveError?.let { AppText("保存失败：$it", color = AppContentColors.error()) }
             if (savedSource == source) AppText("已保存到插件中心，新插件默认启用；已有插件保留原开关状态。")
-            AppText("实时测试", style = MaterialTheme.typography.titleMedium)
+            AppText("实时测试", style = appPreferenceSectionTitleStyle())
             AppText("样例为 JSON 数组，可添加多条。视频可填写 owner.name、title、duration、stat 等字段；弹幕可填写 content、userId、type。", style = MaterialTheme.typography.bodySmall, color = AppContentColors.secondaryText())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextButton(onClick = { samples = feedTestSamples }) { AppText("视频样例") }

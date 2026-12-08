@@ -2,6 +2,9 @@
 
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -240,8 +243,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "按键图标与适配方案",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 AppText(
                     text = if (uiConfig.controllerProfileOverride == GamepadControllerProfile.AUTO) {
@@ -332,8 +334,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "虚拟光标大小",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -357,8 +358,7 @@ fun GamepadControlSettingsBody(
                 Spacer(modifier = Modifier.height(4.dp))
                 AppText(
                     text = "虚拟光标配色",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -427,8 +427,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "默认操控模式",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 AppText(
                     text = "随时可按 ${
@@ -526,8 +525,7 @@ fun GamepadControlSettingsBody(
             ) {
                 AppText(
                     text = "按住 $rtLabel 倍速档位",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -545,8 +543,7 @@ fun GamepadControlSettingsBody(
                 Spacer(modifier = Modifier.height(4.dp))
                 AppText(
                     text = "快进 / 快退步长（按住 $ltLabel + 肩键可切换上下分 P）",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -670,8 +667,7 @@ private fun GamepadKeyBindingScopeSection(
     GamepadSettingsCard {
         AppText(
             text = groupTitle,
-            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
-            fontWeight = FontWeight.SemiBold,
+            style = appPreferenceSectionTitleStyle(),
             color = AppContentColors.accent(),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         )
@@ -686,19 +682,12 @@ private fun GamepadKeyBindingScopeSection(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    AppText(
-                        text = slot.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = AppContentColors.primaryText(),
-                    )
-                    AppText(
-                        text = slot.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppSurfaceTokens.onSurfaceVariantSummary(),
-                    )
-                }
+                AppPreferenceRowContent(
+                    title = slot.title,
+                    subtitle = slot.description,
+                    subtitleColor = AppSurfaceTokens.onSurfaceVariantSummary(),
+                    modifier = Modifier.weight(1f),
+                )
                 Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
                 Box(
                     modifier = Modifier
@@ -1116,7 +1105,7 @@ private fun GamepadSliderRow(
                 tint = AppContentColors.accent(),
                 modifier = Modifier.size(20.dp),
             )
-            AppText(title, style = MaterialTheme.typography.bodyLarge)
+            AppText(title, style = appPreferenceItemTitleStyle())
         }
         AppText(
             text = valueLabel,

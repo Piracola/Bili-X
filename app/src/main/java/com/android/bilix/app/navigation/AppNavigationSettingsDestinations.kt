@@ -91,16 +91,6 @@ internal fun RenderAppSettingsNavigationDestination(
                     category = categoryKey.category,
                     viewModel = settingsViewModelProvider(),
                     onBack = onSystemBack,
-                    onSettingsHome = {
-                        val rootIndex = navigation3BackStack.indexOfLast { it == BiliPaiNavKey.Settings }
-                        if (rootIndex >= 0) {
-                            onReplaceBackStack(navigation3BackStack.take(rootIndex + 1))
-                        } else {
-                            val categoryIndex = navigation3BackStack.indexOfFirst { it is BiliPaiNavKey.SettingsCategory }
-                            val prefix = navigation3BackStack.take(categoryIndex.coerceAtLeast(1))
-                            onReplaceBackStack(prefix + BiliPaiNavKey.Settings)
-                        }
-                    },
                     onOpenSourceLicensesClick = { onPushKey(BiliPaiNavKey.OpenSourceLicenses) },
                     onAppearanceClick = { onPushKey(BiliPaiNavKey.AppearanceSettings) },
                     onHomeClick = { onPushKey(BiliPaiNavKey.HomeSettings) },

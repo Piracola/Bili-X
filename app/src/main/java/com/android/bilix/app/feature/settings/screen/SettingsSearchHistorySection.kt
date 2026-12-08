@@ -45,7 +45,7 @@ internal fun SettingsSearchQuickTopicsSection(
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         AppText(
             text = "大家常找",
-            style = MaterialTheme.typography.titleMedium,
+            style = appPreferenceSectionTitleStyle(),
             modifier = Modifier.padding(bottom = 12.dp),
         )
         FlowRow(
@@ -83,7 +83,7 @@ internal fun SettingsSearchHistorySection(
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AppText(stringResource(R.string.settings_search_history_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            AppText(stringResource(R.string.settings_search_history_title), style = appPreferenceSectionTitleStyle(), modifier = Modifier.weight(1f))
             if (history.isNotEmpty()) {
                 AppTextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) {
                     AppText(stringResource(R.string.settings_search_history_clear_all))

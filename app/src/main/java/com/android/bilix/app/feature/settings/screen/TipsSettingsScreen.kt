@@ -4,6 +4,11 @@ import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceScaledIconSize
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
@@ -326,7 +331,7 @@ private fun TipItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
             SettingsFunctionIcon(
@@ -335,7 +340,7 @@ private fun TipItem(
             )
         } else Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(appPreferenceScaledIconSize(36.dp))
                 .clip(AppShapes.container(ContainerLevel.Field))
                 .background(effectiveIconTint),
             contentAlignment = Alignment.Center,
@@ -344,23 +349,25 @@ private fun TipItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconContentColor,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(appPreferenceScaledIconSize(20.dp)),
             )
         }
-        Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
         Column {
-            AppText(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppContentColors.primaryText()
-            )
-            Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
-            AppText(
-                text = content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppContentColors.secondaryText()
-            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+            ) {
+                AppText(
+                    text = title,
+                    style = appPreferenceItemTitleStyle(),
+                    color = AppContentColors.primaryText()
+                )
+                AppText(
+                    text = content,
+                    style = appPreferenceItemSubtitleStyle(),
+                    color = AppContentColors.secondaryText()
+                )
+            }
             if (actionLabel != null && onAction != null) {
                 Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
                 AppTextButton(

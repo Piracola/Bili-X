@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -355,25 +357,17 @@ private fun FeedSourceOrderList(
                     enabled = canToggle,
                     onCheckedChange = null,
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    val title = if (item.orderNumber != null) {
-                        "${item.orderNumber}. ${item.source.label}"
-                    } else {
-                        item.source.label
-                    }
-                    AppText(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (item.selected) FontWeight.Medium else FontWeight.Normal,
-                        color = AppContentColors.primaryText(),
-                    )
-                    AppText(
-                        text = item.source.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.secondaryText(),
-                    )
+                Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
+                val title = if (item.orderNumber != null) {
+                    "${item.orderNumber}. ${item.source.label}"
+                } else {
+                    item.source.label
                 }
+                AppPreferenceRowContent(
+                    title = title,
+                    subtitle = item.source.description,
+                    modifier = Modifier.weight(1f),
+                )
                 if (item.selected && draft.size > 1) {
                     AppIconButton(
                         enabled = item.canMoveUp,

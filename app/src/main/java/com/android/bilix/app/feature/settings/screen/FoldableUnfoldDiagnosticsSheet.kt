@@ -52,6 +52,7 @@ import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppOutlinedButton
 import com.android.bilix.app.core.ui.components.AppPrimaryButton
 import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.ui.components.appVerticalScroll
 import com.android.bilix.app.core.ui.foldable.FOLDABLE_UNFOLD_MAX_VALID_RAW_ANGLE_DEGREES
 import com.android.bilix.app.core.ui.foldable.FOLDABLE_UNFOLD_MOVEMENT_THRESHOLD_DEGREES
@@ -501,8 +502,7 @@ internal fun FoldableUnfoldDiagnosticsSheet(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppText(
                     text = stringResource(R.string.animation_foldable_unfold_diag_section_findings),
-                    style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                     color = AppContentColors.primaryText(),
                 )
                 findings.forEach { finding ->
@@ -527,8 +527,7 @@ internal fun FoldableUnfoldDiagnosticsSheet(
                 ) {
                     AppText(
                         text = stringResource(R.string.animation_foldable_unfold_diag_section_live),
-                        style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
-                        fontWeight = FontWeight.SemiBold,
+                        style = appPreferenceSectionTitleStyle(),
                         color = AppContentColors.primaryText(),
                     )
                     if (useStandaloneProbe) {
@@ -588,8 +587,7 @@ internal fun FoldableUnfoldDiagnosticsSheet(
                         candidateSummaries.size,
                         suspiciousSensors.size,
                     ),
-                    style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
-                    fontWeight = FontWeight.SemiBold,
+                    style = appPreferenceSectionTitleStyle(),
                     color = AppContentColors.primaryText(),
                 )
                 if (candidateSummaries.isEmpty()) {

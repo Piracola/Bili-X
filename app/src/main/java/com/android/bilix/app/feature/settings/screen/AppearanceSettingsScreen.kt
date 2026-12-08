@@ -2,6 +2,8 @@
 
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.theme.SeedPaletteStyle
 import com.android.bilix.app.core.theme.SeedPresetColors
 import com.android.bilix.app.core.theme.SeedPresetColorNames
@@ -1710,20 +1712,13 @@ fun AppearanceSettingsContent(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.width(16.dp))
+                                Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 
-                                Column(modifier = Modifier.weight(1f)) {
-                                    AppText(
-                                        text = context.getString(R.string.appearance_splash_choose_wallpaper),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = AppContentColors.primaryText()
-                                    )
-                                    AppText(
-                                        text = context.getString(if (hasSplashWallpaper) R.string.appearance_splash_wallpaper_set_summary else R.string.appearance_splash_wallpaper_empty_summary),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = AppContentColors.secondaryText()
-                                    )
-                                }
+                                AppPreferenceRowContent(
+                                    title = context.getString(R.string.appearance_splash_choose_wallpaper),
+                                    subtitle = context.getString(if (hasSplashWallpaper) R.string.appearance_splash_wallpaper_set_summary else R.string.appearance_splash_wallpaper_empty_summary),
+                                    modifier = Modifier.weight(1f),
+                                )
 
                                 AppIcon(
                                     rememberSettingsVector(R.drawable.ph_caret_right_24, R.drawable.ms_keyboard_arrow_right_24),
@@ -2247,26 +2242,19 @@ fun AppearanceSettingsContent(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.width(16.dp))
+                            Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 
-                            Column(modifier = Modifier.weight(1f)) {
-                                AppText(
-                                    text = context.getString(R.string.appearance_home_wallpaper_choose),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = AppContentColors.primaryText()
-                                )
-                                AppText(
-                                    text = when {
-                                        dedicatedHomeWallpaperUri == ALPINE_PAGE_WALLPAPER_URI ->
-                                            context.getString(R.string.appearance_wallpaper_alpine_daylight)
-                                        dedicatedHomeWallpaperUri.isNotBlank() -> context.getString(R.string.appearance_home_wallpaper_dedicated)
-                                        homeWallpaperFollowsSplash -> context.getString(R.string.appearance_home_wallpaper_follows_splash)
-                                        else -> context.getString(R.string.appearance_home_wallpaper_source)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = AppContentColors.secondaryText()
-                                )
-                            }
+                            AppPreferenceRowContent(
+                                title = context.getString(R.string.appearance_home_wallpaper_choose),
+                                subtitle = when {
+                                    dedicatedHomeWallpaperUri == ALPINE_PAGE_WALLPAPER_URI ->
+                                        context.getString(R.string.appearance_wallpaper_alpine_daylight)
+                                    dedicatedHomeWallpaperUri.isNotBlank() -> context.getString(R.string.appearance_home_wallpaper_dedicated)
+                                    homeWallpaperFollowsSplash -> context.getString(R.string.appearance_home_wallpaper_follows_splash)
+                                    else -> context.getString(R.string.appearance_home_wallpaper_source)
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
 
                             AppIcon(
                                 rememberSettingsVector(R.drawable.ph_caret_right_24, R.drawable.ms_keyboard_arrow_right_24),
@@ -2804,7 +2792,7 @@ internal fun ThemeRoleModeEditor(
         roles.controlAccentHex
     )
     Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        AppText(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        AppText(title, style = appPreferenceSectionTitleStyle())
         Row(
             modifier = Modifier
                 .fillMaxWidth()

@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
@@ -292,10 +293,10 @@ private fun PermissionItem(
             )
         } else Box(
             modifier = Modifier
-                .size(visualSpec.iconContainerSizeDp.dp)
+                .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
                 .adaptiveSquircleBackground(
                     color = effectiveIconTint,
-                    cornerRadius = visualSpec.iconCornerRadiusDp.dp,
+                    cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -303,26 +304,18 @@ private fun PermissionItem(
                 permissionIcon,
                 contentDescription = null,
                 tint = iconContentColor,
-                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
+                modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp))
             )
         }
 
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 
         // 名称和描述
-        Column(modifier = Modifier.weight(1f)) {
-            AppText(
-                text = name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppContentColors.primaryText()
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            AppText(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppContentColors.secondaryText()
-            )
-        }
+        AppPreferenceRowContent(
+            title = name,
+            subtitle = description,
+            modifier = Modifier.weight(1f),
+        )
 
         // 状态指示器
         if (isGranted) {

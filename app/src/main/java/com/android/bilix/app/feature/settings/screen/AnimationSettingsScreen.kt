@@ -732,7 +732,6 @@ fun AnimationSettingsContent(
                                 fontWeight = FontWeight.Medium,
                                 color = AppContentColors.primaryText()
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
                             AppText(
                                 text = motionTierHint,
                                 style = MaterialTheme.typography.bodySmall,

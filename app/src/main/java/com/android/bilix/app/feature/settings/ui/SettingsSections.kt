@@ -1,5 +1,9 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppContentColors
@@ -57,6 +61,9 @@ import com.android.bilix.app.core.ui.components.AppOutlinedButton
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
+import com.android.bilix.app.core.ui.components.appPreferenceScaledIconSize
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconTint
 import com.android.bilix.app.core.ui.components.rememberAdaptiveListVisualCapabilities
 import com.android.bilix.app.core.ui.AppAlertDialog
@@ -406,19 +413,11 @@ private fun SettingsRootCategoryRow(
             }
         }
         Spacer(modifier = Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            AppText(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = AppContentColors.primaryText(),
-            )
-            AppText(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppContentColors.secondaryText(),
-            )
-        }
+        AppPreferenceRowContent(
+            title = title,
+            subtitle = subtitle,
+            modifier = Modifier.weight(1f),
+        )
         AppIcon(
             imageVector = rememberSettingsVector(R.drawable.ph_caret_right_24, R.drawable.ms_keyboard_arrow_right_24),
             contentDescription = null,
@@ -1059,15 +1058,18 @@ fun ReleaseChannelPinnedCard(
                     nativeSize = 20.dp,
                 )
                 Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+                ) {
                     AppText(
                         text = "官方渠道：GitHub · 频道 · 群组",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = appPreferenceItemTitleStyle(),
                         color = AppContentColors.primaryText()
                     )
                     AppText(
                         text = "请从官方渠道获取安装包，注意来源安全。",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = appPreferenceItemSubtitleStyle(),
                         color = AppContentColors.secondaryText()
                     )
                 }
@@ -1292,7 +1294,8 @@ private fun FeedDynamicTabVisibilityItem(
                 vertical = rowSpec.insideVerticalPaddingDp.dp
             )
     ) {
-        Row(verticalAlignment = Alignment.Top) {
+        // 图标与文字列竖向居中统一：原来是 Top，文字行会被钉在图标上沿之外。
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
                 SettingsFunctionIcon(
                     title = "动态分类",
@@ -1300,10 +1303,10 @@ private fun FeedDynamicTabVisibilityItem(
                 )
             } else Box(
                 modifier = Modifier
-                    .size(visualSpec.iconContainerSizeDp.dp)
+                    .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
                     .adaptiveSquircleBackground(
                         color = effectiveIconTint,
-                        cornerRadius = visualSpec.iconCornerRadiusDp.dp,
+                        cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -1311,23 +1314,15 @@ private fun FeedDynamicTabVisibilityItem(
                     icon,
                     contentDescription = null,
                     tint = iconContentColor,
-                    modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
+                    modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp))
                 )
             }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = "动态分类",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppContentColors.primaryText()
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                AppText(
-                    text = "选择动态分类和顺序，至少保留一个；点关注用户可在“全部”中查看其动态。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText()
-                )
-            }
+            Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
+            AppPreferenceRowContent(
+                title = "动态分类",
+                subtitle = "选择动态分类和顺序，至少保留一个；点关注用户可在“全部”中查看其动态。",
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(modifier = Modifier.height(8.dp))
         val orderedTabs = remember(tabOrder) {
@@ -1589,8 +1584,7 @@ internal fun TelemetryConsentSection(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             AppText(
                                 text = section.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = appPreferenceSectionTitleStyle(),
                                 color = AppContentColors.primaryText(),
                             )
                             section.items.forEach { line ->
@@ -2063,7 +2057,7 @@ private fun NetworkProxyEditDialog(
                 ) {
                     AppText(
                         text = "启用代理",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = appPreferenceItemTitleStyle(),
                     )
                     AppAdaptiveSwitch(
                         checked = enabled,
@@ -2077,17 +2071,11 @@ private fun NetworkProxyEditDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        AppText(
-                            text = "仅指定域名走代理",
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        AppText(
-                            text = "开启后只在访问下方域名时使用代理，其余请求直连",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppContentColors.secondaryText(),
-                        )
-                    }
+                    AppPreferenceRowContent(
+                        title = "仅指定域名走代理",
+                        subtitle = "开启后只在访问下方域名时使用代理，其余请求直连",
+                        modifier = Modifier.weight(1f),
+                    )
                     AppAdaptiveSwitch(
                         checked = splitByDomain,
                         onCheckedChange = { splitByDomain = it },
