@@ -693,8 +693,7 @@ fun PluginsContent(
                         ) {
                             AppText(
                                 text = "新手推荐组合",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = appPreferenceSectionTitleStyle(),
                                 color = AppContentColors.primaryText(),
                             )
                             AppText(
@@ -1862,7 +1861,7 @@ fun PluginsContent(
                         preview.manifest.assets.homeProfileVideoBackground != null ||
                         preview.manifest.assets.spaceBackgrounds.isNotEmpty()
                     ) {
-                        AppText("导入方式", style = com.android.bilix.app.core.ui.appSectionLabelTextStyle())
+                        AppText("导入方式", style = appPreferenceSectionTitleStyle())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppTextButton(onClick = { uiSkinImportMode = UiSkinImportMode.FULL_SKIN }) {
                                 AppText(if (uiSkinImportMode == UiSkinImportMode.FULL_SKIN) "✓ 完整皮肤" else "完整皮肤")
@@ -1991,7 +1990,7 @@ fun PluginsContent(
                     if (isActive) {
                         AppText(
                             text = "顶栏与状态栏明暗策略",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         Row(
@@ -2026,7 +2025,7 @@ fun PluginsContent(
                     if (isActive && installed.manifest.surfaces.size > 1) {
                         AppText(
                             text = "生效部件分项开关（与官方装扮部件自由混搭对齐）",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         FlowRow(
@@ -2066,7 +2065,7 @@ fun PluginsContent(
                     if (isActive && com.android.bilix.app.core.plugin.skin.UiSkinSurface.COMMENT_CARD in installed.manifest.surfaces) {
                         AppText(
                             text = "评论区装扮粉丝编号（本人评论显示 CO.${uiSkinState.customFanNumber}）",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         Row(
@@ -2284,7 +2283,7 @@ fun PluginsContent(
                     // 挂载插槽可视化预览
                     AppText(
                         text = "安装后将原位出现在：",
-                        style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                        style = appPreferenceSectionTitleStyle(),
                         color = AppContentColors.primaryText()
                     )
                     preview.slotDisplayLabels().forEach { slotText ->
@@ -2298,7 +2297,7 @@ fun PluginsContent(
                     // 最小权限与凭证隔离承诺
                     AppText(
                         text = "沙盒最小权限核验：",
-                        style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                        style = appPreferenceSectionTitleStyle(),
                         color = AppContentColors.primaryText()
                     )
                     val domains = manifest.permissions.networkDomains
@@ -2315,7 +2314,7 @@ fun PluginsContent(
                     if (requiredSettings.isNotEmpty()) {
                         AppText(
                             text = "初始配置（保存在本机隔离存储）：",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         requiredSettings.forEach { field ->

@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import com.android.bilix.app.core.ui.AppShapes
+import com.android.bilix.app.core.ui.adaptiveSquircleBackground
 import com.android.bilix.app.core.ui.ContainerLevel
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.zIndex
@@ -1399,13 +1400,30 @@ private fun BottomBarTabItem(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 图标 - 与其他设置条目一致,跟随主题样式
-        AppIcon(
-            imageVector = tab.icon,
-            contentDescription = null,
-            tint = AppContentColors.secondaryText(),
-            modifier = Modifier.size(24.dp)
+        // 图标 - 与其他设置条目一致：共用容器几何与字号倍率，
+        // 否则标题 + 说明 32dp 的文字列会比裸 24dp 字形更高。
+        val visualSpec = rememberAdaptiveListVisualCapabilities().componentSpec
+        val effectiveIconTint = rememberAdaptivePreferenceIconContainerColor(
+            iconTint = AppContentColors.secondaryText(),
+            colorKey = displayLabel,
         )
+        val iconContentColor = rememberAdaptivePreferenceIconContentColor(effectiveIconTint)
+        Box(
+            modifier = Modifier
+                .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
+                .adaptiveSquircleBackground(
+                    color = effectiveIconTint,
+                    cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            AppIcon(
+                imageVector = tab.icon,
+                contentDescription = null,
+                tint = iconContentColor,
+                modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp)),
+            )
+        }
 
         Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 

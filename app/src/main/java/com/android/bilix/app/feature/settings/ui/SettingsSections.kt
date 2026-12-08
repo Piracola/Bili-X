@@ -59,6 +59,8 @@ import com.android.bilix.app.core.ui.components.AppOutlinedButton
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
+import com.android.bilix.app.core.ui.components.appPreferenceScaledIconSize
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconTint
 import com.android.bilix.app.core.ui.components.rememberAdaptiveListVisualCapabilities
 import com.android.bilix.app.core.ui.AppAlertDialog
@@ -1286,7 +1288,8 @@ private fun FeedDynamicTabVisibilityItem(
                 vertical = rowSpec.insideVerticalPaddingDp.dp
             )
     ) {
-        Row(verticalAlignment = Alignment.Top) {
+        // 图标与文字列竖向居中统一：原来是 Top，文字行会被钉在图标上沿之外。
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (LocalAppUiStyle.current == AppUiStyle.MIUIX || com.android.bilix.app.core.ui.components.useColorfulPreferenceIcons()) {
                 SettingsFunctionIcon(
                     title = "动态分类",
@@ -1294,10 +1297,10 @@ private fun FeedDynamicTabVisibilityItem(
                 )
             } else Box(
                 modifier = Modifier
-                    .size(visualSpec.iconContainerSizeDp.dp)
+                    .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
                     .adaptiveSquircleBackground(
                         color = effectiveIconTint,
-                        cornerRadius = visualSpec.iconCornerRadiusDp.dp,
+                        cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -1305,10 +1308,10 @@ private fun FeedDynamicTabVisibilityItem(
                     icon,
                     contentDescription = null,
                     tint = iconContentColor,
-                    modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
+                    modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp))
                 )
             }
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
             AppPreferenceRowContent(
                 title = "动态分类",
                 subtitle = "选择动态分类和顺序，至少保留一个；点关注用户可在“全部”中查看其动态。",

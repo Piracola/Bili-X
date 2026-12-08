@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,8 +31,8 @@ import com.android.bilix.app.core.ui.AppContentColors
  *
  * 行高取值依据：偏好行竖向居中，左侧图标容器最矮为 32dp（多彩图标），
  * 标题 18sp 行高 + 说明 14sp 行高 = 32dp，在「字体大小」档位为 1.0 时恰好不超过图标容器 32dp。
- * 图标容器与字形也按同一倍率放大（见 AppPreferenceRowBody），所以把档位调到偏大 / 更大 / 特大 /
- * 超大时，文字与图标一起变大，“文字列不高于图标”在两行单行的前提下始终成立。
+ * 图标容器与字形也按同一倍率放大（`appPreferenceScaledIconSize`，应用内档位 × 系统字体缩放），
+ * 所以把字号调大时文字与图标一起变大，单行标题 + 单行说明的前提下“文字列不高于图标”成立。
  * 只有说明文案自身折成两行以上时行盒会更高——那是文案长度，这里不截断文案。
  */
 internal const val APP_PREFERENCE_ITEM_TITLE_SIZE_SP = 16
@@ -84,6 +85,16 @@ internal fun rememberAppPreferenceFontScale(): Float {
 }
 
 private const val APP_PREFERENCE_FONT_SCALE_BASELINE_SP = 22f
+
+/**
+ * app 层手写设置行的图标尺寸：按应用内「字体大小」档位与系统字体缩放一起放大，
+ * 与共享行的图标保持同一比例；否则字号一调大，文字就会高于左侧图标。
+ */
+@Composable
+fun appPreferenceScaledIconSize(size: Dp): Dp {
+    val systemFontScale = LocalDensity.current.fontScale
+    return size * rememberAppPreferenceFontScale() * systemFontScale
+}
 
 @Composable
 fun appPreferenceItemTitleStyle(): TextStyle {
@@ -199,10 +210,9 @@ internal fun AppPreferenceRowBody(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         val hasLeading = leading != null || icon != null || iconPainter != null
         // 图标容器与字形随「字体大小」档位同步缩放：文字列和图标一起变大，相对比例不被档位破坏。
-        val iconScale = rememberAppPreferenceFontScale()
-        val scaledContainerSize = iconContainerSize * iconScale
-        val scaledGlyphSize = iconGlyphSize * iconScale
-        val scaledCornerRadius = iconCornerRadius * iconScale
+        val scaledContainerSize = appPreferenceScaledIconSize(iconContainerSize)
+        val scaledGlyphSize = appPreferenceScaledIconSize(iconGlyphSize)
+        val scaledCornerRadius = appPreferenceScaledIconSize(iconCornerRadius)
         if (leading != null) {
             leading()
         } else if (icon != null || iconPainter != null) {

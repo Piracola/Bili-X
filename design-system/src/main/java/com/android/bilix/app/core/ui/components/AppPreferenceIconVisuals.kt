@@ -143,14 +143,18 @@ fun AppPreferenceLeadingIcon(
     val style = rememberResolvedAppIconStyle()
     if (style == AppIconStyle.THEME_CONTAINER) {
         val spec = rememberAdaptiveListVisualCapabilities().componentSpec
+        // 与设置项文字列共用同一字号倍率：档位调大时容器与字形一起放大，比例不被破坏。
+        val containerSize = appPreferenceScaledIconSize(spec.iconContainerSizeDp.dp)
+        val glyphSize = appPreferenceScaledIconSize(spec.iconGlyphSizeDp.dp)
+        val cornerRadius = appPreferenceScaledIconSize(spec.iconCornerRadiusDp.dp)
         Box(
             modifier = modifier
-                .size(spec.iconContainerSizeDp.dp)
-                .adaptiveSquircleBackground(MaterialTheme.colorScheme.primaryContainer, spec.iconCornerRadiusDp.dp),
+                .size(containerSize)
+                .adaptiveSquircleBackground(MaterialTheme.colorScheme.primaryContainer, cornerRadius),
             contentAlignment = Alignment.Center,
         ) {
-            if (imageVector != null) AppIcon(imageVector, contentDescription, Modifier.size(spec.iconGlyphSizeDp.dp), MaterialTheme.colorScheme.onPrimaryContainer)
-            else if (painter != null) AppIcon(painter, contentDescription, Modifier.size(spec.iconGlyphSizeDp.dp), MaterialTheme.colorScheme.onPrimaryContainer)
+            if (imageVector != null) AppIcon(imageVector, contentDescription, Modifier.size(glyphSize), MaterialTheme.colorScheme.onPrimaryContainer)
+            else if (painter != null) AppIcon(painter, contentDescription, Modifier.size(glyphSize), MaterialTheme.colorScheme.onPrimaryContainer)
         }
         return
     }
@@ -158,18 +162,21 @@ fun AppPreferenceLeadingIcon(
         val nativeTint = if (style == AppIconStyle.MD3_STANDARD) com.android.bilix.app.core.ui.LocalAppLineIconColor.current.let {
             if (it == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else it
         } else tint
-        if (imageVector != null) AppIcon(imageVector, contentDescription, modifier.size(nativeSize), nativeTint)
-        else if (painter != null) AppIcon(painter, contentDescription, modifier.size(nativeSize), nativeTint)
+        val scaledNativeSize = appPreferenceScaledIconSize(nativeSize)
+        if (imageVector != null) AppIcon(imageVector, contentDescription, modifier.size(scaledNativeSize), nativeTint)
+        else if (painter != null) AppIcon(painter, contentDescription, modifier.size(scaledNativeSize), nativeTint)
         return
     }
     val color = colorfulPreferenceIconColor(title, AppPreferenceIconPalette.first())
+    val colorfulContainerSize = appPreferenceScaledIconSize(32.dp)
+    val colorfulGlyphSize = appPreferenceScaledIconSize(22.dp)
     Box(
         modifier = modifier
-            .size(32.dp)
-            .appPreferenceIconBackground(color, 10.dp),
+            .size(colorfulContainerSize)
+            .appPreferenceIconBackground(color, appPreferenceScaledIconSize(10.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        if (imageVector != null) AppIcon(imageVector, contentDescription, Modifier.size(22.dp), Color.White)
-        else if (painter != null) AppIcon(painter, contentDescription, Modifier.size(22.dp), Color.White)
+        if (imageVector != null) AppIcon(imageVector, contentDescription, Modifier.size(colorfulGlyphSize), Color.White)
+        else if (painter != null) AppIcon(painter, contentDescription, Modifier.size(colorfulGlyphSize), Color.White)
     }
 }

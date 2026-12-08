@@ -293,10 +293,10 @@ private fun PermissionItem(
             )
         } else Box(
             modifier = Modifier
-                .size(visualSpec.iconContainerSizeDp.dp)
+                .size(appPreferenceScaledIconSize(visualSpec.iconContainerSizeDp.dp))
                 .adaptiveSquircleBackground(
                     color = effectiveIconTint,
-                    cornerRadius = visualSpec.iconCornerRadiusDp.dp,
+                    cornerRadius = appPreferenceScaledIconSize(visualSpec.iconCornerRadiusDp.dp),
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -304,11 +304,11 @@ private fun PermissionItem(
                 permissionIcon,
                 contentDescription = null,
                 tint = iconContentColor,
-                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
+                modifier = Modifier.size(appPreferenceScaledIconSize(visualSpec.iconGlyphSizeDp.dp))
             )
         }
 
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 
         // 名称和描述
         AppPreferenceRowContent(
