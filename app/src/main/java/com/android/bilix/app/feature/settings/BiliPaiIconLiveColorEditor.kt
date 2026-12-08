@@ -69,7 +69,9 @@ import com.android.bilix.app.core.ui.components.AppPrimaryButton
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppTabRowRole
 import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow
 import com.android.bilix.app.core.ui.components.appActionClickable
@@ -118,7 +120,7 @@ internal fun BiliPaiIconLiveColorEditor(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -144,7 +146,7 @@ internal fun BiliPaiIconLiveColorEditor(
                 )
                 AppText(
                     text = stringResource(R.string.icon_live_color_summary),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = appPreferenceItemSubtitleStyle(),
                     color = AppContentColors.secondaryText(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

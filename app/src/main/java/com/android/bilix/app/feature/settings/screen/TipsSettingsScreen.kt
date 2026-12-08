@@ -8,6 +8,7 @@ import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
 import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceScaledIconSize
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
@@ -353,16 +354,20 @@ private fun TipItem(
         }
         Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
         Column {
-            AppText(
-                text = title,
-                style = appPreferenceItemTitleStyle(),
-                color = AppContentColors.primaryText()
-            )
-            AppText(
-                text = content,
-                style = appPreferenceItemSubtitleStyle(),
-                color = AppContentColors.secondaryText()
-            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+            ) {
+                AppText(
+                    text = title,
+                    style = appPreferenceItemTitleStyle(),
+                    color = AppContentColors.primaryText()
+                )
+                AppText(
+                    text = content,
+                    style = appPreferenceItemSubtitleStyle(),
+                    color = AppContentColors.secondaryText()
+                )
+            }
             if (actionLabel != null && onAction != null) {
                 Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
                 AppTextButton(
