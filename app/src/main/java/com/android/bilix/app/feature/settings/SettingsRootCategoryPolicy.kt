@@ -10,7 +10,7 @@ enum class SettingsRootCategory(
 ) {
     APPEARANCE_THEME(
         title = "界面外观",
-        subtitle = "界面风格、主题、文字大小和图标",
+        subtitle = "主题、颜色、文字大小和图标",
         searchTarget = SettingsSearchTarget.INTERFACE_THEME,
     ),
     ANIMATION_HAPTICS(
@@ -68,7 +68,7 @@ enum class SettingsRootCategory(
     @Deprecated("仅用于恢复旧版本保存的设置导航状态")
     APPEARANCE_INTERACTION(
         title = "界面外观",
-        subtitle = "界面风格、主题、字体与图标",
+        subtitle = "主题、颜色、字体与图标",
         searchTarget = SettingsSearchTarget.INTERFACE_THEME,
     ),
 

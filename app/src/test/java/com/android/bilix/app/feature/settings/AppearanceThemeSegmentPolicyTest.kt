@@ -161,14 +161,10 @@ class AppearanceThemeSegmentPolicyTest {
     }
 
     @Test
-    fun `advanced palette subtitle describes editable roles for both styles`() {
+    fun `advanced palette subtitle describes editable roles`() {
         assertEquals(
             "自定义明暗模式的背景、文字与控件色，卡片层次随背景调整",
-            resolveAdvancedPaletteSubtitle(com.android.bilix.app.core.theme.AppUiStyle.MIUIX),
-        )
-        assertEquals(
-            "自定义明暗模式的背景、文字与控件色",
-            resolveAdvancedPaletteSubtitle(com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3),
+            resolveAdvancedPaletteSubtitle(),
         )
     }
 }

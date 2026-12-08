@@ -11,8 +11,10 @@ class SettingsDiscoveryPolicyTest {
     @Test
     fun `filterAppearanceRecipesForApi hides liquid glass below Android 13`() {
         val belowApi33 = filterAppearanceRecipesForApi(sdkInt = Build.VERSION_CODES.S_V2)
-        assertFalse(belowApi33.contains(AppearanceSceneRecipe.LIQUID_GLASS))
-        assertTrue(belowApi33.contains(AppearanceSceneRecipe.NATIVE_MD3))
+        assertEquals(
+            listOf(AppearanceSceneRecipe.FLUID_MIUIX, AppearanceSceneRecipe.MIDNIGHT_AMOLED),
+            belowApi33,
+        )
 
         val api33Plus = filterAppearanceRecipesForApi(sdkInt = Build.VERSION_CODES.TIRAMISU)
         assertTrue(api33Plus.contains(AppearanceSceneRecipe.LIQUID_GLASS))
@@ -44,9 +46,8 @@ class SettingsDiscoveryPolicyTest {
     @Test
     fun `dynamic category highlight subtitles reflect active customization cleanly`() {
         assertEquals(
-            "Miuix · 液态玻璃 · 动态取色 · 纯黑护眼",
+            "液态玻璃 · 动态取色 · 纯黑护眼",
             resolveAppearanceCategoryHighlightSubtitle(
-                uiStyleLabel = "Miuix",
                 liquidGlassEnabled = true,
                 dynamicColorEnabled = true,
                 amoledDarkEnabled = true,
@@ -97,8 +98,6 @@ class SettingsDiscoveryPolicyTest {
     fun `collectCustomizedAppearanceAndPlaybackSettings only returns non-default items`() {
         assertTrue(
             collectCustomizedAppearanceSettings(
-                uiStyleLabel = "Material 3",
-                isDefaultUiStyle = true,
                 themeModeLabel = "跟随系统",
                 isFollowSystemTheme = true,
                 amoledDarkEnabled = false,
@@ -108,8 +107,6 @@ class SettingsDiscoveryPolicyTest {
             ).isEmpty()
         )
         val appearanceDiff = collectCustomizedAppearanceSettings(
-            uiStyleLabel = "Miuix",
-            isDefaultUiStyle = false,
             themeModeLabel = "深色模式",
             isFollowSystemTheme = false,
             amoledDarkEnabled = true,
@@ -117,7 +114,11 @@ class SettingsDiscoveryPolicyTest {
             dynamicColorEnabled = true,
             focusViewingHideStatsEnabled = true,
         )
-        assertEquals(5, appearanceDiff.size)
+        assertEquals(4, appearanceDiff.size)
+        assertFalse(
+            appearanceDiff.any { it.title == "界面风格" },
+            "界面风格入口已移除，不应再出现在自定义差异里",
+        )
 
         val playbackDiff = collectCustomizedPlaybackSettings(
             autoPlayEnabled = true,

@@ -6,10 +6,7 @@ import com.android.bilix.app.feature.screenshot.AppScreenshotGestureMode
 
 // State-dependent descriptions use every supported state so search doesn't depend on a toggle.
 private val settingsDynamicDescriptionIndex = mapOf(
-    "appearance.theme_role_overrides.enabled" to listOf(
-        resolveAdvancedPaletteSubtitle(com.android.bilix.app.core.theme.AppUiStyle.MATERIAL3),
-        resolveAdvancedPaletteSubtitle(com.android.bilix.app.core.theme.AppUiStyle.MIUIX),
-    ).joinToString("；"),
+    "appearance.theme_role_overrides.enabled" to resolveAdvancedPaletteSubtitle(),
     "navigation.visibility_mode" to SettingsManager.BottomBarVisibilityMode.entries.joinToString("；") { it.description },
     "notification.enabled" to "应用关闭后定期检查新消息；未登录时不检查。请先开启通知权限；系统通知或通知渠道已关闭",
     "playback.video_codec_preference" to "兼容设备最多，其他编码无法播放时优先尝试；画质与流量更平衡，多数新设备推荐；更节省流量，但需要较新的设备支持",

@@ -7,7 +7,6 @@ import com.android.bilix.app.feature.settings.share.SettingsShareSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class UiPresetSettingsPolicyTest {
 
@@ -32,9 +31,9 @@ class UiPresetSettingsPolicyTest {
     }
 
     @Test
-    fun missingLegacyKeys_defaultToMaterial3Style() {
+    fun missingLegacyKeys_defaultToMiuixStyle() {
         assertEquals(
-            AppUiStyle.MATERIAL3,
+            AppUiStyle.MIUIX,
             AppUiStyle.fromLegacyValues(
                 rawUiPreset = null,
                 rawAndroidNativeVariant = null
@@ -79,13 +78,13 @@ class UiPresetSettingsPolicyTest {
     }
 
     @Test
-    fun settingsShare_usesNewThemeSelectionKey() {
+    fun settingsShare_excludesRetiredThemeSelectionKeys() {
         val appearanceKeys = SettingsManager.getShareableSettingsEntryDefinitions()
             .filter { it.section == SettingsShareSection.APPEARANCE }
             .mapTo(mutableSetOf()) { it.storageKey }
 
-        assertTrue("theme_selection_v1" in appearanceKeys)
-        // 迁移后旧键不再分享，避免导入时重新生成旧键。
+        // 主题选择入口已撤掉：主题键不再参与分享，避免导入时重新生成旧键。
+        assertFalse("theme_selection_v1" in appearanceKeys)
         assertFalse("ui_preset" in appearanceKeys)
         assertFalse("android_native_variant_v1" in appearanceKeys)
     }

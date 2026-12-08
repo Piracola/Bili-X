@@ -352,7 +352,7 @@ internal object PerformanceCapture {
                 .put("manufacturer", Build.MANUFACTURER).put("model", Build.MODEL)
                 .put("sdk", Build.VERSION.SDK_INT).put("android", Build.VERSION.RELEASE)
                 .put("processors", Runtime.getRuntime().availableProcessors())
-                .put("uiStyle", com.android.bilix.app.core.store.SettingsManager.getUiStyle(context).first().name)
+                .put("uiStyle", "MIUIX")
                 // 分区玻璃键已删，玻璃开关改记现役总开关；历史解析仍按同名键读取，旧报告不受影响。
                 .put("liquidGlass", com.android.bilix.app.core.store.SettingsManager.getAndroidNativeLiquidGlassEnabled(context).first())
         }

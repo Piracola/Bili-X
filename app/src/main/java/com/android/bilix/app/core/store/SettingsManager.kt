@@ -38,10 +38,10 @@ import com.android.bilix.app.core.ui.components.AppTagChipSize
 import com.android.bilix.app.core.theme.AppUiScalePreset
 import com.android.bilix.app.core.theme.AndroidNativeVariant
 import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.theme.normalizeThemeColorIndex
 import com.android.bilix.app.core.theme.resolveColorContrastPreference
 import com.android.bilix.app.core.theme.resolveColorSpecPreference
+import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.theme.resolvePaletteStylePreference
 import com.android.bilix.app.data.model.response.LiveFavoriteTagEntry
 import com.android.bilix.app.feature.settings.share.SettingsShareApplyResult
@@ -1326,8 +1326,6 @@ object SettingsManager {
     private val KEY_DARK_SCHEDULE_END = intPreferencesKey("dark_theme_schedule_end_minute")
     private val KEY_DARK_THEME_STYLE = intPreferencesKey("dark_theme_style_v1")
     private val KEY_APP_LANGUAGE = intPreferencesKey("app_language_v1")
-    private val KEY_UI_PRESET = intPreferencesKey("ui_preset")
-    private val KEY_ANDROID_NATIVE_VARIANT = intPreferencesKey("android_native_variant_v1")
     private val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     private val KEY_MD3_COLOR_SOURCE = stringPreferencesKey("md3_color_source")
     private val KEY_MD3_CUSTOM_COLOR_HEX = stringPreferencesKey("md3_custom_color_hex")
@@ -2456,15 +2454,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     internal fun mapAppThemeSettingsFromPreferences(preferences: Preferences): AppThemeSettings {
         val rawDpiOverride = preferences[KEY_APP_DPI_OVERRIDE_PERCENT] ?: 0
         val defaultRoleOverrides = ThemeRoleOverrides()
-        // 两值运行时模型：优先新键；缺失时回退旧键解析并归一化。
-        // 新用户缺失主题键默认 Miuix；历史 iOS/非法组合同样归一化为 Miuix。
-        val uiStyle = resolveThemeSelectionFromPreferences(
-            preferences,
-            KEY_UI_PRESET,
-            KEY_ANDROID_NATIVE_VARIANT
-        )
+        // 主题选择入口已撤掉：运行时只剩 Miuix 单路，历史 MD3 用户与缺失键一律落在 Miuix。
         return AppThemeSettings(
-            uiStyle = uiStyle,
+            uiStyle = AppUiStyle.MIUIX,
             themeMode = resolveThemeModePreference(
                 preferences[KEY_THEME_MODE] ?: AppThemeMode.FOLLOW_SYSTEM.value
             ),
@@ -2572,7 +2564,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getAppThemeSettings(context: Context): Flow<AppThemeSettings> = flow {
-        ensureThemeSelectionMigrated(context, KEY_UI_PRESET, KEY_ANDROID_NATIVE_VARIANT)
         emitAll(
             context.settingsDataStore.data
                 .map(::mapAppThemeSettingsFromPreferences)
@@ -2759,49 +2750,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
 
-    fun getUiStyle(context: Context): Flow<AppUiStyle> = flow {
-        ensureThemeSelectionMigrated(context, KEY_UI_PRESET, KEY_ANDROID_NATIVE_VARIANT)
-        emitAll(
-            context.settingsDataStore.data
-                .map { preferences ->
-                    resolveThemeSelectionFromPreferences(
-                        preferences,
-                        KEY_UI_PRESET,
-                        KEY_ANDROID_NATIVE_VARIANT
-                    )
-                }
-                .distinctUntilChanged()
-        )
-    }
-
-    suspend fun setUiStyle(context: Context, uiStyle: AppUiStyle) {
-        // 只写新稳定键，不再双写旧键；两值模型不存在非法运行时值。
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_THEME_SELECTION] = uiStyle.name
-            preferences.remove(KEY_UI_PRESET)
-            preferences.remove(KEY_ANDROID_NATIVE_VARIANT)
-        }
-    }
-
-    /** 单事务原子切换主题底座与液态玻璃状态，避免两次写入导致中间态闪烁。 */
-    suspend fun setThemePresentation(
-        context: Context,
-        uiStyle: AppUiStyle,
-        liquidGlassEnabled: Boolean,
-    ) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_THEME_SELECTION] = uiStyle.name
-            preferences.remove(KEY_UI_PRESET)
-            preferences.remove(KEY_ANDROID_NATIVE_VARIANT)
-            preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] = liquidGlassEnabled
-            if (liquidGlassEnabled) {
-                preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] = false
-                preferences[KEY_HEADER_BLUR_ENABLED] = false
-                preferences[KEY_HOME_HEADER_BLUR_MODE] = HomeHeaderBlurMode.ALWAYS_OFF.value
-            }
-        }
-    }
-
     fun getThemeSwitchTransitionStyle(
         context: Context,
     ): Flow<com.android.bilix.app.core.theme.ThemeSwitchTransitionStyle> =
@@ -2966,23 +2914,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setThemeColorStyle(context: Context, style: PaletteStyle) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_THEME_COLOR_STYLE] = style.toString() }
-    }
-
-    /** Apply the invitation only after confirmation, in one transaction. Keep the user's
-     * source, seed, advanced colors, contrast and glass preferences untouched. */
-    internal suspend fun applyCmfUpdateTrial(context: Context, expected: AppThemeSettings): Boolean {
-        var applied = false
-        context.settingsDataStore.edit { preferences ->
-            val current = mapAppThemeSettingsFromPreferences(preferences)
-            // Recheck the preview snapshot, so another settings change cannot be overwritten.
-            if (current != expected || current.uiStyle != AppUiStyle.MATERIAL3 ||
-                current.md3ColorSource != Md3ColorSource.CUSTOM) return@edit
-            preferences[KEY_SEED_PALETTE_STYLE] = SeedPaletteStyle.Standard.name
-            preferences[KEY_THEME_COLOR_STYLE] = PaletteStyle.Cmf().toString()
-            preferences[KEY_THEME_COLOR_SPEC] = ColorSpec.SpecVersion.SPEC_2026.name
-            applied = true
-        }
-        return applied
     }
 
     fun getThemeColorSpec(context: Context): Flow<ColorSpec.SpecVersion> = context.settingsDataStore.data
@@ -9595,7 +9526,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     private val shareableSettingDefinitions: List<ShareablePreferenceDefinition> by lazy {
         listOf(
-            StringShareablePreferenceDefinition(KEY_THEME_SELECTION, SettingsShareSection.APPEARANCE),
             StringShareablePreferenceDefinition(AboutAppearanceStore.modeKey, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(AboutAppearanceStore.topColorKey, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(AboutAppearanceStore.bottomColorKey, SettingsShareSection.APPEARANCE),

@@ -8,11 +8,6 @@ enum class AppearanceSceneRecipe(
     val summaryToast: String,
     val requiresAndroid13: Boolean = false,
 ) {
-    NATIVE_MD3(
-        title = "纯净原生 MD3",
-        subtitle = "动态取色 · 轻快省电",
-        summaryToast = "已应用「纯净原生 MD3」配方",
-    ),
     FLUID_MIUIX(
         title = "澎湃灵动 Miuix",
         subtitle = "细腻留白 · 柔和层次",
@@ -129,12 +124,10 @@ internal fun resolveNextHiddenGemIndex(currentIndex: Int, total: Int): Int {
  * 既让老用户一眼确认当前配置，也帮助新用户发现高阶玩法。
  */
 internal fun resolveAppearanceCategoryHighlightSubtitle(
-    uiStyleLabel: String,
     liquidGlassEnabled: Boolean,
     dynamicColorEnabled: Boolean,
     amoledDarkEnabled: Boolean,
 ): String = buildList {
-    add(uiStyleLabel)
     if (liquidGlassEnabled) add("液态玻璃")
     if (dynamicColorEnabled) add("动态取色")
     if (amoledDarkEnabled) add("纯黑护眼")
@@ -176,8 +169,6 @@ data class CustomizedSettingSummary(
 )
 
 internal fun collectCustomizedAppearanceSettings(
-    uiStyleLabel: String,
-    isDefaultUiStyle: Boolean,
     themeModeLabel: String,
     isFollowSystemTheme: Boolean,
     amoledDarkEnabled: Boolean,
@@ -185,7 +176,6 @@ internal fun collectCustomizedAppearanceSettings(
     dynamicColorEnabled: Boolean,
     focusViewingHideStatsEnabled: Boolean,
 ): List<CustomizedSettingSummary> = buildList {
-    if (!isDefaultUiStyle) add(CustomizedSettingSummary("界面风格", uiStyleLabel, "Miuix"))
     if (!isFollowSystemTheme) add(CustomizedSettingSummary("深浅主题", themeModeLabel, "跟随系统"))
     if (amoledDarkEnabled) add(CustomizedSettingSummary("深色模式风格", "AMOLED 纯黑", "普通黑"))
     if (!liquidGlassEnabled) add(CustomizedSettingSummary("液态玻璃", "已关闭", "已开启"))

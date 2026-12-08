@@ -188,7 +188,7 @@ fun SettingsShareScreen(
                     AppPreferenceGroup {
                         AppSwitchPreference(
                             title = "附带设备信息",
-                            subtitle = "附带安卓版本、界面风格和屏幕信息，便于排查问题；导入时不会应用",
+                            subtitle = "附带安卓版本和屏幕信息，便于排查问题；导入时不会应用",
                             checked = persistedIncludeDeviceDebug == true,
                             onCheckedChange = { checked ->
                                 viewModel.setIncludeDeviceDebug(checked)

@@ -1,14 +1,10 @@
 package com.android.bilix.app.feature.settings.highlights
 
 import com.android.bilix.app.core.store.AppThemeSettings
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.feature.settings.Md3ColorSource
-import com.materialkolor.PaletteStyle
 
 internal const val MAX_RELEASE_HIGHLIGHTS = 9
 
 internal enum class UpdateHighlightAction {
-    PREVIEW_CMF,
     OPEN_DONATE,
     OPEN_PLUGINS_SETTINGS,
     OPEN_DOWNLOAD_LIST,
@@ -71,15 +67,6 @@ internal data class UpdateHighlight(
  * so every new version automatically replaces the previous release's preview cards.
  */
 internal val updateHighlightCatalog = listOf(
-    UpdateHighlight(
-        id = "cmf_spec_2026",
-        introducedVersionCode = 487,
-        title = "试试新的 CMF 配色",
-        description = "新增 SPEC_2026，让主题色、容器和背景有新的搭配。先看看深浅色效果，再决定是否使用。",
-        action = UpdateHighlightAction.PREVIEW_CMF,
-        badge = "主题配色",
-        actionLabel = "预览配色",
-    ),
     UpdateHighlight(
         id = "donate_qr_refresh_617",
         introducedVersionCode = 617,
@@ -1117,7 +1104,6 @@ internal fun isHomeRouteForAutomaticHighlights(
 ): Boolean = (isMainHostTop && isHomeBottomTab) || currentRoute == homeRoute
 
 internal fun canPreviewUpdateHighlight(highlight: UpdateHighlight, settings: AppThemeSettings): Boolean = when (highlight.action) {
-    UpdateHighlightAction.PREVIEW_CMF -> settings.uiStyle == AppUiStyle.MATERIAL3 && settings.md3ColorSource == Md3ColorSource.CUSTOM
     UpdateHighlightAction.OPEN_DONATE,
     UpdateHighlightAction.OPEN_PLUGINS_SETTINGS,
     UpdateHighlightAction.OPEN_DOWNLOAD_LIST,
@@ -1138,8 +1124,6 @@ internal fun canPreviewUpdateHighlight(highlight: UpdateHighlight, settings: App
 }
 
 internal fun isUpdateHighlightAlreadyEnabled(highlight: UpdateHighlight, settings: AppThemeSettings): Boolean = when (highlight.action) {
-    UpdateHighlightAction.PREVIEW_CMF -> canPreviewUpdateHighlight(highlight, settings) &&
-        !settings.seedPaletteStyle.enabled && settings.colorStyle is PaletteStyle.Cmf
     UpdateHighlightAction.OPEN_DONATE,
     UpdateHighlightAction.OPEN_PLUGINS_SETTINGS,
     UpdateHighlightAction.OPEN_DOWNLOAD_LIST,

@@ -8,7 +8,6 @@ import android.util.DisplayMetrics
 import androidx.core.content.FileProvider
 import androidx.datastore.preferences.core.Preferences
 import com.android.bilix.app.BuildConfig
-import com.android.bilix.app.core.store.KEY_THEME_SELECTION
 import com.android.bilix.app.core.store.SettingsManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -27,7 +26,6 @@ private val PRIVATE_DEFAULT_PROFILE_KEYS = setOf("home_wallpaper_uri")
 
 /**
  * 启动期迁移会抢在首启档案之前写进设置库的键：
- * - theme_selection_v1：ThemeSelectionStore.ensureThemeSelectionMigrated（组合期首次读主题即写）
  * - listen_video_bottom_tab_migration_complete：NavigationSettingsStore.ensureListenVideoBottomTabMigration
  * - recommend_keep_old_content：ContentDisplayPreferences.keepRecommend（onStart 里补写一次）
  * - update_highlights_last_version / update_highlights_pending_ids / update_highlights_handled_ids：
@@ -36,7 +34,6 @@ private val PRIVATE_DEFAULT_PROFILE_KEYS = setOf("home_wallpaper_uri")
  * 新增启动期写库者时必须同步这里，并扩 BundledDefaultFreshStoreTest 的漂移守卫。
  */
 private val STARTUP_MIGRATION_KEYS = setOf(
-    KEY_THEME_SELECTION.name,
     "listen_video_bottom_tab_migration_complete",
     "recommend_keep_old_content",
     "update_highlights_last_version",
@@ -47,7 +44,7 @@ private val STARTUP_MIGRATION_KEYS = setOf(
 /**
  * 全新安装判定，必须在写入档案的同一个 DataStore 事务里调用：
  * 存储里的每个键都要是启动期迁移键；迁移键若与档案同键，值必须与档案一致
- * （主题迁移在新装时写 MIUIX，与档案相同；被改成别的值就说明用户选过）。
+ * （迁移值与档案不同就说明用户动过设置）。
  */
 internal fun isFreshSettingsStore(
     preferences: Preferences,
@@ -164,7 +161,7 @@ class SettingsShareService(
         val rawSettings = SettingsManager.exportShareableSettingsSnapshot(context)
         val definitions = SettingsManager.getShareableSettingsEntryDefinitions()
         val deviceDebug = if (includeDeviceDebug) {
-            captureDeviceDebugInfo(context, rawSettings)
+            captureDeviceDebugInfo(context)
         } else {
             null
         }
@@ -229,11 +226,9 @@ class SettingsShareService(
 
     private fun captureDeviceDebugInfo(
         context: Context,
-        rawSettings: Map<String, kotlinx.serialization.json.JsonElement>,
     ): SettingsShareDeviceDebugInfo {
         val metrics: DisplayMetrics = context.resources.displayMetrics
         val config: Configuration = context.resources.configuration
-        val (uiPresetValue, nativeVariantValue) = resolveDebugThemeValues(rawSettings)
         val nightMask = config.uiMode and Configuration.UI_MODE_NIGHT_MASK
         return buildSettingsShareDeviceDebugInfo(
             androidSdkInt = Build.VERSION.SDK_INT,
@@ -262,10 +257,6 @@ class SettingsShareService(
             smallestWidthDp = config.smallestScreenWidthDp,
             fontScale = config.fontScale,
             uiModeNight = nightMask == Configuration.UI_MODE_NIGHT_YES,
-            uiPresetValue = uiPresetValue,
-            uiPresetName = resolveUiPresetNameFromValue(uiPresetValue),
-            androidNativeVariantValue = nativeVariantValue,
-            androidNativeVariantName = resolveAndroidNativeVariantNameFromValue(nativeVariantValue),
             appVersionName = BuildConfig.VERSION_NAME,
             appVersionCode = BuildConfig.VERSION_CODE.toLong(),
         )
@@ -278,18 +269,12 @@ class SettingsShareService(
                     input.bufferedReader(Charsets.UTF_8).readText()
                 } ?: error("无法读取导入文件")
                 val profile = decodeProfile(rawJson)
-                // 旧格式文件在导入边界归一化为新键 theme_selection_v1，
-                // 预览与回写都基于归一化后的 profile（旧键仅用于旧文件导入兼容）。
-                val normalizedProfile = normalizeThemeSelectionForImport(profile.sections)
-                    .let { sections ->
-                        if (sections == profile.sections) profile else profile.copy(sections = sections)
-                    }
                 val preview = resolveSettingsShareImportPreview(
-                    profile = normalizedProfile,
+                    profile = profile,
                     definitions = SettingsManager.getShareableSettingsEntryDefinitions()
                 )
                 SettingsShareImportSession(
-                    profile = normalizedProfile,
+                    profile = profile,
                     preview = preview,
                     rawJson = rawJson
                 )
@@ -301,14 +286,10 @@ class SettingsShareService(
         withContext(Dispatchers.IO) {
             runCatching {
                 val profile = decodeProfile(rawJson)
-                val normalizedProfile = normalizeThemeSelectionForImport(profile.sections)
-                    .let { sections ->
-                        if (sections == profile.sections) profile else profile.copy(sections = sections)
-                    }
                 SettingsShareImportSession(
-                    profile = normalizedProfile,
+                    profile = profile,
                     preview = resolveSettingsShareImportPreview(
-                        profile = normalizedProfile,
+                        profile = profile,
                         definitions = SettingsManager.getShareableSettingsEntryDefinitions()
                     ),
                     rawJson = rawJson

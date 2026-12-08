@@ -673,11 +673,11 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(
         settingId = "legacy.038",
         target = SettingsSearchTarget.APPEARANCE,
-        title = "界面风格与明暗模式",
-        subtitle = "切换界面风格、明暗模式、颜色来源和应用语言",
+        title = "深浅主题与配色",
+        subtitle = "切换明暗模式、颜色来源和应用语言",
         section = settingsDestinationCopy(SettingsSearchTarget.APPEARANCE).title,
         // 只保留本项专属别名；MD3 颜色/取色类词归「自定义 MD3 颜色」，避免重叠稀释精准度
-        aliases = listOf("界面风格", "界面预设 / 主题模式", "界面预设", "主题模式", "深色风格", "应用语言", "语言"),
+        aliases = listOf("深浅主题", "明暗模式", "主题模式", "深色风格", "应用语言", "语言"),
         focusId = SettingsSearchFocusIds.APPEARANCE_THEME
     ),
     SettingsSearchEntry(

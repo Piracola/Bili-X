@@ -72,24 +72,12 @@
     <string name="tips_title">使用技巧</string>
 
     <string name="appearance_theme_color_section">主题与颜色</string>
-    <string name="appearance_ui_preset_title">界面风格</string>
-    <string name="appearance_ui_preset_subtitle">统一更换按钮、图标和页面样式</string>
-    <string name="appearance_ui_preset_android_material_title">安卓原生 · Material 3</string>
-    <string name="appearance_ui_preset_android_material_summary">使用 Google Material 3 界面风格</string>
-    <string name="appearance_ui_preset_android_miuix_title">安卓原生 · Miuix</string>
-    <string name="appearance_ui_preset_android_miuix_summary">使用更接近小米系统的界面风格</string>
-    <string name="appearance_android_native_variant_title">安卓原生风格</string>
-    <string name="appearance_android_native_variant_subtitle">选择更接近 Google 或小米系统的安卓界面风格</string>
-    <string name="appearance_android_native_variant_material3">Google Material 3</string>
-    <string name="appearance_android_native_variant_miuix">Miuix</string>
     <string name="appearance_theme_mode_title">主题模式</string>
     <string name="appearance_theme_mode_subtitle">选择浅色、深色或跟随系统</string>
     <string name="appearance_dark_theme_style_title">深色风格</string>
     <string name="appearance_dark_theme_style_subtitle">跟随系统进入深色时，也会使用这里的风格</string>
     <string name="appearance_app_language_title">应用语言</string>
     <string name="appearance_app_language_subtitle">选择应用显示语言</string>
-    <string name="ui_preset_ios">iOS</string>
-    <string name="ui_preset_android_native">安卓原生</string>
     <string name="theme_mode_follow_system">跟随系统</string>
     <string name="theme_mode_follow_system_short">系统</string>
     <string name="theme_mode_light">浅色模式</string>
@@ -269,7 +257,7 @@
     <string name="user_agreement_analytics_title">匿名使用统计</string>
     <string name="user_agreement_analytics_subtitle">收集匿名活跃与基础功能统计，不含个人身份信息</string>
     <string name="settings_category_appearance_title">界面外观</string>
-    <string name="settings_category_appearance_summary">界面风格、主题、文字大小和图标</string>
+    <string name="settings_category_appearance_summary">主题、颜色、文字大小和图标</string>
     <string name="settings_category_animation_summary">页面动效、振动反馈和液态玻璃</string>
     <string name="settings_category_playback_title">播放设置</string>
     <string name="settings_category_playback_summary">画质、倍速、字幕、连播、小窗和后台播放</string>

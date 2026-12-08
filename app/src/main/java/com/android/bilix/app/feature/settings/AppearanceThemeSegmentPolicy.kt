@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.settings
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.SeedPaletteStyle
 import com.android.bilix.app.core.theme.material2025Style
 import com.android.bilix.app.core.theme.resolveMaterialPaletteSpec
@@ -191,12 +190,8 @@ internal fun shouldShowMd3CustomColorControls(source: Md3ColorSource): Boolean =
 internal fun shouldShowMd3PaletteStyleControls(source: Md3ColorSource): Boolean =
     source != Md3ColorSource.FOLLOW_WALLPAPER
 
-internal fun resolveAdvancedPaletteSubtitle(uiStyle: AppUiStyle): String =
-    if (uiStyle == AppUiStyle.MIUIX) {
-        "自定义明暗模式的背景、文字与控件色，卡片层次随背景调整"
-    } else {
-        "自定义明暗模式的背景、文字与控件色"
-    }
+internal fun resolveAdvancedPaletteSubtitle(): String =
+    "自定义明暗模式的背景、文字与控件色，卡片层次随背景调整"
 
 internal fun resolveMd3ColorSourceOptions(): List<AppSegmentOption<Md3ColorSource>> {
     return listOf(

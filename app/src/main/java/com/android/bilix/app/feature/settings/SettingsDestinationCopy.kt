@@ -46,7 +46,7 @@ internal fun settingsDestinationCopy(target: SettingsSearchTarget): SettingsDest
     // 目的地页面与行入口
     SettingsSearchTarget.APPEARANCE -> SettingsDestinationCopy(
         title = SettingsRootCategory.APPEARANCE_THEME.title,
-        summary = "选择界面风格、颜色、字体、显示大小和启动画面",
+        summary = "选择主题、颜色、字体、显示大小和启动画面",
     )
     SettingsSearchTarget.PLAYBACK -> SettingsDestinationCopy(
         title = "播放器与画质",

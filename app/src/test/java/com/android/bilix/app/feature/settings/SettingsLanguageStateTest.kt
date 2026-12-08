@@ -1,23 +1,9 @@
 package com.android.bilix.app.feature.settings
 
-import com.android.bilix.app.core.theme.AppUiStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SettingsLanguageStateTest {
-
-    @Test
-    fun settingsUiState_defaultsToMiuixStyle() {
-        assertEquals(AppUiStyle.MIUIX, SettingsUiState().themeSelection)
-    }
-
-    @Test
-    fun settingsUiState_preservesExplicitUiStyle() {
-        assertEquals(
-            AppUiStyle.MIUIX,
-            SettingsUiState(themeSelection = AppUiStyle.MIUIX).themeSelection,
-        )
-    }
 
     @Test
     fun settingsUiState_defaultsToFollowSystemLanguage() {

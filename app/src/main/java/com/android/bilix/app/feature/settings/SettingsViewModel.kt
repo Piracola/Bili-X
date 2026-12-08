@@ -19,7 +19,6 @@ import com.android.bilix.app.core.store.supportsAppIconAppearance
 import com.android.bilix.app.core.theme.AppFontWeightPreset
 import com.android.bilix.app.core.theme.AppFontSizePreset
 import com.android.bilix.app.core.theme.AppUiScalePreset
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.blur.BlurIntensity
@@ -58,7 +57,6 @@ internal fun shouldStartSettingsDiagnostics(
 ): Boolean = loadState != SettingsDiagnosticsLoadState.LOADED && !jobActive
 
 data class SettingsUiState(
-    val themeSelection: AppUiStyle = AppUiStyle.MIUIX,
     val hwDecode: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     val darkThemeSchedule: DarkThemeSchedule = DarkThemeSchedule(),
@@ -129,7 +127,6 @@ data class SettingsUiState(
 
 // 内部数据类，用于分批合并流
 private data class CoreSettings(
-    val themeSelection: AppUiStyle,
     val hwDecode: Boolean,
     val themeMode: AppThemeMode,
     val darkThemeSchedule: DarkThemeSchedule,
@@ -201,7 +198,6 @@ data class ExperimentalSettings(
 )
 
 private data class BaseSettings(
-    val themeSelection: AppUiStyle,
     val hwDecode: Boolean,
     val themeMode: AppThemeMode,
     val darkThemeSchedule: DarkThemeSchedule,
@@ -341,7 +337,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     // 分步合并，解决 combine 参数限制报错
     // 第 1 步：合并前 4 个设置
     private val coreSettingsFlow = combine(
-        SettingsManager.getUiStyle(context).asAnyFlow(),
         SettingsManager.getHwDecode(context).asAnyFlow(),
         SettingsManager.getThemeMode(context).asAnyFlow(),
         SettingsManager.getDarkThemeStyle(context).asAnyFlow(),
@@ -360,20 +355,19 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getSeedPaletteStyle(context).asAnyFlow()
     ) { values ->
         CoreSettings(
-            themeSelection = values[0] as AppUiStyle,
-            hwDecode = values[1] as Boolean,
-            themeMode = values[2] as AppThemeMode,
-            darkThemeSchedule = values[11] as DarkThemeSchedule,
-            darkThemeStyle = values[3] as DarkThemeStyle,
-            appLanguage = values[4] as AppLanguage,
-            dynamicColor = values[5] as Boolean,
-            md3ColorSource = values[6] as Md3ColorSource,
-            md3CustomColorHex = values[7] as String,
-            seedPaletteStyle = values[13] as SeedPaletteStyle,
-            colorStyle = values[8] as PaletteStyle,
-            colorSpec = values[9] as ColorSpec.SpecVersion,
-            colorContrast = values[12] as Contrast,
-            bgPlay = values[10] as Boolean
+            hwDecode = values[0] as Boolean,
+            themeMode = values[1] as AppThemeMode,
+            darkThemeStyle = values[2] as DarkThemeStyle,
+            appLanguage = values[3] as AppLanguage,
+            dynamicColor = values[4] as Boolean,
+            md3ColorSource = values[5] as Md3ColorSource,
+            md3CustomColorHex = values[6] as String,
+            colorStyle = values[7] as PaletteStyle,
+            colorSpec = values[8] as ColorSpec.SpecVersion,
+            bgPlay = values[9] as Boolean,
+            darkThemeSchedule = values[10] as DarkThemeSchedule,
+            colorContrast = values[11] as Contrast,
+            seedPaletteStyle = values[12] as SeedPaletteStyle
         )
     }
     
@@ -552,7 +546,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     // 第 5 步：合并两组设置
     private val baseSettingsFlow = combine(coreSettingsFlow, extraSettingsFlow) { core, extra ->
         BaseSettings(
-            themeSelection = core.themeSelection,
             hwDecode = core.hwDecode,
             themeMode = core.themeMode,
             darkThemeSchedule = core.darkThemeSchedule,
@@ -612,7 +605,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _diagnosticsState,
     ) { settings, cache, experimental, diagnostics ->
         SettingsUiState(
-            themeSelection = settings.themeSelection,
             hwDecode = settings.hwDecode,
             themeMode = settings.themeMode,
             darkThemeSchedule = settings.darkThemeSchedule,
@@ -754,19 +746,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun toggleHwDecode(value: Boolean) { viewModelScope.launch { SettingsManager.setHwDecode(context, value) } }
-    fun setThemeSelection(selection: AppUiStyle) {
-        viewModelScope.launch {
-            SettingsManager.setUiStyle(context, selection)
-        }
-    }
-
-    fun setThemePresentation(selection: AppUiStyle, liquidGlassEnabled: Boolean) {
-        viewModelScope.launch {
-            SettingsManager.setThemePresentation(context, selection, liquidGlassEnabled)
-            com.android.bilix.app.core.util.AnalyticsHelper.logSettingChange("ui_style", selection.name.lowercase())
-        }
-    }
-
     fun setThemeSwitchTransitionStyle(style: com.android.bilix.app.core.theme.ThemeSwitchTransitionStyle) {
         viewModelScope.launch {
             SettingsManager.setThemeSwitchTransitionStyle(context, style)

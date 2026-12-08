@@ -5,17 +5,13 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.android.bilix.app.core.store.ContentDisplayPreferences
-import com.android.bilix.app.core.store.KEY_THEME_SELECTION
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.store.UpdateHighlightsStore
-import com.android.bilix.app.core.store.ensureThemeSelectionMigrated
 import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
 import com.android.bilix.app.core.store.settingsDataStore
-import com.android.bilix.app.core.theme.AppUiStyle
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.flow.first
@@ -62,16 +58,17 @@ class BundledDefaultFreshStoreTest {
     @Test
     fun startupMigrationKeysOnly_isStillFresh() {
         val preferences = mutablePreferencesOf(
-            KEY_THEME_SELECTION to AppUiStyle.MIUIX.name,
+            booleanPreferencesKey("recommend_keep_old_content") to true,
             booleanPreferencesKey("listen_video_bottom_tab_migration_complete") to true,
         )
 
         assertTrue(isFreshSettingsStore(preferences, profileSettings))
     }
 
+    /** 档案里的普通设置键不在启动期迁移白名单内：值与档案一致也不算全新。 */
     @Test
-    fun themeChangedByUser_isNotFresh() {
-        val preferences = mutablePreferencesOf(KEY_THEME_SELECTION to AppUiStyle.MATERIAL3.name)
+    fun profileKeyOutsideStartupWhitelist_isNotFresh() {
+        val preferences = mutablePreferencesOf(booleanPreferencesKey("dynamic_color") to true)
 
         assertFalse(isFreshSettingsStore(preferences, profileSettings))
     }
@@ -83,17 +80,12 @@ class BundledDefaultFreshStoreTest {
         assertFalse(isFreshSettingsStore(preferences, profileSettings))
     }
 
-    /** 漂移守卫：真实的两个启动期迁移跑在空存储上，写出的键必须仍被门控当成新装。 */
+    /** 漂移守卫：真实的启动期迁移跑在空存储上，写出的键必须仍被门控当成新装。 */
     @Test
     fun realStartupMigrationsOnEmptyStore_stayWithinWhitelist() = runTest {
         val context = testContext()
         context.settingsDataStore.edit { it.clear() }
 
-        ensureThemeSelectionMigrated(
-            context,
-            intPreferencesKey("ui_preset"),
-            intPreferencesKey("android_native_variant_v1"),
-        )
         NavigationSettingsStore.ensureListenVideoBottomTabMigration(context)
         ContentDisplayPreferences.keepRecommend(context).first()
         UpdateHighlightsStore.prepare(context, currentVersion = 1, existingInstall = false)
@@ -162,18 +154,11 @@ class BundledDefaultFreshStoreTest {
         assertTrue(freshInstall)
         val preferences = context.settingsDataStore.data.first()
         assertEquals(false, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
-        assertEquals(AppUiStyle.MIUIX.name, preferences[KEY_THEME_SELECTION])
 
         // 反过来的顺序：档案先落、启动期迁移后跑，迁移不能覆盖档案写下的值。
-        ensureThemeSelectionMigrated(
-            context,
-            intPreferencesKey("ui_preset"),
-            intPreferencesKey("android_native_variant_v1"),
-        )
         NavigationSettingsStore.ensureListenVideoBottomTabMigration(context)
 
         val afterMigrations = context.settingsDataStore.data.first()
-        assertEquals(AppUiStyle.MIUIX.name, afterMigrations[KEY_THEME_SELECTION])
         assertEquals(
             "HOME,DYNAMIC,HISTORY,LISTEN_VIDEO,PROFILE",
             afterMigrations[stringPreferencesKey("bottom_bar_order")]
@@ -219,7 +204,6 @@ class BundledDefaultFreshStoreTest {
         assertTrue(SettingsShareService.hasBundledDefaultMarker(context))
         val preferences = context.settingsDataStore.data.first()
         assertEquals(false, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
-        assertEquals(AppUiStyle.MIUIX.name, preferences[KEY_THEME_SELECTION])
     }
 
     @Test

@@ -286,7 +286,6 @@ fun AppearanceSettingsContent(
             AppSegmentOption(style, style.label, style.description)
         }
     }
-    val themeSwitchTransitionController = LocalThemeSwitchTransitionController.current
     val appListItemStyleOptions = remember(context) {
         resolveAppListItemStyleOptions().map { option ->
             option.copy(label = context.getString(when (option.value) {
@@ -655,23 +654,6 @@ fun AppearanceSettingsContent(
             Box(modifier = Modifier.entrance()) {
                 AppPreferenceGroup {
                     Column {
-                        ThemePresentationPreference(
-                            currentUiStyle = state.themeSelection,
-                            liquidGlassEnabled = state.androidNativeLiquidGlassEnabled,
-                            onSelect = { targetStyle, targetGlass, anchor ->
-                                val controller = themeSwitchTransitionController
-                                if (controller != null) {
-                                    controller.runTransition(anchorInWindow = anchor) {
-                                        viewModel.setThemePresentation(targetStyle, targetGlass)
-                                    }
-                                } else {
-                                    viewModel.setThemePresentation(targetStyle, targetGlass)
-                                }
-                            },
-                        )
-
-                        AppPreferenceDivider()
-
                         SettingsItemAnchor("appearance.theme_switch_transition_style") {
                             SettingsSingleChoicePreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.THEME_SWITCH_TRANSITION),
@@ -935,7 +917,7 @@ fun AppearanceSettingsContent(
                                     AppSwitchPreference(
                                         icon = rememberSettingsSemanticIcon(SettingsIconRole.ADVANCED_COLOR),
                                         title = settingItemTitle("appearance.theme_role_overrides.enabled"),
-                                        subtitle = resolveAdvancedPaletteSubtitle(state.themeSelection),
+                                        subtitle = resolveAdvancedPaletteSubtitle(),
                                         checked = themeRoleOverrides.enabled,
                                         onCheckedChange = { enabled ->
                                             scope.launch {

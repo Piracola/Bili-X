@@ -59,7 +59,7 @@
     <string name="playback_settings_title">播放設定</string>
     <string name="animation_effects_title">動態效果與回饋</string>
     <string name="settings_category_appearance_title">介面外觀</string>
-    <string name="settings_category_appearance_summary">介面風格、主題、文字大小和圖示</string>
+    <string name="settings_category_appearance_summary">主題、顏色、文字大小和圖示</string>
     <string name="settings_category_animation_summary">頁面動態效果、震動回饋和液態玻璃</string>
     <string name="animation_glass_section_title">液態玻璃與磨砂</string>
     <string name="icon_settings_title">應用圖示</string>
@@ -73,24 +73,12 @@
     <string name="tips_title">使用技巧</string>
 
     <string name="appearance_theme_color_section">主題與顏色</string>
-    <string name="appearance_ui_preset_title">介面風格</string>
-    <string name="appearance_ui_preset_subtitle">統一更換按鈕、圖示和頁面樣式</string>
-    <string name="appearance_ui_preset_android_material_title">Android 原生 · Material 3</string>
-    <string name="appearance_ui_preset_android_material_summary">使用 Google Material 3 介面風格</string>
-    <string name="appearance_ui_preset_android_miuix_title">Android 原生 · Miuix</string>
-    <string name="appearance_ui_preset_android_miuix_summary">使用更接近小米系統的介面風格</string>
-    <string name="appearance_android_native_variant_title">Android 原生風格</string>
-    <string name="appearance_android_native_variant_subtitle">選擇 Google 或小米風格的介面</string>
-    <string name="appearance_android_native_variant_material3">Google Material 3</string>
-    <string name="appearance_android_native_variant_miuix">Miuix</string>
     <string name="appearance_theme_mode_title">主題模式</string>
     <string name="appearance_theme_mode_subtitle">選擇淺色、深色或跟隨系統</string>
     <string name="appearance_dark_theme_style_title">深色風格</string>
     <string name="appearance_dark_theme_style_subtitle">跟隨系統進入深色時，也會使用這裡的風格</string>
     <string name="appearance_app_language_title">應用語言</string>
     <string name="appearance_app_language_subtitle">選擇應用顯示語言</string>
-    <string name="ui_preset_ios">iOS</string>
-    <string name="ui_preset_android_native">Android 原生</string>
     <string name="theme_mode_follow_system">跟隨系統</string>
     <string name="theme_mode_follow_system_short">系統</string>
     <string name="theme_mode_light">淺色模式</string>

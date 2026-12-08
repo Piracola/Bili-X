@@ -279,11 +279,10 @@ internal fun SettingsRootCategoryListSection(
             } else {
                 when (category) {
                     SettingsRootCategory.APPEARANCE_THEME -> resolveAppearanceCategoryHighlightSubtitle(
-                        uiStyleLabel = "Miuix",
                         liquidGlassEnabled = themeConfig.liquidGlassEnabled,
                         dynamicColorEnabled = dynamicColorEnabled,
                         amoledDarkEnabled = darkThemeStyle == com.android.bilix.app.feature.settings.DarkThemeStyle.AMOLED,
-                    )
+                    ).ifEmpty { defaultSubtitle }
                     SettingsRootCategory.ANIMATION_HAPTICS -> resolveAnimationCategoryHighlightSubtitle(
                         hapticEnabled = themeConfig.hapticFeedbackEnabled,
                         enabledSceneCount = com.android.bilix.app.core.ui.AppHapticScene.entries.count(themeConfig.hapticSettings::isEnabled),

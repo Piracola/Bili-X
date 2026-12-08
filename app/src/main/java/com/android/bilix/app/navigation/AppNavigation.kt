@@ -3475,8 +3475,7 @@ fun AppNavigation(
                         )
                     com.android.bilix.app.feature.settings.highlights.UpdateHighlightAction.OPEN_SETTINGS ->
                         pushNavigation3Key(BiliPaiNavKey.Settings)
-                    com.android.bilix.app.feature.settings.highlights.UpdateHighlightAction.OPEN_DONATE,
-                    com.android.bilix.app.feature.settings.highlights.UpdateHighlightAction.PREVIEW_CMF -> Unit
+                    com.android.bilix.app.feature.settings.highlights.UpdateHighlightAction.OPEN_DONATE -> Unit
                 }
             },
             LocalSetBottomBarVisible provides setBottomBarVisible,

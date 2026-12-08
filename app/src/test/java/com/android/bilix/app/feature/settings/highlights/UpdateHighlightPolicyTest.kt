@@ -2,20 +2,25 @@ package com.android.bilix.app.feature.settings.highlights
 
 import com.android.bilix.app.core.store.AppThemeSettings
 import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.SeedPaletteStyle
-import com.android.bilix.app.feature.settings.Md3ColorSource
-import com.materialkolor.PaletteStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class UpdateHighlightPolicyTest {
-    private val feature = updateHighlightCatalog.first { it.id == "cmf_spec_2026" }
+    private val baselineCatalog = listOf(
+        UpdateHighlight("baseline_feature", 100, "Title", "Description"),
+    )
+    private val feature = baselineCatalog.single()
 
     @Test
     fun newInstallationEstablishesBaselineWithoutInvitations() {
-        val result = prepareUpdateHighlights(UpdateHighlightHistory(), feature.introducedVersionCode, false)
+        val result = prepareUpdateHighlights(
+            UpdateHighlightHistory(),
+            feature.introducedVersionCode,
+            false,
+            baselineCatalog,
+        )
         assertTrue(result.pendingIds.isEmpty())
         assertTrue(feature.id in result.handledIds)
         assertEquals(feature.introducedVersionCode, result.lastVersionCode)
@@ -23,11 +28,22 @@ class UpdateHighlightPolicyTest {
 
     @Test
     fun existingInstallCanReceiveTheFirstReleaseAndReentryDoesNotRequeueHandledItems() {
-        val initial = prepareUpdateHighlights(UpdateHighlightHistory(), feature.introducedVersionCode, true)
+        val initial = prepareUpdateHighlights(
+            UpdateHighlightHistory(),
+            feature.introducedVersionCode,
+            true,
+            baselineCatalog,
+        )
         assertEquals(setOf(feature.id), initial.pendingIds)
         val dismissed = initial.copy(pendingIds = emptySet(), handledIds = setOf(feature.id))
-        assertEquals(dismissed, prepareUpdateHighlights(dismissed, feature.introducedVersionCode, true))
-        assertTrue(prepareUpdateHighlights(dismissed, feature.introducedVersionCode + 1, true).pendingIds.isEmpty())
+        assertEquals(
+            dismissed,
+            prepareUpdateHighlights(dismissed, feature.introducedVersionCode, true, baselineCatalog),
+        )
+        assertTrue(
+            prepareUpdateHighlights(dismissed, feature.introducedVersionCode + 1, true, baselineCatalog)
+                .pendingIds.isEmpty(),
+        )
     }
 
     @Test
@@ -38,21 +54,6 @@ class UpdateHighlightPolicyTest {
         assertEquals(result, prepareUpdateHighlights(result, 102, true, catalog))
         assertEquals(listOf(catalog.last()), latestReleaseHighlights(104, catalog))
         assertEquals(listOf(catalog[2]), latestReleaseHighlights(102, catalog))
-    }
-
-    @Test
-    fun eligibilityNeverChangesTheUsersStyleOrColorSource() {
-        val base = AppThemeSettings(uiStyle = AppUiStyle.MATERIAL3, md3ColorSource = Md3ColorSource.CUSTOM)
-        assertTrue(canPreviewUpdateHighlight(feature, base))
-        assertFalse(canPreviewUpdateHighlight(feature, base.copy(uiStyle = AppUiStyle.MIUIX)))
-        assertFalse(canPreviewUpdateHighlight(feature, base.copy(md3ColorSource = Md3ColorSource.FOLLOW_WALLPAPER)))
-        assertTrue(isUpdateHighlightAlreadyEnabled(feature, base.copy(colorStyle = PaletteStyle.Cmf())))
-        assertFalse(isUpdateHighlightAlreadyEnabled(feature, base.copy(
-            uiStyle = AppUiStyle.MIUIX, colorStyle = PaletteStyle.Cmf(),
-        )))
-        assertFalse(isUpdateHighlightAlreadyEnabled(feature, base.copy(
-            colorStyle = PaletteStyle.Cmf(), seedPaletteStyle = SeedPaletteStyle.CandyPop,
-        )))
     }
 
     @Test

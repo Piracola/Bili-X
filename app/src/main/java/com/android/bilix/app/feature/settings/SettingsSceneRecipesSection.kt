@@ -40,8 +40,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.core.theme.AppUiStyle
-import com.android.bilix.app.core.theme.LocalAppUiStyle
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppHapticScene
@@ -63,7 +61,6 @@ import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.launch
 
 private fun AppearanceSceneRecipe.semanticIcon(): ImageVector = when (this) {
-    AppearanceSceneRecipe.NATIVE_MD3 -> Icons.Outlined.Palette
     AppearanceSceneRecipe.FLUID_MIUIX -> Icons.Outlined.Tune
     AppearanceSceneRecipe.LIQUID_GLASS -> Icons.Outlined.AutoAwesome
     AppearanceSceneRecipe.MIDNIGHT_AMOLED -> Icons.Outlined.DarkMode
@@ -91,7 +88,6 @@ internal fun AppearanceSceneRecipesSection(
     val scope = rememberCoroutineScope()
     val haptics = rememberAppHapticFeedback(AppHapticScene.CONTROLS)
     val recipes = remember { filterAppearanceRecipesForApi() }
-    val uiStyle = LocalAppUiStyle.current
     val themeConfig = LocalAppThemeConfig.current
     val themeMode by remember(context) { SettingsManager.getThemeMode(context) }
         .collectAsStateWithLifecycle(initialValue = AppThemeMode.FOLLOW_SYSTEM)
@@ -99,10 +95,8 @@ internal fun AppearanceSceneRecipesSection(
         .collectAsStateWithLifecycle(initialValue = DarkThemeStyle.DEFAULT)
     val dynamicColorEnabled by remember(context) { SettingsManager.getDynamicColor(context) }
         .collectAsStateWithLifecycle(initialValue = true)
-    val customizedItems = remember(uiStyle, themeMode, darkThemeStyle, themeConfig.liquidGlassEnabled, dynamicColorEnabled, themeConfig.focusViewingHideStatsEnabled) {
+    val customizedItems = remember(themeMode, darkThemeStyle, themeConfig.liquidGlassEnabled, dynamicColorEnabled, themeConfig.focusViewingHideStatsEnabled) {
         collectCustomizedAppearanceSettings(
-            uiStyleLabel = if (uiStyle == AppUiStyle.MIUIX) "Miuix" else "Material 3",
-            isDefaultUiStyle = uiStyle == AppUiStyle.MIUIX,
             themeModeLabel = themeMode.label,
             isFollowSystemTheme = themeMode == AppThemeMode.FOLLOW_SYSTEM,
             amoledDarkEnabled = darkThemeStyle == DarkThemeStyle.AMOLED,
@@ -141,13 +135,7 @@ internal fun AppearanceSceneRecipesSection(
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         scope.launch {
                             when (recipe) {
-                                AppearanceSceneRecipe.NATIVE_MD3 -> {
-                                    SettingsManager.setUiStyle(context, AppUiStyle.MATERIAL3)
-                                    SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)
-                                    SettingsManager.setDynamicColor(context, true)
-                                }
                                 AppearanceSceneRecipe.FLUID_MIUIX -> {
-                                    SettingsManager.setUiStyle(context, AppUiStyle.MIUIX)
                                     SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)
                                 }
                                 AppearanceSceneRecipe.LIQUID_GLASS -> {
@@ -171,11 +159,10 @@ internal fun AppearanceSceneRecipesSection(
             SceneRecipeCard(
                 icon = Icons.Outlined.Restore,
                 title = "恢复默认风格",
-                subtitle = "Miuix · 跟随系统",
+                subtitle = "跟随系统 · 默认配色",
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     scope.launch {
-                        SettingsManager.setUiStyle(context, AppUiStyle.MIUIX)
                         SettingsManager.setThemeMode(context, AppThemeMode.FOLLOW_SYSTEM)
                         SettingsManager.setDarkThemeStyle(context, DarkThemeStyle.DEFAULT)
                         SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)

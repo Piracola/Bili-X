@@ -72,24 +72,12 @@
     <string name="tips_title">Tips</string>
 
     <string name="appearance_theme_color_section">Theme &amp; Color</string>
-    <string name="appearance_ui_preset_title">Interface Style</string>
-    <string name="appearance_ui_preset_subtitle">Switch between Material 3 and Miuix styles</string>
-    <string name="appearance_ui_preset_android_material_title">Android Native · Material 3</string>
-    <string name="appearance_ui_preset_android_material_summary">Use Google Material 3 styling</string>
-    <string name="appearance_ui_preset_android_miuix_title">Android Native · Miuix</string>
-    <string name="appearance_ui_preset_android_miuix_summary">Use styling similar to Xiaomi apps</string>
-    <string name="appearance_android_native_variant_title">Android Native Style</string>
-    <string name="appearance_android_native_variant_subtitle">Choose Google or Xiaomi-style controls</string>
-    <string name="appearance_android_native_variant_material3">Google Material 3</string>
-    <string name="appearance_android_native_variant_miuix">Miuix</string>
     <string name="appearance_theme_mode_title">Theme Mode</string>
     <string name="appearance_theme_mode_subtitle">Choose light, dark, or follow system</string>
     <string name="appearance_dark_theme_style_title">Dark Theme Style</string>
     <string name="appearance_dark_theme_style_subtitle">Also applies when following system dark mode</string>
     <string name="appearance_app_language_title">App Language</string>
     <string name="appearance_app_language_subtitle">Choose the app language</string>
-    <string name="ui_preset_ios">iOS</string>
-    <string name="ui_preset_android_native">Android Native</string>
     <string name="theme_mode_follow_system">Follow System</string>
     <string name="theme_mode_follow_system_short">System</string>
     <string name="theme_mode_light">Light</string>
@@ -266,7 +254,7 @@
     <string name="user_agreement_analytics_title">Anonymous Usage Statistics</string>
     <string name="user_agreement_analytics_subtitle">Share anonymous activity and feature usage without personal identifiers</string>
     <string name="settings_category_appearance_title">Appearance</string>
-    <string name="settings_category_appearance_summary">Interface style, themes, text size, and icons</string>
+    <string name="settings_category_appearance_summary">Themes, colors, text size, and icons</string>
     <string name="settings_category_animation_summary">Page animations, haptic feedback, and Liquid Glass</string>
     <string name="settings_category_playback_title">Playback</string>
     <string name="settings_category_playback_summary">Video quality, speed, subtitles, autoplay, PiP, and background playback</string>

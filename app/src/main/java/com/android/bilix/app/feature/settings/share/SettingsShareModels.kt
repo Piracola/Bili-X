@@ -32,10 +32,6 @@ data class SettingsShareDeviceDebugInfo(
     val smallestWidthDp: Int,
     val fontScale: Float,
     val uiModeNight: Boolean,
-    val uiPresetValue: Int,
-    val uiPresetName: String,
-    val androidNativeVariantValue: Int,
-    val androidNativeVariantName: String,
     val appVersionName: String,
     val appVersionCode: Long,
 )

@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.onboarding
 
 import android.os.Build
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.feature.settings.AppThemeMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,18 +14,17 @@ class FirstLaunchSetupPolicyTest {
         val steps = resolveFirstLaunchSetupSteps(Build.VERSION_CODES.S_V2)
         assertEquals(
             listOf(
-                FirstLaunchSetupStep.THEME_STYLE,
                 FirstLaunchSetupStep.APPEARANCE_COLOR,
                 FirstLaunchSetupStep.HOME_LAYOUT,
             ),
             steps,
         )
         assertEquals(
-            FirstLaunchSetupStep.APPEARANCE_COLOR,
-            resolveNextFirstLaunchStep(FirstLaunchSetupStep.THEME_STYLE, steps),
+            FirstLaunchSetupStep.HOME_LAYOUT,
+            resolveNextFirstLaunchStep(FirstLaunchSetupStep.APPEARANCE_COLOR, steps),
         )
         assertNull(resolveNextFirstLaunchStep(FirstLaunchSetupStep.HOME_LAYOUT, steps))
-        assertNull(resolvePreviousFirstLaunchStep(FirstLaunchSetupStep.THEME_STYLE, steps))
+        assertNull(resolvePreviousFirstLaunchStep(FirstLaunchSetupStep.APPEARANCE_COLOR, steps))
         assertFalse(shouldPersistLiquidGlassChoice(Build.VERSION_CODES.S_V2))
     }
 
@@ -35,7 +33,6 @@ class FirstLaunchSetupPolicyTest {
         val steps = resolveFirstLaunchSetupSteps(Build.VERSION_CODES.TIRAMISU)
         assertEquals(
             listOf(
-                FirstLaunchSetupStep.THEME_STYLE,
                 FirstLaunchSetupStep.APPEARANCE_COLOR,
                 FirstLaunchSetupStep.LIQUID_GLASS,
                 FirstLaunchSetupStep.HOME_LAYOUT,
@@ -61,14 +58,12 @@ class FirstLaunchSetupPolicyTest {
     @Test
     fun initialDraftGatesSdkSpecificOptionsAndClampsLayoutValues() {
         val android11 = resolveInitialFirstLaunchSetupDraft(
-            currentUiStyle = AppUiStyle.MIUIX,
             currentLiquidGlassEnabled = true,
             currentDynamicColor = true,
             currentDisplayMode = 99,
             currentBottomBarLabelMode = 9,
             sdkInt = Build.VERSION_CODES.R,
         )
-        assertEquals(AppUiStyle.MIUIX, android11.uiStyle)
         assertFalse(android11.liquidGlassEnabled)
         assertFalse(android11.dynamicColor)
         assertEquals(0, android11.displayMode)
@@ -76,7 +71,6 @@ class FirstLaunchSetupPolicyTest {
         assertFalse(shouldOfferDynamicColorOption(Build.VERSION_CODES.R))
 
         val android12 = resolveInitialFirstLaunchSetupDraft(
-            currentUiStyle = AppUiStyle.MATERIAL3,
             currentLiquidGlassEnabled = true,
             currentDynamicColor = true,
             currentDisplayMode = 1,
@@ -92,7 +86,6 @@ class FirstLaunchSetupPolicyTest {
         assertTrue(shouldOfferDynamicColorOption(Build.VERSION_CODES.S))
 
         val android13 = resolveInitialFirstLaunchSetupDraft(
-            currentUiStyle = AppUiStyle.MATERIAL3,
             currentLiquidGlassEnabled = true,
             currentDynamicColor = true,
             sdkInt = Build.VERSION_CODES.TIRAMISU,
@@ -107,70 +100,6 @@ class FirstLaunchSetupPolicyTest {
         assertFalse(resolveFirstLaunchSetupDarkTheme(AppThemeMode.FOLLOW_SYSTEM, systemInDarkTheme = false))
         assertFalse(resolveFirstLaunchSetupDarkTheme(AppThemeMode.LIGHT, systemInDarkTheme = true))
         assertTrue(resolveFirstLaunchSetupDarkTheme(AppThemeMode.DARK, systemInDarkTheme = false))
-    }
-
-    @Test
-    fun backgroundAmbientFollowsUiStyleAndLiquidGlassSelection() {
-        assertTrue(
-            resolveFirstLaunchBackgroundUsesMiuixAmbient(
-                uiStyle = AppUiStyle.MIUIX,
-                currentStep = FirstLaunchSetupStep.THEME_STYLE,
-                liquidGlassEnabled = false,
-            )
-        )
-        assertFalse(
-            resolveFirstLaunchBackgroundUsesMiuixAmbient(
-                uiStyle = AppUiStyle.MATERIAL3,
-                currentStep = FirstLaunchSetupStep.THEME_STYLE,
-                liquidGlassEnabled = true,
-            )
-        )
-        assertTrue(
-            resolveFirstLaunchBackgroundUsesMiuixAmbient(
-                uiStyle = AppUiStyle.MATERIAL3,
-                currentStep = FirstLaunchSetupStep.LIQUID_GLASS,
-                liquidGlassEnabled = true,
-            )
-        )
-        assertFalse(
-            resolveFirstLaunchBackgroundUsesMiuixAmbient(
-                uiStyle = AppUiStyle.MATERIAL3,
-                currentStep = FirstLaunchSetupStep.LIQUID_GLASS,
-                liquidGlassEnabled = false,
-            )
-        )
-    }
-
-    @Test
-    fun mockupAmbientMotionOnlyRunsForSelectedMiuixWithoutReduceMotion() {
-        assertTrue(
-            resolveFirstLaunchMockupAmbientMotion(
-                style = AppUiStyle.MIUIX,
-                selected = true,
-                reduceMotion = false,
-            )
-        )
-        assertFalse(
-            resolveFirstLaunchMockupAmbientMotion(
-                style = AppUiStyle.MIUIX,
-                selected = false,
-                reduceMotion = false,
-            )
-        )
-        assertFalse(
-            resolveFirstLaunchMockupAmbientMotion(
-                style = AppUiStyle.MIUIX,
-                selected = true,
-                reduceMotion = true,
-            )
-        )
-        assertFalse(
-            resolveFirstLaunchMockupAmbientMotion(
-                style = AppUiStyle.MATERIAL3,
-                selected = true,
-                reduceMotion = false,
-            )
-        )
     }
 
     @Test

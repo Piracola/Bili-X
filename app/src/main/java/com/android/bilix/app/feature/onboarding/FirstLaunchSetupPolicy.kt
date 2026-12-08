@@ -1,19 +1,16 @@
 package com.android.bilix.app.feature.onboarding
 
 import android.os.Build
-import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass
 import com.android.bilix.app.feature.settings.AppThemeMode
 
 enum class FirstLaunchSetupStep {
-    THEME_STYLE,
     APPEARANCE_COLOR,
     LIQUID_GLASS,
     HOME_LAYOUT,
 }
 
 data class FirstLaunchSetupDraft(
-    val uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     val dynamicColor: Boolean = false,
     val themeColorIndex: Int = 0,
@@ -34,7 +31,6 @@ internal val FIRST_LAUNCH_ACCENT_PRESET_INDICES = listOf(0, 1, 2, 3, 4, 5)
  * and backdrop refraction are supported.
  */
 internal fun resolveFirstLaunchSetupSteps(sdkInt: Int): List<FirstLaunchSetupStep> = buildList {
-    add(FirstLaunchSetupStep.THEME_STYLE)
     add(FirstLaunchSetupStep.APPEARANCE_COLOR)
     if (shouldAllowHomeChromeLiquidGlass(sdkInt)) {
         add(FirstLaunchSetupStep.LIQUID_GLASS)
@@ -59,7 +55,6 @@ internal fun resolvePreviousFirstLaunchStep(
 }
 
 internal fun resolveInitialFirstLaunchSetupDraft(
-    currentUiStyle: AppUiStyle,
     currentLiquidGlassEnabled: Boolean,
     sdkInt: Int,
     currentThemeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
@@ -69,7 +64,6 @@ internal fun resolveInitialFirstLaunchSetupDraft(
     currentBottomBarFloating: Boolean = true,
     currentBottomBarLabelMode: Int = 0,
 ): FirstLaunchSetupDraft = FirstLaunchSetupDraft(
-    uiStyle = currentUiStyle,
     themeMode = currentThemeMode,
     dynamicColor = if (shouldOfferDynamicColorOption(sdkInt)) currentDynamicColor else false,
     themeColorIndex = currentThemeColorIndex.coerceAtLeast(0),
@@ -93,27 +87,6 @@ internal fun resolveFirstLaunchSetupDarkTheme(
     AppThemeMode.LIGHT -> false
     AppThemeMode.DARK -> true
 }
-
-/**
- * Step 1 / 2 / 4 follow the selected UI style; Step 3 keeps the Miuix ambient backdrop when
- * Miuix is selected or Liquid Glass is actively enabled, so MD3 + native material stays in MD3.
- */
-internal fun resolveFirstLaunchBackgroundUsesMiuixAmbient(
-    uiStyle: AppUiStyle,
-    currentStep: FirstLaunchSetupStep,
-    liquidGlassEnabled: Boolean,
-): Boolean = uiStyle == AppUiStyle.MIUIX ||
-    (currentStep == FirstLaunchSetupStep.LIQUID_GLASS && liquidGlassEnabled)
-
-/**
- * Only the selected Miuix device mockup runs the continuous ambient gradient loop; the full-screen
- * backdrop behind Haze stays static so Haze does not re-blur every frame.
- */
-internal fun resolveFirstLaunchMockupAmbientMotion(
-    style: AppUiStyle,
-    selected: Boolean,
-    reduceMotion: Boolean,
-): Boolean = style == AppUiStyle.MIUIX && selected && !reduceMotion
 
 /**
  * Runs a single, interruptible tab showcase on the Liquid Glass stage when motion is allowed

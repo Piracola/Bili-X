@@ -91,19 +91,13 @@ class BiliPaiBaselineProfileGenerator {
     }
 
     @Test
-    fun material3NativeMotion() = collectMaterialJourney("Google Material 3", glassEnabled = false)
+    fun nativeMotion() = collectUiJourney(glassEnabled = false)
 
     @Test
-    fun miuixNativeMotion() = collectMaterialJourney("Miuix", glassEnabled = false)
+    fun glassMotion() = collectUiJourney(glassEnabled = true)
 
-    @Test
-    fun material3GlassMotion() = collectMaterialJourney("Google Material 3", glassEnabled = true)
-
-    @Test
-    fun miuixGlassMotion() = collectMaterialJourney("Miuix", glassEnabled = true)
-
-    private fun collectMaterialJourney(themeLabel: String, glassEnabled: Boolean) {
-        // 折射与玻璃控件从 Android 13 开始可用；旧系统仍采集两套原生路径。
+    private fun collectUiJourney(glassEnabled: Boolean) {
+        // 折射与玻璃控件从 Android 13 开始可用；旧系统只采集非玻璃路径。
         assumeTrue(!glassEnabled || Build.VERSION.SDK_INT >= 33)
         baselineProfileRule.collect(
             packageName = TARGET_PACKAGE_NAME,
@@ -114,16 +108,6 @@ class BiliPaiBaselineProfileGenerator {
             startActivityAndWait()
             returnToMainTabs()
             openSettingsDestination("界面外观", "界面外观")
-            val styleEntry = device.findObject(By.text("界面风格"))
-                ?: device.findObject(By.text("安卓原生风格"))
-                ?: findTextWithScroll("界面风格")
-            styleEntry.click()
-            device.waitForIdle()
-            // 弹层和设置行可能同时显示当前选项，选择弹层中的最后一个匹配项。
-            requireObject(By.text(themeLabel), "主题选项 $themeLabel")
-            device.findObjects(By.text(themeLabel)).last().click()
-            device.waitForIdle()
-            requireObject(By.text(themeLabel), "已选择的界面风格")
             returnToMainTabs()
             openSettingsDestination("动效与反馈", "动效与反馈")
             if (Build.VERSION.SDK_INT >= 33) {
