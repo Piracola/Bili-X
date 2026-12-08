@@ -82,7 +82,6 @@ const val GITHUB_URL = OFFICIAL_GITHUB_URL
 fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(),
     onBack: () -> Unit,
-    onSettingsHome: () -> Unit = onBack,
     onOpenSourceLicensesClick: () -> Unit,
     onAppearanceClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -809,7 +808,6 @@ fun SettingsScreen(
                     rootEntranceEnabled = rootEntranceEnabled,
                     rootEntranceStartWhen = rootEntranceStartWhen,
                     onBack = onBack,
-                    onSettingsHome = onSettingsHome,
                     onCategoryClick = onCategoryClick,
                     onSearchOpen = onSearchOpen,
                     onAppearanceClick = onAppearanceClick,
@@ -980,17 +978,6 @@ internal fun resolveCacheClearFailureMessage(
     return error?.message?.takeIf { it.isNotBlank() } ?: fallbackMessage
 }
 
-@Composable
-internal fun SettingsCategoryHeader(title: String) {
-    AppText(
-        text = title,
-        color = AppContentColors.secondaryText(),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = AppSpacingTokens.Small)
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MobileSettingsNavLayout(
@@ -998,7 +985,6 @@ private fun MobileSettingsNavLayout(
     rootEntranceEnabled: Boolean,
     rootEntranceStartWhen: Boolean,
     onBack: () -> Unit,
-    onSettingsHome: () -> Unit,
     onCategoryClick: (SettingsRootCategory) -> Unit,
     onSearchOpen: () -> Unit,
     onAppearanceClick: () -> Unit,
@@ -1230,11 +1216,6 @@ private fun MobileSettingsNavLayout(
             }
             is SettingsNavDestination.Category -> {
                 Column {
-                    SettingsCategoryBreadcrumb(
-                        title = screenTitle,
-                        onSettingsHome = onSettingsHome,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
                     SettingsRootCategoryContent(
                         category = destination.category,
                         actions = rootCategoryActions,

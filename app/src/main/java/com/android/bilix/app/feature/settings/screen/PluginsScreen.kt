@@ -1,5 +1,10 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
@@ -170,7 +175,7 @@ private fun PluginCenterSectionTitle(title: String, modifier: Modifier = Modifie
     AppText(
         text = title,
         modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.titleSmall,
+        style = appPreferenceSectionTitleStyle(),
         color = AppContentColors.secondaryText(),
     )
 }
@@ -685,8 +690,7 @@ fun PluginsContent(
                         ) {
                             AppText(
                                 text = "新手推荐组合",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = appPreferenceSectionTitleStyle(),
                                 color = AppContentColors.primaryText(),
                             )
                             AppText(
@@ -768,7 +772,7 @@ fun PluginsContent(
                                 ) {
                                     Column(
                                         modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                        verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
                                     ) {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
@@ -776,8 +780,7 @@ fun PluginsContent(
                                         ) {
                                             AppText(
                                                 text = record.manifest.name,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                fontWeight = FontWeight.Medium,
+                                                style = appPreferenceItemTitleStyle(),
                                                 color = AppContentColors.primaryText(),
                                             )
                                             AppText(
@@ -801,7 +804,7 @@ fun PluginsContent(
                                         }
                                         AppText(
                                             text = "${record.manifest.author.name} · ${record.manifest.mounts.joinToString { it.slot }}",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = appPreferenceItemSubtitleStyle(),
                                             color = AppContentColors.secondaryText(),
                                         )
                                     }
@@ -859,8 +862,7 @@ fun PluginsContent(
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     AppText(
                                         text = loaded.manifest?.name ?: loaded.sourceUrl,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = appPreferenceItemTitleStyle(),
                                         color = AppContentColors.primaryText(),
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
@@ -887,7 +889,7 @@ fun PluginsContent(
                                             ) {
                                                 Column(
                                                     modifier = Modifier.weight(1f),
-                                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
                                                 ) {
                                                     Row(
                                                         verticalAlignment = Alignment.CenterVertically,
@@ -895,8 +897,7 @@ fun PluginsContent(
                                                     ) {
                                                         AppText(
                                                             text = entry.name,
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            fontWeight = FontWeight.Medium,
+                                                            style = appPreferenceItemTitleStyle(),
                                                             color = AppContentColors.primaryText(),
                                                         )
                                                         if (hasUpdate && installed != null) {
@@ -922,7 +923,7 @@ fun PluginsContent(
                                                     if (entry.description.isNotBlank()) {
                                                         AppText(
                                                             text = entry.description,
-                                                            style = MaterialTheme.typography.bodySmall,
+                                                            style = appPreferenceItemSubtitleStyle(),
                                                             color = AppContentColors.secondaryText(),
                                                         )
                                                     }
@@ -1199,21 +1200,21 @@ fun PluginsContent(
                                     ) {
                                         Column(
                                             modifier = Modifier.weight(1f),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap())
                                         ) {
                                             AppText(
                                                 text = installed.title,
-                                                style = MaterialTheme.typography.bodyLarge,
+                                                style = appPreferenceItemTitleStyle(),
                                                 color = AppContentColors.primaryText()
                                             )
                                             AppText(
                                                 text = "${installed.subtitle} · ${installed.stateText}",
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = appPreferenceItemSubtitleStyle(),
                                                 color = AppContentColors.secondaryText()
                                             )
                                             AppText(
                                                 text = installed.packageHashText,
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = appPreferenceItemSubtitleStyle(),
                                                 color = AppContentColors.secondaryText()
                                             )
                                         }
@@ -1345,18 +1346,11 @@ fun PluginsContent(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            AppText(
-                                text = "显示插件生效提示",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = AppContentColors.primaryText()
-                            )
-                            AppText(
-                                text = "去广告、内容过滤或弹幕增强命中时显示提示",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppContentColors.secondaryText()
-                            )
-                        }
+                        AppPreferenceRowContent(
+                            title = "显示插件生效提示",
+                            subtitle = "去广告、内容过滤或弹幕增强命中时显示提示",
+                            modifier = Modifier.weight(1f),
+                        )
                         Spacer(modifier = Modifier.width(12.dp))
                         AppAdaptiveSwitch(
                             checked = effectMatchHintsEnabled,
@@ -1852,7 +1846,7 @@ fun PluginsContent(
                         preview.manifest.assets.homeProfileVideoBackground != null ||
                         preview.manifest.assets.spaceBackgrounds.isNotEmpty()
                     ) {
-                        AppText("导入方式", style = com.android.bilix.app.core.ui.appSectionLabelTextStyle())
+                        AppText("导入方式", style = appPreferenceSectionTitleStyle())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppTextButton(onClick = { uiSkinImportMode = UiSkinImportMode.FULL_SKIN }) {
                                 AppText(if (uiSkinImportMode == UiSkinImportMode.FULL_SKIN) "✓ 完整皮肤" else "完整皮肤")
@@ -1981,7 +1975,7 @@ fun PluginsContent(
                     if (isActive) {
                         AppText(
                             text = "顶栏与状态栏明暗策略",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         Row(
@@ -2016,7 +2010,7 @@ fun PluginsContent(
                     if (isActive && installed.manifest.surfaces.size > 1) {
                         AppText(
                             text = "生效部件分项开关（与官方装扮部件自由混搭对齐）",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         FlowRow(
@@ -2056,7 +2050,7 @@ fun PluginsContent(
                     if (isActive && com.android.bilix.app.core.plugin.skin.UiSkinSurface.COMMENT_CARD in installed.manifest.surfaces) {
                         AppText(
                             text = "评论区装扮粉丝编号（本人评论显示 CO.${uiSkinState.customFanNumber}）",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         Row(
@@ -2274,7 +2268,7 @@ fun PluginsContent(
                     // 挂载插槽可视化预览
                     AppText(
                         text = "安装后将原位出现在：",
-                        style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                        style = appPreferenceSectionTitleStyle(),
                         color = AppContentColors.primaryText()
                     )
                     preview.slotDisplayLabels().forEach { slotText ->
@@ -2288,7 +2282,7 @@ fun PluginsContent(
                     // 最小权限与凭证隔离承诺
                     AppText(
                         text = "沙盒最小权限核验：",
-                        style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                        style = appPreferenceSectionTitleStyle(),
                         color = AppContentColors.primaryText()
                     )
                     val domains = manifest.permissions.networkDomains
@@ -2305,7 +2299,7 @@ fun PluginsContent(
                     if (requiredSettings.isNotEmpty()) {
                         AppText(
                             text = "初始配置（保存在本机隔离存储）：",
-                            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+                            style = appPreferenceSectionTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                         requiredSettings.forEach { field ->
@@ -2624,25 +2618,29 @@ private fun InstalledUiSkinItem(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppText(
+                    text = skin.displayName,
+                    modifier = Modifier.weight(1f),
+                    style = appPreferenceItemTitleStyle(),
+                    color = AppContentColors.primaryText(),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.width(12.dp))
+                AppAdaptiveSwitch(checked = isActive, onCheckedChange = onToggle)
+            }
             AppText(
-                text = skin.displayName,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppContentColors.primaryText(),
-                maxLines = 2,
+                text = buildInstalledUiSkinSubtitle(skin.manifest),
+                style = appPreferenceItemSubtitleStyle(),
+                color = AppContentColors.secondaryText(),
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(12.dp))
-            AppAdaptiveSwitch(checked = isActive, onCheckedChange = onToggle)
         }
-        AppText(
-            text = buildInstalledUiSkinSubtitle(skin.manifest),
-            style = MaterialTheme.typography.bodySmall,
-            color = AppContentColors.secondaryText(),
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppTextButton(onClick = onPreview) {
                 AppIcon(rememberSettingsVector(R.drawable.ph_eye_24, R.drawable.ms_visibility_24), null, modifier = Modifier.size(18.dp))
@@ -2723,20 +2721,24 @@ private fun PluginItem(
             Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AppText(
-                    text = plugin.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppContentColors.primaryText(),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                AppText(
-                    text = plugin.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText(),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+                ) {
+                    AppText(
+                        text = plugin.name,
+                        style = appPreferenceItemTitleStyle(),
+                        color = AppContentColors.primaryText(),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    AppText(
+                        text = plugin.description,
+                        style = appPreferenceItemSubtitleStyle(),
+                        color = AppContentColors.secondaryText(),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     AppText("v${plugin.version}", style = MaterialTheme.typography.labelSmall,
                         color = AppContentColors.secondaryText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -2911,22 +2913,28 @@ private fun InstalledJsPluginItem(
             )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                AppText(
-                    text = installed.manifest.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppContentColors.primaryText()
-                )
-                AppText(
-                    text = "${installed.manifest.id} · v${installed.manifest.version} · ${if (installed.enabled) "已启用" else "未启用"}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText()
-                )
-                AppText(
-                    text = installed.manifest.description.ifBlank { installed.sourceUrl ?: "本地 JS 插件" },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText(),
-                    maxLines = 1
-                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+                ) {
+                    AppText(
+                        text = installed.manifest.title,
+                        style = appPreferenceItemTitleStyle(),
+                        color = AppContentColors.primaryText()
+                    )
+                    Column {
+                        AppText(
+                            text = "${installed.manifest.id} · v${installed.manifest.version} · ${if (installed.enabled) "已启用" else "未启用"}",
+                            style = appPreferenceItemSubtitleStyle(),
+                            color = AppContentColors.secondaryText()
+                        )
+                        AppText(
+                            text = installed.manifest.description.ifBlank { installed.sourceUrl ?: "本地 JS 插件" },
+                            style = appPreferenceItemSubtitleStyle(),
+                            color = AppContentColors.secondaryText(),
+                            maxLines = 1
+                        )
+                    }
+                }
             }
             AppAdaptiveSwitch(
                 checked = installed.enabled,
@@ -3032,7 +3040,7 @@ private fun JsPluginTestDialog(
                     if (currentModule != null) {
                         AppText(
                             text = currentModule.title,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = appPreferenceItemTitleStyle(),
                             color = AppContentColors.primaryText()
                         )
                     }
@@ -3157,7 +3165,7 @@ private fun PluginCapabilityDetailSection(
     ) {
         AppText(
             text = if (showAuthorizationLabels) "权限与用途" else "功能",
-            style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
+            style = appPreferenceSectionTitleStyle(),
             color = AppContentColors.accent()
         )
         models.forEach { model ->
@@ -3204,18 +3212,11 @@ private fun JsonPluginStatsNotificationSection(
                     imageVector = rememberSettingsVector(R.drawable.ph_bell_24, R.drawable.ms_notifications_24),
                 )
                 Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    AppText(
-                        text = "插件统计通知",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = AppContentColors.primaryText()
-                    )
-                    AppText(
-                        text = "每天汇总 JSON 规则插件过滤数量",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.secondaryText()
-                    )
-                }
+                AppPreferenceRowContent(
+                    title = "插件统计通知",
+                    subtitle = "每天汇总 JSON 规则插件过滤数量",
+                    modifier = Modifier.weight(1f),
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 AppAdaptiveSwitch(
                     checked = enabled,
@@ -3273,52 +3274,56 @@ internal fun JsonPluginItem(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // 图标
-                Box(
-                    modifier = Modifier
-                        .size(if (plugin.iconUrl.isNullOrBlank()) 32.dp else 36.dp)
-                        .adaptiveSquircleBackground(
-                            if (plugin.iconUrl.isNullOrBlank()) Color.Transparent else jsonPluginTint,
-                            10.dp,
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (!plugin.iconUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = plugin.iconUrl,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(AppShapes.container(ContainerLevel.Field))
-                        )
-                    } else {
-                        SettingsFunctionIcon(
-                            title = plugin.name,
-                            imageVector = rememberSettingsVector(R.drawable.ph_terminal_window_24, R.drawable.ms_terminal_24),
-                            contentDescription = null,
-                            tint = jsonPluginIconContentColor,
-                            nativeSize = 20.dp
-                        )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // 图标
+                    Box(
+                        modifier = Modifier
+                            .size(if (plugin.iconUrl.isNullOrBlank()) 32.dp else 36.dp)
+                            .adaptiveSquircleBackground(
+                                if (plugin.iconUrl.isNullOrBlank()) Color.Transparent else jsonPluginTint,
+                                10.dp,
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!plugin.iconUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = plugin.iconUrl,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(AppShapes.container(ContainerLevel.Field))
+                            )
+                        } else {
+                            SettingsFunctionIcon(
+                                title = plugin.name,
+                                imageVector = rememberSettingsVector(R.drawable.ph_terminal_window_24, R.drawable.ms_terminal_24),
+                                contentDescription = null,
+                                tint = jsonPluginIconContentColor,
+                                nativeSize = 20.dp
+                            )
+                        }
                     }
+
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    AppText(
+                        text = plugin.name,
+                        modifier = Modifier.weight(1f),
+                        style = appPreferenceItemTitleStyle(),
+                        color = AppContentColors.primaryText(),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    AppAdaptiveSwitch(checked = loaded.enabled, onCheckedChange = onToggle)
                 }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                AppText(
-                    text = plugin.name,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppContentColors.primaryText(),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.width(8.dp))
-                AppAdaptiveSwitch(checked = loaded.enabled, onCheckedChange = onToggle)
-            }
-            if (plugin.description.isNotBlank()) {
-                AppText(plugin.description, style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (plugin.description.isNotBlank()) {
+                    AppText(plugin.description, style = appPreferenceItemSubtitleStyle(),
+                        color = AppContentColors.secondaryText(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AppText("v${plugin.version}", style = MaterialTheme.typography.labelSmall,

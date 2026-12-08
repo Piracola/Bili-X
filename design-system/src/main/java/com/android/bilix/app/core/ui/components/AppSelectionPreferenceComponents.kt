@@ -60,8 +60,6 @@ import com.android.bilix.app.core.ui.appDialogBackMotion
 import com.android.bilix.app.core.ui.resolveAppContentDialogLayoutPolicy
 import com.android.bilix.app.core.ui.resolveAppContentDialogProperties
 import kotlin.math.round
-import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.preference.WindowSpinnerPreference
 
 enum class AppSingleChoicePresentation(val storageValue: String) {
     WINDOW_POPUP("window_popup"),
@@ -105,7 +103,7 @@ data class AppSingleChoicePopupRequest(
  * 由玻璃材质宿主提供的单选弹窗呈现器。
  *
  * 仅在材质宿主（如设置的液态玻璃层）显式提供时生效；未提供（默认 null）时
- * 单选条目保持 Miuix 滚轮 / MD3 菜单 / 居中弹窗的原生路径不变。
+ * 单选条目在玻璃关闭时走行尾下拉菜单 / 居中弹窗，两种主题共用同一份行几何。
  */
 fun interface AppSingleChoicePopupPresenter {
     fun present(
@@ -138,7 +136,7 @@ fun <T> AppSingleChoicePreference(
     leadingContent: (@Composable () -> Unit)? = null,
     /**
      * 可选的每项前导视觉（例如色彩风格的三色小样）。
-     * 下拉菜单和居中弹窗均在名称前显示小样；Miuix 窗口菜单沿用原生图标槽。
+     * 下拉菜单和居中弹窗均在名称前显示小样，选中勾固定在 trailing。
      */
     optionLeading: (@Composable (T) -> Unit)? = null,
     presentation: AppSingleChoicePresentation = LocalAppSingleChoicePresentation.current,
@@ -216,7 +214,11 @@ fun <T> AppSingleChoicePreference(
                         AppGlassChoiceValueText(
                             text = selectedLabel.orEmpty(),
                             // Match the corresponding native preference value; glass only changes the control surface.
-                            style = MaterialTheme.typography.bodySmall,
+                            style = if (com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle() ==
+                                com.android.bilix.app.core.ui.AppListItemStyle.NATIVE
+                            ) {
+                                MaterialTheme.typography.bodySmall
+                            } else MaterialTheme.typography.bodyMedium,
                             color = AppContentColors.secondaryText(),
                             modifier = Modifier.weight(1f, fill = false),
                         )
@@ -241,57 +243,10 @@ fun <T> AppSingleChoicePreference(
         return
     }
 
-    if (presentation == AppSingleChoicePresentation.WINDOW_POPUP) {
-        val selectedIndex = options.indexOfFirst { it.value == selectedValue }.coerceAtLeast(0)
-        val dropdownItems = remember(options, optionLeading) {
-            options.map { option ->
-                DropdownItem(
-                    text = option.label,
-                    summary = option.description,
-                    icon = if (optionLeading != null) {
-                        { iconModifier -> Box(modifier = iconModifier) { optionLeading(option.value) } }
-                    } else null,
-                )
-            }
-        }
-        val menuHaptic = com.android.bilix.app.core.ui.rememberAppHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.MENUS)
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalHapticFeedback provides menuHaptic) {
-            WindowSpinnerPreference(
-                items = dropdownItems,
-                selectedIndex = selectedIndex,
-                title = title,
-                summary = subtitle,
-                enabled = enabled,
-                modifier = modifier.alpha(if (enabled) 1f else 0.6f),
-                startAction = leadingContent ?: icon?.let { imageVector ->
-                    {
-                        if (useColorfulPreferenceIcons() || com.android.bilix.app.core.ui.rememberResolvedAppIconStyle() == com.android.bilix.app.core.ui.AppIconStyle.THEME_CONTAINER) {
-                            AppPreferenceLeadingIcon(title = title, imageVector = imageVector)
-                        } else {
-                            // Keep the original spinner renderer outside Miuix settings.
-                            Icon(
-                                imageVector = imageVector,
-                                contentDescription = null,
-                                tint = rememberAdaptivePreferenceIconTint(iconTint),
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
-                },
-                onSelectedIndexChange = { index ->
-                    options.getOrNull(index)?.value?.let { requestedValue ->
-                        if (shouldDispatchAppChoiceSelection(selectedValue, requestedValue)) {
-                            onValueChange(requestedValue)
-                        }
-                    }
-                },
-            )
-        }
-        return
-    }
-
-    // MD3 预设或居中弹窗模式：统一样式渲染条目，保证列表间距与弹出样式无关。
-    // 「跟随选项弹出」时点击条目在锚点处展开 MD3 DropdownMenu。
+    // 所有主题的单选条目都走同一份共享行几何。Miuix 的原生 WindowSpinnerPreference
+    // 把标题字重与字号写死在库内（BasicComponent 的 title 无字重参数），做不到
+    // 「设置项标题统一 16sp / SemiBold」，因此把原生滚轮弹窗换成行尾下拉菜单。
+    // 「跟随选项弹出」时点击条目在行尾展开 AppDropdownMenu。
 
     var dialogVisible by rememberSaveable { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }

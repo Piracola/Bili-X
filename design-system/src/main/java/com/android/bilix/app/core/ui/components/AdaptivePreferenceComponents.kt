@@ -109,6 +109,9 @@ internal const val APP_PREFERENCE_SECTION_TITLE_BOTTOM_PADDING_DP = 10
 internal val APP_PREFERENCE_SECTION_TITLE_LETTER_SPACING = 0.sp
 internal const val APP_PREFERENCE_VALUE_MAX_LINES = 2
 
+/** 行尾当前值与箭头之间的间距；三个渲染分支共用，不再出现 0dp 贴边。 */
+internal const val APP_PREFERENCE_VALUE_CHEVRON_GAP_DP = 6
+
 internal fun resolveAdaptivePreferenceValueMaxWidthPx(
     availableWidthPx: Int,
     defaultMaxWidthPx: Int,
@@ -500,10 +503,13 @@ fun AppAdaptiveSwitch(
 @Composable
 fun AdaptivePreferenceSectionTitleRenderer(title: String) {
     val visualSpec = rememberAdaptiveListComponentVisualSpec()
-    SmallTitle(
-        text = title,
-        textColor = AppSurfaceTokens.onSurfaceVariantSummary(),
-        insideMargin = PaddingValues(
+    // 分组标题统一走共享字阶（18sp，字重跟随主题字阶 / 全局字重档位）：MD3 与 Miuix 不再分别取 titleSmall / 原生 SmallTitle，
+    // 切换主题时字号不跳动，也不会再比设置项标题小。
+    Text(
+        text = appSearchHighlightedText(title),
+        style = appPreferenceSectionTitleStyle(),
+        color = AppContentColors.secondaryText(),
+        modifier = Modifier.padding(
             start = visualSpec.sectionStartPaddingDp.dp,
             top = APP_PREFERENCE_SECTION_TITLE_TOP_PADDING_DP.dp,
             bottom = APP_PREFERENCE_SECTION_TITLE_BOTTOM_PADDING_DP.dp
@@ -646,10 +652,24 @@ internal fun AdaptiveSwitchPreferenceContent(
             )
         }
     }
-    // The preference row is shared; only AppSwitch selects its native or glass material.
-    val nativeTypography = if (isMiuixNonGlassEnabled()) MiuixTheme.textStyles else null
-    val rowTitleStyle = nativeTypography?.main ?: MaterialTheme.typography.bodyLarge
-    val rowSubtitleStyle = nativeTypography?.body2 ?: MaterialTheme.typography.bodySmall
+    // 偏好行共用同一份文字列，只有 AppSwitch 自己选择原生或玻璃材质。
+    val rowBody: @Composable (Modifier) -> Unit = { rowModifier ->
+        AppPreferenceRowBody(
+            title = title,
+            subtitle = subtitle,
+            modifier = rowModifier,
+            icon = icon,
+            iconContainerSize = visualSpec.iconContainerSizeDp.dp,
+            iconGlyphSize = visualSpec.iconGlyphSizeDp.dp,
+            iconCornerRadius = visualSpec.iconCornerRadiusDp.dp,
+            iconContainerColor = effectiveIconTint,
+            iconContentColor = iconContentColor,
+            iconBackgroundAlpha = iconBackgroundAlpha,
+            titleColor = textColor,
+            subtitleColor = subtitleColor,
+            titleTrailingContent = titleTrailingContent,
+        )
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -662,40 +682,7 @@ internal fun AdaptiveSwitchPreferenceContent(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .size(visualSpec.iconContainerSizeDp.dp)
-                    .appPreferenceIconBackground(
-                        color = effectiveIconTint.copy(alpha = iconBackgroundAlpha),
-                        cornerRadius = visualSpec.iconCornerRadiusDp.dp,
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconContentColor,
-                    modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(14.dp))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            if (titleTrailingContent == null) {
-                Text(text = appSearchHighlightedText(title), style = rowTitleStyle, color = textColor)
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = appSearchHighlightedText(title), style = rowTitleStyle,
-                        color = textColor, modifier = Modifier.weight(1f))
-                    titleTrailingContent()
-                }
-            }
-            if (subtitle != null) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(text = appSearchHighlightedText(subtitle), style = rowSubtitleStyle, color = subtitleColor)
-            }
-        }
+        rowBody(Modifier.weight(1f))
         Spacer(modifier = Modifier.width(rowSpec.trailingSpacingDp.dp))
         trailingSwitch()
     }
@@ -733,7 +720,6 @@ fun AdaptiveSliderPreferenceRenderer(
         visualSpec.iconBackgroundAlpha,
         iconStyle,
     )
-    val iconCornerRadius = visualSpec.iconCornerRadiusDp.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -746,36 +732,20 @@ fun AdaptiveSliderPreferenceRenderer(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (icon != null) {
-                Box(
-                    modifier = Modifier
-                        .size(visualSpec.iconContainerSizeDp.dp)
-                        .appPreferenceIconBackground(
-                            color = effectiveIconTint.copy(alpha = iconBackgroundAlpha),
-                            cornerRadius = iconCornerRadius,
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconContentColor,
-                        modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = appSearchHighlightedText(title), style = MaterialTheme.typography.bodyLarge, color = textColor)
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = appSearchHighlightedText(subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor
-                    )
-                }
-            }
+            AppPreferenceRowBody(
+                title = title,
+                modifier = Modifier.weight(1f),
+                subtitle = subtitle,
+                icon = icon,
+                iconContainerSize = visualSpec.iconContainerSizeDp.dp,
+                iconGlyphSize = visualSpec.iconGlyphSizeDp.dp,
+                iconCornerRadius = visualSpec.iconCornerRadiusDp.dp,
+                iconContainerColor = effectiveIconTint,
+                iconContentColor = iconContentColor,
+                iconBackgroundAlpha = iconBackgroundAlpha,
+                titleColor = textColor,
+                subtitleColor = subtitleColor,
+            )
             if (valueLabel != null) {
                 Spacer(modifier = Modifier.width(rowSpec.trailingSpacingDp.dp))
                 Text(
@@ -810,7 +780,6 @@ internal fun AdaptivePreferenceContent(
     subtitleColor: Color = AppContentColors.secondaryText(),
     valueColor: Color = AppContentColors.secondaryText(),
     chevronTint: Color = AppContentColors.secondaryText().copy(alpha = 0.72f),
-    centered: Boolean = false,
     enableCopy: Boolean = false,
     onCopyRequest: ((text: String, label: String?) -> Unit)? = null,
     showChevron: Boolean = true,
@@ -835,419 +804,117 @@ internal fun AdaptivePreferenceContent(
         visualSpec.iconBackgroundAlpha,
         iconStyle,
     )
-    val iconCornerRadius = visualSpec.iconCornerRadiusDp.dp
-    val clickableRenderer = if (hasAppTextSearchMatch(title, subtitle)) AppClickableItemRenderer.MD3_BASIC else resolveAppClickableItemRenderer(
-        onClick = onClick,
-        showChevron = showChevron,
-        centered = centered
-    )
-    val listItemStyle = rememberResolvedAppListItemStyle()
-    val nativeListItem = listItemStyle == AppListItemStyle.NATIVE
-    // 原生组件在内部添加 clickable。共享入口把同一个点击操作放到内容修饰符之前。
-    val miuixClick = if (contentModifier == Modifier) onClick else null
-    val miuixContentModifier = if (contentModifier != Modifier && onClick != null) {
-        Modifier.clickable(onClick = onClick).then(contentModifier)
-    } else contentModifier
-    if (nativeListItem && clickableRenderer == AppClickableItemRenderer.MIUIX_ARROW) {
-        MiuixArrowPreference(
-            modifier = miuixContentModifier,
-            title = title,
-            titleColor = BasicComponentDefaults.titleColor(color = textColor),
-            summary = subtitle?.takeIf { it.isNotBlank() },
-            summaryColor = BasicComponentDefaults.summaryColor(color = subtitleColor),
-            onClick = miuixClick,
-            insideMargin = PaddingValues(
-                horizontal = rowSpec.insideHorizontalPaddingDp.dp,
-                vertical = rowSpec.insideVerticalPaddingDp.dp
-            ),
-            startAction = {
-                when {
-                    leadingContent != null -> leadingContent()
-                    icon != null -> {
-                        Box(
-                            modifier = Modifier
-                                .size(visualSpec.iconContainerSizeDp.dp)
-                                .appPreferenceIconBackground(
-                                    color = effectiveIconTint.copy(alpha = iconBackgroundAlpha),
-                                    cornerRadius = visualSpec.iconCornerRadiusDp.dp,
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = iconContentColor,
-                                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                            )
-                        }
-                    }
+    val feedbackClick = appActionWithFeedback { onClick?.invoke() }
 
-                    iconPainter != null -> {
-                        Box(
-                            modifier = Modifier
-                                .size(visualSpec.iconContainerSizeDp.dp)
-                                .appPreferenceIconBackground(
-                                    color = if (effectiveIconTint == Color.Unspecified) {
-                                        Color.Transparent
-                                    } else {
-                                        effectiveIconTint.copy(alpha = iconBackgroundAlpha)
-                                    },
-                                    cornerRadius = visualSpec.iconCornerRadiusDp.dp,
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = iconPainter,
-                                contentDescription = null,
-                                tint = iconContentColor,
-                                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                            )
-                        }
-                    }
-                }
-            },
-            endActions = {
-                trailingContent?.invoke()
-                if (!value.isNullOrBlank()) {
-                    if (trailingContent != null) Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = valueColor,
-                        maxLines = APP_PREFERENCE_VALUE_MAX_LINES,
-                        softWrap = true,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                        modifier = Modifier
-                            // Miuix 已在整行测量中给 endActions 分配宽度。
-                            .widthIn(max = APP_PREFERENCE_VALUE_MAX_WIDTH_DP.dp)
-                            .onLongPressAction(
-                                enabled = enableCopy && onCopyRequest != null,
-                                onLongPress = { onCopyRequest?.invoke(copyValue ?: value, title) },
-                            )
-                    )
-                }
-            },
+    // 标题 + 说明只有这一份内容：MD3 原生列表、Miuix 原生条目与自定义行共用同一字阶与同一几何。
+    val rowBody: @Composable (Modifier) -> Unit = { rowModifier ->
+        AppPreferenceRowBody(
+            title = title,
+            subtitle = subtitle,
+            modifier = rowModifier,
+            leading = leadingContent,
+            icon = icon,
+            iconPainter = iconPainter,
+            iconContainerSize = visualSpec.iconContainerSizeDp.dp,
+            iconGlyphSize = visualSpec.iconGlyphSizeDp.dp,
+            iconCornerRadius = visualSpec.iconCornerRadiusDp.dp,
+            iconContainerColor = effectiveIconTint,
+            iconContentColor = iconContentColor,
+            iconBackgroundAlpha = iconBackgroundAlpha,
+            titleColor = textColor,
+            subtitleColor = subtitleColor,
         )
-        return
     }
-    if (clickableRenderer == AppClickableItemRenderer.MD3_BASIC) {
-        val feedbackClick = appActionWithFeedback { onClick?.invoke() }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = rowSpec.minTouchTargetHeightDp.dp)
-                .clickable(enabled = onClick != null, onClick = feedbackClick)
-                .then(contentModifier)
-                .padding(
-                    horizontal = rowSpec.insideHorizontalPaddingDp.dp,
-                    vertical = rowSpec.insideVerticalPaddingDp.dp
+
+    // 值区宽度按渲染分支各自给：Miuix 原生条目在整行测量里已分配 endActions 宽度，
+    // 再叠一层按可用宽度比例的封顶会把长值压成两行省略号，所以那一支用固定上限。
+    val valueText: @Composable (Modifier) -> Unit = { valueWidthModifier ->
+        if (!value.isNullOrBlank()) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall,
+                color = valueColor,
+                maxLines = APP_PREFERENCE_VALUE_MAX_LINES,
+                softWrap = true,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = valueWidthModifier.onLongPressAction(
+                    enabled = enableCopy && onCopyRequest != null,
+                    onLongPress = { onCopyRequest?.invoke(copyValue ?: value, title) },
                 ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (leadingContent != null) {
-                leadingContent()
-                Spacer(modifier = Modifier.width(12.dp))
-            } else if (icon != null || iconPainter != null) {
-                Box(
-                    modifier = Modifier
-                        .size(visualSpec.iconContainerSizeDp.dp)
-                        .appPreferenceIconBackground(
-                            color = if (effectiveIconTint == Color.Unspecified) {
-                                Color.Transparent
-                            } else {
-                                effectiveIconTint.copy(alpha = iconBackgroundAlpha)
-                            },
-                            cornerRadius = visualSpec.iconCornerRadiusDp.dp,
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (icon != null) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = iconContentColor,
-                            modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                        )
-                    } else if (iconPainter != null) {
-                        Icon(
-                            painter = iconPainter,
-                            contentDescription = null,
-                            tint = if (useColorfulPreferenceIcons()) Color.White else effectiveIconTint,
-                            modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = appSearchHighlightedText(title),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = textColor,
-                )
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = appSearchHighlightedText(subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
-                    )
-                }
-            }
-            if (trailingContent != null || !value.isNullOrBlank() || (onClick != null && showChevron)) {
-                Spacer(modifier = Modifier.width(rowSpec.trailingSpacingDp.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    trailingContent?.invoke()
-                    if (!value.isNullOrBlank()) {
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = valueColor,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                            maxLines = APP_PREFERENCE_VALUE_MAX_LINES,
-                            softWrap = true,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .appPreferenceValueTextModifier()
-                                .onLongPressAction(
-                                    enabled = enableCopy && onCopyRequest != null,
-                                    onLongPress = { onCopyRequest?.invoke(copyValue ?: value, title) },
-                                )
-                        )
-                    }
-                    if (onClick != null && showChevron) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                            contentDescription = null,
-                            tint = chevronTint,
-                            modifier = Modifier.size(rowSpec.trailingIconSizeDp.dp)
-                        )
-                    }
-                }
-            }
+            )
         }
-        return
     }
-    if (clickableRenderer != AppClickableItemRenderer.MD3_BASIC) {
+    val valueChevronGap: @Composable () -> Unit = {
+        if (!value.isNullOrBlank() && onClick != null && showChevron) {
+            Spacer(modifier = Modifier.width(APP_PREFERENCE_VALUE_CHEVRON_GAP_DP.dp))
+        }
+    }
+    val chevron: @Composable () -> Unit = {
+        if (onClick != null && showChevron) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                contentDescription = null,
+                tint = chevronTint,
+                modifier = Modifier.size(AppPreferenceChevronSize),
+            )
+        }
+    }
+    val hasTrailing = trailingContent != null || !value.isNullOrBlank() || (onClick != null && showChevron)
+
+    // Miuix 主题下条目一律走原生条目（含「自定义条目」样式），与改动前的路由一致；
+    // 原生条目自带按压反馈与行内边距，文字列仍由共享字体渲染。
+    // 搜索命中行继续走自绘 Row：原生条目无法给标题画命中高亮底色，
+    // 这是改动前 hasAppTextSearchMatch -> MD3_BASIC 的路由，保持不变。
+    if (!hasAppTextSearchMatch(title, subtitle)) {
+        val miuixClick = if (contentModifier == Modifier) onClick else null
+        val miuixContentModifier = if (contentModifier != Modifier && onClick != null) {
+            Modifier.clickable(onClick = onClick).then(contentModifier)
+        } else contentModifier
         BasicComponent(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = rowSpec.minTouchTargetHeightDp.dp)
                 .then(miuixContentModifier),
-            title = title,
-            summary = subtitle,
             onClick = miuixClick,
             insideMargin = PaddingValues(
                 horizontal = rowSpec.insideHorizontalPaddingDp.dp,
                 vertical = rowSpec.insideVerticalPaddingDp.dp
             ),
-            startAction = {
-                when {
-                    leadingContent != null -> leadingContent()
-                    icon != null -> {
-                        Box(
-                            modifier = Modifier
-                                .size(visualSpec.iconContainerSizeDp.dp)
-                                .appPreferenceIconBackground(
-                                    color = effectiveIconTint.copy(alpha = iconBackgroundAlpha),
-                                    cornerRadius = visualSpec.iconCornerRadiusDp.dp,
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = iconContentColor,
-                                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                            )
-                        }
-                    }
-
-                    iconPainter != null -> {
-                        Box(
-                            modifier = Modifier
-                                .size(visualSpec.iconContainerSizeDp.dp)
-                                .appPreferenceIconBackground(
-                                    color = if (effectiveIconTint == Color.Unspecified) {
-                                        Color.Transparent
-                                    } else {
-                                        effectiveIconTint.copy(alpha = iconBackgroundAlpha)
-                                    },
-                                    cornerRadius = visualSpec.iconCornerRadiusDp.dp,
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = iconPainter,
-                                contentDescription = null,
-                                tint = iconContentColor,
-                                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                            )
-                        }
-                    }
+            endActions = if (hasTrailing) {
+                {
+                    trailingContent?.invoke()
+                    valueText(Modifier.widthIn(max = APP_PREFERENCE_VALUE_MAX_WIDTH_DP.dp))
+                    valueChevronGap()
+                    chevron()
                 }
-            },
-            endActions = {
-                trailingContent?.invoke()
-                if (!value.isNullOrBlank()) {
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppSurfaceTokens.onSurfaceVariantSummary(),
-                        maxLines = APP_PREFERENCE_VALUE_MAX_LINES,
-                        softWrap = true,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                        modifier = Modifier
-                            .widthIn(max = APP_PREFERENCE_VALUE_MAX_WIDTH_DP.dp)
-                            .onLongPressAction(
-                                enabled = enableCopy && onCopyRequest != null,
-                                onLongPress = { onCopyRequest?.invoke(copyValue ?: value, title) },
-                            )
-                    )
-                    Spacer(modifier = Modifier.width(rowSpec.trailingSpacingDp.dp))
-                }
-                if (onClick != null && showChevron) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                        contentDescription = null,
-                        tint = AppSurfaceTokens.onSurfaceVariantActions(),
-                        modifier = Modifier.size(rowSpec.trailingIconSizeDp.dp)
-                    )
-                }
-            }
-        )
+            } else null,
+        ) {
+            rowBody(Modifier.fillMaxWidth())
+        }
         return
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = onClick != null) { onClick?.invoke() }
+            .heightIn(min = rowSpec.minTouchTargetHeightDp.dp)
+            .clickable(enabled = onClick != null, onClick = feedbackClick)
             .then(contentModifier)
-            .padding(horizontal = rowSpec.insideHorizontalPaddingDp.dp, vertical = rowSpec.insideVerticalPaddingDp.dp),
+            .padding(
+                horizontal = rowSpec.insideHorizontalPaddingDp.dp,
+                vertical = rowSpec.insideVerticalPaddingDp.dp
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start
     ) {
-        if (!centered) {
-            if (leadingContent != null) {
-                leadingContent()
-                Spacer(modifier = Modifier.width(12.dp))
-            } else if (icon != null || iconPainter != null) {
-                if (effectiveIconTint != Color.Unspecified) {
-                    Box(
-                        modifier = Modifier
-                            .size(visualSpec.iconContainerSizeDp.dp)
-                            .appPreferenceIconBackground(
-                                color = effectiveIconTint.copy(alpha = iconBackgroundAlpha),
-                                cornerRadius = iconCornerRadius,
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (icon != null) {
-                            Icon(
-                                icon,
-                                contentDescription = null,
-                                tint = iconContentColor,
-                                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                            )
-                        } else if (iconPainter != null) {
-                            Icon(
-                                painter = iconPainter,
-                                contentDescription = null,
-                                tint = iconContentColor,
-                                modifier = Modifier.size(visualSpec.iconGlyphSizeDp.dp)
-                            )
-                        }
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier.size(visualSpec.iconContainerSizeDp.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (icon != null) {
-                            Icon(
-                                icon,
-                                contentDescription = null,
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(visualSpec.iconContainerSizeDp.dp)
-                            )
-                        } else if (iconPainter != null) {
-                            Icon(
-                                painter = iconPainter,
-                                contentDescription = null,
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(visualSpec.iconContainerSizeDp.dp)
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-            }
-        }
-
-        if (centered) {
-            Text(
-                text = appSearchHighlightedText(title),
-                style = MaterialTheme.typography.bodyLarge,
-                color = textColor,
-                modifier = Modifier,
-                maxLines = 1,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-        } else {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = appSearchHighlightedText(title),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = textColor,
-                    softWrap = true,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Start
-                )
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = appSearchHighlightedText(subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
-                        softWrap = true,
-                    )
-                }
-            }
-        }
-
-        if (!centered) {
+        rowBody(Modifier.weight(1f))
+        if (hasTrailing) {
             Spacer(modifier = Modifier.width(rowSpec.trailingSpacingDp.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailingContent?.invoke()
-                if (!value.isNullOrBlank()) {
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = valueColor,
-                        maxLines = APP_PREFERENCE_VALUE_MAX_LINES,
-                        softWrap = true,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                        modifier = Modifier
-                            .appPreferenceValueTextModifier()
-                            .onLongPressAction(
-                                enabled = enableCopy && onCopyRequest != null,
-                                onLongPress = { onCopyRequest?.invoke(copyValue ?: value, title) },
-                            )
-                    )
-                }
-                if (onClick != null && showChevron) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                        contentDescription = null,
-                        tint = chevronTint,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                valueText(Modifier.appPreferenceValueTextModifier())
+                valueChevronGap()
+                chevron()
             }
         }
     }

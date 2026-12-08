@@ -1,5 +1,8 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.animation.jiggleOnDissolve
 import com.android.bilix.app.core.ui.components.AppText
@@ -462,40 +465,42 @@ private fun BlockedUpItem(
         Spacer(modifier = Modifier.width(16.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppText(
-                    text = name.ifBlank { "UP主$mid" },
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = AppContentColors.primaryText(),
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f)
-                )
-                level?.let {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    UserLevelBadge(level = it, height = 12.dp)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppText(
+                        text = name.ifBlank { "UP主$mid" },
+                        style = appPreferenceItemTitleStyle(),
+                        color = AppContentColors.primaryText(),
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
+                    level?.let {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        UserLevelBadge(level = it, height = 12.dp)
+                    }
                 }
+                AppText(
+                    text = buildBlockedUpMetaLine(
+                        mid = mid,
+                        level = level,
+                        vipLabel = vipLabel,
+                        officialTitle = officialTitle,
+                        follower = follower,
+                        archiveCount = archiveCount,
+                        isDeleted = isDeleted
+                    ),
+                    style = appPreferenceItemSubtitleStyle(),
+                    color = if (isDeleted) AppContentColors.error() else AppContentColors.secondaryText(),
+                    maxLines = 2
+                )
             }
-            Spacer(modifier = Modifier.height(3.dp))
-            AppText(
-                text = buildBlockedUpMetaLine(
-                    mid = mid,
-                    level = level,
-                    vipLabel = vipLabel,
-                    officialTitle = officialTitle,
-                    follower = follower,
-                    archiveCount = archiveCount,
-                    isDeleted = isDeleted
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isDeleted) AppContentColors.error() else AppContentColors.secondaryText(),
-                maxLines = 2
-            )
             if (sign.isNotBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
+                // 昵称属于上方说明块的续行：用同一份说明样式、不另加间距。
                 AppText(
                     text = sign.trim(),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = appPreferenceItemSubtitleStyle(),
                     color = AppContentColors.secondaryText(),
                     maxLines = 2
                 )

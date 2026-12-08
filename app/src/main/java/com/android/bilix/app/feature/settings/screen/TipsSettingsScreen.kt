@@ -1,6 +1,10 @@
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
@@ -319,26 +323,28 @@ private fun TipItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         SettingsFunctionIcon(
             title = title,
             imageVector = icon,
         )
-        Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
         Column {
-            AppText(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppContentColors.primaryText()
-            )
-            Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
-            AppText(
-                text = content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppContentColors.secondaryText()
-            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+            ) {
+                AppText(
+                    text = title,
+                    style = appPreferenceItemTitleStyle(),
+                    color = AppContentColors.primaryText()
+                )
+                AppText(
+                    text = content,
+                    style = appPreferenceItemSubtitleStyle(),
+                    color = AppContentColors.secondaryText()
+                )
+            }
             if (actionLabel != null && onAction != null) {
                 Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
                 AppTextButton(

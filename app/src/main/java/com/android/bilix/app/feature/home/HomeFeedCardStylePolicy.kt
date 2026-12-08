@@ -10,6 +10,8 @@ internal data class HomeFeedCardLayout(
     val itemSpacingDp: Int,
     val verticalItemSpacingDp: Int = itemSpacingDp,
     val storyCardHorizontalPaddingDp: Int,
+    /** 卡片圆角的显式覆盖（dp）；null 表示沿用 AppShapes 的档次 token。 */
+    val cardCornerDp: Int? = null,
     val density: HomeFeedCardDensityPolicy,
 ) {
     val compactMetadata: Boolean get() = density.compactMetadata
@@ -37,6 +39,14 @@ internal const val HOME_FEED_OFFICIAL_FEED_COVER_ASPECT_RATIO = 3f / 2f
 /** 官方 B 站 App 首页的网格外边距与卡间距，实测约 3.6dp。 */
 internal const val HOME_FEED_FEED_GRID_SPACING_DP = 4
 
+/**
+ * 首页信息流网格的卡片圆角。间距从 6dp 收到 4dp 后，16dp 的 ContainerLevel.Card
+ * 圆角在约 174dp 宽、116dp 高的卡上显得过圆；取取整后卡间距（4dp）的 2 倍即 8dp，
+ * 圆角减半的同时仍与间距成整数倍关系。
+ * 只由首页网格覆盖传入，其它页面继续沿用 AppShapes 的档次 token。
+ */
+internal const val HOME_FEED_GRID_CARD_CORNER_DP = 8
+
 internal fun resolveHomeFeedCoverContentScale(coverAspectRatio: Float): ContentScale =
     if (coverAspectRatio == HOME_FEED_FULL_COVER_ASPECT_RATIO) ContentScale.Fit else ContentScale.Crop
 
@@ -63,6 +73,7 @@ internal fun resolveHomeFeedCardLayout(
     nativeMiuix: Boolean = false,
     gridSpacingDpOverride: Int? = null,
     feedCoverAspectRatioOverride: Float? = null,
+    cardCornerDpOverride: Int? = null,
 ): HomeFeedCardLayout {
     val coverAspectRatio = feedCoverAspectRatioOverride ?: resolveHomeFeedCoverAspectRatio(
         style = style,
@@ -86,6 +97,7 @@ internal fun resolveHomeFeedCardLayout(
             HomeFeedCardStyle.OFFICIAL -> 0
             HomeFeedCardStyle.BILIPAI -> 8
         },
+        cardCornerDp = cardCornerDpOverride,
         density = density,
     )
 }

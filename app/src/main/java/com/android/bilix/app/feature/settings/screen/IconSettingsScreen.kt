@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.settings
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 
@@ -255,7 +256,7 @@ fun IconSettingsContent(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     AppText(
                         text = stringResource(group.titleResId),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = appPreferenceSectionTitleStyle(),
                         color = AppContentColors.primaryText(),
                         modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 4.dp)
                     )

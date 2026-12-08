@@ -27,6 +27,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import com.android.bilix.app.core.ui.components.AppNavigationDrawerItem
 import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
+import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
+import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -252,11 +255,13 @@ fun SettingsTabletShell(
                             val selected = selectedCategory?.let(::canonicalSettingsRootCategory) == category
                             AppNavigationDrawerItem(
                                 label = {
-                                    Column {
-                                        AppText(stringResource(category.titleResource()), fontWeight = FontWeight.Medium)
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
+                                    ) {
+                                        AppText(stringResource(category.titleResource()), style = appPreferenceItemTitleStyle())
                                         AppText(
                                             text = stringResource(category.subtitleResource()),
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = appPreferenceItemSubtitleStyle(),
                                             color = AppContentColors.secondaryText(),
                                             maxLines = 2,
                                         )

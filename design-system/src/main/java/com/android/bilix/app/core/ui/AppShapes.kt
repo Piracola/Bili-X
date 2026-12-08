@@ -73,8 +73,10 @@ object AppShapes {
     fun resolveContainerShape(
         level: ContainerLevel,
         liquidGlassEnabled: Boolean = true,
+        /** 显式半径覆盖：只给需要比档次 token 更紧轮廓的调用方（如首页信息流卡片）；null 时沿用 token。 */
+        cornerRadiusOverride: Dp? = null,
     ): Shape {
-        val dp = resolveContainerCornerDp(level, liquidGlassEnabled)
+        val dp = cornerRadiusOverride ?: resolveContainerCornerDp(level, liquidGlassEnabled)
         return when {
             level == ContainerLevel.Sheet -> topRounded(dp)
             !liquidGlassEnabled -> MiuixContainerShape(dp)
@@ -137,9 +139,10 @@ object AppShapes {
     }
 
     @Composable
-    fun container(level: ContainerLevel): Shape = resolveContainerShape(
+    fun container(level: ContainerLevel, cornerRadiusOverride: Dp? = null): Shape = resolveContainerShape(
         level = level,
         liquidGlassEnabled = LocalAppThemeConfig.current.liquidGlassEnabled,
+        cornerRadiusOverride = cornerRadiusOverride,
     )
 
     @Composable

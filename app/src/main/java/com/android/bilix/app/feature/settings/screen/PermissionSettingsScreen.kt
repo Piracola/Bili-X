@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
@@ -284,22 +285,14 @@ private fun PermissionItem(
             imageVector = permissionIcon,
         )
 
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(AppPreferenceIconTextGap))
 
         // 名称和描述
-        Column(modifier = Modifier.weight(1f)) {
-            AppText(
-                text = name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppContentColors.primaryText()
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            AppText(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppContentColors.secondaryText()
-            )
-        }
+        AppPreferenceRowContent(
+            title = name,
+            subtitle = description,
+            modifier = Modifier.weight(1f),
+        )
 
         // 状态指示器
         if (isGranted) {

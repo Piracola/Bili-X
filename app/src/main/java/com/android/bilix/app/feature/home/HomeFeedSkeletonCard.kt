@@ -61,10 +61,12 @@ internal fun HomeFeedSkeletonCard(
     compactCornerFooter: Boolean = false,
     storyStyle: Boolean = false,
     storyHorizontalPadding: androidx.compose.ui.unit.Dp = 0.dp,
+    /** 与真实网格卡一致的圆角覆盖；null 时沿用 AppShapes 的档次圆角（故事流走 ProminentCard）。 */
+    cardCornerRadiusDp: androidx.compose.ui.unit.Dp? = null,
 ) {
     val cardLevel = if (storyStyle) ContainerLevel.ProminentCard else ContainerLevel.Card
-    val cardCornerRadius = AppShapes.containerCornerDp(cardLevel)
-    val cardShape = AppShapes.container(cardLevel)
+    val cardCornerRadius = cardCornerRadiusDp ?: AppShapes.containerCornerDp(cardLevel)
+    val cardShape = AppShapes.container(cardLevel, cornerRadiusOverride = cardCornerRadiusDp)
     val isDarkCardTheme = AppSurfaceTokens.chromeBackground().luminance() < 0.5f
     val infoSurfaceAppearance = remember(
         wallpaperTintEnabled,
