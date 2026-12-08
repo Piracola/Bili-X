@@ -6104,7 +6104,6 @@ fun ServicesSection(
                         title = if (isLogin) "退出登录" else "立即登录",
                         onClick = onLogout,
                         textColor = if (isLogin) AppContentColors.error() else AppContentColors.accent(),
-                        centered = true,
                         showChevron = false
                     )
                 }

@@ -1578,8 +1578,7 @@ internal fun TelemetryConsentSection(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             AppText(
                                 text = section.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = appPreferenceSectionTitleStyle(),
                                 color = AppContentColors.primaryText(),
                             )
                             section.items.forEach { line ->

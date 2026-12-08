@@ -487,7 +487,7 @@ fun rememberAdaptiveSemanticIconTint(
 /**
  * 与 [AdaptivePreferenceContent] 图标最终呈现一致的颜色：MD3 官方推荐预设
  * 下为 onSurfaceVariant 单色，Miuix 默认同样使用中性色；主题容器样式显式使用主题色。
- * 用于无容器图标（如 WindowSpinnerPreference 的 startAction、发布渠道卡片），
+ * 用于无容器图标（如发布渠道卡片、状态行尾字形），
  * 避免仅经 [rememberAdaptiveSemanticIconTint] 落到主题主色、与其他条目不一致。
  */
 @Composable
@@ -889,7 +889,6 @@ internal fun AdaptivePreferenceContent(
     subtitleColor: Color = AppContentColors.secondaryText(),
     valueColor: Color = AppContentColors.secondaryText(),
     chevronTint: Color = AppContentColors.secondaryText().copy(alpha = 0.72f),
-    centered: Boolean = false,
     enableCopy: Boolean = false,
     onCopyRequest: ((text: String, label: String?) -> Unit)? = null,
     showChevron: Boolean = true,
@@ -975,31 +974,6 @@ internal fun AdaptivePreferenceContent(
     }
     val hasTrailing = trailingContent != null || !value.isNullOrBlank() || (onClick != null && showChevron)
 
-    if (centered) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = rowSpec.minTouchTargetHeightDp.dp)
-                .clickable(enabled = onClick != null, onClick = feedbackClick)
-                .then(contentModifier)
-                .padding(
-                    horizontal = rowSpec.insideHorizontalPaddingDp.dp,
-                    vertical = rowSpec.insideVerticalPaddingDp.dp
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = appSearchHighlightedText(title),
-                style = appPreferenceItemTitleStyle(),
-                color = textColor,
-                maxLines = 1,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
-        return
-    }
-
     if (nativeListItem && uiStyle == AppUiStyle.MATERIAL3) {
         androidx.compose.material3.ListItem(
             modifier = Modifier
@@ -1024,7 +998,9 @@ internal fun AdaptivePreferenceContent(
     }
     // Miuix 主题下条目一律走原生条目（含「自定义条目」样式），与改动前的路由一致；
     // 原生条目自带按压反馈与行内边距，文字列仍由共享字体渲染。
-    if (uiStyle == AppUiStyle.MIUIX) {
+    // 搜索命中行继续走自绘 Row：原生条目无法给标题画命中高亮底色，
+    // 这是改动前 hasAppTextSearchMatch -> MD3_BASIC 的路由，保持不变。
+    if (uiStyle == AppUiStyle.MIUIX && !hasAppTextSearchMatch(title, subtitle)) {
         val miuixClick = if (contentModifier == Modifier) onClick else null
         val miuixContentModifier = if (contentModifier != Modifier && onClick != null) {
             Modifier.clickable(onClick = onClick).then(contentModifier)
