@@ -15,7 +15,7 @@ class HomeCoverReturnPrefetchPolicyTest {
         HomeCoverReturnPrefetchRegistry.clearForTest()
     }
 
-    // --- resolveHomeCoverReturnPrefetchCandidates ---
+    // resolveHomeCoverReturnPrefetchCandidates
 
     @Test
     fun candidates_putsSourceCardFirst() {
@@ -110,7 +110,7 @@ class HomeCoverReturnPrefetchPolicyTest {
         assertEquals("cover_BV_A_n", result.first().cacheKey)
     }
 
-    // --- HomeCoverReturnPrefetchRegistry ---
+    // HomeCoverReturnPrefetchRegistry
 
     @Test
     fun registry_keepsSnapshotAfterDisposeLikeSemantics() {

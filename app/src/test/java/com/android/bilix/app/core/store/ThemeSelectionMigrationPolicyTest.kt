@@ -26,7 +26,7 @@ class ThemeSelectionMigrationPolicyTest {
     private fun migrate(prefs: androidx.datastore.preferences.core.Preferences) =
         resolveThemeSelectionMigration(prefs, keyPreset, keyVariant)
 
-    // --- 新键优先 ---
+    // 新键优先
 
     @Test
     fun newKeyWins_overLegacyIosValues() {
@@ -53,7 +53,7 @@ class ThemeSelectionMigrationPolicyTest {
         assertEquals(AppUiStyle.MATERIAL3, result.selection)
     }
 
-    // --- 迁移表 ---
+    // 迁移表
 
     @Test
     fun legacyIos_withMiuixVariant_migratesToMiuix() {
@@ -128,7 +128,7 @@ class ThemeSelectionMigrationPolicyTest {
         assertTrue(result.needsWrite)
     }
 
-    // --- 单事务写入新键并删除旧键 ---
+    // 单事务写入新键并删除旧键
 
     @Test
     fun migrationWritesNewKeyAndRemovesLegacyKeys_inOneEdit() {
@@ -159,7 +159,7 @@ class ThemeSelectionMigrationPolicyTest {
         assertNull(prefs[keyVariant])
     }
 
-    // --- 幂等 ---
+    // 幂等
 
     @Test
     fun rerunAfterMigration_isIdempotent() {
