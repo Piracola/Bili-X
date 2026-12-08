@@ -911,10 +911,13 @@ fun AppDropdownMenuItem(
     val menuClick = { if (glassScope != null) glassScope.dispatch(feedbackClick, dismissOnClick) else feedbackClick() }
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val nativeMiuix = glassScope == null && com.android.bilix.app.core.ui.isMiuixNonGlassEnabled()
-    // 窗口菜单与非玻璃备用菜单使用同一份默认内边距，显式传入的内边距继续生效。
-    val rowPadding = if (nativeMiuix && contentPadding == MenuDefaults.DropdownMenuItemContentPadding) {
-        PaddingValues(horizontal = DropdownDefaults.InsideHorizontalPadding, vertical = DropdownDefaults.MiddleVerticalPadding)
+    // 条目密度按屏幕档位统一取：手机紧凑、大屏更松；显式传入的内边距继续生效。
+    val spacing = rememberAppMenuSpacing()
+    val usesDefaultPadding = contentPadding == MenuDefaults.DropdownMenuItemContentPadding
+    val rowPadding = if (usesDefaultPadding) {
+        PaddingValues(horizontal = spacing.itemHorizontal, vertical = spacing.itemVertical)
     } else contentPadding
+    val rowMinHeight = if (usesDefaultPadding) spacing.itemMinHeight else AppChromeSizeTokens.CompactRowMinHeightDp.dp
     if (nativeMiuix && LocalAppThemeConfig.current.nativeMiuixPopupsEnabled) {
         AppNativeDropdownMenuItem(
             text = text,
@@ -929,40 +932,26 @@ fun AppDropdownMenuItem(
         )
         return
     }
-    if (glassScope == null) {
-        AppSurface(
-            onClick = menuClick,
-            enabled = enabled,
-            interactionSource = resolvedInteractionSource,
-            modifier = menuModifier.fillMaxWidth(),
-            color = Color.Transparent,
-            contentColor = if (enabled) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSurface,
-        ) {
-            androidx.compose.foundation.layout.Row(
-                modifier = Modifier
-                    .heightIn(min = AppChromeSizeTokens.CompactRowMinHeightDp.dp)
-                    .padding(rowPadding),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                leadingIcon?.invoke()
-                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { text() }
-                trailingIcon?.invoke()
-            }
-        }
-        return
-    }
-    DropdownMenuItem(
-        text = text,
+    AppSurface(
         onClick = menuClick,
-        modifier = menuModifier.appDesktopInteractionVisuals(resolvedInteractionSource, enabled),
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
         enabled = enabled,
-        colors = colors,
-        contentPadding = contentPadding,
         interactionSource = resolvedInteractionSource,
-    )
+        modifier = menuModifier.fillMaxWidth(),
+        color = Color.Transparent,
+        contentColor = if (enabled) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSurface,
+    ) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .heightIn(min = rowMinHeight)
+                .padding(rowPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            leadingIcon?.invoke()
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { text() }
+            trailingIcon?.invoke()
+        }
+    }
 }
 
 @Composable
