@@ -174,7 +174,7 @@ class BiliPaiTransferRegressionTest {
         val envelope = BiliPaiTransferCrypto.encryptPayload(sender, "sender", request, payload)
         val encodedQrs = BiliPaiTransferCodec.encodeEnvelopeQrs(envelope)
         // 760 字符/片（a9482b44e 下调以提升扫码识别率）下，350 键压缩后仍是十几片以内；硬上限 128 片。
-        // 压缩若失效，密文 base64 会推到三十多片，这条阈值能拦住。
+        // 压缩若失效会到四十多片（信封与分片各做一次 base64，实算约 47 片），这条阈值能拦住。
         assertTrue("Expected GZIP compression to keep chunk count compact, got ${encodedQrs.size}", encodedQrs.size <= 12)
         // 同时守住分片密度本身：本载荷不会触发 1500 字符的升密分支。
         val maxChunkData = encodedQrs.maxOf { it.substringAfter("&d=").length }
