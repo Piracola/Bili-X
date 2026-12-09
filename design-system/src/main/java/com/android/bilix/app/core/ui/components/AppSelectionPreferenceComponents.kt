@@ -213,12 +213,8 @@ fun <T> AppSingleChoicePreference(
                     ) {
                         AppGlassChoiceValueText(
                             text = selectedLabel.orEmpty(),
-                            // Match the corresponding native preference value; glass only changes the control surface.
-                            style = if (com.android.bilix.app.core.ui.LocalAppListItemStyle.current !=
-                                com.android.bilix.app.core.ui.AppListItemStyle.CUSTOM
-                            ) {
-                                MaterialTheme.typography.bodySmall
-                            } else MaterialTheme.typography.bodyMedium,
+                            // 与原生设置项行的值文本字阶保持一致；玻璃只改变控件材质。
+                            style = MaterialTheme.typography.bodySmall,
                             color = AppContentColors.secondaryText(),
                             modifier = Modifier.weight(1f, fill = false),
                         )

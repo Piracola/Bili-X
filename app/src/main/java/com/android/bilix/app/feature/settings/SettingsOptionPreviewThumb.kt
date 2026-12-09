@@ -31,9 +31,6 @@ internal sealed interface SettingsOptionPreview {
     data class Density(val scale: Float) : SettingsOptionPreview
     data class Choice(val anchored: Boolean) : SettingsOptionPreview
 
-    /** 列表条目样式小样:0 默认(系统原生条目)、1 项目自定义条目。 */
-    data class ListItem(val mode: Int) : SettingsOptionPreview
-
     /** 图标风格小样:0 默认、1 主题色容器、2 MD3 单色、3 柔和彩色、4 鲜明彩色。 */
     data class IconChip(val mode: Int) : SettingsOptionPreview
 }
@@ -136,24 +133,6 @@ internal fun SettingsOptionPreviewThumb(
                     repeat(3) { index -> tile(if (preview.anchored) 22f else 12f,
                         (if (preview.anchored) 11f else 14f) + index * 4f, 16f, 1.4f,
                         if (index == 0) accent else muted) }
-                }
-                is SettingsOptionPreview.ListItem -> {
-                    // 行小样:0 默认(系统原生条目,单色图标)、1 项目自定义条目(圆角行容器 + 彩色图标容器)。
-                    val customRow = preview.mode == 1
-                    repeat(2) { row ->
-                        val y = 3f + row * 13f
-                        if (customRow) tile(3f, y - 1f, 38f, 11f, surface, 2.6f)
-                        val chipColor = when {
-                            customRow && row == 0 -> accent.copy(alpha = 0.24f)
-                            customRow -> tertiary.copy(alpha = 0.26f)
-                            else -> muted.copy(alpha = 0.5f)
-                        }
-                        val glyphColor = if (customRow) (if (row == 0) accent else tertiary) else muted
-                        tile(4.5f, y + 0.5f, 8f, 8f, chipColor, 2.2f)
-                        tile(6.5f, y + 2.5f, 4f, 4f, glyphColor, 1f)
-                        tile(15f, y + 1f, if (row == 0) 22f else 17f, 2.2f, foreground.copy(alpha = if (customRow) 0.62f else 0.45f))
-                        tile(15f, y + 5f, 12f, 1.6f, muted)
-                    }
                 }
                 is SettingsOptionPreview.IconChip -> {
                     // 单枚图标芯片的呈现差异:容器有无、颜色饱和度与形状。

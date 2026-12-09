@@ -6,7 +6,6 @@ import com.android.bilix.app.core.theme.resolveMaterialPaletteSpec
 import com.android.bilix.app.core.theme.resolveSeedPaletteSpec
 import com.android.bilix.app.core.theme.supportsMaterialSpec2025
 import com.android.bilix.app.core.ui.AppIconStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.materialkolor.Contrast
 import com.materialkolor.PaletteStyle
@@ -208,13 +207,6 @@ internal fun resolveAppIconStyleOptions(): List<AppSegmentOption<AppIconStyle>> 
         AppSegmentOption(AppIconStyle.VIVID_COLORFUL, "鲜明彩色"),
         AppSegmentOption(AppIconStyle.THEME_CONTAINER, "主题色容器"),
         AppSegmentOption(AppIconStyle.MD3_STANDARD, "单色线性（MD3）")
-    )
-}
-
-internal fun resolveAppListItemStyleOptions(): List<AppSegmentOption<AppListItemStyle>> {
-    return listOf(
-        AppSegmentOption(AppListItemStyle.AUTO, "默认"),
-        AppSegmentOption(AppListItemStyle.CUSTOM, "自定义条目")
     )
 }
 

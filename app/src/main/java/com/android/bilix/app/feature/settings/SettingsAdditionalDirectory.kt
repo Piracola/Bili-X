@@ -370,7 +370,6 @@ internal val additionalSettingsDirectory = listOf(
     PlaybackSettingItem("playback.app_screenshot_gesture_mode", "截图触发方式", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager.getAppScreenshotGestureMode(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
     PlaybackSettingItem("playback.app_screenshot_capture_mode", "截图范围", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager.getAppScreenshotCaptureMode(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
     PlaybackSettingItem("playback.bottom_progress_behavior", "底部进度条展示", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager .getBottomProgressBehavior(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
-    PlaybackSettingItem("appearance.app_list_item_style", "列表条目样式", SettingsRootCategory.APPEARANCE_THEME, "appearance_display_mode", null, target = SettingsSearchTarget.APPEARANCE, readState = { state -> state.appListItemStyle.toString() }),
     PlaybackSettingItem(
         "appearance.theme_switch_transition_style",
         "主题切换转场",

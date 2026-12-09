@@ -22,9 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.LocalAppUiStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.AppThemeConfig
-import com.android.bilix.app.core.ui.LocalAppListItemStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.LocalComponentMotionEnabled
 import org.junit.Assert.assertEquals
@@ -47,7 +45,6 @@ class LiquidSwitchPreferenceUiRegressionTest {
             MaterialTheme {
                 CompositionLocalProvider(
                     LocalAppUiStyle provides AppUiStyle.MATERIAL3,
-                    LocalAppListItemStyle provides AppListItemStyle.CUSTOM,
                     LocalAppThemeConfig provides AppThemeConfig(liquidGlassEnabled = true),
                     LocalComponentMotionEnabled provides false,
                     LocalLayoutDirection provides LayoutDirection.Ltr,
@@ -96,7 +93,6 @@ class LiquidSwitchPreferenceUiRegressionTest {
             MaterialTheme {
                 CompositionLocalProvider(
                     LocalAppUiStyle provides AppUiStyle.MATERIAL3,
-                    LocalAppListItemStyle provides AppListItemStyle.CUSTOM,
                     LocalAppThemeConfig provides AppThemeConfig(liquidGlassEnabled = true),
                     LocalComponentMotionEnabled provides false,
                     LocalLayoutDirection provides LayoutDirection.Ltr,
