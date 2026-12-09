@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.video.viewmodel
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.viewModelScope
+import com.android.bilix.app.core.filter.ContentFilterDispatcher
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.data.model.response.ReplyItem
 import com.android.bilix.app.data.model.response.ReplyContent
@@ -46,10 +47,12 @@ class VideoComposerDraftStateTest {
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        ContentFilterDispatcher.projection = Dispatchers.Unconfined
     }
 
     @AfterTest
     fun tearDown() {
+        ContentFilterDispatcher.projection = Dispatchers.Default
         Dispatchers.resetMain()
     }
 
@@ -355,10 +358,10 @@ class VideoComposerDraftStateTest {
                 replies = (20L..24L).map { ReplyItem(rpid = it, root = 10L, parent = 10L) }
             )
             coEvery {
-                CommentRepository.getMobileCommentsForSubject(any(), any(), any(), any(), any(), any(), any())
+                CommentRepository.getMobileCommentsForSubject(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
             } returns Result.success(ReplyData(replies = listOf(root), cursor = ReplyCursor(allCount = 6, isEnd = true)))
             coEvery {
-                CommentRepository.getMobileSortedSubCommentsForSubject(any(), any(), any(), any(), any(), any(), any())
+                CommentRepository.getMobileSortedSubCommentsForSubject(any(), any(), any(), any(), any(), any(), any(), any())
             } returns Result.success(ReplyData(root = root, replies = root.replies, cursor = ReplyCursor(isEnd = true)))
             coEvery { CommentRepository.addComment(any(), any(), any(), any(), any(), any()) } returns
                 Result.success(ReplyItem(rpid = 50L, content = ReplyContent(message = "my reply")))
@@ -402,7 +405,7 @@ class VideoComposerDraftStateTest {
             SentCommentReplyStores.clear()
             val root = ReplyItem(rpid = 10L, oid = 101L)
             coEvery {
-                CommentRepository.getMobileCommentsForSubject(any(), any(), any(), any(), any(), any(), any())
+                CommentRepository.getMobileCommentsForSubject(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
             } coAnswers {
                 Result.success(ReplyData(replies = listOf(root.copy(oid = firstArg())), cursor = ReplyCursor(isEnd = true)))
             }
