@@ -5,7 +5,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+// 同 PlayerKeyboardPolicyTest：android.view.KeyEvent 的桩 getter 会让按键解析全部返回 null。
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], manifest = Config.NONE)
 class AppShortcutPolicyTest {
 
     private fun createKeyEvent(
