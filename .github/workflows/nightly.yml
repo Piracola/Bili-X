@@ -1,0 +1,286 @@
+name: Nightly
+
+# 每天北京时间 21:00（13:00 UTC）出一个正式签名的 release 包，并发成公开的 GitHub 预发布
+# Release（--prerelease，不会被算成 latest），任何人可免登录下载。
+#
+# 与 Build.yml 的分工：
+#   - Build.yml 只在 v* tag 或手动 workflow_dispatch 时出包，发布说明取自 CHANGELOG 的版本段落，
+#     出的是正式 Release。
+#   - 本文件独立存在，不改 Build.yml、也不改 app/build.gradle.kts：包里的 versionCode /
+#     versionName 就是仓库当前值，所以同一版本每天会多出一份，靠 tag 和附件名里的
+#     日期 + 运行号 + 重试号区分，绝不覆盖既有 Release 或 tag。
+#   - 不跑 QualityChecks / PerfGuard：nightly 只负责「能出正式签名包」。
+#   - 不自动删除历史 nightly Release / tag，清理永远是人工动作。
+#
+# 手动触发（workflow_dispatch）默认只编译、只留工作流产物，不建 Release；要真发必须显式
+# 勾 publish=true，而且只能从 main 发（在分支上勾了会直接报错退出，不会悄悄发出去）。
+
+on:
+  schedule:
+    # GitHub 的 cron 一律按 UTC 解释、不做时区换算：13:00 UTC 就是 21:00 Asia/Shanghai。
+    # 定时触发可能比整点晚几分钟到几十分钟，属平台行为。
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '真的创建公开预发布 Release（不勾只留工作流产物，默认不勾）'
+        type: boolean
+        default: false
+
+permissions:
+  # 建 Release 要在本仓库写 tag 与 Release 条目。
+  contents: write
+  # 解析 Miuix SNAPSHOT 依赖要用 GITHUB_TOKEN 读 GitHub Packages。
+  packages: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  # 不取消在途运行：nightly 中途被取消可能留下建了一半的 Release。
+  cancel-in-progress: false
+
+env:
+  CI_GRADLE_MAX_WORKERS: '4'
+  # 产物目录，下文各步骤共用。
+  NIGHTLY_DIST_DIR: ${{ github.workspace }}/build/nightly-evidence
+
+jobs:
+  nightly:
+    name: Signed release to public prerelease
+    runs-on: ubuntu-latest
+    # 冷缓存实测出包约 20-25 分钟，60 分钟只是兜底。
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # runner 镜像自带 Android SDK，只需接受许可证；不要换成 android-actions/setup-android，
+      # 它会装已被 Google 移除的 tools 包（2026-09-30 那次 Build 就死在那里）。
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Resolve nightly identity
+        run: |
+          set -euo pipefail
+          BUILD_DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          BUILD_TIME=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S +0800')
+          # 日期 + 运行号 + 重试号：同一天重跑、点「Re-run jobs」都不会撞名。
+          STAMP="$BUILD_DATE-r$GITHUB_RUN_NUMBER-a$GITHUB_RUN_ATTEMPT"
+          NIGHTLY_TAG="nightly-$STAMP"
+          # 版本号只从 gradle 读，不在工作流里写死：正式版升级后 nightly 自动跟随。
+          VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)
+          VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)
+          if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
+            echo '::error::读不到 app/build.gradle.kts 里的 versionName / versionCode' >&2
+            exit 1
+          fi
+          APK_ASSET_NAME="BiliX-$VERSION_NAME-nightly-$STAMP.apk"
+          {
+            echo "VERSION_NAME=$VERSION_NAME"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "BUILD_DATE=$BUILD_DATE"
+            echo "BUILD_TIME=$BUILD_TIME"
+            echo "STAMP=$STAMP"
+            echo "NIGHTLY_TAG=$NIGHTLY_TAG"
+            echo "APK_ASSET_NAME=$APK_ASSET_NAME"
+          } >> "$GITHUB_ENV"
+
+      - name: Refuse to publish from a non-main ref
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref != 'refs/heads/main'
+        run: |
+          echo '::error::publish=true 只允许在 main 上；当前不在 main，没有发布任何东西。' >&2
+          exit 1
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          BILI_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          BILI_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          BILI_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          # 只判断四件套在不在，任何情况下都不打印它们的值。
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$BILI_RELEASE_STORE_PASSWORD" ] || [ -z "$BILI_RELEASE_KEY_ALIAS" ] || [ -z "$BILI_RELEASE_KEY_PASSWORD" ]; then
+            echo '::error::签名四件套缺失：nightly 必须出正式签名包，这里直接失败，不退回 debug 签名。' >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "BILI_RELEASE_STORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Set up FCM config
+        env:
+          FCM: ${{ secrets.FCM }}
+        run: |
+          if [ -n "$FCM" ]; then
+            printf '%s' "$FCM" | base64 -d > app/google-services.json
+          else
+            echo 'FCM secret 未配置，跳过 google-services.json（release 出包不依赖它）。'
+          fi
+
+      - name: Build signed release APK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # 与 Build.yml 的 release 出包路径保持一致：CI=false 让 gradle 里「lint 跑完再起 R8」
+          # 的排序生效（原因与取舍见 Build.yml 里那段注释）。
+          CI: 'false'
+          BILI_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          BILI_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          BILI_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          BILI_BUILD_COMMIT_SHA: ${{ github.sha }}
+          BILI_BUILD_GIT_REF: ${{ github.ref }}
+          BILI_BUILD_WORKFLOW_RUN_ID: ${{ github.run_id }}
+          BILI_BUILD_WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ./gradlew \
+            --max-workers="$CI_GRADLE_MAX_WORKERS" \
+            -Pbili.build.commitSha="$BILI_BUILD_COMMIT_SHA" \
+            -Pbili.build.gitRef="$BILI_BUILD_GIT_REF" \
+            -Pbili.build.workflowRunId="$BILI_BUILD_WORKFLOW_RUN_ID" \
+            -Pbili.build.workflowRunUrl="$BILI_BUILD_WORKFLOW_RUN_URL" \
+            -Pbili.firebase.uploadMapping=false \
+            assembleRelease
+
+      - name: Verify signature and collect assets
+        run: |
+          set -euo pipefail
+          APK_DIR="$GITHUB_WORKSPACE/app/build/outputs/bilix/release"
+          mkdir -p "$NIGHTLY_DIST_DIR"
+          APK_FILES=$(find "$APK_DIR" -maxdepth 1 -name 'BiliX-*.apk' -type f | sort)
+          if [ -z "$APK_FILES" ]; then
+            echo "::error::assembleRelease 没有产出 BiliX-*.apk（$APK_DIR）" >&2
+            exit 1
+          fi
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo '::error::找不到 apksigner，无法校验签名' >&2
+            exit 1
+          fi
+          FIRST=1
+          while IFS= read -r apk; do
+            if [ "$FIRST" = '1' ]; then
+              OUT="$NIGHTLY_DIST_DIR/$APK_ASSET_NAME"
+              FIRST=0
+            else
+              OUT="$NIGHTLY_DIST_DIR/$(basename "$apk" .apk)-nightly-$STAMP.apk"
+            fi
+            cp "$apk" "$OUT"
+            # 只校验「确实带签名」，不打印证书内容，避免签名信息进日志。
+            "$APKSIGNER" verify "$OUT" >/dev/null
+            echo "签名校验通过：$(basename "$OUT")"
+          done <<< "$APK_FILES"
+          cd "$NIGHTLY_DIST_DIR"
+          sha256sum *.apk > checksums.txt
+          cat checksums.txt
+
+      - name: Write nightly metadata and release notes
+        run: |
+          set -euo pipefail
+          cd "$NIGHTLY_DIST_DIR"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          dist = Path(os.environ["NIGHTLY_DIST_DIR"])
+          artifacts = []
+          for apk in sorted(dist.glob("*.apk")):
+              artifacts.append({
+                  "name": apk.name,
+                  "sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+                  "sizeBytes": apk.stat().st_size,
+              })
+          server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+          repo = os.environ.get("GITHUB_REPOSITORY", "")
+          run_id = os.environ["GITHUB_RUN_ID"]
+          payload = {
+              "schemaVersion": 1,
+              "channel": "nightly",
+              "appId": "com.android.bilix.app",
+              "versionName": os.environ["VERSION_NAME"],
+              "versionCode": int(os.environ["VERSION_CODE"]),
+              "gitCommitSha": os.environ["GITHUB_SHA"],
+              "gitRef": os.environ["GITHUB_REF"],
+              "workflowRunId": run_id,
+              "workflowRunUrl": f"{server}/{repo}/actions/runs/{run_id}",
+              "nightlyTag": os.environ["NIGHTLY_TAG"],
+              "buildTime": os.environ["BUILD_TIME"],
+              "generatedAt": datetime.now(timezone.utc).isoformat(),
+              "artifacts": artifacts,
+          }
+          (dist / "build-metadata.json").write_text(
+              json.dumps(payload, ensure_ascii=True, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+          NOTES="$RUNNER_TEMP/nightly-notes.md"
+          {
+            printf '%s\n' '每日 21:00（北京时间）自动构建的正式签名预发布包。'
+            printf '\n'
+            printf '%s\n' "- 版本：$VERSION_NAME（versionCode $VERSION_CODE）"
+            printf '%s\n' "- 构建时间：$BUILD_TIME"
+            printf '%s\n' "- 提交：$GITHUB_SHA"
+            printf '%s\n' "- 工作流：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            printf '%s\n' "- APK：$APK_ASSET_NAME"
+            printf '\n'
+            printf '%s\n' '说明：'
+            printf '%s\n' '- 与正式包同 versionCode、同一把正式签名密钥，可以直接覆盖安装；装回正式包同样是覆盖安装。'
+            printf '%s\n' '- 自动构建，不保证能日常使用；遇到问题请换回最新的正式 Release。'
+            printf '%s\n' '- 校验：下载后执行 sha256sum -c checksums.txt 核对。'
+          } > "$NOTES"
+
+      - name: Upload nightly artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ env.NIGHTLY_DIST_DIR }}
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Publish public prerelease
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$NIGHTLY_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $NIGHTLY_TAG 已存在：不覆盖、不删除，请人工确认后再处理。" >&2
+            exit 1
+          fi
+          gh release create "$NIGHTLY_TAG" \
+            -R "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Nightly $BUILD_DATE · $VERSION_NAME ($VERSION_CODE)" \
+            --notes-file "$RUNNER_TEMP/nightly-notes.md" \
+            "$NIGHTLY_DIST_DIR"/*.apk "$NIGHTLY_DIST_DIR"/checksums.txt "$NIGHTLY_DIST_DIR"/build-metadata.json
+          echo "已发布预发布 Release：$NIGHTLY_TAG"
+
+      - name: Skip publishing on manual dry-run
+        if: github.event_name == 'workflow_dispatch' && inputs.publish != true
+        run: echo '手动触发未勾 publish：只留工作流产物，没有创建任何 Release。'
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "### Nightly ${STAMP:-未解析}"
+            echo "- 版本：${VERSION_NAME:-?}（versionCode ${VERSION_CODE:-?}）"
+            echo "- 提交：$GITHUB_SHA"
+            echo "- tag（发布时用）：${NIGHTLY_TAG:-?}"
+            echo "- 附件名：${APK_ASSET_NAME:-?}"
+          } >> "$GITHUB_STEP_SUMMARY"
