@@ -18,7 +18,6 @@ import com.android.bilix.app.core.store.normalizePlaybackSpeed as normalizePlayb
 import com.android.bilix.app.core.store.editSettingsAndCommitPrefs
 import com.android.bilix.app.core.store.settingsDataStore
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -30,7 +29,6 @@ internal val playbackSpeedOptionsPreferenceKey = stringPreferencesKey("playback_
 
 object PlayerSettingsStore {
     private val keyDefaultPlaybackSpeed = floatPreferencesKey("default_playback_speed")
-    private val keyRememberLastPlaybackSpeed = booleanPreferencesKey("remember_last_playback_speed")
     private val keyLastPlaybackSpeed = floatPreferencesKey("last_playback_speed")
     private val keyPreferredPlayerVolume = floatPreferencesKey("preferred_player_volume")
     internal val keyNativeMiuixPlayerPopups = booleanPreferencesKey("native_miuix_player_popups")
@@ -38,7 +36,6 @@ object PlayerSettingsStore {
     private val keyHideGlassCenterPlayback = booleanPreferencesKey("hide_glass_center_playback")
     private const val playbackSpeedCachePrefs = "playback_speed_cache"
     private const val cacheKeyDefaultPlaybackSpeed = "default_speed"
-    private const val cacheKeyRememberLastSpeed = "remember_last_speed"
     private const val cacheKeyLastPlaybackSpeed = "last_speed"
     private const val cacheKeyPreferredPlayerVolume = "preferred_player_volume"
     private const val audioQualityCachePrefs = "quality_settings"
@@ -154,24 +151,10 @@ object PlayerSettingsStore {
                 cacheKeyDefaultPlaybackSpeed,
                 nearestPlaybackSpeed(preferences[keyDefaultPlaybackSpeed] ?: 1f, options)
             )
-            .putBoolean(cacheKeyRememberLastSpeed, preferences[keyRememberLastPlaybackSpeed] ?: false)
             .putFloat(
                 cacheKeyLastPlaybackSpeed,
                 nearestPlaybackSpeed(preferences[keyLastPlaybackSpeed] ?: 1f, options)
             )
-            .apply()
-    }
-
-    fun getRememberLastPlaybackSpeed(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[keyRememberLastPlaybackSpeed] ?: false }
-
-    suspend fun setRememberLastPlaybackSpeed(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[keyRememberLastPlaybackSpeed] = enabled
-        }
-        context.getSharedPreferences(playbackSpeedCachePrefs, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(cacheKeyRememberLastSpeed, enabled)
             .apply()
     }
 
@@ -189,27 +172,15 @@ object PlayerSettingsStore {
         syncPlaybackSpeedCache(context, preferences)
     }
 
-    fun getPreferredPlaybackSpeed(context: Context): Flow<Float> = combine(
-        getDefaultPlaybackSpeed(context),
-        getRememberLastPlaybackSpeed(context),
-        getLastPlaybackSpeed(context)
-    ) { defaultSpeed, rememberLast, lastSpeed ->
-        resolvePreferredPlaybackSpeed(
-            defaultSpeed = defaultSpeed,
-            rememberLastSpeed = rememberLast,
-            lastSpeed = lastSpeed
-        )
-    }
+    fun getPreferredPlaybackSpeed(context: Context): Flow<Float> = getDefaultPlaybackSpeed(context)
 
     fun getPreferredPlaybackSpeedSync(context: Context): Float {
         val prefs = context.getSharedPreferences(playbackSpeedCachePrefs, Context.MODE_PRIVATE)
         val defaultSpeed = normalizePlaybackSpeed(prefs.getFloat(cacheKeyDefaultPlaybackSpeed, 1.0f))
-        val rememberLast = prefs.getBoolean(cacheKeyRememberLastSpeed, false)
-        val lastSpeed = normalizePlaybackSpeed(prefs.getFloat(cacheKeyLastPlaybackSpeed, 1.0f))
         return resolvePreferredPlaybackSpeed(
             defaultSpeed = defaultSpeed,
-            rememberLastSpeed = rememberLast,
-            lastSpeed = lastSpeed
+            rememberLastSpeed = false,
+            lastSpeed = defaultSpeed
         )
     }
 

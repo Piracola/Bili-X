@@ -68,7 +68,6 @@ import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.components.AppPreference
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppSwitchPreference
-import com.android.bilix.app.core.ui.components.formatPlaybackSpeed
 import com.android.bilix.app.data.model.response.AiAudioInfo
 import com.android.bilix.app.plugin.sdk.CdnLineDiagnostic
 import com.android.bilix.app.feature.anime4k.Anime4KBypassReason
@@ -420,10 +419,6 @@ fun VideoSettingsPanel(
     val defaultPlaybackSpeed by com.android.bilix.app.core.store.SettingsManager
         .getDefaultPlaybackSpeed(context)
         .collectAsStateWithLifecycle(initialValue = 1.0f
-        )
-    val rememberLastPlaybackSpeed by com.android.bilix.app.core.store.SettingsManager
-        .getRememberLastPlaybackSpeed(context)
-        .collectAsStateWithLifecycle(initialValue = false
         )
     val progressPeakDanmakuEnabled by com.android.bilix.app.core.store.SettingsManager
         .getProgressPeakDanmakuEnabled(context)
@@ -1510,25 +1505,6 @@ fun VideoSettingsPanel(
 
             groups.item {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    VideoSettingsSwitchRow(
-                        icon = settingsIcon,
-                        title = "默认播放速度",
-                        subtitle = if (rememberLastPlaybackSpeed) {
-                            "已开启记忆上次速度（当前优先）"
-                        } else {
-                            "当前默认 ${formatPlaybackSpeed(defaultPlaybackSpeed)}"
-                        },
-                        checked = rememberLastPlaybackSpeed,
-                        onCheckedChange = { checked ->
-                            scope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setRememberLastPlaybackSpeed(context, checked)
-                            }
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
-
                     PlaybackSpeedPreferenceControl(
                         currentSpeed = defaultPlaybackSpeed,
                         options = remember(playbackSpeedOptions, defaultPlaybackSpeed) {
@@ -1541,7 +1517,7 @@ fun VideoSettingsPanel(
                                     .setDefaultPlaybackSpeed(context, speed)
                             }
                         },
-                        title = null,
+                        title = "默认播放速度",
                         subtitle = null,
                         modifier = Modifier
                             .fillMaxWidth()

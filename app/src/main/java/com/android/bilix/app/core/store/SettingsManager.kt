@@ -1373,9 +1373,8 @@ object SettingsManager {
         floatPreferencesKey("subtitle_portrait_vertical_offset_fraction")
     private val KEY_SUBTITLE_POSITION_LOCKED =
         booleanPreferencesKey("subtitle_position_locked")
-    // 默认播放速度/记忆上次播放速度
+    // 默认播放速度
     private val KEY_DEFAULT_PLAYBACK_SPEED = floatPreferencesKey("default_playback_speed")
-    private val KEY_REMEMBER_LAST_PLAYBACK_SPEED = booleanPreferencesKey("remember_last_playback_speed")
     private val KEY_LAST_PLAYBACK_SPEED = floatPreferencesKey("last_playback_speed")
     private val KEY_THEME_COLOR_INDEX = intPreferencesKey("theme_color_index")
     private val KEY_APP_FONT_SIZE_PRESET = intPreferencesKey("app_font_size_preset")
@@ -3359,13 +3358,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setDefaultPlaybackSpeed(context: Context, speed: Float) {
         PlayerSettingsStore.setDefaultPlaybackSpeed(context, speed)
-    }
-
-    fun getRememberLastPlaybackSpeed(context: Context): Flow<Boolean> =
-        PlayerSettingsStore.getRememberLastPlaybackSpeed(context)
-
-    suspend fun setRememberLastPlaybackSpeed(context: Context, enabled: Boolean) {
-        PlayerSettingsStore.setRememberLastPlaybackSpeed(context, enabled)
     }
 
     fun getLastPlaybackSpeed(context: Context): Flow<Float> =
@@ -9613,7 +9605,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_HW_DECODE, SettingsShareSection.PLAYBACK),
             FloatShareablePreferenceDefinition(KEY_DEFAULT_PLAYBACK_SPEED, SettingsShareSection.PLAYBACK),
             StringShareablePreferenceDefinition(playbackSpeedOptionsPreferenceKey, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(KEY_REMEMBER_LAST_PLAYBACK_SPEED, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_COMMENT_DEFAULT_SORT_MODE, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_FRAUD_DETECTION_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_AVATAR_PUSH_ENABLED, SettingsShareSection.PLAYBACK),
@@ -9857,7 +9848,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val skippedKeys = mutableListOf<String>()
         val playbackSpeedKeys = setOf(
             KEY_DEFAULT_PLAYBACK_SPEED.name,
-            KEY_REMEMBER_LAST_PLAYBACK_SPEED.name,
             longPressSpeedPreferenceKey.name,
             playbackSpeedOptionsPreferenceKey.name
         )

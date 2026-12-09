@@ -234,7 +234,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
         aliases = listOf(
             "记录播放问题",
-            "记住上次倍速",
             "画质切换失败时提示",
             "评论检查记录",
             "点竖屏视频直接全屏",
@@ -256,7 +255,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "倍速列表",
             "长按倍速",
             "长按临时加速",
-            "记忆上次播放速度",
             "续播",
             "续播弹窗",
             "刚刚看过",
@@ -825,7 +823,7 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         title = "播放速度",
         subtitle = "编辑播放器倍速列表、默认速度和长按临时加速",
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-        aliases = listOf("记住上次倍速", "播放速度", "倍速", "倍速列表", "默认播放速度", "长按倍速", "长按临时加速", "记忆上次播放速度"),
+        aliases = listOf("播放速度", "倍速", "倍速列表", "默认播放速度", "长按倍速", "长按临时加速"),
         focusId = SettingsSearchFocusIds.PLAYBACK_SPEED
     ),
     SettingsSearchEntry(
