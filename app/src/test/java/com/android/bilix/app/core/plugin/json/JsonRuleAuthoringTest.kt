@@ -1,6 +1,7 @@
 package com.android.bilix.app.core.plugin.json
 
 import android.app.Application
+import com.android.bilix.app.testutil.JsonPluginManagerSingletonReset
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +57,7 @@ class JsonRuleAuthoringTest {
 
     @Test fun localInstallationPersistsAndEditingPreservesDisabledState() = runTest {
         val context = RuntimeEnvironment.getApplication()
+        JsonPluginManagerSingletonReset.clearInitialized()
         JsonPluginManager.initialize(context)
         try {
             JsonPluginManager.installFromSource(source)

@@ -5,6 +5,7 @@ import android.content.Context
 import com.android.bilix.app.plugin.sdk.PluginCapability
 import com.android.bilix.app.core.plugin.js.BiliPaiJsPluginManifest
 import com.android.bilix.app.core.plugin.json.JsonPluginManager
+import com.android.bilix.app.testutil.JsonPluginManagerSingletonReset
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import java.security.KeyPairGenerator
@@ -115,6 +116,7 @@ class BiliPaiTransferRegressionTest {
     @Test
     fun jsonRuleImport_updatesLiveRulesAndCachedPreferences_preservingOtherRules() = runTest {
         val context = RuntimeEnvironment.getApplication() as Context
+        JsonPluginManagerSingletonReset.clearInitialized()
         JsonPluginManager.initialize(context)
         val prefs = context.getSharedPreferences("json_plugins", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("enabled_existing", false).commit()
