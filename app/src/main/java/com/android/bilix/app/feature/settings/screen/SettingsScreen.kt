@@ -58,7 +58,6 @@ import com.android.bilix.app.core.ui.AdaptiveTopAppBar
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
-import com.android.bilix.app.core.ui.TopReadabilityChrome
 import com.android.bilix.app.core.ui.rememberAppBackIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.plugin.PluginManager

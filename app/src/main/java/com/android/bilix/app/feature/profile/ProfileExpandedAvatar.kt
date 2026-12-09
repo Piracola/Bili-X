@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.android.bilix.app.feature.home.UserState
-import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.appScrollBoundaryHaptics
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -166,30 +165,5 @@ internal fun ProfileExpandedAvatar(
         layout(constraints.maxWidth, constraints.maxHeight) {
             image.placeRelative((constraints.maxWidth - imageWidth) / 2, imageY)
         }
-    }
-}
-
-/** Draw-phase toolbar color crossfade to white over the expanded photo. */
-@Composable
-internal fun ProfilePhotoToolbarIcon(
-    imageVector: androidx.compose.ui.graphics.vector.ImageVector,
-    contentDescription: String,
-    normalColor: Color,
-    photoFractionProvider: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier = modifier) {
-        AppIcon(
-            imageVector, contentDescription,
-            tint = normalColor,
-            modifier = Modifier.graphicsLayer { alpha = 1f - photoFractionProvider() },
-        )
-        AppIcon(
-            imageVector, null,
-            tint = Color.White,
-            modifier = Modifier
-                .graphicsLayer { alpha = photoFractionProvider() }
-                .clearAndSetSemantics {},
-        )
     }
 }
