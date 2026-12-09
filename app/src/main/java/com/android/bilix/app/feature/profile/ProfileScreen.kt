@@ -111,7 +111,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.bilix.app.core.ui.transition.LocalDynamicImagePreviewTextVisible
@@ -171,11 +170,11 @@ import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressive
 import com.android.bilix.app.core.ui.blur.ChromeBackdropSource
 import com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource
 import com.android.bilix.app.core.ui.AppSplitLayout
-import com.android.bilix.app.core.ui.TopReadabilityChrome
 import com.android.bilix.app.core.ui.globalWallpaperAwareBackground
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
 import com.android.bilix.app.core.ui.wallpaper.sharedGlobalWallpaperBackground
+import com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform
 import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 import com.android.bilix.app.core.ui.rememberAppBackIcon
 import com.android.bilix.app.core.ui.rememberAppBookmarkIcon
@@ -204,11 +203,6 @@ import com.android.bilix.app.core.ui.resolveUserAvatarCornerMark
 import com.android.bilix.app.core.ui.components.UserLevelBadge
 import com.android.bilix.app.core.ui.rememberAppWarningIcon
 import com.android.bilix.app.core.ui.rememberAppWatchLaterIcon
-import com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform
-import com.android.bilix.app.core.ui.wallpaper.WallpaperLuminanceBand
-import com.android.bilix.app.core.ui.wallpaper.WallpaperTransform
-import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteRequest
-import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteStore
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.core.util.WindowWidthSizeClass
 import com.android.bilix.app.core.ui.components.AppPreference
@@ -728,7 +722,6 @@ private fun ProfileScreenContent(
         //  未登录状态使用沉浸式全屏布局，已登录使用正常 Scaffold
         val currentUiState = state
         val profileProgressiveChrome = rememberProfileProgressiveTopChrome()
-        val profileHeaderBlurActive = false
         when (currentUiState) {
             is ProfileUiState.Loading -> {
                 ProfileLoadingSkeleton(animated = isCurrentPage)
@@ -802,16 +795,8 @@ private fun ProfileScreenContent(
                         BiliPaiImmersiveTopBar(
                             backdrop = profileProgressiveChrome.backdrop,
                             enabled = profileProgressiveChrome.enabled,
-                            headerBlurActive = profileHeaderBlurActive,
                         ) {
                         Box {
-                            if (!profileProgressiveChrome.enabled) {
-                            TopReadabilityChrome(
-                                height = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp,
-                                surfaceColor = MaterialTheme.colorScheme.background,
-                                surfaceAlpha = 0.86f
-                            )
-                            }
                             AppTopBar(
                                 title = "我的",
                                 style = AppTopBarStyle.CENTERED,
@@ -907,50 +892,12 @@ private fun ProfileScreenContent(
                     useSplitLayout = windowSizeClass.shouldUseSplitLayout,
                     hasWallpaper = hasTabletBanner,
                 )
-                val tabletTopBarScrimProgress by remember(
-                    tabletRailScrollState,
-                    tabletFeedListState,
-                    windowSizeClass.shouldUseSplitLayout,
-                ) {
-                    derivedStateOf {
-                        if (!windowSizeClass.shouldUseSplitLayout) {
-                            0f
-                        } else {
-                            resolveProfileTabletTopChromeProgress(
-                                scrollOffsetPx = resolveProfileTabletScrollOffsetPx(
-                                    railScrollPx = tabletRailScrollState.value,
-                                    feedFirstVisibleItemIndex = tabletFeedListState.firstVisibleItemIndex,
-                                    feedFirstVisibleItemScrollOffset = tabletFeedListState.firstVisibleItemScrollOffset,
-                                ),
-                            )
-                        }
-                    }
-                }
                 val favoriteFolderShortcuts = remember(currentUiState.favoriteFolders, currentUiState.user.mid) {
                     resolveProfileFavoriteFolderShortcuts(
                         folders = currentUiState.favoriteFolders,
                         ownerMid = currentUiState.user.mid
                     )
                 }
-                val bannerDensity = LocalDensity.current
-                val bannerConfiguration = LocalConfiguration.current
-                val profileBannerViewport = remember(
-                    bannerConfiguration.screenWidthDp,
-                    tabletBannerRevealDp,
-                    bannerDensity,
-                ) {
-                    IntSize(
-                        width = with(bannerDensity) { bannerConfiguration.screenWidthDp.dp.roundToPx() },
-                        height = with(bannerDensity) { tabletBannerRevealDp.dp.roundToPx() },
-                    )
-                }
-                val profileBannerTopBand = rememberProfileBannerTopBand(
-                    imageModel = displayedTopPhoto.takeIf {
-                        windowSizeClass.shouldUseSplitLayout &&
-                            it.isNotBlank() && selectedSkinVideoPath.isNullOrBlank()
-                    },
-                    viewport = profileBannerViewport,
-                )
 
                 AppScaffold(
                     topBarIconBackdropSource = profileProgressiveChrome.source,
@@ -961,46 +908,16 @@ private fun ProfileScreenContent(
                     // [Immersive] Mobile hides default TopBar, Tablet keeps a compact single-row TopBar
                     topBar = {
                         if (windowSizeClass.shouldUseSplitLayout) {
-                            val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-                            // 亮头图或被浅色主题提亮的账号头图必须换深色，否则白字消失。
-                            val bannerBaseColor = when {
-                                !hasTabletBanner -> onSurfaceColor
-                                !selectedSkinVideoPath.isNullOrBlank() -> Color.White
-                                accountHeaderPhoto?.filterForTheme == true && !isDarkTheme -> Color.Black
-                                else -> resolveProfileBannerTopBarContentColor(profileBannerTopBand)
-                                    ?: if (isDarkTheme) Color.White else onSurfaceColor
-                            }
-                            val topContentColor = if (hasTabletBanner) {
-                                androidx.compose.ui.graphics.lerp(
-                                    bannerBaseColor,
-                                    onSurfaceColor,
-                                    tabletTopBarScrimProgress,
-                                )
-                            } else {
-                                onSurfaceColor
-                            }
+                            // 衬底始终在位（模糊 + 遮色），顶栏文字统一用主题前景色，不再按头图亮度取色。
+                            val topContentColor = MaterialTheme.colorScheme.onSurface
                             BiliPaiImmersiveTopBar(
                                 backdrop = profileProgressiveChrome.backdrop,
                                 enabled = profileProgressiveChrome.enabled,
-                                headerBlurActive = false,
                             ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                             ) {
-                                if (!profileProgressiveChrome.enabled) {
-                                TopReadabilityChrome(
-                                    height = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp,
-                                    surfaceColor = MaterialTheme.colorScheme.background,
-                                    surfaceAlpha = if (hasTabletBanner) {
-                                        0.16f + 0.74f * tabletTopBarScrimProgress
-                                    } else {
-                                        0.82f
-                                    },
-                                    hazeState = null,
-                                    hazeEnabled = false
-                                )
-                                }
                                 AppTopBar(
                                     title = "我的",
                                     style = AppTopBarStyle.SMALL,
@@ -2175,8 +2092,6 @@ private fun ProfileSpaceContent(
                 modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
             )
             ProfilePinnedSpaceTopBar(
-                listState = mobileListState,
-                heroTextColor = heroChrome.textColor,
                 contentColor = contentChrome.onSurfaceColor,
                 statusBarTopPadding = statusBarTopPadding,
                 privacyModeEnabled = privacyModeEnabled,
@@ -2190,7 +2105,6 @@ private fun ProfileSpaceContent(
                 onWallpaperClick = { showWallpaperActionSheet = true },
                 onEditClick = { showEditDialog = true },
                 topBarBackdrop = progressiveTopChrome.backdrop,
-                photoFractionProvider = photoFractionProvider,
                 // Only transparent actions sit above the avatar; the chrome background stays below it.
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2211,9 +2125,6 @@ private fun ProfilePinnedSpaceTopBarBackground(
     BiliPaiImmersiveTopBar(
         backdrop = progressiveTopChrome.backdrop,
         enabled = progressiveTopChrome.enabled,
-        headerBlurActive = false,
-        fadeEnabled = if (progressiveTopChrome.enabled) false else null,
-        opaqueBackgroundFallback = false,
         modifier = modifier,
     ) {
         Spacer(Modifier.fillMaxWidth().height(statusBarTopPadding + 56.dp))
@@ -2222,8 +2133,6 @@ private fun ProfilePinnedSpaceTopBarBackground(
 
 @Composable
 private fun ProfilePinnedSpaceTopBar(
-    listState: LazyListState,
-    heroTextColor: Color,
     contentColor: Color,
     statusBarTopPadding: Dp,
     privacyModeEnabled: Boolean,
@@ -2238,23 +2147,9 @@ private fun ProfilePinnedSpaceTopBar(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier,
     topBarBackdrop: top.yukonga.miuix.kmp.blur.Backdrop? = null,
-    photoFractionProvider: () -> Float = { 0f },
 ) {
     val openLedger = LocalProfileLedgerNavigation.current
     val openComments = LocalProfileCommentsNavigation.current
-    val topChromeScrim = remember(listState) {
-        derivedStateOf {
-            resolveProfilePinnedTopChromeScrim(
-                firstVisibleItemIndex = listState.firstVisibleItemIndex,
-                firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
-            )
-        }
-    }
-    val topBarIconColor = androidx.compose.ui.graphics.lerp(
-        heroTextColor,
-        contentColor,
-        topChromeScrim.value,
-    )
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -2271,44 +2166,21 @@ private fun ProfilePinnedSpaceTopBar(
         val resolvedTopBarBackdrop = topBarBackdrop
             ?: com.android.bilix.app.core.ui.components.LocalAppTopBarIconBackdrop.current
         val useTopBarBackdropDecoration = liquidGlassEnabled && resolvedTopBarBackdrop != null
-        val haloAlpha = ((1f - topChromeScrim.value) * (1f - photoFractionProvider())).coerceIn(0f, 1f)
-        val iconHaloColor = if (!useTopBarBackdropDecoration && heroTextColor == Color.White) {
-            Color.Black.copy(alpha = 0.28f * haloAlpha)
-        } else {
-            Color.Transparent
-        }
         CompositionLocalProvider(
             com.android.bilix.app.core.ui.components.LocalAppTopBarIconBackdrop provides resolvedTopBarBackdrop,
             com.android.bilix.app.core.ui.components.LocalAppTopBarIconDecorationEnabled provides
                 useTopBarBackdropDecoration,
         ) {
-        AppIconButton(
-            onClick = onBack,
-            modifier = if (useTopBarBackdropDecoration) {
-                Modifier
-            } else {
-                Modifier
-                    .clip(CircleShape)
-                    .background(iconHaloColor)
-            },
-        ) {
-            ProfilePhotoToolbarIcon(
+        AppIconButton(onClick = onBack) {
+            // 衬底始终在位（模糊 + 遮色），图标统一用主题前景色，不再随展开头图渐变到白色。
+            AppIcon(
                 rememberAppBackIcon(),
                 stringResource(R.string.common_back),
-                topBarIconColor,
-                photoFractionProvider,
+                tint = contentColor,
             )
         }
         Spacer(modifier = Modifier.weight(1f))
-        Box(
-            modifier = if (useTopBarBackdropDecoration) {
-                Modifier
-            } else {
-                Modifier
-                    .clip(CircleShape)
-                    .background(iconHaloColor)
-            },
-        ) {
+        Box {
         AppWindowActionMenu(
             onActionSource = LocalProfileAccountPopupSource.current,
             groups = listOf(
@@ -2337,7 +2209,7 @@ private fun ProfilePinnedSpaceTopBar(
                 ),
             ),
         ) {
-            ProfilePhotoToolbarIcon(Icons.Rounded.MoreVert, "更多", topBarIconColor, photoFractionProvider)
+            AppIcon(Icons.Rounded.MoreVert, "更多", tint = contentColor)
         }
         }
         }
@@ -4647,33 +4519,9 @@ private fun rememberProfileProgressiveTopChrome(): ProfileProgressiveTopChrome {
         enabled = themeConfig.progressiveTopBlurEnabled,
         hasBackdrop = true,
     ) && !isLowBlurBudgetForced()
-    val source = if (enabled || themeConfig.liquidGlassEnabled) rememberChromeBackdropSource() else null
+    // 顶栏衬底始终采样页面内容；渐进模糊与液态玻璃只是叠加在其上的材质。
+    val source = rememberChromeBackdropSource()
     return remember(source, enabled) { ProfileProgressiveTopChrome(source, enabled) }
-}
-
-/** 采样头图顶部亮度；视频头图或读不到的 URI 返回 null。 */
-@Composable
-private fun rememberProfileBannerTopBand(
-    imageModel: Any?,
-    viewport: IntSize,
-): WallpaperLuminanceBand? {
-    val context = LocalContext.current
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    var topBand by remember(imageModel, viewport) { mutableStateOf<WallpaperLuminanceBand?>(null) }
-    LaunchedEffect(imageModel, viewport) {
-        topBand = null
-        if (imageModel == null || viewport.width <= 0 || viewport.height <= 0) return@LaunchedEffect
-        topBand = WallpaperPaletteStore.loadWallpaperPalette(
-            context = context,
-            request = WallpaperPaletteRequest(
-                uri = imageModel.toString(),
-                viewport = viewport,
-                transform = WallpaperTransform(),
-                baseColor = surfaceColor,
-            ),
-        )?.readability?.top
-    }
-    return topBand
 }
 
 private fun Modifier.profileProgressiveBackdrop(chrome: ProfileProgressiveTopChrome): Modifier {
@@ -4931,7 +4779,8 @@ private fun MobileProfileContent(
     }
 
     val isImmersive = user.topPhoto.isNotEmpty()
-    val contentColor = if (isImmersive) Color.White else AppContentColors.primaryText()
+    // 衬底始终在位（模糊 + 遮色），顶栏图标统一用主题前景色。
+    val contentColor = AppContentColors.primaryText()
     val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
         // Background logic moved to ProfileBackground()
@@ -5072,9 +4921,6 @@ private fun MobileProfileContent(
         BiliPaiImmersiveTopBar(
             backdrop = progressiveTopChrome.backdrop,
             enabled = progressiveTopChrome.enabled,
-            headerBlurActive = false,
-            fadeEnabled = if (progressiveTopChrome.enabled) false else null,
-            opaqueBackgroundFallback = false,
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
         ) {
         AppTopBar(

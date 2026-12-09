@@ -62,7 +62,6 @@ class SettingsPinnedChromeBlurTest {
                             BiliPaiImmersiveTopBar(
                                 backdrop = source.takeIf { it.isReady }?.backdrop,
                                 enabled = true,
-                                fadeEnabled = false,
                                 surfaceColor = Color.White,
                             ) {
                                 Box(Modifier.fillMaxWidth().height(64.dp).testTag("pinned-chrome"))

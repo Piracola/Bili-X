@@ -1057,17 +1057,13 @@ fun WatchLaterScreen(
             shouldAllowRenderEffectBackedHazeEffect(Build.VERSION.SDK_INT) &&
             !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
     ) rememberRecoverableHazeState() else null
-    val watchLaterChromeSource = if (appThemeConfig.progressiveTopBlurEnabled || appThemeConfig.liquidGlassEnabled) {
-        com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
-    } else {
-        null
-    }
-    val watchLaterChromeBackdrop = watchLaterChromeSource?.takeIf { !state.isLoading && it.isReady }?.backdrop
+    // 顶栏衬底始终采样列表；渐进模糊与液态玻璃只是叠加在其上的材质。
+    val watchLaterChromeSource = com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
+    val watchLaterChromeBackdrop = watchLaterChromeSource.takeIf { !state.isLoading && it.isReady }?.backdrop
     val progressiveChromeActive = shouldUseBiliPaiProgressiveTopBlur(
         enabled = appThemeConfig.progressiveTopBlurEnabled && !appThemeConfig.headerBlurEnabled,
         hasBackdrop = watchLaterChromeBackdrop != null,
     ) && !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
-    val fadeActive = appThemeConfig.progressiveTopFadeEnabled && !appThemeConfig.headerBlurEnabled
     val headerBlurActive = appThemeConfig.headerBlurEnabled &&
         hazeState?.let { recoverableBlurEnabled(it) } == true &&
         !progressiveChromeActive
@@ -1399,14 +1395,10 @@ fun WatchLaterScreen(
             BiliPaiImmersiveTopBar(
                 backdrop = watchLaterChromeBackdrop,
                 enabled = progressiveChromeActive,
-                headerBlurActive = headerBlurActive,
                 surfaceColor = AppSurfaceTokens.groupedListContainer(),
-                fadeEnabled = fadeActive,
                 extendBelowBounds = false,
                 modifier = Modifier.fillMaxWidth().then(
-                    if (progressiveChromeActive || fadeActive) {
-                        Modifier.background(Color.Transparent)
-                    } else if (headerBlurActive && hazeState != null) {
+                    if (headerBlurActive && hazeState != null) {
                         Modifier
                             .unifiedBlur(
                                 hazeState = hazeState,
@@ -1417,7 +1409,7 @@ fun WatchLaterScreen(
                                     .copy(alpha = AppSurfaceTokens.FrostedScrimAlpha)
                             )
                     } else {
-                        Modifier.background(AppSurfaceTokens.groupedListContainer())
+                        Modifier
                     }
                 ),
             ) {
@@ -1654,7 +1646,7 @@ fun WatchLaterScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(watchLaterChromeSource?.modifier ?: Modifier)
+                .then(watchLaterChromeSource.modifier)
                 .then(
                     if (hazeState != null &&
                         com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current

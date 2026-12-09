@@ -20,7 +20,6 @@ import com.android.bilix.app.core.ui.blur.rememberRecoverableHazeState
 import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.core.ui.blur.shouldAllowRenderEffectBackedHazeEffect
 import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
-import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur
 import com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource
 import com.android.bilix.app.core.ui.resolveTopChromeRenderMode
 import com.android.bilix.app.core.ui.TopChromeRenderMode
@@ -65,19 +64,10 @@ internal fun ImmersiveAppScaffold(
         null
     }
     val hazeReady = hazeState != null && blurContentReady && recoverableBlurEnabled(hazeState)
-    val progressive = shouldUseBiliPaiProgressiveTopBlur(
-        enabled = progressiveRequested,
-        hasBackdrop = true,
-    ) && !lowBlurBudget
-    // Keep recording while skeleton/loading content is shown. When the real content becomes
-    // eligible, the already-warm backdrop can be published in the same composition instead of
-    // making chrome briefly fall back while a new source records its first frame.
-    val source = chromeBackdropSource ?: if (progressive) {
-        rememberChromeBackdropSource()
-    } else {
-        null
-    }
-    val backdrop = source?.takeIf { blurContentReady && it.isReady }?.backdrop
+    // 顶栏衬底始终采样页面内容，渐进模糊只是叠加在其上的材质。骨架屏期间继续录制，
+    // 真实内容就绪时同一帧即可发布背景源，顶栏不会短暂回退。
+    val source = chromeBackdropSource ?: rememberChromeBackdropSource()
+    val backdrop = source.takeIf { blurContentReady && it.isReady }?.backdrop
     val renderMode = resolveTopChromeRenderMode(
         headerBlurRequested = headerRequested,
         progressiveBlurRequested = progressiveRequested,
@@ -86,7 +76,6 @@ internal fun ImmersiveAppScaffold(
     )
     val hazeActive = renderMode == TopChromeRenderMode.HAZE
     val progressiveActive = renderMode == TopChromeRenderMode.PROGRESSIVE
-    val fadeActive = config.progressiveTopFadeEnabled && !hazeActive
     val visibleWallpaperChrome = wallpaperChrome && LocalGlobalWallpaperBackdropVisible.current
     val chromeSurfaceColor = if (visibleWallpaperChrome) topBarSurfaceColor
         else globalWallpaperAwareChromeColor(topBarSurfaceColor)
@@ -98,17 +87,12 @@ internal fun ImmersiveAppScaffold(
         topBar = {
             if (topBar != null) {
                 BiliPaiImmersiveTopBar(
-                    backdrop = backdrop.takeIf { progressiveActive },
+                    backdrop = backdrop,
                     enabled = progressiveActive,
-                    headerBlurActive = hazeActive,
                     surfaceColor = chromeSurfaceColor,
-                    fadeEnabled = fadeActive,
-                    opaqueBackgroundFallback = !visibleWallpaperChrome,
                     extendBelowBounds = false,
                     modifier = Modifier.then(
-                        if (progressiveActive || fadeActive) {
-                            Modifier.background(Color.Transparent)
-                        } else if (hazeActive && hazeState != null) {
+                        if (hazeActive && hazeState != null) {
                             Modifier
                                 .unifiedBlur(
                                     hazeState = hazeState,
@@ -120,7 +104,7 @@ internal fun ImmersiveAppScaffold(
                                     chromeSurfaceColor.copy(alpha = AppSurfaceTokens.FrostedScrimAlpha)
                                 )
                         } else {
-                            Modifier.background(chromeSurfaceColor)
+                            Modifier
                         }
                     ),
                     content = topBar,
@@ -137,7 +121,7 @@ internal fun ImmersiveAppScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .then(
-                    if (chromeBackdropSource == null) source?.modifier ?: Modifier else Modifier
+                    if (chromeBackdropSource == null) source.modifier else Modifier
                 )
                 .then(
                     if (externalHazeState == null && hazeState != null &&

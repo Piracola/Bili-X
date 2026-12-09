@@ -897,16 +897,9 @@ fun DynamicScreen(
                 label = "displayModeTransition"
             ) { targetMode ->
                 // Each animated layout owns one source; outgoing/incoming trees must not share it.
-                val dynamicDockSource = if (
-                    appThemeConfig.progressiveTopBlurEnabled ||
-                    appThemeConfig.headerBlurEnabled ||
-                    appThemeConfig.liquidGlassEnabled
-                ) {
-                    com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
-                } else {
-                    null
-                }
-                val dynamicDockBackdrop = dynamicDockSource?.takeIf {
+                // 顶栏衬底始终采样动态列表；三种顶部材质只是叠加在其上。
+                val dynamicDockSource = com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
+                val dynamicDockBackdrop = dynamicDockSource.takeIf {
                     !(activePresentation.isLoading && activePresentation.items.isEmpty()) && it.isReady
                 }?.backdrop
                 SideEffect {
@@ -971,7 +964,7 @@ fun DynamicScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .then(
-                                        dynamicDockSource?.modifier ?: Modifier
+                                        dynamicDockSource.modifier
                                     )
                                     .then(
                                         if (dynamicTopBarHazeState != null &&
@@ -1207,7 +1200,7 @@ fun DynamicScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(
-                                    dynamicDockSource?.modifier ?: Modifier
+                                    dynamicDockSource.modifier
                                 )
                                 .then(
                                     if (dynamicTopBarHazeState != null &&

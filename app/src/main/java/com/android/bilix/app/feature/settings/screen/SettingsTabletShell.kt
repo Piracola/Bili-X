@@ -165,17 +165,15 @@ fun SettingsTabletShell(
                 enabled = config.progressiveTopBlurEnabled && !config.headerBlurEnabled,
                 hasBackdrop = true,
             ) && !lowBlurBudget
-            val fadeActive = config.progressiveTopFadeEnabled && !config.headerBlurEnabled
             val searchContentBackdropEnabled = useSettingsSearchContentBackdrop()
-            val tabletChromeSource = if (progressive || searchContentBackdropEnabled) {
-                rememberChromeBackdropSource(
-                    recordingBackground = if (wallpaperVisible && searchContentBackdropEnabled) {
-                        Color.Unspecified
-                    } else AppSurfaceTokens.groupedListContainer(),
-                    recordingEnabled = LocalChromeBackdropRecordingAllowed.current && !lowBlurBudget,
-                )
-            } else null
-            val tabletChromeBackdrop = tabletChromeSource?.takeIf { it.isReady }?.backdrop
+            // 顶栏衬底始终采样左栏列表；搜索框与阴影不进入录制。
+            val tabletChromeSource = rememberChromeBackdropSource(
+                recordingBackground = if (wallpaperVisible && searchContentBackdropEnabled) {
+                    Color.Unspecified
+                } else AppSurfaceTokens.groupedListContainer(),
+                recordingEnabled = LocalChromeBackdropRecordingAllowed.current && !lowBlurBudget,
+            )
+            val tabletChromeBackdrop = tabletChromeSource.takeIf { it.isReady }?.backdrop
             val tabletHazeState = if (
                 config.headerBlurEnabled && !progressive &&
                     shouldAllowRenderEffectBackedHazeEffect(Build.VERSION.SDK_INT)
@@ -187,12 +185,9 @@ fun SettingsTabletShell(
                 chrome = {
                     BiliPaiImmersiveTopBar(
                         modifier = if (progressive) Modifier.clipToBounds() else Modifier,
-                        backdrop = tabletChromeBackdrop.takeIf { progressive },
+                        backdrop = tabletChromeBackdrop,
                         enabled = progressive,
-                        headerBlurActive = tabletHazeReady,
                         surfaceColor = AppSurfaceTokens.groupedListContainer(),
-                        fadeEnabled = fadeActive || wallpaperVisible,
-                        opaqueBackgroundFallback = !wallpaperVisible,
                     ) {
                         Column(
                             modifier = if (tabletHazeReady) {
@@ -205,18 +200,13 @@ fun SettingsTabletShell(
                                         AppSurfaceTokens.groupedListContainer()
                                             .copy(alpha = AppSurfaceTokens.FrostedScrimAlpha)
                                     )
-                            } else if (!progressive && !fadeActive && !wallpaperVisible) {
-                                paneBackground
                             } else Modifier,
                         ) {
                             AppTopBar(
                                 title = stringResource(R.string.settings_title),
+                                // 衬底由共用顶栏绘制，顶栏自身不再自绘底色。
                                 colors = TopAppBarDefaults.topAppBarColors(
-                                    containerColor = if (progressive || fadeActive || tabletHazeReady || wallpaperVisible) {
-                                        Color.Transparent
-                                    } else {
-                                        AppSurfaceTokens.groupedListContainer()
-                                    },
+                                    containerColor = Color.Transparent,
                                     scrolledContainerColor = Color.Transparent,
                                 ),
                                 navigationIcon = {
@@ -241,7 +231,7 @@ fun SettingsTabletShell(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(tabletChromeSource?.modifier ?: Modifier)
+                        .then(tabletChromeSource.modifier)
                         .then(if (tabletHazeReady) Modifier.hazeSourceCompat(requireNotNull(tabletHazeState)) else Modifier)
                         .then(paneBackground)
                         .padding(horizontal = layoutPolicy.masterPanePaddingDp.dp),

@@ -84,7 +84,6 @@ import com.android.bilix.app.core.ui.blur.rememberRecoverableHazeState
 import com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource
 import com.android.bilix.app.core.ui.blur.recoverableBlurEnabled
 import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
-import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur
 import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.feature.dynamic.resolveDynamicSidebarDividerTopOffset
 import com.android.bilix.app.feature.dynamic.resolveDynamicSidebarReturnHeaderHeightDp
@@ -204,11 +203,9 @@ fun DynamicSidebar(
     val glassWallpaperSidebar = themeConfig.liquidGlassEnabled && globalWallpaperVisible
     // 独立记录列表，顶部效果只读取它，不记录返回按钮，避免反馈采样。
     val progressiveRequested = themeConfig.progressiveTopBlurEnabled && !themeConfig.headerBlurEnabled
-    val sidebarBackdropSource = if (
-        themeConfig.liquidGlassEnabled ||
-        shouldUseBiliPaiProgressiveTopBlur(progressiveRequested, hasBackdrop = true)
-    ) rememberChromeBackdropSource() else null
-    val sidebarBackdrop = sidebarBackdropSource?.takeIf { it.isReady }?.backdrop
+    // 顶栏衬底始终采样侧栏列表；液态玻璃与渐进模糊只是叠加在其上的材质。
+    val sidebarBackdropSource = rememberChromeBackdropSource()
+    val sidebarBackdrop = sidebarBackdropSource.takeIf { it.isReady }?.backdrop
     val headerBlurActive = themeConfig.headerBlurEnabled && !glassWallpaperSidebar &&
         recoverableBlurEnabled(sidebarHazeState)
     val wallpaperSource = LocalGlobalWallpaperBackdropSource.current
@@ -320,17 +317,15 @@ fun DynamicSidebar(
                 ),
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(sidebarBackdropSource?.modifier ?: Modifier)
+                    .then(sidebarBackdropSource.modifier)
                     .then(
-                        if (sidebarBackdropSource != null) {
-                            // 将壁纸一起录入背景；玻璃关闭时仍使用原生侧栏底色。
-                            if (glassWallpaperSidebar && wallpaperSource != null) {
-                                Modifier.sharedGlobalWallpaperBackground(AppSurfaceTokens.surface())
-                                    .background(AppSurfaceTokens.surface().copy(alpha = 0.12f))
-                            } else Modifier.background(
-                                if (glassWallpaperSidebar) Color.Transparent else sidebarContainerColor
-                            )
-                        } else Modifier
+                        // 将壁纸一起录入背景；玻璃关闭时仍使用原生侧栏底色。
+                        if (glassWallpaperSidebar && wallpaperSource != null) {
+                            Modifier.sharedGlobalWallpaperBackground(AppSurfaceTokens.surface())
+                                .background(AppSurfaceTokens.surface().copy(alpha = 0.12f))
+                        } else Modifier.background(
+                            if (glassWallpaperSidebar) Color.Transparent else sidebarContainerColor
+                        )
                     )
                     .then(
                         if (glassWallpaperSidebar ||
@@ -459,14 +454,12 @@ fun DynamicSidebar(
             BiliPaiImmersiveTopBar(
                 backdrop = sidebarBackdrop,
                 enabled = progressiveRequested,
-                headerBlurActive = headerBlurActive,
-                liquidGlassActive = themeConfig.liquidGlassEnabled,
-                fadeEnabled = themeConfig.progressiveTopFadeEnabled && !themeConfig.headerBlurEnabled,
                 surfaceColor = AppSurfaceTokens.surface(),
-                opaqueBackgroundFallback = false,
-                iconSurfaceColor = if (glassWallpaperSidebar || progressiveRequested ||
-                    (themeConfig.progressiveTopFadeEnabled && !themeConfig.headerBlurEnabled)
-                ) Color.Transparent else returnHeaderColor,
+                iconSurfaceColor = if (glassWallpaperSidebar || progressiveRequested) {
+                    Color.Transparent
+                } else {
+                    returnHeaderColor
+                },
                 extendBelowBounds = false,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -474,11 +467,6 @@ fun DynamicSidebar(
                     .then(
                         if (headerBlurActive) Modifier.unifiedBlur(sidebarHazeState)
                         else Modifier
-                    )
-                    .background(
-                        if (glassWallpaperSidebar || progressiveRequested ||
-                            (themeConfig.progressiveTopFadeEnabled && !themeConfig.headerBlurEnabled)
-                        ) Color.Transparent else returnHeaderColor
                     )
                     .align(Alignment.TopCenter)
             ) {

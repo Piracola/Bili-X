@@ -203,20 +203,15 @@ internal fun SettingsPageScaffold(
         enabled = appThemeConfig.progressiveTopBlurEnabled && !headerBlurEnabled,
         hasBackdrop = true,
     ) && !lowBlurBudget
-    val fadeActive = appThemeConfig.progressiveTopFadeEnabled && !headerBlurEnabled
     // 顶栏与固定搜索框只采样下方列表，二者都留在录制节点之外。
-    val chromeSource = if (progressiveBlurEnabled || glassSearchHeader != null) {
-        rememberChromeBackdropSource(
-            recordingEnabled = LocalChromeBackdropRecordingAllowed.current && !lowBlurBudget,
-        )
-    } else null
-    val backdrop = chromeSource?.takeIf { it.isReady }?.backdrop
+    val chromeSource = rememberChromeBackdropSource(
+        recordingEnabled = LocalChromeBackdropRecordingAllowed.current && !lowBlurBudget,
+    )
+    val backdrop = chromeSource.takeIf { it.isReady }?.backdrop
     val hazeState = if (
         headerBlurEnabled && !lowBlurBudget &&
         shouldAllowRenderEffectBackedHazeEffect(android.os.Build.VERSION.SDK_INT)
     ) rememberRecoverableHazeState().takeIf { recoverableBlurEnabled(it) } else null
-    val hazeReady = hazeState != null
-    val topBarBlurActive = progressiveBlurEnabled || hazeReady || fadeActive
     // Miuix page canvas is `background` / chromeBackground so the top bar, split
     // pane, and list share one tone. Cards stay on surfaceContainer.
     val pageContainerColor = AppSurfaceTokens.chromeBackground()
@@ -248,10 +243,8 @@ internal fun SettingsPageScaffold(
                     backdrop = backdrop,
                     modifier = if (nativeLargeTitle) headerMaterial else Modifier,
                     enabled = progressiveBlurEnabled,
-                    headerBlurActive = hazeReady,
-                    surfaceColor = if (pageBackgroundModifier == null) pageContainerColor else Color.Transparent,
-                    fadeEnabled = (fadeActive && pageBackgroundModifier == null) || miuixWallpaperPage,
-                    opaqueBackgroundFallback = !usesTransparentChrome,
+                    // 衬底底色始终取页面容器色：显式整页背景与壁纸页也垫同一套磨砂，正文不再从顶栏透出。
+                    surfaceColor = pageContainerColor,
                 ) {
                     AppTopBar(
                         title = title,
@@ -277,15 +270,9 @@ internal fun SettingsPageScaffold(
                         },
                         actions = actions,
                         colors = TopAppBarDefaults.topAppBarColors(
-                            // 原生 Miuix 同样遵循顶部特效开关；不透明底色会遮住已绘制的渐进模糊。
-                            containerColor = if (!topBarBlurActive && !usesTransparentChrome) {
-                                pageContainerColor
-                            } else {
-                                Color.Transparent
-                            },
-                            scrolledContainerColor = if (!usesTransparentChrome) {
-                                TopAppBarDefaults.topAppBarColors().scrolledContainerColor
-                            } else Color.Transparent,
+                            // 衬底由共用顶栏绘制，顶栏自身不再自绘底色。
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent,
                             titleContentColor = AppContentColors.primaryText(),
                             navigationIconContentColor = AppContentColors.primaryText(),
                             actionIconContentColor = AppContentColors.primaryText(),
@@ -300,7 +287,7 @@ internal fun SettingsPageScaffold(
         ) { padding ->
             val scrollModifier = Modifier
                 .fillMaxSize()
-                .then(chromeSource?.modifier ?: Modifier)
+                .then(chromeSource.modifier)
                 .then(
                     if (hazeState != null &&
                         LocalChromeBackdropRecordingAllowed.current

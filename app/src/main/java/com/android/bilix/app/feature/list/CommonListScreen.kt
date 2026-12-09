@@ -1215,8 +1215,6 @@ fun CommonListScreen(
     }
     val isProgressiveTopBlurEnabled =
         com.android.bilix.app.core.ui.LocalAppThemeConfig.current.progressiveTopBlurEnabled
-    val isProgressiveTopFadeEnabled =
-        com.android.bilix.app.core.ui.LocalAppThemeConfig.current.progressiveTopFadeEnabled
     // 实色列表不创建背景采样；玻璃和普通顶栏模糊分别按需保留各自 source。
     val localHazeState = if (isHeaderBlurEnabled &&
         shouldAllowRenderEffectBackedHazeEffect(android.os.Build.VERSION.SDK_INT) &&
@@ -1233,12 +1231,9 @@ fun CommonListScreen(
         favoriteViewModel != null -> state.isLoading && foldersState.isEmpty()
         else -> state.isLoading && state.items.isEmpty()
     }
-    val commonListChromeSource = if (isProgressiveTopBlurEnabled || liquidGlassEnabled) {
-        com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
-    } else {
-        null
-    }
-    val commonListChromeBackdrop = commonListChromeSource?.takeIf {
+    // 顶栏衬底始终采样列表；渐进模糊与液态玻璃只是叠加在其上的材质。
+    val commonListChromeSource = com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
+    val commonListChromeBackdrop = commonListChromeSource.takeIf {
         !loadingChromeContent && it.isReady
     }?.backdrop
     val videoCardAppearance = remember(homeSettings, liquidGlassEnabled) {
@@ -1298,12 +1293,8 @@ fun CommonListScreen(
         headerCollapseEnabled = commonListHeaderCollapseEnabled,
         captureScrollableContent = progressiveHeaderRequested,
     )
-    val topBarBackgroundModifier = if (useProgressiveHeaderBlur || (isProgressiveTopFadeEnabled && !isHeaderBlurEnabled)) {
-        Modifier.fillMaxWidth()
-    } else if (historyUsesFloatingLiquidDocks) {
-        // 悬浮 Dock 必须直接采样下方列表；整块顶栏背景会把动态折射退化成纯色壳。
-        Modifier.fillMaxWidth()
-    } else if (headerBlurActive) {
+    // 衬底由共用顶栏绘制；顶部栏磨砂仍按设置叠在衬底之上。
+    val topBarBackgroundModifier = if (headerBlurActive) {
         Modifier
             .fillMaxWidth()
             .unifiedBlur(
@@ -1312,9 +1303,7 @@ fun CommonListScreen(
             )
             .background(headerBackgroundColor)
     } else {
-        Modifier
-            .fillMaxWidth()
-            .background(headerBackgroundColor)
+        Modifier.fillMaxWidth()
     }
 
     val playFavoriteVideo: (List<VideoItem>, String, Long, String, Int?, Boolean) -> Unit =
@@ -1382,7 +1371,7 @@ fun CommonListScreen(
             val contentModifier = Modifier
                 .fillMaxSize()
                 .then(
-                    commonListChromeSource?.modifier ?: Modifier
+                    commonListChromeSource.modifier
                 )
                 .then(
                     if (localHazeState != null &&
@@ -1985,12 +1974,12 @@ fun CommonListScreen(
             BiliPaiImmersiveTopBar(
                 backdrop = commonListChromeBackdrop,
                 enabled = useProgressiveHeaderBlur,
-                headerBlurActive = headerBlurActive,
                 surfaceColor = headerBackgroundColor,
-                iconSurfaceColor = if (useProgressiveHeaderBlur ||
-                    (isProgressiveTopFadeEnabled && !isHeaderBlurEnabled) || historyUsesFloatingLiquidDocks
-                ) Color.Transparent else headerBackgroundColor,
-                fadeEnabled = isProgressiveTopFadeEnabled && !isHeaderBlurEnabled,
+                iconSurfaceColor = if (useProgressiveHeaderBlur || historyUsesFloatingLiquidDocks) {
+                    Color.Transparent
+                } else {
+                    headerBackgroundColor
+                },
                 extendBelowBounds = false,
                 modifier = Modifier
                     .zIndex(1f)
