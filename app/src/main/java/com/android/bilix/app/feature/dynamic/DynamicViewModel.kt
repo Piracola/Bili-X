@@ -5,7 +5,9 @@ import com.android.bilix.app.feature.comment.CommentPageRequest
 import com.android.bilix.app.feature.dynamic.components.DynamicDisplayMode
 
 import com.android.bilix.app.feature.video.viewmodel.filteredSubReplies
+import com.android.bilix.app.core.filter.ContentFilterDispatcher
 import com.android.bilix.app.core.filter.contentFiltered
+import kotlinx.coroutines.plus
 import com.android.bilix.app.feature.video.viewmodel.ReplyListProjection
 
 import android.app.Application
@@ -1257,16 +1259,17 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     // 评论区单一状态源：所有字段一次发射，避免「评论已到但 loading 还没关」这类中间帧。
     private val _commentUiState = MutableStateFlow(DynamicCommentUiState())
     private val commentRepliesProjection = ReplyListProjection(foldDetectedReplies = true)
-    internal val commentUiState: StateFlow<DynamicCommentUiState> = _commentUiState.contentFiltered(viewModelScope) { state, rules ->
-        val upMid = _selectedDynamic.value?.takeIf { it.id_str == state.dynamicId }
-            ?.modules?.module_author?.mid ?: 0L
-        val content = commentRepliesProjection.project(
-            ReplyListProjection.Content(state.comments, root = state.pinnedReply),
-            rules,
-            upMid,
-        )
-        state.copy(comments = content.items.toImmutableList(), pinnedReply = content.root)
-    }
+    internal val commentUiState: StateFlow<DynamicCommentUiState> =
+        _commentUiState.contentFiltered(viewModelScope + ContentFilterDispatcher.projection) { state, rules ->
+            val upMid = _selectedDynamic.value?.takeIf { it.id_str == state.dynamicId }
+                ?.modules?.module_author?.mid ?: 0L
+            val content = commentRepliesProjection.project(
+                ReplyListProjection.Content(state.comments, root = state.pinnedReply),
+                rules,
+                upMid,
+            )
+            state.copy(comments = content.items.toImmutableList(), pinnedReply = content.root)
+        }
 
     private val _dynamicCommentSortMode = MutableStateFlow(CommentSortMode.HOT)
     val dynamicCommentSortMode: StateFlow<CommentSortMode> = _dynamicCommentSortMode.asStateFlow()

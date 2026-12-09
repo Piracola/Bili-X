@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.core.filter.ContentFilterDispatcher
 import com.android.bilix.app.core.filter.contentFiltered
 
 import android.content.Context
@@ -45,6 +46,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
@@ -284,7 +286,7 @@ class VideoCommentViewModel : ViewModel() {
     val fullSearchState = _fullSearchState.asStateFlow()
     private val _fullSearchReplies = MutableStateFlow<List<ReplyItem>>(emptyList())
     private val fullSearchRepliesProjection = ReplyListProjection()
-    val fullSearchReplies = _fullSearchReplies.contentFiltered(viewModelScope) { replies, rules ->
+    val fullSearchReplies = _fullSearchReplies.contentFiltered(viewModelScope + ContentFilterDispatcher.projection) { replies, rules ->
         fullSearchRepliesProjection.project(replies, rules, _commentState.value.upMid)
     }
     private var fullSearchJob: Job? = null
