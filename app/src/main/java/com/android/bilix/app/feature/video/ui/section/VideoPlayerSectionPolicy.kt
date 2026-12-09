@@ -308,8 +308,7 @@ internal fun shouldShowLongPressSpeedFeedback(
     isLongPressing: Boolean,
     isPlaybackSurfaceActive: Boolean,
     hintDismissed: Boolean,
-    hintHidden: Boolean,
-): Boolean = isLongPressing && isPlaybackSurfaceActive && !hintDismissed && !hintHidden
+): Boolean = isLongPressing && isPlaybackSurfaceActive && !hintDismissed
 
 /**
  * 长按倍速浮层上的关闭（×）按钮。

@@ -544,7 +544,6 @@ fun PortraitVideoPager(
         initialValue = remember(context) {
             SettingsManager.PortraitPlayerSettings(
                 longPressSpeedHintCloseEnabled = SettingsManager.getLongPressSpeedHintCloseEnabledSync(context),
-                longPressSpeedHintHidden = SettingsManager.getLongPressSpeedHintHiddenSync(context),
                 longPressSpeedHintScale = SettingsManager.getLongPressSpeedHintScaleSync(context),
                 longPressSpeedHintAlpha = SettingsManager.getLongPressSpeedHintAlphaSync(context),
             )
@@ -2607,7 +2606,6 @@ private fun VideoPageItem(
 
     val longPressSpeed = portraitPlayerSettings.longPressSpeed
     val longPressSpeedHintCloseEnabled = portraitPlayerSettings.longPressSpeedHintCloseEnabled
-    val longPressSpeedHintHidden = portraitPlayerSettings.longPressSpeedHintHidden
     val longPressSpeedHintScale = portraitPlayerSettings.longPressSpeedHintScale
     val longPressSpeedHintAlpha = portraitPlayerSettings.longPressSpeedHintAlpha
     val doubleTapSeekEnabled = portraitPlayerSettings.doubleTapSeekEnabled
@@ -3799,7 +3797,6 @@ private fun VideoPageItem(
             isLongPressing = isLongPressing,
             isPlaybackSurfaceActive = isCurrentPage,
             hintDismissed = longPressSpeedHintDismissed,
-            hintHidden = longPressSpeedHintHidden,
         )
         val longPressMotionEnabled = com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current &&
             !com.android.bilix.app.core.ui.LocalSystemReduceMotion.current

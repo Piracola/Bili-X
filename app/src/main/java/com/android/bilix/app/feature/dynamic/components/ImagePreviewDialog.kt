@@ -132,7 +132,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 
 /**
- *  图片预览对话框 - 支持左右滑动切换和3D立体动画
+ *  图片预览对话框 - 支持左右滑动切换
  */
 
 internal const val IMAGE_PREVIEW_BACKDROP_TAG = "image_preview_backdrop"
@@ -562,8 +562,6 @@ private fun ImagePreviewOverlayContent(
     // 放大态退出: 先把 ZoomableImage 子层缩放回弹到 fit,再开始飞回。
     var zoomResetTrigger by remember { mutableIntStateOf(0) }
     var isVerticalDismissDragging by remember { mutableStateOf(false) }
-    val gallery3dPageEnabled by SettingsManager.getImagePreview3dPageEnabled(context)
-        .collectAsStateWithLifecycle(initialValue = false)
     var imagePreviewTextVisible by remember(textContent, defaultTextVisible) {
         mutableStateOf(
             resolveImagePreviewInitialTextVisibility(
@@ -1211,7 +1209,7 @@ private fun ImagePreviewOverlayContent(
             Box(
                  modifier = contentModifier
             ) {
-                //  使用 HorizontalPager 实现滑动切换 + 3D立体动画
+                //  使用 HorizontalPager 实现滑动切换
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier
@@ -1272,48 +1270,11 @@ private fun ImagePreviewOverlayContent(
                         activeZoomScale <= 1.01f,
                     key = { images.getOrElse(it) { "" } }
                 ) { page ->
-                    // 所有图片默认平面横滑，可由同一个设置启用轻量 3D。
+                    // 图片统一平面横滑，不启用 3D 透视。
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag(IMAGE_PREVIEW_PAGE_TAG)
-                            .graphicsLayer {
-                                // 页面偏移（0 = 居中，-1 = 左边，1 = 右边）在这里读取而不是
-                                // 组合期。currentPageOffsetFraction 横滑时每帧都变，
-                                // 在组合期读取等于把每一帧都升级成一次重组；
-                                // 放进 graphicsLayer lambda 后只触发重绘，不触发重组。
-                                val pageOffset =
-                                    (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
-                                // 3D 强度随进度平滑进入，替代 >0.92 硬阈值开关的尾段跳变。
-                                val gallery3dBlend = if (gallery3dPageEnabled) {
-                                    resolveImagePreviewGallery3DBlend(currentTransitionProgress())
-                                } else {
-                                    0f
-                                }
-                                if (gallery3dBlend > 0f) {
-                                    val transform = resolveImagePreviewGalleryPageTransform(
-                                        pageOffsetFraction = pageOffset,
-                                        containerWidthPx = fullWidthPx
-                                    )
-                                    rotationY = transform.rotationY * gallery3dBlend
-                                    translationX = transform.translationXPx * gallery3dBlend
-                                    cameraDistance = 16f * density.density
-                                    transformOrigin = TransformOrigin(
-                                        pivotFractionX = transform.pivotFractionX,
-                                        pivotFractionY = 0.5f
-                                    )
-                                    scaleX = 1f + (transform.scale - 1f) * gallery3dBlend
-                                    scaleY = 1f + (transform.scale - 1f) * gallery3dBlend
-                                    alpha = 1f + (transform.alpha - 1f) * gallery3dBlend
-                                } else {
-                                    rotationY = 0f
-                                    translationX = 0f
-                                    scaleX = 1f
-                                    scaleY = 1f
-                                    alpha = 1f
-                                    transformOrigin = TransformOrigin.Center
-                                }
-                            }
                             .pointerInput(images.size, useCommentPreviewChrome) {
                                 // 阻止点击穿透到关闭手势；多图时点按切换底部缩略图与顶栏显隐。
                                 detectTapGestures {
