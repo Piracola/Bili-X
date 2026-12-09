@@ -30,6 +30,8 @@ import com.android.bilix.app.core.ui.AppDialogAction
 import com.android.bilix.app.core.ui.components.AppButton
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppOutlinedTextField
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppEmptyState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import androidx.compose.runtime.*
@@ -1772,20 +1774,15 @@ private fun SponsorBlockStatTile(
 
 @Composable
 private fun SponsorBlockEmptyInsight() {
-    Box(
+    AppEmptyState(
+        title = "还没有跳过记录",
         modifier = Modifier
             .fillMaxWidth()
             .clip(AppShapes.container(ContainerLevel.Card))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
-            .padding(horizontal = 14.dp, vertical = 18.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        AppText(
-            text = "还没有跳过记录",
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppContentColors.secondaryText()
-        )
-    }
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)),
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+    )
 }
 
 @Composable

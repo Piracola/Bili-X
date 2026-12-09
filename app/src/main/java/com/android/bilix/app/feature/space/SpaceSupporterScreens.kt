@@ -53,8 +53,10 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppNativeTabRow
 import com.android.bilix.app.core.ui.components.AppSegmentOption
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppEmptyState
+import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.SpaceGuardMemberItem
 
@@ -442,36 +444,18 @@ private fun SpaceSupporterErrorState(
     message: String,
     onRetry: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        AppText(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppContentColors.secondaryText(),
-        )
-        AppTextButton(onClick = onRetry) {
-            AppText("重试")
-        }
-    }
+    AppErrorState(
+        title = message,
+        secondaryAction = AppContentStateAction("重试", onRetry),
+    )
 }
 
 @Composable
 private fun SpaceSupporterEmptyState(text: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        AppText(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppContentColors.secondaryText(),
-        )
-    }
+    AppEmptyState(
+        title = text,
+        showIcon = false,
+    )
 }
 
 private fun resolveSpaceGuardLevelLabel(level: Int): String = when (level) {
