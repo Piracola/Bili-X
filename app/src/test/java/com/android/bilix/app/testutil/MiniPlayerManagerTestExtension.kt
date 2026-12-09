@@ -42,6 +42,6 @@ class MiniPlayerManagerTestExtension : BeforeAllCallback, AfterEachCallback {
 }
 
 /** 接收但丢弃任务的调度器：测试期让订阅协程停在原地，既不读存储也不回主线程。 */
-private object ParkedDispatcher : CoroutineDispatcher() {
+internal object ParkedDispatcher : CoroutineDispatcher() {
     override fun dispatch(context: CoroutineContext, block: Runnable) = Unit
 }

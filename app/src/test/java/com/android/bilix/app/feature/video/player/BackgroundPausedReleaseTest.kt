@@ -14,6 +14,7 @@ import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.exoplayer.ExoPlayer
 import com.android.bilix.app.core.lifecycle.BackgroundManager
 import com.android.bilix.app.core.store.MultiProcessPreferences
+import com.android.bilix.app.testutil.ParkedDispatcher
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -146,7 +147,11 @@ class BackgroundPausedReleaseTest {
     }
 
     private fun TestScope.withManager(block: (Fixture) -> Unit) {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        // 管理器的 scope 必须挂在同一个虚拟时间调度器上，空闲释放的延迟任务才会被 advanceTimeBy 驱动；
+        // 全局隔离扩展装的是丢弃任务的停放调度器，这里按用例临时换掉。
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(testDispatcher)
+        MiniPlayerManagerScope.dispatcher = testDispatcher
         mockkStatic(ContextCompat::class)
         every { ContextCompat.registerReceiver(any(), any(), any(), any()) } returns null
         mockkStatic(AppWidgetManager::class)
@@ -188,6 +193,7 @@ class BackgroundPausedReleaseTest {
         } finally {
             manager.release()
             BackgroundManager.removeListener(manager)
+            MiniPlayerManagerScope.dispatcher = ParkedDispatcher
             unmockkAll()
             Dispatchers.resetMain()
         }
