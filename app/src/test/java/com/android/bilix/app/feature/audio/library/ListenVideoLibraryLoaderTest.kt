@@ -5,6 +5,7 @@ import com.android.bilix.app.data.model.response.FavFolder
 import com.android.bilix.app.data.model.response.FavoriteData
 import com.android.bilix.app.data.model.response.FavoriteResourceData
 import com.android.bilix.app.data.model.response.Upper
+import com.android.bilix.app.feature.audio.viewmodel.ListenVideoComputeDispatcher
 import com.android.bilix.app.feature.audio.viewmodel.ListenVideoViewModel
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -39,12 +40,14 @@ class ListenVideoLibraryLoaderTest {
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        ListenVideoComputeDispatcher.dispatcher = dispatcher
     }
 
     @AfterEach
     fun tearDown() {
         viewModelStore.clear()
         dispatcher.scheduler.runCurrent()
+        ListenVideoComputeDispatcher.dispatcher = Dispatchers.Default
         Dispatchers.resetMain()
     }
 
