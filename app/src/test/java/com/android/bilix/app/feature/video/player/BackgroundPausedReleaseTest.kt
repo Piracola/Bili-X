@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.player
 
 import android.app.NotificationManager
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import androidx.compose.runtime.MutableState
@@ -101,7 +102,7 @@ class BackgroundPausedReleaseTest {
             fixture.pause()
             runCurrent()
             val replacement = mockk<ExoPlayer>(relaxed = true)
-            setField(fixture.manager, "_externalPlayer", replacement)
+            setPlayerState(fixture.manager, "_externalPlayer", replacement)
             advanceTimeBy(BACKGROUND_PAUSED_RELEASE_DELAY_MS)
             runCurrent()
             verify(exactly = 0) { fixture.player.stop() }
@@ -142,6 +143,10 @@ class BackgroundPausedReleaseTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         mockkStatic(ContextCompat::class)
         every { ContextCompat.registerReceiver(any(), any(), any(), any()) } returns null
+        mockkStatic(AppWidgetManager::class)
+        val widgetManager = mockk<AppWidgetManager>(relaxed = true)
+        every { AppWidgetManager.getInstance(any()) } returns widgetManager
+        every { widgetManager.getAppWidgetIds(any()) } returns intArrayOf()
         mockkObject(BackgroundManager)
         every { BackgroundManager.isInBackground } returns true
         val context = mockk<Context>(relaxed = true)
@@ -158,7 +163,7 @@ class BackgroundPausedReleaseTest {
         every { player.playbackState } answers { fixture.playbackState }
         every { player.stop() } answers { fixture.playbackState = Player.STATE_IDLE }
         every { player.trackSelectionParameters } returns TrackSelectionParameters.DEFAULT_WITHOUT_CONTEXT
-        setField(manager, "_externalPlayer", player)
+        setPlayerState(manager, "_externalPlayer", player)
         setField(manager, "backgroundOptimizationPlayer", player)
         setField(manager, "isLowMemoryMode", true)
         setField(manager, "foregroundResumeIntent", true)
@@ -184,6 +189,11 @@ class BackgroundPausedReleaseTest {
         @Suppress("UNCHECKED_CAST")
         private fun setState(manager: MiniPlayerManager, name: String, value: Boolean) {
             (getField(manager, "${name}\$delegate") as MutableState<Boolean>).value = value
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        private fun setPlayerState(manager: MiniPlayerManager, name: String, value: ExoPlayer) {
+            (getField(manager, "${name}\$delegate") as MutableState<ExoPlayer?>).value = value
         }
     }
 }
