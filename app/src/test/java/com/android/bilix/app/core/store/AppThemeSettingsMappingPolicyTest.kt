@@ -100,7 +100,7 @@ class AppThemeSettingsMappingPolicyTest {
                     AppScreenshotCaptureMode.SELECT_REGION.value,
                 stringPreferencesKey("app_icon_style") to AppIconStyle.THEME_CONTAINER.name,
                 stringPreferencesKey("settings_icon_glyphs") to SettingsIconGlyphs.ORIGINAL.name,
-                stringPreferencesKey("app_list_item_style") to AppListItemStyle.NATIVE.name
+                stringPreferencesKey("app_list_item_style") to "NATIVE"
             )
         )
 
@@ -122,7 +122,8 @@ class AppThemeSettingsMappingPolicyTest {
         assertEquals(115, result.appDpiOverridePercent)
         assertEquals(AppIconStyle.THEME_CONTAINER, result.appIconStyle)
         assertEquals(SettingsIconGlyphs.ORIGINAL, result.settingsIconGlyphs)
-        assertEquals(AppListItemStyle.NATIVE, result.appListItemStyle)
+        // 旧版本「原生组件」档已删除:存量值 NATIVE 回落到默认。
+        assertEquals(AppListItemStyle.AUTO, result.appListItemStyle)
         assertEquals(true, result.appGestureScreenshotEnabled)
         assertEquals(AppScreenshotGestureMode.THREE_FINGER_SWIPE_DOWN, result.appScreenshotGestureMode)
         assertEquals(AppScreenshotCaptureMode.SELECT_REGION, result.appScreenshotCaptureMode)

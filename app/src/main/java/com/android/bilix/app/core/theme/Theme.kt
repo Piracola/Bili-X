@@ -42,7 +42,6 @@ import com.android.bilix.app.core.ui.LocalAppIconStyle
 import com.android.bilix.app.core.ui.LocalAppListItemStyle
 import com.android.bilix.app.core.ui.findHostActivity
 import com.android.bilix.app.core.ui.resolveAppIconStyle
-import com.android.bilix.app.core.ui.resolveAppListItemStyle
 import com.android.bilix.app.core.store.ThemeRoleOverrides
 import com.android.bilix.app.feature.settings.AppThemeMode
 import com.android.bilix.app.feature.settings.Md3ColorSource
@@ -1120,7 +1119,7 @@ fun PureBiliBiliTheme(
         com.android.bilix.app.core.ui.LocalLiquidControlThemeColor provides animatedPalette.liquidAccent,
         com.android.bilix.app.core.ui.LocalAppLineIconColor provides (appLineIconColor?.let { Color(it) } ?: Color.Unspecified),
         LocalAppIconStyle provides resolveAppIconStyle(iconStyle = appIconStyle),
-        LocalAppListItemStyle provides resolveAppListItemStyle(style = appListItemStyle),
+        LocalAppListItemStyle provides appListItemStyle,
         LocalAppThemeIconPaletteIndex provides themeIconPaletteIndex,
         LocalAppThemeIconPrimary provides targetPalette.material.primary,
         LocalCornerRadiusScale provides CornerRadiusScale

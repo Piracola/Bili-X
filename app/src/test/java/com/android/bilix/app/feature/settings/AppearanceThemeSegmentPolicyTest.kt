@@ -61,16 +61,14 @@ class AppearanceThemeSegmentPolicyTest {
     }
 
     @Test
-    fun `resolveAppListItemStyleOptions exposes auto plus custom and native`() {
+    fun `resolveAppListItemStyleOptions exposes auto and custom only`() {
         val options = resolveAppListItemStyleOptions()
 
-        assertEquals(3, options.size)
+        assertEquals(2, options.size)
         assertEquals(AppListItemStyle.AUTO, options[0].value)
         assertEquals("默认", options[0].label)
         assertEquals(AppListItemStyle.CUSTOM, options[1].value)
         assertEquals("自定义条目", options[1].label)
-        assertEquals(AppListItemStyle.NATIVE, options[2].value)
-        assertEquals("原生组件", options[2].label)
     }
 
     @Test

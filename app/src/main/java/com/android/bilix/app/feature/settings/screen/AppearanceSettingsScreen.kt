@@ -291,7 +291,6 @@ fun AppearanceSettingsContent(
             option.copy(label = context.getString(when (option.value) {
                 AppListItemStyle.AUTO -> R.string.appearance_option_default
                 AppListItemStyle.CUSTOM -> R.string.appearance_option_custom_list_items
-                AppListItemStyle.NATIVE -> R.string.appearance_option_native_components
             }))
         }
     }
@@ -697,7 +696,6 @@ fun AppearanceSettingsContent(
                                     SettingsOptionPreviewThumb(SettingsOptionPreview.ListItem(mode = when (style) {
                                         AppListItemStyle.AUTO -> 0
                                         AppListItemStyle.CUSTOM -> 1
-                                        AppListItemStyle.NATIVE -> 2
                                     }))
                                 },
                                 onSelectionChange = { style ->

@@ -5,32 +5,22 @@ import kotlin.test.assertEquals
 
 class AppListItemPolicyTest {
 
-    // 折叠后 AUTO 只剩一条折叠路径，不再区分运行时主题。
     @Test
-    fun `auto style resolves to native item`() {
-        assertEquals(
-            AppListItemStyle.NATIVE,
-            resolveAppListItemStyle(AppListItemStyle.AUTO),
-        )
+    fun `only auto and custom remain`() {
+        assertEquals(listOf(AppListItemStyle.AUTO, AppListItemStyle.CUSTOM), AppListItemStyle.entries)
     }
 
     @Test
-    fun `explicit style is preserved`() {
-        assertEquals(
-            AppListItemStyle.NATIVE,
-            resolveAppListItemStyle(AppListItemStyle.NATIVE),
-        )
-        assertEquals(
-            AppListItemStyle.CUSTOM,
-            resolveAppListItemStyle(AppListItemStyle.CUSTOM),
-        )
-    }
-
-    @Test
-    fun `preference parsing falls back to auto`() {
+    fun `preference parsing keeps custom and falls back to auto`() {
         assertEquals(AppListItemStyle.CUSTOM, resolveAppListItemStylePreference("CUSTOM"))
-        assertEquals(AppListItemStyle.NATIVE, resolveAppListItemStylePreference("NATIVE"))
+        assertEquals(AppListItemStyle.AUTO, resolveAppListItemStylePreference("AUTO"))
         assertEquals(AppListItemStyle.AUTO, resolveAppListItemStylePreference(null))
         assertEquals(AppListItemStyle.AUTO, resolveAppListItemStylePreference("UNKNOWN_VALUE"))
+    }
+
+    @Test
+    fun `legacy native preference falls back to auto`() {
+        // 旧版本「原生组件」档已删除,存量偏好不能卡在已删选项上。
+        assertEquals(AppListItemStyle.AUTO, resolveAppListItemStylePreference("NATIVE"))
     }
 }

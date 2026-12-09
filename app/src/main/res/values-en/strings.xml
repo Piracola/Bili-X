@@ -827,7 +827,6 @@
     <!-- Appearance options -->
     <string name="appearance_option_default">Default</string>
     <string name="appearance_option_custom_list_items">Custom items</string>
-    <string name="appearance_option_native_components">Native components</string>
     <string name="appearance_option_soft_colorful">Soft colors</string>
     <string name="appearance_option_vivid_colorful">Vivid colors</string>
     <string name="appearance_option_theme_container">Themed containers</string>

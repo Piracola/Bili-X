@@ -60,13 +60,10 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.AppCompactCapsuleChrome
 import com.android.bilix.app.core.ui.LocalAppIconStyle
-import com.android.bilix.app.core.ui.LocalAppListItemStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.AppIconStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.rememberResolvedAppIconStyle
-import com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle
 import com.android.bilix.app.core.ui.icons.filled.*
 import com.android.bilix.app.core.ui.icons.outlined.*
 import com.android.bilix.app.core.ui.AppSurfaceTokens

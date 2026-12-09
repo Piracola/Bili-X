@@ -830,7 +830,6 @@
     <!-- Appearance options -->
     <string name="appearance_option_default">默认</string>
     <string name="appearance_option_custom_list_items">自定义条目</string>
-    <string name="appearance_option_native_components">原生组件</string>
     <string name="appearance_option_soft_colorful">柔和彩色</string>
     <string name="appearance_option_vivid_colorful">鲜明彩色</string>
     <string name="appearance_option_theme_container">主题色容器</string>
