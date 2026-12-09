@@ -62,7 +62,7 @@ class SettingsSearchFocusPolicyTest {
         try {
             SettingsSearchFocusController.submit(SettingsSearchTarget.PLAYBACK, SettingsSearchFocusIds.PLAYBACK_DECODER, "playback.hw_decode")
             val oldRequest = assertNotNull(SettingsSearchFocusController.request.value)
-            SettingsSearchFocusController.submit(SettingsSearchTarget.PLAYBACK, SettingsSearchFocusIds.PLAYBACK_SPEED, "playback.remember_last_playback_speed")
+            SettingsSearchFocusController.submit(SettingsSearchTarget.PLAYBACK, SettingsSearchFocusIds.PLAYBACK_SPEED, "playback.long_press_speed_slide_adjust_enabled")
             val newRequest = assertNotNull(SettingsSearchFocusController.request.value)
             assertFalse(SettingsSearchFocusController.claim(oldRequest.token))
             SettingsSearchFocusController.clearIfUnclaimed(oldRequest.token)

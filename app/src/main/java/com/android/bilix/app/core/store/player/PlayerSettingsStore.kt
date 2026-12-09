@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.android.bilix.app.core.store.resolvePreferredPlaybackSpeed as resolvePreferredPlaybackSpeedPolicy
 import com.android.bilix.app.core.store.DEFAULT_LONG_PRESS_SPEED
 import com.android.bilix.app.core.store.nearestPlaybackSpeed
 import com.android.bilix.app.core.store.normalizeLongPressSpeed
@@ -36,7 +35,6 @@ object PlayerSettingsStore {
     private val keyHideGlassCenterPlayback = booleanPreferencesKey("hide_glass_center_playback")
     private const val playbackSpeedCachePrefs = "playback_speed_cache"
     private const val cacheKeyDefaultPlaybackSpeed = "default_speed"
-    private const val cacheKeyLastPlaybackSpeed = "last_speed"
     private const val cacheKeyPreferredPlayerVolume = "preferred_player_volume"
     private const val audioQualityCachePrefs = "quality_settings"
     private const val cacheKeyAudioQuality = "audio_quality"
@@ -62,18 +60,6 @@ object PlayerSettingsStore {
 
     fun normalizePlaybackSpeed(speed: Float): Float {
         return normalizePlaybackSpeedPolicy(speed)
-    }
-
-    fun resolvePreferredPlaybackSpeed(
-        defaultSpeed: Float,
-        rememberLastSpeed: Boolean,
-        lastSpeed: Float
-    ): Float {
-        return resolvePreferredPlaybackSpeedPolicy(
-            defaultSpeed = defaultSpeed,
-            rememberLastSpeed = rememberLastSpeed,
-            lastSpeed = lastSpeed
-        )
     }
 
     internal fun playbackSpeedOptions(preferences: Preferences): List<Float> =
@@ -151,10 +137,6 @@ object PlayerSettingsStore {
                 cacheKeyDefaultPlaybackSpeed,
                 nearestPlaybackSpeed(preferences[keyDefaultPlaybackSpeed] ?: 1f, options)
             )
-            .putFloat(
-                cacheKeyLastPlaybackSpeed,
-                nearestPlaybackSpeed(preferences[keyLastPlaybackSpeed] ?: 1f, options)
-            )
             .apply()
     }
 
@@ -176,12 +158,7 @@ object PlayerSettingsStore {
 
     fun getPreferredPlaybackSpeedSync(context: Context): Float {
         val prefs = context.getSharedPreferences(playbackSpeedCachePrefs, Context.MODE_PRIVATE)
-        val defaultSpeed = normalizePlaybackSpeed(prefs.getFloat(cacheKeyDefaultPlaybackSpeed, 1.0f))
-        return resolvePreferredPlaybackSpeed(
-            defaultSpeed = defaultSpeed,
-            rememberLastSpeed = false,
-            lastSpeed = defaultSpeed
-        )
+        return normalizePlaybackSpeed(prefs.getFloat(cacheKeyDefaultPlaybackSpeed, 1.0f))
     }
 
     fun getPreferredPlayerVolume(context: Context): Flow<Float> = context.settingsDataStore.data
