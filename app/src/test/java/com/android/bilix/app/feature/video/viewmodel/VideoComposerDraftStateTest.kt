@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.viewmodel
 
 import com.android.bilix.app.testutil.relaxedApplication
+import com.android.bilix.app.testutil.releaseMiniPlayerManagerForTest
 
 import android.app.Application
 import android.net.Uri
@@ -55,6 +56,8 @@ class VideoComposerDraftStateTest {
     @AfterTest
     fun tearDown() {
         ContentFilterDispatcher.projection = Dispatchers.Default
+        // VideoPlaybackViewModel 的属性初始化会建起进程级 MiniPlayerManager，其 init 在 Dispatchers.Main 上收真实 DataStore；不释放会在本类收尾后继续派发到 Main。
+        releaseMiniPlayerManagerForTest()
         Dispatchers.resetMain()
     }
 

@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.viewmodel
 
 import com.android.bilix.app.testutil.relaxedApplication
+import com.android.bilix.app.testutil.releaseMiniPlayerManagerForTest
 
 import android.app.Application
 import androidx.lifecycle.viewModelScope
@@ -50,7 +51,12 @@ class VideoPlaybackViewModelPluginSessionTest {
     private val dispatcher = StandardTestDispatcher()
 
     @BeforeTest fun setup() { Dispatchers.setMain(dispatcher) }
-    @AfterTest fun teardown() { Dispatchers.resetMain() }
+    @AfterTest
+    fun teardown() {
+        // VideoPlaybackViewModel 的属性初始化会建起进程级 MiniPlayerManager，其 init 在 Dispatchers.Main 上收真实 DataStore；不释放会在本类收尾后继续派发到 Main。
+        releaseMiniPlayerManagerForTest()
+        Dispatchers.resetMain()
+    }
 
     @Test fun disablingSponsorRestoresVolumeAndClearsOldReviewAndButton() = runTest(dispatcher) {
         withFixture { fixture ->
