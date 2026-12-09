@@ -6,10 +6,14 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.compose.runtime.MutableState
 import androidx.core.content.ContextCompat
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.exoplayer.ExoPlayer
 import com.android.bilix.app.core.lifecycle.BackgroundManager
+import com.android.bilix.app.core.store.MultiProcessPreferences
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -18,6 +22,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -150,6 +155,11 @@ class BackgroundPausedReleaseTest {
         every { widgetManager.getAppWidgetIds(any()) } returns intArrayOf()
         mockkObject(BackgroundManager)
         every { BackgroundManager.isInBackground } returns true
+        // 真实 DataStore 在 JVM 单测里会在收尾后抛异步异常，污染同一 JVM 的下一个测试类；这里给空内存桩。
+        mockkObject(MultiProcessPreferences)
+        val prefsStore = mockk<DataStore<Preferences>>()
+        every { prefsStore.data } returns flowOf(emptyPreferences())
+        every { MultiProcessPreferences.get(any(), any(), any()) } returns prefsStore
         val context = mockk<Context>(relaxed = true)
         val filesDir = File(System.getProperty("java.io.tmpdir")
             ?: ".", "bilipai-bg-paused-release").apply { mkdirs() }
