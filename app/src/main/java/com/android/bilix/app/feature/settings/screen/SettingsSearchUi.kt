@@ -4,7 +4,6 @@ import android.os.Build
 
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
-import com.android.bilix.app.core.ui.components.appElasticPress
 
 
 import androidx.compose.foundation.clickable
@@ -18,8 +17,6 @@ import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.filled.Search
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,23 +29,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.R
 import com.android.bilix.app.navigation3.BiliPaiNavKey
 import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
-import com.android.bilix.app.core.ui.adaptiveSquircleBackground
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppPreference
 import com.android.bilix.app.core.ui.components.AppPreferenceGroup
 import com.android.bilix.app.core.ui.components.AppLiquidAwareSearchTopBarField
 import com.android.bilix.app.core.ui.components.AppSearchEntry
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppEmptyState
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.rememberAppSettingsIcon
@@ -155,45 +150,14 @@ internal fun SettingsSearchEmptyState(
     onClearQuery: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val iconContainerColor =
-        rememberAdaptivePreferenceIconContainerColor(AppContentColors.accent())
-    val iconContentColor = rememberAdaptivePreferenceIconContentColor(iconContainerColor)
-    Column(
-        modifier = modifier.padding(horizontal = 32.dp, vertical = 36.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .adaptiveSquircleBackground(iconContainerColor, 16.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppIcon(
-                imageVector = rememberSettingsVector(R.drawable.ph_gear_24) { rememberAppSettingsIcon() },
-                contentDescription = null,
-                tint = iconContentColor,
-                modifier = Modifier.size(28.dp),
-            )
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        AppText(
-            text = stringResource(R.string.settings_search_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        AppText(
-            text = stringResource(R.string.settings_search_empty_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppContentColors.secondaryText(),
-            textAlign = TextAlign.Center,
-        )
-        com.android.bilix.app.core.ui.components.AppTextButton(
-            onClick = onClearQuery,
-            modifier = Modifier.appElasticPress(),
-        ) { AppText("清除搜索") }
-    }
+    AppEmptyState(
+        title = stringResource(R.string.settings_search_empty_title),
+        message = stringResource(R.string.settings_search_empty_subtitle),
+        modifier = modifier,
+        presentation = AppContentStatePresentation.INLINE,
+        iconOverride = rememberSettingsVector(R.drawable.ph_gear_24) { rememberAppSettingsIcon() },
+        secondaryAction = AppContentStateAction("清除搜索", onClearQuery),
+    )
 }
 
 internal data class SettingsSearchResultValueLayout(

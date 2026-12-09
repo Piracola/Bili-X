@@ -1610,7 +1610,6 @@ class MainActivity : AppCompatActivity() {
                 appFontFileName = appFontFileName,
                 appIconStyle = appThemeSettings.appIconStyle,
                 appLineIconColor = appThemeSettings.appLineIconColor,
-                appListItemStyle = appThemeSettings.appListItemStyle,
             ) {
                 ProvideAppThemeConfig(config = appThemeConfig) {
                 ProvideRuntimeVisualGuard(

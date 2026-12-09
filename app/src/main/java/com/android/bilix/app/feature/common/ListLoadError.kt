@@ -1,17 +1,10 @@
 package com.android.bilix.app.feature.common
 
-import com.android.bilix.app.core.ui.AppContentColors
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import com.android.bilix.app.core.ui.AppSpacingTokens
-import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppTextButton
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppErrorState
 
 @Composable
 internal fun ListLoadError(
@@ -19,17 +12,11 @@ internal fun ListLoadError(
     modifier: Modifier = Modifier,
     onRetry: () -> Unit,
 ) {
-    Column(
+    AppErrorState(
+        title = message,
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSpacingTokens.ExtraSmall),
-    ) {
-        AppText(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppContentColors.secondaryText(),
-            textAlign = TextAlign.Center,
-        )
-        AppTextButton(onClick = onRetry) { AppText("重试") }
-    }
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+        secondaryAction = AppContentStateAction("重试", onRetry),
+    )
 }

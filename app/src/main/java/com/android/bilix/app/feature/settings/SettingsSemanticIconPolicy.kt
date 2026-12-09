@@ -337,7 +337,6 @@ internal enum class SettingsIconRole(
     AMBIENT_POWER_SAVING(R.drawable.ic_settings_ambient_power_saving_24),
     EXIT_DIRECTION(R.drawable.ic_settings_exit_direction_24),
     THEME_SWITCH_TRANSITION(R.drawable.ic_settings_theme_switch_transition_24),
-    LIST_ITEM_STYLE(R.drawable.ms_view_stream_24, R.drawable.ph_list_dashes_24),
     ICON_STYLE(R.drawable.ms_apps_24, R.drawable.ph_squares_four_24),
     LINE_ICON_COLOR(R.drawable.ic_settings_line_icon_color_24),
     CHOICE_MENU_STYLE(R.drawable.ms_dialogs_24, R.drawable.ph_list_checks_24),

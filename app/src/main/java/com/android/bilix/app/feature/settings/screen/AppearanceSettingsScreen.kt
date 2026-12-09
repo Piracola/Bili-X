@@ -16,7 +16,6 @@ import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppColorPicker
 import coil3.request.crossfade
 import com.android.bilix.app.core.ui.AppIconStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppSliderDialogPreference
 import com.android.bilix.app.core.ui.components.AppText
@@ -286,19 +285,10 @@ fun AppearanceSettingsContent(
             AppSegmentOption(style, style.label, style.description)
         }
     }
-    val appListItemStyleOptions = remember(context) {
-        resolveAppListItemStyleOptions().map { option ->
-            option.copy(label = context.getString(when (option.value) {
-                AppListItemStyle.AUTO -> R.string.appearance_option_follow_preset
-                AppListItemStyle.CUSTOM -> R.string.appearance_option_custom_list_items
-                AppListItemStyle.NATIVE -> R.string.appearance_option_native_components
-            }))
-        }
-    }
     val appIconStyleOptions = remember(context) {
         resolveAppIconStyleOptions().map { option ->
             option.copy(label = context.getString(when (option.value) {
-                AppIconStyle.AUTO -> R.string.appearance_option_follow_preset
+                AppIconStyle.AUTO -> R.string.appearance_option_default
                 AppIconStyle.SOFT_COLORFUL -> R.string.appearance_option_soft_colorful
                 AppIconStyle.VIVID_COLORFUL -> R.string.appearance_option_vivid_colorful
                 AppIconStyle.THEME_CONTAINER -> R.string.appearance_option_theme_container
@@ -685,26 +675,6 @@ fun AppearanceSettingsContent(
 
                         // 液态玻璃总开关与玻璃材质条目位于「动效与反馈」页的玻璃分组。
                         // 这里只保留与玻璃无关的显示样式条目。
-
-                        SettingsItemAnchor("appearance.app_list_item_style") {
-                            SettingsSingleChoicePreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.LIST_ITEM_STYLE),
-                                title = context.getString(R.string.appearance_list_item_style_title),
-                                subtitle = context.getString(R.string.appearance_list_item_style_summary),
-                                options = appListItemStyleOptions,
-                                selectedValue = state.appListItemStyle,
-                                optionLeading = { style ->
-                                    SettingsOptionPreviewThumb(SettingsOptionPreview.ListItem(mode = when (style) {
-                                        AppListItemStyle.AUTO -> 0
-                                        AppListItemStyle.CUSTOM -> 1
-                                        AppListItemStyle.NATIVE -> 2
-                                    }))
-                                },
-                                onSelectionChange = { style ->
-                                    viewModel.setAppListItemStyle(style)
-                                }
-                            )
-                        }
 
                         AppPreferenceDivider()
 

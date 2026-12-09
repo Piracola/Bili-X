@@ -37,12 +37,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import com.android.bilix.app.core.ui.AppIconStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.LocalAppIconStyle
-import com.android.bilix.app.core.ui.LocalAppListItemStyle
 import com.android.bilix.app.core.ui.findHostActivity
 import com.android.bilix.app.core.ui.resolveAppIconStyle
-import com.android.bilix.app.core.ui.resolveAppListItemStyle
 import com.android.bilix.app.core.store.ThemeRoleOverrides
 import com.android.bilix.app.feature.settings.AppThemeMode
 import com.android.bilix.app.feature.settings.Md3ColorSource
@@ -872,7 +869,6 @@ fun PureBiliBiliTheme(
     appFontFileName: String = "",
     appIconStyle: AppIconStyle = AppIconStyle.AUTO,
     appLineIconColor: Int? = null,
-    appListItemStyle: AppListItemStyle = AppListItemStyle.AUTO,
     liquidGlassEnabled: Boolean = true,
     themeTransitionEnabled: Boolean = true,
     syncLauncherIcon: Boolean = false,
@@ -1120,7 +1116,6 @@ fun PureBiliBiliTheme(
         com.android.bilix.app.core.ui.LocalLiquidControlThemeColor provides animatedPalette.liquidAccent,
         com.android.bilix.app.core.ui.LocalAppLineIconColor provides (appLineIconColor?.let { Color(it) } ?: Color.Unspecified),
         LocalAppIconStyle provides resolveAppIconStyle(iconStyle = appIconStyle),
-        LocalAppListItemStyle provides resolveAppListItemStyle(style = appListItemStyle),
         LocalAppThemeIconPaletteIndex provides themeIconPaletteIndex,
         LocalAppThemeIconPrimary provides targetPalette.material.primary,
         LocalCornerRadiusScale provides CornerRadiusScale

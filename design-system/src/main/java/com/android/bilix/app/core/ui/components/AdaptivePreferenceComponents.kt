@@ -60,13 +60,10 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.AppCompactCapsuleChrome
 import com.android.bilix.app.core.ui.LocalAppIconStyle
-import com.android.bilix.app.core.ui.LocalAppListItemStyle
 import com.android.bilix.app.core.ui.LocalAppThemeConfig
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.AppIconStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.rememberResolvedAppIconStyle
-import com.android.bilix.app.core.ui.rememberResolvedAppListItemStyle
 import com.android.bilix.app.core.ui.icons.filled.*
 import com.android.bilix.app.core.ui.icons.outlined.*
 import com.android.bilix.app.core.ui.AppSurfaceTokens
@@ -869,7 +866,7 @@ internal fun AdaptivePreferenceContent(
     }
     val hasTrailing = trailingContent != null || !value.isNullOrBlank() || (onClick != null && showChevron)
 
-    // Miuix 主题下条目一律走原生条目（含「自定义条目」样式），与改动前的路由一致；
+    // Miuix 主题下条目一律走原生条目，与改动前的路由一致；
     // 原生条目自带按压反馈与行内边距，文字列仍由共享字体渲染。
     // 搜索命中行继续走自绘 Row：原生条目无法给标题画命中高亮底色，
     // 这是改动前 hasAppTextSearchMatch -> MD3_BASIC 的路由，保持不变。

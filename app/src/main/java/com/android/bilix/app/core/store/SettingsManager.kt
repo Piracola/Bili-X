@@ -14,10 +14,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.android.bilix.app.core.ui.AppIconStyle
-import com.android.bilix.app.core.ui.AppListItemStyle
 import com.android.bilix.app.core.ui.components.AppSingleChoicePresentation
 import com.android.bilix.app.core.ui.resolveAppIconStylePreference
-import com.android.bilix.app.core.ui.resolveAppListItemStylePreference
 import com.android.bilix.app.core.ui.blur.BlurIntensity
 import com.android.bilix.app.core.store.home.HomeSettingsStore
 import com.android.bilix.app.core.store.home.dynamicUpListVisiblePreferencesKey
@@ -36,12 +34,10 @@ import com.android.bilix.app.core.theme.AppFontWeightPreset
 import com.android.bilix.app.core.theme.AppFontSizePreset
 import com.android.bilix.app.core.ui.components.AppTagChipSize
 import com.android.bilix.app.core.theme.AppUiScalePreset
-import com.android.bilix.app.core.theme.AndroidNativeVariant
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.normalizeThemeColorIndex
 import com.android.bilix.app.core.theme.resolveColorContrastPreference
 import com.android.bilix.app.core.theme.resolveColorSpecPreference
-import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.theme.resolvePaletteStylePreference
 import com.android.bilix.app.data.model.response.LiveFavoriteTagEntry
 import com.android.bilix.app.feature.settings.share.SettingsShareApplyResult
@@ -131,7 +127,7 @@ internal fun normalizeLongPressSpeedHintAlpha(value: Float): Float =
     else value.coerceIn(LONG_PRESS_SPEED_HINT_ALPHA_MIN, LONG_PRESS_SPEED_HINT_ALPHA_MAX)
 
 enum class HomeHeaderBlurMode(val value: Int, val label: String) {
-    FOLLOW_PRESET(0, "跟随预设"),
+    FOLLOW_PRESET(0, "开启"),
     ALWAYS_ON(1, "始终开启"),
     ALWAYS_OFF(2, "始终关闭");
 
@@ -582,7 +578,6 @@ data class AppThemeSettings(
     val globalScreenshotShareOverlayEnabled: Boolean = true,
     val appIconStyle: AppIconStyle = AppIconStyle.AUTO,
     val appLineIconColor: Int? = null,
-    val appListItemStyle: AppListItemStyle = AppListItemStyle.AUTO,
     val singleChoicePresentation: AppSingleChoicePresentation =
         AppSingleChoicePresentation.WINDOW_POPUP,
     val settingsIconGlyphs: SettingsIconGlyphs = SettingsIconGlyphs.PHOSPHOR,
@@ -747,14 +742,6 @@ internal fun resolveHomeHeaderCollapseModeForSearch(
     collapseSearch: Boolean
 ): HomeHeaderCollapseMode {
     return resolveHomeHeaderCollapseModeForTopBarHide(collapseSearch)
-}
-
-internal fun resolveUiPresetPreferenceValue(rawValue: Int?): UiPreset {
-    return UiPreset.fromValue(rawValue ?: UiPreset.MD3.value)
-}
-
-internal fun resolveAndroidNativeVariantPreferenceValue(rawValue: Int?): AndroidNativeVariant {
-    return AndroidNativeVariant.fromValue(rawValue ?: AndroidNativeVariant.MATERIAL3.value)
 }
 
 enum class DanmakuPanelWidthMode(val value: Int, val label: String, val widthFraction: Float) {
@@ -1406,7 +1393,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_APP_ICON_STYLE = stringPreferencesKey("app_icon_style")
     private val KEY_SETTINGS_ICON_GLYPHS = stringPreferencesKey("settings_icon_glyphs")
     private val KEY_APP_LINE_ICON_COLOR = intPreferencesKey("app_line_icon_color")
-    private val KEY_APP_LIST_ITEM_STYLE = stringPreferencesKey("app_list_item_style")
     // 底部栏样式 (true=悬浮, false=贴底)
     private val KEY_BOTTOM_BAR_FLOATING = booleanPreferencesKey("bottom_bar_floating")
     private val KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED =
@@ -2541,7 +2527,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             appIconStyle = resolveAppIconStylePreference(preferences[KEY_APP_ICON_STYLE]),
             settingsIconGlyphs = SettingsIconGlyphs.fromStorageValue(preferences[KEY_SETTINGS_ICON_GLYPHS]),
             appLineIconColor = preferences[KEY_APP_LINE_ICON_COLOR],
-            appListItemStyle = resolveAppListItemStylePreference(preferences[KEY_APP_LIST_ITEM_STYLE]),
             themeSwitchTransitionStyle = com.android.bilix.app.core.theme.ThemeSwitchTransitionStyle.fromStorageValue(
                 preferences[KEY_THEME_SWITCH_TRANSITION_STYLE]
             )
@@ -2683,14 +2668,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    suspend fun setAppListItemStyle(context: Context, style: AppListItemStyle) {
-        editSettingsAndCommitPrefs(
-            context, "theme_cache",
-            editSettings = { this[KEY_APP_LIST_ITEM_STYLE] = style.name },
-            editPrefs = { putString("app_list_item_style", style.name) },
-        )
-    }
-
     suspend fun setSingleChoicePresentation(
         context: Context,
         presentation: AppSingleChoicePresentation,
@@ -2709,11 +2686,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getAppIconStyle(context: Context): Flow<AppIconStyle> =
         context.settingsDataStore.data.map { preferences ->
             resolveAppIconStylePreference(preferences[KEY_APP_ICON_STYLE])
-        }
-
-    fun getAppListItemStyle(context: Context): Flow<AppListItemStyle> =
-        context.settingsDataStore.data.map { preferences ->
-            resolveAppListItemStylePreference(preferences[KEY_APP_LIST_ITEM_STYLE])
         }
 
     fun getSingleChoicePresentation(context: Context): Flow<AppSingleChoicePresentation> =
@@ -9553,7 +9525,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             IntShareablePreferenceDefinition(KEY_APP_ICON_APPEARANCE, SettingsShareSection.APPEARANCE),
             StringShareablePreferenceDefinition(KEY_APP_ICON_STYLE, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_APP_LINE_ICON_COLOR, SettingsShareSection.APPEARANCE),
-            StringShareablePreferenceDefinition(KEY_APP_LIST_ITEM_STYLE, SettingsShareSection.APPEARANCE),
             BooleanShareablePreferenceDefinition(KEY_BOTTOM_BAR_FLOATING, SettingsShareSection.APPEARANCE),
             StringShareablePreferenceDefinition(
                 com.android.bilix.app.core.store.navigation.phoneDockPlacementPreferencesKey,
@@ -10059,7 +10030,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             imported(KEY_DARK_SCHEDULE_END, 7 * 60)?.let { putInt("dark_theme_schedule_end_minute", it) }
             imported(KEY_APP_LANGUAGE, AppLanguage.FOLLOW_SYSTEM.value)?.let { putInt("app_language", it) }
             imported(KEY_APP_ICON_STYLE, resolveAppIconStylePreference(null).name)?.let { putString("app_icon_style", it) }
-            imported(KEY_APP_LIST_ITEM_STYLE, resolveAppListItemStylePreference(null).name)?.let { putString("app_list_item_style", it) }
             imported(KEY_SETTINGS_ICON_GLYPHS, SettingsIconGlyphs.fromStorageValue(null).name)?.let { putString(KEY_SETTINGS_ICON_GLYPHS.name, it) }
         }.apply()
         imported(KEY_DATA_SAVER_MODE, DataSaverMode.MOBILE_ONLY.value)?.let {

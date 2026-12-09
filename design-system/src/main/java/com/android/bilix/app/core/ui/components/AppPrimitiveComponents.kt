@@ -78,7 +78,6 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabPosition
 import androidx.compose.material3.TabRow
@@ -1407,48 +1406,3 @@ fun AppTab(
     interactionSource = interactionSource,
     content = content,
 )
-
-@Composable
-fun AppSuggestionChip(
-    onClick: () -> Unit,
-    label: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    icon: @Composable (() -> Unit)? = null,
-    shape: Shape = SuggestionChipDefaults.shape,
-    colors: ChipColors = SuggestionChipDefaults.suggestionChipColors(),
-    elevation: ChipElevation? = SuggestionChipDefaults.suggestionChipElevation(),
-    border: BorderStroke? = SuggestionChipDefaults.suggestionChipBorder(enabled),
-    horizontalArrangement: Arrangement.Horizontal = SuggestionChipDefaults.horizontalArrangement(),
-    contentPadding: PaddingValues = SuggestionChipDefaults.ContentPadding,
-    interactionSource: MutableInteractionSource? = null,
-): Unit = AppExactTouchTargets {
-    val feedbackClick = appActionWithFeedback(onClick)
-    ProvideAppElasticFeedback(enabled = enabled) {
-        if (com.android.bilix.app.core.ui.rememberAppThemeRenderer() == com.android.bilix.app.core.ui.AppThemeRenderer.LIQUID_GLASS) {
-            com.android.bilix.app.core.ui.renderer.glass.AppGlassFilterChip(
-                selected = false,
-                onClick = feedbackClick,
-                label = label,
-                modifier = modifier,
-                enabled = enabled,
-                leadingIcon = icon,
-                trailingIcon = null,
-                shape = shape,
-                contentPadding = contentPadding,
-                interactionSource = interactionSource,
-            )
-            return@ProvideAppElasticFeedback
-        }
-        AppMiuixChip(
-            onClick = feedbackClick,
-            selected = false,
-            enabled = enabled,
-            modifier = modifier.appElasticPress(enabled = enabled, highlightShape = shape),
-            leadingIcon = icon,
-            trailingIcon = null,
-            interactionSource = interactionSource,
-            label = label,
-        )
-    }
-}

@@ -26,6 +26,8 @@ import com.android.bilix.app.core.ui.resolveFilledButtonContainerColor
 import com.android.bilix.app.core.ui.resolveFilledButtonContentColor
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.appGentleActionClickable
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppEmptyState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppCircularProgressIndicator
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
@@ -4283,14 +4285,12 @@ private fun ProfileSpaceListRow(title: String, subtitle: String, imageUrl: Strin
 
 @Composable
 private fun ProfileSpaceEmpty(text: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(48.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        AppText(text = text, style = MaterialTheme.typography.bodyMedium, color = AppContentColors.secondaryText())
-    }
+    AppEmptyState(
+        title = text,
+        modifier = Modifier.fillMaxWidth(),
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+    )
 }
 
 @Composable

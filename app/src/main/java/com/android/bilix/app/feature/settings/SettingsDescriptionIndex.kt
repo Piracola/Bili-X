@@ -24,7 +24,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "appearance.app_font_weight_preset" to "统一调整全部文字的粗细",
     "appearance.app_icon_style" to "彩色底图或单色图标，全局生效",
     SETTINGS_ICON_GLYPHS_SETTING_ID to "在设置页面切换 Phosphor 和原版图标",
-    "appearance.app_list_item_style" to "统一圆角条目，或跟随当前界面预设",
     "appearance.theme_switch_transition_style" to "切换主题或液态玻璃时的过渡方式，支持径向揭示、柔和淡入或立即切换",
     "appearance.app_ui_scale_preset" to "整体放大或缩小列表、卡片和按钮",
     "appearance.common_list_header_collapse_mode" to "搜索、收藏、历史、稍后再看、我的点赞顶栏保持展开，与首页设置独立；搜索、收藏、历史、稍后再看、我的点赞向下浏览时折叠顶栏，反向上滑时恢复；搜索、收藏、历史、稍后再看、我的点赞向下浏览时折叠顶栏，仅回到顶部时恢复",

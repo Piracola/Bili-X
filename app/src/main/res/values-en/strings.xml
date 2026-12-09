@@ -796,8 +796,6 @@
     <string name="appearance_refresh_rate_summary">Fixing the refresh rate prevents LTPO screens from adjusting automatically and may use more battery.</string>
     <string name="appearance_liquid_glass_summary">Master switch for liquid glass. When enabled, the dock, top bar, player and popups all use liquid glass.</string>
     <string name="appearance_liquid_glass_unsupported">Liquid Glass is not supported on this Android version.</string>
-    <string name="appearance_list_item_style_title">List item style</string>
-    <string name="appearance_list_item_style_summary">Use rounded list items throughout or follow the current interface preset.</string>
     <string name="appearance_icon_style_title">Icon style</string>
     <string name="appearance_icon_style_summary">Choose soft or vivid color, themed containers, or monochrome line icons across Settings.</string>
     <string name="appearance_settings_icon_glyphs_title">Settings icon glyphs</string>
@@ -825,9 +823,7 @@
     <string name="appearance_advanced_palette_title">Advanced colors</string>
 
     <!-- Appearance options -->
-    <string name="appearance_option_follow_preset">Follow preset</string>
-    <string name="appearance_option_custom_list_items">Custom items</string>
-    <string name="appearance_option_native_components">Native components</string>
+    <string name="appearance_option_default">Default</string>
     <string name="appearance_option_soft_colorful">Soft colors</string>
     <string name="appearance_option_vivid_colorful">Vivid colors</string>
     <string name="appearance_option_theme_container">Themed containers</string>
