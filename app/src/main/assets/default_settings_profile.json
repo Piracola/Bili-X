@@ -56,7 +56,6 @@
       "hw_decode": true,
       "playback_completion_behavior": 1,
       "default_playback_speed": 1.0,
-      "remember_last_playback_speed": false,
       "wifi_default_quality": 80,
       "mobile_default_quality": 64,
       "auto_highest_quality": false,

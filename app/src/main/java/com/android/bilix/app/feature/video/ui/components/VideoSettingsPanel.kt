@@ -60,7 +60,6 @@ import com.android.bilix.app.core.ui.rememberAppDownloadIcon
 import com.android.bilix.app.core.ui.rememberAppFlipHorizontalIcon
 import com.android.bilix.app.core.ui.rememberAppFlipVerticalIcon
 import com.android.bilix.app.core.ui.rememberAppGestureTapIcon
-import com.android.bilix.app.core.ui.rememberAppSettingsIcon
 import com.android.bilix.app.core.ui.rememberAppMusicIcon
 import com.android.bilix.app.core.ui.rememberAppQualityIcon
 import com.android.bilix.app.core.ui.rememberAppSpeedIcon
@@ -68,7 +67,6 @@ import com.android.bilix.app.core.ui.components.PlaybackSpeedPreferenceControl
 import com.android.bilix.app.core.ui.components.LongPressSpeedPreferenceControl
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppSwitchPreference
-import com.android.bilix.app.core.ui.components.formatPlaybackSpeed
 import com.android.bilix.app.data.model.response.AiAudioInfo
 import com.android.bilix.app.plugin.sdk.CdnLineDiagnostic
 import com.android.bilix.app.feature.anime4k.Anime4KBypassReason
@@ -442,10 +440,6 @@ internal fun VideoSettingsPanel(
         .getDefaultPlaybackSpeed(context)
         .collectAsStateWithLifecycle(initialValue = 1.0f
         )
-    val rememberLastPlaybackSpeed by com.android.bilix.app.core.store.SettingsManager
-        .getRememberLastPlaybackSpeed(context)
-        .collectAsStateWithLifecycle(initialValue = false
-        )
     val progressPeakDanmakuEnabled by com.android.bilix.app.core.store.SettingsManager
         .getProgressPeakDanmakuEnabled(context)
         .collectAsStateWithLifecycle(initialValue = false
@@ -462,7 +456,6 @@ internal fun VideoSettingsPanel(
     val codecIcon = rememberAppCodecIcon()
     val speedIcon = rememberAppSpeedIcon()
     val gestureTapIcon = rememberAppGestureTapIcon()
-    val settingsIcon = rememberAppSettingsIcon()
 
     val canOpenAudioDialog = onPlayerVolumeChange != null ||
         onAudioEffectPresetChange != null ||
@@ -1294,25 +1287,6 @@ internal fun VideoSettingsPanel(
 
             groups.item {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    VideoSettingsSwitchRow(
-                        icon = settingsIcon,
-                        title = "记忆上次播放速度",
-                        subtitle = if (rememberLastPlaybackSpeed) {
-                            "已开启记忆上次速度（当前优先）"
-                        } else {
-                            "当前默认 ${formatPlaybackSpeed(defaultPlaybackSpeed)}"
-                        },
-                        checked = rememberLastPlaybackSpeed,
-                        onCheckedChange = { checked ->
-                            scope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setRememberLastPlaybackSpeed(context, checked)
-                            }
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
-
                     PlaybackSpeedPreferenceControl(
                         currentSpeed = defaultPlaybackSpeed,
                         options = remember(playbackSpeedOptions, defaultPlaybackSpeed) {

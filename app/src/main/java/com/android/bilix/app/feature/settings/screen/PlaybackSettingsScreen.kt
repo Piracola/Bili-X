@@ -565,7 +565,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                                     }
                                 },
                                 title = "默认播放速度",
-                                subtitle = "新视频使用此倍速；“记住上次倍速”优先",
+                                subtitle = "新视频使用此倍速",
                                 modifier = Modifier.fillMaxWidth()
                             )
                             AppPreferenceDivider()
