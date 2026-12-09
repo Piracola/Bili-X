@@ -3,7 +3,7 @@ package com.android.bilix.app.core.player.waveform
 import androidx.media3.common.C
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.test.Test
+import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.runner.RunWith
