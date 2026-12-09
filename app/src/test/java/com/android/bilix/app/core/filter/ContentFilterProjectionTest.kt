@@ -67,13 +67,38 @@ class ContentFilterProjectionTest {
     @Test
     fun nullRulesFallBackToUnfilteredSnapshotSoAiRepliesAreNotFolded() = runTest {
         val source = MutableStateFlow(listOf("AI 回复", "普通回复"))
+        var observed: ContentFilterSnapshot? = null
         val displayed = source.contentFiltered(
             scope = backgroundScope,
             rules = flowOf(null as ContentFilterSnapshot?),
             dispatcher = UnconfinedTestDispatcher(testScheduler),
-        ) { items, snapshot -> if (snapshot.hideAiReplies) items.filterNot { it == "AI 回复" } else items }
+        ) { items, snapshot ->
+            observed = snapshot
+            if (snapshot.hideAiReplies) items.filterNot { it == "AI 回复" } else items
+        }
         runCurrent()
+        assertNotNull(observed)
+        assertFalse(observed!!.hideAiReplies)
         assertEquals(listOf("AI 回复", "普通回复"), displayed.value)
+    }
+
+    @Test
+    fun defaultRulesPathStillProjectsBeforeRulesAreLoaded() = runTest {
+        // 不传 rules，走生产默认 ContentFilterRules.current（启动态为 null），这正是被修的默认路径。
+        ContentFilterDispatcher.projection = UnconfinedTestDispatcher(testScheduler)
+        try {
+            val source = MutableStateFlow(listOf("内容"))
+            var observed: ContentFilterSnapshot? = null
+            val displayed = source.contentFiltered(backgroundScope) { items, snapshot ->
+                observed = snapshot
+                items.map { "$it 已投影" }
+            }
+            runCurrent()
+            assertNotNull(observed)
+            assertEquals(listOf("内容 已投影"), displayed.value)
+        } finally {
+            ContentFilterDispatcher.projection = Dispatchers.Default
+        }
     }
 
     @Test
@@ -81,9 +106,9 @@ class ContentFilterProjectionTest {
         ContentFilterDispatcher.projection = UnconfinedTestDispatcher(testScheduler)
         try {
             val source = MutableStateFlow(listOf("内容"))
-            val displayed = source.contentFiltered(backgroundScope, flowOf(null as ContentFilterSnapshot?)) { items, _ -> items }
+            val displayed = source.contentFiltered(backgroundScope, flowOf(null as ContentFilterSnapshot?)) { items, _ -> items.map { "$it 已投影" } }
             runCurrent()
-            assertEquals(listOf("内容"), displayed.value)
+            assertEquals(listOf("内容 已投影"), displayed.value)
         } finally {
             ContentFilterDispatcher.projection = Dispatchers.Default
         }
