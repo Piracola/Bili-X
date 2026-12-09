@@ -1,5 +1,6 @@
 package com.android.bilix.app.testutil
 
+import com.android.bilix.app.core.lifecycle.BackgroundManager
 import com.android.bilix.app.feature.video.player.MiniPlayerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
@@ -13,6 +14,7 @@ import kotlinx.coroutines.cancel
  */
 internal fun releaseMiniPlayerManagerForTest() {
     val manager = MiniPlayerManager.getInstanceOrNull() ?: return
+    BackgroundManager.removeListener(manager)
     MiniPlayerManager::class.java
         .getDeclaredField("scope")
         .apply { isAccessible = true }

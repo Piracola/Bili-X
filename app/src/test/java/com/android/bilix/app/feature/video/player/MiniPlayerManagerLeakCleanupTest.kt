@@ -215,6 +215,9 @@ class MiniPlayerManagerLeakCleanupTest {
 
             verify(exactly = 1) { mediaSession.release() }
         } finally {
+            // dismiss 不会取消 manager 的 Main scope；不 release，init 里订阅 DataStore 的收集器
+            // 会在 resetMain 之后继续往主线程派发，污染同一 JVM 里的后续测试类。
+            manager.release()
             BackgroundManager.removeListener(manager)
         }
     }
