@@ -1045,6 +1045,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             modifier = Modifier.size(20.dp)
                         )
                     }
+                    AppPreferenceDivider()
                 }
                 SettingsItemAnchor("playback.audio_mode_auto_pip_enabled") {
                     AppSwitchPreference(
