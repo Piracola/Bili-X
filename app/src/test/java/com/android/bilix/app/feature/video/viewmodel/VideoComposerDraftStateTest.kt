@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.viewModelScope
@@ -461,7 +463,7 @@ class VideoComposerDraftStateTest {
 
     private suspend fun withVideoViewModel(block: suspend (VideoPlaybackViewModel) -> Unit) {
         mockkObject(SettingsManager, CommentRepository)
-        val application = mockk<Application>(relaxed = true)
+        val application = relaxedApplication()
         every { application.applicationContext } returns application
         every { SettingsManager.getPlaybackCdnPreference(application) } returns flowOf("base_url")
         coEvery { CommentRepository.getEmotePackages() } returns Result.success(emptyList())

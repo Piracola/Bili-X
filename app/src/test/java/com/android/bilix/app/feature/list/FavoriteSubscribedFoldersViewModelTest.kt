@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.list
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import androidx.lifecycle.ViewModelStore
 import com.android.bilix.app.core.store.AccountSessionIdentity
@@ -47,7 +49,7 @@ class FavoriteSubscribedFoldersViewModelTest {
         mockkObject(TokenManager, FavoriteRepository, ActionRepository, SettingsManager)
         every { TokenManager.accountIdentity } returns identities
         coEvery { SettingsManager.setCollectionSubscription(any(), any(), any()) } returns Unit
-        viewModel = FavoriteViewModel(mockk<Application>(relaxed = true))
+        viewModel = FavoriteViewModel(relaxedApplication())
         store.put("favorites", viewModel)
     }
 
@@ -354,7 +356,7 @@ class FavoriteSubscribedFoldersViewModelTest {
     fun `search cancellation and source page resubscription stay synchronized`() = runTest(dispatcher) {
         val folder = subscribedFolder()
         val key = resolveSubscribedFavoriteFolderKey(folder)
-        val searchViewModel = FavoriteViewModel(mockk<Application>(relaxed = true))
+        val searchViewModel = FavoriteViewModel(relaxedApplication())
         store.put("search", searchViewModel)
         coEvery { FavoriteRepository.getCollectedFavFolders(101L, 1, 20, "web") } returns
             Result.success(page(listOf(folder), 1))

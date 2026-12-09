@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
@@ -203,7 +205,7 @@ class VideoPlaybackViewModelPluginSessionTest {
         every { AnalyticsHelper.collectionEnabled } returns MutableStateFlow(false)
         every { CdnTransferRuntime.enabled } returns false
         every { CdnTransferRuntime.enabledFlow } returns MutableStateFlow(false)
-        val application = mockk<Application>(relaxed = true)
+        val application = relaxedApplication()
         every { application.applicationContext } returns application
         every { SettingsManager.getPlaybackCdnPreference(application) } returns flowOf("base_url")
         val definition = Definition()

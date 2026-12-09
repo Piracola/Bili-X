@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.android.bilix.app.core.store.SettingsManager
@@ -26,7 +28,7 @@ class VideoPlaybackSnapshotTest {
     fun delayedPartSnapshotsCannotDrivePlaybackAfterAnotherPartIsCommitted() {
         Dispatchers.setMain(StandardTestDispatcher())
         mockkObject(SettingsManager)
-        val application = mockk<Application>(relaxed = true)
+        val application = relaxedApplication()
         every { application.applicationContext } returns application
         every { SettingsManager.getPlaybackCdnPreference(application) } returns flowOf("base_url")
         val owner = VideoPlaybackViewModel(application)

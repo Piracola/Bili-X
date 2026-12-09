@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.dynamic
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import android.content.SharedPreferences
 import androidx.lifecycle.viewModelScope
@@ -1132,7 +1134,7 @@ class DynamicCommentSendViewModelTest {
         val preferences = mockk<SharedPreferences>(relaxed = true)
         every { preferences.getString(any(), any()) } answers { secondArg<String?>() }
         every { preferences.getStringSet(any(), any()) } answers { secondArg<Set<String>?>() }
-        val application = mockk<Application>(relaxed = true)
+        val application = relaxedApplication()
         every { application.applicationContext } returns application
         every { application.getSharedPreferences(any(), any()) } returns preferences
         val owner = DynamicViewModel(application)
