@@ -1191,7 +1191,6 @@ private fun VideoPlayerSectionContent(
     val centerSwipeToFullscreenEnabled = playerInteractionSettings.centerSwipeToFullscreenEnabled
     val slideVolumeBrightnessEnabled = playerInteractionSettings.slideVolumeBrightnessEnabled
     val setSystemBrightnessEnabled = playerInteractionSettings.setSystemBrightnessEnabled
-    val pipNoDanmakuEnabled = playerInteractionSettings.pipNoDanmakuEnabled
     val seekForwardSeconds = playerInteractionSettings.seekForwardSeconds
     val seekBackwardSeconds = playerInteractionSettings.seekBackwardSeconds
     val fullscreenSwipeSeekEnabled = playerInteractionSettings.fullscreenSwipeSeekEnabled
@@ -4866,7 +4865,6 @@ private fun VideoPlayerSectionContent(
                 isInPipMode = isInPipMode,
                 danmakuEnabled = danmakuEnabled,
                 isPortraitFullscreen = isPortraitFullscreen,
-                pipNoDanmakuEnabled = pipNoDanmakuEnabled,
                 hostLifecycleStarted = hostLifecycleStarted,
             )
         val hdrPresentation = rememberVideoHdrPresentationEffect(
@@ -4888,7 +4886,7 @@ private fun VideoPlayerSectionContent(
         val keepDanmakuLayer = shouldKeepVideoPlayerDanmakuHost(
             danmakuHostActive = danmakuHostActive,
             isPortraitFullscreen = isPortraitFullscreen
-        ) && danmakuEnabled && !(isInPipMode && pipNoDanmakuEnabled)
+        ) && danmakuEnabled && !isInPipMode
         if (keepDanmakuLayer) {
             // Portrait fullscreen owns a separate pager host. Inline/landscape layers keep
             // video-relative geometry, especially authored advanced/BAS coordinates.

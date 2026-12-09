@@ -1142,11 +1142,8 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
             }
 
             miniPlayerPreferenceGroup(PlaybackMiniPlayerGroup.PICTURE_IN_PICTURE) {
-                val pipNoDanmakuEnabled = playerConfiguration.pipNoDanmakuEnabled
                 val audioModeAutoPipToggleEnabled =
                     SettingsManager.shouldEnableAudioModeAutoPipToggle(miniPlayerMode) && backgroundPlaybackEnabled
-                val pipDanmakuToggleEnabled =
-                    backgroundPlaybackEnabled && miniPlayerMode != SettingsManager.MiniPlayerMode.OFF
 
                 if (modeControlsEnabled && miniPlayerMode.supportsSystemPip && pipPermissionGranted == false) {
                     AppPreferenceDivider()
@@ -1184,33 +1181,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         )
                     }
                 }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.pip_no_danmaku_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.PIP_DANMAKU),
-                        title = playbackSettingTitle("playback.pip_no_danmaku_enabled"),
-                        subtitle = if (!backgroundPlaybackEnabled) {
-                            "需先开启后台播放"
-                        } else if (miniPlayerMode != com.android.bilix.app.core.store.SettingsManager.MiniPlayerMode.OFF) {
-                            if (pipNoDanmakuEnabled) "小窗和画中画中不显示弹幕" else "小窗和画中画中显示弹幕"
-                        } else {
-                            "选择小窗或画中画模式后生效"
-                        },
-                        checked = pipNoDanmakuEnabled,
-                        enabled = pipDanmakuToggleEnabled,
-                        onCheckedChange = {
-                            if (!pipDanmakuToggleEnabled) {
-                                return@AppSwitchPreference
-                            }
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setPipNoDanmakuEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                AppPreferenceDivider()
                 SettingsItemAnchor("playback.audio_mode_auto_pip_enabled") {
                     AppSwitchPreference(
                         icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_MODE_PIP),
@@ -2523,7 +2493,6 @@ internal enum class PlaybackMiniPlayerGroup(
     ),
     PICTURE_IN_PICTURE(
         AppPreferenceGroupSegment.LAST,
-        "playback.pip_no_danmaku_enabled",
         "playback.audio_mode_auto_pip_enabled",
     );
 

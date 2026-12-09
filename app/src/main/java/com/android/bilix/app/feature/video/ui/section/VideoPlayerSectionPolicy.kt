@@ -526,12 +526,11 @@ internal fun shouldShowDanmakuLayers(
     isInPipMode: Boolean,
     danmakuEnabled: Boolean,
     isPortraitFullscreen: Boolean,
-    pipNoDanmakuEnabled: Boolean,
     hostLifecycleStarted: Boolean
 ): Boolean {
     if (!hostLifecycleStarted) return false
     if (!danmakuEnabled || isPortraitFullscreen) return false
-    if (isInPipMode && pipNoDanmakuEnabled) return false
+    if (isInPipMode) return false
     return true
 }
 

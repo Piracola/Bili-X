@@ -540,9 +540,6 @@ private fun LiveRoomScreen(
     val liveDanmakuEnabledPreference by remember(context) {
         SettingsManager.getLiveDanmakuEnabled(context)
     }.collectAsStateWithLifecycle(initialValue = true)
-    val pipNoDanmaku by remember(context) {
-        SettingsManager.getPipNoDanmakuEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = false)
 
     // 先请求目标方向，布局按真实窗口方向提交；竖向直播与窗口内全屏保持各自策略。
     fun toggleFullscreen() {
@@ -1407,36 +1404,33 @@ private fun LiveRoomScreen(
 
             val successState = uiState as? LivePlayerState.Success
             val liveDanmakuLayerEnabled =
-                !(pipPresentation && pipNoDanmaku) &&
+                !pipPresentation &&
                 shouldRenderLiveDanmakuOverlayForAudioOnly(
                     isDanmakuEnabled = successState?.isDanmakuEnabled == true,
                     isAudioOnly = isLiveAudioOnly,
                 )
             val showLiveDanmakuOverlay =
                 liveLayoutMode != LiveRoomLayoutMode.PortraitVerticalOverlay || isFullscreen || pipPresentation
-            val liveDanmakuInPip = pipPresentation
             if (liveDanmakuLayerEnabled && sharedSurfaceVisible) {
-                val liveDanmakuActive = showLiveDanmakuOverlay && (
-                    (liveDanmakuVisualWorkActive && !miniPlayerManager.isMiniMode) ||
-                        (liveDanmakuInPip && !pipNoDanmaku)
-                    )
+                val liveDanmakuActive = showLiveDanmakuOverlay &&
+                    liveDanmakuVisualWorkActive && !miniPlayerManager.isMiniMode
                 val useIndependentLiveDanmakuSurface = shouldUseIndependentDanmakuSurface(
                     useTextureVideoSurface = useTextureSurfaceForLivePlayer,
                     anime4kActive = false,
                     capturePlayerPage = captureLivePlayerPage,
-                    isInPipMode = liveDanmakuInPip,
+                    isInPipMode = pipPresentation,
                 )
                 val liveDanmakuTargetFrameRateHz = rememberPlayerDanmakuTargetFrameRateHz(
                     player = exoPlayer,
                     isPlaying = isPlaying && liveDanmakuActive,
                 )
-                // 隐藏时保留渲染器并暂停，恢复后跟随直播时间；画中画沿用弹幕显示偏好。
+                // 隐藏时保留渲染器并暂停，恢复后跟随直播时间；画中画内固定不渲染弹幕。
                 LiveDanmakuOverlay(
                     danmakuFlow = viewModel.danmakuFlow,
                     sessionKey = "$siteId:$roomId",
                     active = liveDanmakuActive,
                     interactionEnabled = liveDanmakuInteractionEnabled && liveVisualWorkActive &&
-                        !liveDanmakuInPip && !miniPlayerManager.isMiniMode,
+                        !pipPresentation && !miniPlayerManager.isMiniMode,
                     onCaptureReady = { captureLiveDanmakuTap = it },
                     onUserClick = onUserClick,
                     onReport = { item ->
