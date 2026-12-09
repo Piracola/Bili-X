@@ -18,61 +18,19 @@ enum class AndroidNativeVariant(val value: Int, val label: String) {
     MIUIX(1, "Miuix");
 
     companion object {
-        private const val LEGACY_REMOVED_VARIANT_VALUE = 2
-
         fun fromValue(value: Int): AndroidNativeVariant = fromValueOrNull(value) ?: MIUIX
 
-        /** 历史已移除的变体值 2 仍保留其原有映射为 MATERIAL3。 */
-        fun fromValueOrNull(value: Int): AndroidNativeVariant? {
-            if (value == LEGACY_REMOVED_VARIANT_VALUE) return MATERIAL3
-            return entries.find { it.value == value }
-        }
+        fun fromValueOrNull(value: Int): AndroidNativeVariant? = entries.find { it.value == value }
     }
 }
 
 /**
- * 运行时主题选择（两值模型）：仅保留 MIUIX / MATERIAL3。
- * 历史 iOS 值在迁移边界（fromLegacyValues / resolveUiStyle）解析为 MIUIX，
- * 不再进入运行时。
+ * 运行时主题（两值）：MIUIX / MATERIAL3。
+ * 主题选择入口已撤掉，设置层把运行时取值固定为 MIUIX；MATERIAL3 只剩播放器通用菜单等显式分支。
  */
 enum class AppUiStyle {
     MATERIAL3,
-    MIUIX;
-
-    companion object {
-        /**
-         * 按迁移表解析历史旧键：全量缺失使用新用户默认的 Miuix；
-         * 历史 iOS 或非法组合迁移为 MIUIX；
-         * 仅 MD3 + 合法变体保留有效选择。
-         */
-        fun fromLegacyValues(
-            rawUiPreset: Int?,
-            rawAndroidNativeVariant: Int?
-        ): AppUiStyle {
-            val uiPreset = rawUiPreset?.let(UiPreset::fromValueOrNull)
-            val androidNativeVariant = rawAndroidNativeVariant?.let(
-                AndroidNativeVariant::fromValueOrNull
-            )
-            return when {
-                rawUiPreset == null && rawAndroidNativeVariant == null -> AppUiStyle.MIUIX
-                // 非法或历史 iOS 组合保留旧用户的 MIUIX 兼容行为。
-                uiPreset == null || androidNativeVariant == null -> AppUiStyle.MIUIX
-                else -> resolveUiStyle(uiPreset, androidNativeVariant)
-            }
-        }
-    }
-}
-
-fun resolveUiStyle(
-    uiPreset: UiPreset,
-    androidNativeVariant: AndroidNativeVariant
-): AppUiStyle = when (uiPreset) {
-    // 单向迁移：历史 iOS 值不再产生 iOS 运行时选择，统一迁移为默认主题 MIUIX。
-    UiPreset.IOS -> AppUiStyle.MIUIX
-    UiPreset.MD3 -> when (androidNativeVariant) {
-        AndroidNativeVariant.MATERIAL3 -> AppUiStyle.MATERIAL3
-        AndroidNativeVariant.MIUIX -> AppUiStyle.MIUIX
-    }
+    MIUIX,
 }
 
 /** 两值运行时主题 Local。 */

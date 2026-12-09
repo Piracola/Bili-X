@@ -307,7 +307,6 @@ open class VideoActivity : FragmentActivity() {
                 appFontFileName = themeSettings.appFontFileName,
                 appIconStyle = themeSettings.appIconStyle,
                 appLineIconColor = themeSettings.appLineIconColor,
-                appListItemStyle = themeSettings.appListItemStyle,
                 liquidGlassEnabled = liquidGlassEnabled,
                 themeTransitionEnabled = uiEntranceAnimationEnabled,
             ) {
