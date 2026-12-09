@@ -157,13 +157,6 @@ internal fun resolveHomeTopEdgeControlGap(
 internal fun shouldUseUnifiedHomeTopPanel(uiPreset: UiPreset = UiPreset.IOS): Boolean =
     shouldUseUnifiedHomeTopPanel(legacyHomeChromePolicy(uiPreset))
 
-internal fun shouldUseDetachedHomeTopTabDock(
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): Boolean = shouldUseDetachedHomeTopTabDock(
-    legacyHomeChromePolicy(uiPreset, androidNativeVariant).tabPresentation,
-)
-
 internal fun resolveHomeTopUnifiedPanelHorizontalPadding(uiPreset: UiPreset = UiPreset.IOS): Dp =
     resolveHomeTopUnifiedPanelHorizontalPadding(legacyHomeChromePolicy(uiPreset))
 
@@ -263,35 +256,6 @@ internal fun resolveHomeTopContinuousSlabRenderMode(
     renderMode: HomeTopChromeRenderMode,
     uiPreset: UiPreset,
 ): HomeTopChromeRenderMode = resolveHomeTopContinuousSlabRenderMode(renderMode)
-
-@Suppress("UNUSED_PARAMETER")
-internal fun resolveHomeTopContinuousSlabHeight(
-    statusBarHeight: Dp,
-    searchBarHeight: Dp,
-    tabRowHeight: Dp,
-    renderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    hasVisibleTopContent: Boolean = true,
-): Dp = resolveHomeTopContinuousSlabHeight(
-    statusBarHeight = statusBarHeight,
-    searchBarHeight = searchBarHeight,
-    tabRowHeight = tabRowHeight,
-    renderMode = renderMode,
-    hasVisibleTopContent = hasVisibleTopContent,
-)
-
-internal fun resolveHomeTopContinuousSlabSurfaceColor(
-    baseColor: Color,
-    blurAlpha: Float,
-    uiPreset: UiPreset = UiPreset.IOS,
-    renderMode: HomeTopChromeRenderMode,
-): Color = resolveHomeTopContinuousSlabSurfaceColor(
-    baseColor = baseColor,
-    blurAlpha = blurAlpha,
-    usesNativeContainerTreatment = uiPreset.usesNativeContainerTreatment(),
-    renderMode = renderMode,
-)
 
 internal fun resolveHomeTopPanelChromeRenderMode(
     renderMode: HomeTopChromeRenderMode,

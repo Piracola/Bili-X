@@ -70,7 +70,6 @@ import com.android.bilix.app.core.ui.components.AppModalNavigationDrawer
 import com.android.bilix.app.core.ui.components.AppButton
 import androidx.compose.material3.rememberDrawerState
 import com.android.bilix.app.feature.home.components.MineSideDrawer
-import com.android.bilix.app.feature.home.components.resolveHomeTopLinkedBottomBarAppearance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -981,16 +980,8 @@ internal fun HomeScreen(
     val appThemeConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
     val homeChromeBlurEnabled = isLiquidGlassEnabled || isHeaderBlurEnabled ||
         isBottomBarBlurEnabled || appThemeConfig.progressiveTopBlurEnabled
-    // 渐进模糊没有有效半径、系统不支持或被预算关闭时，不单独录制整个 feed。
-    // 纯色渐隐无需独立的背景源。
-    val progressiveTopBlurNeedsBackdrop =
-        com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur(
-            enabled = appThemeConfig.progressiveTopBlurEnabled && !isHeaderBlurEnabled,
-            hasBackdrop = true,
-            blurRadiusDp = homeLiquidGlassTuning.progressiveBlurRadius,
-        ) && !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
-    val shouldCaptureHomeChromeBackdrop = isLiquidGlassEnabled || isHeaderBlurEnabled ||
-        isBottomBarBlurEnabled || progressiveTopBlurNeedsBackdrop
+    // 顶栏衬底改成无条件磨砂：feed 背景源必须一直存在，不能跟随可关的特效开关。
+    val shouldCaptureHomeChromeBackdrop = true
     val isDataSaverActive = homePerformanceConfig.isDataSaverActive
     val preloadAheadCount = homePerformanceConfig.preloadAheadCount
     val homeWallpaperSelection = com.android.bilix.app.core.ui.wallpaper.LocalHomeWallpaperSelection.current
@@ -1549,8 +1540,9 @@ internal fun HomeScreen(
     )
     val homeBarHideType = homeSettings.homeBarHideType
     val collapseSearchOnScroll = headerCollapseMode.collapseSearch
-    val collapseTabsOnScroll = headerCollapseMode.collapseTabs
-    val isAnyHeaderCollapseEnabled = headerCollapseMode.hasAnyCollapse
+    // 下滑只收起搜索行、分栏始终保留：顶栏折叠模式里的分栏收起不再对首页生效。
+    val collapseTabsOnScroll = false
+    val isAnyHeaderCollapseEnabled = collapseSearchOnScroll
     var appliedHeaderCollapseMode by rememberSaveable {
         mutableStateOf(homeSettings.homeHeaderCollapseMode)
     }
@@ -1829,13 +1821,8 @@ internal fun HomeScreen(
 
     val headerMounted = homeHeaderVisibilityState.currentState || homeHeaderVisibilityState.targetState ||
         !homeHeaderVisibilityState.isIdle
-    val linkedTopBlur = remember(effectiveHomeSettings, topChromePolicy.tabPresentation) {
-        resolveHomeTopLinkedBottomBarAppearance(effectiveHomeSettings, topChromePolicy.tabPresentation).blurEnabled
-    }
-    val headerNeedsBackdrop = headerMounted && (
-        homePerformanceConfig.topBarLiquidGlassEnabled || homePerformanceConfig.homeSearchLiquidGlassEnabled ||
-            isHeaderBlurEnabled || linkedTopBlur || progressiveTopBlurNeedsBackdrop
-        )
+    // 顶栏衬底无条件磨砂：只要顶栏在屏就要有 feed 背景源。
+    val headerNeedsBackdrop = headerMounted
     val drawerMounted = isHomeDrawerEnabled && shouldKeepDrawerBottomBarHidden
     val previewNeedsBackdrop = targetVideoItemState.value != null && homeChromeBlurEnabled &&
         shouldAllowRenderEffectBackedHazeEffect(Build.VERSION.SDK_INT) &&
@@ -1851,8 +1838,11 @@ internal fun HomeScreen(
         (refreshDeltaTipVisibility.currentState || refreshDeltaTipVisibility.targetState)
     val mountHomeChromeBackdrop = shouldCaptureHomeChromeBackdrop || refreshDeltaTipNeedsBackdrop
     val homeChromeRecordingAllowed = LocalChromeBackdropRecordingAllowed.current
+    // 顶栏衬底在低模糊预算时停录：衬底退回不透明底色，优先把帧时间还给 feed；
+    // 抽屉、预览与新增提示的采样保持原有门控，不受影响。
     val recordHomeChromeBackdrop = mountHomeChromeBackdrop && homeChromeRecordingAllowed && (
-        headerNeedsBackdrop || (drawerMounted && isLiquidGlassEnabled) || previewNeedsBackdrop ||
+        (headerNeedsBackdrop && !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()) ||
+            (drawerMounted && isLiquidGlassEnabled) || previewNeedsBackdrop ||
             refreshDeltaTipNeedsBackdrop
         )
     val rasterizeHomeChromeBackdrop by remember(
