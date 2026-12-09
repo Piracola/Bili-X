@@ -21,8 +21,6 @@ internal data class LiveVisualSpec(
     val playerButtonTouchTargetDp: Int,
     val playerButtonVisualSizeDp: Int,
     val playerQualityDialogWidthDp: Int,
-    val emptyStateContainerSizeDp: Int,
-    val emptyStateIconSizeDp: Int,
 )
 
 internal data class LiveChatInputVisualSpec(
@@ -101,8 +99,6 @@ internal fun resolveLiveVisualSpec(
         playerButtonTouchTargetDp = 30,
         playerButtonVisualSizeDp = playerButtonVisualSizeDp,
         playerQualityDialogWidthDp = 280,
-        emptyStateContainerSizeDp = 64,
-        emptyStateIconSizeDp = 28,
     )
 }
 

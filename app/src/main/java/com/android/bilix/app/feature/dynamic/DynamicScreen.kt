@@ -55,6 +55,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import com.android.bilix.app.core.ui.components.AppListItem
 import com.android.bilix.app.core.ui.components.AppRadioButton
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppEmptyState
+import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.feature.dynamic.components.DynamicPublishComposer
@@ -2058,41 +2061,12 @@ private fun DynamicEmptyState(
     subtitle: String,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppSpacingTokens.ExtraLarge),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(AppSpacingTokens.TripleExtraLarge + AppSpacingTokens.Large)
-                .clip(CircleShape)
-                .background(AppSurfaceTokens.surfaceContainerHigh()),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppIcon(
-                imageVector = rememberAppDynamicIcon(),
-                contentDescription = null,
-                modifier = Modifier.size(AppSpacingTokens.DoubleExtraLarge),
-                tint = AppContentColors.accent(),
-            )
-        }
-        Spacer(modifier = Modifier.height(AppSpacingTokens.Large))
-        AppText(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(modifier = Modifier.height(AppSpacingTokens.ExtraSmall))
-        AppText(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            color = AppSurfaceTokens.onSurfaceVariantActions(),
-        )
-    }
+    AppEmptyState(
+        title = title,
+        message = subtitle,
+        modifier = modifier,
+        iconOverride = rememberAppDynamicIcon(),
+    )
 }
 
 @Composable
@@ -2346,17 +2320,14 @@ private fun ErrorOverlay(
     modifier: Modifier = Modifier
 ) {
     if (shouldShowDynamicErrorOverlay(error = error, activeItemsCount = activeItemsCount)) {
-        Column(
+        AppErrorState(
+            title = error.orEmpty(),
             modifier = modifier,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            AppText(error.orEmpty(), color = AppContentColors.error())
-            Spacer(modifier = Modifier.height(AppSpacingTokens.Large))
-            if (error?.contains("未登录") == true) {
-                AppPrimaryButton(text = "去登录", onClick = onLoginClick)
+            primaryAction = if (error?.contains("未登录") == true) {
+                AppContentStateAction("去登录", onLoginClick)
             } else {
-                AppPrimaryButton(text = "重试", onClick = onRetry)
-            }
-        }
+                AppContentStateAction("重试", onRetry)
+            },
+        )
     }
 }

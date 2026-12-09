@@ -18,8 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import com.android.bilix.app.core.ui.components.AppButton
 import androidx.compose.material3.MaterialTheme
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppEmptyState
+import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import androidx.compose.runtime.Composable
@@ -189,9 +192,12 @@ internal fun MessageFeedEmpty(
     text: String,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        AppText(text = text, color = AppContentColors.secondaryText())
-    }
+    AppEmptyState(
+        title = text,
+        modifier = modifier,
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+    )
 }
 
 @Composable
@@ -200,16 +206,13 @@ internal fun MessageFeedError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    AppErrorState(
+        title = text,
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        AppText(text = text, color = AppContentColors.secondaryText())
-        AppButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) {
-            AppText("重试")
-        }
-    }
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+        primaryAction = AppContentStateAction("重试", onRetry),
+    )
 }
 
 @Composable

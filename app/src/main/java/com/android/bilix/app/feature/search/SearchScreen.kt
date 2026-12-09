@@ -29,6 +29,9 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppInputChip
 import com.android.bilix.app.core.ui.components.AppSurface
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.KeepScrollableTabSelectionVisible
@@ -3604,35 +3607,23 @@ internal fun SearchNativeMessageState(
     modifier: Modifier = Modifier,
     primaryAction: Boolean = false
 ) {
-    com.android.bilix.app.core.ui.ContentStateViewport(
-        modifier = modifier.padding(24.dp)
-    ) {
-        AppText(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = AppContentColors.primaryText()
-        )
-        if (!message.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            AppText(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppContentColors.secondaryText()
-            )
-        }
-        if (actionLabel != null && onAction != null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            if (primaryAction) {
-                com.android.bilix.app.core.ui.components.AppButton(onClick = onAction) {
-                    AppText(actionLabel)
-                }
-            } else {
-                AppTextButton(onClick = onAction) {
-                    AppText(actionLabel)
-                }
-            }
-        }
+    val action = if (actionLabel != null && onAction != null) {
+        AppContentStateAction(actionLabel, onAction)
+    } else {
+        null
     }
+    AppErrorState(
+        title = title,
+        message = message,
+        modifier = modifier,
+        presentation = if (primaryAction) {
+            AppContentStatePresentation.PAGE
+        } else {
+            AppContentStatePresentation.INLINE
+        },
+        primaryAction = if (primaryAction) action else null,
+        secondaryAction = if (primaryAction) null else action,
+    )
 }
 
 @Composable

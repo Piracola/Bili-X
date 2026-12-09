@@ -142,6 +142,10 @@ import com.android.bilix.app.core.ui.components.LocalAppTopBarIconBackdrop
 import com.android.bilix.app.core.ui.components.AppLinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppSurface
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppContentStatePresentation
+import com.android.bilix.app.core.ui.components.AppEmptyState
+import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -193,7 +197,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -941,9 +944,12 @@ fun SpaceScreen(
                     }
 
                     is SpaceUiState.Error -> {
-                        SpaceErrorState(
-                            message = state.message,
-                            onRetry = { viewModel.loadSpaceInfo(mid) }
+                        AppErrorState(
+                            title = state.message,
+                            primaryAction = AppContentStateAction(
+                                label = "重试",
+                                onClick = { viewModel.loadSpaceInfo(mid) },
+                            ),
                         )
                     }
 
@@ -6910,32 +6916,12 @@ private fun SpaceSectionEmptyState(
     title: String,
     subtitle: String
 ) {
-    val horizontal = if (isMiuixNonGlassEnabled()) AppSpacingTokens.ExtraLarge else 24.dp
-    val vertical = if (isMiuixNonGlassEnabled()) {
-        AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Large
-    } else {
-        42.dp
-    }
-    val titleGap = if (isMiuixNonGlassEnabled()) AppSpacingTokens.Small else 8.dp
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontal, vertical = vertical),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        AppText(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = AppContentColors.secondaryText()
-        )
-        Spacer(modifier = Modifier.height(titleGap))
-        AppText(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            color = AppContentColors.secondaryText()
-        )
-    }
+    AppEmptyState(
+        title = title,
+        message = subtitle,
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+    )
 }
 
 @Composable
@@ -6943,52 +6929,12 @@ private fun SpaceErrorSection(
     message: String,
     onRetry: () -> Unit
 ) {
-    val horizontal = if (isMiuixNonGlassEnabled()) AppSpacingTokens.ExtraLarge else 24.dp
-    val vertical = if (isMiuixNonGlassEnabled()) {
-        AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Large
-    } else {
-        42.dp
-    }
-    val actionGap = if (isMiuixNonGlassEnabled()) AppSpacingTokens.Medium else 12.dp
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontal, vertical = vertical),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        AppText(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = AppContentColors.secondaryText()
-        )
-        Spacer(modifier = Modifier.height(actionGap))
-        AppButton(onClick = onRetry) {
-            AppText("重试")
-        }
-    }
-}
-
-@Composable
-private fun SpaceErrorState(
-    message: String,
-    onRetry: () -> Unit
-) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            AppText(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppContentColors.secondaryText()
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            AppButton(onClick = onRetry) {
-                AppText("重试")
-            }
-        }
-    }
+    AppErrorState(
+        title = message,
+        presentation = AppContentStatePresentation.INLINE,
+        showIcon = false,
+        primaryAction = AppContentStateAction("重试", onRetry),
+    )
 }
 
 private fun handleAggregateArchiveClick(

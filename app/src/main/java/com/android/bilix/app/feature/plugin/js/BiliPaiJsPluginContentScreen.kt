@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppOutlinedTextField
 import com.android.bilix.app.core.ui.AppScaffold
 import com.android.bilix.app.core.ui.components.AppSurface
+import com.android.bilix.app.core.ui.components.AppEmptyState
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.AppTopBar
 import androidx.compose.runtime.Composable
@@ -922,13 +923,11 @@ private fun EmptyState(
     modifier: Modifier,
     text: String
 ) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        AppText(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppContentColors.secondaryText()
-        )
-    }
+    AppEmptyState(
+        title = text,
+        modifier = modifier,
+        showIcon = false,
+    )
 }
 
 private fun buildBiliPaiJsModuleParamsJson(

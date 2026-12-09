@@ -28,7 +28,6 @@ import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
 import com.android.bilix.app.core.ui.icons.outlined.Apps
-import com.android.bilix.app.core.ui.icons.outlined.NotificationsNone
 import com.android.bilix.app.core.ui.icons.filled.Image
 import com.android.bilix.app.core.ui.icons.filled.Gamepad
 import com.android.bilix.app.core.ui.icons.filled.Widgets
@@ -46,6 +45,9 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppOutlinedButton
 import com.android.bilix.app.core.ui.components.AppSurface
+import com.android.bilix.app.core.ui.components.AppContentStateAction
+import com.android.bilix.app.core.ui.components.AppEmptyState
+import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -971,20 +973,22 @@ internal fun LiveHomeContent(
                     contentType = "live_error_state",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    LiveListErrorState(error, onRetry)
+                    AppErrorState(
+                        title = error,
+                        secondaryAction = AppContentStateAction("重试", onRetry),
+                    )
                 }
                 contentItems.isEmpty() -> item(
                     key = "live_empty_state",
                     contentType = "live_empty_state",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    EmptyState(
-                        message = if (isLiveHomeFollowedTab(selectedAreaIndex)) {
+                    AppEmptyState(
+                        title = if (isLiveHomeFollowedTab(selectedAreaIndex)) {
                             "关注的主播暂时都未开播"
                         } else {
                             "暂无直播内容"
                         },
-                        visualSpec = visualSpec
                     )
                 }
                 else -> {
@@ -1480,65 +1484,6 @@ internal fun LiveHomeLoadMoreFooter(
                 color = AppContentColors.secondaryText(),
             )
         }
-    }
-}
-
-@Composable
-private fun LiveListErrorState(
-    message: String,
-    onRetry: () -> Unit
-) {
-    val palette = rememberLiveChromePalette()
-    Column(
-        modifier = Modifier.fillMaxWidth().height(240.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        AppText(
-            text = message,
-            color = palette.primaryText,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Spacer(Modifier.height(AppSpacingTokens.Medium))
-        AppOutlinedButton(onClick = onRetry) {
-            AppText("重试")
-        }
-    }
-}
-
-@Composable
-private fun EmptyState(
-    message: String,
-    visualSpec: LiveVisualSpec,
-) {
-    val palette = rememberLiveChromePalette()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = AppSpacingTokens.DoubleExtraLarge),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSpacingTokens.Medium)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(visualSpec.emptyStateContainerSizeDp.dp)
-                .clip(CircleShape)
-                .background(palette.surfaceMuted),
-            contentAlignment = Alignment.Center
-        ) {
-            AppIcon(
-                imageVector = Icons.Outlined.NotificationsNone,
-                contentDescription = null,
-                tint = palette.secondaryText,
-                modifier = Modifier.size(visualSpec.emptyStateIconSizeDp.dp)
-            )
-        }
-        AppText(
-            text = message,
-            color = palette.secondaryText,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
