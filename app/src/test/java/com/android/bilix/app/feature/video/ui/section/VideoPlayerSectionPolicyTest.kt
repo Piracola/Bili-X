@@ -609,7 +609,6 @@ class VideoPlayerSectionPolicyTest {
                 isInPipMode = false,
                 danmakuEnabled = true,
                 isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = false,
                 hostLifecycleStarted = false
             )
         )
@@ -618,7 +617,6 @@ class VideoPlayerSectionPolicyTest {
                 isInPipMode = false,
                 danmakuEnabled = true,
                 isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = false,
                 hostLifecycleStarted = true
             )
         )

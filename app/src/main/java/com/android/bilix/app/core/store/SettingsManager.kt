@@ -970,7 +970,6 @@ data class PlayerInteractionSettings(
     val centerSwipeToFullscreenEnabled: Boolean = true,
     val slideVolumeBrightnessEnabled: Boolean = true,
     val setSystemBrightnessEnabled: Boolean = false,
-    val pipNoDanmakuEnabled: Boolean = false,
     val seekForwardSeconds: Int = 10,
     val seekBackwardSeconds: Int = 10,
     val fullscreenSwipeSeekEnabled: Boolean = true,
@@ -1326,7 +1325,6 @@ object SettingsManager {
     private val KEY_GESTURE_SENSITIVITY = floatPreferencesKey("gesture_sensitivity")
     private val KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED = booleanPreferencesKey("slide_volume_brightness_enabled")
     private val KEY_SET_SYSTEM_BRIGHTNESS = booleanPreferencesKey("set_system_brightness")
-    private val KEY_PIP_NO_DANMAKU = booleanPreferencesKey("pip_no_danmaku")
     // 已下线的「同步弹幕设置到账号」历史键，仅用于启动时清理旧持久化数据
     private val KEY_LEGACY_DANMAKU_CLOUD_SYNC_ENABLED = booleanPreferencesKey("danmaku_cloud_sync_enabled")
     private val KEY_SHOW_PLAYER_CAST_BUTTON = booleanPreferencesKey("show_player_cast_button")
@@ -1846,7 +1844,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             centerSwipeToFullscreenEnabled = preferences[KEY_CENTER_SWIPE_TO_FULLSCREEN] ?: true,
             slideVolumeBrightnessEnabled = preferences[KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED] ?: true,
             setSystemBrightnessEnabled = preferences[KEY_SET_SYSTEM_BRIGHTNESS] ?: false,
-            pipNoDanmakuEnabled = preferences[KEY_PIP_NO_DANMAKU] ?: false,
             seekForwardSeconds = (preferences[KEY_SEEK_FORWARD_SECONDS] ?: 10).coerceIn(1, 60),
             seekBackwardSeconds = (preferences[KEY_SEEK_BACKWARD_SECONDS] ?: 10).coerceIn(1, 60),
             fullscreenSwipeSeekEnabled = preferences[KEY_FULLSCREEN_SWIPE_SEEK_ENABLED] ?: true,
@@ -2996,15 +2993,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setSetSystemBrightnessEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_SET_SYSTEM_BRIGHTNESS] = value
-        }
-    }
-
-    fun getPipNoDanmakuEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PIP_NO_DANMAKU] ?: false }
-
-    suspend fun setPipNoDanmakuEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PIP_NO_DANMAKU] = value
         }
     }
 
@@ -6942,7 +6930,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val doubleTapSeekEnabled: Boolean = false,
         val seekForwardSeconds: Int = 10,
         val seekBackwardSeconds: Int = 10,
-        val pipNoDanmakuEnabled: Boolean = false,
         val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
         val portraitHeatmapEnabled: Boolean = false,
     )
@@ -6967,7 +6954,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     doubleTapSeekEnabled = preferences[KEY_DOUBLE_TAP_SEEK_ENABLED] ?: false,
                     seekForwardSeconds = preferences[KEY_SEEK_FORWARD_SECONDS] ?: 10,
                     seekBackwardSeconds = preferences[KEY_SEEK_BACKWARD_SECONDS] ?: 10,
-                    pipNoDanmakuEnabled = preferences[KEY_PIP_NO_DANMAKU] ?: false,
                     subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(rawSubtitle) {
                         SubtitleAutoPreference.OFF
                     },
@@ -9445,7 +9431,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 KEY_SUBTITLE_POSITION_LOCKED,
                 SettingsShareSection.GESTURE
             ),
-            BooleanShareablePreferenceDefinition(KEY_PIP_NO_DANMAKU, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_DOUBLE_TAP_LIKE, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_SWIPE_HIDE_PLAYER, SettingsShareSection.GESTURE),
             IntShareablePreferenceDefinition(KEY_PORTRAIT_PLAYER_COLLAPSE_MODE, SettingsShareSection.GESTURE),

@@ -2483,7 +2483,7 @@ private fun VideoPageItem(
     exoPlayer: ExoPlayer,
     useTextureSurfaceForNavigation: Boolean,
     isPlayerSurfaceReady: Boolean,
-    /** 系统小窗：只保留播放面与弹幕（受「小窗和画中画中不显示弹幕」约束）。 */
+    /** 系统小窗：只保留播放面，弹幕固定不渲染。 */
     isInPipMode: Boolean = false,
     entryTransitionInProgress: Boolean = false,
     currentPlayingBvid: String?,
@@ -2616,10 +2616,8 @@ private fun VideoPageItem(
     }.collectAsStateWithLifecycle(
         initialValue = com.android.bilix.app.core.store.PlayerInteractionSettings()
     )
-    // 竖屏流此前没有小窗概念，弹幕会无条件跟随；进入 PiP 后与播放器共用同一套
-    // 「小窗和画中画中不显示弹幕」设置，避免两条播放面在小窗里策略不一致。
-    val pipNoDanmakuEnabled = portraitPlayerSettings.pipNoDanmakuEnabled
-    val pipDanmakuVisible = !(isInPipMode && pipNoDanmakuEnabled)
+    // 进入系统画中画后固定不渲染弹幕，与播放器页保持同一策略。
+    val pipDanmakuVisible = !isInPipMode
     val currentAudioQuality = requestedAudioQuality
     val bvid = if (item is ViewInfo) item.bvid else (item as RelatedVideo).bvid
     // 进入系统画中画时保留已启用的 TextureView，避免 surface 类型切换触发 PlayerView 销毁重建导致小窗闪烁；

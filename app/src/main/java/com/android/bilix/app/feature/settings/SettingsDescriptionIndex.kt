@@ -141,7 +141,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "playback.show_detail_related_videos" to "隐藏视频详情页中的相关推荐区域，不影响自动连播",
     "playback.next_watch_hint_enabled" to "视频临近结束时选择关闭、右上角轻量提示或右下角倒计时卡片，关闭不影响自动续播",
     "playback.completion_keepsake_prompt_enabled" to "追番、合集或多 P 看完最后一集时弹出完结纪念与短评记录面板；关闭后不再弹出，个人回顾中已保存的完结纪念仍可查看与编辑",
-    "playback.pip_no_danmaku_enabled" to "需先开启后台播放；小窗和画中画中不显示弹幕；小窗和画中画中显示弹幕；选择小窗或画中画模式后生效",
     "playback.playback_cdn_preference" to "新视频优先使用此线路；不可用时换备用线路",
     "playback.playback_completion_behavior" to "分 P 与视频合集分别处理；外部列表内先续播当前视频分 P，再按列表切视频。“自动”受下方两个连播开关控制",
     "playback.player_control_visibility.compact_player_chrome" to "减少按钮间距和遮罩；分享移至“更多”",
