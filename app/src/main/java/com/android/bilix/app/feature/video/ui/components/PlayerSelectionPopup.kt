@@ -11,13 +11,11 @@ import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScr
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.filled.Check
 import com.android.bilix.app.core.ui.AppAlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.window.Popup
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.components.AppSurface
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.tween
@@ -33,12 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
@@ -49,7 +43,6 @@ import com.android.bilix.app.core.theme.LocalAppUiStyle
 import top.yukonga.miuix.kmp.basic.DropdownImpl
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import kotlin.math.roundToInt
 
 enum class PlayerListPopupPlacement { CENTER, START, END, END_BOTTOM, ANCHOR_END }
 
@@ -62,7 +55,7 @@ fun PlayerSelectionPopup(
     modifier: Modifier = Modifier,
     placement: PlayerListPopupPlacement = PlayerListPopupPlacement.CENTER,
     maxHeight: Dp? = 440.dp,
-    minWidth: Dp = 120.dp,
+    minWidth: Dp = 0.dp,
     anchorBounds: IntRect? = null,
     scrollState: ScrollState = rememberScrollState(),
     maxWidth: Dp = 288.dp,
@@ -147,7 +140,7 @@ fun PlayerSelectionPopup(
                 Column(modifier = menuModifier.verticalScroll(scrollState)) { content() }
             },
         )
-    } else if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
+    } else {
         // 和倍速 / 画面比例菜单一致的行为：点菜单外收起菜单，且这一下点击被遮罩吃掉、
         // 不穿透给下层按钮（否则会出现"关闭又被同一个点击重新打开"的闪烁）。
         // 做法：Popup 内容铺满全屏 —— 一层透明遮罩负责消费点击并关闭，菜单本身叠在其上。
@@ -261,77 +254,6 @@ fun PlayerSelectionPopup(
                             if (showTitle) SmallTitle(text = title)
                             content()
                         }
-                    }
-                }
-            }
-        }
-    } else {
-        // 原生菜单从实际按钮边界定位；窗口坐标只在布局阶段换算，避免覆盖层偏移。
-        val target = popupAnchorBounds ?: when (placement) {
-            PlayerListPopupPlacement.START -> IntRect(safe.left, safe.center.y, safe.left, safe.center.y)
-            PlayerListPopupPlacement.END -> IntRect(safe.right, safe.center.y, safe.right, safe.center.y)
-            PlayerListPopupPlacement.END_BOTTOM -> IntRect(safe.right, safe.bottom, safe.right, safe.bottom)
-            PlayerListPopupPlacement.CENTER,
-            PlayerListPopupPlacement.ANCHOR_END -> return
-        }
-        val origin = remember { mutableStateOf(Offset.Zero) }
-        com.android.bilix.app.core.ui.LocalNavigationBackHandler(
-            enabled = true,
-            onBackCompleted = onDismissRequest,
-        )
-        // 这层 fillMaxSize 只是为了拿窗口原点来做绝对定位，但调用方把本组件放在底栏的
-        // Column 里，直接 fillMaxSize 会把 Column 撑到整屏高（198 -> 1260），导致
-        // align(BottomStart) 的底栏跑到顶部。用 Popup 承载后，fillMaxSize 只作用于 Popup
-        // 自己的全屏窗口，不再参与父容器的测量。
-        Popup(
-            onDismissRequest = onDismissRequest,
-            properties = PopupProperties(
-                focusable = false,
-                dismissOnBackPress = true,
-                dismissOnClickOutside = true,
-                clippingEnabled = true,
-            )
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onGloballyPositioned { origin.value = it.positionInWindow() },
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(AbsoluteAlignment.TopLeft)
-                        .absoluteOffset {
-                            IntOffset(
-                                (target.left - origin.value.x).roundToInt(),
-                                (target.top - origin.value.y).roundToInt(),
-                            )
-                        }
-                        .size(
-                            width = with(density) { target.width.coerceAtLeast(0).toDp() },
-                            height = with(density) { target.height.coerceAtLeast(0).toDp() },
-                        ),
-                ) {
-                    DropdownMenu(
-                        expanded = true,
-                        onDismissRequest = onDismissRequest,
-                        modifier = menuModifier,
-                        scrollState = scrollState,
-                        // 播放器浮层内的菜单不要抢焦点：focusable = true 会让窗口重新分发
-                        // insets，全屏页里依赖 BottomStart 对齐的底栏会被压到顶部。
-                        properties = PopupProperties(
-                            focusable = false,
-                            dismissOnBackPress = true,
-                            dismissOnClickOutside = true,
-                        ),
-                    ) {
-                        if (showTitle) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            )
-                        }
-                        content()
                     }
                 }
             }

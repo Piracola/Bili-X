@@ -99,6 +99,12 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
+ * 手柄页的卡片没有外边距，整页由外层 16dp 包裹，因此分组标题的本地缩进是行内容内边距本身，
+ * 不能再叠加共享渲染器默认的「卡片外边距 + 行内容内边距」。
+ */
+private const val GAMEPAD_SECTION_TITLE_START_PADDING_DP = 16
+
+/**
  * 设置独立模块：手柄控制。
  * 支持 Xbox / PlayStation (PS4/PS5) / Nintendo Switch / 通用手柄、隐藏下方提示栏、光标外观与自定义键位。
  */
@@ -233,7 +239,7 @@ fun GamepadControlSettingsBody(
 
         // 3. 手柄型号与按键方案
         Spacer(modifier = Modifier.height(14.dp))
-        AppPreferenceSectionTitle("手柄型号与按键方案")
+        AppPreferenceSectionTitle("手柄型号与按键方案", startPaddingDp = GAMEPAD_SECTION_TITLE_START_PADDING_DP)
         GamepadSettingsCard {
             Column(
                 modifier = Modifier
@@ -309,7 +315,7 @@ fun GamepadControlSettingsBody(
 
         // 4. 提示栏与光标外观
         Spacer(modifier = Modifier.height(14.dp))
-        AppPreferenceSectionTitle("提示栏与光标显示")
+        AppPreferenceSectionTitle("提示栏与光标显示", startPaddingDp = GAMEPAD_SECTION_TITLE_START_PADDING_DP)
         GamepadSettingsCard {
             SettingsItemAnchor("gamepad.hide_bottom_key_hints") {
                 AppSwitchPreference(
@@ -417,7 +423,7 @@ fun GamepadControlSettingsBody(
 
         // 5. 操控模式与摇杆手感
         Spacer(modifier = Modifier.height(14.dp))
-        AppPreferenceSectionTitle("操控模式与摇杆手感")
+        AppPreferenceSectionTitle("操控模式与摇杆手感", startPaddingDp = GAMEPAD_SECTION_TITLE_START_PADDING_DP)
         GamepadSettingsCard {
             Column(
                 modifier = Modifier
@@ -505,7 +511,7 @@ fun GamepadControlSettingsBody(
 
         // 6. 视频播放操控
         Spacer(modifier = Modifier.height(14.dp))
-        AppPreferenceSectionTitle("视频播放操控")
+        AppPreferenceSectionTitle("视频播放操控", startPaddingDp = GAMEPAD_SECTION_TITLE_START_PADDING_DP)
         GamepadSettingsCard {
             SettingsItemAnchor("gamepad.player_shortcuts") {
                 AppSwitchPreference(
@@ -563,7 +569,7 @@ fun GamepadControlSettingsBody(
 
         // 7. 自定义键位（按作用域分组）
         Spacer(modifier = Modifier.height(14.dp))
-        AppPreferenceSectionTitle("自定义键位")
+        AppPreferenceSectionTitle("自定义键位", startPaddingDp = GAMEPAD_SECTION_TITLE_START_PADDING_DP)
         AppText(
             text = "点击任意操作后直接按下手柄实体键即可录制（未连接手柄时也可手动点选按键）；同场景冲突键位将自动互换。",
             style = MaterialTheme.typography.bodySmall,

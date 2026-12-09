@@ -27,7 +27,8 @@ fun AppPopupWindowHost(
 ) {
     val config = LocalAppThemeConfig.current
     val renderer = LocalAppPopupWindowHostRenderer.current
-    if (LocalAppThemeConfig.current.liquidGlassEnabled && renderer != null) {
+    // 弹窗内容的玻璃只随设备能力（宿主是否提供 renderer），不随主题「玻璃」开关。
+    if (renderer != null) {
         androidx.compose.runtime.CompositionLocalProvider(
             LocalAppPopupWindowMaterialEnabled provides enableWindowMaterial,
             LocalAppThemeConfig provides config,

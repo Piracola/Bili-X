@@ -2071,7 +2071,8 @@ internal fun MusicPlayerContent(
                                     }
                                 }
                             }
-                            val glassActions = glassEnabled && com.android.bilix.app.core.ui.components.AppGlassMenu(
+                            // 菜单玻璃只随设备能力与同窗宿主，不跟随主题「玻璃」开关。
+                            val glassActions = com.android.bilix.app.core.ui.components.AppGlassMenu(
                                 expanded = showActions,
                                 onDismissRequest = { showActions = false },
                                 title = "播放器操作",
@@ -3103,7 +3104,8 @@ private fun MusicQueueActionButton(
     )
     val index = queue.indexOfFirst { it.stableId == item.stableId }
     val rightToLeft = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val glassMenu = glassEnabled && com.android.bilix.app.core.ui.components.appGlassMenuAvailable()
+    // 菜单玻璃是菜单自身视觉，只随设备能力与同窗宿主，不跟随主题「玻璃」开关。
+    val glassMenu = com.android.bilix.app.core.ui.components.appGlassMenuAvailable()
     val actions = buildList<Pair<String, () -> Unit>> {
         if (showMoveActions && onMove != null && index > 0) add((if (rightToLeft) "右移" else "左移") to {
             val from = latestQueue.indexOfFirst { it.stableId == item.stableId }

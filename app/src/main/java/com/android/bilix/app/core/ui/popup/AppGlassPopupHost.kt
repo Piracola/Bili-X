@@ -164,12 +164,8 @@ private const val CenteredPopupMaxHeightFraction = 0.8f
 /** 菜单卡片圆角：卡片比条目圆角大出内边距一档，玻璃专属，不影响原生弹窗。 */
 private val PopupCornerRadius = 24.dp
 
-// 24dp 外圆角与 8dp 内缩对应 16dp 条目圆角；文字总起点仍为 20dp。
-private val PopupItemInset = 8.dp
+// 24dp 外圆角与 6dp/10dp 内缩对应 16dp 条目圆角；内缩与条目内边距统一由 AppMenuSpacing 按屏幕档位给出。
 private val PopupItemCornerRadius = 16.dp
-private val OptionStartPadding = 12.dp
-private val OptionEndPadding = 12.dp
-private val OptionVerticalPadding = 12.dp
 
 /** 菜单玻璃的折射占整块玻璃调制的比例（低于 dock 壳，避免文字背景过度扭曲）。 */
 private const val MenuLensScale = 0.5f
@@ -367,8 +363,8 @@ internal class PopupMorphState {
  *
  * 玻璃卡片必须与页面内容同窗渲染（miuix-blur 的 Backdrop 图层不能跨平台窗口读取），
  * 页面内容只录制一次供屏幕与玻璃重放，弹窗是采样源之外的兄弟层。
- * 宿主仅在液态玻璃可用时装配；玻璃关闭时不提供 presenter，
- * 单选条目保持 Miuix 滚轮 / MD3 菜单 / 居中弹窗的原生路径不变。
+ * [glassAvailable] 只表示设备能力（SDK ≥ 33 才有模糊宿主），不再叠加主题「玻璃」开关：
+ * 弹窗与菜单的玻璃属于弹层自身的视觉，主题关闭时仍保持，SDK < 33 才退回 Miuix 原生路径。
  *
  * [bottomInset] 为覆盖在页面底部的导航栏高度，弹窗与手势拦截区都让出该区域。
  */
@@ -456,6 +452,7 @@ private fun AppGlassPopupContentHost(
     }
     SideEffect { if (parentExiting) controller.dismissWithParent() }
     val hostView = LocalView.current
+    // 菜单 presenter 与单选 presenter 共用同一个可用性判定：弹层玻璃只随设备能力，不随主题「玻璃」开关。
     val menuPresenter = if (!glassAvailable) null else remember(controller, hostView) {
         object : AppGlassMenuPresenter {
             override val ownerView = hostView
@@ -1235,7 +1232,9 @@ private fun AppGlassChoicePopupCard(
     val scrollState = request.menu?.scrollState ?: ownScrollState
     val wholeItemViewport = remember(request) { WholeMenuItemViewport() }
     val fitWholeItems = request.menu?.fitWholeItems == true && request.menu?.interactiveContent != true
-    val itemBottomPadding = with(density) { PopupItemInset.roundToPx() }
+    // 菜单密度由屏幕档位决定（手机紧凑 / 大屏更松），与条目渲染共用同一份规格。
+    val menuSpacing = com.android.bilix.app.core.ui.components.rememberAppMenuSpacing()
+    val itemBottomPadding = with(density) { menuSpacing.panelInset.roundToPx() }
     // 只记录玻璃底层，排除正文与子控件，供内嵌标签栏采样，避免透出清晰的原始视频。
     val interactivePanel = request.menu?.interactiveContent == true
     val scrollHintState = if (!interactivePanel) {
@@ -1364,14 +1363,16 @@ private fun AppGlassChoicePopupCard(
         }
         block
     }
-    val onDrawRim = remember(morph, cornerRadiusPx, isDark, densityScale, sourceSnapshotAvailable) {
+    // 描边对象与动画无关，只随密度重建；否则每帧 new 一个 Stroke。
+    val rimStroke = remember(density) { Stroke(with(density) { 0.7.dp.toPx() }) }
+    val onDrawRim = remember(morph, cornerRadiusPx, isDark, densityScale, sourceSnapshotAvailable, rimStroke) {
         val block: DrawScope.() -> Unit = {
             val frame = morph.frame(cornerRadiusPx, densityScale)
             val origin = glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft
             val outline = outlineCache.outline(frame, origin, densityScale)
             val ownership = popupMaterialOwnership(frame, sourceSnapshotAvailable())
             drawOutline(outline, (if (isDark) Color.White else Color.Black)
-                .copy(alpha = (if (isDark) 0.12f else 0.14f) * ownership), style = Stroke(0.7.dp.toPx()))
+                .copy(alpha = (if (isDark) 0.12f else 0.14f) * ownership), style = rimStroke)
 
         }
         block
@@ -1640,8 +1641,10 @@ private fun AppGlassChoicePopupCard(
                             }
                         )
                         .selectableGroup()
-                        .padding(PopupItemInset)
+                        .padding(menuSpacing.panelInset)
                         .then(if (!interactivePanel && request.menu?.showScrollbar == true) Modifier.padding(end = 12.dp) else Modifier),
+                    // 条目间距同样按屏幕档位：手机档紧贴，大屏档拉开一点。
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(menuSpacing.itemGap),
                 ) {
                     request.menu?.let { menu ->
                         Box(menu.modifier) { menu.content(contentMenuScope) }
@@ -1665,10 +1668,10 @@ private fun AppGlassChoicePopupCard(
                                 .selectable(selected = selected, role = Role.RadioButton,
                                     onClick = { controller.select(option.value) })
                                 .padding(
-                                    start = OptionStartPadding,
-                                    end = OptionEndPadding,
-                                    top = OptionVerticalPadding,
-                                    bottom = OptionVerticalPadding,
+                                    start = menuSpacing.itemHorizontal,
+                                    end = menuSpacing.itemHorizontal,
+                                    top = menuSpacing.itemVertical,
+                                    bottom = menuSpacing.itemVertical,
                                 ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -1685,7 +1688,7 @@ private fun AppGlassChoicePopupCard(
                                     color = AppContentColors.primaryText(),
                                 )
                                 option.description?.let { description ->
-                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Spacer(modifier = Modifier.height(menuSpacing.titleSubtitleGap))
                                     AppText(
                                         text = description,
                                         tapToCopyEnabled = false,

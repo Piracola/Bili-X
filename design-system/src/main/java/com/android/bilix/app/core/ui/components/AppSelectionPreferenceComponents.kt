@@ -389,8 +389,8 @@ fun <T> AppSingleChoiceDialog(
         }
     }
 
-    // 同窗玻璃单选由设置宿主处理。已有玻璃窗口的回退继续使用原来的表面与排版。
-    if (LocalAppThemeConfig.current.liquidGlassEnabled && LocalAppPopupWindowHostRenderer.current != null) {
+    // 同窗玻璃单选由设置宿主处理。玻璃只随设备能力，不随主题「玻璃」开关。
+    if (LocalAppPopupWindowHostRenderer.current != null) {
         PreferenceGlassDialog(
             onDismissRequest = onDismissRequest,
             layoutPolicy = layoutPolicy,
@@ -499,7 +499,7 @@ fun AppSliderDialog(
             )
         }
     }
-    if (LocalAppThemeConfig.current.liquidGlassEnabled && LocalAppPopupWindowHostRenderer.current != null) {
+    if (LocalAppPopupWindowHostRenderer.current != null) {
         PreferenceGlassDialog(
             onDismissRequest = onDismissRequest,
             layoutPolicy = layoutPolicy,

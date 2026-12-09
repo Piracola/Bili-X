@@ -134,7 +134,6 @@ import com.android.bilix.app.feature.home.policy.shouldEnableHomeTopPagerUserScr
 import com.android.bilix.app.feature.home.components.cards.ElegantVideoCard
 import com.android.bilix.app.feature.home.components.cards.StoryVideoCard   //  故事卡片
 import com.android.bilix.app.core.ui.LoadingAnimation
-import com.android.bilix.app.core.ui.ErrorState as ModernErrorState
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import dev.chrisbanes.haze.HazeState
@@ -2567,9 +2566,12 @@ internal fun HomeScreen(
                                          .padding(top = listTopPadding, bottom = homeListBottomPadding),
                                      contentAlignment = Alignment.Center
                                  ) {
-                                     ModernErrorState(
-                                         message = categoryError,
-                                         onRetry = { viewModel.refresh(category) }
+                                     com.android.bilix.app.core.ui.components.AppErrorState(
+                                         title = categoryError,
+                                         primaryAction = com.android.bilix.app.core.ui.components.AppContentStateAction(
+                                             label = "重试",
+                                             onClick = { viewModel.refresh(category) },
+                                         ),
                                      )
                                  }
                                  } else {

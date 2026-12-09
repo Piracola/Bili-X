@@ -50,7 +50,8 @@ internal fun AccountPurposeDialogSurface(
     contentLayout: AppContentDialogLayoutPolicy,
     source: AppGlassMenuSource? = null,
 ) {
-    if (LocalAppThemeConfig.current.liquidGlassEnabled && Build.VERSION.SDK_INT >= 33 && appGlassMenuAvailable()) {
+    // 弹层玻璃只随设备能力（SDK ≥ 33 + 同窗宿主），不随主题「玻璃」开关。
+    if (Build.VERSION.SDK_INT >= 33 && appGlassMenuAvailable()) {
         val maxHeight = minOf(640.dp, (LocalConfiguration.current.screenHeightDp * 0.8f).dp)
         val tuning = LocalLiquidGlassRenderConfig.current.tuning
         val handled = AppGlassMenu(

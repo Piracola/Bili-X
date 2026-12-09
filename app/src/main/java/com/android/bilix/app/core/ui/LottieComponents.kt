@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.ui
 
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppButton
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -9,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.compose.*
@@ -136,65 +134,6 @@ fun CutePersonLoadingIndicator(
         color = color,
         strokeWidth = strokeWidth,
     )
-}
-
-@Composable
-fun EmptyState(
-    message: String = "暂无内容",
-    modifier: Modifier = Modifier,
-    actionText: String? = null,
-    onAction: (() -> Unit)? = null,
-    subtitle: String? = null,
-) {
-    ContentStateViewport(
-        modifier = modifier.fillMaxWidth().padding(AppSpacingTokens.DoubleExtraLarge)
-    ) {
-        AppText(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(AppSpacingTokens.Small))
-            AppText(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (actionText != null && onAction != null) {
-            Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
-            com.android.bilix.app.core.ui.components.AppTextButton(onClick = onAction) {
-                AppText(text = actionText)
-            }
-        }
-    }
-}
-
-@Composable
-fun ErrorState(
-    message: String = "加载失败",
-    modifier: Modifier = Modifier,
-    onRetry: (() -> Unit)? = null,
-) {
-    ContentStateViewport(
-        modifier = modifier.fillMaxWidth().padding(AppSpacingTokens.DoubleExtraLarge)
-    ) {
-        AppText(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (onRetry != null) {
-            Spacer(modifier = Modifier.height(AppSpacingTokens.Medium))
-            AppButton(onClick = onRetry) {
-                AppText("重试")
-            }
-        }
-    }
 }
 
 /**
