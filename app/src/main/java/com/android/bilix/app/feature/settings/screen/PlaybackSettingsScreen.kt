@@ -211,7 +211,6 @@ fun PlaybackSettingsContent(
         .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYBACK_SPEED_OPTIONS)
     val longPressSpeed = playerConfiguration.longPressSpeed
     val defaultPlaybackSpeed by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDefaultPlaybackSpeed(context) }.collectAsStateWithLifecycle(initialValue = 1.0f)
-     val longPressSpeedHintHidden = playerConfiguration.longPressSpeedHintHidden
     val longPressSpeedHintScale = playerConfiguration.longPressSpeedHintScale
     val longPressSpeedHintAlpha = playerConfiguration.longPressSpeedHintAlpha
     val videoCodecPreference = playbackPreferences.videoCodecPreference
@@ -457,25 +456,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             LongPressSlideSpeedLivePreview(mode = longPressSpeedSlideMode)
                         }
                            AppPreferenceDivider()
-                        SettingsItemAnchor("playback.long_press_speed_hint_hidden") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.LONG_PRESS_SPEED_HINT),
-                                title = playbackSettingTitle("playback.long_press_speed_hint_hidden"),
-                                subtitle = if (longPressSpeedHintHidden) {
-                                    "长按临时加速仍会生效，但不再显示倍速浮层"
-                                } else {
-                                    "长按临时加速时显示当前倍速"
-                                },
-                                checked = longPressSpeedHintHidden,
-                                onCheckedChange = { hidden ->
-                                    scope.launch {
-                                        SettingsManager.setLongPressSpeedHintHidden(context, hidden)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText(),
-                            )
-                        }
-                        AppPreferenceDivider()
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1753,8 +1733,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = false)
     val imagePreviewLongPressSaveEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getImagePreviewLongPressSaveEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = true)
-    val imagePreview3dPageEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getImagePreview3dPageEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
     val commentCollapsedReplyPreviewLimit by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentCollapsedReplyPreviewLimit(context) }
         .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.SettingsManager
                 .DEFAULT_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT
@@ -2502,32 +2480,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
                         com.android.bilix.app.core.store.SettingsManager
                             .setImagePreviewLongPressSaveEnabled(context, enabled)
                     }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
-            }
-        AppPreferenceDivider()
-            SettingsItemAnchor("playback.image_preview3d_page_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.IMAGE_3D_PAGE),
-                title = playbackSettingTitle("playback.image_preview3d_page_enabled"),
-                subtitle = if (imagePreview3dPageEnabled) {
-                    "滑动图片时，使用立体翻页效果"
-                } else {
-                    "普通图片浏览使用平面横滑"
-                },
-                checked = imagePreview3dPageEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setImagePreview3dPageEnabled(context, enabled)
-                    }
-                },
-                titleTrailingContent = {
-                    SettingsFeaturePreviewEntry(
-                        feature = SettingsFeaturePreview.IMAGE_PAGE,
-                        currentEnabled = imagePreview3dPageEnabled,
-                    )
                 },
                 iconTint = AppContentColors.secondaryText()
             )

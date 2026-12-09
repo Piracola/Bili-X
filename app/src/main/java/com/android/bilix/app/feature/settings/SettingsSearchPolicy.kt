@@ -299,9 +299,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "图片长按保存",
             "长按保存图片",
             "查看图片保存",
-            "图片3D翻页",
-            "图片翻页动画",
-            "图片平面横滑",
             "播放页隐藏状态栏",
             "隐藏状态栏",
             "状态栏",
@@ -864,7 +861,7 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         title = "全屏与大屏布局",
         subtitle = "设置进入和退出全屏的方式，以及平板播放页布局",
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-        aliases = listOf("浏览时缩小视频", "图片立体翻页", "状态栏背景模糊", "用模糊画面填充黑边", "精简播放按钮", "环境光省电模式", "显示已加载回复数", "进度条显示弹幕热度", "自动横竖屏 / 全屏方向 / 平板布局", "自动横竖屏", "自动旋转", "全屏方向", "固定全屏比例", "全屏手势反向", "自动进入全屏", "自动退出全屏", "横屏适配", "平板评论区宽度", "评论区宽度", "评论折叠数量", "评论回复预览", "评论预览数量", "楼中楼", "评论楼中楼", "楼中楼已加载数量", "已加载条数", "评论检测", "发评反诈", "评论发送检测", "评论装扮", "个性装扮", "评论区个性装扮", "图片长按保存", "长按保存图片", "查看图片保存", "播放页隐藏状态栏", "隐藏状态栏", "状态栏", "进度条峰值弹幕", "峰值弹幕", "弹幕热度曲线", "紧凑播放器控件", "紧凑布局", "紧凑控件", "隐藏分享", "隐藏顶栏分享", "顶栏分享", "播放器间距", "控件间距", "播放器控件布局"),
+        aliases = listOf("浏览时缩小视频", "状态栏背景模糊", "用模糊画面填充黑边", "精简播放按钮", "环境光省电模式", "显示已加载回复数", "进度条显示弹幕热度", "自动横竖屏 / 全屏方向 / 平板布局", "自动横竖屏", "自动旋转", "全屏方向", "固定全屏比例", "全屏手势反向", "自动进入全屏", "自动退出全屏", "横屏适配", "平板评论区宽度", "评论区宽度", "评论折叠数量", "评论回复预览", "评论预览数量", "楼中楼", "评论楼中楼", "楼中楼已加载数量", "已加载条数", "评论检测", "发评反诈", "评论发送检测", "评论装扮", "个性装扮", "评论区个性装扮", "图片长按保存", "长按保存图片", "查看图片保存", "播放页隐藏状态栏", "隐藏状态栏", "状态栏", "进度条峰值弹幕", "峰值弹幕", "弹幕热度曲线", "紧凑播放器控件", "紧凑布局", "紧凑控件", "隐藏分享", "隐藏顶栏分享", "顶栏分享", "播放器间距", "控件间距", "播放器控件布局"),
         focusId = SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
     ),
     SettingsSearchEntry(
@@ -1051,7 +1048,6 @@ internal fun resolveSettingsSearchResults(
                 "playback.click_to_play_enabled", "playback.auto_play_enabled",
                 "playback.startup_auto_play_enabled", "playback.external_playlist_auto_continue_enabled" -> listOf("自动播放")
                 "playback.next_watch_hint_enabled" -> listOf("下一集", "相关推荐", "倒计时", "接下来观看", "接下来观看卡片", "片尾提示", "片尾推荐", "即将播放浮卡", "连播倒计时", "片尾即将播放倒计时")
-                "playback.image_preview3d_page_enabled" -> listOf("图片立体翻页3D", "3D翻页")
                 "playback.comment_fraud_detection_enabled" -> listOf("发评反诈", "评论检测", "评论检查")
                 "playback.comment_avatar_push_enabled" -> listOf("头像碰撞", "头像吸附", "头像推挤", "评论动效")
                 "playback.sub_reply_preview_likes_enabled" -> listOf("评论点赞数", "回复点赞", "楼中楼点赞", "预览点赞图标")

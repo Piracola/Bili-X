@@ -96,7 +96,6 @@ class SettingsItemSearchPolicyTest {
     fun renamedTechnicalAndChineseTermsRemainSearchable() {
         assertEquals("playback.super_island_media_share_enabled", resolveSettingsSearchResults("小米超级岛拖拽分享").first().settingId)
         assertEquals("animation.external_drag_share_enabled", resolveSettingsSearchResults("跨应用全局拖拽分享").first().settingId)
-        assertEquals("playback.image_preview3d_page_enabled", resolveSettingsSearchResults("图片立体翻页3D").first().settingId)
         assertTrue(resolveSettingsSearchResults("SHA-256").isNotEmpty())
         assertTrue(resolveSettingsSearchResults("sha256").isNotEmpty())
         assertTrue(resolveSettingsSearchResults("CDN").isNotEmpty())

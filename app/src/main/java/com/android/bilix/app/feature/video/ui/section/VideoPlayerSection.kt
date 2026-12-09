@@ -1170,8 +1170,6 @@ private fun VideoPlayerSectionContent(
                     .getLongPressSpeedLockHintShownSync(context),
                 longPressSpeedHintCloseEnabled = com.android.bilix.app.core.store.SettingsManager
                     .getLongPressSpeedHintCloseEnabledSync(context),
-                longPressSpeedHintHidden = com.android.bilix.app.core.store.SettingsManager
-                    .getLongPressSpeedHintHiddenSync(context),
                 longPressSpeedHintScale = com.android.bilix.app.core.store.SettingsManager
                     .getLongPressSpeedHintScaleSync(context),
                 longPressSpeedHintAlpha = com.android.bilix.app.core.store.SettingsManager
@@ -1245,7 +1243,6 @@ private fun VideoPlayerSectionContent(
     val longPressSpeedLockFeedbackEnabled = playerInteractionSettings.longPressSpeedLockFeedbackEnabled
     val currentLongPressSpeedLockFeedbackEnabled by rememberUpdatedState(longPressSpeedLockFeedbackEnabled)
     val longPressSpeedHintCloseEnabled = playerInteractionSettings.longPressSpeedHintCloseEnabled
-    val longPressSpeedHintHidden = playerInteractionSettings.longPressSpeedHintHidden
     val twoFingerVerticalSpeedEnabled = playerInteractionSettings.twoFingerVerticalSpeedEnabled
     val twoFingerHorizontalSpeedEnabled = playerInteractionSettings.twoFingerHorizontalSpeedEnabled
     val twoFingerSpeedMode = remember(
@@ -5390,11 +5387,9 @@ private fun VideoPlayerSectionContent(
             isLongPressing = isLongPressing,
             isPlaybackSurfaceActive = !isInPipMode,
             hintDismissed = longPressSpeedHintDismissed,
-            hintHidden = longPressSpeedHintHidden,
         )
         val manualSpeedHintActive = !longPressHintActive &&
             !isLongPressing &&
-            !longPressSpeedHintHidden &&
             !isInPipMode &&
             longPressSlideSession.manualFeedbackVisible
         PlayerLongPressSpeedHint(

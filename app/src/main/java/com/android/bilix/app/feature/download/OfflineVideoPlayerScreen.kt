@@ -269,7 +269,6 @@ fun OfflineVideoPlayerScreen(
             initialValue = com.android.bilix.app.core.store.PlayerInteractionSettings(
                 longPressSpeedLockEnabled = SettingsManager.getLongPressSpeedLockEnabledSync(context),
                 longPressSpeedLockFeedbackEnabled = SettingsManager.getLongPressSpeedLockFeedbackEnabledSync(context),
-                longPressSpeedHintHidden = SettingsManager.getLongPressSpeedHintHiddenSync(context),
                 longPressSpeedHintScale = SettingsManager.getLongPressSpeedHintScaleSync(context),
                 longPressSpeedHintAlpha = SettingsManager.getLongPressSpeedHintAlphaSync(context),
             )
@@ -1922,7 +1921,7 @@ fun OfflineVideoPlayerScreen(
             )
 
             PlayerLongPressSpeedHint(
-                visible = isLongPressing && !isScreenLocked && !playerInteractionSettings.longPressSpeedHintHidden &&
+                visible = isLongPressing && !isScreenLocked &&
                     !longPressSpeedHintDismissed,
                 longPressSpeedLocked = longPressSpeedLocked,
                 effectiveLongPressSpeed = effectiveLongPressSpeed,

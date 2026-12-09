@@ -46,7 +46,6 @@ import com.android.bilix.app.core.ui.components.AppChoiceOption
 import com.android.bilix.app.core.ui.components.AppTextButton
 import androidx.compose.ui.res.painterResource
 import com.android.bilix.app.core.ui.components.formatPlaybackSpeed
-import com.android.bilix.app.feature.dynamic.components.resolveImagePreviewGalleryPageTransform
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 
@@ -56,7 +55,6 @@ internal enum class SettingsFeaturePreview(
     @StringRes val summaryResId: Int = 0,
 ) {
     TOP_BLUR("animation.progressive_top_blur_enabled", R.string.preview_title_top_blur, R.string.preview_summary_top_blur),
-    IMAGE_PAGE("playback.image_preview3d_page_enabled", R.string.preview_title_image_page, R.string.preview_summary_image_page),
     LONG_PRESS("playback.long_press_speed", R.string.preview_title_long_press, R.string.preview_summary_long_press),
     CARD_ENTRANCE("animation.card_animation_enabled", R.string.preview_title_card_entrance, R.string.preview_summary_card_entrance);
 }
@@ -237,7 +235,6 @@ private fun FeaturePreviewScene(
     val ink = AppContentColors.primaryText()
     val sceneDescription = when (feature) {
         SettingsFeaturePreview.TOP_BLUR -> stringResource(if (enabled) R.string.preview_scene_top_blur_on else R.string.preview_scene_top_blur_off)
-        SettingsFeaturePreview.IMAGE_PAGE -> stringResource(if (enabled) R.string.preview_scene_image_3d_on else R.string.preview_scene_image_3d_off)
         SettingsFeaturePreview.LONG_PRESS -> stringResource(if (enabled) R.string.preview_scene_long_press_on else R.string.preview_scene_long_press_off)
         else -> stringResource(if (enabled) R.string.preview_scene_enabled else R.string.preview_scene_disabled, stringResource(feature.titleResId))
     }
@@ -266,36 +263,6 @@ private fun FeaturePreviewScene(
                 ) {
                     AppText(stringResource(R.string.preview_home_top_title), color = ink)
                 }
-            }
-            SettingsFeaturePreview.IMAGE_PAGE -> {
-                repeat(2) { page ->
-                    Canvas(Modifier.fillMaxSize().graphicsLayer {
-                        val offset = page - progress()
-                        translationX = offset * size.width
-                        if (enabled) {
-                            val transform = resolveImagePreviewGalleryPageTransform(offset, size.width)
-                            rotationY = transform.rotationY
-                            transformOrigin = TransformOrigin(transform.pivotFractionX, 0.5f)
-                            translationX += transform.translationXPx
-                            scaleX = transform.scale
-                            scaleY = transform.scale
-                            alpha = transform.alpha
-                            cameraDistance = 16f * density
-                        }
-                    }) {
-                        drawRect(if (page == 0) accent.copy(alpha = 0.25f) else accent.copy(alpha = 0.45f))
-                        drawCircle(accent, radius = size.minDimension * 0.16f, center = Offset(size.width * 0.72f, size.height * 0.3f))
-                        drawPath(Path().apply {
-                            moveTo(0f, size.height)
-                            lineTo(size.width * 0.35f, size.height * (if (page == 0) 0.35f else 0.6f))
-                            lineTo(size.width * 0.65f, size.height * 0.7f)
-                            lineTo(size.width, size.height * 0.45f)
-                            lineTo(size.width, size.height)
-                            close()
-                        }, accent)
-                    }
-                }
-                AppText(stringResource(R.string.preview_image_pair), modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp), color = ink)
             }
             SettingsFeaturePreview.LONG_PRESS -> {
                 Canvas(Modifier.fillMaxSize()) {

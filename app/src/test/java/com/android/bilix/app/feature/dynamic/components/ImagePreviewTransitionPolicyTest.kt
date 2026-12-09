@@ -459,15 +459,6 @@ class ImagePreviewTransitionPolicyTest {
     }
 
     @Test
-    fun resolveImagePreviewGallery3DBlend_entersSmoothlyAfterThreshold() {
-        assertEquals(0f, resolveImagePreviewGallery3DBlend(0f))
-        assertEquals(0f, resolveImagePreviewGallery3DBlend(0.85f))
-        assertEquals(0.5f, resolveImagePreviewGallery3DBlend(0.925f), 0.0001f)
-        assertEquals(1f, resolveImagePreviewGallery3DBlend(1f))
-        assertEquals(1f, resolveImagePreviewGallery3DBlend(1.5f))
-    }
-
-    @Test
     fun resolveImagePreviewLivePhotoAlpha_fadesInAcrossTail() {
         assertEquals(0f, resolveImagePreviewLivePhotoAlpha(0f))
         assertEquals(0f, resolveImagePreviewLivePhotoAlpha(0.7f))
