@@ -66,6 +66,7 @@ import com.android.bilix.app.core.util.MediaUtils
 import com.android.bilix.app.core.util.NetworkUtils
 import com.android.bilix.app.data.repository.VideoRepository
 import com.android.bilix.app.data.repository.resolveVideoPlaybackAuthState
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -863,7 +864,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     }
 
     // 协程作用域
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val scope = CoroutineScope(SupervisorJob() + MiniPlayerManagerScope.dispatcher)
     internal data class LocalSleepTimer(val player: ExoPlayer, val timer: PlaybackSleepTimer)
 
     private val _sleepTimer = MutableStateFlow<LocalSleepTimer?>(null)
@@ -4278,4 +4279,13 @@ class MiniPlayerManager private constructor(private val context: Context) :
             Logger.e(TAG, "Failed to request foreground playback service", e)
         }
     }
+}
+
+/**
+ * 播放管理器内订阅设置流的协程作用域调度器。生产默认为主线程。
+ * 单测把它换成测试调度器后，订阅协程的恢复不再派发到 Dispatchers.Main，
+ * 收尾 resetMain 之后也就不会再把异常记到下一个测试类头上。
+ */
+internal object MiniPlayerManagerScope {
+    var dispatcher: CoroutineDispatcher = Dispatchers.Main
 }
