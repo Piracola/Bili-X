@@ -6,6 +6,7 @@ import java.net.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class NetworkClientPolicyTest {
@@ -91,6 +92,8 @@ class NetworkClientPolicyTest {
         val applied = applyForcedCookieHeader(request)
         assertEquals("SESSDATA=imported; bili_jct=csrf", applied.header("Cookie"))
         assertNull(applied.header(FORCE_COOKIE_HEADER))
-        assertEquals(request, applyForcedCookieHeader(request.newBuilder().removeHeader(FORCE_COOKIE_HEADER).build()))
+        // 没有 FORCE 头时原样返回入参，不改写 Cookie（ApiClient.kt:46-47 的 ?: return request）。
+        val plain = request.newBuilder().removeHeader(FORCE_COOKIE_HEADER).build()
+        assertSame(plain, applyForcedCookieHeader(plain))
     }
 }
