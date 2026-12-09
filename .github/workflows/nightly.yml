@@ -261,26 +261,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Release 与 tag 都得是空的：只存在同名 tag 时 --target 会被忽略，Release 会指到别的提交。
+          # 已有 Release 或同名 tag 一律失败退出：只存在同名 tag 时 --target 会被忽略，Release 会指到错的提交。
           if gh release view "$NIGHTLY_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::Release $NIGHTLY_TAG 已存在：不覆盖、不删除，请人工确认后再处理。" >&2
             exit 1
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$NIGHTLY_TAG" >/dev/null 2>&1; then
+          # git ls-remote 的退出码：0 = tag 存在，2 = 没有匹配，其它 = 远端/鉴权异常。
+          # 异常时不能当作「没有 tag」放行，否则守卫白写，宁可当场失败。
+          TAG_RC=0
+          git ls-remote --exit-code --tags origin "refs/tags/$NIGHTLY_TAG" >/dev/null 2>&1 || TAG_RC=$?
+          if [ "$TAG_RC" -eq 0 ]; then
             echo "::error::tag $NIGHTLY_TAG 已存在但还没有 Release：不覆盖，请人工确认。" >&2
             exit 1
+          elif [ "$TAG_RC" -ne 2 ]; then
+            echo "::error::查不到远端 tag 状态（git ls-remote 退出码 $TAG_RC），拒绝发布。" >&2
+            exit 1
           fi
-          # 先建草稿再转正：附件传一半失败时留在不公开的草稿里，不会公开半个包。
+          # 带附件时 gh 自己就是「建草稿 → 逐个传附件 → 发布」，传一半失败不会公开半个包，
+          # 所以这里不再手动加 --draft；但发布那步失败可能留下不公开的草稿（草稿不落地远端 tag），
+          # 只能人工清理，不会自动删。
           gh release create "$NIGHTLY_TAG" \
             -R "$GITHUB_REPOSITORY" \
-            --draft \
             --prerelease \
-            --latest=false \
             --target "$GITHUB_SHA" \
             --title "Nightly $BUILD_DATE · $VERSION_NAME ($VERSION_CODE)" \
             --notes-file "$RUNNER_TEMP/nightly-notes.md" \
             "$NIGHTLY_DIST_DIR"/*.apk "$NIGHTLY_DIST_DIR"/checksums.txt "$NIGHTLY_DIST_DIR"/build-metadata.json
-          gh release edit "$NIGHTLY_TAG" -R "$GITHUB_REPOSITORY" --prerelease --draft=false
           echo "已发布预发布 Release：$NIGHTLY_TAG"
 
       - name: Skip publishing on manual dry-run
