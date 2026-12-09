@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
+import java.io.File
 import kotlin.test.assertFalse
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -150,6 +151,10 @@ class BackgroundPausedReleaseTest {
         mockkObject(BackgroundManager)
         every { BackgroundManager.isInBackground } returns true
         val context = mockk<Context>(relaxed = true)
+        val filesDir = File(System.getProperty("java.io.tmpdir")
+            ?: ".", "bilipai-bg-paused-release").apply { mkdirs() }
+        every { context.applicationContext } returns context
+        every { context.filesDir } returns filesDir
         every { context.getSystemService(Context.NOTIFICATION_SERVICE) } returns mockk<NotificationManager>(relaxed = true)
         every { context.startService(any()) } returns ComponentName("com.android.bilix.app", "PlaybackService")
         val constructor = MiniPlayerManager::class.java.getDeclaredConstructor(Context::class.java)
