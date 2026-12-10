@@ -3916,7 +3916,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
         _player?.removeListener(playerListener)
         _player?.release()
         _player = null
-        // 音频输出入口释放时按会话所有权清理律动，不清空其他仍在播放的会话。
         scope.cancel()
         INSTANCE = null
     }
