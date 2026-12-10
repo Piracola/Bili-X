@@ -66,12 +66,12 @@
 | 判据 | 命中条目数 | 代表条目 |
 |---|---|---|
 | ③ 界面暴露但实际无效果（写进去没人读） | 29 | 顶栏 / 首页搜索 / 底栏液态玻璃三键、`smart_visual_guard_enabled`、`low_quality_home_cover_in_data_saver`、`live_portrait_expand_enabled`、`portrait_fullscreen_enabled`、`exp_auto_1080p`、`exp_prefetch_video`、卡片玻璃徽标四键、`bottom_bar_item_colors`、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度 |
-| ⑤ 上游遗留且本项目已有替代实现 | 16 | `ui_preset`、`android_native_variant_v1`、`theme_color_index`、`dynamic_color`、顶栏 / 底栏液态玻璃旧键、智能视觉守卫、`bg_play`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、旧版推荐流类型 / 时长徽标 / 在线人数 |
+| ⑤ 上游遗留且本项目已有替代实现 | 15 | `ui_preset`、`android_native_variant_v1`、`theme_color_index`、`dynamic_color`、顶栏 / 底栏液态玻璃旧键、智能视觉守卫、`bg_play`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、旧版推荐流类型 / 时长徽标 / 在线人数 |
 | ④ 与其它设置项重叠或已被新实现取代 | 10 | `player_progress_placement` vs `bottom_progress_behavior`、`home_header_blur_mode` vs `header_blur_enabled`、热搜 / 搜索发现双开关、`liquid_glass_mode` / `liquid_glass_strength` vs 固定 tuning、`home_refresh_tip_visible` vs `refresh_locator_button_visible` |
 | ② 只有一处读取且无界面价值 | 15 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`、`getDanmakuBlockRules` |
 | ① 默认值恒定、没有可调空间 | 6 | `liquid_glass_style`、`smart_visual_guard_enabled`、`bottom_bar_item_colors`、`long_press_speed_hint_close_enabled`、`seek_fast_enabled`、`player_progress_placement` |
 | ⑥ 纯调试 / 诊断用途 | 5 | `diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断、推送 `allow_plaintext` |
-| ⑦ 状态型内部键（不算用户设置项） | 36 | `last_auto_cache_clear_at`、`quality_switch_failure_dialog_shown`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*` 等 |
+| ⑦ 状态型内部键（不算用户设置项） | 37 | `last_auto_cache_clear_at`、`quality_switch_failure_dialog_shown`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*` 等 |
 
 > 同一条目可能命中多条判据（例如 `player_progress_placement` 同时命中 ①②④），因此各列之和大于冗余候选的去重总数 81；条目明细见 4.x 各表「理由」列。
 
@@ -807,7 +807,7 @@
 | （无界面）顶栏液态玻璃 | `top_bar_liquid_glass_enabled` | `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1584 | 无 feature 读取：`isTopBarLiquidGlassEnabled` 在 app/src/main 全仓 0 命中；仅 feature/settings/SettingsViewModel.kt:450 收进状态 | 上游带来 | 冗余候选 | ③写进去没人读：HomeSettings 字段无任何消费点（并行「顶栏线」会话正在改顶栏文件，结论可能变化） |
 | （无界面）首页搜索液态玻璃 | `home_search_liquid_glass_enabled` | 回退 `top_bar_liquid_glass_enabled`，默认 `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1586 | 无 feature 读取（`isHomeSearchLiquidGlassEnabled` 全仓 0 命中）；仅 feature/settings/SettingsViewModel.kt:451 | 上游带来 | 冗余候选 | ③同上 |
 | （无界面）底栏液态玻璃 | `bottom_bar_liquid_glass_enabled` | 回退 `liquid_glass_enabled`，默认 `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1587 | 无 feature 读取（`isBottomBarLiquidGlassEnabled` 全仓 0 命中）；原唯一写入方 feature/onboarding 引导预设已随 3b67e4380 整文件删除、SettingsViewModel.kt:452 读状态 | 上游带来 | 冗余候选 | ③同上：引导页已整文件删除，没有任何渲染消费点 |
-| （无界面）旧版顶栏液态玻璃 | `android_native_top_tab_liquid_glass_enabled` | — | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1605 | 无（全文件仅声明，无读写） | 上游带来 | 冗余候选 | 声明后无任何引用 |
+| （无界面）旧版顶栏液态玻璃 | `android_native_top_tab_liquid_glass_enabled` | — | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1605 | 无（全文件仅声明，无读写） | 上游带来 | 冗余候选 | ⑦状态型内部键：声明后无任何引用 |
 | 顶栏渐进模糊 | `progressive_top_blur_enabled` | 见 SettingsManager 映射 | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1742 | feature/search/SearchScreen.kt:790（经 appThemeConfig）；UI：feature/settings/screen/AnimationSettingsScreen.kt:374 | 上游带来 | 可选保留 | 顶栏视觉，Android 13+ 生效 |
 | 顶栏纯色渐变 | `progressive_top_fade_enabled` | 见 SettingsManager 映射 | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1744 | core/ui/ImmersiveAppScaffold.kt:89；feature/home/components/HomeHeader.kt:1863、:2460；feature/dynamic/components/DynamicTopBar.kt:127 | 上游带来 | 可选保留 | 比模糊省电的顶栏过渡方案 |
 | 首页头像侧边抽屉 | `home_avatar_drawer_enabled` | `false` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1501 | feature/home/HomeScreen.kt:1143-1144 | 上游带来 | 可选保留 | 头像点击行为二选一 |
@@ -905,8 +905,8 @@
 | 判据 | 数量 | 项目 |
 |---|---|---|
 | ③ 界面暴露但实际无效果（写进去没人读） | 8 | 封面玻璃徽标、信息玻璃徽标、卡片徽标效果、卡片信息玻璃、顶栏液态玻璃、首页搜索液态玻璃、底栏液态玻璃、智能流畅优先 |
-| ⑤ 上游遗留且本项目已有替代实现 | 5 | 旧版推荐流类型、旧版时长徽标、旧版在线人数、旧版顶栏收起开关、旧版顶栏液态玻璃 |
-| ⑦ 状态型内部键（不算用户设置项） | 6 | 定位按钮位置、回顶按钮位置、侧边栏展开状态、大屏分栏比例、听视频底栏迁移标记、动态顶栏操作坞折叠 |
+| ⑤ 上游遗留且本项目已有替代实现 | 4 | 旧版推荐流类型、旧版时长徽标、旧版在线人数、旧版顶栏收起开关 |
+| ⑦ 状态型内部键（不算用户设置项） | 7 | 定位按钮位置、回顶按钮位置、侧边栏展开状态、大屏分栏比例、听视频底栏迁移标记、动态顶栏操作坞折叠、旧版顶栏液态玻璃 |
 | ② 只有一处读取且没有界面价值 | 4 | 顶栏收起方式、底栏搜索自动展开、底栏搜索布局模式、动态页布局方向 |
 | ④ 与另一设置项功能重叠 | 3 | 首页顶栏模糊模式（与 `header_blur_enabled`）、热搜开关、搜索发现开关 |
 | ① 默认值恒定、没有可调空间 | 1 | 底栏项目颜色（同时命中 ③） |
