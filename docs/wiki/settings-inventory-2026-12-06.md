@@ -897,7 +897,7 @@
 
 **覆盖范围**：通知/消息、自定义推送、权限、隐私与遥测、网络代理、插件、手柄、键盘快捷键、登录页、提示与设置引导、黑名单、内容过滤与评论检测历史、应用更新与镜像、WebDAV 与本地备份、缓存清理、关于页、折叠屏诊断、性能采集，以及 16 个独立设置 store 与 app-wear 形态专属设置。
 
-**判定方法**：上游尖端 `731b76b40` 是本仓库 main 的祖先。key 级用 `git grep -F "<key>" 731b76b40 -- '*.kt'` 判定；独立 store 用 `git cat-file -e 731b76b40:<上游同名路径>` 判定。本域共抽查 117 个 key 字面量与 32 个文件（另加 app-wear 1 个），**全部在上游命中**，因此来源列全为「上游带来」；未做逐字节行为比对，若某项默认值或语义被本项目改过，本表不体现。
+**判定方法**：上游尖端 `731b76b40` 是本仓库 main 的祖先。key 级用 `git grep -F "<key>" 731b76b40 -- '*.kt'` 判定；独立 store 用 `git cat-file -e 731b76b40:<上游同名路径>` 判定。本域共抽查 118 个 key 字面量与 32 个文件（另加 app-wear 1 个），**全部在上游命中**，因此来源列全为「上游带来」；未做逐字节行为比对，若某项默认值或语义被本项目改过，本表不体现。
 
 **路径简写**：`A/` = `app/src/main/java/com/android/bilix/app/`；`D/` = `core-data/src/main/java/com/android/bilix/app/`；`N/` = `network-core/src/main/java/com/android/bilix/app/`。多键共用的 DataStore / SharedPreferences 文件名写在 key 前。
 
@@ -1115,7 +1115,7 @@
 | 冗余候选 | 23 |
 | 未知 | 0 |
 
-**来源统计**：上游带来 129，本项目新增 0，未知 0。抽查方式：117 个 key 字面量 `git grep -F` 全部命中上游；32 个文件 `git cat-file -e` 全部存在（含 `app-wear/.../WearRemoteActivity.kt`）。本域未发现本项目新增的设置项。
+**来源统计**：上游带来 129，本项目新增 0，未知 0。抽查方式：118 个 key 字面量 `git grep -F` 全部命中上游；32 个文件 `git cat-file -e` 全部存在（含 `app-wear/.../WearRemoteActivity.kt`）。本域未发现本项目新增的设置项。
 
 **冗余候选按理由归类（共 23 项）**
 
