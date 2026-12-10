@@ -37,13 +37,17 @@ class ImagePreviewVisualPolicyTest {
             maxBlurRadiusPx = 24f
         )
 
+        // 模糊随回位进度线性衰减并按 2px 量化，不再是二次方。
         assertEquals(24f, start.blurRadiusPx)
-        assertEquals(6f, middle.blurRadiusPx)
+        assertEquals(12f, middle.blurRadiusPx)
         assertEquals(0f, end.blurRadiusPx)
 
-        assertTrue(start.contentAlpha < middle.contentAlpha)
+        // 共享图全程不透明，只淡背景。
+        assertEquals(1f, start.contentAlpha)
+        assertEquals(1f, middle.contentAlpha)
         assertEquals(1f, end.contentAlpha)
         assertEquals(0f, start.backdropAlpha)
+        assertEquals(0.5f, middle.backdropAlpha)
         assertEquals(1f, end.backdropAlpha)
     }
 
@@ -57,8 +61,27 @@ class ImagePreviewVisualPolicyTest {
         )
 
         assertEquals(0f, frame.blurRadiusPx)
-        assertTrue(frame.contentAlpha < 1f)
+        // 返回过程中共享图不淡出，只淡背景，避免回位时发黑。
+        assertEquals(1f, frame.contentAlpha)
         assertEquals(0.45f, frame.backdropAlpha)
+    }
+
+    @Test
+    fun `shared image stays opaque while backdrop fades with progress`() {
+        val progresses = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
+        val frames = progresses.map {
+            resolveImagePreviewVisualFrame(
+                visualProgress = it,
+                transitionEnabled = true,
+                maxBlurRadiusPx = 24f
+            )
+        }
+
+        // 共享图全程不透明，避免打开瞬间发黑。
+        assertTrue(frames.all { it.contentAlpha == 1f })
+        assertEquals(progresses, frames.map { it.backdropAlpha })
+        // 模糊按 IMAGE_PREVIEW_BLUR_QUANTUM_PX = 2px 量化线性衰减。
+        assertEquals(listOf(24f, 18f, 12f, 6f, 0f), frames.map { it.blurRadiusPx })
     }
 
     @Test
