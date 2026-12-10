@@ -1982,8 +1982,6 @@ fun ReplyItemView(
                     end = layoutPolicy.horizontalPaddingDp.dp
                 )
         ) {
-            // Avatar push owns avatar placement only. Keep author metadata, badges and
-            // the trailing decoration in the same header slots as the native comment row.
             val headerEndPadding = resolveReplyItemHeaderEndPaddingDp(
                 hasBiliPaiDecoration = biliPaiDecoration != null,
                 policy = layoutPolicy,
