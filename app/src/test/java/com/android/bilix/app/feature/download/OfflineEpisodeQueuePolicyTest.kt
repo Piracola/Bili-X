@@ -128,12 +128,12 @@ class OfflineEpisodeQueuePolicyTest {
         assertEquals(listOf(first.id, second.id), queue.map { it.id })
         assertEquals(
             second,
-            resolveOfflineEpisodeAfterPlayback(queue, 0, PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC, true),
+            resolveOfflineEpisodeAfterPlayback(queue, 0, PlaybackCompletionBehavior.LOOP_PLAYLIST),
         )
-        assertNull(resolveOfflineEpisodeAfterPlayback(queue, 0, PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC, false))
-        assertNull(resolveOfflineEpisodeAfterPlayback(queue, 0, PlaybackCompletionBehavior.STOP_AFTER_CURRENT, true))
-        assertNull(resolveOfflineEpisodeAfterPlayback(queue, 1, PlaybackCompletionBehavior.PLAY_IN_ORDER, true))
-        assertEquals(first, resolveOfflineEpisodeAfterPlayback(queue, 1, PlaybackCompletionBehavior.LOOP_PLAYLIST, true))
+        assertNull(resolveOfflineEpisodeAfterPlayback(queue, 0, PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC))
+        assertNull(resolveOfflineEpisodeAfterPlayback(queue, 0, PlaybackCompletionBehavior.STOP_AFTER_CURRENT))
+        assertNull(resolveOfflineEpisodeAfterPlayback(queue, 1, PlaybackCompletionBehavior.PLAY_IN_ORDER))
+        assertEquals(first, resolveOfflineEpisodeAfterPlayback(queue, 1, PlaybackCompletionBehavior.LOOP_PLAYLIST))
     }
 
     @Test
