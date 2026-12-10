@@ -2,6 +2,7 @@ package com.android.bilix.app.core.theme
 
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.isUnspecified
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -149,5 +150,19 @@ class AppDisplayPolicyTest {
         assertTrue(textStyles.title2.fontSize > textStyles.title3.fontSize)
         assertTrue(textStyles.title3.fontSize > textStyles.title4.fontSize)
         assertEquals(40.sp, textStyles.scaled(1.25f).title1.fontSize)
+    }
+
+    @Test
+    fun `miuix title weights stay fixed regardless of base roles`() {
+        val textStyles = Md3Typography.toMiuixTextStyles()
+
+        // 四个标题角色的字重固定为 Medium；字号跟随基础角色的同时字重也不能漂移。
+        assertEquals(FontWeight.Medium, textStyles.title1.fontWeight)
+        assertEquals(FontWeight.Medium, textStyles.title2.fontWeight)
+        assertEquals(FontWeight.Medium, textStyles.title3.fontWeight)
+        assertEquals(FontWeight.Medium, textStyles.title4.fontWeight)
+        // 分区标题（subtitle）为 Bold 且字距归零，与 Material 侧同值，切换主题不跳变。
+        assertEquals(FontWeight.Bold, textStyles.subtitle.fontWeight)
+        assertEquals(0.sp, textStyles.subtitle.letterSpacing)
     }
 }

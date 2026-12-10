@@ -139,4 +139,91 @@ class PlaybackDebugInfoMapperTest {
         assertEquals("video decoder initialized", withEvents.lastVideoEvent)
         assertEquals("audio sink recovered", withEvents.lastAudioEvent)
     }
+
+    @Test
+    fun applyVideoFormatDebugInfo_blankFormatFieldsPreserveExistingValues() {
+        val current = PlaybackDebugInfo(
+            resolution = "1280 x 720",
+            videoBitrate = "3.0 Mbps",
+            videoCodec = "H.264",
+            frameRate = "30 fps",
+            videoDecoder = "c2.qti.avc.decoder"
+        )
+
+        // 没有新格式也没有新解码器名时，整份调试信息原样保留。
+        assertEquals(current, applyVideoFormatDebugInfo(current = current, format = null, decoderName = null))
+        assertEquals(current, applyVideoFormatDebugInfo(current = current, format = null, decoderName = "  "))
+
+        // 只有尺寸有效时只更新尺寸，码率、编码、帧率与解码器回退到旧值。
+        val resized = applyVideoFormatDebugInfo(
+            current = current,
+            format = Format.Builder().setWidth(640).setHeight(360).build(),
+            decoderName = ""
+        )
+        assertEquals("640 x 360", resized.resolution)
+        assertEquals("3.0 Mbps", resized.videoBitrate)
+        assertEquals("H.264", resized.videoCodec)
+        assertEquals("30 fps", resized.frameRate)
+        assertEquals("c2.qti.avc.decoder", resized.videoDecoder)
+
+        // 格式非空但宽高未上报（<=0）时，分辨率保留旧值，不被洗成空字符串。
+        assertEquals(
+            current,
+            applyVideoFormatDebugInfo(
+                current = current,
+                format = Format.Builder().build(),
+                decoderName = ""
+            )
+        )
+
+        // 只给解码器名时，其余字段不变。
+        val renamed = applyVideoFormatDebugInfo(current = current, format = null, decoderName = "c2.new.decoder")
+        assertEquals("c2.new.decoder", renamed.videoDecoder)
+        assertEquals("1280 x 720", renamed.resolution)
+        assertEquals("H.264", renamed.videoCodec)
+    }
+
+    @Test
+    fun applyAudioFormatDebugInfo_blankFormatFieldsPreserveExistingValues() {
+        val current = PlaybackDebugInfo(
+            audioBitrate = "192 kbps",
+            audioCodec = "AAC",
+            audioDecoder = "c2.android.aac.decoder"
+        )
+
+        // 没有新格式也没有新解码器名时，整份调试信息原样保留。
+        assertEquals(current, applyAudioFormatDebugInfo(current = current, format = null, decoderName = null))
+        assertEquals(current, applyAudioFormatDebugInfo(current = current, format = null, decoderName = " "))
+
+        // 格式里没有任何可读字段时，码率、编码与解码器都回退到旧值。
+        val updated = applyAudioFormatDebugInfo(
+            current = current,
+            format = Format.Builder().build(),
+            decoderName = ""
+        )
+        assertEquals("192 kbps", updated.audioBitrate)
+        assertEquals("AAC", updated.audioCodec)
+        assertEquals("c2.android.aac.decoder", updated.audioDecoder)
+
+        // 只给解码器名时，其余字段不变。
+        val renamed = applyAudioFormatDebugInfo(current = current, format = null, decoderName = "c2.new.aac.decoder")
+        assertEquals("c2.new.aac.decoder", renamed.audioDecoder)
+        assertEquals("192 kbps", renamed.audioBitrate)
+    }
+
+    @Test
+    fun applyPlaybackLoadErrorDebugInfo_blankSummaryPreservesExistingError() {
+        val current = PlaybackDebugInfo(lastLoadError = "OLD_ERROR: timeout")
+
+        // 错误码和消息都为空时不能把已有错误洗掉。
+        assertEquals(
+            current,
+            applyPlaybackLoadErrorDebugInfo(current = current, errorCodeName = "  ", message = null)
+        )
+        // 只有错误码时只记错误码，不带尾随分隔符。
+        assertEquals(
+            "ERROR_CODE_X",
+            applyPlaybackLoadErrorDebugInfo(current = current, errorCodeName = " ERROR_CODE_X ", message = " ").lastLoadError
+        )
+    }
 }

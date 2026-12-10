@@ -196,4 +196,59 @@ class SettingsSharePolicyTest {
         assertFalse("ui_preset" in appearanceKeys)
         assertFalse("android_native_variant_v1" in appearanceKeys)
     }
+
+    @Test
+    fun importPreview_ordersSectionsByDefinitionAndSortsSkippedKeysAcrossSections() {
+        val preview = resolveSettingsShareImportPreview(
+            profile = SettingsShareProfile(
+                profileName = "跨分区配置",
+                appVersion = "6.8.2",
+                exportedAtIso = "2026-03-07T13:00:00Z",
+                sections = SettingsShareSections(
+                    // 故意把播放键放进外观分区、导航键放进播放分区：预览按定义表归类，不看包内摆放位置。
+                    appearance = mapOf(
+                        "auto_play" to JsonPrimitive(true),
+                        "z_unknown" to JsonPrimitive(1)
+                    ),
+                    playback = mapOf(
+                        "bottom_glass" to JsonPrimitive(true),
+                        "a_unknown" to JsonPrimitive(1)
+                    ),
+                    navigation = mapOf(
+                        "theme_mode_v2" to JsonPrimitive(2),
+                        "m_unknown" to JsonPrimitive(1)
+                    )
+                )
+            ),
+            definitions = listOf(
+                // 定义顺序与包内分区顺序相反，并重复一个导航定义：结果应按定义顺序出现且不重复。
+                SettingsShareEntryDefinition(
+                    storageKey = "bottom_glass",
+                    section = SettingsShareSection.NAVIGATION
+                ),
+                SettingsShareEntryDefinition(
+                    storageKey = "auto_play",
+                    section = SettingsShareSection.PLAYBACK
+                ),
+                SettingsShareEntryDefinition(
+                    storageKey = "theme_mode_v2",
+                    section = SettingsShareSection.APPEARANCE
+                ),
+                SettingsShareEntryDefinition(
+                    storageKey = "bottom_glass",
+                    section = SettingsShareSection.NAVIGATION
+                )
+            )
+        )
+
+        assertEquals(
+            listOf(
+                SettingsShareSection.NAVIGATION,
+                SettingsShareSection.PLAYBACK,
+                SettingsShareSection.APPEARANCE
+            ),
+            preview.importableSections
+        )
+        assertEquals(listOf("a_unknown", "m_unknown", "z_unknown"), preview.skippedKeys)
+    }
 }
