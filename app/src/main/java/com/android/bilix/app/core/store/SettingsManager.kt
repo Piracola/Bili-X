@@ -5921,19 +5921,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[KEY_DANMAKU_TAP_INTERACTION_ENABLED] = enabled }
     }
 
-    fun getDanmakuHideInteractiveCommands(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS] ?: false }
-            .distinctUntilChanged()
-
     suspend fun setDanmakuHideInteractiveCommands(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS] = value
         }
     }
-
-    fun getDanmakuBlockAttentionCommands(context: Context): Flow<Boolean> =
-        getDanmakuHideInteractiveCommands(context)
 
     fun getDanmakuSmartOcclusion(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map(::readDanmakuSmartOcclusion).distinctUntilChanged()
