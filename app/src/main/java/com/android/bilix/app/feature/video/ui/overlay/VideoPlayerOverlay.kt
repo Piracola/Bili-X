@@ -1654,7 +1654,6 @@ private fun VideoPlayerOverlayContent(
                             LocalVideoProgressScrubbingConfig provides VideoProgressScrubbingConfig(
                                 fineScrubbingEnabled = overlaySettings.progressFineScrubbingEnabled,
                                 snapAndOriginCancelEnabled = overlaySettings.progressSnapAndOriginCancelEnabled,
-                                relativeDragEnabled = overlaySettings.progressRelativeDragEnabled,
                             )
                         ) {
                         key(player, bvid, cid) {

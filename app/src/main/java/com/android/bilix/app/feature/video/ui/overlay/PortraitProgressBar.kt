@@ -203,7 +203,6 @@ fun ThinWigglyProgressBar(
                                 touchY = offset.y,
                                 containerWidthPx = size.width.toFloat(),
                                 durationMs = duration,
-                                relativeDragEnabled = currentScrubbingConfig.relativeDragEnabled,
                             )
                             val targetPositionMs = startResult.targetPositionMs
                             dragTargetPositionMs = targetPositionMs

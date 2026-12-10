@@ -2156,7 +2156,6 @@ fun OfflineVideoPlayerScreen(
                         scrubbingConfig = VideoProgressScrubbingConfig(
                             fineScrubbingEnabled = playerOverlaySettings.progressFineScrubbingEnabled,
                             snapAndOriginCancelEnabled = playerOverlaySettings.progressSnapAndOriginCancelEnabled,
-                            relativeDragEnabled = playerOverlaySettings.progressRelativeDragEnabled,
                         ),
                         onSeek = ::seekToPosition,
                     )
