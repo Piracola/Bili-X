@@ -1149,7 +1149,7 @@
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
 | AICU 免责声明已同意版本（仅内部） | `aicu_disclaimer_accepted_version` | 0 | A/core/store/AicuConsentStore.kt:15 | A/feature/aicu/AicuViewModel.kt:94 读取、:135 写入 | 上游带来 | 冗余候选 ⑦ | 同意状态，非设置项 |
-| 首次启动推荐界面风格 | 无自有 key（直接写 `SettingsManager.setUiStyle`） | MATERIAL3 | A/feature/onboarding/FirstLaunchSetupPolicy.kt:16（`uiStyle` 默认值） | A/feature/onboarding/FirstLaunchSetupScreen.kt:265 调用 | 上游带来 | 冗余候选 ⑦ | 引导期一次性动作（原 OnboardingSettingsStore / OnboardingSettingsGuidePolicy 已随 3b67e4380 整文件删除） |
+| 首次启动推荐界面风格 | 无自有 key（`uiStyle` 已固定为 Miuix） | MIUIX（固定，不可调） | core/store/SettingsManager.kt:553、2428（`uiStyle` 固定 AppUiStyle.MIUIX） | 无写入点：`SettingsManager.setUiStyle` 已随 c424115c1 删除（当前 main 全仓无该函数） | 上游带来 | 冗余候选 ⑦ | 原引导期写入方（OnboardingSettingsStore / OnboardingSettingsGuidePolicy 已随 3b67e4380 整文件删除）之后，`setUiStyle` 也已随 c424115c1 删除，`uiStyle` 现固定为 AppUiStyle.MIUIX |
 | 多进程偏好基础设施 | 无 key | — | D/core/store/MultiProcessPreferences.kt:20 | A/feature/message/notification/MessageNotificationSettingsStore.kt:12 等 8 处取用 | 上游带来 | 冗余候选 ⑦ | 基础设施，非设置项 |
 
 ## 小结
@@ -1724,8 +1724,8 @@
 | `splash_scale_mobile` | KEY_SPLASH_SCALE_MOBILE | - | - | - | - | 0 | 0 |
 | `splash_scale_tablet` | KEY_SPLASH_SCALE_TABLET | - | - | - | - | 0 | 0 |
 | `unlock_high_quality` | KEY_UNLOCK_HIGH_QUALITY | - | SPLASH_PREFS_KEY_SCALE_TABLET | - | - | 0 | 0 |
-| `header_blur_enabled` | KEY_HEADER_BLUR_ENABLED | - | shareableSettingDefinitions | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setThemePresentation, setTopBarVisualEffects | feature/settings/SettingsSceneRecipesSection.kt:153（原引导预设写入点已随 3b67e4380 删除） | 0 | 13 |
-| `home_header_blur_mode` | KEY_HOME_HEADER_BLUR_MODE | - | - | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setThemePresentation, setTopBarVisualEffects | feature/settings/SettingsSceneRecipesSection.kt:153（原引导预设写入点已随 3b67e4380 删除） | 0 | 13 |
+| `header_blur_enabled` | KEY_HEADER_BLUR_ENABLED | - | shareableSettingDefinitions | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setTopBarVisualEffects | 活写点：feature/settings/SettingsViewModel.kt:871、:884（setTopBarVisualEffects）；feature/settings/SettingsViewModel.kt:989、feature/settings/SettingsSceneRecipesSection.kt:139、:142、:168、feature/onboarding/FirstLaunchSetupScreen.kt:253（setAndroidNativeLiquidGlassEnabled）；setHeaderBlurEnabled / setHomeHeaderBlurMode / setProgressiveTopBlurEnabled 三个 setter 全仓 0 调用 | 0 | 13 |
+| `home_header_blur_mode` | KEY_HOME_HEADER_BLUR_MODE | - | - | setAndroidNativeLiquidGlassEnabled, setHeaderBlurEnabled, setHomeHeaderBlurMode, setProgressiveTopBlurEnabled, setTopBarVisualEffects | 活写点：feature/settings/SettingsViewModel.kt:871、:884（setTopBarVisualEffects）；feature/settings/SettingsViewModel.kt:989、feature/settings/SettingsSceneRecipesSection.kt:139、:142、:168、feature/onboarding/FirstLaunchSetupScreen.kt:253（setAndroidNativeLiquidGlassEnabled）；setHeaderBlurEnabled / setHomeHeaderBlurMode / setProgressiveTopBlurEnabled 三个 setter 全仓 0 调用 | 0 | 13 |
 | `home_header_collapse_mode` | KEY_HOME_HEADER_COLLAPSE_MODE | - | shareableSettingDefinitions | setHomeHeaderCollapseMode | feature/settings/screen/BottomBarSettingsScreen.kt:727 | 0 | 1 |
 | `home_bar_hide_type` | KEY_HOME_BAR_HIDE_TYPE | HomeBarHideType.SYNC.value | getHomeBarHideType | setHomeBarHideType | - | 0 | 0 |
 | `common_list_header_collapse_mode` | KEY_COMMON_LIST_HEADER_COLLAPSE_MODE | - | shareableSettingDefinitions | setCommonListHeaderCollapseMode | feature/settings/screen/AppearanceSettingsScreen.kt:2501 | 0 | 1 |
@@ -1733,7 +1733,7 @@
 | `home_search_liquid_glass_enabled` | KEY_HOME_SEARCH_LIQUID_GLASS_ENABLED | - | shareableSettingDefinitions | setHomeSearchLiquidGlassEnabled | - | 0 | 0 |
 | `bottom_bar_search_auto_expand_mode` | KEY_BOTTOM_BAR_SEARCH_AUTO_EXPAND_MODE | - | - | setBottomBarSearchAutoExpandMode | feature/settings/SettingsViewModel.kt:1130 | 0 | 1 |
 | `bottom_bar_search_layout_mode` | KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE | - | shareableSettingDefinitions | setBottomBarSearchLayoutMode | feature/settings/SettingsViewModel.kt:1136 | 0 | 1 |
-| `android_native_liquid_glass_enabled` | KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED | true | liquidGlassMasterEnabled | setAndroidNativeLiquidGlassEnabled, setThemePresentation | feature/settings/SettingsSceneRecipesSection.kt:153（原引导预设写入点已随 3b67e4380 删除） | 0 | 10 |
+| `android_native_liquid_glass_enabled` | KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED | true | liquidGlassMasterEnabled | setAndroidNativeLiquidGlassEnabled | 活写点：feature/settings/SettingsSceneRecipesSection.kt:139、:142、:168；feature/settings/SettingsViewModel.kt:989；feature/onboarding/FirstLaunchSetupScreen.kt:253 | 0 | 10 |
 | `android_native_top_tab_liquid_glass_enabled` | KEY_LEGACY_ANDROID_NATIVE_TOP_TAB_LIQUID_GLASS_ENABLED | - | - | - | - | 0 | 0 |
 | `blur_intensity` | KEY_BLUR_INTENSITY | - | shareableSettingDefinitions | setBlurIntensity | feature/settings/SettingsViewModel.kt:1042；feature/settings/screen/AnimationSettingsScreen.kt:491 | 0 | 2 |
 | `grid_column_count_wide_portrait` | KEY_GRID_COLUMN_COUNT_WIDE_PORTRAIT | - | shareableSettingDefinitions | setGridColumnCount, setGridColumnCountWidePortrait | feature/home/FeedGridColumnPreference.kt:103；feature/settings/SettingsViewModel.kt:1175 | 0 | 5 |
