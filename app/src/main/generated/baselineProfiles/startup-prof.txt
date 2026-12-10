@@ -35589,7 +35589,7 @@ SPLcom/android/bilix/app/feature/home/HomePagerSyncEffectsKt;->HomePagerSyncEffe
 SPLcom/android/bilix/app/feature/home/HomePagerSyncEffectsKt;->access$HomePagerSyncEffects$lambda$0(Landroidx/compose/runtime/State;)I
 SPLcom/android/bilix/app/feature/home/HomePagerSyncEffectsKt;->access$HomePagerSyncEffects$lambda$1(Landroidx/compose/runtime/State;)Lcom/android/bilix/app/feature/home/HomeTopTabEntry;
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><clinit>()V
-SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><init>(ZZZZZZZZI)V
+SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><init>(ZZZZZZZI)V
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getBottomBarBlurEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getCardTransitionEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getHeaderBlurEnabled()Z
