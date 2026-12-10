@@ -339,33 +339,6 @@ class HomeHeaderVisualPolicyTest {
         assertEquals(1f, layout.tabAlpha, 0.0001f)
     }
 
-    @Test
-    fun `unified top tabs keep blur area for all presets`() {
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopUnifiedLocalTabChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.IOS,
-                androidNativeVariant = AndroidNativeVariant.MATERIAL3
-            )
-        )
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopUnifiedLocalTabChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.MD3,
-                androidNativeVariant = AndroidNativeVariant.MATERIAL3
-            )
-        )
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopUnifiedLocalTabChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.MD3,
-                androidNativeVariant = AndroidNativeVariant.MIUIX
-            )
-        )
-    }
 
     @Test
     fun `partial collapse preserves search opacity and moves the full row upward`() {

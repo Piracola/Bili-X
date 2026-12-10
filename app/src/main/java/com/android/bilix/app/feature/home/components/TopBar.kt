@@ -987,8 +987,6 @@ internal fun resolveIosTopTabCapsuleContainerColor(
     return baseColor.copy(alpha = 0.28f * selectedAlpha)
 }
 
-/** Same full-strength shell lens as [FloatingBottomBar] (24dp / 24dp). */
-internal const val TOP_DOCK_SHELL_LENS_INTENSITY = 1f
 
 @Composable
 internal fun Modifier.homeTopBottomBarMatchedSurface(
@@ -1137,21 +1135,8 @@ private fun LightweightHomeTopTabs(
             AppTopTabPresentation.MATERIAL_UNDERLINE
         else -> presentation
     }
-    val useFloatingBottomBarDock = shouldHomeTopTabUseFloatingBottomBarDock(
-        skinPlainStyle = skinPlainStyle,
-        hasSkinStickerIcons = topTabSkinIconPaths.isNotEmpty() ||
-            !partitionSkinIconPath.isNullOrBlank(),
-        presentation = effectivePresentation,
-        liquidGlassEnabled = isLiquidGlassEnabled,
-        selectionIndicatorStyle = resolveHomeSelectionIndicatorStyle(
-            liquidGlassEnabled = isLiquidGlassEnabled,
-            forceMaterialUnderline = forceMaterialUnderline,
-        ),
-    )
     val topTabMotionSpec = remember { resolveSegmentedControlMotionSpec() }
-    val baseRowHeight = compactPlainRowHeight ?: if (useFloatingBottomBarDock) {
-        resolveHomeTopDockShellHeight(isFloatingStyle)
-    } else if (skinPlainStyle) {
+    val baseRowHeight = compactPlainRowHeight ?: if (skinPlainStyle) {
         resolveHomeSkinTopTabRowHeight()
     } else when (effectivePresentation) {
         AppTopTabPresentation.MOVING_CAPSULE -> resolveIosTopTabRowHeight(isFloatingStyle, normalizedLabelMode)
@@ -1374,112 +1359,7 @@ private fun LightweightHomeTopTabs(
         } else {
             effectiveMaxDockWidth
         }
-        if (useFloatingBottomBarDock) {
-            // Compact text geometry belongs only to liquid glass; native and icon layouts retain their sizes.
-            val floatingDockHeight = if (isLiquidGlassEnabled && showText && !showIcon) {
-                AppChromeSizeTokens.BottomBarMatchedSegmentedControlHeightDp.dp
-            } else {
-                resolveHomeTopDockShellHeight(isFloatingStyle)
-            }
-            val floatingDockWidth = resolveHomeTopTabFloatingDockWidth(
-                containerWidth = effectiveMaxDockWidth.dp,
-                itemCount = categories.size,
-                labelMode = normalizedLabelMode,
-                shellHeight = floatingDockHeight,
-            )
-            val activeTypography = MaterialTheme.typography
-            val floatingLabelFontSize = resolveFloatingDockLabelFontSize(
-                showIcon = showIcon,
-                showText = showText,
-                fontScale = density.fontScale,
-                typography = activeTypography,
-            )
-            // 纯文字顶栏在未开玻璃时统一 +2sp：两套主题字号已对齐，不再按主题分支补偿。
-            val resolvedFloatingLabelFontSize = if (
-                !isLiquidGlassEnabled &&
-                showText &&
-                !showIcon
-            ) {
-                (floatingLabelFontSize.value + 2f).sp
-            } else {
-                floatingLabelFontSize
-            }
-            val minimumSlotWidth = com.android.bilix.app.core.ui.components.rememberMeasuredTabMinWidth(
-                // Only glass reserves a horizontal capsule; native MD3/Miuix retain their widths.
-                requestedMinWidth = resolveHomeTopDockMinimumSlotWidth(
-                    shellHeight = floatingDockHeight,
-                    liquidGlassEnabled = isLiquidGlassEnabled,
-                    contentMinWidth = maxOf(
-                        (floatingDockHeight - AppSpacingTokens.ExtraSmall * 2).coerceAtLeast(0.dp),
-                        if (showIcon) resolveHomeTopDockIconSizeDp(
-                            if (showText) 0 else 1,
-                            liquidGlassEnabled = isLiquidGlassEnabled,
-                        ).dp +
-                            AppSpacingTokens.Small * 2 else AppChromeSizeTokens.MinimumTouchTarget,
-                    ),
-                ),
-                labels = if (showText) categories else emptyList(),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = resolvedFloatingLabelFontSize,
-                    fontWeight = FontWeight.Bold,
-                ),
-            )
-            val dockContentPadding = dockHorizontalPadding * 2
-            val minimumContentWidth = minimumSlotWidth * categories.size + dockContentPadding
-            val needsDockScroll = minimumContentWidth > effectiveMaxDockWidth.dp
-            val visibleSlotCount = kotlin.math.floor(
-                ((effectiveMaxDockWidth.dp - dockContentPadding) / minimumSlotWidth).toDouble(),
-            ).toInt().coerceIn(1, categories.size.coerceAtLeast(1))
-            val scrollingSlotWidth = ((effectiveMaxDockWidth.dp - dockContentPadding) /
-                visibleSlotCount).coerceAtLeast(minimumSlotWidth)
-            val fittedDockWidth = maxOf(floatingDockWidth, minimumContentWidth)
-                .coerceAtMost(effectiveMaxDockWidth.dp)
-            val dockScrollState = androidx.compose.foundation.rememberScrollState()
-            if (needsDockScroll && isViewportSyncEnabled) {
-                com.android.bilix.app.core.ui.components.KeepScrollableTabSelectionVisible(
-                    scrollState = dockScrollState,
-                    selectedIndex = selectedIndex,
-                    itemWidthPx = with(density) { scrollingSlotWidth.toPx() },
-                    contentPaddingPx = with(density) { dockHorizontalPadding.toPx() },
-                    focusPosition = currentPositionProvider,
-                    continuousFollow = pagerScrollingProvider,
-                    centerSelection = true,
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(),
-                contentAlignment = topTabHingeSlot.alignment,
-            ) {
-                HomeTopTabFloatingDock(
-                    categories = categories,
-                    categoryKeys = categoryKeys,
-                    selectedIndex = selectedIndex,
-                    onSelected = onCategorySelected,
-                    onReselected = reselectCurrentCategory,
-                    showIcon = showIcon,
-                    showText = showText,
-                    iconFamily = topTabIconFamily,
-                    itemWidth = scrollingSlotWidth.takeIf { needsDockScroll },
-                    dockHeight = floatingDockHeight,
-                    horizontalPadding = dockHorizontalPadding,
-                    scrollState = dockScrollState.takeIf { needsDockScroll },
-                    labelFontSize = resolvedFloatingLabelFontSize,
-                    liquidGlassEffectsEnabled = isLiquidGlassEnabled,
-                    miuixBackdrop = miuixBackdrop,
-                    liquidGlassPreset = liquidGlassPreset,
-                    liquidGlassTuning = resolvedLiquidGlassTuning,
-                    indicatorPositionProvider = currentPositionProvider,
-                    isScrollInProgressProvider = pagerScrollingProvider,
-                    isPagerDraggingProvider = { pagerIsDragging },
-                    pagerTargetPositionProvider = { (pagerState?.targetPage ?: selectedIndex).toFloat() },
-                    modifier = Modifier
-                        .width(if (needsDockScroll) effectiveMaxDockWidth.dp else fittedDockWidth)
-                        .height(floatingDockHeight),
-                )
-            }
-        } else {
+        // 2026-12-11（死代码清理）：浮层底栏外壳分支在顶栏自绘新口径下不可达，已删除；以下为顶栏自绘渲染路径。
         // Match the bottom bar's actual app-surface luminance. The system theme can differ
         // from the active app theme and previously produced a dark gray capture on light pages.
         val isDarkTheme = resolveBottomBarDarkTheme(AppSurfaceTokens.background())
@@ -2387,7 +2267,6 @@ private fun LightweightHomeTopTabs(
 
                 Spacer(modifier = Modifier.width(AppSpacingTokens.ExtraSmall + AppSpacingTokens.Micro))
             }
-        }
         }
         }
     }

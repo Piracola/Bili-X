@@ -227,15 +227,6 @@ internal fun resolveHomeTopContinuousSlabRenderMode(
     uiPreset: UiPreset,
 ): HomeTopChromeRenderMode = resolveHomeTopContinuousSlabRenderMode(renderMode)
 
-internal fun resolveHomeTopUnifiedLocalTabChromeRenderMode(
-    renderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): HomeTopChromeRenderMode = resolveHomeTopUnifiedLocalTabChromeRenderMode(
-    renderMode = renderMode,
-    usesNativeContainerTreatment = uiPreset.usesNativeContainerTreatment(),
-    usesTonalContainerTreatment = usesTonalContainerTreatment(uiPreset, androidNativeVariant),
-)
 
 internal fun resolveHomeTopLocalChromeRenderMode(
     renderMode: HomeTopChromeRenderMode,

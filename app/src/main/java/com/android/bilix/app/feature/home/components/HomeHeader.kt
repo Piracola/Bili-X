@@ -744,28 +744,6 @@ internal fun isHomeTopGlassChromeRenderMode(renderMode: HomeTopChromeRenderMode)
     renderMode == HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP ||
         renderMode == HomeTopChromeRenderMode.LIQUID_GLASS_HAZE
 
-internal fun resolveHomeTopUnifiedLocalTabChromeRenderMode(
-    renderMode: HomeTopChromeRenderMode,
-    usesNativeContainerTreatment: Boolean,
-    usesTonalContainerTreatment: Boolean,
-): HomeTopChromeRenderMode {
-    if (usesTonalContainerTreatment) {
-        return resolveHomeTopLocalChromeRenderMode(
-            renderMode = renderMode,
-            usesNativeContainerTreatment = usesNativeContainerTreatment,
-        )
-    }
-    // 统一面板关闭外层 slab 后，标签行需要保留自己的模糊承托区域。
-    if (renderMode == HomeTopChromeRenderMode.BLUR) {
-        return HomeTopChromeRenderMode.BLUR
-    }
-    return resolveHomeTopLocalChromeRenderMode(
-        renderMode = renderMode,
-        usesNativeContainerTreatment = usesNativeContainerTreatment,
-    )
-}
-
-
 
 internal fun resolveHomeTopUnifiedSearchContainerColor(
     isLightMode: Boolean,

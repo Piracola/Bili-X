@@ -332,43 +332,7 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `capsule top tabs reuse the bottom-bar floating dock shell`() {
-        assertTrue(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                liquidGlassEnabled = true,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
-            )
-        )
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                liquidGlassEnabled = false,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.MD3_UNDERLINE,
-            )
-        )
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                liquidGlassEnabled = false,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
-            )
-        )
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = true,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                liquidGlassEnabled = true,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
-            )
-        )
+    fun `top tab dock shell width follows the bottom bar contract`() {
         assertTrue(
             shouldHomeTopTabChromeDrawOuterShell(
                 drawOuterChrome = true,
@@ -400,18 +364,6 @@ class TopTabStylePolicyTest {
         assertEquals(16.dp, resolveHomeTopOfficialIndicatorWidth(0.dp))
     }
 
-    @Test
-    fun `forced underline drops the bottom bar floating dock even in glass`() {
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                liquidGlassEnabled = true,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.MD3_UNDERLINE,
-            )
-        )
-    }
 
     @Test
     fun `liquid top tab keeps selected icon and text on the export layer even at rest`() {
