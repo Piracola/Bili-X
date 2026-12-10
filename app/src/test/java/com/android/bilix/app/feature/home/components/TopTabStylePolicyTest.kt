@@ -369,10 +369,9 @@ class TopTabStylePolicyTest {
                 selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
             )
         )
-        assertFalse(
+        assertTrue(
             shouldHomeTopTabChromeDrawOuterShell(
                 drawOuterChrome = true,
-                innerOwnsFloatingDock = true,
             )
         )
         assertEquals(56.dp, FloatingBottomBarDefaultShellHeight)
@@ -390,6 +389,27 @@ class TopTabStylePolicyTest {
                 itemCount = 4,
                 labelMode = 0,
             ),
+        )
+    }
+
+    @Test
+    fun `official top tab bar is a short solid bar capped by the label width`() {
+        assertEquals(16.dp, resolveHomeTopOfficialIndicatorWidth(40.dp))
+        // 单字标签：内容宽 = 文字 15dp + 留白 8dp，横条收敛到文字宽。
+        assertEquals(15.dp, resolveHomeTopOfficialIndicatorWidth(23.dp))
+        assertEquals(16.dp, resolveHomeTopOfficialIndicatorWidth(0.dp))
+    }
+
+    @Test
+    fun `forced underline drops the bottom bar floating dock even in glass`() {
+        assertFalse(
+            shouldHomeTopTabUseFloatingBottomBarDock(
+                skinPlainStyle = false,
+                hasSkinStickerIcons = false,
+                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
+                liquidGlassEnabled = true,
+                selectionIndicatorStyle = HomeSelectionIndicatorStyle.MD3_UNDERLINE,
+            )
         )
     }
 

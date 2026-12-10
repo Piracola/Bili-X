@@ -324,6 +324,30 @@ enum class TopTabIndicatorStyle {
     MATERIAL
 }
 
+/**
+ * B 站官方客户端同款选中横条：更短更粗的纯色条，贴在选中栏目文字下方。
+ *
+ * 与 MD3 原生下划线的区别：宽度固定为短条（不跟随文字宽度），高度也更粗。
+ */
+internal val OfficialTopTabIndicatorWidth = AppSpacingTokens.Large
+internal val OfficialTopTabIndicatorHeight = AppSpacingTokens.ExtraSmall
+
+/**
+ * 官方横条宽度：固定短条，且永远不长于选中文字。
+ *
+ * [contentWidth] 是分栏项的内容宽（文字宽 + 项内水平留白 8dp，见 TopBar 的 md3ContentWidths），
+ * 这里先扣掉留白再与短条上限比较：两字中文约 30dp 文字得到 16dp 短条，
+ * 单字标签也不会比文字更宽。
+ */
+internal fun resolveHomeTopOfficialIndicatorWidth(contentWidth: Dp): Dp {
+    val textWidth = contentWidth - AppSpacingTokens.ExtraSmall * 2
+    return if (textWidth <= AppSpacingTokens.None) {
+        OfficialTopTabIndicatorWidth
+    } else {
+        minOf(textWidth, OfficialTopTabIndicatorWidth)
+    }
+}
+
 // Compact top docks scale the 56/64 rest fill from the 64dp home bottom bar.
 internal const val CompactTopTabIndicatorHeightDp = 30f
 internal const val CompactTopTabIndicatorCornerDp = 9f

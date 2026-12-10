@@ -52,10 +52,15 @@ internal fun shouldHomeTopTabUseFloatingBottomBarDock(
     return !usesLegacyUnderline
 }
 
+/**
+ * 分栏外壳是否由顶栏自绘。
+ *
+ * 2026-12-10（①a）：首页分栏不再渲染内层浮动胶囊外壳（FloatingBottomBar），
+ * 三档外壳统一由顶栏自绘，因此只剩「是否画外壳」一个判断。
+ */
 internal fun shouldHomeTopTabChromeDrawOuterShell(
     drawOuterChrome: Boolean,
-    innerOwnsFloatingDock: Boolean,
-): Boolean = drawOuterChrome && !innerOwnsFloatingDock
+): Boolean = drawOuterChrome
 
 internal fun shouldUseOfficialMiuixHomeTopTabs(
     liquidGlassEnabled: Boolean,

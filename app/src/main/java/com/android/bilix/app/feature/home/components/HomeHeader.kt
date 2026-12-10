@@ -739,6 +739,11 @@ internal fun resolveEffectiveHomeTopContinuousSlabRenderMode(
 
 
 
+/** 顶栏外壳是否走液态玻璃渲染（玻璃档自带对比度处理，不再叠遮色）。 */
+internal fun isHomeTopGlassChromeRenderMode(renderMode: HomeTopChromeRenderMode): Boolean =
+    renderMode == HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP ||
+        renderMode == HomeTopChromeRenderMode.LIQUID_GLASS_HAZE
+
 internal fun resolveHomeTopUnifiedLocalTabChromeRenderMode(
     renderMode: HomeTopChromeRenderMode,
     usesNativeContainerTreatment: Boolean,
@@ -2044,17 +2049,11 @@ internal fun HomeHeader(
         liquidGlassEnabled = isGlassEnabled || topChromeLiquidGlassEnabled,
         integratedCollapsedTopBar = integratedCollapsedTopBar,
     )
-    val unifiedLocalTabChromeRenderMode = resolveHomeTopUnifiedLocalTabChromeRenderMode(
-        renderMode = tabChromeRenderMode,
-        usesNativeContainerTreatment = usesNativeContainerTreatment,
-        usesTonalContainerTreatment = usesTonalContainerTreatment,
-    )
     val effectiveTabChromeRenderMode = localTabChromeRenderMode
-    val topTabDockChromeRenderMode = unifiedLocalTabChromeRenderMode
     val topTabDockHazeState = hazeState
     val effectiveTabSurfaceColor = tabSurfaceColor.copy(alpha = tabOverlayAlpha)
-    // 面板作废后仍保留面板的垂直留白（只对原来就有面板的预设）：
-    // 顶栏内容与信息流之间的呼吸感不变，列表预留高度也不用跟着改。
+    // 面板作废后只保留面板的垂直留白（只对原来就有面板的预设）：
+    // 2026-12-10 起这条留白压到 2dp，列表预留高度会同步变小。
     val unifiedPanelVerticalInsetActive = useUnifiedTopPanel && remember(
         revealFractionProvider,
         integratedCollapsedTopBar,
@@ -2067,11 +2066,8 @@ internal fun HomeHeader(
             )
         }
     }.value
-    val topTabLiquidGlassEnabled = resolveHomeTopChromeLiquidGlassEnabled(homeSettings)
-    // 底栏同款玻璃外壳只在液态玻璃档用；磨砂/纯色档用本地底板，不重复采样背景。
-    val useTopTabBottomBarMatchedDock = drawTopTabDockChrome && topTabLiquidGlassEnabled
-    val topTabInnerOwnsFloatingDockShell =
-        useTopTabBottomBarMatchedDock || topTabLiquidGlassEnabled
+    // 2026-12-10（①a）：分栏选中态改成纯色横条后，首页分栏不再渲染底栏同款浮动胶囊外壳，
+    // 内层浮动外壳随之取消；分栏外壳三档统一由顶栏自绘（homeTopChromeSurface）。
     // Floating dock shell + tabs share one wrap decision so glass length matches content.
     val wrapTopTabDockFloatingStyle = isTabFloating
     val wrapTopTabDockHasOuterChrome = drawTopTabDockChrome
@@ -2218,19 +2214,13 @@ internal fun HomeHeader(
                 // 分栏 dock 最大宽度 = 顶部三控件合计宽度，保证左右对齐。
                 maxDockWidth = maxDockWidth,
                 tabHorizontalPadding = resolveNonNegativeHomeTopPadding(tabHorizontalPadding),
-                tabVerticalPadding = if (topTabInnerOwnsFloatingDockShell) {
-                    AppSpacingTokens.None
-                } else {
-                    resolveNonNegativeHomeTopPadding(tabVerticalPadding)
-                },
+                tabVerticalPadding = resolveNonNegativeHomeTopPadding(tabVerticalPadding),
                 tabVerticalOffset = tabVerticalOffset,
                 isTabFloating = if (usePlainIllustratedTopTabs) false else isTabFloating,
                 effectiveTabShadowElevation = effectiveTabShadowElevation,
                 tabShape = tabShape,
                 tabChromeRenderMode = if (usePlainIllustratedTopTabs) {
                     HomeTopChromeRenderMode.PLAIN
-                } else if (useTopTabBottomBarMatchedDock) {
-                    topTabDockChromeRenderMode
                 } else {
                     effectiveTabChromeRenderMode
                 },
@@ -2254,7 +2244,10 @@ internal fun HomeHeader(
                 preferFlatGlass = true,
                 tabBorderAlpha = tabBorderAlpha,
                 tabHighlightColor = Color.Transparent,
-                tabContentUnderlayColor = if (usePlainIllustratedTopTabs) {
+                tabContentUnderlayColor = if (usePlainIllustratedTopTabs ||
+                    isHomeTopGlassChromeRenderMode(tabChromeRenderMode)
+                ) {
+                    // 玻璃档外壳自带对比度处理，不再叠一层遮色（否则玻璃发闷、像双层）。
                     Color.Transparent
                 } else {
                     resolveHomeTopInnerUnderlayColor(
@@ -2269,14 +2262,9 @@ internal fun HomeHeader(
                     !isTopTabsAutoCollapseEnabled,
                 isTabsCollapsed = topTabsCollapsed && returnTabRevealFraction == null,
                 onTabsCollapsedChange = onTopTabsCollapsedChange,
+                // 2026-12-10（①a）：分栏外壳（含液态玻璃档）统一由顶栏自绘，不再借用底栏浮动胶囊外壳。
                 drawChromeSurface = !usePlainIllustratedTopTabs && shouldHomeTopTabChromeDrawOuterShell(
                     drawOuterChrome = drawTopTabDockChrome,
-                    innerOwnsFloatingDock = topTabInnerOwnsFloatingDockShell,
-                ),
-                useBottomBarMatchedSurface = !usePlainIllustratedTopTabs && useTopTabBottomBarMatchedDock,
-                drawMatchedShellLens = topTabLiquidGlassEnabled,
-                matchedShellLensIntensity = resolveFloatingDockGeometryScale(
-                    currentTabHeight.value
                 ),
                 // Floating / matched dock: length follows icon+text × tab count (no full-bleed empty glass).
                 wrapDockWidth = !usePlainIllustratedTopTabs && wrapTopTabDockWidth,
@@ -2319,6 +2307,8 @@ internal fun HomeHeader(
                         isViewportSyncEnabled = isTopTabViewportSyncEnabled,
                         maxDockWidthDp = maxDockWidth.value,
                         compactPlainRowHeight = tabRowHeightDp.takeIf { compactPlainHeader },
+                        // 2026-12-10（①a）：分栏选中态统一为纯色横条，不再使用滑动胶囊。
+                        forceMaterialUnderline = true,
                     )
                 }
             }
@@ -2495,7 +2485,7 @@ internal fun HomeHeader(
                 ) {
                     if (!hideTopTabs && topLayoutOrder == HomeTopLayoutOrder.TABS_THEN_SEARCH) {
                         topTabsContent(
-                            if (topTabInnerOwnsFloatingDockShell || useLegacyHomeTopTabs) {
+                            if (useLegacyHomeTopTabs) {
                                 fullTopDockWidth
                             } else {
                                 topControlsContentWidth
@@ -2812,7 +2802,7 @@ internal fun HomeHeader(
                         Spacer(modifier = Modifier.homeHeaderDeferredHeight(searchToTabsSpacingProvider))
 
                         topTabsContent(
-                            if (topTabInnerOwnsFloatingDockShell || useLegacyHomeTopTabs) {
+                            if (useLegacyHomeTopTabs) {
                                 fullTopDockWidth
                             } else {
                                 topControlsContentWidth

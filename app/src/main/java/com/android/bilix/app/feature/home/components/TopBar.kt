@@ -1717,6 +1717,8 @@ private fun LightweightHomeTopTabs(
             !hasSkinStickerIcons &&
             !shouldUseMd3DockBackedCapsule &&
             !shouldUseMd3LiquidCapsule
+        // 2026-12-10（①a）：首页分栏用 B 站官方款短粗纯色横条；皮肤插画顶栏保留原指示线。
+        val useOfficialSelectionBar = !skinPlainStyle
         // Underlines do not render exported glyphs; keep selected labels in the visible row.
         val shouldUseLiquidGlassIndicator = isLiquidGlassEnabled &&
             !skinPlainStyle &&
@@ -1904,11 +1906,19 @@ private fun LightweightHomeTopTabs(
             safeMd3TargetIndex >= previousMd3TargetIndex.intValue
         }
         val targetIndicatorWidthPx = with(density) {
-            if (showIcon && !showText) {
-                resolveIconOnlyTopTabIndicatorWidth().toPx()
+            val contentWidth = if (showIcon && !showText) {
+                resolveIconOnlyTopTabIndicatorWidth()
             } else {
-                md3ContentWidths.getOrElse(safeMd3TargetIndex) { md3IndicatorWidth }.toPx()
+                md3ContentWidths.getOrElse(safeMd3TargetIndex) { md3IndicatorWidth }
             }
+            // 官方款短横条的宽度上限必须同时作用到点击动画的目标边界：
+            // 只在绘制时封顶的话，默认（点击动画）路径画出的仍是整条文字宽。
+            val indicatorWidth = if (useOfficialSelectionBar) {
+                resolveHomeTopOfficialIndicatorWidth(contentWidth)
+            } else {
+                contentWidth
+            }
+            indicatorWidth.toPx()
         }
         val targetBounds = resolveMd3TopTabTargetBounds(
             targetIndex = safeMd3TargetIndex,
@@ -2302,7 +2312,7 @@ private fun LightweightHomeTopTabs(
                 } // stable export + visible content with indicator-only motion
 
                 if (shouldUseMd3NativeUnderline) {
-                    LightweightTopTabMd3Underline(
+                    LightweightTopTabSelectionBar(
                         positionState = topTabIndicatorPositionState,
                         density = density,
                         itemWidth = itemWidth,
@@ -2318,6 +2328,14 @@ private fun LightweightHomeTopTabs(
                         animatedUnderlineRightPxProvider = { animatedMd3UnderlineRightPxState.value },
                         rowScrollOffsetPxProvider = { rowScrollOffsetPxState.value },
                         skinPlainContentColor = skinPlainContentColor,
+                        // 2026-12-10（①a）：首页分栏用 B 站官方款短粗纯色横条；
+                        // 皮肤插画顶栏保留原来的指示线宽度与高度。
+                        officialBar = useOfficialSelectionBar,
+                        indicatorHeight = if (skinPlainStyle) {
+                            AppSpacingTokens.Micro * 1.5f
+                        } else {
+                            OfficialTopTabIndicatorHeight
+                        },
                     )
                 }
             }
@@ -2645,11 +2663,13 @@ private fun BoxScope.LightweightTopTabIndicatorOverlay(
 }
 
 /**
- * 非玻璃 MD3 与皮肤顶栏的单层短指示线。位置经 [positionState] 注入，
- * 宽度/边界在本组件 scope 内逐帧插值。
+ * 分栏选中指示条。位置经 [positionState] 注入，宽度/边界在本组件 scope 内逐帧插值。
+ *
+ * [officialBar] = true 时是 B 站官方款：更短更粗的纯色横条，贴在选中栏目文字下方；
+ * false 时沿用 MD3 原生下划线（宽度跟随文字），皮肤插画顶栏走这一支。
  */
 @Composable
-private fun BoxScope.LightweightTopTabMd3Underline(
+private fun BoxScope.LightweightTopTabSelectionBar(
     positionState: androidx.compose.runtime.State<Float>,
     density: androidx.compose.ui.unit.Density,
     itemWidth: Dp,
@@ -2665,6 +2685,8 @@ private fun BoxScope.LightweightTopTabMd3Underline(
     animatedUnderlineRightPxProvider: () -> Float,
     rowScrollOffsetPxProvider: () -> Float,
     skinPlainContentColor: Color?,
+    officialBar: Boolean = true,
+    indicatorHeight: Dp = OfficialTopTabIndicatorHeight,
 ) {
     val indicatorColor = when {
         skinPlainContentColor != null -> resolveHomeSkinTopTabIndicatorColor(skinPlainContentColor)
@@ -2675,7 +2697,7 @@ private fun BoxScope.LightweightTopTabMd3Underline(
     val centerOffset = resolveMd3TopTabUnderlineCenterOffsetDp(showIcon = showIcon, showText = showText).dp
     Box(
         modifier = Modifier.fillMaxSize().drawBehind {
-            val nativeIndicatorWidth = if (iconOnlyIndicator) {
+            val contentWidth = if (iconOnlyIndicator) {
                 resolveIconOnlyTopTabIndicatorWidth()
             } else {
                 val position = positionState.value.coerceIn(0f, categoriesLastIndex.toFloat())
@@ -2686,6 +2708,12 @@ private fun BoxScope.LightweightTopTabMd3Underline(
                     md3ContentWidths.getOrElse(end) { md3IndicatorWidth }.value,
                     position - start,
                 ).dp
+            }
+            // 官方款横条：固定短条宽度，且不宽于选中文字本身。
+            val nativeIndicatorWidth = if (officialBar) {
+                resolveHomeTopOfficialIndicatorWidth(contentWidth)
+            } else {
+                contentWidth
             }
             val bounds = if (shouldAnimateMd3Tap) {
                 resolveMd3TopTabUnderlineTapBounds(
@@ -2702,7 +2730,7 @@ private fun BoxScope.LightweightTopTabMd3Underline(
                     contentPaddingPx = md3ContentPadding.toPx(),
                 )
             }
-            val height = (AppSpacingTokens.Micro * 1.5f).toPx()
+            val height = indicatorHeight.toPx()
             val top = if (contentHeight != null) {
                 resolveMd3TabUnderlineTopPx(
                     rowHeightPx = size.height,

@@ -26,9 +26,9 @@ class HomeSelectionIndicatorPolicyTest {
     }
 
     @Test
-    fun `liquid glass takes priority over forced material underline`() {
+    fun `forced material underline takes priority over liquid glass`() {
         assertEquals(
-            HomeSelectionIndicatorStyle.CAPSULE,
+            HomeSelectionIndicatorStyle.MD3_UNDERLINE,
             resolveHomeSelectionIndicatorStyle(
                 liquidGlassEnabled = true,
                 forceMaterialUnderline = true,

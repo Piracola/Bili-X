@@ -470,6 +470,14 @@ class HomeHeaderVisualPolicyTest {
 
 
     @Test
+    fun `glass top chrome render modes are recognized`() {
+        assertTrue(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP))
+        assertTrue(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.LIQUID_GLASS_HAZE))
+        assertFalse(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.BLUR))
+        assertFalse(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.PLAIN))
+    }
+
+    @Test
     fun `md3 home header prefers material surface container tiers`() {
         val chromeColors = resolveHomeTopContainerColors(
             uiPreset = UiPreset.MD3,

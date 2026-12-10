@@ -86,12 +86,6 @@ internal fun HomeTopTabChrome(
     isTabsCollapsed: Boolean = false,
     onTabsCollapsedChange: ((Boolean) -> Unit)? = null,
     drawChromeSurface: Boolean = true,
-    useBottomBarMatchedSurface: Boolean = false,
-    /**
-     * 矮 dock 的 shell lens 按高度缩放，避免 24dp 折射在中间对撞成虾线。
-     */
-    drawMatchedShellLens: Boolean = true,
-    matchedShellLensIntensity: Float = TOP_DOCK_SHELL_LENS_INTENSITY,
     /**
      * When true, the floating dock shell shrinks to tab content width (icon/text density ×
      * count) and centers in the padded track — no full-bleed empty glass on the right.
@@ -239,37 +233,20 @@ internal fun HomeTopTabChrome(
                         )
                         .then(
                             if (drawChromeSurface && !hasSkinBackground) {
-                                if (useBottomBarMatchedSurface) {
-                                    Modifier.homeTopBottomBarMatchedSurface(
-                                        renderMode = tabChromeRenderMode,
-                                        shape = tabShape,
-                                        hazeState = hazeState,
-                                        miuixBackdrop = miuixBackdrop,
-                                        liquidGlassTuning = liquidGlassTuning,
-                                        liquidGlassPreset = liquidGlassPreset,
-                                        motionTier = motionTier,
-                                        isTransitionRunning = isTransitionRunning,
-                                        forceLowBlurBudget = forceLowBlurBudget,
-                                        drawShellLens = drawMatchedShellLens,
-                                        shellLensIntensity = matchedShellLensIntensity,
-                                        isScrolling = isScrolling
-                                    )
-                                } else {
-                                    Modifier.homeTopChromeSurface(
-                                        renderMode = tabChromeRenderMode,
-                                        shape = tabShape,
-                                        surfaceColor = tabSurfaceColor,
-                                        hazeState = hazeState,
-                                        miuixBackdrop = miuixBackdrop,
-                                        liquidGlassTuning = liquidGlassTuning,
-                                        liquidGlassPreset = liquidGlassPreset,
-                                        motionTier = motionTier,
-                                        isScrolling = isScrolling,
-                                        isTransitionRunning = isTransitionRunning,
-                                        forceLowBlurBudget = forceLowBlurBudget,
-                                        preferFlatGlass = preferFlatGlass
-                                    )
-                                }
+                                Modifier.homeTopChromeSurface(
+                                    renderMode = tabChromeRenderMode,
+                                    shape = tabShape,
+                                    surfaceColor = tabSurfaceColor,
+                                    hazeState = hazeState,
+                                    miuixBackdrop = miuixBackdrop,
+                                    liquidGlassTuning = liquidGlassTuning,
+                                    liquidGlassPreset = liquidGlassPreset,
+                                    motionTier = motionTier,
+                                    isScrolling = isScrolling,
+                                    isTransitionRunning = isTransitionRunning,
+                                    forceLowBlurBudget = forceLowBlurBudget,
+                                    preferFlatGlass = preferFlatGlass
+                                )
                             } else {
                                 Modifier
                             }
