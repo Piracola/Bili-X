@@ -409,14 +409,14 @@ class HomeHeaderVisualPolicyTest {
     @Test
     fun `home header collapse distance includes search spacing before pinned tabs`() {
         assertEquals(
-            59.dp, // 48 search + 6 searchToTabs + 5 collapseExtra（2B 迁移：iOS 输入并入 MIUIX）
+            57.dp, // 48 search + 4 searchToTabs + 5 collapseExtra（2B 迁移：iOS 输入并入 MIUIX）
             resolveHomeTopSearchCollapseDistance(
                 searchBarHeight = 48.dp,
                 uiPreset = UiPreset.IOS
             )
         )
         assertEquals(
-            63.dp, // 52 search + 6 searchToTabs + 5 collapseExtra
+            61.dp, // 52 search + 4 searchToTabs + 5 collapseExtra
             resolveHomeTopSearchCollapseDistance(
                 searchBarHeight = 52.dp,
                 uiPreset = UiPreset.MD3
@@ -1323,7 +1323,7 @@ class HomeHeaderVisualPolicyTest {
         )
         // 折叠后只剩一套界面风格，紧凑路径的可见尺寸与面板内边距不再分叉。
         assertEquals(
-            6.dp,
+            4.dp,
             resolveHomeTopUnifiedPanelInnerPadding(
                 chromePolicy = resolveAppTopChromePolicy(),
                 compactPlainHeader = true,

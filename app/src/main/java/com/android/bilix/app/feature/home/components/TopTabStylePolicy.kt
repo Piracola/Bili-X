@@ -141,12 +141,12 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    innerPadding = 6.dp,
+                    innerPadding = 4.dp,
                     reservedContentBottomGap = 5.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 6.dp,
-                    searchToTabs = 6.dp,
+                    searchToTabs = 4.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 0.dp,
                     continuousSlabOverlap = 0.dp
@@ -197,12 +197,12 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    innerPadding = 9.dp,
+                    innerPadding = 4.dp,
                     reservedContentBottomGap = 12.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 7.dp,
-                    searchToTabs = 6.dp,
+                    searchToTabs = 4.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 20.dp
@@ -251,12 +251,12 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    innerPadding = 10.dp,
+                    innerPadding = 4.dp,
                     reservedContentBottomGap = 0.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 8.dp,
-                    searchToTabs = 6.dp,
+                    searchToTabs = 4.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 0.dp

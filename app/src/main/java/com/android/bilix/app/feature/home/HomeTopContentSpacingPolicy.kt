@@ -118,4 +118,4 @@ internal fun resolveHomeTopTabRowHeightHostingActions(
     tabRowHeight
 }
 internal fun resolveHomeTopPanelInnerPadding(configuredPadding: Dp, compactPlainHeader: Boolean): Dp =
-    if (compactPlainHeader) 6.dp else configuredPadding
+    if (compactPlainHeader) 4.dp else configuredPadding
