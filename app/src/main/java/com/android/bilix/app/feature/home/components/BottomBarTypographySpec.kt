@@ -61,6 +61,22 @@ internal fun resolveFloatingDockIconAndTextLabelFontSize(
 )
 
 /**
+ * 底栏「图标 + 文字」标签的紧凑字号：按用户要求把整条底栏压到原高度 70% 左右，
+ * 取 8sp 基准（原主题 labelSmall 11sp 的 70% 左右），同样按 1.15 封顶系统大字号。
+ *
+ * 不复用 [resolveFloatingDockIconAndTextLabelFontSize]：那个共用函数同时服务顶栏分栏与
+ * 分区页的标签，压它会把那些入口的字号一起缩小；底栏要的是只压自己这一条。
+ */
+internal fun resolveBottomBarDockIconAndTextLabelFontSize(
+    fontScale: Float = 1f,
+): TextUnit = dockLabelSp(baseSp = 8f, fontScale = fontScale)
+
+/** 与 [resolveBottomBarDockIconAndTextLabelFontSize] 配套的紧凑行高（10sp 基准）。 */
+internal fun resolveBottomBarDockIconAndTextLabelLineHeight(
+    fontScale: Float = 1f,
+): TextUnit = dockLabelSp(baseSp = 10f, fontScale = fontScale)
+
+/**
  * 仅文字标签：传入主题字阶时跟随当前主题 titleSmall（两套主题同为 14sp），
  * 未传入时保留 15sp 默认基准。
  */

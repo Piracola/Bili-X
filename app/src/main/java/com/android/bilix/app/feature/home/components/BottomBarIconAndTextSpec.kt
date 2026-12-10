@@ -13,31 +13,32 @@ import androidx.compose.ui.unit.dp
  * 在 miuix 原生的 26dp 下会显得比标签轻，所以放大到 28dp 让描边图标与标签的视觉重量对齐；
  * 选中态图标是实心 Fill，标签改用 SemiBold 而不是 Bold，避免图标和文字同时过重。
  * 仅图标（模式 1）与仅文字（模式 2）沿用各自的既有规格。
+ *
+ * 2026-12-11：按用户要求把整条底栏压到原高度 70% 左右，图标由 28dp 收到 20dp，
+ * 让描边图标与同步收小的标签保持视觉重量对齐。
  */
-internal fun resolveBottomBarIconAndTextIconSize(): Dp = 28.dp
+internal fun resolveBottomBarIconAndTextIconSize(): Dp = 20.dp
 
 /**
- * 「图标 + 文字」标签的字号：与浮动 dock 共用同一组函数（当前主题 labelSmall +
- * fontScale 超过 1.15 后封顶）。旧实现写死 12sp 且不封顶，系统大字号下 docked 底栏
- * 会明显大于浮动 dock；改走共享函数后两条底栏一起封顶。
+ * 「图标 + 文字」标签的字号：底栏专用的紧凑基准 8sp（原主题 labelSmall 11sp 的 70% 左右），
+ * fontScale 超过 1.15 后封顶。
+ *
+ * 不再跟随主题 labelSmall，也不再复用浮动 dock 的共用函数：那个函数同时服务顶栏分栏与
+ * 分区页的标签，压它会把那些入口的字号一起缩小；底栏要的是只压自己这一条。
+ * [typography] 保留只为调用点签名兼容，紧凑基准不随主题变化。
  */
+@Suppress("UNUSED_PARAMETER")
 internal fun resolveBottomBarIconAndTextLabelFontSize(
     fontScale: Float = 1f,
     typography: Typography? = null,
-): TextUnit = resolveFloatingDockIconAndTextLabelFontSize(
-    fontScale = fontScale,
-    typography = typography
-)
+): TextUnit = resolveBottomBarDockIconAndTextLabelFontSize(fontScale = fontScale)
 
-/** 与 [resolveBottomBarIconAndTextLabelFontSize] 配套的行高，同样按 1.15 封顶。 */
+/** 与 [resolveBottomBarIconAndTextLabelFontSize] 配套的紧凑行高（10sp 基准），同样按 1.15 封顶。 */
+@Suppress("UNUSED_PARAMETER")
 internal fun resolveBottomBarIconAndTextLabelLineHeight(
     fontScale: Float = 1f,
     typography: Typography? = null,
-): TextUnit = resolveFloatingDockLabelLineHeight(
-    showIcon = true,
-    fontScale = fontScale,
-    typography = typography
-)
+): TextUnit = resolveBottomBarDockIconAndTextLabelLineHeight(fontScale = fontScale)
 
 /** 选中态标签字重；未选中用 Regular，让未选中的一对图标和文字整体更轻。 */
 internal fun resolveBottomBarIconAndTextLabelWeight(selected: Boolean): FontWeight =

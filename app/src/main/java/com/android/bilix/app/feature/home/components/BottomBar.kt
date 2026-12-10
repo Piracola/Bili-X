@@ -66,6 +66,7 @@ import com.android.bilix.app.core.ui.components.appSearchElasticPress
 import com.android.bilix.app.core.ui.components.appElasticPress
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.appTabularNumberTextStyle
 import com.android.bilix.app.core.ui.appTextStyleWithLineHeightStyle
@@ -461,8 +462,10 @@ internal data class BiliPaiBottomBarSearchLayout(
     val indicatorReferenceWidth: Dp,
 )
 
+// 2026-12-11：按用户要求把整条底栏压到原高度 70% 左右，基准 56dp → 40dp。
+// 底栏壳高与相邻搜索胶囊共用这一个基准，整条一起变紧凑。
 internal fun resolveBiliPaiBottomBarSearchCircleSize(): Dp =
-    AppSpacingTokens.TripleExtraLarge + AppSpacingTokens.Small
+    AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Small
 
 internal fun resolveBiliPaiExpandedHomeIconSize(): Dp = AppSpacingTokens.ExtraLarge + AppSpacingTokens.ExtraSmall
 
@@ -3756,6 +3759,9 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = routeSelected,
                                     itemIndex = index,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled && skinIconPath == null,
+                                    // 壳高压到 40dp 后可点高度会低于 48dp 最小触摸目标；
+                                    // 这里只把命中区撑到 48dp，视觉内容仍按 40dp 排布。
+                                    modifier = Modifier.minimumInteractiveComponentSize(),
                                 ) {
                                     FloatingBottomBarTabVisual(
                                         item = item,
@@ -3781,6 +3787,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = false,
                                     itemIndex = sidebarToggleIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
+                                    modifier = Modifier.minimumInteractiveComponentSize(),
                                 ) {
                                     FloatingBottomBarTabVisual(
                                         item = null,
@@ -4095,6 +4102,9 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
     val density = LocalDensity.current
     // 「图标 + 文字」模式用共享规格放大图标、收窄标签字重；其余模式沿用 24dp 基准。
     val iconAndText = showIcon && showText
+    // 紧凑规格只作用于普通「图标 + 文字」项：皮肤项有独立规格（图标 32dp / 标签 12sp），
+    // 判据与固定底栏路径一致（skinIconPath == null && labelScrimAlpha <= 0f）。
+    val useCompactIconAndText = iconAndText && skinIconPath == null && labelScrimAlpha <= 0f
     val navIconSize = if (iconAndText) resolveBottomBarIconAndTextIconSize() else AppSpacingTokens.ExtraLarge
 
     if (showIcon) {
@@ -4163,17 +4173,31 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
             text = label,
             // The trim bitmap can be much darker than its manifest tint.
             color = resolveFloatingBottomBarLabelColor(contentColor, hasSkinArtwork),
-            fontSize = resolveFloatingDockLabelFontSize(
-                showIcon = showIcon,
-                showText = showText,
-                fontScale = LocalDensity.current.fontScale,
-                typography = MaterialTheme.typography,
-            ),
-            lineHeight = resolveFloatingDockLabelLineHeight(
-                showIcon = showIcon,
-                fontScale = LocalDensity.current.fontScale,
-                typography = MaterialTheme.typography,
-            ),
+            // 「图标 + 文字」走底栏专用紧凑规格；仅文字 / 仅图标沿用浮动 dock 共用规格。
+            // 皮肤底栏变体有独立规格（图标 32dp / 标签 12sp），不跟着紧凑规格走。
+            fontSize = if (useCompactIconAndText) {
+                resolveBottomBarDockIconAndTextLabelFontSize(
+                    fontScale = LocalDensity.current.fontScale,
+                )
+            } else {
+                resolveFloatingDockLabelFontSize(
+                    showIcon = showIcon,
+                    showText = showText,
+                    fontScale = LocalDensity.current.fontScale,
+                    typography = MaterialTheme.typography,
+                )
+            },
+            lineHeight = if (useCompactIconAndText) {
+                resolveBottomBarDockIconAndTextLabelLineHeight(
+                    fontScale = LocalDensity.current.fontScale,
+                )
+            } else {
+                resolveFloatingDockLabelLineHeight(
+                    showIcon = showIcon,
+                    fontScale = LocalDensity.current.fontScale,
+                    typography = MaterialTheme.typography,
+                )
+            },
             fontWeight = if (showIcon) {
                 resolveBottomBarIconAndTextLabelWeight(selected)
             } else if (selected) {

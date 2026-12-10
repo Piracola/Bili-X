@@ -146,7 +146,7 @@ class BottomBarLayoutPolicyTest {
         )
 
         assertEquals(328.dp, layout.dockWidth)
-        assertEquals(56.dp, layout.searchWidth)
+        assertEquals(40.dp, layout.searchWidth)
         assertEquals(8.dp, layout.gap)
         assertEquals(0.dp, layout.minimumIndicatorWidth)
         assertEquals(76.dp, layout.indicatorReferenceWidth)
@@ -162,7 +162,7 @@ class BottomBarLayoutPolicyTest {
             searchExpanded = false,
         )
 
-        assertEquals(329.dp, layout.dockWidth)
+        assertEquals(345.dp, layout.dockWidth)
         assertEquals(0.dp, layout.minimumIndicatorWidth)
         assertEquals(65.8.dp, layout.indicatorReferenceWidth)
         assertTrue(
@@ -218,7 +218,7 @@ class BottomBarLayoutPolicyTest {
         )
 
         assertEquals(328.dp, layout.dockWidth)
-        assertEquals(56.dp, layout.searchWidth)
+        assertEquals(40.dp, layout.searchWidth)
         assertEquals(8.dp, layout.gap)
     }
 
@@ -282,7 +282,7 @@ class BottomBarLayoutPolicyTest {
 
     @Test
     fun `bilipai expanded home dock copies search circle size`() {
-        assertEquals(56.dp, resolveBiliPaiBottomBarSearchCircleSize())
+        assertEquals(40.dp, resolveBiliPaiBottomBarSearchCircleSize())
         // The ordinary dock and adjacent search circle share a compact resting height.
         for (searchExpanded in listOf(false, true)) {
             assertEquals(
@@ -290,7 +290,7 @@ class BottomBarLayoutPolicyTest {
                 resolveBiliPaiBottomBarDockHeight(searchExpanded, nativeMiuixNavigation = true),
             )
         }
-        assertEquals(56.dp, resolveBiliPaiBottomBarDockHeight(searchExpanded = false))
+        assertEquals(40.dp, resolveBiliPaiBottomBarDockHeight(searchExpanded = false))
         assertEquals(
             64.dp,
             resolveBiliPaiBottomBarDockHeight(
@@ -307,7 +307,7 @@ class BottomBarLayoutPolicyTest {
         // 64dp 壳 → 56dp 指示器（上下各 4dp）；56dp 短壳按同一比例得 49dp。
         assertEquals(49.dp, resolveBiliPaiBottomBarIndicatorHeight(56.dp))
         assertEquals(56.dp, resolveBiliPaiBottomBarIndicatorHeight(64.dp))
-        assertEquals(56.dp, resolveBiliPaiBottomBarSearchHeight(searchExpanded = false))
+        assertEquals(40.dp, resolveBiliPaiBottomBarSearchHeight(searchExpanded = false))
         assertEquals(48.dp, resolveBiliPaiBottomBarSearchHeight(searchExpanded = true))
     }
 
