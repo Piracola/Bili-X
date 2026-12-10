@@ -1091,8 +1091,9 @@ class VideoDetailReturnCoverPolicyTest {
             0.0001f,
         )
         // 后段详情信息开始变换为来源卡标题/统计，但飞行卡壳保持不透明。
-        val lateContent = resolveVideoDetailReturnContentAlpha(0.2f, true, liveReturnMorph = true)
-        assertEquals(0.6666667f, lateContent, 0.0001f)
+        // transitionProgress 0.1 → settle 0.9，落在 0.82..0.98 让位窗口内 → 正文让位到 0.5。
+        val lateContent = resolveVideoDetailReturnContentAlpha(0.1f, true, liveReturnMorph = true)
+        assertEquals(0.5f, lateContent, 0.0001f)
     }
 
     @Test
@@ -1187,10 +1188,11 @@ class VideoDetailReturnCoverPolicyTest {
             ),
             0.0001f,
         )
+        // transitionProgress 0.1 → settle 0.9，落在让位窗口内 → 正文让位到 0.5。
         assertEquals(
-            0.6666667f,
+            0.5f,
             resolveVideoDetailReturnContentAlpha(
-                transitionProgress = 0.2f,
+                transitionProgress = 0.1f,
                 isCommittedCardReturn = true,
                 liveReturnMorph = true,
                 isQuickReturn = true,
@@ -1212,20 +1214,22 @@ class VideoDetailReturnCoverPolicyTest {
 
     @Test
     fun `live morph content follows only the shared flying card clock`() {
+        // morphDepth=0.1 → settle 0.9，落在 0.82..0.98 让位窗口内 → alpha 0.5。
+        // 若实现改读 transition/depth 时钟，settle 会是 0.05 → alpha 1f，此断言即可分辨。
         val content = resolveVideoDetailReturnContentAlpha(
             transitionProgress = 0.95f,
             isCommittedCardReturn = true,
             liveReturnMorph = true,
             depthBlurProgress = 0.95f,
-            morphDepthProgress = 0.2f,
+            morphDepthProgress = 0.1f,
         )
-        assertEquals(0.6666667f, content, 0.0001f)
+        assertEquals(0.5f, content, 0.0001f)
         assertEquals(
             resolveVideoDetailReturnContentAlpha(
                 transitionProgress = 0.2f,
                 isCommittedCardReturn = true,
                 liveReturnMorph = true,
-                morphDepthProgress = 0.2f,
+                morphDepthProgress = 0.1f,
             ),
             content,
             0.0001f,
