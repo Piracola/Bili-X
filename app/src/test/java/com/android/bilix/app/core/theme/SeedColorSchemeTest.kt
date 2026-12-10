@@ -1,5 +1,6 @@
 package com.android.bilix.app.core.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.feature.settings.Md3ColorSource
 import com.materialkolor.PaletteStyle
@@ -11,6 +12,35 @@ import kotlin.test.assertNotEquals
 
 class SeedColorSchemeTest {
     private val seed = Color(0xFF6750A4)
+
+    // ColorScheme 不是数据类，assertEquals 走引用比较；逐角色取值后才能比内容。
+    private fun ColorScheme.roleValues(): List<Color> = listOf(
+        primary, onPrimary, primaryContainer, onPrimaryContainer,
+        secondary, onSecondary, secondaryContainer, onSecondaryContainer,
+        tertiary, onTertiary, tertiaryContainer, onTertiaryContainer,
+        error, onError, errorContainer, onErrorContainer,
+        background, onBackground, surface, onSurface,
+        surfaceVariant, onSurfaceVariant, surfaceTint, inversePrimary,
+        inverseSurface, inverseOnSurface, outline, outlineVariant,
+        scrim, surfaceBright, surfaceDim,
+        surfaceContainerLowest, surfaceContainerLow, surfaceContainer,
+        surfaceContainerHigh, surfaceContainerHighest,
+        primaryFixed, primaryFixedDim, onPrimaryFixed, onPrimaryFixedVariant,
+        secondaryFixed, secondaryFixedDim, onSecondaryFixed, onSecondaryFixedVariant,
+        tertiaryFixed, tertiaryFixedDim, onTertiaryFixed, onTertiaryFixedVariant,
+    )
+
+    // alignMaterialSurfacesWithMiuix(preserveMaterialAccentRoles = true) 只保留生成的主色/强调色与固定色，
+    // surface 家族按 Miuix 原生画布重写，因此这里只比这些角色。
+    private fun ColorScheme.accentRoles(): List<Color> = listOf(
+        primary, onPrimary, primaryContainer, onPrimaryContainer,
+        secondary, onSecondary, secondaryContainer, onSecondaryContainer,
+        tertiary, onTertiary, tertiaryContainer, onTertiaryContainer,
+        error, onError, errorContainer, onErrorContainer,
+        primaryFixed, primaryFixedDim, onPrimaryFixed, onPrimaryFixedVariant,
+        secondaryFixed, secondaryFixedDim, onSecondaryFixed, onSecondaryFixedVariant,
+        tertiaryFixed, tertiaryFixedDim, onTertiaryFixed, onTertiaryFixedVariant,
+    )
 
     @Test
     fun storedStylesPreserveExistingSettingsAndUnknownValuesFallBack() {
@@ -48,16 +78,19 @@ class SeedColorSchemeTest {
             for (dark in listOf(false, true)) {
                 val generated = createSeedColorScheme(seed, dark, style)
                 val swatch = resolveThemePresetPaletteSwatch(seed, dark, colorSpec = ColorSpec.SpecVersion.SPEC_2021, seedPaletteStyle = style)
-                for (glass in listOf(false, true)) {
-                    val result = resolveAppThemeEndpointPalette(
-                        base = generated,
-                        source = Md3ColorSource.CUSTOM,
-                        darkTheme = dark,
-                        customSeed = Color.Red,
-                        liquidGlassEnabled = glass,
-                        preserveGeneratedPalette = true,
-                    ).material
-                    assertEquals(generated, result, "${style.name}, dark=$dark, glass=$glass")
+                fun endpoint(glass: Boolean) = resolveAppThemeEndpointPalette(
+                    base = generated,
+                    source = Md3ColorSource.CUSTOM,
+                    darkTheme = dark,
+                    customSeed = Color.Red,
+                    liquidGlassEnabled = glass,
+                    preserveGeneratedPalette = true,
+                ).material
+                val plain = endpoint(glass = false)
+                val glass = endpoint(glass = true)
+                assertEquals(plain.roleValues(), glass.roleValues(), "${style.name}, dark=$dark")
+                for (result in listOf(plain, glass)) {
+                    assertEquals(generated.accentRoles(), result.accentRoles(), "${style.name}, dark=$dark")
                     assertEquals(result.primary, swatch.primary)
                     assertEquals(result.tertiary, swatch.tertiary)
                     assertEquals(result.primaryContainer, swatch.primaryContainer)
@@ -94,7 +127,7 @@ class SeedColorSchemeTest {
             seed, false, false, PaletteStyle.Monochrome, ColorSpec.SpecVersion.SPEC_2025,
             seedPaletteStyle = SeedPaletteStyle.CandyPop,
         )
-        assertEquals(createSeedColorScheme(seed, false, SeedPaletteStyle.CandyPop), actual)
+        assertEquals(createSeedColorScheme(seed, false, SeedPaletteStyle.CandyPop).roleValues(), actual.roleValues())
         assertNotEquals(actual.primary, seed)
     }
 
