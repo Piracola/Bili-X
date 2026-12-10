@@ -10,31 +10,21 @@ import kotlin.test.assertTrue
 class ImagePreviewTransitionPolicyTest {
 
     @Test
-    fun shouldHandleImagePreviewLongPressSave_respectsUserSwitchAndBusyState() {
+    fun shouldHandleImagePreviewLongPressSave_requiresImageAndIdleState() {
         assertTrue(
             shouldHandleImagePreviewLongPressSave(
-                longPressSaveEnabled = true,
                 imageUrl = "https://i0.hdslb.com/test.jpg",
                 isSaving = false
             )
         )
         assertFalse(
             shouldHandleImagePreviewLongPressSave(
-                longPressSaveEnabled = false,
-                imageUrl = "https://i0.hdslb.com/test.jpg",
-                isSaving = false
-            )
-        )
-        assertFalse(
-            shouldHandleImagePreviewLongPressSave(
-                longPressSaveEnabled = true,
                 imageUrl = "",
                 isSaving = false
             )
         )
         assertFalse(
             shouldHandleImagePreviewLongPressSave(
-                longPressSaveEnabled = true,
                 imageUrl = "https://i0.hdslb.com/test.jpg",
                 isSaving = true
             )

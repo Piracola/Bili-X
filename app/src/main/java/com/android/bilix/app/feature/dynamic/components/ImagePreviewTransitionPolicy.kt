@@ -607,11 +607,10 @@ internal fun resolveCommentImageOriginalSizeLabel(sizeKb: Float?): String {
 }
 
 internal fun shouldHandleImagePreviewLongPressSave(
-    longPressSaveEnabled: Boolean,
     imageUrl: String,
     isSaving: Boolean
 ): Boolean {
-    return longPressSaveEnabled && imageUrl.isNotBlank() && !isSaving
+    return imageUrl.isNotBlank() && !isSaving
 }
 
 private fun lerpFloat(start: Float, stop: Float, fraction: Float): Float {

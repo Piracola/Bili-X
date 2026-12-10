@@ -1751,8 +1751,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = false)
     val subReplyLoadedCountEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getSubReplyLoadedCountEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val imagePreviewLongPressSaveEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getImagePreviewLongPressSaveEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
     val imagePreview3dPageEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getImagePreview3dPageEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val commentCollapsedReplyPreviewLimit by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentCollapsedReplyPreviewLimit(context) }
@@ -2485,26 +2483,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
                     },
                     iconTint = AppContentColors.secondaryText()
                 )
-            }
-        AppPreferenceDivider()
-            SettingsItemAnchor("playback.image_preview_long_press_save_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.IMAGE_LONG_PRESS_ACTION),
-                title = playbackSettingTitle("playback.image_preview_long_press_save_enabled"),
-                subtitle = if (imagePreviewLongPressSaveEnabled) {
-                    "查看图片时长按可分享、复制链接或保存"
-                } else {
-                    "关闭后不响应图片长按操作"
-                },
-                checked = imagePreviewLongPressSaveEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setImagePreviewLongPressSaveEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.image_preview3d_page_enabled") {

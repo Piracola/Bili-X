@@ -562,8 +562,6 @@ private fun ImagePreviewOverlayContent(
     // 放大态退出: 先把 ZoomableImage 子层缩放回弹到 fit,再开始飞回。
     var zoomResetTrigger by remember { mutableIntStateOf(0) }
     var isVerticalDismissDragging by remember { mutableStateOf(false) }
-    val longPressSaveEnabled by SettingsManager.getImagePreviewLongPressSaveEnabled(context)
-        .collectAsStateWithLifecycle(initialValue = true)
     val gallery3dPageEnabled by SettingsManager.getImagePreview3dPageEnabled(context)
         .collectAsStateWithLifecycle(initialValue = false)
     var imagePreviewTextVisible by remember(textContent, defaultTextVisible) {
@@ -1525,7 +1523,6 @@ private fun ImagePreviewOverlayContent(
                                 if (
                                     page == pagerState.currentPage &&
                                     shouldHandleImagePreviewLongPressSave(
-                                        longPressSaveEnabled = longPressSaveEnabled,
                                         imageUrl = imageUrl,
                                         isSaving = isSaving
                                     )
@@ -1593,7 +1590,6 @@ private fun ImagePreviewOverlayContent(
                                     if (
                                         page == pagerState.currentPage &&
                                         shouldHandleImagePreviewLongPressSave(
-                                            longPressSaveEnabled = longPressSaveEnabled,
                                             imageUrl = imageUrl,
                                             isSaving = isSaving
                                         )
