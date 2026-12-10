@@ -671,13 +671,13 @@
 
 **「界面暴露但无效果 / 只写不读」疑点清单（含证据）**：
 1. `low_quality_home_cover_in_data_saver` — 设置页可开关（`PlaybackSettingsScreen.kt:1619-1637`），但全仓未检索到图片加载链路读取（getter `SettingsManager.kt:3971` 无调用方）；原引导策略写入已随 3b67e4380 整文件删除。
-- 2. `portrait_fullscreen_enabled` — 键声明 `SettingsManager.kt:6917`，getter `:6991` / setter `:6994` 无调用方，仅出现在设置分享快照 `:10377`。
-- 3. `exp_auto_1080p`（`SettingsManager.kt:6878`）、`exp_prefetch_video`（`:6880`）— 声明后零引用，无 getter。
-- 4. `unlock_high_quality`（`SettingsManager.kt:1550`）— 常量除声明外零引用。
-- 5. `preferred_player_volume`（`PlayerSettingsStore.kt:41`）、`native_miuix_player_popups`（`:43`）— 无 UI、无播放侧读取。
-- 6. `long_press_speed_hint_close_enabled`（`SettingsManager.kt:1446`）— `setLongPressSpeedHintCloseEnabled`（`:3468`）无调用方，值恒为 false。
-- 7. `seek_fast_enabled`（`PlayerSettingsCache.kt:19`）— `setSeekFastEnabled`（`:99`）无调用方，值恒为 true。
-- 8. `getDanmakuBlockRules`（`SettingsManager.kt:6518`）— 无消费者，实际使用 `getDanmakuBlockRulesRaw`。
+2. `portrait_fullscreen_enabled` — 键声明 `SettingsManager.kt:6917`，getter `:6991` / setter `:6994` 无调用方，仅出现在设置分享快照 `:10377`。
+3. `exp_auto_1080p`（`SettingsManager.kt:6878`）、`exp_prefetch_video`（`:6880`）— 声明后零引用，无 getter。
+4. `unlock_high_quality`（`SettingsManager.kt:1550`）— 常量除声明外零引用。
+5. `preferred_player_volume`（`PlayerSettingsStore.kt:41`）、`native_miuix_player_popups`（`:43`）— 无 UI、无播放侧读取。
+6. `long_press_speed_hint_close_enabled`（`SettingsManager.kt:1446`）— `setLongPressSpeedHintCloseEnabled`（`:3468`）无调用方，值恒为 false。
+7. `seek_fast_enabled`（`PlayerSettingsCache.kt:19`）— `setSeekFastEnabled`（`:99`）无调用方，值恒为 true。
+8. `getDanmakuBlockRules`（`SettingsManager.kt:6518`）— 无消费者，实际使用 `getDanmakuBlockRulesRaw`。
 
 **本次未核、需人工确认的点**：
 - `tablet_theater_mode_enabled`（`SettingsManager.kt:9194`）、`phone_theater_mode_enabled`（`:9195`）的入口与消费点。
