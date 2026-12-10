@@ -216,8 +216,8 @@
 1. **死代码（非设置项，但占用本页读取）** — `feature/settings/screen/AppearanceSettingsScreen.kt:154` 的 `appearanceInteractionLevel` 与 `:159` 的 `appearanceAnimationSpeed` 计算后全仓库无任何读取（`grep` 只命中定义行本身）。连带 `:152` 的 `displayLevel`、`state.displayMode`（`display_mode`）、`state.dynamicColor` 在本页无实际作用。
 2. **只写不生效** — `theme_color_index`（`core/store/SettingsManager.kt:1476`）：外观页预设色板点击时写入（`SettingsManager.kt:2997`），但 `core/theme/Theme.kt:157` 的 `resolveMd3ThemeSeedColor` 在 CUSTOM 模式下只读 `md3_custom_color_hex`；只有 FOLLOW_WALLPAPER / WALLPAPER_RETONED 且无壁纸种子时才作回退。
 3. **派生双写** — `dynamic_color`（`core/store/SettingsManager.kt:1392`）：`SettingsManager.kt:2996` 每次写 `md3_color_source` 都同步 `source != CUSTOM`；读取仅在 `feature/settings/ThemePreferencePolicy.kt:64-73` 作旧版回退。无独立界面。
-5. **导出遗漏** — `about_honeycomb_show_developer_details`（`core/store/AboutAppearanceStore.kt:31`）未登记进设置共享清单：`core/store/SettingsManager.kt:10145-10148` 只登记了 `AboutAppearanceStore` 的 4 个背景键。导出/导入设置时会丢失该开关。
-- 6. **条件可见但已同步门控（无问题）** — 「高级配色」仅在 `md3_color_source == CUSTOM` 且 `seed_palette_style` 未启用时有效（`core/theme/ThemeRoleOverridePolicy.kt:78-87`、`:228`），界面门控与之一致（`AppearanceSettingsScreen.kt:928`、`:1016`），不构成「暴露但无效果」。
+4. **导出遗漏** — `about_honeycomb_show_developer_details`（`core/store/AboutAppearanceStore.kt:31`）未登记进设置共享清单：`core/store/SettingsManager.kt:10145-10148` 只登记了 `AboutAppearanceStore` 的 4 个背景键。导出/导入设置时会丢失该开关。
+- 5. **条件可见但已同步门控（无问题）** — 「高级配色」仅在 `md3_color_source == CUSTOM` 且 `seed_palette_style` 未启用时有效（`core/theme/ThemeRoleOverridePolicy.kt:78-87`、`:228`），界面门控与之一致（`AppearanceSettingsScreen.kt:928`、`:1016`），不构成「暴露但无效果」。
 
 ### 4.2 动画 / 动效 / 液态玻璃
 
@@ -290,13 +290,13 @@
 
 ### 界面暴露但无效果 / 只写不读 疑点清单
 
-- 6. 运行时视觉守卫生效但不可调：键经 SettingsManager.kt:7507 进入 AppThemeConfig，由 core/ui/performance/RuntimeVisualGuardLocals.kt:44 消费；setRuntimeVisualGuardEnabled（4177-4181）无任何调用。
-- 7. 用当前画面过渡无界面：键生效（feature/video/screen/VideoDetailScreenStateHolder.kt:550），但设置界面与搜索目录均无该 id；setter 仅无调用的 SettingsViewModel.kt:950-954，原引导预设写入方已随 3b67e4380 整文件删除；res/values/strings.xml:550 文案残留。
-- 8. 折叠屏动效诊断双入口：AnimationSettingsScreen.kt:885-893 与 feature/settings/ui/SettingsSections.kt:882-895 打开同一个 feature/settings/screen/FoldableUnfoldDiagnosticsSheet.kt:226。
-- 9. 点按文字复制标题映射死分支：AnimationSettingsScreen.kt:82（真实入口 feature/settings/SettingsTextCopyPreference.kt:20）。
-- 10. 默认值不一致，可能造成首帧与实际状态不符：AppThemeConfig 首帧快照 SettingsManager.kt:7458（headerBlur = true）、7460（progressiveTopBlur = true）、7470（liquidGlass = true），而实际读取为 7495（headerBlur 由模式推导，未写入即 false）、7497（progressiveTopBlur = false）；getAndroidNativeLiquidGlassEnabled 5389 默认 true，而 HomeSettings 1877-1879 默认 false。
-- 11. 三个开关相互强制联动，容易被当成缺陷：setAndroidNativeLiquidGlassEnabled(true) 关闭顶栏与底栏磨砂（5396-5400）；setHeaderBlurEnabled(true) 关闭渐进模糊（5089-5091）；setProgressiveTopBlurEnabled(true) 关闭顶栏磨砂（5104-5107）。
-- 12. 卡片移除消散三态由两个布尔键编码（SettingsManager.kt:3867-3882），无独立界面。
+- 1. 运行时视觉守卫生效但不可调：键经 SettingsManager.kt:7507 进入 AppThemeConfig，由 core/ui/performance/RuntimeVisualGuardLocals.kt:44 消费；setRuntimeVisualGuardEnabled（4177-4181）无任何调用。
+- 2. 用当前画面过渡无界面：键生效（feature/video/screen/VideoDetailScreenStateHolder.kt:550），但设置界面与搜索目录均无该 id；setter 仅无调用的 SettingsViewModel.kt:950-954，原引导预设写入方已随 3b67e4380 整文件删除；res/values/strings.xml:550 文案残留。
+- 3. 折叠屏动效诊断双入口：AnimationSettingsScreen.kt:885-893 与 feature/settings/ui/SettingsSections.kt:882-895 打开同一个 feature/settings/screen/FoldableUnfoldDiagnosticsSheet.kt:226。
+- 4. 点按文字复制标题映射死分支：AnimationSettingsScreen.kt:82（真实入口 feature/settings/SettingsTextCopyPreference.kt:20）。
+- 5. 默认值不一致，可能造成首帧与实际状态不符：AppThemeConfig 首帧快照 SettingsManager.kt:7458（headerBlur = true）、7460（progressiveTopBlur = true）、7470（liquidGlass = true），而实际读取为 7495（headerBlur 由模式推导，未写入即 false）、7497（progressiveTopBlur = false）；getAndroidNativeLiquidGlassEnabled 5389 默认 true，而 HomeSettings 1877-1879 默认 false。
+- 6. 三个开关相互强制联动，容易被当成缺陷：setAndroidNativeLiquidGlassEnabled(true) 关闭顶栏与底栏磨砂（5396-5400）；setHeaderBlurEnabled(true) 关闭渐进模糊（5089-5091）；setProgressiveTopBlurEnabled(true) 关闭顶栏磨砂（5104-5107）。
+- 7. 卡片移除消散三态由两个布尔键编码（SettingsManager.kt:3867-3882），无独立界面。
 
 ### 历史佐证（三轮精简）
 
