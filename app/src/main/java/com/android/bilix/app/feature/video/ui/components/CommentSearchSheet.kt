@@ -626,7 +626,7 @@ private fun CommentSearchResultRow(
                 // 底部：点赞数 + 回复数 + IP属地
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
