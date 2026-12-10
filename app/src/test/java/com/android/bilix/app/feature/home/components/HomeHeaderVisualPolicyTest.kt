@@ -595,29 +595,6 @@ class HomeHeaderVisualPolicyTest {
         )
     }
 
-    @Test
-    fun `reserved list padding includes each measured header height`() {
-        val policy = resolveAppTopChromePolicy()
-        val base = resolveHomeTopReservedListPadding(
-            statusBarHeight = 17.dp,
-            searchBarHeight = 37.dp,
-            tabRowHeight = 43.dp,
-            chromePolicy = policy,
-        )
-        assertTrue(base >= 97.dp)
-        assertEquals(
-            base + 13.dp,
-            resolveHomeTopReservedListPadding(30.dp, 37.dp, 43.dp, policy),
-        )
-        assertEquals(
-            base + 23.dp,
-            resolveHomeTopReservedListPadding(17.dp, 60.dp, 43.dp, policy),
-        )
-        assertEquals(
-            base + 19.dp,
-            resolveHomeTopReservedListPadding(17.dp, 37.dp, 62.dp, policy),
-        )
-    }
 
 
 

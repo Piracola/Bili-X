@@ -529,47 +529,17 @@ class TopTabStylePolicyTest {
 
 
     @Test
-    fun `top tabs only draw outer dock for liquid glass`() {
+    fun `top tabs draw their own dock except the skin illustration path`() {
+        // 2026-12-09 新口径：分栏独立浮动，三种材质都带自己的底板；
+        // 皮肤插画路径除外——插画本身就是分栏底板。
         assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
+            shouldDrawHomeTopTabDockChrome(
+                skinIllustratedTabBackground = false
             )
         )
         assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
-                materialMode = TopTabMaterialMode.BLUR
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
-                materialMode = TopTabMaterialMode.PLAIN
-            )
-        )
-        assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.PLAIN
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.BLUR
-            )
-        )
-        assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
+            shouldDrawHomeTopTabDockChrome(
+                skinIllustratedTabBackground = true
             )
         )
     }
@@ -646,27 +616,6 @@ class TopTabStylePolicyTest {
         )
     }
 
-    @Test
-    fun `md3 top tabs only keep outer dock in liquid glass mode`() {
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.BLUR
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.PLAIN
-            )
-        )
-        assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
-            )
-        )
-    }
 
     @Test
     fun `md3 top tabs use underline row semantics and tighter action shape`() {

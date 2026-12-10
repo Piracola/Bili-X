@@ -236,21 +236,6 @@ internal fun resolveHomeTopContinuousSlabOverlap(
 internal fun resolveHomeTopContinuousSlabShape(uiPreset: UiPreset): Shape =
     resolveHomeTopContinuousSlabShape()
 
-internal fun resolveHomeTopReservedListPadding(
-    statusBarHeight: Dp,
-    searchBarHeight: Dp,
-    tabRowHeight: Dp,
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    isTabFloating: Boolean = false,
-): Dp = resolveHomeTopReservedListPadding(
-    statusBarHeight = statusBarHeight,
-    searchBarHeight = searchBarHeight,
-    tabRowHeight = tabRowHeight,
-    chromePolicy = legacyHomeChromePolicy(uiPreset, androidNativeVariant),
-    isTabFloating = isTabFloating,
-)
-
 @Suppress("UNUSED_PARAMETER")
 internal fun resolveHomeTopContinuousSlabRenderMode(
     renderMode: HomeTopChromeRenderMode,

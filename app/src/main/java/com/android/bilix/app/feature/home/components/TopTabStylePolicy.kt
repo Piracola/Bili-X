@@ -665,13 +665,10 @@ internal fun resolveEffectiveTopTabLiquidGlassEnabled(
     return isLiquidGlassEnabled
 }
 
-@Suppress("UNUSED_PARAMETER")
-internal fun shouldDrawHomeTopTabOuterChromeSurface(
-    presentation: AppTopTabPresentation,
-    materialMode: TopTabMaterialMode
-): Boolean {
-    // The full-width track is a liquid-glass affordance. In blur/plain modes it turns
-    // into a high-contrast white pill that competes with the search field, so let the
-    // tab row sit directly on the continuous top backdrop instead.
-    return materialMode == TopTabMaterialMode.LIQUID_GLASS
-}
+/**
+ * 分栏底板：2026-12-09 新口径下，液态玻璃 / 磨砂 / 纯色三种材质都画自己的底板。
+ * 皮肤插画路径除外——插画本身就是分栏底板，不再叠一层底板。
+ */
+internal fun shouldDrawHomeTopTabDockChrome(
+    skinIllustratedTabBackground: Boolean
+): Boolean = !skinIllustratedTabBackground
