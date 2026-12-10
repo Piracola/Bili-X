@@ -1914,7 +1914,7 @@ private fun PlaybackInteractionSettingsSection(
             SettingsSingleChoicePreference(
                 icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYBACK_COMPLETION),
                 title = settingItemTitle("playback.playback_completion_behavior"),
-                subtitle = "选择播完后行为；选“自动”时按下方续播开关决定是否继续播放",
+                subtitle = "选择播完后行为；选“自动”时按下方“播放列表续播”开关决定是否继续播放",
                 options = playbackOrderOptions,
                 selectedValue = playbackCompletionBehavior,
                 onSelectionChange = { behavior ->
