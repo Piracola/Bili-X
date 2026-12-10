@@ -279,7 +279,6 @@ internal enum class SettingsIconRole(
     HAPTIC_FEEDBACK(R.drawable.ms_touch_app_fill_24, R.drawable.ph_vibrate_24),
     HAPTIC_TEXTURE(R.drawable.ms_graphic_eq_24, R.drawable.ph_waveform_24),
     REMEMBER_PLAYBACK_SPEED(R.drawable.ms_history_fill_24, R.drawable.ph_clock_countdown_24),
-    PLAYER_COLLAPSE_PAUSE(R.drawable.ms_pause_24, R.drawable.ph_pause_24),
     BOTTOM_BAR_SEARCH(R.drawable.ms_search_fill_24, R.drawable.ph_magnifying_glass_plus_24),
     DATA_SAVER_COVER_QUALITY(R.drawable.ms_wifi_24, R.drawable.ph_wifi_high_24),
     RESILIENT_VIDEO_BUFFER(R.drawable.ic_settings_resilient_buffer_24),

@@ -75,7 +75,6 @@
       "exp_double_tap_like": false,
       "swipe_hide_player": false,
       "portrait_player_collapse_mode": 0,
-      "pause_on_player_collapse": true,
       "portrait_swipe_to_fullscreen": false
     },
     "danmaku": {

@@ -131,8 +131,6 @@ import com.android.bilix.app.feature.bangumi.ui.player.BangumiCollapsedPlayerBar
 import com.android.bilix.app.feature.video.policy.reduceVideoDetailPostScroll
 import com.android.bilix.app.feature.video.policy.reduceVideoDetailPreScroll
 import com.android.bilix.app.feature.video.screen.rememberInlinePortraitPlayerCollapseState
-import com.android.bilix.app.feature.video.screen.shouldAutoPauseOnPlayerCollapse
-import com.android.bilix.app.feature.video.screen.shouldAutoResumeOnPlayerExpand
 import kotlin.math.abs
 import com.android.bilix.app.core.ui.icons.automirrored.filled.ArrowBack
 import com.android.bilix.app.core.ui.components.AppButton
@@ -1189,9 +1187,6 @@ fun BangumiPlayerScreen(
         val portraitPlayerCollapseMode by com.android.bilix.app.core.store.SettingsManager
             .getPortraitPlayerCollapseMode(context)
             .collectAsStateWithLifecycle(initialValue = PortraitPlayerCollapseMode.BOTH)
-        val pauseOnPlayerCollapseEnabled by com.android.bilix.app.core.store.SettingsManager
-            .getPauseOnPlayerCollapseEnabled(context)
-            .collectAsStateWithLifecycle(initialValue = true)
 
         val useLargeScreenLayout = !isFullscreen && shouldUseLargeScreenVideoLayout(
             windowWidthDp = maxWidth.value,
@@ -1271,9 +1266,6 @@ fun BangumiPlayerScreen(
             progress
         }
 
-        // 折叠自动暂停 / 展开自动恢复（使用 derivedStateOf，仅跨越阈值时触发重组）
-        var autoPausedByPlayerCollapse by remember(currentEpisodeIdForDebug) { mutableStateOf(false) }
-        var timerVersionAtCollapse by remember(currentEpisodeIdForDebug) { mutableLongStateOf(0L) }
         val isPlayerCollapsed by remember(inlinePlayerCollapseState, inlineCollapseEnabled, collapseRangePx) {
             derivedStateOf {
                 inlineCollapseEnabled &&
@@ -1286,34 +1278,6 @@ fun BangumiPlayerScreen(
                 isAnimatingCollapseSettle || rawCollapseProgressProvider() > 0f
             }
         }
-        LaunchedEffect(isPlayerCollapsed, pauseOnPlayerCollapseEnabled, isFullscreen, currentEpisodeIdForDebug) {
-            val player = exoPlayer ?: return@LaunchedEffect
-            // An earlier episode/setting effect can request restoration in this same frame.
-            // The departing visual height must not pause the newly selected episode.
-            val collapsedForAutoPause = isPlayerCollapsed && !inlinePlayerCollapseState.restoreRequested
-            if (shouldAutoPauseOnPlayerCollapse(
-                autoPauseEnabled = pauseOnPlayerCollapseEnabled,
-                isPlayerCollapsed = collapsedForAutoPause,
-                isPlaying = player.isPlaying,
-                isPortraitFullscreen = isFullscreen,
-            )) {
-                timerVersionAtCollapse = PlayerBackgroundPlaybackSessions.timerPauseVersion(player)
-                player.pause()
-                autoPausedByPlayerCollapse = true
-            } else if (shouldAutoResumeOnPlayerExpand(
-                autoPauseEnabled = pauseOnPlayerCollapseEnabled,
-                isPlayerCollapsed = collapsedForAutoPause,
-                wasAutoPausedByCollapse = autoPausedByPlayerCollapse &&
-                    timerVersionAtCollapse == PlayerBackgroundPlaybackSessions.timerPauseVersion(player),
-                isPortraitFullscreen = isFullscreen,
-            )) {
-                autoPausedByPlayerCollapse = false
-                player.play()
-            } else if (!collapsedForAutoPause) {
-                autoPausedByPlayerCollapse = false
-            }
-        }
-
         // Re-grabbing an animated restore continues from the visible height, not its zero target.
         val latestCollapseProgressProvider by rememberUpdatedState(collapseProgressProvider)
         val nestedScrollConnection = remember(

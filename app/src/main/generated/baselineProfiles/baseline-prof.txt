@@ -72003,13 +72003,6 @@ PLcom/android/bilix/app/core/store/SettingsManager$getNextWatchHintEnabled$$inli
 PLcom/android/bilix/app/core/store/SettingsManager$getNextWatchHintEnabled$$inlined$map$1$2;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/store/SettingsManager$getNextWatchHintEnabled$$inlined$map$1;-><init>(Lkotlinx/coroutines/flow/Flow;)V
 PLcom/android/bilix/app/core/store/SettingsManager$getNextWatchHintEnabled$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1;Lkotlin/coroutines/Continuation;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1$2$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1$2;Lkotlin/coroutines/Continuation;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1$2;-><init>(Lkotlinx/coroutines/flow/FlowCollector;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1$2;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1;-><init>(Lkotlinx/coroutines/flow/Flow;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getPauseOnPlayerCollapseEnabled$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/store/SettingsManager$getPhoneTheaterModeEnabled$$inlined$map$1$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getPhoneTheaterModeEnabled$$inlined$map$1;Lkotlin/coroutines/Continuation;)V
 PLcom/android/bilix/app/core/store/SettingsManager$getPhoneTheaterModeEnabled$$inlined$map$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/store/SettingsManager$getPhoneTheaterModeEnabled$$inlined$map$1$2$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getPhoneTheaterModeEnabled$$inlined$map$1$2;Lkotlin/coroutines/Continuation;)V
@@ -72599,7 +72592,6 @@ PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_MD3_CUSTOM_CO
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_MINI_PLAYER_MODE$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_NEXT_WATCH_HINT_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
-PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_PAUSE_ON_PLAYER_COLLAPSE$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_PHONE_THEATER_MODE_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_PLAYBACK_CDN_PREFERENCE$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_PLAYER_DIAGNOSTIC_LOGGING_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
@@ -72776,7 +72768,6 @@ PLcom/android/bilix/app/core/store/SettingsManager;->getMd3ColorSource(Landroid/
 PLcom/android/bilix/app/core/store/SettingsManager;->getMd3CustomColorHex(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getMiniPlayerMode(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getNextWatchHintEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
-PLcom/android/bilix/app/core/store/SettingsManager;->getPauseOnPlayerCollapseEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getPhoneTheaterModeEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getPlaybackCdnPreference(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getPlaybackPreferencesSettings$app(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
@@ -95915,10 +95906,6 @@ PLcom/android/bilix/app/feature/video/screen/LargeScreenVideoTransitionGeometry;
 PLcom/android/bilix/app/feature/video/screen/LargeScreenVideoTransitionGeometry;-><init>()V
 PLcom/android/bilix/app/feature/video/screen/LargeScreenVideoTransitionGeometry;->recordRoot(Landroidx/compose/ui/layout/LayoutCoordinates;)V
 PLcom/android/bilix/app/feature/video/screen/LargeScreenVideoTransitionGeometry;->updateOrigin()V
-PLcom/android/bilix/app/feature/video/screen/PlayerCollapseAutoPausePolicyKt;->resolveIsPlaybackPausedForInlineLayout(ZZ)Z
-PLcom/android/bilix/app/feature/video/screen/PlayerCollapseAutoPausePolicyKt;->resolvePlayerCollapsedForAutoPause(ZFFZZ)Z
-PLcom/android/bilix/app/feature/video/screen/PlayerCollapseAutoPausePolicyKt;->shouldAutoPauseOnPlayerCollapse(ZZZZ)Z
-PLcom/android/bilix/app/feature/video/screen/PlayerCollapseAutoPausePolicyKt;->shouldAutoResumeOnPlayerExpand(ZZZZ)Z
 PLcom/android/bilix/app/feature/video/screen/PortraitDetailPresentationPolicyKt;->resolveInlinePlayerCollapsedViewportHeightDp(FZZ)F
 PLcom/android/bilix/app/feature/video/screen/PortraitDetailPresentationPolicyKt;->resolveInlinePortraitPlayerCollapseProgress(FFZZ)F
 PLcom/android/bilix/app/feature/video/screen/PortraitDetailPresentationPolicyKt;->resolveInlinePortraitPlayerCommentCollapseDurationMillis(Lcom/android/bilix/app/feature/video/screen/VideoContentTabSwitchAnimationSpec;)I

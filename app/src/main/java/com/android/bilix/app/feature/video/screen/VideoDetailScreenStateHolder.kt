@@ -135,7 +135,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.android.bilix.app.core.ui.blur.rememberRecoverableHazeState
 import com.android.bilix.app.core.store.PortraitPlayerCollapseMode
-import com.android.bilix.app.feature.video.player.PlayerBackgroundPlaybackSessions
 import com.android.bilix.app.feature.video.player.shouldReclaimVideoPlaybackSession
 import com.android.bilix.app.core.ui.rememberAppPlayerChromeProfile
 import com.android.bilix.app.core.ui.AppShapes
@@ -4359,35 +4358,17 @@ internal fun VideoDetailScreenStateHolder(
                             com.android.bilix.app.core.store.SettingsManager.getPortraitPlayerCollapseMode(context)
                         }.collectAsStateWithLifecycle(initialValue = PortraitPlayerCollapseMode.OFF
             )
-                        var autoPausedByPlayerCollapse by remember(currentBvid) { mutableStateOf(false) }
-                        var timerVersionAtCollapse by remember(currentBvid) { mutableLongStateOf(0L) }
-                        DisposableEffect(playerState.player, currentBvid) {
-                            val player = playerState.player
-                            val listener = object : Player.Listener {
-                                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                                    // A later manual pause must regain the normal paused layout.
-                                    if (playWhenReady) autoPausedByPlayerCollapse = false
-                                }
-                            }
-                            player.addListener(listener)
-                            onDispose { player.removeListener(listener) }
-                        }
-                        // 自动暂停只改变播放状态，不切换手势范围、评论隐藏终点或紧凑布局。
-                        val isPlaybackPausedForInlineLayout = resolveIsPlaybackPausedForInlineLayout(
-                            isPlaybackPaused = isPlaybackPaused,
-                            wasAutoPausedByCollapse = autoPausedByPlayerCollapse,
-                        )
                         val hidePausedPlayerForComments = !isPortraitFullscreen &&
                             shouldHidePausedInlinePlayerForComments(
                                 selectedTabIndex = selectedVideoContentTabIndex,
-                                isPlaybackPaused = isPlaybackPausedForInlineLayout,
+                                isPlaybackPaused = isPlaybackPaused,
                                 isCommentThreadVisible = subReplyVisible,
                             )
                         val inlinePortraitScrollEnabled = shouldEnableInlinePortraitScrollTransform(
                             collapseMode = portraitPlayerCollapseMode,
                             selectedTabIndex = selectedVideoContentTabIndex,
                             isVerticalVideo = isVerticalVideo,
-                            isPlaybackPaused = isPlaybackPausedForInlineLayout,
+                            isPlaybackPaused = isPlaybackPaused,
                             isCommentThreadVisible = subReplyVisible,
                         )
                         val inlinePlayerCollapseState = rememberInlinePortraitPlayerCollapseState(currentBvid)
@@ -4417,7 +4398,7 @@ internal fun VideoDetailScreenStateHolder(
                                 isCommentThreadVisible = subReplyVisible,
                                 collapseMode = portraitPlayerCollapseMode,
                                 isVerticalVideo = isVerticalVideo,
-                                isPlaybackPaused = isPlaybackPausedForInlineLayout,
+                                isPlaybackPaused = isPlaybackPaused,
                             )
                         // 📏 [Collapsing Player] 上滑隐藏播放器逻辑
                         val collapsedPortraitInlineSpec = remember(
@@ -4453,13 +4434,6 @@ internal fun VideoDetailScreenStateHolder(
                         // “展开高度 - 当前折叠终点”，高度才能只由共享位移推导且保持连续。
                         val collapseRangePx = with(LocalDensity.current) {
                             (expandedViewportHeight - collapsedViewportHeight)
-                                .toPx()
-                                .coerceAtLeast(0f)
-                        }
-                        // Hiding increases the gesture range, not the auto-pause threshold;
-                        // otherwise an automatic pause would look like an expansion and resume itself.
-                        val autoPauseCollapseRangePx = with(LocalDensity.current) {
-                            (expandedViewportHeight - standardCollapsedViewportHeight)
                                 .toPx()
                                 .coerceAtLeast(0f)
                         }
@@ -4519,68 +4493,6 @@ internal fun VideoDetailScreenStateHolder(
                             restoreRequested = inlinePlayerCollapseState.restoreRequested,
                         )
 
-                        // 缩小浏览相关/评论时自动暂停（设置默认开启）；仅恢复本功能触发的暂停。
-                        val pauseOnPlayerCollapseEnabled by remember(context) {
-                            com.android.bilix.app.core.store.SettingsManager.getPauseOnPlayerCollapseEnabled(context)
-                        }.collectAsStateWithLifecycle(initialValue = true)
-                        val playerCollapsedForAutoPause by remember(
-                            inlinePlayerCollapseState,
-                            inlinePortraitScrollEnabled,
-                            autoPauseCollapseRangePx,
-                            compactInlinePlayerForCommentTab,
-                        ) {
-                            derivedStateOf {
-                                // 暂停会改变手势消费规则，但不会解除评论紧凑布局；两者不能共用判定。
-                                resolvePlayerCollapsedForAutoPause(
-                                    swipeHidePlayerEnabled = inlinePortraitScrollEnabled,
-                                    playerHeightOffsetPx = inlinePlayerCollapseState.offsetPx,
-                                    videoHeightPx = autoPauseCollapseRangePx,
-                                    compactForCommentTab = compactInlinePlayerForCommentTab,
-                                    restoreRequested = inlinePlayerCollapseState.restoreRequested,
-                                )
-                            }
-                        }
-                        LaunchedEffect(
-                            playerCollapsedForAutoPause,
-                            pauseOnPlayerCollapseEnabled,
-                            isPortraitFullscreen,
-                            currentBvid,
-                        ) {
-                            val player = playerState.player
-                            if (shouldAutoPauseOnPlayerCollapse(
-                                    autoPauseEnabled = pauseOnPlayerCollapseEnabled,
-                                    isPlayerCollapsed = playerCollapsedForAutoPause,
-                                    isPlaying = player.isPlaying,
-                                    isPortraitFullscreen = isPortraitFullscreen,
-                                )
-                            ) {
-                                timerVersionAtCollapse = PlayerBackgroundPlaybackSessions.timerPauseVersion(player)
-                                autoPausedByPlayerCollapse = true
-                                player.pause()
-                                player.playWhenReady = false
-                                com.android.bilix.app.core.util.Logger.d(
-                                    "VideoDetailScreen",
-                                    "⏸️ 折叠播放器自动暂停 bvid=$currentBvid"
-                                )
-                            } else if (
-                                shouldAutoResumeOnPlayerExpand(
-                                    autoPauseEnabled = pauseOnPlayerCollapseEnabled,
-                                    isPlayerCollapsed = playerCollapsedForAutoPause,
-                                    wasAutoPausedByCollapse = autoPausedByPlayerCollapse &&
-                                        timerVersionAtCollapse == PlayerBackgroundPlaybackSessions.timerPauseVersion(player),
-                                    isPortraitFullscreen = isPortraitFullscreen,
-                                )
-                            ) {
-                                autoPausedByPlayerCollapse = false
-                                player.play()
-                                com.android.bilix.app.core.util.Logger.d(
-                                    "VideoDetailScreen",
-                                    "▶️ 折叠播放器展开后自动继续播放 bvid=$currentBvid"
-                                )
-                            } else if (!playerCollapsedForAutoPause) {
-                                autoPausedByPlayerCollapse = false
-                            }
-                        }
                         val topOverscrollZoomAllowed =
                             !isFullscreenMode &&
                                 !isPortraitFullscreen &&

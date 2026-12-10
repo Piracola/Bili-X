@@ -2453,7 +2453,6 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
     PORTRAIT(
         "playback.portrait_player_collapse_mode",
         "playback.video_detail_chrome_scroll_hide_enabled",
-        "playback.pause_on_player_collapse_enabled",
         "playback.portrait_swipe_to_fullscreen_enabled",
         "playback.direct_portrait_story_entry",
         "playback.portrait_only_vertical_recommendations",
@@ -2830,29 +2829,6 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
                     }
                 },
                 iconTint = AppContentColors.secondaryText(),
-            )
-        }
-
-        val pauseOnPlayerCollapseEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPauseOnPlayerCollapseEnabled(context) }
-            .collectAsStateWithLifecycle(initialValue = true)
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.pause_on_player_collapse_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYER_COLLAPSE_PAUSE),
-                title = playbackSettingTitle("playback.pause_on_player_collapse_enabled"),
-                subtitle = if (pauseOnPlayerCollapseEnabled) {
-                    "浏览推荐并缩小画面时暂停，展开后恢复"
-                } else {
-                    "关闭后缩小播放器时仍继续播放"
-                },
-                checked = pauseOnPlayerCollapseEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setPauseOnPlayerCollapseEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
             )
         }
 
