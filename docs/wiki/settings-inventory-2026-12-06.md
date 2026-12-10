@@ -217,7 +217,7 @@
 2. **只写不生效** — `theme_color_index`（`core/store/SettingsManager.kt:1476`）：外观页预设色板点击时写入（`SettingsManager.kt:2997`），但 `core/theme/Theme.kt:157` 的 `resolveMd3ThemeSeedColor` 在 CUSTOM 模式下只读 `md3_custom_color_hex`；只有 FOLLOW_WALLPAPER / WALLPAPER_RETONED 且无壁纸种子时才作回退。
 3. **派生双写** — `dynamic_color`（`core/store/SettingsManager.kt:1392`）：`SettingsManager.kt:2996` 每次写 `md3_color_source` 都同步 `source != CUSTOM`；读取仅在 `feature/settings/ThemePreferencePolicy.kt:64-73` 作旧版回退。无独立界面。
 4. **导出遗漏** — `about_honeycomb_show_developer_details`（`core/store/AboutAppearanceStore.kt:31`）未登记进设置共享清单：`core/store/SettingsManager.kt:10145-10148` 只登记了 `AboutAppearanceStore` 的 4 个背景键。导出/导入设置时会丢失该开关。
-- 5. **条件可见但已同步门控（无问题）** — 「高级配色」仅在 `md3_color_source == CUSTOM` 且 `seed_palette_style` 未启用时有效（`core/theme/ThemeRoleOverridePolicy.kt:78-87`、`:228`），界面门控与之一致（`AppearanceSettingsScreen.kt:928`、`:1016`），不构成「暴露但无效果」。
+5. **条件可见但已同步门控（无问题）** — 「高级配色」仅在 `md3_color_source == CUSTOM` 且 `seed_palette_style` 未启用时有效（`core/theme/ThemeRoleOverridePolicy.kt:78-87`、`:228`），界面门控与之一致（`AppearanceSettingsScreen.kt:928`、`:1016`），不构成「暴露但无效果」。
 
 ### 4.2 动画 / 动效 / 液态玻璃
 
