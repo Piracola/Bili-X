@@ -463,8 +463,16 @@ class ImagePreviewTransitionPolicyTest {
         assertEquals(0f, resolveImagePreviewGallery3DBlend(0f))
         assertEquals(0f, resolveImagePreviewGallery3DBlend(0.85f))
         assertEquals(0.5f, resolveImagePreviewGallery3DBlend(0.925f), 0.0001f)
-        assertEquals(1f, resolveImagePreviewGallery3DBlend(1f))
-        assertEquals(1f, resolveImagePreviewGallery3DBlend(1.5f))
+        // 端点 (1f-0.85f)/0.15f 的浮点末位略小于 1，精确比较会误判失败。
+        assertEquals(1f, resolveImagePreviewGallery3DBlend(1f), 0.000001f)
+        assertEquals(1f, resolveImagePreviewGallery3DBlend(1.5f), 0.000001f)
+    }
+
+    @Test
+    fun resolveImagePreviewGallery3DBlend_rampsLinearlyBetweenThresholdAndEnd() {
+        // 阈值到结尾之间是线性斜坡，不能是硬跳变；中点已由上一条用例钉住，这里取两个非中点。
+        assertEquals(0.25f, resolveImagePreviewGallery3DBlend(0.8875f), 0.000001f)
+        assertEquals(0.75f, resolveImagePreviewGallery3DBlend(0.9625f), 0.000001f)
     }
 
     @Test
@@ -498,7 +506,8 @@ class ImagePreviewTransitionPolicyTest {
     @Test
     fun dismissVelocity_handlesMissingAndCoincidentAnchorsWithoutOvershoot() {
         val rect = Rect(0f, 0f, 200f, 200f)
-        assertEquals(0f, resolveImagePreviewDismissProgressVelocity(3000f, rect, rect, 2000f))
+        // 起止锚点重合时投影分量为 -0.0，数值等于 0 但符号位不同，精确比较会误判失败。
+        assertEquals(0f, resolveImagePreviewDismissProgressVelocity(3000f, rect, rect, 2000f), 0.000001f)
         assertEquals(-0.75f, resolveImagePreviewDismissProgressVelocity(-3000f, rect, null, 2000f, 0.5f))
         assertEquals(-6f, resolveImagePreviewDismissProgressVelocity(3000f, null, null, 0f, 0.5f))
     }
