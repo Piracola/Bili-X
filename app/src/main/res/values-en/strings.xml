@@ -468,7 +468,6 @@
     <string name="animation_haptic_summary">Vibrates lightly when changing pages or completing an action</string>
     <string name="animation_tap_copy_summary">Tap body text to copy it</string>
     <string name="animation_reduced_motion_notice">Reduce Motion is enabled by the system, so entrance animations are turned off.</string>
-    <string name="animation_card_entrance_summary">Fade cards in one at a time when opening Home</string>
     <string name="animation_card_transition_summary">Open and return to the source card or button with a continuous transition.</string>
     <string name="animation_card_removal_dissolve_title">Card removal effect</string>
     <string name="animation_card_removal_dissolve_summary">Applies to Not interested on Home and single-item removal in Watch Later. Fast dissolves in about 0.7 seconds. Off updates the list immediately.</string>
@@ -530,7 +529,6 @@
     <string name="animation_title_haptic">Haptic feedback</string>
     <string name="animation_title_haptic_texture">Haptic texture</string>
     <string name="animation_title_tap_copy">Tap text to copy</string>
-    <string name="animation_title_card_entrance">Home card fade-in</string>
     <string name="animation_title_card_transition">One-take animation</string>
     <string name="animation_title_live_transition">Transition from current frame</string>
     <string name="animation_title_transition_blur">Blur background during transitions</string>

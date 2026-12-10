@@ -4,11 +4,10 @@ import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.adaptive.resolveEffectiveMotionTier
 
 internal fun resolveAnimationSettingsCardMotionTier(
-    baseTier: MotionTier,
-    cardAnimationEnabled: Boolean
+    baseTier: MotionTier
 ): MotionTier = resolveEffectiveMotionTier(
     baseTier = baseTier,
-    animationEnabled = cardAnimationEnabled
+    animationEnabled = true
 )
 
 internal fun shouldStartSettingsEntrance(

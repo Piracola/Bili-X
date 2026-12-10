@@ -758,7 +758,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "界面入场动画",
             "打开页面时淡入",
             "进场动画",
-            "首页卡片淡入",
             "返回内容跟随进度",
             "视频返回跟手姿态",
             "视频返回跟手位移",

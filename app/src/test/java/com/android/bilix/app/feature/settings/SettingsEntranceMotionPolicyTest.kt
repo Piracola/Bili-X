@@ -9,13 +9,12 @@ import kotlin.test.assertTrue
 class SettingsEntranceMotionPolicyTest {
 
     @Test
-    fun animationSettingsCardMotion_stillReflectsDisabledHomeCardEntrance() {
+    fun animationSettingsCardMotion_keepsBaseTierAfterCardEntranceAlwaysOn() {
         val tier = resolveAnimationSettingsCardMotionTier(
-            baseTier = MotionTier.Enhanced,
-            cardAnimationEnabled = false
+            baseTier = MotionTier.Enhanced
         )
 
-        assertEquals(MotionTier.Reduced, tier)
+        assertEquals(MotionTier.Enhanced, tier)
     }
 
     @Test

@@ -87,7 +87,6 @@ data class SettingsUiState(
     val bottomBarBlurEnabled: Boolean = true,
     val blurIntensity: BlurIntensity = BlurIntensity.THIN,  //  模糊强度
     val displayMode: Int = 0,
-    val cardAnimationEnabled: Boolean = false,     //  卡片进场动画（默认关闭）
     val cardTransitionEnabled: Boolean = false,    //  卡片过渡动画（默认关闭）
 
     val cacheSize: String = "计算中…",
@@ -159,7 +158,6 @@ data class ExtraSettings(
     val bottomBarBlurEnabled: Boolean,
     val blurIntensity: BlurIntensity,  //  添加模糊强度
     val displayMode: Int,
-    val cardAnimationEnabled: Boolean,
     val cardTransitionEnabled: Boolean,
     val hapticFeedbackEnabled: Boolean,
     val bottomBarSearchEnabled: Boolean = false,
@@ -226,7 +224,6 @@ private data class BaseSettings(
     val bottomBarBlurEnabled: Boolean,
     val blurIntensity: BlurIntensity,  //  模糊强度
     val displayMode: Int, //  新增
-    val cardAnimationEnabled: Boolean, //  卡片进场动画
     val cardTransitionEnabled: Boolean, //  卡片过渡动画
     val hapticFeedbackEnabled: Boolean,
     val bottomBarSearchEnabled: Boolean,
@@ -397,7 +394,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         SettingsManager.getBottomBarFloating(context).asAnyFlow(),
         SettingsManager.getBottomBarLabelMode(context).asAnyFlow(),
         SettingsManager.getDisplayMode(context).asAnyFlow(),
-        SettingsManager.getCardAnimationEnabled(context).asAnyFlow(),
         SettingsManager.getCardTransitionEnabled(context).asAnyFlow(),
         SettingsManager.getHapticFeedbackEnabled(context).asAnyFlow(),
         SettingsManager.getBottomBarSearchEnabled(context).asAnyFlow(),
@@ -412,23 +408,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val isBottomBarFloating = values[0] as Boolean
         val labelMode = values[1] as Int
         val displayMode = values[2] as Int
-        val cardAnimation = values[3] as Boolean
-        val cardTransition = values[4] as Boolean
-        val hapticFeedback = values[5] as Boolean
-        val bottomBarSearch = values[6] as Boolean
-        val bottomBarSearchAutoExpandMode = values[7] as BottomBarSearchAutoExpandMode
-        val bottomBarSearchLayoutMode = values[8] as BottomBarSearchLayoutMode
-        val androidNativeLiquidGlass = values[9] as Boolean
-        val tabletUseSidebar = values[10] as Boolean
-        val headerCollapse = values[11] as Boolean
-        val gridColumnCount = values[12] as Int
-        val homeFeedCardWidthPreset = values[13] as HomeFeedCardWidthPreset
+        val cardTransition = values[3] as Boolean
+        val hapticFeedback = values[4] as Boolean
+        val bottomBarSearch = values[5] as Boolean
+        val bottomBarSearchAutoExpandMode = values[6] as BottomBarSearchAutoExpandMode
+        val bottomBarSearchLayoutMode = values[7] as BottomBarSearchLayoutMode
+        val androidNativeLiquidGlass = values[8] as Boolean
+        val tabletUseSidebar = values[9] as Boolean
+        val headerCollapse = values[10] as Boolean
+        val gridColumnCount = values[11] as Int
+        val homeFeedCardWidthPreset = values[12] as HomeFeedCardWidthPreset
         
         data class Ui2(
             val f: Boolean,
             val l: Int,
             val d: Int,
-            val ca: Boolean,
             val ct: Boolean,
             val h: Boolean,
             val bbs: Boolean,
@@ -444,7 +438,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             isBottomBarFloating,
             labelMode,
             displayMode,
-            cardAnimation,
             cardTransition,
             hapticFeedback,
             bottomBarSearch,
@@ -475,7 +468,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             isBottomBarFloating = ui2.f,
             bottomBarLabelMode = ui2.l,
             displayMode = ui2.d,
-            cardAnimationEnabled = ui2.ca,
             cardTransitionEnabled = ui2.ct,
             hapticFeedbackEnabled = ui2.h,
             bottomBarSearchEnabled = ui2.bbs,
@@ -569,7 +561,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarBlurEnabled = extra.bottomBarBlurEnabled,
             blurIntensity = extra.blurIntensity,  //  模糊强度
             displayMode = extra.displayMode,
-            cardAnimationEnabled = extra.cardAnimationEnabled,
             cardTransitionEnabled = extra.cardTransitionEnabled,
             hapticFeedbackEnabled = extra.hapticFeedbackEnabled,
             bottomBarSearchEnabled = extra.bottomBarSearchEnabled,
@@ -627,7 +618,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             bottomBarBlurEnabled = settings.bottomBarBlurEnabled,
             blurIntensity = settings.blurIntensity,  //  模糊强度
             displayMode = settings.displayMode,
-            cardAnimationEnabled = settings.cardAnimationEnabled,
             cardTransitionEnabled = settings.cardTransitionEnabled,
             hapticFeedbackEnabled = settings.hapticFeedbackEnabled,
             bottomBarSearchEnabled = settings.bottomBarSearchEnabled,
@@ -904,9 +894,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
     fun setBlurIntensity(intensity: BlurIntensity) { viewModelScope.launch { SettingsManager.setBlurIntensity(context, intensity) } }  //  模糊强度设置
-    
-    // 卡片进场动画开关
-    fun toggleCardAnimation(value: Boolean) { viewModelScope.launch { SettingsManager.setCardAnimationEnabled(context, value) } }
     
     // 卡片过渡动画开关
     fun toggleCardTransition(value: Boolean) { viewModelScope.launch { SettingsManager.setCardTransitionEnabled(context, value) } }

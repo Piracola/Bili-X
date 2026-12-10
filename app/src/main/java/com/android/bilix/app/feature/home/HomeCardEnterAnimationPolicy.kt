@@ -1,10 +1,18 @@
 package com.android.bilix.app.feature.home
 
 /**
+ * 「首页卡片淡入」设置项已下线：卡片进场动画固定开启。
+ *
+ * 原开关出厂默认关闭；按用户口径删除设置项后行为固定为开。
+ * 系统「减弱动效」仍能单独关掉卡片动效。
+ */
+internal const val HOME_CARD_ANIMATION_ENABLED: Boolean = true
+
+/**
  * 首页卡片进场动画在「挂载瞬间」的门控。
  *
  * 流畅度优先：
- * - 开关关闭 → 不播
+ * - 基础门控关闭 → 不播
  * - 从详情返回 / 切分类 → 不播，避免和 shared 过渡叠双重动效
  * - 列表正在滚动时挂载（Lazy 复用进屏）→ 不播，避免快滑时多卡并发 spring
  *
@@ -23,12 +31,3 @@ internal fun resolveHomeCardEnterAnimationEnabledAtMount(
     if (isScrollInProgress) return false
     return true
 }
-
-/**
- * 进场是否应与共享元素过渡「协同」：弱化位移/缩放，只保留轻量淡入。
- * 两开关同时开时避免 graphicsLayer 几何变换污染 sharedBounds 源 bounds。
- */
-internal fun shouldCoordinateCardEnterWithSharedTransition(
-    cardAnimationEnabled: Boolean,
-    cardTransitionEnabled: Boolean
-): Boolean = cardAnimationEnabled && cardTransitionEnabled

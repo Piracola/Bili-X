@@ -7,6 +7,7 @@ import com.android.bilix.app.core.util.responsiveContentWidth
 
 import com.android.bilix.app.navigation.tabSelectedPage
 import com.android.bilix.app.navigation.tabIndicatorPosition
+import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.feature.home.gridColumnPinchEnabled
@@ -1877,7 +1878,7 @@ fun WatchLaterScreen(
                                                 key = { index, _ -> renderKeys[index] },
                                                 contentType = { _, _ -> "watch_later_video" },
                                             ) { index, _ ->
-                                                renderCard(index, videoListItemModifier(enabled = homeSettings.cardAnimationEnabled))
+                                                renderCard(index, videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED))
                                             }
                                         } else {
                                             alignedRows
@@ -1892,7 +1893,7 @@ fun WatchLaterScreen(
                                                             itemKeys = renderKeys,
                                                             columns = columns,
                                                             horizontalArrangement = Arrangement.spacedBy(AppSpacingTokens.Medium),
-                                                            modifier = videoListItemModifier(enabled = homeSettings.cardAnimationEnabled).fillMaxWidth(),
+                                                            modifier = videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED).fillMaxWidth(),
                                                             content = renderCard,
                                                         )
                                                     }

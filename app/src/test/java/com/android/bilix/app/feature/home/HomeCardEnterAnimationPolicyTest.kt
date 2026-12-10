@@ -62,26 +62,4 @@ class HomeCardEnterAnimationPolicyTest {
             )
         )
     }
-
-    @Test
-    fun bothAnimationAndTransitionEnabled_coordinatesWithSharedTransition() {
-        assertTrue(
-            shouldCoordinateCardEnterWithSharedTransition(
-                cardAnimationEnabled = true,
-                cardTransitionEnabled = true
-            )
-        )
-        assertFalse(
-            shouldCoordinateCardEnterWithSharedTransition(
-                cardAnimationEnabled = true,
-                cardTransitionEnabled = false
-            )
-        )
-        assertFalse(
-            shouldCoordinateCardEnterWithSharedTransition(
-                cardAnimationEnabled = false,
-                cardTransitionEnabled = true
-            )
-        )
-    }
 }

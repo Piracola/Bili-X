@@ -896,7 +896,6 @@ internal fun HomeScreen(
         )
     }
     val baseIsBottomBarBlurEnabled = homeSettings.isBottomBarBlurEnabled
-    val baseCardAnimationEnabled = homeSettings.cardAnimationEnabled      //  卡片进场动画开关
     val baseCardTransitionEnabled = homeSettings.cardTransitionEnabled
     val baseIsDataSaverActive by remember(context) {
         com.android.bilix.app.core.store.DataSaverState.get(context).active
@@ -907,7 +906,6 @@ internal fun HomeScreen(
         homeSettings.androidNativeLiquidGlassEnabled,
         homeSettings.androidNativeLiquidGlassEnabled,
         homeSettings.androidNativeLiquidGlassEnabled,
-        baseCardAnimationEnabled,
         baseCardTransitionEnabled,
         baseIsDataSaverActive,
         homeSettings.androidNativeLiquidGlassEnabled,
@@ -921,7 +919,6 @@ internal fun HomeScreen(
             homeSearchLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
             bottomBarLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
             androidNativeLiquidGlassEnabled = homeSettings.androidNativeLiquidGlassEnabled,
-            cardAnimationEnabled = baseCardAnimationEnabled,
             cardTransitionEnabled = baseCardTransitionEnabled,
             isDataSaverActive = baseIsDataSaverActive
         )
@@ -973,7 +970,7 @@ internal fun HomeScreen(
             onDissolveCompleteCallback(video.bvid)
         }
     }
-    val cardAnimationEnabled = homePerformanceConfig.cardAnimationEnabled && !systemReduceMotion
+    val cardAnimationEnabled = HOME_CARD_ANIMATION_ENABLED && !systemReduceMotion
     // 过渡由用户设置控制；系统“减弱动效”开启时统一关闭。
     val cardTransitionEnabled = homePerformanceConfig.cardTransitionEnabled && !systemReduceMotion
     val homeLiquidGlassTuning = resolveLiquidGlassTuning()

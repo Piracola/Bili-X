@@ -30,6 +30,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
 import com.android.bilix.app.data.model.response.FavoriteSection
 import com.android.bilix.app.feature.bangumi.BangumiChannel
+import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
 import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteRequest
 import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteResult
 import com.android.bilix.app.feature.home.components.cards.WallpaperPaletteStore
@@ -3398,7 +3399,7 @@ fun AppNavigation(
         val bottomBarBackdrop = bottomBarBackdropSource?.backdrop
         val componentMotionEnabled = com.android.bilix.app.core.ui.resolveComponentMotionEnabled(
             entranceEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.uiEntranceAnimationEnabled,
-            cardEntranceEnabled = homeSettings.cardAnimationEnabled,
+            cardEntranceEnabled = HOME_CARD_ANIMATION_ENABLED,
             cardTransitionEnabled = cardTransitionEnabled,
             navigationEnabled = predictiveBackAnimationStyle != BiliPaiPredictiveBackAnimationStyle.NONE,
             systemReduceMotion = systemReduceMotion,

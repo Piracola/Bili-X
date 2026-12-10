@@ -69,7 +69,6 @@ class HomeSettingsMappingPolicyTest {
         assertEquals(0, result.gridColumnCount)
         assertTrue(result.pinchToChangeGridColumnsEnabled)
         assertEquals(HomeFeedCardWidthPreset.AUTO, result.homeFeedCardWidthPreset)
-        assertFalse(result.cardAnimationEnabled)
         assertFalse(result.cardTransitionEnabled)
         assertEquals(CardRemovalDissolveMode.STANDARD, result.cardRemovalDissolveMode)
         assertFalse(result.compactVideoStatsOnCover)
@@ -132,7 +131,6 @@ class HomeSettingsMappingPolicyTest {
             intPreferencesKey("grid_column_count") to 4,
             intPreferencesKey("home_feed_card_width_preset") to HomeFeedCardWidthPreset.WIDE.value,
             intPreferencesKey("home_feed_card_style") to HomeFeedCardStyle.OFFICIAL.value,
-            booleanPreferencesKey("card_animation_enabled") to true,
             booleanPreferencesKey("card_transition_enabled") to false,
             booleanPreferencesKey("card_removal_dissolve_quick") to true,
             booleanPreferencesKey("compact_video_stats_on_cover") to false,
@@ -177,7 +175,6 @@ class HomeSettingsMappingPolicyTest {
         assertTrue(result.androidNativeLiquidGlassEnabled)
         assertEquals(4, result.gridColumnCount)
         assertEquals(HomeFeedCardWidthPreset.WIDE, result.homeFeedCardWidthPreset)
-        assertTrue(result.cardAnimationEnabled)
         assertFalse(result.cardTransitionEnabled)
         assertEquals(CardRemovalDissolveMode.QUICK, result.cardRemovalDissolveMode)
         assertFalse(result.compactVideoStatsOnCover)

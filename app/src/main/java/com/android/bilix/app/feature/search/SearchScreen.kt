@@ -4,6 +4,7 @@ import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
 import com.android.bilix.app.navigation.isTabSelectionInProgress
 import com.android.bilix.app.navigation.tabSelectedPage
 import com.android.bilix.app.navigation.tabIndicatorPosition
+import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.core.ui.common.verticalPriorityHorizontalPagerSwipe
@@ -763,7 +764,7 @@ fun SearchScreen(
             widthSizeClass = windowSizeClass.widthSizeClass
         )
     }
-    val cardAnimationEnabled by remember(context) { SettingsManager.getCardAnimationEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
+    val cardAnimationEnabled = HOME_CARD_ANIMATION_ENABLED
     val homeDurationStyle by remember(context) { SettingsManager.getHomeDurationStyle(context) }
         .collectAsStateWithLifecycle(initialValue = HomeDurationStyle.OUTSIDE_COVER)
     val compactVideoStatsOnCover by remember(context) { SettingsManager.getCompactVideoStatsOnCover(context) }

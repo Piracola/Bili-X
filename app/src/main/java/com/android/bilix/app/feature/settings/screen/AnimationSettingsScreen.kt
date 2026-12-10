@@ -69,7 +69,6 @@ private fun localizedAnimationSettingTitle(settingId: String): String {
             "animation.haptic_feedback_enabled" -> R.string.animation_title_haptic
             HAPTIC_TEXTURE_SETTING_ID -> R.string.animation_title_haptic_texture
             "animation.global_text_tap_copy_enabled" -> R.string.animation_title_tap_copy
-            "animation.card_animation_enabled" -> R.string.animation_title_card_entrance
             "animation.card_transition_enabled" -> R.string.animation_title_card_transition
             "animation.app_navigation_settings.miuix_transition_blur_enabled" -> R.string.animation_title_back_blur
             "animation.full_screen_swipe_back_enabled" -> R.string.animation_title_fullscreen_swipe_back
@@ -148,8 +147,7 @@ fun AnimationSettingsContent(
         )
     }
     val cardMotionTier = resolveAnimationSettingsCardMotionTier(
-        baseTier = deviceUiProfile.motionTier,
-        cardAnimationEnabled = state.cardAnimationEnabled
+        baseTier = deviceUiProfile.motionTier
     )
     val motionTierLabel = when (cardMotionTier) {
             MotionTier.Reduced -> stringResource(R.string.animation_motion_tier_reduced)
@@ -491,7 +489,7 @@ fun AnimationSettingsContent(
                 Box(modifier = Modifier.entrance()) {
                     SettingsCardPreviewGroupHeader(
                         enabledStates = mapOf(
-                            SettingsFeaturePreview.CARD_ENTRANCE to state.cardAnimationEnabled,
+                            SettingsFeaturePreview.CARD_ENTRANCE to true,
                         ),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -500,17 +498,6 @@ fun AnimationSettingsContent(
             item(key = "animation_card") {
                 Box(modifier = Modifier.entrance()) {
                     AppPreferenceGroup {
-                            SettingsItemAnchor("animation.card_animation_enabled") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.CARD_ENTRANCE_ANIMATION),
-                                title = localizedAnimationSettingTitle("animation.card_animation_enabled"),
-                                subtitle = stringResource(R.string.animation_card_entrance_summary),
-                                checked = state.cardAnimationEnabled,
-                                onCheckedChange = { viewModel.toggleCardAnimation(it) },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                            }
-                        AppPreferenceDivider()
                         SettingsItemAnchor("animation.card_transition_enabled") {
                             AppSwitchPreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.CARD_TRANSITION_ANIMATION),

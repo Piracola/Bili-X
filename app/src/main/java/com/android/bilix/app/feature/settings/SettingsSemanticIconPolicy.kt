@@ -165,7 +165,6 @@ internal enum class SettingsIconRole(
     ONLINE_COUNT(R.drawable.ms_groups_24, R.drawable.ph_users_24),
     GRID_COLUMNS(R.drawable.ms_grid_view_24, R.drawable.ph_grid_four_24),
     HOME_CARD_WIDTH(R.drawable.ms_width_normal_24, R.drawable.ph_arrows_out_line_horizontal_24),
-    CARD_ENTRANCE_ANIMATION(R.drawable.ms_auto_awesome_motion_24, R.drawable.ph_stack_24),
     CARD_TRANSITION_ANIMATION(R.drawable.ic_settings_card_transition_24),
     CARD_TRANSITION_METHOD(R.drawable.ic_settings_transition_method_24, R.drawable.ic_settings_transition_method_24),
     CARD_REMOVAL_DISSOLVE(R.drawable.ic_settings_card_removal_dissolve_24, R.drawable.ic_settings_card_removal_dissolve_24),

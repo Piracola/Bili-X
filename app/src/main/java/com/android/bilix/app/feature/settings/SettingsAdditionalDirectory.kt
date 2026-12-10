@@ -168,7 +168,6 @@ internal val additionalSettingsDirectory = listOf(
         target = SettingsSearchTarget.ANIMATION,
     ),
     PlaybackSettingItem("animation.global_text_tap_copy_enabled", "点按文字复制", SettingsRootCategory.APPEARANCE_THEME, "appearance_text_size", { context -> com.android.bilix.app.core.store.SettingsManager.getGlobalTextTapCopyEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE, aliases = listOf("文字复制", "点按正文复制")),
-    PlaybackSettingItem("animation.card_animation_enabled", "首页卡片淡入", SettingsRootCategory.ANIMATION_HAPTICS, "animation_card", null, target = SettingsSearchTarget.ANIMATION, readState = { state -> if (state.cardAnimationEnabled) "开启" else "关闭" }),
     PlaybackSettingItem("animation.card_transition_enabled", "一镜到底动画", SettingsRootCategory.ANIMATION_HAPTICS, "animation_card", null, aliases = listOf("卡片展开动画", "卡片过渡", "系统一镜到底", "金标"), target = SettingsSearchTarget.ANIMATION, readState = { state -> if (state.cardTransitionEnabled) "开启" else "关闭" }),
     PlaybackSettingItem(
         settingId = CARD_TRANSITION_METHOD_SETTING_ID,

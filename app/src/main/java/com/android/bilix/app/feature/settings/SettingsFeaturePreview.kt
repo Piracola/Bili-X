@@ -51,14 +51,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 
 internal enum class SettingsFeaturePreview(
-    val settingId: String,
+    val settingId: String?,
     @StringRes val titleResId: Int,
     @StringRes val summaryResId: Int = 0,
 ) {
     TOP_BLUR("animation.progressive_top_blur_enabled", R.string.preview_title_top_blur, R.string.preview_summary_top_blur),
     IMAGE_PAGE("playback.image_preview3d_page_enabled", R.string.preview_title_image_page, R.string.preview_summary_image_page),
     LONG_PRESS("playback.long_press_speed", R.string.preview_title_long_press, R.string.preview_summary_long_press),
-    CARD_ENTRANCE("animation.card_animation_enabled", R.string.preview_title_card_entrance, R.string.preview_summary_card_entrance);
+    CARD_ENTRANCE(null, R.string.preview_title_card_entrance, R.string.preview_summary_card_entrance);
 }
 
 /** 演示状态只存在于面板内，不调用设置写入或真实播放器。材质由现有自适应控件处理。 */

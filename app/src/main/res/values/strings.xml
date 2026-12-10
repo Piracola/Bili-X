@@ -471,7 +471,6 @@
     <string name="animation_haptic_summary">切换页面或完成操作时轻微振动</string>
     <string name="animation_tap_copy_summary">点按正文文字即可复制</string>
     <string name="animation_reduced_motion_notice">系统已开启「减弱动效」，入场动画已自动关闭。</string>
-    <string name="animation_card_entrance_summary">打开首页时卡片依次淡入</string>
     <string name="animation_card_transition_summary">从来源卡片或按钮连续展开和返回</string>
     <string name="animation_card_removal_dissolve_title">卡片移除粒子消散</string>
     <string name="animation_card_removal_dissolve_summary">适用于首页不感兴趣和稍后再看单条移除。快速档的粒子消散约 0.7 秒，关闭后直接更新列表。</string>
@@ -533,7 +532,6 @@
     <string name="animation_title_haptic">触感反馈</string>
     <string name="animation_title_haptic_texture">触感质感</string>
     <string name="animation_title_tap_copy">点按文字复制</string>
-    <string name="animation_title_card_entrance">首页卡片淡入</string>
     <string name="animation_title_card_transition">一镜到底动画</string>
     <string name="animation_title_live_transition">用当前画面过渡</string>
     <string name="animation_title_transition_blur">转场时模糊背景</string>

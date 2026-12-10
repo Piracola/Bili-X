@@ -10,6 +10,7 @@ import com.android.bilix.app.navigation3.NavigationControlMotionGroup
 import com.android.bilix.app.navigation3.rememberNavigationControlMotionGroup
 import com.android.bilix.app.navigation3.rememberSystemWindowControlNeighborModifier
 import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
+import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.feature.home.gridColumnPinchEnabled
@@ -2968,7 +2969,7 @@ private fun SpaceContent(
                         val renderContributionVideo: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                             val video = state.videos[index]
                             val localProgressMs = videoProgressLookup(video.bvid)
-                            AnimatedVideoListItem(modifier = cardModifier, enabled = homeSettings.cardAnimationEnabled) {
+                            AnimatedVideoListItem(modifier = cardModifier, enabled = HOME_CARD_ANIMATION_ENABLED) {
                                 when (contributionVideoLayoutMode) {
                                     SpaceContributionVideoLayoutMode.GRID -> {
                                         SpaceHomeVideoCard(
@@ -3022,7 +3023,7 @@ private fun SpaceContent(
                                 contentType = { _, _ -> contributionVideoLayoutMode },
                                 span = { _, _ -> if (contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID) StaggeredGridItemSpan.SingleLane else StaggeredGridItemSpan.FullLine },
                             ) { index, _ ->
-                                renderContributionVideo(index, videoListItemModifier(enabled = homeSettings.cardAnimationEnabled))
+                                renderContributionVideo(index, videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED))
                             }
                         } else {
                             com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(state.videos.size, gridColumns)
@@ -3033,7 +3034,7 @@ private fun SpaceContent(
                                             itemKeys = contributionVideoKeys,
                                             columns = gridColumns,
                                             horizontalArrangement = Arrangement.spacedBy(spaceFeedCardLayout.itemSpacingDp.dp),
-                                            modifier = videoListItemModifier(enabled = homeSettings.cardAnimationEnabled).fillMaxWidth(),
+                                            modifier = videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED).fillMaxWidth(),
                                             content = renderContributionVideo,
                                         )
                                     }
@@ -6959,4 +6960,3 @@ private fun handleAggregateArchiveClick(
 }
 
 // 空间页 header 折叠滚动范围约 320dp（具体像素在 SpaceContent 内按 density 换算）
-
