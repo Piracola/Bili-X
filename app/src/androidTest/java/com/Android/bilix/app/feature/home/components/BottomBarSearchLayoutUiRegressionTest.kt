@@ -155,8 +155,8 @@ class BottomBarSearchLayoutUiRegressionTest {
             }
         }
         val initialDockWidth = rule.onNodeWithTag("dock").fetchSemanticsNode().size.width
-        rule.onNodeWithTag("search").assertWidthIsEqualTo(56.dp).assertHeightIsEqualTo(56.dp)
-        rule.onNodeWithTag("shell").assertHeightIsEqualTo(64.dp)
+        rule.onNodeWithTag("search").assertWidthIsEqualTo(40.dp).assertHeightIsEqualTo(40.dp)
+        rule.onNodeWithTag("shell").assertHeightIsEqualTo(40.dp)
         rule.runOnIdle { expanded.value = true }
         // Apply the target and start the animation before capturing the host count.
         rule.mainClock.advanceTimeByFrame()
@@ -176,9 +176,9 @@ class BottomBarSearchLayoutUiRegressionTest {
         rule.mainClock.advanceTimeBy(400)
         rule.waitForIdle()
         assertEquals(initialDockWidth, rule.onNodeWithTag("dock").fetchSemanticsNode().size.width)
-        rule.onNodeWithTag("search").assertWidthIsEqualTo(56.dp).assertHeightIsEqualTo(56.dp)
-        rule.onNodeWithTag("field").assertWidthIsEqualTo(56.dp).assertHeightIsEqualTo(56.dp)
-        rule.onNodeWithTag("shell").assertHeightIsEqualTo(64.dp)
+        rule.onNodeWithTag("search").assertWidthIsEqualTo(40.dp).assertHeightIsEqualTo(40.dp)
+        rule.onNodeWithTag("field").assertWidthIsEqualTo(40.dp).assertHeightIsEqualTo(40.dp)
+        rule.onNodeWithTag("shell").assertHeightIsEqualTo(40.dp)
         rule.runOnIdle { assertEquals(afterTarget, hostCompositions) }
     }
 }

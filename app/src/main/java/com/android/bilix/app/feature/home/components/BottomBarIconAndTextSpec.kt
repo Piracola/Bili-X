@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.home.components
 
-import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -25,20 +24,29 @@ internal fun resolveBottomBarIconAndTextIconSize(): Dp = 20.dp
  *
  * 不再跟随主题 labelSmall，也不再复用浮动 dock 的共用函数：那个函数同时服务顶栏分栏与
  * 分区页的标签，压它会把那些入口的字号一起缩小；底栏要的是只压自己这一条。
- * [typography] 保留只为调用点签名兼容，紧凑基准不随主题变化。
+ * 紧凑基准不随主题变化，因此不再接收 typography。
  */
-@Suppress("UNUSED_PARAMETER")
 internal fun resolveBottomBarIconAndTextLabelFontSize(
     fontScale: Float = 1f,
-    typography: Typography? = null,
 ): TextUnit = resolveBottomBarDockIconAndTextLabelFontSize(fontScale = fontScale)
 
 /** 与 [resolveBottomBarIconAndTextLabelFontSize] 配套的紧凑行高（10sp 基准），同样按 1.15 封顶。 */
-@Suppress("UNUSED_PARAMETER")
 internal fun resolveBottomBarIconAndTextLabelLineHeight(
     fontScale: Float = 1f,
-    typography: Typography? = null,
 ): TextUnit = resolveBottomBarDockIconAndTextLabelLineHeight(fontScale = fontScale)
+
+/**
+ * 紧凑规格是否适用于当前导航项：只作用于普通「图标 + 文字」项。
+ *
+ * 皮肤底栏变体有独立规格（图标 32dp / 标签 12sp），判据与固定底栏路径一致：
+ * 皮肤图标在位（skinIconPath != null）或标签带遮罩（labelScrimAlpha > 0）都不走紧凑规格。
+ */
+internal fun resolveBottomBarCompactIconAndTextEnabled(
+    showIcon: Boolean,
+    showText: Boolean,
+    skinIconPath: String?,
+    labelScrimAlpha: Float,
+): Boolean = showIcon && showText && skinIconPath == null && labelScrimAlpha <= 0f
 
 /** 选中态标签字重；未选中用 Regular，让未选中的一对图标和文字整体更轻。 */
 internal fun resolveBottomBarIconAndTextLabelWeight(selected: Boolean): FontWeight =

@@ -286,7 +286,7 @@ class BottomBarLayoutPolicyTest {
         // The ordinary dock and adjacent search circle share a compact resting height.
         for (searchExpanded in listOf(false, true)) {
             assertEquals(
-                52.dp,
+                40.dp,
                 resolveBiliPaiBottomBarDockHeight(searchExpanded, nativeMiuixNavigation = true),
             )
         }

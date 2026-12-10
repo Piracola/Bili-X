@@ -66,7 +66,6 @@ import com.android.bilix.app.core.ui.components.appSearchElasticPress
 import com.android.bilix.app.core.ui.components.appElasticPress
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.minimumInteractiveComponentSize
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.appTabularNumberTextStyle
 import com.android.bilix.app.core.ui.appTextStyleWithLineHeightStyle
@@ -134,6 +133,7 @@ import com.android.bilix.app.feature.search.resolveSearchSuggestionSurfaceMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.alpha
@@ -597,7 +597,9 @@ internal fun resolveBiliPaiBottomBarDockHeight(
 ): Dp {
     // 联动宿主与内层原生导航共用此行高，避免父级仍按旧胶囊高度约束图文。
     return if (nativeMiuixNavigation && !hasUiSkinDecoration) {
-        52.dp
+        // 原生 miuix 底栏与玻璃分支共用同一个紧凑基准：默认配置走的就是这条分支，
+        // 不跟着压的话搜索圆会比壳还矮，用户看不到「高度压到 70%」的效果。
+        resolveBiliPaiBottomBarSearchCircleSize()
     } else if (hasUiSkinDecoration) {
         // Search width changes must not compress the skin's icon/label stack.
         resolveBottomBarSkinDockHeight()
@@ -607,6 +609,21 @@ internal fun resolveBiliPaiBottomBarDockHeight(
         // Keep the resting dock level with the adjacent search circle. Indicator
         // inset and press bloom are derived proportionally from this compact height.
         resolveBiliPaiBottomBarSearchCircleSize()
+    }
+}
+
+/**
+ * 只把可点高度撑到 [AppChromeSizeTokens.MinimumTouchTarget]，不扩宽。
+ *
+ * 底栏壳高压到 40dp 后可点高度会低于 48dp 最小触摸目标；宽度方向必须保持按槽位走 ——
+ * 首页紧凑搜索展开态里 dock 只剩 40dp 宽，每项被撑到 48dp 会互相重叠。
+ */
+private fun Modifier.minimumBottomBarTouchTargetHeight(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val target = AppChromeSizeTokens.MinimumTouchTarget.roundToPx()
+    val height = max(placeable.height, target)
+    layout(placeable.width, height) {
+        placeable.placeRelative(0, (height - placeable.height) / 2)
     }
 }
 
@@ -2650,11 +2667,9 @@ private fun MiuixBottomBar(
             // 取当前主题 labelSmall，并在 fontScale 超过 1.15 后封顶（行高同样封顶）。
             val dockedIconAndTextLabelFontSize = resolveBottomBarIconAndTextLabelFontSize(
                 fontScale = LocalDensity.current.fontScale,
-                typography = MaterialTheme.typography,
             )
             val dockedIconAndTextLabelLineHeight = resolveBottomBarIconAndTextLabelLineHeight(
                 fontScale = LocalDensity.current.fontScale,
-                typography = MaterialTheme.typography,
             )
 
             bottomBarVisibleItems.forEachIndexed { index, item ->
@@ -2725,14 +2740,24 @@ private fun MiuixBottomBar(
                         labelScrimAlpha = skinItemColors.labelScrimAlpha,
                         // 「图标 + 文字」项走与浮动 dock 同一组字阶；皮肤项沿用原字号。
                         labelFontSize = if (
-                            showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
+                            resolveBottomBarCompactIconAndTextEnabled(
+                                showIcon = showIcon,
+                                showText = showText,
+                                skinIconPath = skinIconPath,
+                                labelScrimAlpha = skinItemColors.labelScrimAlpha,
+                            )
                         ) {
                             dockedIconAndTextLabelFontSize
                         } else {
                             null
                         },
                         labelLineHeight = if (
-                            showIcon && showText && skinIconPath == null && skinItemColors.labelScrimAlpha <= 0f
+                            resolveBottomBarCompactIconAndTextEnabled(
+                                showIcon = showIcon,
+                                showText = showText,
+                                skinIconPath = skinIconPath,
+                                labelScrimAlpha = skinItemColors.labelScrimAlpha,
+                            )
                         ) {
                             dockedIconAndTextLabelLineHeight
                         } else {
@@ -3761,7 +3786,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled && skinIconPath == null,
                                     // 壳高压到 40dp 后可点高度会低于 48dp 最小触摸目标；
                                     // 这里只把命中区撑到 48dp，视觉内容仍按 40dp 排布。
-                                    modifier = Modifier.minimumInteractiveComponentSize(),
+                                    modifier = Modifier.minimumBottomBarTouchTargetHeight(),
                                 ) {
                                     FloatingBottomBarTabVisual(
                                         item = item,
@@ -3787,7 +3812,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = false,
                                     itemIndex = sidebarToggleIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
-                                    modifier = Modifier.minimumInteractiveComponentSize(),
+                                    modifier = Modifier.minimumBottomBarTouchTargetHeight(),
                                 ) {
                                     FloatingBottomBarTabVisual(
                                         item = null,
@@ -3812,6 +3837,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = isSearchSelected,
                                     itemIndex = inlineSearchIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
+                                    modifier = Modifier.minimumBottomBarTouchTargetHeight(),
                                 ) {
                                     // 图标与文字共用同一个选中值：都在内容槽内读取，避免两者状态不一致。
                                     val searchSelected =
@@ -4103,8 +4129,13 @@ private fun ColumnScope.FloatingBottomBarTabVisual(
     // 「图标 + 文字」模式用共享规格放大图标、收窄标签字重；其余模式沿用 24dp 基准。
     val iconAndText = showIcon && showText
     // 紧凑规格只作用于普通「图标 + 文字」项：皮肤项有独立规格（图标 32dp / 标签 12sp），
-    // 判据与固定底栏路径一致（skinIconPath == null && labelScrimAlpha <= 0f）。
-    val useCompactIconAndText = iconAndText && skinIconPath == null && labelScrimAlpha <= 0f
+    // 判据与固定底栏路径一致。
+    val useCompactIconAndText = resolveBottomBarCompactIconAndTextEnabled(
+        showIcon = showIcon,
+        showText = showText,
+        skinIconPath = skinIconPath,
+        labelScrimAlpha = labelScrimAlpha,
+    )
     val navIconSize = if (iconAndText) resolveBottomBarIconAndTextIconSize() else AppSpacingTokens.ExtraLarge
 
     if (showIcon) {
