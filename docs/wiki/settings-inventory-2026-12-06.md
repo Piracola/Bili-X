@@ -67,7 +67,7 @@
 |---|---|---|
 | ③ 界面暴露但实际无效果（写进去没人读） | 16 | `low_quality_home_cover_in_data_saver`、`portrait_fullscreen_enabled`、`exp_auto_1080p`、`exp_prefetch_video`、卡片玻璃徽标四键、`bottom_bar_item_colors`、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度 |
 | ⑤ 上游遗留且本项目已有替代实现 | 8 | `theme_color_index`、`dynamic_color`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、旧版推荐流类型 / 时长徽标 / 在线人数 |
-| ④ 与其它设置项重叠或已被新实现取代 | 7 | `theme_color_index`、`dynamic_color` vs `md3_custom_color_hex`、折叠屏动效诊断（与诊断页入口重叠）、`home_header_blur_mode` vs `header_blur_enabled`、热搜 / 搜索发现双开关、`home_refresh_tip_visible` vs `refresh_locator_button_visible` |
+| ④ 与其它设置项重叠或已被新实现取代 | 7 | `theme_color_index`、`dynamic_color` vs `md3_custom_color_hex`、折叠屏动效诊断（与诊断页入口重叠）、`home_header_blur_mode` vs `header_blur_enabled`、热搜 / 搜索发现双开关（§10.1 复核为整批保留）、`home_refresh_tip_visible` vs `refresh_locator_button_visible` |
 | ② 只有一处读取且无界面价值 | 12 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`getDanmakuBlockRules` |
 | ① 默认值恒定、没有可调空间 | 3 | `bottom_bar_item_colors`、`long_press_speed_hint_close_enabled`、`seek_fast_enabled` |
 | ⑥ 纯调试 / 诊断用途 | 5 | `diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断、推送 `allow_plaintext` |
@@ -836,8 +836,8 @@
 | 显示大家都在搜 | `search_hot_control_visible` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:4751 | feature/search/SearchScreen.kt:775 → feature/search/SearchLandingUi.kt:411、:444 | 上游带来 | 可选保留 | 搜索落地页分区开关 |
 | 显示搜索历史 | `search_history_control_visible` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:4752 | feature/search/SearchScreen.kt:776 → SearchLandingUi.kt（历史分区渲染） | 上游带来 | 可选保留 | 搜索落地页分区开关 |
 | 显示搜索发现 | `search_discover_control_visible` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:4753 | feature/search/SearchScreen.kt:777 → feature/search/SearchLandingUi.kt:412、:446 | 上游带来 | 可选保留 | 搜索落地页分区开关 |
-| （页内开关）热搜开关 | `search_hot_section_enabled` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1433 | feature/search/SearchScreen.kt:778、:1794 → feature/search/SearchLandingUi.kt:289 | 上游带来 | 冗余候选 | ④与 `search_hot_control_visible` 功能重叠：两者都能让「大家都在搜」消失（一个不渲染分区、一个把分区 enabled 置 false） |
-| （页内开关）搜索发现开关 | `search_discover_section_enabled` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1434 | feature/search/SearchScreen.kt:779、:1799；feature/search/SearchViewModel.kt:258 → feature/search/SearchLandingUi.kt:306 | 上游带来 | 冗余候选 | ④与 `search_discover_control_visible` 功能重叠 |
+| （页内开关）热搜开关 | `search_hot_section_enabled` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1433 | feature/search/SearchScreen.kt:778、:1794 → feature/search/SearchLandingUi.kt:289 | 上游带来 | 冗余候选 | ④与 `search_hot_control_visible` 功能重叠：两者都能让「大家都在搜」消失（一个不渲染分区、一个把分区 enabled 置 false）；§10.1 复核：页内开关与设置页开关入口不同、各自有效，4 个 key 整批保留 |
+| （页内开关）搜索发现开关 | `search_discover_section_enabled` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1434 | feature/search/SearchScreen.kt:779、:1799；feature/search/SearchViewModel.kt:258 → feature/search/SearchLandingUi.kt:306 | 上游带来 | 冗余候选 | ④与 `search_discover_control_visible` 功能重叠；§10.1 复核：页内开关与设置页开关入口不同、各自有效，4 个 key 整批保留 |
 | 个性化搜索推荐 | `search_suggestions_enabled` | `true` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1435 | feature/search/SearchViewModel.kt:259 | 上游带来 | 可选保留 | 决定用官方推荐还是公开热搜词，涉及网络请求来源 |
 | 搜索框推荐词 | `search_default_hint_enabled` | `true` | app/src/main/java/com/android/bilix/app/core/store/SearchHintSettingsStore.kt:9 | feature/search/SearchScreen.kt:746-748 | 上游带来 | 可选保留 | 搜索框提示词显示 |
 | 搜索分类栏顺序 | `search_filter_tab_order` | `video,bili_user,media_bangumi,media_ft,live_room,live_user,article,topic,photo` | app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt:1507 | feature/search/SearchScreen.kt:752 | 上游带来 | 可选保留 | 搜索结果分类顺序 |
@@ -880,7 +880,7 @@
 - 5. 底栏搜索两个模式：无界面控件（②）
    - `bottom_bar_search_auto_expand_mode`（:1599）、`bottom_bar_search_layout_mode`（:1601）：只在 BottomBar.kt 读取；SettingsViewModel.kt:125-127、:478-479 有状态但设置界面没有任何条目（SettingsAdditionalDirectory 与 BottomBarSettingsScreen 均无）。
 - 6. 搜索页双开关重叠（④）
-   - `search_hot_section_enabled`（:1433）vs `search_hot_control_visible`（:4751）；`search_discover_section_enabled`（:1434）vs `search_discover_control_visible`（:4753）。
+   - `search_hot_section_enabled`（:1433）vs `search_hot_control_visible`（:4751）；`search_discover_section_enabled`（:1434）vs `search_discover_control_visible`（:4753）。§10.1 已复核：两套开关入口不同、各自独立生效，4 个 key 整批保留。
    - 证据：SearchScreen.kt:775-779 同时 collect 两套；SearchLandingUi.kt:411-412 用 `showHotSection/showDiscoverSection` 决定是否渲染分区，:289/:306 用 `hotSearchEnabled/discoverSectionEnabled` 决定分区是否 enabled。
 - 7. 默认值不一致（非冗余，但需留意）
    - `navigation_icon_cross_scale_enabled`（:1493）：独立 getter 默认 `false`（:4740），HomeSettings 映射默认 `true`（:1841-1842）。实际渲染走 HomeSettings，但两处默认值不一致。
@@ -2032,9 +2032,10 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 - 播放侧：`bg_play`（已随 d10b0bf72 删除）、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、`end_screen_next_prompt_mode` / `end_screen_next_countdown_enabled`。
 - 预计影响文件：`core/store/SettingsManager.kt`、`feature/settings/ThemePreferencePolicy.kt`、`core/theme/Theme.kt`、`app/src/main/res/values/strings.xml`、`app/src/main/assets/default_settings_profile.json`（⚠ 顶栏线占用）。
 
-### 第 4 批｜搜索页双开关重叠（4 个 key）
+### 第 4 批｜搜索页双开关重叠（4 个 key）—— §10.1 复核：整批不删
 
 - `search_hot_section_enabled` / `search_hot_control_visible`、`search_discover_section_enabled` / `search_discover_control_visible`（同一功能两套开关，渲染端同时 collect）。
+- §10.1 已逐个读代码复核：两个开关入口不同、效果不重叠，4 个 key 全部保留，本批不产出删除提交。
 - 预计影响文件：`core/store/SettingsManager.kt`、`feature/search/SearchScreen.kt`、`feature/search/SearchLandingUi.kt`、`feature/settings/SettingsAdditionalDirectory.kt`。
 
 ### 第 5 批｜只改内存不落盘的界面状态与调试开关（约 6 项）
