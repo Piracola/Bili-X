@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 
-internal data class AmbientEnvironment(val saving: Boolean = false, val severe: Boolean = false)
+internal data class AmbientEnvironment(val saving: Boolean = false)
 
 @Composable
 internal fun rememberAmbientEnvironment(enabled: Boolean): AmbientEnvironment {
@@ -29,7 +29,7 @@ internal fun rememberAmbientEnvironment(enabled: Boolean): AmbientEnvironment {
             var lowBattery = false
             fun update() {
                 val thermal = if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else 0
-                environment = AmbientEnvironment(power.isPowerSaveMode || lowBattery || thermal >= 2, thermal >= 3)
+                environment = AmbientEnvironment(power.isPowerSaveMode || lowBattery || thermal >= 2)
             }
             val receiver = object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, intent: Intent?) {

@@ -224,7 +224,6 @@ import com.android.bilix.app.feature.video.ui.overlay.FullscreenDoubleTapAction
 import com.android.bilix.app.feature.video.ui.overlay.PortraitSubtitleHost
 import com.android.bilix.app.feature.video.ui.overlay.nextFullscreenSeekFeedbackEvent
 import com.android.bilix.app.feature.video.ui.overlay.resolveFullscreenDoubleTapAction
-import com.android.bilix.app.feature.video.ui.overlay.resolvePortraitLetterboxBarHeightPx
 import com.android.bilix.app.feature.video.subtitle.SubtitleAutoPreference
 import com.android.bilix.app.feature.video.subtitle.isSubtitleFeatureEnabledForUser
 import com.android.bilix.app.feature.video.player.resolveHandleAudioFocusByPolicy
@@ -548,7 +547,6 @@ fun PortraitVideoPager(
                 longPressSpeedHintHidden = SettingsManager.getLongPressSpeedHintHiddenSync(context),
                 longPressSpeedHintScale = SettingsManager.getLongPressSpeedHintScaleSync(context),
                 longPressSpeedHintAlpha = SettingsManager.getLongPressSpeedHintAlphaSync(context),
-                letterboxAmbientHazeEnabled = SettingsManager.getPortraitLetterboxAmbientHazeSync(context),
             )
         },
     )
@@ -3206,48 +3204,6 @@ private fun VideoPageItem(
         }
     }
 
-    // 横屏视频在竖屏页上下 letterbox 黑边：动态采样模糊（默认开，设置可关）
-    val letterboxAmbientHazeEnabled = portraitPlayerSettings.letterboxAmbientHazeEnabled
-    val letterboxViewportSize = remember(
-        portraitPageWidthPx,
-        portraitPageHeightPx,
-        portraitPagerViewportAspect,
-        portraitPagerFillContainer,
-    ) {
-        resolvePortraitVideoViewportSize(
-            containerWidth = portraitPageWidthPx,
-            containerHeight = portraitPageHeightPx,
-            currentVideoAspect = portraitPagerViewportAspect,
-            fillContainer = portraitPagerFillContainer,
-        )
-    }
-    val letterboxBarHeightPx = resolvePortraitLetterboxBarHeightPx(
-        containerHeightPx = portraitPageHeightPx,
-        viewportHeightPx = letterboxViewportSize.height,
-        fillContainer = portraitPagerFillContainer,
-    )
-    val shouldCaptureLetterboxAmbient = shouldCapturePortraitLetterboxAmbientFrame(
-        isCurrentPage = isCurrentPage,
-        letterboxAmbientHazeEnabled = letterboxAmbientHazeEnabled,
-        letterboxBarHeightPx = letterboxBarHeightPx,
-        isPlayerReadyForThisVideo = isPlayerReadyForThisVideo,
-    )
-    val portraitAmbient = com.android.bilix.app.feature.video.ambient.rememberPortraitAmbientPresentation(
-        player = exoPlayer,
-        playerView = playerViewRef,
-        identity = bvid to snapshotCid,
-        quality = selectedQualityId,
-        width = letterboxViewportSize.width,
-        height = letterboxViewportSize.height,
-        enabled = shouldCaptureLetterboxAmbient && isPortraitPlaybackAllowed && !isInPipMode && !isAudioOnly,
-        firstFrameReady = hasRenderedFirstFrame && isPlayerSurfaceReady,
-        hdr = requiresHdrSurfaceOutput(
-            currentQualityId = selectedQualityId,
-            colorTransfer = exoPlayer.videoFormat?.colorInfo?.colorTransfer ?: 0,
-        ),
-        anime4k = enhancement.pipelineActive,
-    )
-
     val danmakuTapCoordinates = remember { mutableStateOf<LayoutCoordinates?>(null) }
     val latestPortraitOverlayVisible = rememberUpdatedState(portraitOverlayVisible)
     val latestPortraitCleanScreen = rememberUpdatedState(portraitCleanScreen)
@@ -3559,16 +3515,6 @@ private fun VideoPageItem(
                 translationX = panX
                 translationY = panY
             }
-
-
-        // 留白与横屏共用动态环境光，仅在视频边缘外扩散，不再放大整帧模糊填充。
-        if (portraitAmbient != null) {
-            com.android.bilix.app.feature.video.ambient.PlayerAmbientGlow(
-                presentation = portraitAmbient,
-                fullscreen = true,
-                modifier = mediaLayerModifier.zIndex(0f),
-            )
-        }
 
         // Wait for persisted surface settings while retaining format-aware HDR selection.
         if (isCurrentPage && isPlayerReadyForThisVideo && isPlayerSurfaceReady && !isAudioOnly) {
@@ -4967,22 +4913,6 @@ internal fun shouldLoadPortraitDanmaku(
     danmakuEnabled: Boolean
 ): Boolean {
     return settingsLoaded && cid > 0L && danmakuEnabled
-}
-
-/**
- * Letterbox ambient capture is settings-driven and only for the active ready page.
- * Dual-host composition must already be gone before this can run on the main thread.
- */
-internal fun shouldCapturePortraitLetterboxAmbientFrame(
-    isCurrentPage: Boolean,
-    letterboxAmbientHazeEnabled: Boolean,
-    letterboxBarHeightPx: Int,
-    isPlayerReadyForThisVideo: Boolean,
-): Boolean {
-    return isCurrentPage &&
-        letterboxAmbientHazeEnabled &&
-        letterboxBarHeightPx > 0 &&
-        isPlayerReadyForThisVideo
 }
 
 internal fun shouldComposePortraitDanmakuOverlay(

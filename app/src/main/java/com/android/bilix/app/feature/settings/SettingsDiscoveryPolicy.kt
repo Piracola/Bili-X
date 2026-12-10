@@ -31,11 +31,6 @@ enum class PlaybackSceneRecipe(
     val subtitle: String,
     val summaryToast: String,
 ) {
-    BINGE_IMMERSIVE(
-        title = "追番沉浸",
-        subtitle = "动态环境光",
-        summaryToast = "已应用「追番沉浸」配方",
-    ),
     LATE_NIGHT_PODCAST(
         title = "深夜听播客",
         subtitle = "后台播放 · 响度均衡 · 20s 渐弱",
@@ -58,14 +53,6 @@ data class SettingsHiddenGem(
 )
 
 internal val SETTINGS_HIDDEN_GEMS: List<SettingsHiddenGem> = listOf(
-    SettingsHiddenGem(
-        id = "gem_ambient",
-        title = "视频动态环境光",
-        description = "画面色彩实时向播放器四周柔光弥散，暗光观影更有影院氛围。",
-        searchQuery = "动态环境光",
-        target = SettingsSearchTarget.PLAYBACK,
-        focusId = SettingsSearchFocusIds.PLAYBACK_FULLSCREEN,
-    ),
     SettingsHiddenGem(
         id = "gem_loudness",
         title = "响度均衡与渐弱淡出",

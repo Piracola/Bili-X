@@ -13,8 +13,7 @@ import com.android.bilix.app.feature.video.ambient.AmbientPresentation
 import com.android.bilix.app.feature.video.ambient.BindPlayerAmbient
 import com.android.bilix.app.feature.video.ambient.LocalAmbientController
 import com.android.bilix.app.feature.video.ambient.LocalAmbientPresentation
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +25,7 @@ class AmbientStandaloneBindingUiTest {
     val rule = createComposeRule()
 
     @Test
-    fun bindingOutsideNavDisplayDoesNotCrashAndDisposalClosesItsGate() {
+    fun bindingOutsideNavDisplayDoesNotCrashAndReleasesGeometryOnDisposal() {
         val shown = mutableStateOf(true)
         val presentation = AmbientPresentation()
         val controller = AmbientFrameController(presentation)
@@ -43,20 +42,19 @@ class AmbientStandaloneBindingUiTest {
                     BindPlayerAmbient(
                         player = player, playerView = null, identity = "video", quality = 80,
                         width = 160, height = 90, foreground = true, excluded = false,
-                        hdr = false, anime4k = false, transitioning = false,
-                        firstFrameReady = false, statusBar = false,
+                        transitioning = false, firstFrameReady = false, statusBar = false,
                     )
                 }
             }
         }
         rule.runOnIdle {
-            assertTrue(presentation.visibilityGate())
-            assertFalse(presentation.visible)
+            // 没有视频面时不会产出采样帧，几何回调也拿不到矩形。
+            assertNull(presentation.current)
+            assertNull(presentation.videoBoundsInWindow())
             shown.value = false
         }
         rule.runOnIdle {
-            assertFalse(presentation.visibilityGate())
-            assertFalse(presentation.visible)
+            assertNull(presentation.videoBoundsInWindow())
         }
     }
 }

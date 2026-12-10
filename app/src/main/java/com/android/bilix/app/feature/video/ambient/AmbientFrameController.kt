@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ambient
 
 import android.graphics.Bitmap
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -18,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -79,30 +77,16 @@ internal class ViewAmbientFrameSource(private val view: View) : AmbientFrameSour
 
 internal data class AmbientRenderFrame(
     val raw: ImageBitmap,
-    val glow: ImageBitmap,
-    val atMs: Long,
-    val transitionMs: Long = 120L,
     val refreshGeneration: Int = 0,
-    val videoBoundsInWindow: androidx.compose.ui.geometry.Rect? = null,
-    val contentBoundsInWindow: androidx.compose.ui.geometry.Rect? = videoBoundsInWindow,
 )
 
 @Stable
 internal class AmbientPresentation {
     private var bindingOwner: Any? = null
-    var previous by mutableStateOf<AmbientRenderFrame?>(null)
     var current by mutableStateOf<AmbientRenderFrame?>(null)
-    var visible by mutableStateOf(false)
     var requiredRefresh by mutableStateOf(0)
-    var epoch by mutableStateOf(0L)
-    var layoutEnabled by mutableStateOf(false)
-    var inlineBoundsInWindow by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
-    var visibilityGate: () -> Boolean by mutableStateOf({ true })
     var videoBoundsInWindow: () -> androidx.compose.ui.geometry.Rect? by mutableStateOf({ null })
-    var opacity by mutableStateOf(0.30f)
-    var aspectRatio by mutableStateOf(16f / 9f)
-    var failureFadeAt by mutableStateOf<Long?>(null)
-    fun clear() { epoch++; previous = null; current = null; failureFadeAt = null }
+    fun clear() { current = null }
 
     fun claimBinding(owner: Any) { bindingOwner = owner }
 
@@ -110,17 +94,13 @@ internal class AmbientPresentation {
     fun releaseBinding(owner: Any): Boolean {
         if (bindingOwner !== owner) return false
         bindingOwner = null
-        visibilityGate = { false }
         videoBoundsInWindow = { null }
-        visible = false
-        layoutEnabled = false
         return true
     }
 }
 
 internal data class AmbientRunPolicy(
     val active: Boolean,
-    val glow: Boolean,
     val playing: Boolean,
     val saving: Boolean,
     val refreshGeneration: Int,
@@ -175,7 +155,6 @@ internal class AmbientFrameController(
                     if (sample == null) {
                         failures++
                         if (failures >= 3) {
-                            presentation.failureFadeAt = started
                             delay(2000)
                             lastRefresh = -1
                             presentation.clear()
@@ -191,81 +170,21 @@ internal class AmbientFrameController(
                             // source 的复用缓冲在本轮处理完成前不会再次采样。
                             // 像素读取、快照复制和分析在同一 worker 顺序执行。
                             sample.getPixels(pixels, 0, w, 0, 0, w, h)
-                            val raw = sample.copy(Bitmap.Config.ARGB_8888, false)
+                            val copied = sample.copy(Bitmap.Config.ARGB_8888, false)
                                 ?: return@withContext null
-                            val crop = analyzer.analyze(pixels, w, h, started)
-                            val glow = if (config.glow) {
-                                // HardwareBufferRenderer 仅 API 34+ 可用；失败或低版本回退 CPU 内核。
-                                val gpuGlow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                                    AmbientGpuBlurPolicy.glow(raw, crop)
-                                } else {
-                                    null
-                                }
-                                gpuGlow ?: Bitmap.createBitmap(
-                                    analyzer.blur(pixels, w, h, crop), w, h, Bitmap.Config.ARGB_8888
-                                )
-                            } else {
-                                raw
-                            }
-                            Triple(raw, crop, glow)
+                            analyzer.analyze(pixels, started)
+                            copied
                         } ?: continue
-                        val raw = analyzed.first
-                        val result = analyzed.third
-                        val contentBounds = capturedBounds?.let { bounds ->
-                            val crop = analyzed.second
-                            androidx.compose.ui.geometry.Rect(
-                                bounds.left + bounds.width * crop.left / w,
-                                bounds.top + bounds.height * crop.top / h,
-                                bounds.left + bounds.width * crop.right / w,
-                                bounds.top + bounds.height * crop.bottom / h,
-                            )
-                        }
                         currentCoroutineContext().ensureActive()
                         if (generation != session || !policy().active || policy().refreshGeneration != config.refreshGeneration) continue
                         // Never recycle published images: Compose/RenderThread may still reference them.
-                        val oldCurrent = presentation.current
-                        val oldPrevious = presentation.previous
-                        val publishAt = clock()
-                        val elapsed = publishAt - (oldCurrent?.atMs ?: 0)
-                        presentation.previous = if (config.glow && oldCurrent != null && oldPrevious != null && elapsed < oldCurrent.transitionMs) {
-                            val blended = withContext(Dispatchers.Default) {
-                                val a = oldPrevious.glow.asAndroidBitmap()
-                                val b = oldCurrent.glow.asAndroidBitmap()
-                                if (a.width != b.width || a.height != b.height) b else {
-                                    val ap = IntArray(a.width * a.height)
-                                    val bp = IntArray(ap.size)
-                                    a.getPixels(ap, 0, a.width, 0, 0, a.width, a.height)
-                                    b.getPixels(bp, 0, b.width, 0, 0, b.width, b.height)
-                                    val mix = (elapsed / oldCurrent.transitionMs.toFloat()).coerceIn(0f, 1f)
-                                    for (i in ap.indices) {
-                                        var c = -0x1000000
-                                        for (channel in 0..2) {
-                                            val shift = channel * 8
-                                            val av = ap[i] shr shift and 255
-                                            val bv = bp[i] shr shift and 255
-                                            c = c or ((av + (bv - av) * mix).toInt().coerceIn(0, 255) shl shift)
-                                        }
-                                        ap[i] = c
-                                    }
-                                    Bitmap.createBitmap(ap, a.width, a.height, Bitmap.Config.ARGB_8888)
-                                }
-                            }
-                            currentCoroutineContext().ensureActive()
-                            if (generation != session || !policy().active || policy().refreshGeneration != config.refreshGeneration) continue
-                            oldCurrent.copy(glow = blended.asImageBitmap())
-                        } else oldCurrent
                         val rawFrame = raw.asImageBitmap()
-                        presentation.current = AmbientRenderFrame(rawFrame, result.asImageBitmap(), clock(),
-                            if (config.refreshGeneration != lastRefresh) 48L else analyzer.transitionMs,
-                            config.refreshGeneration, capturedBounds,
-                            contentBoundsInWindow = contentBounds)
+                        presentation.current = AmbientRenderFrame(rawFrame, config.refreshGeneration)
                         onFrame?.invoke(rawFrame)
-                        presentation.failureFadeAt = null
                         failures = 0
                         lastRefresh = config.refreshGeneration
                     }
-                    val now = clock()
-                    val dueAt = started + ambientIntervalMs(config.glow, config.saving, analyzer.static)
+                    val dueAt = started + ambientIntervalMs(config.saving, analyzer.static)
                     // Seek/resume/foreground events interrupt the interval, not an in-flight
                     // PixelCopy. Its callback still owns the destination until completion.
                     val remaining = (dueAt - clock()).coerceAtLeast(0L)
@@ -273,7 +192,7 @@ internal class AmbientFrameController(
                         withTimeoutOrNull(remaining) {
                             snapshotFlow { policy() }.first { latest ->
                                 latest.active != config.active || latest.refreshGeneration != config.refreshGeneration ||
-                                    latest.playing != config.playing || latest.saving != config.saving || latest.glow != config.glow
+                                    latest.playing != config.playing || latest.saving != config.saving
                             }
                         }
                     }

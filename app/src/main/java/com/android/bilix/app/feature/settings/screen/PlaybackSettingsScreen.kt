@@ -2550,11 +2550,7 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
         "playback.fullscreen_aspect_ratio",
         "playback.fullscreen_gesture_reverse",
     ),
-    AMBIENT_AND_AUTO_FULLSCREEN(
-        "playback.video_ambient_settings.enabled",
-        "playback.video_ambient_settings.strength",
-        "playback.video_ambient_settings.power_saving",
-        "playback.portrait_letterbox_ambient_haze",
+    AUTO_FULLSCREEN(
         "playback.immersive_video_page_status_bar",
         "playback.auto_enter_fullscreen",
         "playback.auto_exit_fullscreen_mode",
@@ -3454,89 +3450,12 @@ SettingsItemAnchor("playback.fullscreen_aspect_ratio") {
             }
     }
 
-    fullscreenPreferenceGroup(PlaybackFullscreenGroup.AMBIENT_AND_AUTO_FULLSCREEN) {
+    fullscreenPreferenceGroup(PlaybackFullscreenGroup.AUTO_FULLSCREEN) {
         val playerConfiguration = rememberSettingsPlayerConfiguration()
         val autoEnterFullscreen = playerConfiguration.autoEnterFullscreenEnabled
-        val videoAmbientSettings by remember(context) { SettingsManager.getVideoAmbientSettings(context) }
-            .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.feature.video.ambient.AmbientSettings())
         val immersiveVideoPageStatusBar by remember(context) { com.android.bilix.app.core.store.SettingsManager.getHideVideoPageStatusBar(context) }
             .collectAsStateWithLifecycle(initialValue = false)
 
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.video_ambient_settings.enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VIDEO_AMBIENT_LIGHT),
-                title = playbackSettingTitle("playback.video_ambient_settings.enabled"),
-                subtitle = "在横竖屏播放器留白处显示随画面变化的柔和光晕；HDR、Anime4K 和小窗下不启用",
-                checked = videoAmbientSettings.enabled,
-                onCheckedChange = { enabled -> scope.launch { SettingsManager.setVideoAmbientEnabled(context, enabled) } },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
-        val animateAmbientOptions = com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current &&
-            !com.android.bilix.app.core.ui.motion.rememberSystemReduceMotion()
-        androidx.compose.animation.AnimatedVisibility(
-            visible = videoAmbientSettings.enabled,
-            enter = if (animateAmbientOptions) androidx.compose.animation.expandVertically(
-                animationSpec = com.android.bilix.app.core.ui.motion.continuityTween(180),
-            ) else androidx.compose.animation.EnterTransition.None,
-            exit = if (animateAmbientOptions) androidx.compose.animation.shrinkVertically(
-                animationSpec = com.android.bilix.app.core.ui.motion.continuityTween(140),
-            ) else androidx.compose.animation.ExitTransition.None,
-        ) {
-            Column {
-            AppPreferenceDivider()
-SettingsItemAnchor("playback.video_ambient_settings.strength") {
-            SettingsSingleChoicePreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AMBIENT_STRENGTH),
-                title = settingItemTitle("playback.video_ambient_settings.strength"),
-                subtitle = "共用横屏和竖屏留白的光晕亮度，不改变视频画面",
-                options = listOf(
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(0, "柔和"),
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(1, "标准"),
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(2, "强烈"),
-                ),
-                selectedValue = videoAmbientSettings.strength,
-                onSelectionChange = { value -> scope.launch { SettingsManager.setVideoAmbientStrength(context, value) } },
-            )
-}
-            AppPreferenceDivider()
-SettingsItemAnchor("playback.video_ambient_settings.power_saving") {
-            SettingsSingleChoicePreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AMBIENT_POWER_SAVING),
-                title = settingItemTitle("playback.video_ambient_settings.power_saving"),
-                subtitle = "自动调节流畅度；省电模式减少刷新",
-                options = listOf(
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(false, "自动"),
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(true, "省电"),
-                ),
-                selectedValue = videoAmbientSettings.powerSaving,
-                onSelectionChange = { value -> scope.launch { SettingsManager.setVideoAmbientPowerSaving(context, value) } },
-            )
-}
-                AppPreferenceDivider()
-                val portraitLetterboxAmbientHaze = playerConfiguration.portraitLetterboxAmbientHaze
-                SettingsItemAnchor("playback.portrait_letterbox_ambient_haze") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.PORTRAIT_AMBIENT_HAZE),
-                        title = playbackSettingTitle("playback.portrait_letterbox_ambient_haze"),
-                        subtitle = if (portraitLetterboxAmbientHaze) {
-                            "竖屏全屏时，上下留白显示光晕，使用上方的环境光强度"
-                        } else {
-                            "竖屏全屏时，上下留白保持纯黑"
-                        },
-                        checked = portraitLetterboxAmbientHaze,
-                        onCheckedChange = {
-                            scope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setPortraitLetterboxAmbientHaze(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-        }
-        }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.immersive_video_page_status_bar") {
                 AppSwitchPreference(

@@ -65,7 +65,6 @@ import com.android.bilix.app.feature.anime4k.gl.Anime4KDisplayScaleMode
 import com.android.bilix.app.feature.anime4k.gl.Anime4KGLSurfaceView
 import com.android.bilix.app.feature.audio.player.SleepTimerFinishedEvent
 import com.android.bilix.app.feature.video.danmaku.CommandDanmakuItem
-import com.android.bilix.app.feature.video.ambient.LocalAmbientPresentation
 import com.android.bilix.app.feature.video.danmaku.DanmakuManager
 import com.android.bilix.app.feature.video.danmaku.VoteDanmakuKind
 import com.android.bilix.app.feature.video.danmaku.rememberPlayerDanmakuTargetFrameRateHz
@@ -635,16 +634,11 @@ internal fun VideoPlayerDanmakuLayerHost(
     val hdrDanmakuComposeRenderEffect = remember(danmakuBrightnessFactor) {
         createDanmakuBrightnessRenderEffect(danmakuBrightnessFactor)
     }
-    // 独立弹幕 SurfaceView 会挖空窗口中弹幕视口覆盖的区域。全屏自动比例下，
-    // 弹幕视口可覆盖黑边，因此氛围光开启时让弹幕留在窗口绘制层。
-    val fullscreenAmbientGlowEnabled = isFullscreen &&
-        LocalAmbientPresentation.current?.layoutEnabled == true
     val useIndependentSurface = shouldUseIndependentDanmakuSurface(
         useTextureVideoSurface = useTextureVideoSurface,
         anime4kActive = anime4kActive,
         capturePlayerPage = pageBackdropCapture?.activePage != null,
         isInPipMode = isInPipMode,
-        fullscreenAmbientGlowEnabled = fullscreenAmbientGlowEnabled,
     )
     val renderingPaused = !shouldShowDanmakuLayer || !danmakuRenderWorkActive
     val targetFrameRateHz = rememberPlayerDanmakuTargetFrameRateHz(

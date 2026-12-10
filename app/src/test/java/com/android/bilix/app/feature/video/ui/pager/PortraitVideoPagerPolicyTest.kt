@@ -479,50 +479,6 @@ class PortraitVideoPagerPolicyTest {
     }
 
     @Test
-    fun letterboxAmbientCapture_requiresCurrentReadyPageAndSettings() {
-        assertTrue(
-            shouldCapturePortraitLetterboxAmbientFrame(
-                isCurrentPage = true,
-                letterboxAmbientHazeEnabled = true,
-                letterboxBarHeightPx = 40,
-                isPlayerReadyForThisVideo = true,
-            )
-        )
-        assertFalse(
-            shouldCapturePortraitLetterboxAmbientFrame(
-                isCurrentPage = false,
-                letterboxAmbientHazeEnabled = true,
-                letterboxBarHeightPx = 40,
-                isPlayerReadyForThisVideo = true,
-            )
-        )
-        assertFalse(
-            shouldCapturePortraitLetterboxAmbientFrame(
-                isCurrentPage = true,
-                letterboxAmbientHazeEnabled = false,
-                letterboxBarHeightPx = 40,
-                isPlayerReadyForThisVideo = true,
-            )
-        )
-        assertFalse(
-            shouldCapturePortraitLetterboxAmbientFrame(
-                isCurrentPage = true,
-                letterboxAmbientHazeEnabled = true,
-                letterboxBarHeightPx = 0,
-                isPlayerReadyForThisVideo = true,
-            )
-        )
-        assertFalse(
-            shouldCapturePortraitLetterboxAmbientFrame(
-                isCurrentPage = true,
-                letterboxAmbientHazeEnabled = true,
-                letterboxBarHeightPx = 40,
-                isPlayerReadyForThisVideo = false,
-            )
-        )
-    }
-
-    @Test
     fun portraitDanmakuOverlay_composesOnlyForActiveMatchingSurface() {
         assertTrue(
             shouldComposePortraitDanmakuOverlay(

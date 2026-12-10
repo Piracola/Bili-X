@@ -8,9 +8,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
-import com.android.bilix.app.core.store.SettingsManager
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.platform.LocalContext
 import com.android.bilix.app.core.ui.LocalVideoDetailNavigationTransitionScope
 
 internal val LocalAmbientPresentation = staticCompositionLocalOf<AmbientPresentation?> { null }
@@ -27,19 +24,15 @@ internal fun BindPlayerAmbient(
     height: Int,
     foreground: Boolean,
     excluded: Boolean,
-    hdr: Boolean,
-    anime4k: Boolean,
     transitioning: Boolean,
     firstFrameReady: Boolean,
     statusBar: Boolean,
     statusBarCollapseProgress: State<Float>? = null,
     statusBarFrame: MutableState<ImageBitmap?>? = null,
 ) {
-    val context = LocalContext.current
     val presentation = LocalAmbientPresentation.current ?: return
     val controller = LocalAmbientController.current ?: return
-    val settings by SettingsManager.getVideoAmbientSettings(context).collectAsStateWithLifecycle(AmbientSettings())
-    val environment = rememberAmbientEnvironment(settings.enabled || statusBar)
+    val environment = rememberAmbientEnvironment(statusBar)
     // 分栏和独立播放器不属于 NavDisplay entry；此时由页面可见性控制采集。
     val navTransition = LocalVideoDetailNavigationTransitionScope.current
     val navigationSettled = {
@@ -92,7 +85,6 @@ internal fun BindPlayerAmbient(
     var textureIdentity by remember(surface) { mutableStateOf((surface as? TextureView)?.surfaceTexture) }
     // Observe existing draws; never install over Media3's SurfaceTextureListener and
     // never schedule a timer/draw just to rediscover the same texture.
-    val glowAllowed = settings.enabled && !hdr && !anime4k && !environment.severe
     val motionAllowed = com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current &&
         !com.android.bilix.app.core.ui.LocalSystemReduceMotion.current
     val visualActive = com.android.bilix.app.core.ui.rememberVisualWorkActive()
@@ -102,7 +94,7 @@ internal fun BindPlayerAmbient(
     val statusBarSampling = statusBar && statusBarExpanded.value
     val latestStatusBarSampling = rememberUpdatedState(statusBarSampling)
     val surfaceObservationActive = visualActive && motionAllowed && foreground && !excluded &&
-        (glowAllowed || statusBarSampling)
+        statusBarSampling
     DisposableEffect(surface, surfaceObservationActive) {
         val texture = (surface as? TextureView)?.takeIf { surfaceObservationActive }
         val observer = texture?.viewTreeObserver
@@ -144,7 +136,7 @@ internal fun BindPlayerAmbient(
         }
     }
     val active = surfaceAvailable && visualActive && foreground && !excluded && !transitioning &&
-        firstFrameReady && (glowAllowed || statusBarSampling)
+        firstFrameReady && statusBarSampling
     LaunchedEffect(seekSettlesAt) {
         seekReady = false
         delay((seekSettlesAt - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L))
@@ -152,15 +144,12 @@ internal fun BindPlayerAmbient(
     }
     val latestPolicy = rememberUpdatedState {
         val moving = transitioning || !navigationSettled()
-        AmbientRunPolicy(active && !moving && seekReady, glowAllowed, playing && motionAllowed,
-            settings.powerSaving || environment.saving, refresh)
+        AmbientRunPolicy(active && !moving && seekReady, playing && motionAllowed,
+            environment.saving, refresh)
     }
     val surfaceLocation = remember(surface) { IntArray(2) }
     SideEffect {
         presentation.claimBinding(bindingOwner)
-        presentation.layoutEnabled = glowAllowed && !excluded
-        presentation.visible = glowAllowed && active
-        presentation.visibilityGate = { !transitioning && navigationSettled() }
         presentation.videoBoundsInWindow = {
             surface?.takeIf { it.isAttachedToWindow && it.width > 0 && it.height > 0 }?.let {
                 it.getLocationInWindow(surfaceLocation)
@@ -170,8 +159,6 @@ internal fun BindPlayerAmbient(
                 )
             }
         }
-        presentation.opacity = settings.opacity
-        presentation.aspectRatio = width.coerceAtLeast(1).toFloat() / height.coerceAtLeast(1)
     }
     // Navigation progress is deliberately read inside the loop/draw provider, not high-frequency composition.
     LaunchedEffect(controller, surface, identity, quality, width, height, surfaceGeneration, textureIdentity, statusBarFrame) {

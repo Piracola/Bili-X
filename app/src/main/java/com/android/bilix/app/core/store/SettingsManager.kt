@@ -978,8 +978,6 @@ data class PlayerInteractionSettings(
     val swipeSeekSeconds: Int = 30,
     val fullscreenGestureReverse: Boolean = false,
     val hideVideoPageStatusBar: Boolean = false,
-    /** 动态环境光开启后，是否在竖屏全屏上下留白显示光晕；保留原存储键与默认值。 */
-    val portraitLetterboxAmbientHaze: Boolean = true,
     val tabletCommentPanelWidthPreset: TabletCommentPanelWidthPreset =
         TabletCommentPanelWidthPreset.STANDARD,
     val autoEnterFullscreenEnabled: Boolean = false,
@@ -1873,8 +1871,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             swipeSeekSeconds = (preferences[KEY_SWIPE_SEEK_SECONDS] ?: 30).coerceIn(1, 300),
             fullscreenGestureReverse = preferences[KEY_FULLSCREEN_GESTURE_REVERSE] ?: false,
             hideVideoPageStatusBar = preferences[KEY_HIDE_VIDEO_PAGE_STATUS_BAR] ?: false,
-            portraitLetterboxAmbientHaze =
-                preferences[KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE] ?: true,
             tabletCommentPanelWidthPreset = TabletCommentPanelWidthPreset.fromValue(
                 preferences[KEY_TABLET_COMMENT_PANEL_WIDTH_PRESET]
                     ?: TabletCommentPanelWidthPreset.STANDARD.value
@@ -7002,7 +6998,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val seekBackwardSeconds: Int = 10,
         val pipNoDanmakuEnabled: Boolean = false,
         val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
-        val letterboxAmbientHazeEnabled: Boolean = true,
         val portraitHeatmapEnabled: Boolean = false,
     )
 
@@ -7031,7 +7026,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(rawSubtitle) {
                         SubtitleAutoPreference.OFF
                     },
-                    letterboxAmbientHazeEnabled = preferences[KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE] ?: true,
                     portraitHeatmapEnabled = preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] ?: false,
                 )
             }
@@ -8284,8 +8278,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_SWIPE_SEEK_SECONDS = intPreferencesKey("swipe_seek_seconds")
     private val KEY_FULLSCREEN_GESTURE_REVERSE = booleanPreferencesKey("fullscreen_gesture_reverse")
     private val KEY_HIDE_VIDEO_PAGE_STATUS_BAR = booleanPreferencesKey("hide_video_page_status_bar")
-    private val KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE =
-        booleanPreferencesKey("portrait_letterbox_ambient_haze")
     private val KEY_TABLET_COMMENT_PANEL_WIDTH_PRESET =
         intPreferencesKey("tablet_comment_panel_width_preset")
     private val KEY_TABLET_SECONDARY_DEFAULT_TAB = intPreferencesKey("tablet_secondary_default_tab")
@@ -8455,30 +8447,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    private val KEY_VIDEO_AMBIENT_ENABLED = booleanPreferencesKey("video_ambient_enabled")
-    private val KEY_VIDEO_AMBIENT_STRENGTH = intPreferencesKey("video_ambient_strength")
-    private val KEY_VIDEO_AMBIENT_SAVING = booleanPreferencesKey("video_ambient_saving")
-
-    internal fun getVideoAmbientSettings(context: Context): Flow<com.android.bilix.app.feature.video.ambient.AmbientSettings> =
-        context.settingsDataStore.data.map { preferences ->
-            com.android.bilix.app.feature.video.ambient.AmbientSettings(
-                enabled = preferences[KEY_VIDEO_AMBIENT_ENABLED] ?: false,
-                strength = (preferences[KEY_VIDEO_AMBIENT_STRENGTH] ?: 1).coerceIn(0, 2),
-                powerSaving = preferences[KEY_VIDEO_AMBIENT_SAVING] ?: false,
-            )
-        }
-
-    internal suspend fun setVideoAmbientEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { it[KEY_VIDEO_AMBIENT_ENABLED] = enabled }
-    }
-
-    internal suspend fun setVideoAmbientStrength(context: Context, strength: Int) {
-        context.settingsDataStore.edit { it[KEY_VIDEO_AMBIENT_STRENGTH] = strength.coerceIn(0, 2) }
-    }
-
-    internal suspend fun setVideoAmbientPowerSaving(context: Context, saving: Boolean) {
-        context.settingsDataStore.edit { it[KEY_VIDEO_AMBIENT_SAVING] = saving }
-    }
 
     fun getHideVideoPageStatusBar(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HIDE_VIDEO_PAGE_STATUS_BAR] ?: false }
@@ -8505,21 +8473,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getHideVideoPageStatusBarSync(context: Context): Boolean {
         return context.getSharedPreferences(VIDEO_PAGE_STATUS_BAR_CACHE_PREFS, Context.MODE_PRIVATE)
             .getBoolean(CACHE_KEY_HIDE_VIDEO_PAGE_STATUS_BAR, false)
-    }
-
-    fun getPortraitLetterboxAmbientHaze(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE] ?: true }
-
-    suspend fun setPortraitLetterboxAmbientHaze(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE] = enabled
-        }
-    }
-
-    fun getPortraitLetterboxAmbientHazeSync(context: Context): Boolean {
-        // 无独立 cache；冷启动先用默认 true，DataStore 回填后以 Flow 为准。
-        return true
     }
 
     fun getTabletCommentPanelWidthPreset(context: Context): Flow<TabletCommentPanelWidthPreset> =

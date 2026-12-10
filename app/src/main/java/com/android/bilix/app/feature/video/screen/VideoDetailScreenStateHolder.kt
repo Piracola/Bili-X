@@ -5201,7 +5201,6 @@ internal fun VideoDetailScreenStateHolder(
                         }
                         PlayerAmbientLayout(
                             modifier = Modifier.fillMaxWidth(),
-                            fullscreen = isFullscreenMode,
                             playerModifier = playerContainerModifier
                                 .fillMaxWidth()
                                 .then(
