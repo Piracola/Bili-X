@@ -108,7 +108,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "playback.audio_now_playing_bar_delete_button" to "显示小横条右上角删除按钮；点击后停止播放并以粒子消散移除横条",
     "playback.audio_now_playing_bar_immersive_enabled" to "播放中 5 秒不操作时隐藏；点底部横条恢复；关闭后标题横条始终显示",
     "playback.audio_now_playing_bar_opens_audio_mode" to "点击底部视频入口时跳转到听视频；关闭后点击底部视频入口时跳转到视频详情页（默认）",
-    "playback.audio_spectrum_enabled" to "听视频时让封面背景光晕随声音变化；无需录音权限",
     "playback.auto_enter_fullscreen" to "视频开始播放后自动切到全屏",
     "playback.auto_highest_quality_enabled" to "自动选择账号和设备支持的最高画质；关闭后按下方的无线网络和移动网络默认画质播放",
     "playback.resilient_video_buffer" to "增加视频预缓冲以应对网络波动，可能消耗更多流量；新播放器生效",

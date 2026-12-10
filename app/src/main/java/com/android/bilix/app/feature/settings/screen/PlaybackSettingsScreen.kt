@@ -205,7 +205,6 @@ fun PlaybackSettingsContent(
     val musicPlayerUiStyle = playbackPreferences.musicPlayerUiStyle
     val musicLyricsUiStyle = playbackPreferences.musicLyricsUiStyle
     val loudnessNormalizationEnabled = playbackPreferences.loudnessNormalizationEnabled
-    val audioSpectrumEnabled = playbackPreferences.audioSpectrumEnabled
     val playbackSpeedOptions by remember(context) { SettingsManager.getPlaybackSpeedOptions(context) }
         .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYBACK_SPEED_OPTIONS)
     val longPressSpeed = playerConfiguration.longPressSpeed
@@ -910,22 +909,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         )
                     }
                 }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.audio_spectrum_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_SPECTRUM),
-                        title = playbackSettingTitle("playback.audio_spectrum_enabled"),
-                        subtitle = "听视频时让封面背景光晕随声音变化；无需录音权限",
-                        checked = audioSpectrumEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setAudioSpectrumEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
                 val bluetoothHeadphoneHiResPolicyEnabled by remember(context) {
                     com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
                 }.collectAsStateWithLifecycle(initialValue = false)
@@ -1026,7 +1009,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                     )
                     Column {
                         SettingsSingleChoicePreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_SPECTRUM),
+                            icon = rememberSettingsSemanticIcon(SettingsIconRole.MUSIC_BACKGROUND_THEME),
                             title = "听视频背景主题色",
                             subtitle = when (musicThemeColorMode) {
                                 com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_COVER ->
@@ -2450,7 +2433,6 @@ internal enum class PlaybackMiniPlayerGroup(
         "playback.loudness_normalization_enabled",
         "playback.sleep_timer_fade_out_enabled",
         "playback.sleep_timer_fade_duration_sec",
-        "playback.audio_spectrum_enabled",
         "playback.music_player_ui_style",
         "playback.music_lyrics_ui_style",
         "playback.music_theme_color_mode",
