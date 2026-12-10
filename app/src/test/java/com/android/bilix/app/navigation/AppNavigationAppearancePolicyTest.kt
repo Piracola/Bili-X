@@ -75,17 +75,19 @@ class AppNavigationAppearancePolicyTest {
     fun keepsDefaultsWithoutRemovedBackPreviewAppearanceState() {
         val appearance = resolveAppNavigationAppearance(HomeSettings())
 
-        assertTrue(appearance.cardTransitionEnabled)
+        // 卡片展开过渡按需开启、底栏默认贴底，两项默认值都是 false。
+        assertFalse(appearance.cardTransitionEnabled)
         assertFalse(appearance.bottomBarBlurEnabled)
         kotlin.test.assertEquals(0, appearance.bottomBarLabelMode)
-        assertTrue(appearance.bottomBarFloating)
+        assertFalse(appearance.bottomBarFloating)
     }
 
     @Test
     fun defaultSettings_keepFloatingBottomBar() {
         val appearance = resolveAppNavigationAppearance(HomeSettings())
 
-        assertTrue(appearance.bottomBarFloating)
+        // 底栏默认贴底；浮底是显式设置项，默认档案 default_settings_profile.json 也是 false。
+        assertFalse(appearance.bottomBarFloating)
         assertFalse(appearance.bottomBarBlurEnabled)
         kotlin.test.assertEquals(0, appearance.bottomBarLabelMode)
     }
@@ -130,7 +132,7 @@ class AppNavigationAppearancePolicyTest {
     fun shellDefaults_keepFloatingBottomBar() {
         val appearance = resolveAppNavigationAppearance(HomeSettings())
 
-        assertTrue(appearance.bottomBarFloating)
+        assertFalse(appearance.bottomBarFloating)
         assertFalse(appearance.bottomBarBlurEnabled)
         kotlin.test.assertEquals(0, appearance.bottomBarLabelMode)
     }
