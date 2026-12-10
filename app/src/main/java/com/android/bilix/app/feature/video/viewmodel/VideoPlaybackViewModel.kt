@@ -137,13 +137,10 @@ import com.android.bilix.app.feature.video.playback.loader.PlaybackLoadConfig
 import com.android.bilix.app.feature.video.playback.loader.PlaybackLoadResult
 import com.android.bilix.app.feature.video.playback.loader.PlaybackLoader
 import com.android.bilix.app.feature.video.playback.loader.readPlaybackLoadPreferences
-import com.android.bilix.app.feature.video.playback.loader.resolveAudioQualityForPlaybackLoad
 import com.android.bilix.app.core.player.audio.AudioOutputDeviceInfo
 import com.android.bilix.app.core.player.audio.AudioOutputRouteMonitor
-import com.android.bilix.app.core.player.audio.resolveRouteAwareAudioQualityPreference
 import com.android.bilix.app.core.player.dash.AdaptiveDashPlaybackSource
 import com.android.bilix.app.core.player.dash.buildLocalDashManifest
-import com.android.bilix.app.core.store.player.PiliPlayerMenuStore
 import com.android.bilix.app.feature.video.playback.audio.AudioFallbackReason
 import com.android.bilix.app.feature.video.playback.audio.AudioQualityOption
 import com.android.bilix.app.feature.video.playback.audio.AUDIO_QUALITY_AUTO
@@ -1710,10 +1707,9 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         viewModelScope.launch {
             combine(
                 AudioOutputRouteMonitor.observeRouteForSession(playbackAudioSessionId),
-                PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context),
                 media,
-            ) { route, enabled, identity -> Triple(route, enabled, identity) }
-                .collectLatest { (route, enabled, identity) ->
+            ) { route, identity -> route to identity }
+                .collectLatest { (route, identity) ->
                     if (route == AudioOutputDeviceInfo.UNKNOWN || identity == null) return@collectLatest
                     // App and platform callbacks can report several intermediate routes during a handover.
                     delay(150)
@@ -1727,7 +1723,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                         !player.playWhenReady || player.playbackState == Player.STATE_ENDED ||
                         premiumAudioFallbackInProgress
                     ) return@collectLatest
-                    applyAudioQualityForRoute(player, current, route, enabled)
+                    applyAudioQualityForRoute(player, current, route)
                     val updated = _uiState.value as? VideoPlaybackUiState.Success
                     if (updated != null && updated !== current && updated.info.bvid == identity.first &&
                         updated.info.cid == identity.second
@@ -1742,7 +1738,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         player: ExoPlayer,
         current: VideoPlaybackUiState.Success,
         route: AudioOutputDeviceInfo,
-        enabled: Boolean,
     ) {
         val preferredAudioQuality = current.preferredAudioQuality ?: return
         // An explicit choice takes effect immediately and holds for the current output.
@@ -1756,7 +1751,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             }
             if (manualDeviceId == 0) return
         }
-        val requested = resolveRouteAwareAudioQualityPreference(preferredAudioQuality, route, enabled)
+        val requested = preferredAudioQuality
         if (requested == current.requestedAudioQuality) return
         val dash = current.cachedDash ?: Dash(video = current.cachedDashVideos, audio = current.cachedDashAudios)
         val dolbyOption = current.availableAudioQualities.firstOrNull { it.kind == AudioStreamKind.DOLBY }
@@ -4242,7 +4237,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             
             try {
                 val loadPreferences = appContext?.let {
-                    readPlaybackLoadPreferences(it, exoPlayer?.audioSessionId ?: C.AUDIO_SESSION_ID_UNSET)
+                    readPlaybackLoadPreferences(it)
                 }
                 val isLoggedIn = com.android.bilix.app.data.repository.VideoRepository.isPlaybackLoggedIn()
                 val storedQualityForWarning = loadPreferences?.storedQuality ?: 64
@@ -4258,7 +4253,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     )
                 } ?: 64
                 // 获取音频/视频偏好
-                val audioQualityPreference = loadPreferences?.routeAudioQuality ?: AUDIO_QUALITY_AUTO
+                val audioQualityPreference = loadPreferences?.preferredAudioQuality ?: AUDIO_QUALITY_AUTO
                 val settingsCodecPreference = loadPreferences?.videoCodec ?: HEVC_CODEC_KEY
                 val sessionBlockedCodecs = playbackSessionStore.state.value.blockedVideoCodecs
                 val videoCodecPreference = resolveEffectiveVideoCodecPreference(
@@ -9282,11 +9277,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                                 .getCachedLastSelectedAudioQuality(context)
                         )
                     } ?: AUDIO_QUALITY_AUTO
-                    val audioQualityPreference = appContext?.let { context ->
-                        resolveAudioQualityForPlaybackLoad(
-                            context, preferredAudioQuality, exoPlayer?.audioSessionId ?: C.AUDIO_SESSION_ID_UNSET,
-                        )
-                    } ?: preferredAudioQuality
+                    val audioQualityPreference = preferredAudioQuality
                     
                     val isHevcSupported = com.android.bilix.app.core.util.MediaUtils.isHevcSupportedForPlayback(appContext)
                     val isAv1Supported = resolveEffectiveAv1Support(

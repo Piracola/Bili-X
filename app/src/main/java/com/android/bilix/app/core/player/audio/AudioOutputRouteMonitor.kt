@@ -52,8 +52,8 @@ internal object AudioOutputRouteMonitor {
         values.lastOrNull { audioSessionId != C.AUDIO_SESSION_ID_UNSET && it.audioSessionId == audioSessionId }
             ?.device ?: AudioOutputDeviceInfo.UNKNOWN
 
-    suspend fun snapshot(context: Context, audioSessionId: Int? = null): AudioOutputDeviceInfo {
-        val currentRoute = if (audioSessionId == null) current() else currentForSession(audioSessionId)
+    suspend fun snapshot(context: Context): AudioOutputDeviceInfo {
+        val currentRoute = current()
         if (currentRoute != AudioOutputDeviceInfo.UNKNOWN) return currentRoute
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return AudioOutputDeviceInfo.UNKNOWN
         val audioManager = context.applicationContext.getSystemService(AudioManager::class.java)

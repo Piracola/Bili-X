@@ -34,7 +34,6 @@ internal object SystemMediaPreferences {
     private val audioAmplificationKey = floatPreferencesKey("audio_amplification")
     private val devicePresetsKey = stringPreferencesKey("device_audio_presets")
     private val devicePresetsSerializer = MapSerializer(String.serializer(), String.serializer())
-    private val headphoneHiResPolicyKey = booleanPreferencesKey("bt_headphone_hires_policy_enabled")
     private val superIslandMediaShareKey = booleanPreferencesKey("super_island_media_share_enabled")
 
     suspend fun observe(context: Context) {
@@ -52,8 +51,6 @@ internal object SystemMediaPreferences {
                 mirror.copy(superIslandMediaShareEnabled = superIslandShare)
             }.combine(PiliPlayerMenuStore.deviceAudioEffectPresets(context)) { mirror, presets ->
                 mirror.copy(devicePresets = presets)
-            }.combine(PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)) { mirror, enabled ->
-                mirror.copy(headphoneHiResPolicyEnabled = enabled)
             }.distinctUntilChanged()
             .collect { mirror ->
                 MultiProcessPreferences.get(context, "system_media_preferences").edit {
@@ -64,7 +61,6 @@ internal object SystemMediaPreferences {
                     it[devicePresetsKey] = Json.encodeToString(
                         devicePresetsSerializer, mirror.devicePresets.mapValues { entry -> entry.value.storageKey },
                     )
-                    it[headphoneHiResPolicyKey] = mirror.headphoneHiResPolicyEnabled
                     it[superIslandMediaShareKey] = mirror.superIslandMediaShareEnabled
                 }
                 com.android.bilix.app.feature.widget.PlaybackWidgetProvider.requestUpdate(context)
@@ -82,13 +78,7 @@ internal object SystemMediaPreferences {
         val amplification: Float,
         val devicePresets: Map<String, PlayerAudioEffectPreset> = emptyMap(),
         val superIslandMediaShareEnabled: Boolean = true,
-        val headphoneHiResPolicyEnabled: Boolean = false,
     )
-
-    fun observeHeadphoneHiResPolicyEnabled(context: Context): Flow<Boolean> =
-        MultiProcessPreferences.get(context, "system_media_preferences").data
-            .map { it[headphoneHiResPolicyKey] ?: false }
-            .distinctUntilChanged()
 
     fun observeSuperIslandMediaShareEnabled(context: Context): Flow<Boolean> =
         MultiProcessPreferences.get(context, "system_media_preferences").data

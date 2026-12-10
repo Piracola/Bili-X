@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.map
 object PiliPlayerMenuStore {
     private val amplificationKey = floatPreferencesKey("pili_player_amplification")
     private val audioEffectPresetKey = stringPreferencesKey("pili_player_audio_effect_preset")
-    private val bluetoothHeadphoneHiResPolicyKey = booleanPreferencesKey("pili_bt_headphone_hires_policy")
     private val exitAppKey = booleanPreferencesKey("pili_sleep_exit_app")
     // 与设置页共用同一个 key。原先播放界面单独存 "pili_player_cdn_service"，
     // 和设置页的 "playback_cdn_preference" 互不相通，表现为「设置里选了 ali，
@@ -72,11 +71,6 @@ object PiliPlayerMenuStore {
         preset: com.android.bilix.app.core.player.audio.PlayerAudioEffectPreset,
     ) {
         context.settingsDataStore.edit { it[audioEffectPresetKey] = preset.storageKey }
-    }
-    fun bluetoothHeadphoneHiResPolicyEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { it[bluetoothHeadphoneHiResPolicyKey] ?: false }
-    suspend fun setBluetoothHeadphoneHiResPolicyEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { it[bluetoothHeadphoneHiResPolicyKey] = enabled }
     }
     internal fun deviceAudioEffectPresets(context: Context):
         Flow<Map<String, com.android.bilix.app.core.player.audio.PlayerAudioEffectPreset>> =

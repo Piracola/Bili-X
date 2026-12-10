@@ -35,7 +35,6 @@ import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 import com.android.bilix.app.core.ui.components.AppRadioButton
 import com.android.bilix.app.core.ui.components.AppSlider
 import com.android.bilix.app.core.ui.components.AppSurface
-import com.android.bilix.app.core.ui.components.AppSwitch
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 
@@ -50,8 +49,6 @@ internal fun PlayerAudioBluetoothDialog(
     onAudioEffectPresetChange: ((PlayerAudioEffectPreset) -> Unit)?,
     spatialAudioBadge: String?,
     audioOutputBadge: String?,
-    bluetoothHeadphoneHiResPolicyEnabled: Boolean,
-    onBluetoothHeadphoneHiResPolicyEnabledChange: ((Boolean) -> Unit)?,
     audioSyncOffsetMs: Int,
     onAudioSyncOffsetMsChange: ((Int) -> Unit)?,
     onDismiss: () -> Unit,
@@ -59,11 +56,9 @@ internal fun PlayerAudioBluetoothDialog(
 ) {
     val initialVolume = remember { playerVolume.coerceIn(1f, 3f) }
     val initialPreset = remember { audioEffectPreset }
-    val initialHeadphoneHiResPolicy = remember { bluetoothHeadphoneHiResPolicyEnabled }
     val initialSyncOffsetMs = remember { clampBluetoothAvSyncOffsetMs(audioSyncOffsetMs) }
     var draftVolume by remember { mutableFloatStateOf(initialVolume) }
     var draftPreset by remember { mutableStateOf(initialPreset) }
-    var draftHeadphoneHiResPolicy by remember { mutableStateOf(initialHeadphoneHiResPolicy) }
     var draftSyncOffsetMs by remember { mutableIntStateOf(initialSyncOffsetMs) }
     var showAvSyncCalibrator by remember { mutableStateOf(false) }
 
@@ -165,9 +160,7 @@ internal fun PlayerAudioBluetoothDialog(
                         }
                     }
                 }
-                if (onBluetoothHeadphoneHiResPolicyEnabledChange != null ||
-                    onAudioSyncOffsetMsChange != null
-                ) {
+                if (onAudioSyncOffsetMsChange != null) {
                     AppHorizontalDivider()
                     AppText(
                         text = "蓝牙与耳机体验",
@@ -210,14 +203,6 @@ internal fun PlayerAudioBluetoothDialog(
                             steps = 23,
                         )
                     }
-                    if (onBluetoothHeadphoneHiResPolicyEnabledChange != null) {
-                        AudioDialogToggleRow(
-                            title = "耳机优先高音质（外放省流）",
-                            subtitle = "普通视频和后台收听会随输出切换音质。耳机优先尝试 Hi-Res，外放优先常规音轨",
-                            checked = draftHeadphoneHiResPolicy,
-                            onCheckedChange = { draftHeadphoneHiResPolicy = it },
-                        )
-                    }
                 }
             }
         },
@@ -229,44 +214,10 @@ internal fun PlayerAudioBluetoothDialog(
                         onPlayerVolumeChange?.invoke(draftVolume)
                     }
                     if (draftPreset != initialPreset) onAudioEffectPresetChange?.invoke(draftPreset)
-                    if (draftHeadphoneHiResPolicy != initialHeadphoneHiResPolicy) {
-                        onBluetoothHeadphoneHiResPolicyEnabledChange?.invoke(draftHeadphoneHiResPolicy)
-                    }
                     if (draftSyncOffsetMs != initialSyncOffsetMs) onAudioSyncOffsetMsChange?.invoke(draftSyncOffsetMs)
                     onDismiss()
                 }
             ) { AppText("确认") }
         },
     )
-}
-
-@Composable
-private fun AudioDialogToggleRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            AppText(title, style = MaterialTheme.typography.bodyMedium)
-            AppText(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        AppSwitch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
-    }
 }

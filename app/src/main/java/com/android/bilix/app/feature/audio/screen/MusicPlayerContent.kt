@@ -560,9 +560,6 @@ internal fun MusicPlayerContent(
     val musicAudioAmplification by remember(context) {
         com.android.bilix.app.core.store.player.PiliPlayerMenuStore.amplification(context)
     }.collectAsStateWithLifecycle(initialValue = 1f)
-    val musicBluetoothHeadphoneHiResEnabled by remember(context) {
-        com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = false)
     val musicDeviceProfileKey = remember(audioOutputDevice) { audioOutputDevice.profileStorageKey() }
     val musicAudioEffectPreset = key(audioOutputDevice) {
         remember(context, musicDeviceProfileKey) {
@@ -2290,12 +2287,6 @@ internal fun MusicPlayerContent(
             },
             spatialAudioBadge = spatialAudioStatus.formatBadge(),
             audioOutputBadge = audioOutputDevice.formatBadge(),
-            bluetoothHeadphoneHiResPolicyEnabled = musicBluetoothHeadphoneHiResEnabled,
-            onBluetoothHeadphoneHiResPolicyEnabledChange = { enabled ->
-                settingsScope.launch {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setBluetoothHeadphoneHiResPolicyEnabled(context, enabled)
-                }
-            },
             audioSyncOffsetMs = musicAudioSyncOffsetMs,
             onAudioSyncOffsetMsChange = musicDeviceProfileKey?.let { deviceKey ->
                 { offsetMs ->

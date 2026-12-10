@@ -39,7 +39,6 @@ import com.android.bilix.app.core.player.SharedPlaybackRepository
 import com.android.bilix.app.core.player.SharedPlaybackRequest
 import com.android.bilix.app.core.player.audio.AudioOutputDeviceInfo
 import com.android.bilix.app.core.player.audio.AudioOutputRouteMonitor
-import com.android.bilix.app.core.player.audio.resolveRouteAwareAudioQualityPreference
 import com.android.bilix.app.core.store.MultiProcessPreferences
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.core.util.MediaUtils
@@ -99,7 +98,6 @@ class BackgroundAudioService : MediaLibraryService() {
     private var lastAudioOutputDevice = AudioOutputDeviceInfo.UNKNOWN
     private val audioSessionId = MutableStateFlow(C.AUDIO_SESSION_ID_UNSET)
     private val routeAudioQualityChanges = Channel<Unit>(Channel.CONFLATED)
-    private var headphoneHiResPolicyEnabled = false
     private var replacingCurrentAudio = false
     private val audioEffectController = com.android.bilix.app.core.player.audio.PlayerAudioEffectController()
     private var audioEffectPrefs = BackgroundAudioEffectPreferences()
@@ -231,12 +229,6 @@ class BackgroundAudioService : MediaLibraryService() {
                         player.isPlaying
                     ) triggerSmoothResumeFadeIn()
                 }
-        }
-        scope.launch {
-            SystemMediaPreferences.observeHeadphoneHiResPolicyEnabled(this@BackgroundAudioService).collect { enabled ->
-                headphoneHiResPolicyEnabled = enabled
-                routeAudioQualityChanges.trySend(Unit)
-            }
         }
         scope.launch {
             routeAudioQualityChanges.receiveAsFlow().collectLatest {
@@ -789,16 +781,9 @@ class BackgroundAudioService : MediaLibraryService() {
         failedSource: AudioSource? = null,
     ): MediaItem {
         val entry = request.queue[index]
-        val initialRoute = if (headphoneHiResPolicyEnabled) {
-            AudioOutputRouteMonitor.snapshot(this, player.audioSessionId)
-        } else {
-            AudioOutputDeviceInfo.UNKNOWN
-        }
         val catalog = loadAudioCatalog(entry, request)
-        val route = AudioOutputRouteMonitor.currentForSession(player.audioSessionId)
-            .takeUnless { it == AudioOutputDeviceInfo.UNKNOWN } ?: initialRoute
         val manualSource = failedSource?.takeIf { it.manualOutputDeviceId != null }
-        val requested = manualSource?.requestedQuality ?: audioQualityForRoute(request, route)
+        val requested = manualSource?.requestedQuality ?: request.baseAudioQuality
         val standard = if (preferStandardAudio) catalog.select(AUDIO_QUALITY_AUTO, request.speed) else null
         val audio = standard ?: catalog.select(requested, request.speed) ?: error("Audio stream unavailable")
         val activeSnapshot = snapshot
@@ -832,9 +817,6 @@ class BackgroundAudioService : MediaLibraryService() {
         )
     }
 
-    private fun audioQualityForRoute(request: BackgroundAudioSnapshot, route: AudioOutputDeviceInfo): Int =
-        resolveRouteAwareAudioQualityPreference(request.baseAudioQuality, route, headphoneHiResPolicyEnabled)
-
     private suspend fun applyAudioQualityForCurrentOutput() {
         if (nativeReleased || !committed || !player.playWhenReady || player.playbackState != Player.STATE_READY) return
         val route = AudioOutputRouteMonitor.currentForSession(player.audioSessionId)
@@ -845,7 +827,7 @@ class BackgroundAudioService : MediaLibraryService() {
         if (item.mediaId != "${entry.bvid}:${entry.cid}") return
         val local = item.localConfiguration ?: return
         val currentSource = local.tag as? AudioSource ?: return
-        val requested = audioQualityForRoute(request, route)
+        val requested = request.baseAudioQuality
         val manualDeviceId = currentSource.manualOutputDeviceId
         if (manualDeviceId == route.deviceId) return
         if (manualDeviceId == 0 || currentSource.requestedQuality == requested) {
@@ -861,8 +843,7 @@ class BackgroundAudioService : MediaLibraryService() {
         if (nativeReleased || !committed || ticket != generation || !player.playWhenReady ||
             player.playbackState != Player.STATE_READY ||
             player.currentMediaItem !== item || catalog.cid != entry.cid || request.accountMid != TokenManager.midCache ||
-            AudioOutputRouteMonitor.currentForSession(player.audioSessionId) != route ||
-            requested != audioQualityForRoute(request, route)
+            AudioOutputRouteMonitor.currentForSession(player.audioSessionId) != route
         ) return
 
         val audio = catalog.select(requested, player.playbackParameters.speed)

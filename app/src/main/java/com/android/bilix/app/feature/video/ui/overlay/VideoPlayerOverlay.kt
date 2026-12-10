@@ -2425,8 +2425,6 @@ private fun VideoPlayerOverlayContent(
                     audioOutputIdentity = menuSession.audioOutputIdentity,
                     audioSyncOffsetMs = menuSession.audioSyncOffsetMs,
                     onAudioSyncOffsetMsChange = menuSession.onAudioSyncOffsetMsChange,
-                    bluetoothHeadphoneHiResPolicyEnabled = menuSession.bluetoothHeadphoneHiResPolicyEnabled,
-                    onBluetoothHeadphoneHiResPolicyEnabledChange = menuSession.onBluetoothHeadphoneHiResPolicyEnabledChange,
                     initialOpenAudioDialog = openAudioDialogDirectly,
                     isBackgroundPlaybackEnabled = menuSession.isBackgroundPlaybackEnabled,
                     onBackgroundPlaybackChange = menuSession.onBackgroundPlaybackChange,

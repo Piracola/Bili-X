@@ -98,8 +98,6 @@ data class PiliPlayerMenuSession(
     val audioOutputIdentity: String? = null,
     val audioSyncOffsetMs: Int = 0,
     val onAudioSyncOffsetMsChange: ((Int) -> Unit)? = null,
-    val bluetoothHeadphoneHiResPolicyEnabled: Boolean = false,
-    val onBluetoothHeadphoneHiResPolicyEnabledChange: ((Boolean) -> Unit)? = null,
     val isBackgroundPlaybackEnabled: Boolean,
     val onBackgroundPlaybackChange: (Boolean) -> Unit,
     val onWatchLater: (() -> Unit)?,
@@ -164,8 +162,6 @@ fun rememberPiliPlayerMenuSession(
             com.android.bilix.app.core.player.audio.AudioOutputRouteMonitor.current()
         }
     )
-    val bluetoothHeadphoneHiResPolicyEnabled by remember(context) { PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
     val currentDeviceProfileKey = remember(audioOutputDevice) { audioOutputDevice.profileStorageKey() }
     val audioEffectPreset = androidx.compose.runtime.key(audioOutputDevice) {
         remember(context, currentDeviceProfileKey) {
@@ -367,10 +363,6 @@ fun rememberPiliPlayerMenuSession(
                 val clamped = com.android.bilix.app.core.player.audio.clampBluetoothAvSyncOffsetMs(offsetMs)
                 scope.launch { PiliPlayerMenuStore.setDeviceAudioSyncOffsetMs(context, deviceKey, clamped) }
             }
-        },
-        bluetoothHeadphoneHiResPolicyEnabled = bluetoothHeadphoneHiResPolicyEnabled,
-        onBluetoothHeadphoneHiResPolicyEnabledChange = { enabled ->
-            scope.launch { PiliPlayerMenuStore.setBluetoothHeadphoneHiResPolicyEnabled(context, enabled) }
         },
         isBackgroundPlaybackEnabled = backgroundEnabled,
         onBackgroundPlaybackChange = { value ->

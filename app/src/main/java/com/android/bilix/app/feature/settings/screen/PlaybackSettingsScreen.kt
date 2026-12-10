@@ -909,25 +909,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         )
                     }
                 }
-                val bluetoothHeadphoneHiResPolicyEnabled by remember(context) {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = false)
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.bluetooth_headphone_hires_policy_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BLUETOOTH_HEADPHONE_HIRES),
-                        title = playbackSettingTitle("playback.bluetooth_headphone_hires_policy_enabled"),
-                        subtitle = "普通视频和后台收听会随输出切换音质。耳机优先尝试 Hi-Res，外放优先常规音轨",
-                        checked = bluetoothHeadphoneHiResPolicyEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.player.PiliPlayerMenuStore
-                                    .setBluetoothHeadphoneHiResPolicyEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
                 AppPreferenceDivider()
                 SettingsItemAnchor("playback.music_player_ui_style") {
                     SettingsSingleChoicePreference(
