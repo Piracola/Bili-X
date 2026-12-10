@@ -78,11 +78,11 @@ class PlaybackCompletionPolicyTest {
     }
 
     @Test
-    fun `external auto video boundary uses list switch regardless of season`() {
+    fun `external auto video boundary uses list switch only when no season episode`() {
         listOf(false, true).forEach { listEnabled ->
             listOf(false, true).forEach { hasSeason ->
                 assertEquals(
-                    if (listEnabled) PlaybackEndAction.AUTO_CONTINUE else PlaybackEndAction.STOP,
+                    if (listEnabled && !hasSeason) PlaybackEndAction.AUTO_CONTINUE else PlaybackEndAction.STOP,
                     resolvePlaybackEndAction(
                         behavior = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC,
                         isExternalPlaylist = true,
