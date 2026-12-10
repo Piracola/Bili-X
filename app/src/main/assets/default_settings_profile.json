@@ -53,7 +53,6 @@
       "video_info_default_expanded": false,
       "video_detail_chrome_scroll_hide_enabled": false,
       "click_to_play": true,
-      "space_played_video_locate_prompt_enabled": false,
       "stop_playback_on_exit": true,
       "hw_decode": true,
       "auto_play": false,

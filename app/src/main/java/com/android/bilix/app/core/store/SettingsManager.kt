@@ -1987,8 +1987,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // Auto Play on Enter (Click to Play)
     private val KEY_CLICK_TO_PLAY = booleanPreferencesKey("click_to_play")
     private val KEY_RESUME_PLAYBACK_PROMPT_ENABLED = booleanPreferencesKey("resume_playback_prompt_enabled")
-    private val KEY_SPACE_PLAYED_VIDEO_LOCATE_PROMPT_ENABLED =
-        booleanPreferencesKey("space_played_video_locate_prompt_enabled")
     private const val RESUME_PROMPT_CACHE_PREFS = "resume_prompt_cache"
     private const val CACHE_KEY_RESUME_PROMPT_ENABLED = "resume_prompt_enabled"
     private const val CACHE_KEY_RESUME_PROMPT_SHOWN = "resume_prompt_shown"
@@ -2038,16 +2036,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getResumePlaybackPromptEnabledSync(context: Context): Boolean {
         return context.getSharedPreferences(RESUME_PROMPT_CACHE_PREFS, Context.MODE_PRIVATE)
             .getBoolean(CACHE_KEY_RESUME_PROMPT_ENABLED, true)
-    }
-
-    fun getSpacePlayedVideoLocatePromptEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_SPACE_PLAYED_VIDEO_LOCATE_PROMPT_ENABLED] ?: true }
-
-    suspend fun setSpacePlayedVideoLocatePromptEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SPACE_PLAYED_VIDEO_LOCATE_PROMPT_ENABLED] = enabled
-        }
     }
 
     fun hasResumePlaybackPromptShown(context: Context, promptKey: String): Boolean {
@@ -9669,10 +9657,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             ),
             BooleanShareablePreferenceDefinition(KEY_CLICK_TO_PLAY, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_RESUME_PLAYBACK_PROMPT_ENABLED, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(
-                KEY_SPACE_PLAYED_VIDEO_LOCATE_PROMPT_ENABLED,
-                SettingsShareSection.PLAYBACK
-            ),
             BooleanShareablePreferenceDefinition(KEY_AUTO_ROTATE_ENABLED, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_WIFI_QUALITY, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_MOBILE_QUALITY, SettingsShareSection.PLAYBACK),

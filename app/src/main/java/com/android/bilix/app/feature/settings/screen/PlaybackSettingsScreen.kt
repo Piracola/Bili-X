@@ -1698,7 +1698,6 @@ private fun PlaybackInteractionSettingsSection(
         com.android.bilix.app.core.store.SettingsManager.getSpaceCollectionContinueToUploads(context)
     }.collectAsStateWithLifecycle(initialValue = false)
     val resumePlaybackPromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getResumePlaybackPromptEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
-    val spacePlayedVideoLocatePromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getSpacePlayedVideoLocatePromptEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
     val playbackCompletionBehavior by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlaybackCompletionBehavior(context) }
         .collectAsStateWithLifecycle(initialValue = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC)
     val subtitleFeatureEnabled = isSubtitleFeatureEnabledForUser()
@@ -1832,22 +1831,6 @@ private fun PlaybackInteractionSettingsSection(
                     scope.launch {
                         com.android.bilix.app.core.store.SettingsManager
                             .setShowContinuePartNotice(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
-        }
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.space_played_video_locate_prompt_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SPACE_PLAYED_VIDEO_LOCATE),
-                title = playbackSettingTitle("playback.space_played_video_locate_prompt_enabled"),
-                subtitle = "显示上次看过的视频与进度，支持一键定位投稿",
-                checked = spacePlayedVideoLocatePromptEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSpacePlayedVideoLocatePromptEnabled(context, it)
                     }
                 },
                 iconTint = AppContentColors.secondaryText()

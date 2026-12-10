@@ -532,8 +532,6 @@ fun SpaceScreen(
         state.tabShellState.selectedTab == SpaceMainTab.CONTRIBUTION &&
             state.selectedSubTab.supportsContributionVideoLayout
     } == true
-    val playedVideoLocatePromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getSpacePlayedVideoLocatePromptEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
     LaunchedEffect(viewModel) {
         viewModel.locateEvents.collect { message ->
             showSpaceFeedback(message)
@@ -1032,7 +1030,7 @@ fun SpaceScreen(
                             onSelectOpusFilter = viewModel::selectOpusFilter,
                             onSearchQueryChange = viewModel::updateSearchQuery,
                             onSearchEntryClick = { viewModel.setSearchMode(true) },
-                            watchLocateEntry = if (playedVideoLocatePromptEnabled &&
+                            watchLocateEntry = if (
                                 state.contributionTabs.any { it.subTab == SpaceSubTab.VIDEO }
                             ) {
                                 resolveSpaceWatchLocateEntry(
