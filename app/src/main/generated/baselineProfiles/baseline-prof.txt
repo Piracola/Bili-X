@@ -54443,10 +54443,6 @@ Lcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined
 Lcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined$map$1$2$1;
 Lcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined$map$1$2;
 Lcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined$map$1;
-Lcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$1;
-Lcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$2$1;
-Lcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$2;
-Lcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1;
 Lcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$1;
 Lcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$2$1;
 Lcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$2;
@@ -54503,8 +54499,6 @@ Lcom/android/bilix/app/core/store/SettingsManager$getStopPlaybackOnExit$$inlined
 Lcom/android/bilix/app/core/store/SettingsManager$getStopPlaybackOnExit$$inlined$map$1;
 Lcom/android/bilix/app/core/store/SettingsManager$markHomeVisualDefaultsCurrent$1;
 Lcom/android/bilix/app/core/store/SettingsManager$markHomeVisualDefaultsCurrent$2;
-Lcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$1;
-Lcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$2;
 Lcom/android/bilix/app/core/store/SettingsManager$setBackgroundPlaybackEnabled$1;
 Lcom/android/bilix/app/core/store/SettingsManager$setBackgroundPlaybackEnabled$2;
 Lcom/android/bilix/app/core/store/SettingsManager$setClickToPlay$1;
@@ -122308,12 +122302,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlin
 SPLcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined$map$1$2;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined$map$1;-><init>(Lkotlinx/coroutines/flow/Flow;)V
 SPLcom/android/bilix/app/core/store/SettingsManager$getAutoCheckAppUpdate$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-SPLcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1;Lkotlin/coroutines/Continuation;)V
-SPLcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$2$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$2;Lkotlin/coroutines/Continuation;)V
-SPLcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$2;-><init>(Lkotlinx/coroutines/flow/FlowCollector;)V
-SPLcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1$2;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-SPLcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1;-><init>(Lkotlinx/coroutines/flow/Flow;)V
-SPLcom/android/bilix/app/core/store/SettingsManager$getAutoPlay$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1;Lkotlin/coroutines/Continuation;)V
 SPLcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$2$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$2;Lkotlin/coroutines/Continuation;)V
 SPLcom/android/bilix/app/core/store/SettingsManager$getBackgroundPlaybackEnabled$$inlined$map$1$2;-><init>(Lkotlinx/coroutines/flow/FlowCollector;)V
@@ -122409,13 +122397,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager$markHomeVisualDefaultsCurren
 SPLcom/android/bilix/app/core/store/SettingsManager$markHomeVisualDefaultsCurrent$2;->invoke(Landroidx/datastore/preferences/core/MutablePreferences;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager$markHomeVisualDefaultsCurrent$2;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager$markHomeVisualDefaultsCurrent$2;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager;Lkotlin/coroutines/Continuation;)V
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$2;-><init>(ZLkotlin/coroutines/Continuation;)V
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$2;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$2;->invoke(Landroidx/datastore/preferences/core/MutablePreferences;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$2;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-SPLcom/android/bilix/app/core/store/SettingsManager$setAutoPlay$2;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager$setBackgroundPlaybackEnabled$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager;Lkotlin/coroutines/Continuation;)V
 SPLcom/android/bilix/app/core/store/SettingsManager$setBackgroundPlaybackEnabled$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager$setBackgroundPlaybackEnabled$2;-><init>(ZLkotlin/coroutines/Continuation;)V
@@ -122462,7 +122443,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_AUDIO_NOW_PL
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_AUTO_CACHE_CLEAR_INTERVAL$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_AUTO_CACHE_CLEAR_THRESHOLD_GB$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_AUTO_CHECK_APP_UPDATE$p()Landroidx/datastore/preferences/core/Preferences$Key;
-SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_AUTO_PLAY$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BACKGROUND_PLAYBACK_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BLUR_INTENSITY$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BOTTOM_BAR_BLUR_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
@@ -122537,7 +122517,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager;->getAudioNowPlayingBarEnabl
 SPLcom/android/bilix/app/core/store/SettingsManager;->getAutoCacheClearInterval(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getAutoCacheClearThresholdGb(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getAutoCheckAppUpdate(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
-SPLcom/android/bilix/app/core/store/SettingsManager;->getAutoPlay(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getBackgroundPlaybackEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getCachedDarkThemeSchedule(Landroid/content/Context;)Lcom/android/bilix/app/feature/settings/DarkThemeSchedule;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getClickToPlay(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
@@ -122575,7 +122554,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager;->parseBottomBarItemColors(L
 SPLcom/android/bilix/app/core/store/SettingsManager;->rememberPlaybackCompletionBehavior(Lcom/android/bilix/app/core/store/PlaybackCompletionBehavior;)V
 SPLcom/android/bilix/app/core/store/SettingsManager;->removeLegacyDanmakuCloudSyncPreference$app(Landroidx/datastore/preferences/core/MutablePreferences;)Z
 SPLcom/android/bilix/app/core/store/SettingsManager;->resolveOrderedVisibleBottomTabs(Ljava/util/List;Ljava/util/List;)Ljava/util/List;
-SPLcom/android/bilix/app/core/store/SettingsManager;->setAutoPlay(Landroid/content/Context;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager;->setBackgroundPlaybackEnabled(Landroid/content/Context;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager;->setClickToPlay(Landroid/content/Context;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 SPLcom/android/bilix/app/core/store/SettingsManager;->setPlaybackCompletionBehavior(Landroid/content/Context;Lcom/android/bilix/app/core/store/PlaybackCompletionBehavior;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
