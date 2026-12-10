@@ -1648,8 +1648,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("comment_avatar_push_enabled")
     private val KEY_COMMENT_MEMBER_DECORATIONS_ENABLED =
         booleanPreferencesKey("comment_member_decorations_enabled")
-    private val KEY_SUB_REPLY_PREVIEW_LIKES_ENABLED =
-        booleanPreferencesKey("sub_reply_preview_likes_enabled")
     private val KEY_COMMENT_IP_LOCATION_ENABLED = booleanPreferencesKey("comment_ip_location_enabled")
     private val KEY_COMMENT_SEX_ENABLED = booleanPreferencesKey("comment_sex_enabled")
     private val KEY_DETAILED_COMMENT_TIME_ENABLED =
@@ -6905,7 +6903,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     data class CommentDisplaySettings(
-        val subReplyPreviewLikesEnabled: Boolean = true,
         val commentIpLocationEnabled: Boolean = true,
         val commentSexEnabled: Boolean = false,
         val detailedCommentTimeEnabled: Boolean = false,
@@ -7074,7 +7071,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.data
             .map { preferences ->
                 CommentDisplaySettings(
-                    subReplyPreviewLikesEnabled = preferences[KEY_SUB_REPLY_PREVIEW_LIKES_ENABLED] ?: true,
                     commentIpLocationEnabled = preferences[KEY_COMMENT_IP_LOCATION_ENABLED] ?: true,
                     commentSexEnabled = preferences[KEY_COMMENT_SEX_ENABLED] ?: false,
                     detailedCommentTimeEnabled = preferences[KEY_DETAILED_COMMENT_TIME_ENABLED] ?: false,
@@ -7083,17 +7079,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 )
             }
             .distinctUntilChanged()
-
-    fun getSubReplyPreviewLikesEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_SUB_REPLY_PREVIEW_LIKES_ENABLED] ?: true }
-            .distinctUntilChanged()
-
-    suspend fun setSubReplyPreviewLikesEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUB_REPLY_PREVIEW_LIKES_ENABLED] = enabled
-        }
-    }
 
     fun getCommentIpLocationEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data

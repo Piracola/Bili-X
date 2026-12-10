@@ -275,7 +275,6 @@ open class VideoActivity : FragmentActivity() {
                 androidx.lifecycle.viewmodel.compose.viewModel()
             val replyTranslations: com.android.bilix.app.feature.video.viewmodel.ReplyTranslationViewModel =
                 androidx.lifecycle.viewmodel.compose.viewModel()
-            val subReplyPreviewLikesEnabled = commentDisplaySettings.subReplyPreviewLikesEnabled
             val commentIpLocationEnabled = commentDisplaySettings.commentIpLocationEnabled
             val commentSexEnabled = commentDisplaySettings.commentSexEnabled
             val commentReplyPreviewVisible = commentDisplaySettings.commentReplyPreviewVisible
@@ -347,7 +346,6 @@ open class VideoActivity : FragmentActivity() {
                     com.android.bilix.app.feature.settings.LocalSettingsThemeConfiguration provides themeSettings,
                     com.android.bilix.app.feature.video.viewmodel.LocalReplyPreviewReactions provides replyPreviewReactions,
                     com.android.bilix.app.feature.video.viewmodel.LocalReplyTranslation provides replyTranslations,
-                    com.android.bilix.app.core.ui.LocalSubReplyPreviewLikesEnabled provides subReplyPreviewLikesEnabled,
                     com.android.bilix.app.core.ui.LocalCommentIpLocationEnabled provides commentIpLocationEnabled,
                     com.android.bilix.app.core.ui.LocalCommentSexEnabled provides commentSexEnabled,
                     com.android.bilix.app.core.ui.LocalCommentReplyPreviewVisible provides commentReplyPreviewVisible,

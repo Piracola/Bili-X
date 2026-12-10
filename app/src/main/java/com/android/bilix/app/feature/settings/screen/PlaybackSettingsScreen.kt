@@ -1734,7 +1734,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = false)
     val commentAvatarPushEnabled by remember(context) { SettingsManager.getCommentAvatarPushEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val subReplyPreviewLikesEnabled by remember(context) { SettingsManager.getSubReplyPreviewLikesEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val commentMemberDecorationsEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentMemberDecorationsEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
@@ -2415,19 +2414,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
                     checked = commentAvatarPushEnabled,
                     onCheckedChange = { enabled ->
                         scope.launch { SettingsManager.setCommentAvatarPushEnabled(context, enabled) }
-                    },
-                    iconTint = AppContentColors.secondaryText()
-                )
-            }
-        AppPreferenceDivider()
-            SettingsItemAnchor("playback.sub_reply_preview_likes_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SUB_REPLY_PREVIEW_LIKES),
-                    title = playbackSettingTitle("playback.sub_reply_preview_likes_enabled"),
-                    subtitle = "在楼中楼预览正文末尾显示点赞图标和数量，点击可点赞或取消",
-                    checked = subReplyPreviewLikesEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch { SettingsManager.setSubReplyPreviewLikesEnabled(context, enabled) }
                     },
                     iconTint = AppContentColors.secondaryText()
                 )

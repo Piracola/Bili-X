@@ -1472,7 +1472,6 @@ class MainActivity : AppCompatActivity() {
                 androidx.lifecycle.viewmodel.compose.viewModel()
             val replyTranslations: com.android.bilix.app.feature.video.viewmodel.ReplyTranslationViewModel =
                 androidx.lifecycle.viewmodel.compose.viewModel()
-            val subReplyPreviewLikesEnabled = commentDisplaySettings.subReplyPreviewLikesEnabled
             val commentIpLocationEnabled = commentDisplaySettings.commentIpLocationEnabled
             val commentSexEnabled = commentDisplaySettings.commentSexEnabled
             val detailedCommentTimeEnabled = commentDisplaySettings.detailedCommentTimeEnabled
@@ -1637,7 +1636,6 @@ class MainActivity : AppCompatActivity() {
                         LocalDensity provides effectiveDensity,
                         com.android.bilix.app.feature.video.viewmodel.LocalReplyPreviewReactions provides replyPreviewReactions,
                         com.android.bilix.app.feature.video.viewmodel.LocalReplyTranslation provides replyTranslations,
-                        com.android.bilix.app.core.ui.LocalSubReplyPreviewLikesEnabled provides subReplyPreviewLikesEnabled,
                         com.android.bilix.app.core.ui.LocalCommentIpLocationEnabled provides commentIpLocationEnabled,
                         com.android.bilix.app.core.ui.LocalCommentSexEnabled provides commentSexEnabled,
                         LocalDetailedCommentTimeEnabled provides detailedCommentTimeEnabled,

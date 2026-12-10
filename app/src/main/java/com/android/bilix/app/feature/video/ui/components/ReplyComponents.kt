@@ -1564,7 +1564,6 @@ fun ReplyItemView(
         hideSubPreview = hideSubPreview,
         lightweightMode = lightweightMode
     )
-    val previewLikesEnabled = com.android.bilix.app.core.ui.LocalSubReplyPreviewLikesEnabled.current
     val preview = rememberReplyPreviewState(item = item, enabled = showSubPreview, upMid = upMid)
     val previewReactions = com.android.bilix.app.feature.video.viewmodel.LocalReplyPreviewReactions.current
     val reaction = previewReactions?.reaction(item, preview.account)
@@ -2487,8 +2486,8 @@ fun ReplyItemView(
                                             previewReactions?.react(subReply, preview.account, true, reactionError)
                                         }
                                     }
-                                    val likeSuffix = remember(previewLikesEnabled, subLiked, subLikeCount, likeListener) {
-                                        if (!previewLikesEnabled) null else buildAnnotatedString {
+                                    val likeSuffix = remember(subLiked, subLikeCount, likeListener) {
+                                        buildAnnotatedString {
                                             append("\u00a0")
                                             withLink(LinkAnnotation.Clickable(
                                                 tag = "preview_like_${subReply.rpid}",
@@ -2501,15 +2500,13 @@ fun ReplyItemView(
                                             }
                                         }
                                     }
-                                    val likeInlineContent = if (previewLikesEnabled) {
-                                        mapOf(COMMENT_INLINE_PREVIEW_LIKE_ID to rememberInlinePreviewLikeContent(
-                                            liked = subLiked,
-                                            count = subLikeCount,
-                                            tint = previewLikeColor,
-                                            dividerColor = appearance.dividerColor,
-                                            fontSize = VideoCommentTypographyTokens.subReply,
-                                        ))
-                                    } else emptyMap()
+                                    val likeInlineContent = mapOf(COMMENT_INLINE_PREVIEW_LIKE_ID to rememberInlinePreviewLikeContent(
+                                        liked = subLiked,
+                                        count = subLikeCount,
+                                        tint = previewLikeColor,
+                                        dividerColor = appearance.dividerColor,
+                                        fontSize = VideoCommentTypographyTokens.subReply,
+                                    ))
 
                                     Box(
                                         modifier = Modifier

@@ -1051,7 +1051,6 @@ internal fun resolveSettingsSearchResults(
                 "playback.image_preview3d_page_enabled" -> listOf("图片立体翻页3D", "3D翻页")
                 "playback.comment_fraud_detection_enabled" -> listOf("发评反诈", "评论检测", "评论检查")
                 "playback.comment_avatar_push_enabled" -> listOf("头像碰撞", "头像吸附", "头像推挤", "评论动效")
-                "playback.sub_reply_preview_likes_enabled" -> listOf("评论点赞数", "回复点赞", "楼中楼点赞", "预览点赞图标")
                 "playback.comment_member_decorations_enabled" -> listOf("评论装扮", "个性装扮")
                 "playback.video_info_default_expanded" -> listOf("简介默认展开")
                 "playback.sub_reply_loaded_count_enabled" -> listOf("楼中楼已加载数量", "已加载条数")
