@@ -93723,6 +93723,7 @@ PLcom/android/bilix/app/feature/settings/SettingsEditStateKt$$ExternalSyntheticL
 PLcom/android/bilix/app/feature/settings/SettingsEditStateKt;->$r8$lambda$akveDYsJ5J_Cv0PnKLIVD898BM4(Lcom/android/bilix/app/feature/settings/SettingsEditState;Ljava/lang/Object;)Lkotlin/Unit;
 PLcom/android/bilix/app/feature/settings/SettingsEditStateKt;->rememberSettingsEditState$lambda$1$0(Lcom/android/bilix/app/feature/settings/SettingsEditState;Ljava/lang/Object;)Lkotlin/Unit;
 PLcom/android/bilix/app/feature/settings/SettingsEditStateKt;->rememberSettingsEditState(Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Lcom/android/bilix/app/feature/settings/SettingsEditState;
+PLcom/android/bilix/app/feature/settings/SettingsEntranceMotionPolicyKt;->resolveAnimationSettingsCardMotionTier(Lcom/android/bilix/app/core/ui/adaptive/MotionTier;)Lcom/android/bilix/app/core/ui/adaptive/MotionTier;
 PLcom/android/bilix/app/feature/settings/SettingsEntranceMotionPolicyKt;->shouldStartSettingsEntrance(ZZ)Z
 PLcom/android/bilix/app/feature/settings/SettingsEntryVisual;-><clinit>()V
 PLcom/android/bilix/app/feature/settings/SettingsEntryVisual;-><init>(Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/Integer;JI)V
