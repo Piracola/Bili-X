@@ -170,7 +170,6 @@ class TopTabStylePolicyTest {
 
         assertEquals(ios.searchBarHeight, material3.searchBarHeight)
         assertEquals(material3.searchBarHeight, miuix.searchBarHeight)
-        assertNotEquals(material3.unifiedPanelCornerRadius, miuix.unifiedPanelCornerRadius)
         // 2B 迁移：iOS 输入并入 MIUIX，与 miuix 呈现一致。
         assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, ios.presentation)
         assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, material3.presentation)

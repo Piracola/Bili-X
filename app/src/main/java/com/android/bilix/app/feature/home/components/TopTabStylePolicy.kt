@@ -31,7 +31,6 @@ data class HomeTopPresetStyle(
     val actions: HomeTopActionStyle
 ) {
     val useUnifiedPanel: Boolean get() = panel.useUnified
-    val showUnifiedPanelDivider: Boolean get() = panel.showDivider
     val searchBarHeight: Dp get() = search.barHeight
     val searchRevealDeadZone: Dp get() = search.revealDeadZone
     val searchRowHorizontalPadding: Dp get() = search.rowHorizontalPadding
@@ -39,11 +38,8 @@ data class HomeTopPresetStyle(
     val searchContentHorizontalPadding: Dp get() = search.content.horizontalPadding
     val searchIconTextGap: Dp get() = search.content.iconTextGap
     val edgeControlGap: Dp get() = spacing.edgeControlGap
-    val unifiedPanelHorizontalPadding: Dp get() = panel.horizontalPadding
     val unifiedPanelInnerPadding: Dp get() = panel.innerPadding
-    val unifiedPanelCornerRadius: Dp get() = panel.cornerRadius
     val reservedContentBottomGap: Dp get() = panel.reservedContentBottomGap
-    val embeddedTabHorizontalPadding: Dp get() = spacing.embeddedTabHorizontalPadding
     val tabHorizontalPaddingDocked: Dp get() = tabs.horizontalPadding.docked
     val tabHorizontalPaddingFloating: Dp get() = tabs.horizontalPadding.floating
     val searchToTabsSpacing: Dp get() = spacing.searchToTabs
@@ -76,16 +72,12 @@ data class HomeTopSearchContentStyle(
 
 data class HomeTopPanelStyle(
     val useUnified: Boolean,
-    val showDivider: Boolean,
-    val horizontalPadding: Dp,
     val innerPadding: Dp,
-    val cornerRadius: Dp,
     val reservedContentBottomGap: Dp
 )
 
 data class HomeTopSpacingStyle(
     val edgeControlGap: Dp,
-    val embeddedTabHorizontalPadding: Dp,
     /** Vertical gap between search row and top tab dock. */
     val searchToTabs: Dp,
     /**
@@ -149,16 +141,11 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    showDivider = false,
-                    horizontalPadding = 0.dp,
                     innerPadding = 6.dp,
-                    cornerRadius = 32.dp,
                     reservedContentBottomGap = 5.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 6.dp,
-                    // Align the category strip with the avatar/search/settings row.
-                    embeddedTabHorizontalPadding = 14.dp,
                     searchToTabs = 6.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 0.dp,
@@ -210,16 +197,11 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    showDivider = false,
-                    horizontalPadding = 0.dp,
                     innerPadding = 9.dp,
-                    cornerRadius = 18.dp,
                     reservedContentBottomGap = 12.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 7.dp,
-                    // Align the category strip with the avatar/search/settings row.
-                    embeddedTabHorizontalPadding = 14.dp,
                     searchToTabs = 6.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
@@ -269,16 +251,11 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    showDivider = true,
-                    horizontalPadding = 0.dp,
                     innerPadding = 10.dp,
-                    cornerRadius = 0.dp,
                     reservedContentBottomGap = 0.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 8.dp,
-                    // Align the category strip with the avatar/search/settings row.
-                    embeddedTabHorizontalPadding = 16.dp,
                     searchToTabs = 6.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,

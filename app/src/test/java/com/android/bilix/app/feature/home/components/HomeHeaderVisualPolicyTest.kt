@@ -165,57 +165,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `wide top chrome keeps structured liquid glass to match bottom bar renderer`() {
-        assertFalse(
-            resolveHomeTopWideChromePreferFlatGlass(
-                HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP
-            )
-        )
-        assertFalse(
-            resolveHomeTopWideChromePreferFlatGlass(
-                HomeTopChromeRenderMode.LIQUID_GLASS_HAZE
-            )
-        )
-        assertTrue(
-            resolveHomeTopWideChromePreferFlatGlass(
-                HomeTopChromeRenderMode.BLUR
-            )
-        )
-    }
-
-    @Test
-    fun `unified top panel adds a readability scrim over liquid glass`() {
-        val liquidDark = resolveHomeTopUnifiedPanelReadabilityColor(
-            isLightMode = false,
-            renderMode = HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP
-        )
-        val blurLight = resolveHomeTopUnifiedPanelReadabilityColor(
-            isLightMode = true,
-            renderMode = HomeTopChromeRenderMode.BLUR
-        )
-
-        assertTrue(liquidDark.alpha > 0f)
-        assertTrue(blurLight.alpha > 0f)
-        assertTrue(liquidDark.red < 0.1f)
-        assertTrue(blurLight.red > 0.9f)
-    }
-
-    @Test
-    fun `liquid glass unified top panel does not draw a center divider`() {
-        assertEquals(
-            0f,
-            resolveHomeTopUnifiedPanelDividerAlpha(HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP),
-            0.0001f
-        )
-        assertEquals(
-            0f,
-            resolveHomeTopUnifiedPanelDividerAlpha(HomeTopChromeRenderMode.LIQUID_GLASS_HAZE),
-            0.0001f
-        )
-        assertTrue(resolveHomeTopUnifiedPanelDividerAlpha(HomeTopChromeRenderMode.BLUR) > 0f)
-    }
-
-    @Test
     fun `compact controls keep structured glass treatment`() {
         assertEquals(
             HomeTopChromeSurfaceTreatment.STRUCTURED_GLASS,
@@ -391,53 +340,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `miuix unified search keeps blur and liquid glass render modes`() {
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopSearchChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.MD3,
-                useUnifiedPanel = true,
-                androidNativeVariant = AndroidNativeVariant.MIUIX
-            )
-        )
-        assertEquals(
-            HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
-            resolveHomeTopSearchChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
-                uiPreset = UiPreset.MD3,
-                useUnifiedPanel = true,
-                androidNativeVariant = AndroidNativeVariant.MIUIX
-            )
-        )
-    }
-
-    @Test
-    fun `miuix unified top tabs keep their local glass render mode and surface`() {
-        val tabColor = Color.White.copy(alpha = 0.42f)
-
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopUnifiedTabChromeRenderMode(
-                localTabChromeRenderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.MD3,
-                androidNativeVariant = AndroidNativeVariant.MIUIX,
-                useUnifiedLiquidChrome = false
-            )
-        )
-        assertEquals(
-            tabColor.copy(alpha = 0.5f),
-            resolveHomeTopUnifiedTabSurfaceColor(
-                tabContainerColor = tabColor,
-                tabOverlayAlpha = 0.5f,
-                uiPreset = UiPreset.MD3,
-                androidNativeVariant = AndroidNativeVariant.MIUIX,
-                useUnifiedLiquidChrome = false
-            )
-        )
-    }
-
-    @Test
     fun `unified top tabs keep blur area for all presets`() {
         assertEquals(
             HomeTopChromeRenderMode.BLUR,
@@ -461,34 +363,6 @@ class HomeHeaderVisualPolicyTest {
                 renderMode = HomeTopChromeRenderMode.BLUR,
                 uiPreset = UiPreset.MD3,
                 androidNativeVariant = AndroidNativeVariant.MIUIX
-            )
-        )
-    }
-
-    @Test
-    fun `unified top tab blur surface keeps visible backdrop fill`() {
-        val tabColor = Color.Black.copy(alpha = 0.38f)
-
-        assertEquals(
-            tabColor.copy(alpha = 0.38f),
-            resolveHomeTopUnifiedTabSurfaceColor(
-                tabContainerColor = tabColor,
-                tabOverlayAlpha = 0.38f,
-                uiPreset = UiPreset.IOS,
-                androidNativeVariant = AndroidNativeVariant.MATERIAL3,
-                useUnifiedLiquidChrome = false,
-                tabChromeRenderMode = HomeTopChromeRenderMode.BLUR
-            )
-        )
-        assertEquals(
-            Color.Transparent,
-            resolveHomeTopUnifiedTabSurfaceColor(
-                tabContainerColor = tabColor,
-                tabOverlayAlpha = 0.38f,
-                uiPreset = UiPreset.IOS,
-                androidNativeVariant = AndroidNativeVariant.MATERIAL3,
-                useUnifiedLiquidChrome = false,
-                tabChromeRenderMode = HomeTopChromeRenderMode.PLAIN
             )
         )
     }
@@ -584,11 +458,7 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `integrated collapsed ios header removes floating panel corner radius and shrinks padding`() {
-        assertEquals(
-            0.dp,
-            resolveHomeTopUnifiedPanelCornerRadius(collapsedIntoStatusBar = true)
-        )
+    fun `integrated collapsed ios header shrinks unified panel inner padding`() {
         assertEquals(
             2.dp,
             resolveHomeTopUnifiedPanelInnerPadding(collapsedIntoStatusBar = true)
@@ -898,15 +768,7 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `ios unified home header keeps outer panel transparent while inner controls own blur`() {
-        assertEquals(
-            HomeTopChromeRenderMode.PLAIN,
-            resolveHomeTopPanelChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.IOS,
-                useUnifiedPanel = true
-            )
-        )
+    fun `ios unified home header keeps continuous slab blur mode`() {
         assertEquals(
             HomeTopChromeRenderMode.BLUR,
             resolveHomeTopContinuousSlabRenderMode(
@@ -917,17 +779,8 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `ios unified home header keeps search blur when blur is enabled`() {
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopSearchChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.IOS,
-                useUnifiedPanel = true
-            )
-        )
+    fun `ios unified home header keeps a translucent unified search surface`() {
         assertTrue(resolveHomeTopUnifiedSearchContainerColor(isLightMode = true).alpha < 0.4f)
-        assertTrue(resolveHomeTopUnifiedSearchBorderColor(isLightMode = true).alpha < 0.25f)
     }
 
     @Test
@@ -952,15 +805,9 @@ class HomeHeaderVisualPolicyTest {
             isLightMode = false,
             renderMode = HomeTopChromeRenderMode.BLUR
         )
-        val lightPlainBorder = resolveHomeTopUnifiedSearchBorderColor(
-            isLightMode = true,
-            renderMode = HomeTopChromeRenderMode.PLAIN
-        )
-
         assertEquals(Color.Black.red, darkPlain.red)
         assertTrue(darkPlain.alpha >= 0.40f)
         assertTrue(darkPlain.alpha > darkBlur.alpha)
-        assertTrue(lightPlainBorder.alpha > 0f)
     }
 
     @Test
@@ -1017,36 +864,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `md3 unified home header uses flat edge-to-edge panel`() {
-        assertEquals(
-            0.dp,
-            resolveHomeTopUnifiedPanelCornerRadius(
-                uiPreset = UiPreset.MD3,
-                collapsedIntoStatusBar = false
-            )
-        )
-        assertEquals(
-            0.dp,
-            resolveHomeTopUnifiedPanelCornerRadius(
-                uiPreset = UiPreset.MD3,
-                collapsedIntoStatusBar = true
-            )
-        )
-    }
-
-    @Test
-    fun `md3 unified home header also keeps search blur on the search pill`() {
-        assertEquals(
-            HomeTopChromeRenderMode.BLUR,
-            resolveHomeTopSearchChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.BLUR,
-                uiPreset = UiPreset.MD3,
-                useUnifiedPanel = true
-            )
-        )
-    }
-
-    @Test
     fun `miuix top chrome follows global liquid glass when enabled`() {
         assertEquals(
             TopTabMaterialMode.LIQUID_GLASS,
@@ -1055,18 +872,6 @@ class HomeHeaderVisualPolicyTest {
                 isBottomBarBlurEnabled = true,
                 isLiquidGlassEnabled = true,
                 androidNativeVariant = AndroidNativeVariant.MIUIX
-            )
-        )
-    }
-
-    @Test
-    fun `unified home header keeps liquid search chrome when top shell uses liquid glass`() {
-        assertEquals(
-            HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
-            resolveHomeTopSearchChromeRenderMode(
-                renderMode = HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
-                uiPreset = UiPreset.MD3,
-                useUnifiedPanel = true
             )
         )
     }
@@ -1393,35 +1198,6 @@ class HomeHeaderVisualPolicyTest {
                 topTabMaterialMode = TopTabMaterialMode.BLUR,
                 isScrolling = false,
                 isTransitionRunning = false
-            )
-        )
-    }
-
-    @Test
-    fun `embedded top tabs do not duplicate the unified header haze pass`() {
-        assertFalse(
-            shouldEnableTopTabSecondaryBlur(
-                hasHeaderBlur = true,
-                topTabMaterialMode = TopTabMaterialMode.BLUR,
-                isScrolling = false,
-                isTransitionRunning = false,
-                isEmbeddedInUnifiedPanel = true
-            )
-        )
-        assertFalse(
-            shouldApplyHomeTopTabDockHaze(
-                embeddedInUnifiedPanel = true,
-                continuousSlabRenderMode = HomeTopChromeRenderMode.BLUR,
-            )
-        )
-    }
-
-    @Test
-    fun `top tab dock keeps its own haze without a parent blur slab`() {
-        assertTrue(
-            shouldApplyHomeTopTabDockHaze(
-                embeddedInUnifiedPanel = false,
-                continuousSlabRenderMode = HomeTopChromeRenderMode.PLAIN,
             )
         )
     }
