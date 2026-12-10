@@ -54,12 +54,11 @@ class SettingsDiscoveryPolicyTest {
             ),
         )
         assertEquals(
-            "渐弱 20s · 响度均衡 · 自动连播",
+            "渐弱 20s · 响度均衡",
             resolvePlaybackCategoryHighlightSubtitle(
                 sleepFadeEnabled = true,
                 sleepFadeDurationSec = 20,
                 loudnessEnabled = true,
-                autoPlayEnabled = true,
                 fallbackSubtitle = "默认副标题",
             ),
         )
@@ -69,7 +68,6 @@ class SettingsDiscoveryPolicyTest {
                 sleepFadeEnabled = false,
                 sleepFadeDurationSec = 12,
                 loudnessEnabled = false,
-                autoPlayEnabled = false,
                 fallbackSubtitle = "默认副标题",
             ),
         )
@@ -121,7 +119,6 @@ class SettingsDiscoveryPolicyTest {
         )
 
         val playbackDiff = collectCustomizedPlaybackSettings(
-            autoPlayEnabled = true,
             bgPlayEnabled = false,
             loudnessEnabled = true,
             sleepFadeEnabled = true,
@@ -129,7 +126,7 @@ class SettingsDiscoveryPolicyTest {
             longPressSpeedLockEnabled = false,
             twoFingerVerticalSpeedEnabled = true,
         )
-        assertEquals(4, playbackDiff.size)
+        assertEquals(3, playbackDiff.size)
         assertTrue(playbackDiff.any { it.title == "定时渐弱淡出时长" && it.currentValue == "25 秒" })
     }
 }

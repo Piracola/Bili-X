@@ -20,7 +20,6 @@ class PlaybackCoordinatorTest {
 
         val action = coordinator.resolvePlaybackEnded(
             behavior = PlaybackCompletionBehavior.PLAY_IN_ORDER,
-            autoPlayEnabled = false,
             isExternalPlaylist = true,
             externalPlaylistAutoContinueEnabled = true,
             hasNextPage = true,

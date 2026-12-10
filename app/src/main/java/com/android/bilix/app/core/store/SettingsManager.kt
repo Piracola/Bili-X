@@ -1289,7 +1289,6 @@ object SettingsManager {
     private val KEY_END_SCREEN_NEXT_PROMPT_MODE = intPreferencesKey("end_screen_next_prompt_mode")
     private val KEY_COMPLETION_KEEPSAKE_PROMPT_ENABLED =
         booleanPreferencesKey("completion_keepsake_prompt_enabled")
-    private val KEY_AUTO_PLAY = booleanPreferencesKey("auto_play")
     private val KEY_PLAYBACK_COMPLETION_BEHAVIOR = intPreferencesKey("playback_completion_behavior")
     private val KEY_HW_DECODE = booleanPreferencesKey("hw_decode")
     private val KEY_THEME_MODE = intPreferencesKey("theme_mode_v2")
@@ -2274,22 +2273,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_COMPLETION_KEEPSAKE_PROMPT_ENABLED] = enabled
         }
-    }
-
-    fun getAutoPlay(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUTO_PLAY] ?: true }
-
-    suspend fun setAutoPlay(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_PLAY] = value }
-        // 同步到 SharedPreferences，供同步读取使用
-        context.getSharedPreferences("auto_play_cache", Context.MODE_PRIVATE)
-            .edit().putBoolean("auto_play_enabled", value).apply()
-    }
-    
-    // 同步读取自动播放设置（用于 VideoPlaybackViewModel）
-    fun getAutoPlaySync(context: Context): Boolean {
-        return context.getSharedPreferences("auto_play_cache", Context.MODE_PRIVATE)
-            .getBoolean("auto_play_enabled", true)  // 默认开启
     }
 
     fun getExternalPlaylistAutoContinue(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -9591,7 +9574,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 KEY_COMPLETION_KEEPSAKE_PROMPT_ENABLED,
                 SettingsShareSection.PLAYBACK,
             ),
-            BooleanShareablePreferenceDefinition(KEY_AUTO_PLAY, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_RESILIENT_VIDEO_BUFFER, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_WEAK_NETWORK_DEGRADE_PROMPT_ENABLED, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_PLAYBACK_COMPLETION_BEHAVIOR, SettingsShareSection.PLAYBACK),

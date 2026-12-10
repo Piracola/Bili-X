@@ -55,7 +55,6 @@
       "click_to_play": true,
       "stop_playback_on_exit": true,
       "hw_decode": true,
-      "auto_play": false,
       "playback_completion_behavior": 1,
       "default_playback_speed": 1.0,
       "remember_last_playback_speed": false,

@@ -112,7 +112,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "playback.audio_spectrum_enabled" to "听视频时让封面背景光晕随声音变化；无需录音权限",
     "playback.auto_enter_fullscreen" to "视频开始播放后自动切到全屏",
     "playback.auto_highest_quality_enabled" to "自动选择账号和设备支持的最高画质；关闭后按下方的无线网络和移动网络默认画质播放",
-    "playback.auto_play_enabled" to "“自动”策略下控制当前视频下一 P；非外部列表播放时，也控制视频合集续播",
     "playback.resilient_video_buffer" to "增加视频预缓冲以应对网络波动，可能消耗更多流量；新播放器生效",
     "playback.weak_network_degrade_prompt_enabled" to "连续卡顿或长时间缓冲时提示切换画质，并按 Wi-Fi 与移动网络分别学习灵敏度",
     "playback.auto_skip_op_ed" to "番剧提供跳过区间时，播放中自动跳过片头和片尾；保留完整片头片尾播放",

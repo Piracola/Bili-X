@@ -198,8 +198,6 @@ internal fun PlaybackSceneRecipesSection(
 
     val scope = rememberCoroutineScope()
     val haptics = rememberAppHapticFeedback(AppHapticScene.CONTROLS)
-    val autoPlayEnabled by remember(context) { SettingsManager.getAutoPlay(context) }
-        .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.getAutoPlaySync(context) })
     val bgPlayEnabled by remember(context) { SettingsManager.getBackgroundPlaybackEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.getBackgroundPlaybackEnabledSync(context) })
     val loudnessEnabled by remember(context) { SettingsManager.getLoudnessNormalizationEnabled(context) }
@@ -213,7 +211,6 @@ internal fun PlaybackSceneRecipesSection(
     val twoFingerVerticalSpeedEnabled by remember(context) { SettingsManager.getTwoFingerVerticalSpeedEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val customizedItems = remember(
-        autoPlayEnabled,
         bgPlayEnabled,
         loudnessEnabled,
         sleepFadeEnabled,
@@ -222,7 +219,6 @@ internal fun PlaybackSceneRecipesSection(
         twoFingerVerticalSpeedEnabled,
     ) {
         collectCustomizedPlaybackSettings(
-            autoPlayEnabled = autoPlayEnabled,
             bgPlayEnabled = bgPlayEnabled,
             loudnessEnabled = loudnessEnabled,
             sleepFadeEnabled = sleepFadeEnabled,
@@ -262,7 +258,6 @@ internal fun PlaybackSceneRecipesSection(
                         scope.launch {
                             when (recipe) {
                                 PlaybackSceneRecipe.BINGE_IMMERSIVE -> {
-                                    SettingsManager.setAutoPlay(context, true)
                                     SettingsManager.setVideoAmbientEnabled(context, true)
                                 }
                                 PlaybackSceneRecipe.LATE_NIGHT_PODCAST -> {
@@ -273,7 +268,6 @@ internal fun PlaybackSceneRecipesSection(
                                     SettingsManager.setSleepTimerFadeDurationSec(context, 20)
                                 }
                                 PlaybackSceneRecipe.SPEED_RUNNER -> {
-                                    SettingsManager.setAutoPlay(context, true)
                                     SettingsManager.setLongPressSpeedLockEnabled(context, true)
                                     SettingsManager.setTwoFingerVerticalSpeedEnabled(context, true)
                                 }

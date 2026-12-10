@@ -530,9 +530,6 @@ fun PortraitVideoPager(
     val danmakuAllowSpecial = danmakuSettings.allowSpecial
     val danmakuBlockRules = danmakuSettings.blockRules
     val danmakuSmartOcclusion = danmakuSettings.smartOcclusion
-    val autoPlayEnabled by remember(context) {
-        SettingsManager.getAutoPlay(context)
-    }.collectAsStateWithLifecycle(initialValue = true)
     val externalPlaylistAutoContinueEnabled by remember(context) {
         SettingsManager.getExternalPlaylistAutoContinue(context)
     }.collectAsStateWithLifecycle(initialValue = true)
@@ -1710,7 +1707,7 @@ fun PortraitVideoPager(
     }
 
     DisposableEffect(
-        exoPlayer, pagerState, autoPlayEnabled, externalPlaylistAutoContinueEnabled,
+        exoPlayer, pagerState, externalPlaylistAutoContinueEnabled,
         playbackCompletionBehavior, isPortraitPlaybackAllowed, portraitSelectedQuality,
     ) {
         val listener = object : Player.Listener {
@@ -1752,7 +1749,6 @@ fun PortraitVideoPager(
                 }
                 val action = resolvePlaybackEndAction(
                     behavior = playbackCompletionBehavior,
-                    autoPlayEnabled = autoPlayEnabled,
                     isExternalPlaylist = isExternalPlaylist,
                     externalPlaylistAutoContinueEnabled = externalPlaylistAutoContinueEnabled,
                     hasNextPage = hasNextPage,

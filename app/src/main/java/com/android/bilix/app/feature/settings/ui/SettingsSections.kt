@@ -252,13 +252,6 @@ internal fun SettingsRootCategoryListSection(
             com.android.bilix.app.core.store.SettingsManager.getLoudnessNormalizationEnabledSync(context)
         }
     )
-    val autoPlayEnabled by remember(context) {
-        com.android.bilix.app.core.store.SettingsManager.getAutoPlay(context)
-    }.collectAsStateWithLifecycle(
-        initialValue = remember(context) {
-            com.android.bilix.app.core.store.SettingsManager.getAutoPlaySync(context)
-        }
-    )
     val dynamicColorEnabled by remember(context) {
         com.android.bilix.app.core.store.SettingsManager.getDynamicColor(context)
     }.collectAsStateWithLifecycle(initialValue = true)
@@ -294,7 +287,6 @@ internal fun SettingsRootCategoryListSection(
                         sleepFadeEnabled = sleepFadeEnabled,
                         sleepFadeDurationSec = sleepFadeDurationSec,
                         loudnessEnabled = loudnessEnabled,
-                        autoPlayEnabled = autoPlayEnabled,
                         fallbackSubtitle = defaultSubtitle,
                     )
                     else -> defaultSubtitle

@@ -137,13 +137,11 @@ internal fun resolvePlaybackCategoryHighlightSubtitle(
     sleepFadeEnabled: Boolean,
     sleepFadeDurationSec: Int,
     loudnessEnabled: Boolean,
-    autoPlayEnabled: Boolean,
     fallbackSubtitle: String,
 ): String {
     val tags = buildList {
         if (sleepFadeEnabled) add("渐弱 ${sleepFadeDurationSec}s")
         if (loudnessEnabled) add("响度均衡")
-        if (autoPlayEnabled) add("自动连播")
     }
     return if (tags.isEmpty()) fallbackSubtitle else tags.joinToString(" · ")
 }
@@ -184,7 +182,6 @@ internal fun collectCustomizedAppearanceSettings(
 }
 
 internal fun collectCustomizedPlaybackSettings(
-    autoPlayEnabled: Boolean,
     bgPlayEnabled: Boolean,
     loudnessEnabled: Boolean,
     sleepFadeEnabled: Boolean,
@@ -192,7 +189,6 @@ internal fun collectCustomizedPlaybackSettings(
     longPressSpeedLockEnabled: Boolean,
     twoFingerVerticalSpeedEnabled: Boolean,
 ): List<CustomizedSettingSummary> = buildList {
-    if (autoPlayEnabled) add(CustomizedSettingSummary("自动连播", "已开启", "已关闭"))
     if (bgPlayEnabled) add(CustomizedSettingSummary("后台播放", "已开启", "已关闭"))
     if (loudnessEnabled) add(CustomizedSettingSummary("响度均衡", "已开启", "已关闭"))
     if (!sleepFadeEnabled) {

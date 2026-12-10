@@ -89,7 +89,6 @@ internal val playbackSettingDirectory = listOf(
         { context -> com.android.bilix.app.core.store.SettingsManager.getCompletionKeepsakePromptEnabled(context).map { if (it) "开启" else "关闭" } },
         aliases = listOf("完结短评", "完结撒花", "播完弹窗", "合集完结", "追番完结"),
     ),
-    PlaybackSettingItem("playback.auto_play_enabled", "分 P 和合集续播", SettingsRootCategory.PLAYBACK_QUALITY, SettingsSearchFocusIds.PLAYBACK_INTERACTION, { context -> com.android.bilix.app.core.store.SettingsManager .getAutoPlay(context).map { if (it) "开启" else "关闭" } }),
     PlaybackSettingItem("playback.external_playlist_auto_continue_enabled", "播放列表续播", SettingsRootCategory.PLAYBACK_QUALITY, SettingsSearchFocusIds.PLAYBACK_INTERACTION, { context -> com.android.bilix.app.core.store.SettingsManager .getExternalPlaylistAutoContinue(context).map { if (it) "开启" else "关闭" } }),
     PlaybackSettingItem("playback.space_collection_continue_to_uploads_enabled", "合集播完后继续播放 UP 主投稿", SettingsRootCategory.PLAYBACK_QUALITY, SettingsSearchFocusIds.PLAYBACK_INTERACTION, { context -> com.android.bilix.app.core.store.SettingsManager .getSpaceCollectionContinueToUploads(context).map { if (it) "开启" else "关闭" } }, aliases = listOf("合集结束继续播", "UP主投稿续播", "UP主列表")),
     PlaybackSettingItem("playback.danmaku_tap_interaction_enabled", "点击弹幕操作", SettingsRootCategory.COMMENTS_CONTENT, SettingsSearchFocusIds.PLAYBACK_COMMENTS, { context -> com.android.bilix.app.core.store.SettingsManager.getDanmakuTapInteractionEnabled(context).map { if (it) "开启" else "关闭" } }, aliases = listOf("弹幕快捷操作", "关闭弹幕点击")),

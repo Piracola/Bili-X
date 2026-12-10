@@ -1681,8 +1681,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = true)
     val hideInteractiveCommandDanmaku by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDanmakuHideInteractiveCommands(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    // 自动播放下一个
-    val autoPlayEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getAutoPlay(context) }.collectAsStateWithLifecycle(initialValue = true)
     val showDetailRelatedVideos by remember(context) { SettingsManager.getShowDetailRelatedVideos(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val endScreenNextPromptMode by remember(context) {
@@ -1916,7 +1914,7 @@ private fun PlaybackInteractionSettingsSection(
             SettingsSingleChoicePreference(
                 icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYBACK_COMPLETION),
                 title = settingItemTitle("playback.playback_completion_behavior"),
-                subtitle = "选择播完后行为；选“自动”时按下方两个续播开关决定是否继续播放",
+                subtitle = "选择播完后行为；选“自动”时按下方续播开关决定是否继续播放",
                 options = playbackOrderOptions,
                 selectedValue = playbackCompletionBehavior,
                 onSelectionChange = { behavior ->
@@ -1925,27 +1923,6 @@ private fun PlaybackInteractionSettingsSection(
                             .setPlaybackCompletionBehavior(context, behavior)
                     }
                 }
-            )
-        }
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.auto_play_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_PLAY_NEXT),
-                title = playbackSettingTitle("playback.auto_play_enabled"),
-                subtitle = if (autoContinueControlsEnabled) {
-                    "“自动”策略下控制当前视频下一 P；非外部列表播放时，也控制视频合集续播"
-                } else {
-                    "仅在“播完后操作”设为“自动”时生效"
-                },
-                checked = autoPlayEnabled,
-                enabled = autoContinueControlsEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setAutoPlay(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
             )
         }
         AppPreferenceDivider()

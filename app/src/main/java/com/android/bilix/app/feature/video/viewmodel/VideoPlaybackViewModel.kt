@@ -2798,10 +2798,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                     return
                 }
                 
-                // 检查自动播放设置 - 使用 SettingsManager 同步读取
                 val context = appContext ?: return
-                val autoPlayEnabled = com.android.bilix.app.core.store.SettingsManager
-                    .getAutoPlaySync(context)
                 val externalPlaylistAutoContinueEnabled =
                     com.android.bilix.app.core.store.SettingsManager
                         .getExternalPlaylistAutoContinueSync(context)
@@ -2831,7 +2828,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 } != null
                 val action = playbackCoordinator.resolvePlaybackEnded(
                     behavior = behavior,
-                    autoPlayEnabled = autoPlayEnabled,
                     isExternalPlaylist = PlaylistManager.isExternalPlaylist.value,
                     externalPlaylistAutoContinueEnabled = externalPlaylistAutoContinueEnabled,
                     hasNextPage = hasNextPage,

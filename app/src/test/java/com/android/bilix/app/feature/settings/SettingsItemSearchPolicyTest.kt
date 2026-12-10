@@ -82,7 +82,6 @@ class SettingsItemSearchPolicyTest {
     fun autoplayKeepsMultipleOptionsOnTheSamePage() {
         val results = resolveSettingsSearchResults("自动播放", Int.MAX_VALUE)
         assertTrue(results.any { it.settingId == "playback.click_to_play_enabled" })
-        assertTrue(results.any { it.settingId == "playback.auto_play_enabled" })
         assertEquals(results.size, results.map { it.settingId }.toSet().size)
     }
 
