@@ -71085,7 +71085,6 @@ PLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarLiquidGlassPreset(
 PLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarScrollCompactEnabled()Z
 PLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarSearchAutoExpandMode()Lcom/android/bilix/app/core/store/BottomBarSearchAutoExpandMode;
 PLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarSearchLayoutMode()Lcom/android/bilix/app/core/store/BottomBarSearchLayoutMode;
-PLcom/android/bilix/app/core/store/HomeSettings;->getCardAnimationEnabled()Z
 PLcom/android/bilix/app/core/store/HomeSettings;->getCardRemovalDissolveMode()Lcom/android/bilix/app/core/store/CardRemovalDissolveMode;
 PLcom/android/bilix/app/core/store/HomeSettings;->getCardTransitionEnabled()Z
 PLcom/android/bilix/app/core/store/HomeSettings;->getCardTransitionMethod()Lcom/android/bilix/app/core/store/CardTransitionMethod;
@@ -71564,14 +71563,6 @@ PLcom/android/bilix/app/core/store/SettingsManager$getBottomBarSearchLayoutMode$
 PLcom/android/bilix/app/core/store/SettingsManager$getBottomBarSearchLayoutMode$$inlined$map$1$2;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/store/SettingsManager$getBottomBarSearchLayoutMode$$inlined$map$1;-><init>(Lkotlinx/coroutines/flow/Flow;)V
 PLcom/android/bilix/app/core/store/SettingsManager$getBottomBarSearchLayoutMode$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1;Lkotlin/coroutines/Continuation;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$2$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$2;Lkotlin/coroutines/Continuation;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$2$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$2;-><init>(Lkotlinx/coroutines/flow/FlowCollector;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1$2;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1;-><init>(Lkotlinx/coroutines/flow/Flow;)V
-PLcom/android/bilix/app/core/store/SettingsManager$getCardAnimationEnabled$$inlined$map$1;->collect(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/store/SettingsManager$getCardTransitionEnabled$$inlined$map$1$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getCardTransitionEnabled$$inlined$map$1;Lkotlin/coroutines/Continuation;)V
 PLcom/android/bilix/app/core/store/SettingsManager$getCardTransitionEnabled$$inlined$map$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 PLcom/android/bilix/app/core/store/SettingsManager$getCardTransitionEnabled$$inlined$map$1$2$1;-><init>(Lcom/android/bilix/app/core/store/SettingsManager$getCardTransitionEnabled$$inlined$map$1$2;Lkotlin/coroutines/Continuation;)V
@@ -72559,7 +72550,6 @@ PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BOTTOM_BAR_SE
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BOTTOM_BAR_SEARCH_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_BOTTOM_PROGRESS_BEHAVIOR$p()Landroidx/datastore/preferences/core/Preferences$Key;
-PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_CARD_ANIMATION_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_CARD_TRANSITION_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_CHAPTER_DISPLAY_MODE$p()Landroidx/datastore/preferences/core/Preferences$Key;
 PLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_COLLECTION_SORT_PREFERENCES$p()Landroidx/datastore/preferences/core/Preferences$Key;
@@ -72732,7 +72722,6 @@ PLcom/android/bilix/app/core/store/SettingsManager;->getBottomBarSearchAutoExpan
 PLcom/android/bilix/app/core/store/SettingsManager;->getBottomBarSearchEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getBottomBarSearchLayoutMode(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getCachedLaunchToPortraitFeedOnStartup(Landroid/content/Context;)Ljava/lang/Boolean;
-PLcom/android/bilix/app/core/store/SettingsManager;->getCardAnimationEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getCardTransitionEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 PLcom/android/bilix/app/core/store/SettingsManager;->getClickToPlaySync(Landroid/content/Context;)Z
 PLcom/android/bilix/app/core/store/SettingsManager;->getCollectionSortMode(Landroid/content/Context;J)Lkotlinx/coroutines/flow/Flow;
@@ -85042,7 +85031,6 @@ PLcom/android/bilix/app/feature/home/HomePagerSyncEffectsKt;->access$HomePagerSy
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><clinit>()V
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><init>(ZZZZZZZZI)V
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getBottomBarBlurEnabled()Z
-PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getCardAnimationEnabled()Z
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getCardTransitionEnabled()Z
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getHeaderBlurEnabled()Z
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getHomeSearchLiquidGlassEnabled()Z
@@ -85050,8 +85038,6 @@ PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getPreloadAheadCoun
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getTopBarLiquidGlassEnabled()Z
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->isAnyLiquidGlassEnabled()Z
 PLcom/android/bilix/app/feature/home/HomePerformanceConfig;->isDataSaverActive()Z
-PLcom/android/bilix/app/feature/home/HomePerformancePolicyKt;->resolveHomePerformanceConfig$default(ZZZZZZZZZZZIILjava/lang/Object;)Lcom/android/bilix/app/feature/home/HomePerformanceConfig;
-PLcom/android/bilix/app/feature/home/HomePerformancePolicyKt;->resolveHomePerformanceConfig(ZZZZZZZZZZZI)Lcom/android/bilix/app/feature/home/HomePerformanceConfig;
 PLcom/android/bilix/app/feature/home/HomePerformancePolicyKt;->resolveHomePreloadAheadCount(ZI)I
 PLcom/android/bilix/app/feature/home/HomePullRefreshMotionKt$rememberHomePullContentOffset$1$1;-><init>(ZLcom/android/bilix/app/core/ui/AppPullRefreshIndicatorStyle;Landroidx/compose/animation/core/Animatable;Lcom/android/bilix/app/core/store/ScrollFeedbackPreset;Landroidx/compose/material3/pulltorefresh/PullToRefreshState;ZLcom/android/bilix/app/core/ui/AppPullRefreshMotionStyle;ZLkotlin/coroutines/Continuation;)V
 PLcom/android/bilix/app/feature/home/HomePullRefreshMotionKt$rememberHomePullContentOffset$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
@@ -92996,7 +92982,6 @@ PLcom/android/bilix/app/feature/settings/BaseSettings;->getBottomBarLabelMode()I
 PLcom/android/bilix/app/feature/settings/BaseSettings;->getBottomBarSearchAutoExpandMode()Lcom/android/bilix/app/core/store/BottomBarSearchAutoExpandMode;
 PLcom/android/bilix/app/feature/settings/BaseSettings;->getBottomBarSearchEnabled()Z
 PLcom/android/bilix/app/feature/settings/BaseSettings;->getBottomBarSearchLayoutMode()Lcom/android/bilix/app/core/store/BottomBarSearchLayoutMode;
-PLcom/android/bilix/app/feature/settings/BaseSettings;->getCardAnimationEnabled()Z
 PLcom/android/bilix/app/feature/settings/BaseSettings;->getCardTransitionEnabled()Z
 PLcom/android/bilix/app/feature/settings/BaseSettings;->getColorContrast()Lcom/materialkolor/Contrast;
 PLcom/android/bilix/app/feature/settings/BaseSettings;->getColorSpec()Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;
@@ -93350,7 +93335,6 @@ PLcom/android/bilix/app/feature/settings/ExtraSettings;->getBottomBarLabelMode()
 PLcom/android/bilix/app/feature/settings/ExtraSettings;->getBottomBarSearchAutoExpandMode()Lcom/android/bilix/app/core/store/BottomBarSearchAutoExpandMode;
 PLcom/android/bilix/app/feature/settings/ExtraSettings;->getBottomBarSearchEnabled()Z
 PLcom/android/bilix/app/feature/settings/ExtraSettings;->getBottomBarSearchLayoutMode()Lcom/android/bilix/app/core/store/BottomBarSearchLayoutMode;
-PLcom/android/bilix/app/feature/settings/ExtraSettings;->getCardAnimationEnabled()Z
 PLcom/android/bilix/app/feature/settings/ExtraSettings;->getCardTransitionEnabled()Z
 PLcom/android/bilix/app/feature/settings/ExtraSettings;->getDisplayMode()I
 PLcom/android/bilix/app/feature/settings/ExtraSettings;->getGestureSensitivity()F
@@ -93739,7 +93723,6 @@ PLcom/android/bilix/app/feature/settings/SettingsEditStateKt$$ExternalSyntheticL
 PLcom/android/bilix/app/feature/settings/SettingsEditStateKt;->$r8$lambda$akveDYsJ5J_Cv0PnKLIVD898BM4(Lcom/android/bilix/app/feature/settings/SettingsEditState;Ljava/lang/Object;)Lkotlin/Unit;
 PLcom/android/bilix/app/feature/settings/SettingsEditStateKt;->rememberSettingsEditState$lambda$1$0(Lcom/android/bilix/app/feature/settings/SettingsEditState;Ljava/lang/Object;)Lkotlin/Unit;
 PLcom/android/bilix/app/feature/settings/SettingsEditStateKt;->rememberSettingsEditState(Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Lcom/android/bilix/app/feature/settings/SettingsEditState;
-PLcom/android/bilix/app/feature/settings/SettingsEntranceMotionPolicyKt;->resolveAnimationSettingsCardMotionTier(Lcom/android/bilix/app/core/ui/adaptive/MotionTier;Z)Lcom/android/bilix/app/core/ui/adaptive/MotionTier;
 PLcom/android/bilix/app/feature/settings/SettingsEntranceMotionPolicyKt;->shouldStartSettingsEntrance(ZZ)Z
 PLcom/android/bilix/app/feature/settings/SettingsEntryVisual;-><clinit>()V
 PLcom/android/bilix/app/feature/settings/SettingsEntryVisual;-><init>(Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/Integer;JI)V
@@ -94110,7 +94093,6 @@ PLcom/android/bilix/app/feature/settings/SettingsUiState;->getBottomBarLabelMode
 PLcom/android/bilix/app/feature/settings/SettingsUiState;->getBottomBarSearchEnabled()Z
 PLcom/android/bilix/app/feature/settings/SettingsUiState;->getCacheBreakdown()Lcom/android/bilix/app/core/util/CacheUtils$CacheBreakdown;
 PLcom/android/bilix/app/feature/settings/SettingsUiState;->getCacheSize()Ljava/lang/String;
-PLcom/android/bilix/app/feature/settings/SettingsUiState;->getCardAnimationEnabled()Z
 PLcom/android/bilix/app/feature/settings/SettingsUiState;->getCardTransitionEnabled()Z
 PLcom/android/bilix/app/feature/settings/SettingsUiState;->getColorContrast()Lcom/materialkolor/Contrast;
 PLcom/android/bilix/app/feature/settings/SettingsUiState;->getColorSpec()Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;

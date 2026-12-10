@@ -31615,7 +31615,6 @@ SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarLiquidGlassPreset
 SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarScrollCompactEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarSearchAutoExpandMode()Lcom/android/bilix/app/core/store/BottomBarSearchAutoExpandMode;
 SPLcom/android/bilix/app/core/store/HomeSettings;->getBottomBarSearchLayoutMode()Lcom/android/bilix/app/core/store/BottomBarSearchLayoutMode;
-SPLcom/android/bilix/app/core/store/HomeSettings;->getCardAnimationEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getCardRemovalDissolveMode()Lcom/android/bilix/app/core/store/CardRemovalDissolveMode;
 SPLcom/android/bilix/app/core/store/HomeSettings;->getCardTransitionEnabled()Z
 SPLcom/android/bilix/app/core/store/HomeSettings;->getCardTransitionMethod()Lcom/android/bilix/app/core/store/CardTransitionMethod;
@@ -35592,15 +35591,12 @@ SPLcom/android/bilix/app/feature/home/HomePagerSyncEffectsKt;->access$HomePagerS
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><clinit>()V
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;-><init>(ZZZZZZZZI)V
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getBottomBarBlurEnabled()Z
-SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getCardAnimationEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getCardTransitionEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getHeaderBlurEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getPreloadAheadCount()I
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->getTopBarLiquidGlassEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->isAnyLiquidGlassEnabled()Z
 SPLcom/android/bilix/app/feature/home/HomePerformanceConfig;->isDataSaverActive()Z
-SPLcom/android/bilix/app/feature/home/HomePerformancePolicyKt;->resolveHomePerformanceConfig$default(ZZZZZZZZZZZIILjava/lang/Object;)Lcom/android/bilix/app/feature/home/HomePerformanceConfig;
-SPLcom/android/bilix/app/feature/home/HomePerformancePolicyKt;->resolveHomePerformanceConfig(ZZZZZZZZZZZI)Lcom/android/bilix/app/feature/home/HomePerformanceConfig;
 SPLcom/android/bilix/app/feature/home/HomePerformancePolicyKt;->resolveHomePreloadAheadCount(ZI)I
 SPLcom/android/bilix/app/feature/home/HomePullRefreshMotionKt$rememberHomePullContentOffset$1$1;-><init>(ZLcom/android/bilix/app/core/ui/AppPullRefreshIndicatorStyle;Landroidx/compose/animation/core/Animatable;Lcom/android/bilix/app/core/store/ScrollFeedbackPreset;Landroidx/compose/material3/pulltorefresh/PullToRefreshState;ZLcom/android/bilix/app/core/ui/AppPullRefreshMotionStyle;ZLkotlin/coroutines/Continuation;)V
 SPLcom/android/bilix/app/feature/home/HomePullRefreshMotionKt$rememberHomePullContentOffset$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
