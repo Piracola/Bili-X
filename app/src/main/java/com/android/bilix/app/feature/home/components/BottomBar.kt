@@ -133,7 +133,6 @@ import com.android.bilix.app.feature.search.resolveSearchSuggestionSurfaceMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.alpha
@@ -609,21 +608,6 @@ internal fun resolveBiliPaiBottomBarDockHeight(
         // Keep the resting dock level with the adjacent search circle. Indicator
         // inset and press bloom are derived proportionally from this compact height.
         resolveBiliPaiBottomBarSearchCircleSize()
-    }
-}
-
-/**
- * 只把可点高度撑到 [AppChromeSizeTokens.MinimumTouchTarget]，不扩宽。
- *
- * 底栏壳高压到 40dp 后可点高度会低于 48dp 最小触摸目标；宽度方向必须保持按槽位走 ——
- * 首页紧凑搜索展开态里 dock 只剩 40dp 宽，每项被撑到 48dp 会互相重叠。
- */
-private fun Modifier.minimumBottomBarTouchTargetHeight(): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val target = AppChromeSizeTokens.MinimumTouchTarget.roundToPx()
-    val height = max(placeable.height, target)
-    layout(placeable.width, height) {
-        placeable.placeRelative(0, (height - placeable.height) / 2)
     }
 }
 
@@ -3784,9 +3768,6 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = routeSelected,
                                     itemIndex = index,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled && skinIconPath == null,
-                                    // 壳高压到 40dp 后可点高度会低于 48dp 最小触摸目标；
-                                    // 这里只把命中区撑到 48dp，视觉内容仍按 40dp 排布。
-                                    modifier = Modifier.minimumBottomBarTouchTargetHeight(),
                                 ) {
                                     FloatingBottomBarTabVisual(
                                         item = item,
@@ -3812,7 +3793,6 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = false,
                                     itemIndex = sidebarToggleIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
-                                    modifier = Modifier.minimumBottomBarTouchTargetHeight(),
                                 ) {
                                     FloatingBottomBarTabVisual(
                                         item = null,
@@ -3837,7 +3817,6 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     selected = isSearchSelected,
                                     itemIndex = inlineSearchIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
-                                    modifier = Modifier.minimumBottomBarTouchTargetHeight(),
                                 ) {
                                     // 图标与文字共用同一个选中值：都在内容槽内读取，避免两者状态不一致。
                                     val searchSelected =
