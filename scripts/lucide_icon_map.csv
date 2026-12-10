@@ -739,7 +739,6 @@
 "ms_gradient_24","drawable","contrast","approximate","Material gradient 为半填充圆"
 "ms_calendar_clock_24","drawable","calendar-clock","exact","名称完全一致"
 "ms_leaderboard_24","drawable","trophy","approximate","排行榜"
-"ic_settings_comment_avatar_push_24","drawable","bell","approximate","评论头像推送"
 "ph_monitor_play_24","drawable","monitor-play","exact","名称完全一致"
 "ph_bug_24","drawable","bug","exact","名称完全一致"
 "bp_nav_store_filled_24","drawable","store","equivalent","底部导航 商店"

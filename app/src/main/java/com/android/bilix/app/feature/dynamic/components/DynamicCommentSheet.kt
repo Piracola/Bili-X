@@ -29,7 +29,6 @@ import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import com.android.bilix.app.core.ui.components.AppIconButton
@@ -59,7 +58,6 @@ import com.android.bilix.app.feature.dynamic.resolveDynamicCommentSheetHostConte
 import com.android.bilix.app.feature.dynamic.resolveDynamicCommentSkeletonSlotCount
 import com.android.bilix.app.feature.dynamic.DYNAMIC_COMMENT_SKELETON_MIN_SLOTS
 import com.android.bilix.app.feature.dynamic.DynamicCommentSheetHostContent
-import com.android.bilix.app.feature.video.ui.components.rememberCommentAvatarPushEnabled
 import com.android.bilix.app.feature.video.ui.components.CommentFraudFeedbackHost
 import com.android.bilix.app.feature.video.ui.components.ReplyItemView
 import com.android.bilix.app.feature.video.ui.components.ReplyMenuCallbacks
@@ -296,7 +294,6 @@ fun DynamicCommentSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val listState = rememberLazyListState()
-    val avatarPushEnabled = rememberCommentAvatarPushEnabled()
     // 骨架槽位数按可视高度估算：铺满首屏，数据到达时列表不会被撑长或缩短。
     val commentSkeletonSlotCount = resolveDynamicCommentSkeletonSlotCount(
         viewportHeightDp = LocalConfiguration.current.screenHeightDp,
@@ -577,7 +574,6 @@ fun DynamicCommentSheet(
                                         }
                                         ReplyItemView(
                                             modifier = dynamicCommentItemModifier(),
-                                            avatarListState = listState.takeIf { avatarPushEnabled },
                                             item = reply,
                                             animateSupplementedSubReplies = true,
                                             upMid = dynamicAuthorMid,
@@ -880,7 +876,6 @@ fun LazyListScope.dynamicInlineCommentItems(
     onUserClick: (Long) -> Unit,
     onUrlClick: ((String) -> Unit)? = null,
     onImagePreview: (List<String>, Int, ImagePreviewSourceAnchor?, ImagePreviewTextContent?) -> Unit,
-    avatarListState: LazyListState? = null,
     skeletonSlotCount: Int = DYNAMIC_COMMENT_SKELETON_MIN_SLOTS,
     pinnedReplyIds: Set<Long> = emptySet(),
     menuCallbacks: ReplyMenuCallbacks? = null,
@@ -924,7 +919,6 @@ fun LazyListScope.dynamicInlineCommentItems(
             }
             ReplyItemView(
                 modifier = dynamicCommentItemModifier(),
-                avatarListState = avatarListState,
                 item = reply,
                 animateSupplementedSubReplies = true,
                 upMid = dynamicAuthorMid,

@@ -265,7 +265,6 @@ fun DynamicDetailScreen(
     }
     var forwardCountDelta by remember(dynamicId) { mutableIntStateOf(0) }
     var subReplyCoveredBlurProgress by remember { mutableFloatStateOf(0f) }
-    val avatarPushEnabled = com.android.bilix.app.feature.video.ui.components.rememberCommentAvatarPushEnabled()
     val detailListState = rememberLazyListState(
         initialFirstVisibleItemIndex =
             if (openComments || openCommentRootRpid > 0L || openCommentTargetRpid > 0L) 1 else 0,
@@ -613,8 +612,6 @@ fun DynamicDetailScreen(
                         return@commentContent
                     }
                     dynamicInlineCommentItems(
-                        avatarListState = (if (useSplitLayout) commentListState else detailListState)
-                            .takeIf { avatarPushEnabled },
                         comments = comments,
                         isLoading = commentsLoading,
                         isLoadingMore = commentsLoadingMore,

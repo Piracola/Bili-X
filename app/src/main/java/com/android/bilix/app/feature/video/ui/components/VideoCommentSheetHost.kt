@@ -1060,7 +1060,6 @@ internal fun VideoCommentMainList(
     scrollToTopRequest: Int = 0,
     listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
 ) {
-    val avatarPushEnabled = rememberCommentAvatarPushEnabled()
     val state by viewModel.commentState.collectAsStateWithLifecycle()
     val fullSearchState by viewModel.fullSearchState.collectAsStateWithLifecycle()
     val fullSearchReplies by viewModel.fullSearchReplies.collectAsStateWithLifecycle()
@@ -1214,7 +1213,6 @@ internal fun VideoCommentMainList(
                         }
                         ReplyItemView(
                             modifier = videoCommentItemModifier(),
-                            avatarListState = listState.takeIf { avatarPushEnabled },
                             item = reply,
                             upMid = state.upMid,
                             showUpFlag = state.showUpFlag,

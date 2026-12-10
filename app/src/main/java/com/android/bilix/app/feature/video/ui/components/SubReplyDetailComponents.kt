@@ -515,7 +515,6 @@ internal fun SubReplyDetailContent(
         .collectAsStateWithLifecycle(initialValue = false)
     val threadedRepliesEnabled by remember(context) { SettingsManager.getSubReplyThreadedEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val avatarPushEnabled = rememberCommentAvatarPushEnabled()
     var wasRefreshing by remember(threadRootId) { mutableStateOf(false) }
     LaunchedEffect(isRefreshing, error) {
         if (wasRefreshing && !isRefreshing && error != null) {
@@ -883,12 +882,9 @@ internal fun SubReplyDetailContent(
                                 ),
                             ) {
                                 ReplyItemView(
-                                    avatarListState = listState.takeIf { avatarPushEnabled && !connectRoot },
-                                    avatarItemKey = "root_reply",
                                     item = rootReply,
                                     isPinned = rootMenuBindings.isPinned,
                                     hideSubPreview = true,
-                                    boundAvatarToItem = true,
                                     showIdentityDecorations = showIdentityDecorations,
                                     onClick = {},
                                     onSubClick = { _, _ -> onReplyClick?.invoke(rootReply) },
@@ -1055,7 +1051,6 @@ internal fun SubReplyDetailContent(
                                         .padding(start = indent)
                                         .testTag("$SUB_REPLY_DETAIL_ITEM_TAG_PREFIX${item.rpid}"),
                                     // 树状连线以头像为锚，子回复头像固定在行内。
-                                    avatarListState = listState.takeIf { avatarPushEnabled && threadRow == null },
                                     item = item,
                                     isPinned = itemMenuBindings.isPinned,
                                     containerColor = backgroundColor,

@@ -144,7 +144,6 @@ internal enum class SettingsIconRole(
     COMMENT_IP_LOCATION(R.drawable.ic_settings_comment_ip_location_24),
     COMMENT_GENDER(R.drawable.ms_person_24, R.drawable.ph_user_24),
     COMMENT_EXACT_TIME(R.drawable.ms_calendar_clock_24, R.drawable.ph_calendar_dots_24),
-    COMMENT_AVATAR_PUSH(R.drawable.ic_settings_comment_avatar_push_24),
     COMMENT_SEARCH_KEYWORDS(R.drawable.ms_search_24, R.drawable.ph_magnifying_glass_24),
     VERTICAL_RECOMMENDATIONS(R.drawable.ms_view_stream_24, R.drawable.ph_rows_24),
     COMPACT_PLAYER_CONTROLS(R.drawable.ms_collapse_content_24, R.drawable.ph_arrows_in_simple_24),

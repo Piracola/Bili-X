@@ -1732,8 +1732,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = true)
     val commentFraudDetectionEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentFraudDetectionEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val commentAvatarPushEnabled by remember(context) { SettingsManager.getCommentAvatarPushEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
     val commentMemberDecorationsEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentMemberDecorationsEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val commentHideSearchKeywords by remember(context) { SettingsManager.getCommentHideSearchKeywords(context) }
@@ -2403,19 +2401,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
                 },
                 iconTint = AppContentColors.secondaryText()
             )
-            }
-        AppPreferenceDivider()
-            SettingsItemAnchor("playback.comment_avatar_push_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_AVATAR_PUSH),
-                    title = playbackSettingTitle("playback.comment_avatar_push_enabled"),
-                    subtitle = "滚动长评论时，作者头像吸顶跟随显示；支持评论、回复与搜索结果",
-                    checked = commentAvatarPushEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch { SettingsManager.setCommentAvatarPushEnabled(context, enabled) }
-                    },
-                    iconTint = AppContentColors.secondaryText()
-                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.comment_member_decorations_enabled") {
