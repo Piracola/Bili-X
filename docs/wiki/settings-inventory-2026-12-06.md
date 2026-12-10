@@ -290,13 +290,13 @@
 
 ### 界面暴露但无效果 / 只写不读 疑点清单
 
-- 1. 运行时视觉守卫生效但不可调：键经 SettingsManager.kt:7507 进入 AppThemeConfig，由 core/ui/performance/RuntimeVisualGuardLocals.kt:44 消费；setRuntimeVisualGuardEnabled（4177-4181）无任何调用。
-- 2. 用当前画面过渡无界面：键生效（feature/video/screen/VideoDetailScreenStateHolder.kt:550），但设置界面与搜索目录均无该 id；setter 仅无调用的 SettingsViewModel.kt:950-954，原引导预设写入方已随 3b67e4380 整文件删除；res/values/strings.xml:550 文案残留。
-- 3. 折叠屏动效诊断双入口：AnimationSettingsScreen.kt:885-893 与 feature/settings/ui/SettingsSections.kt:882-895 打开同一个 feature/settings/screen/FoldableUnfoldDiagnosticsSheet.kt:226。
-- 4. 点按文字复制标题映射死分支：AnimationSettingsScreen.kt:82（真实入口 feature/settings/SettingsTextCopyPreference.kt:20）。
-- 5. 默认值不一致，可能造成首帧与实际状态不符：AppThemeConfig 首帧快照 SettingsManager.kt:7458（headerBlur = true）、7460（progressiveTopBlur = true）、7470（liquidGlass = true），而实际读取为 7495（headerBlur 由模式推导，未写入即 false）、7497（progressiveTopBlur = false）；getAndroidNativeLiquidGlassEnabled 5389 默认 true，而 HomeSettings 1877-1879 默认 false。
-- 6. 三个开关相互强制联动，容易被当成缺陷：setAndroidNativeLiquidGlassEnabled(true) 关闭顶栏与底栏磨砂（5396-5400）；setHeaderBlurEnabled(true) 关闭渐进模糊（5089-5091）；setProgressiveTopBlurEnabled(true) 关闭顶栏磨砂（5104-5107）。
-- 7. 卡片移除消散三态由两个布尔键编码（SettingsManager.kt:3867-3882），无独立界面。
+1. 运行时视觉守卫生效但不可调：键经 SettingsManager.kt:7507 进入 AppThemeConfig，由 core/ui/performance/RuntimeVisualGuardLocals.kt:44 消费；setRuntimeVisualGuardEnabled（4177-4181）无任何调用。
+2. 用当前画面过渡无界面：键生效（feature/video/screen/VideoDetailScreenStateHolder.kt:550），但设置界面与搜索目录均无该 id；setter 仅无调用的 SettingsViewModel.kt:950-954，原引导预设写入方已随 3b67e4380 整文件删除；res/values/strings.xml:550 文案残留。
+3. 折叠屏动效诊断双入口：AnimationSettingsScreen.kt:885-893 与 feature/settings/ui/SettingsSections.kt:882-895 打开同一个 feature/settings/screen/FoldableUnfoldDiagnosticsSheet.kt:226。
+4. 点按文字复制标题映射死分支：AnimationSettingsScreen.kt:82（真实入口 feature/settings/SettingsTextCopyPreference.kt:20）。
+5. 默认值不一致，可能造成首帧与实际状态不符：AppThemeConfig 首帧快照 SettingsManager.kt:7458（headerBlur = true）、7460（progressiveTopBlur = true）、7470（liquidGlass = true），而实际读取为 7495（headerBlur 由模式推导，未写入即 false）、7497（progressiveTopBlur = false）；getAndroidNativeLiquidGlassEnabled 5389 默认 true，而 HomeSettings 1877-1879 默认 false。
+6. 三个开关相互强制联动，容易被当成缺陷：setAndroidNativeLiquidGlassEnabled(true) 关闭顶栏与底栏磨砂（5396-5400）；setHeaderBlurEnabled(true) 关闭渐进模糊（5089-5091）；setProgressiveTopBlurEnabled(true) 关闭顶栏磨砂（5104-5107）。
+7. 卡片移除消散三态由两个布尔键编码（SettingsManager.kt:3867-3882），无独立界面。
 
 ### 历史佐证（三轮精简）
 
