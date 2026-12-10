@@ -1861,7 +1861,7 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 | `playback.video_ambient_settings.power_saving` | 4.3「环境光省电模式」（存储键 `video_ambient_saving`） |
 | `playback.video_ambient_settings.strength` | 4.3「环境光强度」（存储键 `video_ambient_strength`） |
 
-10 个多段 ID 全部是 4.x 某条目的子键/复合项，没有「正文未覆盖」的条目；A.4 的 246 个两段形态 ID 与这 10 个合起来 = 256，与《数字口径表》里「设置搜索索引 全量锚点 ID」同一集合。
+10 个多段 ID 全部是 4.x 某条目的子键/复合项，没有只出现在索引、4.x 正文查不到的条目；A.4 的 246 个两段形态 ID 与这 10 个合起来 = 256，与《数字口径表》里「设置搜索索引 全量锚点 ID」同一集合。
 
 ## 6. 附录 B：首次安装默认档案（default_settings_profile.json）原文
 
