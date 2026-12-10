@@ -31835,7 +31835,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager$CommentDisplaySettings;->get
 SPLcom/android/bilix/app/core/store/SettingsManager$CommentDisplaySettings;->getCommentReplyPreviewVisible()Z
 SPLcom/android/bilix/app/core/store/SettingsManager$CommentDisplaySettings;->getCommentSexEnabled()Z
 SPLcom/android/bilix/app/core/store/SettingsManager$CommentDisplaySettings;->getDetailedCommentTimeEnabled()Z
-SPLcom/android/bilix/app/core/store/SettingsManager$CommentDisplaySettings;->getSubReplyPreviewLikesEnabled()Z
 SPLcom/android/bilix/app/core/store/SettingsManager$DataSaverMode$Companion;-><init>()V
 SPLcom/android/bilix/app/core/store/SettingsManager$DataSaverMode$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 SPLcom/android/bilix/app/core/store/SettingsManager$DataSaverMode$Companion;->fromValue(I)Lcom/android/bilix/app/core/store/SettingsManager$DataSaverMode;
@@ -32119,7 +32118,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_SHOW_CARD_ON
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_SHOW_ONLINE_COUNT$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_SPLASH_ICON_ANIMATION_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_SPLASH_WALLPAPER_URI$p()Landroidx/datastore/preferences/core/Preferences$Key;
-SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_SUB_REPLY_PREVIEW_LIKES_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_UI_ENTRANCE_ANIMATION_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_UI_PRESET$p()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/SettingsManager;->access$getKEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED$p()Landroidx/datastore/preferences/core/Preferences$Key;
@@ -33183,7 +33181,6 @@ SPLcom/android/bilix/app/core/ui/CompositionLocalsKt;->getLocalCommentSexEnabled
 SPLcom/android/bilix/app/core/ui/CompositionLocalsKt;->getLocalDetailedCommentTimeEnabled()Landroidx/compose/runtime/ProvidableCompositionLocal;
 SPLcom/android/bilix/app/core/ui/CompositionLocalsKt;->getLocalMainHazeState()Landroidx/compose/runtime/ProvidableCompositionLocal;
 SPLcom/android/bilix/app/core/ui/CompositionLocalsKt;->getLocalSetBottomBarVisible()Landroidx/compose/runtime/ProvidableCompositionLocal;
-SPLcom/android/bilix/app/core/ui/CompositionLocalsKt;->getLocalSubReplyPreviewLikesEnabled()Landroidx/compose/runtime/ProvidableCompositionLocal;
 SPLcom/android/bilix/app/core/ui/CompositionLocalsKt;->getLocalWallpaperHazeState()Landroidx/compose/runtime/ProvidableCompositionLocal;
 SPLcom/android/bilix/app/core/ui/ContainerLevel;->$values()[Lcom/android/bilix/app/core/ui/ContainerLevel;
 SPLcom/android/bilix/app/core/ui/ContainerLevel;-><clinit>()V
