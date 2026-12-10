@@ -14,7 +14,6 @@ internal data class PlaybackPreferencesSettings(
     val musicLyricsUiStyle: SettingsManager.MusicLyricsUiStyle,
     val loudnessNormalizationEnabled: Boolean,
     val audioSpectrumEnabled: Boolean,
-    val startupAutoPlayEnabled: Boolean,
     val wifiQuality: Int,
     val mobileQuality: Int,
     val autoHighestQualityEnabled: Boolean,

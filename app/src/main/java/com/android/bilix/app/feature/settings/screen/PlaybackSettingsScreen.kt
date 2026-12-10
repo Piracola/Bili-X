@@ -206,7 +206,6 @@ fun PlaybackSettingsContent(
     val musicLyricsUiStyle = playbackPreferences.musicLyricsUiStyle
     val loudnessNormalizationEnabled = playbackPreferences.loudnessNormalizationEnabled
     val audioSpectrumEnabled = playbackPreferences.audioSpectrumEnabled
-    val startupAutoPlayEnabled = playbackPreferences.startupAutoPlayEnabled
     val playbackSpeedOptions by remember(context) { SettingsManager.getPlaybackSpeedOptions(context) }
         .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYBACK_SPEED_OPTIONS)
     val longPressSpeed = playerConfiguration.longPressSpeed
@@ -944,26 +943,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             }
                         },
                         iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.startup_auto_play_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.STARTUP_RESUME),
-                        title = playbackSettingTitle("playback.startup_auto_play_enabled"),
-                        subtitle = if (startupAutoPlayEnabled) {
-                            "重新打开应用并进入播放器后，继续上次播放"
-                        } else {
-                            "关闭后需要手动恢复播放"
-                        },
-                        checked = startupAutoPlayEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setStartupAutoPlayEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
                     )
                 }
                 AppPreferenceDivider()
@@ -2472,7 +2451,6 @@ internal enum class PlaybackMiniPlayerGroup(
         "playback.sleep_timer_fade_out_enabled",
         "playback.sleep_timer_fade_duration_sec",
         "playback.audio_spectrum_enabled",
-        "playback.startup_auto_play_enabled",
         "playback.music_player_ui_style",
         "playback.music_lyrics_ui_style",
         "playback.music_theme_color_mode",

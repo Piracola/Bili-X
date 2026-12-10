@@ -129,7 +129,6 @@ internal enum class SettingsIconRole(
     BLUETOOTH_HEADPHONE_HIRES(R.drawable.ms_audio_file_24, R.drawable.ph_file_audio_24),
     BLUETOOTH_MEDIA_BUTTON(R.drawable.ms_skip_next_24, R.drawable.ph_skip_forward_24),
     AUDIO_SPECTRUM(R.drawable.ic_settings_cover_pulse_24),
-    STARTUP_RESUME(R.drawable.ms_resume_24, R.drawable.ph_play_pause_24),
     NEXT_VIDEO_HINT(R.drawable.ms_preview_24, R.drawable.ph_eyes_24),
     COMPLETION_KEEPSAKE_PROMPT(R.drawable.ms_auto_awesome_24, R.drawable.ph_sparkle_24),
     VIDEO_CONTENT_NOTICE(R.drawable.ms_report_24, R.drawable.ph_flag_24),
