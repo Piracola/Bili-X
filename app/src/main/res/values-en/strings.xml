@@ -284,8 +284,8 @@
     <string name="tips_03_content">Long-press a video card to preview it or use actions such as Watch Later.</string>
     <string name="tips_04_title">4. Search for more than videos</string>
     <string name="tips_04_content">Switch between Videos, Creators, Series, and Live on the search page. You can also filter by category, sort order, and duration.</string>
-    <string name="tips_05_title">5. Turn off autoplay for a quieter ending</string>
-    <string name="tips_05_content">Turn off “Play Next Automatically” to stop automatic playback across parts or collections. Playback behavior in lists such as Favorites is configured separately.</string>
+    <string name="tips_05_title">5. Choose how playback continues</string>
+    <string name="tips_05_content">Parts and collections no longer continue automatically. Set the after-playback order to keep playing, and control lists such as Favorites with the playlist auto-continue option.</string>
     <string name="tips_06_title">6. Let the screen rotate for you</string>
     <string name="tips_06_content">Enable “Auto-Rotate” to enter and exit full screen with your phone’s orientation.</string>
     <string name="tips_07_title">7. Keep watching after leaving the video page</string>

@@ -287,8 +287,8 @@
     <string name="tips_03_content">长按视频卡片可快速预览，并直接执行「稍后再看」等常用动作。</string>
     <string name="tips_04_title">4. 搜索不只搜视频</string>
     <string name="tips_04_content">搜索页可切换「视频 / UP主 / 番剧 / 直播」，还能按分区、排序、时长做精确筛选。</string>
-    <string name="tips_05_title">5. 关闭自动连播，结尾更安静</string>
-    <string name="tips_05_content">关闭“自动播放下一个”可停止分 P 或合集连播。收藏夹等列表的连播方式需单独设置。</string>
+    <string name="tips_05_title">5. 连播方式自己定</string>
+    <string name="tips_05_content">分 P 与合集默认不再连播；想连续播放就在「视频播完后」里选“顺序”或“列表循环”，收藏夹等外部队列则由「播放列表续播」单独控制。</string>
     <string name="tips_06_title">6. 自动横竖屏更省手</string>
     <string name="tips_06_content">开启「自动横竖屏切换」后，跟随手机方向自动进出全屏，单手看片更顺。</string>
     <string name="tips_07_title">7. 离开视频页后继续观看</string>

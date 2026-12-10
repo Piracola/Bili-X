@@ -33,7 +33,7 @@ enum class PlaybackSceneRecipe(
 ) {
     BINGE_IMMERSIVE(
         title = "追番沉浸",
-        subtitle = "自动连播 · 动态环境光",
+        subtitle = "动态环境光",
         summaryToast = "已应用「追番沉浸」配方",
     ),
     LATE_NIGHT_PODCAST(
@@ -43,7 +43,7 @@ enum class PlaybackSceneRecipe(
     ),
     SPEED_RUNNER(
         title = "极速刷片",
-        subtitle = "长按锁倍速 · 双指调速 · 自动连播",
+        subtitle = "长按锁倍速 · 双指调速",
         summaryToast = "已应用「极速刷片」配方",
     ),
 }
