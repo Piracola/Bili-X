@@ -609,7 +609,6 @@
 "ph_device_mobile_24","drawable","smartphone","equivalent","移动设备"
 "ph_user_check_24","drawable","user-check","exact","名称完全一致"
 "bp_nav_folder_filled_24","drawable","folder","equivalent","底部导航 文件夹"
-"ic_settings_danmaku_tap_24","drawable","message-square","approximate","弹幕点击 气泡加铅笔"
 "ms_battery_full_24","drawable","battery-full","exact","名称完全一致"
 "ms_text_snippet_24","drawable","text","approximate","文本片段"
 "ms_notification_settings_24","drawable","bell-ring","approximate","通知设置"

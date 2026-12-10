@@ -333,6 +333,9 @@ fun DanmakuSettingsPanel(
     val hotDanmakuEnabled by remember(settingsContext) {
         SettingsManager.getDanmakuHotBarEnabled(settingsContext)
     }.collectAsStateWithLifecycle(initialValue = true)
+    val tapInteractionEnabled by remember(settingsContext) {
+        SettingsManager.getDanmakuTapInteractionEnabled(settingsContext)
+    }.collectAsStateWithLifecycle(initialValue = true)
     var showBlockManager by remember { mutableStateOf(false) }
     val blockManagerSections = remember(blockRulesRaw) {
         resolveDanmakuBlockManagerSections(blockRulesRaw)
@@ -558,6 +561,9 @@ fun DanmakuSettingsPanel(
                         }
                         DanmakuSettingsSectionTitle("互动与屏蔽")
                         DanmakuSettingsToggle("视频内互动提示", !hideInteractiveCommands, { onHideInteractiveCommandsChange(!it) })
+                        DanmakuSettingsToggle("点击弹幕操作", tapInteractionEnabled, { enabled ->
+                            settingsScopeCoroutine.launch { SettingsManager.setDanmakuTapInteractionEnabled(settingsContext, enabled) }
+                        })
                         if (showBlockRuleEditor) {
                             DanmakuSettingsAction("屏蔽管理($totalBlockRuleCount)", onClick = { showBlockManager = true })
                         }
@@ -1096,6 +1102,15 @@ fun DanmakuSettingsPanel(
                                 checked = !hideInteractiveCommands,
                                 onCheckedChange = { onHideInteractiveCommandsChange(!it) },
                                 showDivider = true,
+                                colors = panelColors,
+                                fullscreenStyle = isFullscreenStyle
+                            )
+                            DanmakuFilterSwitchRow(
+                                label = "点击弹幕操作",
+                                checked = tapInteractionEnabled,
+                                onCheckedChange = { enabled ->
+                                    settingsScopeCoroutine.launch { SettingsManager.setDanmakuTapInteractionEnabled(settingsContext, enabled) }
+                                },
                                 colors = panelColors,
                                 fullscreenStyle = isFullscreenStyle
                             )
