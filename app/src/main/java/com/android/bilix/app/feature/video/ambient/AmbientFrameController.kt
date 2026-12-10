@@ -178,7 +178,7 @@ internal class AmbientFrameController(
                         currentCoroutineContext().ensureActive()
                         if (generation != session || !policy().active || policy().refreshGeneration != config.refreshGeneration) continue
                         // Never recycle published images: Compose/RenderThread may still reference them.
-                        val rawFrame = raw.asImageBitmap()
+                        val rawFrame = analyzed.asImageBitmap()
                         presentation.current = AmbientRenderFrame(rawFrame, config.refreshGeneration)
                         onFrame?.invoke(rawFrame)
                         failures = 0
