@@ -403,13 +403,6 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
-    fun queryByImagePreviewLongPressSave_hitsPlaybackEntry() {
-        val results = resolveSettingsSearchResults("图片长按保存")
-
-        assertTrue(results.any { it.target == SettingsSearchTarget.PLAYBACK })
-    }
-
-    @Test
     fun queryByImageSaveLocation_hitsImageSavePathEntry() {
         val results = resolveSettingsSearchResults("图片保存位置")
 

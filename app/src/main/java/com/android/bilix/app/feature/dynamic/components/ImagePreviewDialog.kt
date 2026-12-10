@@ -122,7 +122,6 @@ import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.motion.emphasizedEnterTween
 import com.android.bilix.app.core.ui.motion.emphasizedExitTween
 import com.android.bilix.app.core.ui.motion.interactiveSnapSpring
-import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.util.FormatUtils
 import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -562,8 +561,6 @@ private fun ImagePreviewOverlayContent(
     // 放大态退出: 先把 ZoomableImage 子层缩放回弹到 fit,再开始飞回。
     var zoomResetTrigger by remember { mutableIntStateOf(0) }
     var isVerticalDismissDragging by remember { mutableStateOf(false) }
-    val longPressSaveEnabled by SettingsManager.getImagePreviewLongPressSaveEnabled(context)
-        .collectAsStateWithLifecycle(initialValue = true)
     var imagePreviewTextVisible by remember(textContent, defaultTextVisible) {
         mutableStateOf(
             resolveImagePreviewInitialTextVisibility(
@@ -1487,7 +1484,6 @@ private fun ImagePreviewOverlayContent(
                                 if (
                                     page == pagerState.currentPage &&
                                     shouldHandleImagePreviewLongPressSave(
-                                        longPressSaveEnabled = longPressSaveEnabled,
                                         imageUrl = imageUrl,
                                         isSaving = isSaving
                                     )
@@ -1555,7 +1551,6 @@ private fun ImagePreviewOverlayContent(
                                     if (
                                         page == pagerState.currentPage &&
                                         shouldHandleImagePreviewLongPressSave(
-                                            longPressSaveEnabled = longPressSaveEnabled,
                                             imageUrl = imageUrl,
                                             isSaving = isSaving
                                         )
