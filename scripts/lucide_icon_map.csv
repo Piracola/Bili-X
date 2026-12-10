@@ -519,7 +519,6 @@
 "ic_settings_wallpaper_scope_24","drawable","wallpaper","equivalent","壁纸范围"
 "ms_dark_mode_24","drawable","moon","equivalent","深色模式月亮"
 "ph_chart_pie_slice_24","drawable","chart-pie","equivalent","饼图切片"
-"ic_settings_progress_relative_drag_24","drawable","move-horizontal","approximate","相对拖动进度"
 "ms_report_gmailerrorred_24","drawable","mail-x","approximate","举报邮件异常"
 "ms_auto_delete_24","drawable","trash-2","approximate","Material auto delete 含自动清理含义"
 "ms_queue_play_next_24","drawable","list-video","equivalent","队列下一项"

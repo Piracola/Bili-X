@@ -705,15 +705,6 @@ internal val updateHighlightCatalog = listOf(
         icon = UpdateHighlightIcon.VIDEO_COMPANION,
     ),
     UpdateHighlight(
-        id = "relative_progress_drag_638",
-        introducedVersionCode = 638,
-        title = "进度条支持相对位移拖动",
-        description = "开启后从当前播放位置往左回退、往右快进。点按进度条仍可直达对应位置。",
-        action = UpdateHighlightAction.OPEN_PLAYBACK_SETTINGS,
-        actionLabel = "播放设置",
-        icon = UpdateHighlightIcon.PLAY_CIRCLE,
-    ),
-    UpdateHighlight(
         id = "live_update_controls_638",
         introducedVersionCode = 638,
         title = "投屏控制与直播预约实时通知",
