@@ -183,7 +183,7 @@ class VideoDetailReturnCoverPolicyTest {
         assertEquals(
             0f,
             resolveVideoDetailFlyingSourceChromeAlpha(
-                morphDepthProgress = 0.7f,
+                morphDepthProgress = 0.75f,
                 phase = VideoCardTransitionBackgroundPhase.OPENING,
                 isReturnGestureInProgress = false,
                 sourceLayout = VideoCardSourceLayout.STACKED,
