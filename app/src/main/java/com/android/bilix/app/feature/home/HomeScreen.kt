@@ -970,7 +970,7 @@ internal fun HomeScreen(
             onDissolveCompleteCallback(video.bvid)
         }
     }
-    val cardAnimationEnabled = HOME_CARD_ANIMATION_ENABLED && !systemReduceMotion
+    val cardAnimationEnabled = rememberHomeCardAnimationEnabled()
     // 过渡由用户设置控制；系统“减弱动效”开启时统一关闭。
     val cardTransitionEnabled = homePerformanceConfig.cardTransitionEnabled && !systemReduceMotion
     val homeLiquidGlassTuning = resolveLiquidGlassTuning()

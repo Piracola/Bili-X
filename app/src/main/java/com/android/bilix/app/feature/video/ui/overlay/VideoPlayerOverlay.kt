@@ -134,7 +134,7 @@ import com.android.bilix.app.feature.video.screen.resolveVideoDetailSystemBarsVi
 import com.android.bilix.app.core.store.player.PlayerSettingsStore
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.adaptive.resolveDeviceUiProfile
-import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
+import com.android.bilix.app.feature.home.rememberHomeCardAnimationEnabled
 import com.android.bilix.app.core.ui.adaptive.resolveEffectiveMotionTier
 import com.android.bilix.app.feature.video.share.VideoSharePayload
 import com.android.bilix.app.feature.video.share.VideoShareSheetHost
@@ -2932,7 +2932,7 @@ fun LandscapeEndDrawer(
                 foldPosture = foldPosture,
             )
         }
-        val cardAnimationEnabled = HOME_CARD_ANIMATION_ENABLED
+        val cardAnimationEnabled = rememberHomeCardAnimationEnabled()
         val overlayMotionTier = resolveEffectiveMotionTier(
             baseTier = deviceUiProfile.motionTier,
             animationEnabled = cardAnimationEnabled

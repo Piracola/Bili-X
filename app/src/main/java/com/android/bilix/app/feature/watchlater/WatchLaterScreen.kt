@@ -7,7 +7,7 @@ import com.android.bilix.app.core.util.responsiveContentWidth
 
 import com.android.bilix.app.navigation.tabSelectedPage
 import com.android.bilix.app.navigation.tabIndicatorPosition
-import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
+import com.android.bilix.app.feature.home.rememberHomeCardAnimationEnabled
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.feature.home.gridColumnPinchEnabled
@@ -1074,6 +1074,7 @@ fun WatchLaterScreen(
         !progressiveChromeActive
     val topChromePolicy = rememberAppTopChromePolicy()
     val systemReduceMotion = rememberSystemReduceMotion()
+    val cardAnimationEnabled = rememberHomeCardAnimationEnabled()
     val dissolveMode = homeSettings.cardRemovalDissolveMode
     val watchLaterFilterChrome = remember(homeSettings, topChromePolicy) {
         resolveHistoryFilterTabChromeSpec(
@@ -1878,7 +1879,7 @@ fun WatchLaterScreen(
                                                 key = { index, _ -> renderKeys[index] },
                                                 contentType = { _, _ -> "watch_later_video" },
                                             ) { index, _ ->
-                                                renderCard(index, videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED))
+                                                renderCard(index, videoListItemModifier(enabled = cardAnimationEnabled))
                                             }
                                         } else {
                                             alignedRows
@@ -1893,7 +1894,7 @@ fun WatchLaterScreen(
                                                             itemKeys = renderKeys,
                                                             columns = columns,
                                                             horizontalArrangement = Arrangement.spacedBy(AppSpacingTokens.Medium),
-                                                            modifier = videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED).fillMaxWidth(),
+                                                            modifier = videoListItemModifier(enabled = cardAnimationEnabled).fillMaxWidth(),
                                                             content = renderCard,
                                                         )
                                                     }

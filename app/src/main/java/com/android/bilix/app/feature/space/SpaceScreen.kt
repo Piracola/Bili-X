@@ -10,7 +10,7 @@ import com.android.bilix.app.navigation3.NavigationControlMotionGroup
 import com.android.bilix.app.navigation3.rememberNavigationControlMotionGroup
 import com.android.bilix.app.navigation3.rememberSystemWindowControlNeighborModifier
 import com.android.bilix.app.navigation3.rememberSystemWindowNavigationControl
-import com.android.bilix.app.feature.home.HOME_CARD_ANIMATION_ENABLED
+import com.android.bilix.app.feature.home.rememberHomeCardAnimationEnabled
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.feature.home.gridColumnPinchEnabled
@@ -1602,6 +1602,7 @@ private fun SpaceContent(
     // 投稿网格跟随首页信息流设置（固定列数 / 卡宽预设 / 卡片风格），保证排版与首页 feed 一致。
     val homeSettings by remember(context) { com.android.bilix.app.core.store.SettingsManager.getHomeSettings(context) }
         .collectAsStateWithLifecycle(initialValue = remember { com.android.bilix.app.core.store.SettingsManager.getInitialHomeSettings() })
+    val cardAnimationEnabled = rememberHomeCardAnimationEnabled()
     val sharedTabsCoroutineScope = rememberCoroutineScope()
     // 外边距由卡片风格决定，不依赖各分页的网格列数；共享主栏与分页使用同一来源。
     val outerPaddingDp = maxOf(16, resolveHomeFeedCardLayout(
@@ -2969,7 +2970,7 @@ private fun SpaceContent(
                         val renderContributionVideo: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                             val video = state.videos[index]
                             val localProgressMs = videoProgressLookup(video.bvid)
-                            AnimatedVideoListItem(modifier = cardModifier, enabled = HOME_CARD_ANIMATION_ENABLED) {
+                            AnimatedVideoListItem(modifier = cardModifier, enabled = cardAnimationEnabled) {
                                 when (contributionVideoLayoutMode) {
                                     SpaceContributionVideoLayoutMode.GRID -> {
                                         SpaceHomeVideoCard(
@@ -3023,7 +3024,7 @@ private fun SpaceContent(
                                 contentType = { _, _ -> contributionVideoLayoutMode },
                                 span = { _, _ -> if (contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID) StaggeredGridItemSpan.SingleLane else StaggeredGridItemSpan.FullLine },
                             ) { index, _ ->
-                                renderContributionVideo(index, videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED))
+                                renderContributionVideo(index, videoListItemModifier(enabled = cardAnimationEnabled))
                             }
                         } else {
                             com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(state.videos.size, gridColumns)
@@ -3034,7 +3035,7 @@ private fun SpaceContent(
                                             itemKeys = contributionVideoKeys,
                                             columns = gridColumns,
                                             horizontalArrangement = Arrangement.spacedBy(spaceFeedCardLayout.itemSpacingDp.dp),
-                                            modifier = videoListItemModifier(enabled = HOME_CARD_ANIMATION_ENABLED).fillMaxWidth(),
+                                            modifier = videoListItemModifier(enabled = cardAnimationEnabled).fillMaxWidth(),
                                             content = renderContributionVideo,
                                         )
                                     }

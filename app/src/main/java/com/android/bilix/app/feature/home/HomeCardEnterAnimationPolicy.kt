@@ -1,5 +1,8 @@
 package com.android.bilix.app.feature.home
 
+import androidx.compose.runtime.Composable
+import com.android.bilix.app.core.ui.motion.rememberSystemReduceMotion
+
 /**
  * 「首页卡片淡入」设置项已下线：卡片进场动画固定开启。
  *
@@ -7,6 +10,15 @@ package com.android.bilix.app.feature.home
  * 系统「减弱动效」仍能单独关掉卡片动效。
  */
 internal const val HOME_CARD_ANIMATION_ENABLED: Boolean = true
+
+/**
+ * 卡片进场动画的运行时有效态：恒开，但尊重系统「减弱动效」。
+ *
+ * 所有消费点都走这里，避免首页与其它页面在减弱动效下出现不一致。
+ */
+@Composable
+internal fun rememberHomeCardAnimationEnabled(): Boolean =
+    HOME_CARD_ANIMATION_ENABLED && !rememberSystemReduceMotion()
 
 /**
  * 首页卡片进场动画在「挂载瞬间」的门控。

@@ -78,6 +78,7 @@ class FavoriteDragSelectionUiRegressionTest {
                             spacing = 12.dp,
                             padding = PaddingValues(top = topPadding.dp),
                             scrollUnderHeader = scrollUnderHeader,
+                            cardAnimationEnabled = false,
                             cardTransitionEnabled = false,
                             cardMotionTier = MotionTier.Reduced,
                             showOnlineCount = false,
