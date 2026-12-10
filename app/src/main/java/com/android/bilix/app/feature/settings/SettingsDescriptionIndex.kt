@@ -128,7 +128,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "playback.fullscreen_gesture_reverse" to "默认上滑进全屏、下滑退全屏；开启后方向反转",
     "playback.swipe_seek_seconds" to "固定模式下滑动一屏的跳转秒数，手势灵敏度会按比例调整实际幅度",
     "playback.fullscreen_swipe_seek_enabled" to "开启后按设定秒数滑动调进度；关闭后跳转幅度随视频总时长变化",
-    "playback.hide_interactive_command_danmaku" to "隐藏画面内的关注、三连、UP 提示和投票；互动提示照常显示在画面中",
     "playback.home_settings.low_quality_home_cover_in_data_saver" to "省流量时进一步降低首页封面分辨率；关闭时保留高清尺寸，图片压缩质量仍遵循省流量模式",
     "playback.hw_decode" to "开启优先硬解，遇到绿屏可尝试关闭以优先系统软解；不可用时尝试其他解码器。软解可能更耗电，下次创建播放器时生效",
     "playback.immersive_video_page_status_bar" to "状态栏背景随画面模糊，保留系统图标和手势条；状态栏使用黑色背景，保留系统图标和手势条",

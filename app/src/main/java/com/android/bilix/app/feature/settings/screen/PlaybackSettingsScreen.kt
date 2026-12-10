@@ -1467,8 +1467,6 @@ private fun PlaybackInteractionSettingsSection(
 ) {
     val playerConfiguration = rememberSettingsPlayerConfiguration()
     val scope = rememberCoroutineScope()
-    val hideInteractiveCommandDanmaku by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDanmakuHideInteractiveCommands(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
     val showDetailRelatedVideos by remember(context) { SettingsManager.getShowDetailRelatedVideos(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val endScreenNextPromptMode by remember(context) {
@@ -1786,26 +1784,6 @@ SettingsItemAnchor("playback.subtitle_auto_preference") {
             )
         }
         } else {
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.hide_interactive_command_danmaku") {
-    AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.INTERACTIVE_COMMANDS),
-                title = playbackSettingTitle("playback.hide_interactive_command_danmaku"),
-                subtitle = if (hideInteractiveCommandDanmaku) {
-                    "隐藏画面内的关注、三连、UP 提示和投票"
-                } else {
-                    "互动提示照常显示在画面中"
-                },
-                checked = hideInteractiveCommandDanmaku,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setDanmakuHideInteractiveCommands(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
-}
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_info_default_expanded") {
             AppSwitchPreference(
