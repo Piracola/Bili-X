@@ -434,7 +434,7 @@
 | 横屏保持 | `landscape_hold_enabled` | false | `core/store/SettingsManager.kt:7099` | `feature/bangumi/BangumiPlayerScreen.kt:304`；`feature/download/OfflineVideoPlayerScreen.kt:339`；`feature/live/LivePlayerScreen.kt:351`；`feature/video/screen/VideoDetailScreenStateHolder.kt:2172` | 上游带来 | 可选保留 | 有真实消费 |
 | 横屏适配 | `horizontal_adaptation_enabled` | `isLargeScreenOrFoldableConfiguration(context)` | `core/store/SettingsManager.kt:8979`；默认判定 `:9084-9086` | `feature/bangumi/BangumiPlayerScreen.kt:220`；`feature/video/screen/VideoDetailEntryHost.kt:81` | 上游带来 | 核心必需 | 大屏分栏布局总开关 |
 | 横屏返回先看评论 | `landscape_back_shows_comments` | false | `core/store/SettingsManager.kt:8980` | `feature/video/screen/VideoDetailScreenStateHolder.kt:1466` | 上游带来 | 可选保留 | 有真实消费 |
-| 浏览评论时收起排序栏 | `video_detail_chrome_scroll_hide_enabled` | false | `core/store/SettingsManager.kt:1804` | `feature/bangumi/ui/player/BangumiCommentPanel.kt:121`；`feature/video/screen/VideoContentSection.kt:942`；`feature/video/ui/section/TabletVideoLayout.kt:1427` | 上游带来 | 可选保留 | 有真实消费 |
+| 浏览评论时收起排序栏 | `video_detail_chrome_scroll_hide_enabled` | false | `core/store/SettingsManager.kt:1804` | `feature/bangumi/ui/player/BangumiCommentPanel.kt:121`；`feature/video/screen/VideoContentSection.kt:942`；`feature/video/screen/TabletVideoLayout.kt:1427` | 上游带来 | 可选保留 | 有真实消费 |
 | 自动进入全屏 | `auto_enter_fullscreen` | false | `core/store/SettingsManager.kt:8915` | `feature/live/LivePlayerScreen.kt:374`；聚合字段 `autoEnterFullscreenEnabled` | 上游带来 | 可选保留 | 有真实消费 |
 | 自动退出全屏 | `auto_exit_fullscreen_mode`；legacy `auto_exit_fullscreen` | `ALL_PARTS`（无新值时按 legacy 默认 true 映射，`SettingsManager.kt:1028-1034`） | `core/store/SettingsManager.kt:8917`；legacy `:8916` | `feature/video/ui/section/VideoPlayerSectionPolicy.kt:986-995` 判定退出时机；`feature/video/ui/section/VideoPlayerSection.kt:6101-6190` | 上游带来 | 核心必需 | 三档粒度直接影响连播体验 |
 | 默认全屏方向 | `fullscreen_mode` | `AUTO` | `core/store/SettingsManager.kt:8981` | `feature/download/OfflineVideoPlayerScreen.kt:302`；`feature/video/screen/VideoDetailScreenStateHolder.kt:1520`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:276` | 上游带来 | 核心必需 | 有真实消费 |
@@ -450,8 +450,8 @@
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
 | 平板评论区宽度 | `tablet_comment_panel_width_preset` | `STANDARD` | `core/store/SettingsManager.kt:8909-8910` | `feature/video/screen/VideoDetailEntryHost.kt:90` | 上游带来 | 可选保留 | 依赖「横屏适配」开启 |
-| 大屏右侧默认显示 | `tablet_secondary_default_tab` | `RELATED` | `core/store/SettingsManager.kt:8911-8912` | `feature/video/screen/LargeScreenVideoLayout.kt:161`；`feature/video/screen/TabletCinemaLayout.kt:239`；`feature/video/ui/section/TabletVideoLayout.kt:365` | 上游带来 | 可选保留 | 三套大屏布局统一消费 |
-| 大屏右栏弹幕按钮 | `tablet_secondary_danmaku_actions_enabled` | true | `core/store/SettingsManager.kt:8913-8914` | `feature/video/ui/section/TabletVideoLayout.kt:368` | 上游带来 | 可选保留 | 有真实消费 |
+| 大屏右侧默认显示 | `tablet_secondary_default_tab` | `RELATED` | `core/store/SettingsManager.kt:8911-8912` | `feature/video/screen/LargeScreenVideoLayout.kt:161`；`feature/video/screen/TabletCinemaLayout.kt:239`；`feature/video/screen/TabletVideoLayout.kt:365` | 上游带来 | 可选保留 | 三套大屏布局统一消费 |
+| 大屏右栏弹幕按钮 | `tablet_secondary_danmaku_actions_enabled` | true | `core/store/SettingsManager.kt:8913-8914` | `feature/video/screen/TabletVideoLayout.kt:368` | 上游带来 | 可选保留 | 有真实消费 |
 
 ## 8. 播放器控件可见性
 
