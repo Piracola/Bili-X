@@ -303,7 +303,7 @@
 - 791c542de（第一档：独立开关类）：删除 feature/settings/LiquidGlassScenePreference.kt 整文件（AppLiquidGlassScene 场景开关）与动画页四个锚点 appearance.liquid_controls_use_theme_color、appearance.switch_thumb_mode、animation.app_navigation_settings.liquid_indicator_dynamic_length_enabled、animation.app_navigation_settings.liquid_indicator_wobble_enabled；当前仓库已无 AppLiquidGlassScene 与 getLiquidGlassScenes。
 - d689733af（第二档第一批：底栏动画 / 菜单动画 / 弹窗配色）：删除 core/store/home/LiquidGlassSettingsStore.kt 的 glassDockMotionStyle、glassPopupMotionStyle、glassPopupPalette 三个键与对应枚举。
 - e81a62da4（第二档第二批：材质配方与调节面板）：删除 LiquidGlassLivePreview.kt、LiquidGlassSavedPresets.kt、AnimationSettingsPolicy.kt、LiquidGlassReadabilityMode.kt、SettingsShareService.kt，SettingsManager.kt 减 465 行；LiquidGlassTuning.kt 改为常量。
-- 三轮之后仍残留的项已在 2026-12-10 全部删除并从本表整行退役：`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`（7d8d37ca6）、`liquid_glass_mode`、`liquid_glass_strength`、`liquid_glass_style`（eb38b3615）、`smart_visual_guard_enabled`、`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`、`android_native_top_tab_liquid_glass_enabled`（d10b0bf72）。删除前的判定结论见附录 A.3。
+- 三轮之后仍残留的项已在下列提交里全部删除并从本表整行退役：`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`（7d8d37ca6，2026-12-08）、`liquid_glass_mode`、`liquid_glass_strength`、`liquid_glass_style`（eb38b3615，2026-12-07）、`smart_visual_guard_enabled`、`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`、`android_native_top_tab_liquid_glass_enabled`（d10b0bf72，2026-12-07）。删除前的判定结论见附录 A.3。
 
 ### 4.3 播放 / 弹幕 / 直播播放
 
@@ -600,7 +600,7 @@
 
 ## 14. 播放诊断与实验
 
-本表原有唯一条目 `player_insight_mode`（显示播放信息）已于 2026-12-10 随 d10b0bf72 从代码删除，行已整行退役（删除痕迹见附录 A.3）。
+本表原有唯一条目 `player_insight_mode`（显示播放信息）已于 2026-12-07 随 d10b0bf72 从代码删除，行已整行退役（删除痕迹见附录 A.3）。
 
 ## 15. 播放页内嵌面板（设置页无入口或双入口）
 
@@ -1815,30 +1815,30 @@
 - `liquid_glass_scenes_disabled`
 - `liquid_switch_thumb_mode`
 - `app_list_item_style`
-- `android_native_top_tab_liquid_glass_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `android_native_variant_v1`（2026-12-10 随 c424115c1 删除）
-- `bg_play`（2026-12-10 随 d10b0bf72 删除）
-- `bottom_bar_liquid_glass_enabled`（2026-12-10 随 7d8d37ca6 删除）
-- `dash_segment_requests_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `home_search_liquid_glass_enabled`（2026-12-10 随 7d8d37ca6 删除）
+- `android_native_top_tab_liquid_glass_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `android_native_variant_v1`（2026-12-08 随 c424115c1 删除）
+- `bg_play`（2026-12-07 随 d10b0bf72 删除）
+- `bottom_bar_liquid_glass_enabled`（2026-12-08 随 7d8d37ca6 删除）
+- `dash_segment_requests_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `home_search_liquid_glass_enabled`（2026-12-08 随 7d8d37ca6 删除）
 - `image_preview_long_press_save_enabled`（2026-12-10 随 eef4f25e3 删除）
-- `liquid_glass_enabled`（2026-12-10 随 7d8d37ca6 删除）
-- `liquid_glass_mode`（2026-12-10 随 eb38b3615 删除）
-- `liquid_glass_strength`（2026-12-10 随 eb38b3615 删除）
-- `liquid_glass_style`（2026-12-10 随 eb38b3615 删除）
-- `live_portrait_expand_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `player_diagnostic_logging_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `player_insight_mode`（2026-12-10 随 d10b0bf72 删除）
-- `player_progress_placement`（2026-12-10 随 d10b0bf72 删除）
-- `quality_switch_failure_dialog_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `quality_switch_failure_dialog_once_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `quality_switch_failure_dialog_shown`（2026-12-10 随 d10b0bf72 删除）
-- `smart_visual_guard_enabled`（2026-12-10 随 d10b0bf72 删除）
-- `theme_selection_v1`（2026-12-10 随 c424115c1 删除）
-- `top_bar_liquid_glass_enabled`（2026-12-10 随 7d8d37ca6 删除）
-- `ui_preset`（2026-12-10 随 c424115c1 删除）
-- `video_shared_transition_custom_duration_millis`（2026-12-10 随 d10b0bf72 删除）
-- `video_shared_transition_speed`（2026-12-10 随 d10b0bf72 删除）
+- `liquid_glass_enabled`（2026-12-08 随 7d8d37ca6 删除）
+- `liquid_glass_mode`（2026-12-07 随 eb38b3615 删除）
+- `liquid_glass_strength`（2026-12-07 随 eb38b3615 删除）
+- `liquid_glass_style`（2026-12-07 随 eb38b3615 删除）
+- `live_portrait_expand_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `player_diagnostic_logging_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `player_insight_mode`（2026-12-07 随 d10b0bf72 删除）
+- `player_progress_placement`（2026-12-07 随 d10b0bf72 删除）
+- `quality_switch_failure_dialog_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `quality_switch_failure_dialog_once_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `quality_switch_failure_dialog_shown`（2026-12-07 随 d10b0bf72 删除）
+- `smart_visual_guard_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `theme_selection_v1`（2026-12-08 随 c424115c1 删除）
+- `top_bar_liquid_glass_enabled`（2026-12-08 随 7d8d37ca6 删除）
+- `ui_preset`（2026-12-08 随 c424115c1 删除）
+- `video_shared_transition_custom_duration_millis`（2026-12-07 随 d10b0bf72 删除）
+- `video_shared_transition_speed`（2026-12-07 随 d10b0bf72 删除）
 
 ## A.4 设置搜索索引里的 UI 设置 ID（246 个）
 
@@ -1967,7 +1967,7 @@ animation.back_exit_direction, animation.back_preview_progress, animation.blur_i
 
 - `app/src/main/assets/default_settings_profile.json` 共 94 个 key（与附录 B 原文一致），其中 **`video_transition_mode` 在全仓代码里已不存在**（只在档案中出现），属失效条目。
 - 其余 93 个都能对上：`skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
-- 已在 2026-12-10 随代码一起删除的 6 个键（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`）已同步从附录 B 原文中移除，档案与代码现已一致。
+- 已在 2026-12-07 与 2026-12-08 随代码一起删除的 6 个键（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`）已同步从附录 B 原文中移除，档案与代码现已一致。
 - 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件目前由并行的顶栏线占用，改动需先协调。**
 ## 8. 分批删除方案（建议，不含任何执行）
 
@@ -1984,11 +1984,11 @@ animation.back_exit_direction, animation.back_preview_progress, animation.blur_i
 
 ### 第 1 批｜只写不读 / 死代码（零效果，零风险，剩余 7 个 key）
 
-- （已随 2026-12-10 批次删除）视频转场速度：`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`（getter 只喂 ViewModel，setter 零调用，渲染侧恒用默认）。
-- （已随 2026-12-10 批次删除）液态玻璃分键：`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_mode`、`liquid_glass_strength`、`liquid_glass_style`、`android_native_top_tab_liquid_glass_enabled`（渲染已改用总开关 / 常量 tuning）。
-- （已随 2026-12-10 批次删除）智能视觉守卫：`smart_visual_guard_enabled`（读恒 false、写恒 false）。
+- （已随 2026-12-07 的 d10b0bf72 删除）视频转场速度：`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`（getter 只喂 ViewModel，setter 零调用，渲染侧恒用默认）。
+- （已随 2026-12-07 与 2026-12-08 的批次删除）液态玻璃分键：`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_mode`、`liquid_glass_strength`、`liquid_glass_style`、`android_native_top_tab_liquid_glass_enabled`（渲染已改用总开关 / 常量 tuning）。
+- （已随 2026-12-07 的 d10b0bf72 删除）智能视觉守卫：`smart_visual_guard_enabled`（读恒 false、写恒 false）。
 - 省流降封面：`low_quality_home_cover_in_data_saver`（设置页可开，无人读）。
-- （已随 2026-12-10 批次删除）直播竖屏展开：`live_portrait_expand_enabled`（getter/setter 全仓零调用）。
+- （已随 2026-12-07 的 d10b0bf72 删除）直播竖屏展开：`live_portrait_expand_enabled`（getter/setter 全仓零调用）。
 - 竖屏自动全屏：`portrait_fullscreen_enabled`（只在设置分享快照出现）。
 - 实验键：`exp_auto_1080p`、`exp_prefetch_video`、`unlock_high_quality`（声明后零引用）。
 - 播放侧遗留：`preferred_player_volume`、`native_miuix_player_popups`（无 UI、无播放侧读取）。
