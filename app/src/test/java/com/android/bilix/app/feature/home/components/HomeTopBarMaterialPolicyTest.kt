@@ -6,7 +6,6 @@ import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import com.android.bilix.app.feature.home.resolveEffectiveHomeTopChromeHeight
 import com.android.bilix.app.feature.home.resolveHomeTopPanelInnerPadding
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -94,13 +93,6 @@ class HomeTopBarMaterialPolicyTest {
                 blurAvailable = true,
             )
         )
-    }
-
-    @Test
-    fun `tab dock only samples the backdrop in the liquid glass quality`() {
-        assertTrue(shouldHomeTopTabDockSampleBackdrop(TopTabMaterialMode.LIQUID_GLASS))
-        assertFalse(shouldHomeTopTabDockSampleBackdrop(TopTabMaterialMode.BLUR))
-        assertFalse(shouldHomeTopTabDockSampleBackdrop(TopTabMaterialMode.PLAIN))
     }
 
     @Test

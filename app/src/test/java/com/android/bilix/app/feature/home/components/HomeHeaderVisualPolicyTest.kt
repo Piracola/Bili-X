@@ -17,7 +17,6 @@ import com.android.bilix.app.core.theme.UiPreset
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -183,26 +182,15 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `wide blur chrome softens highlight and underlay to avoid banding`() {
+    fun `wide blur chrome softens highlight to avoid banding`() {
         val baseHighlight = Color.White.copy(alpha = 0.10f)
         val softenedHighlight = resolveHomeTopChromeHighlightOverlayColor(
             baseColor = baseHighlight,
             renderMode = HomeTopChromeRenderMode.BLUR,
             softenWideChrome = true
         )
-        val defaultUnderlay = resolveHomeTopInnerUnderlayColor(
-            isLightMode = true,
-            renderMode = HomeTopChromeRenderMode.BLUR
-        )
-        val softenedUnderlay = resolveHomeTopInnerUnderlayColor(
-            isLightMode = true,
-            renderMode = HomeTopChromeRenderMode.BLUR,
-            softenWideChrome = true
-        )
 
         assertTrue(softenedHighlight.alpha < baseHighlight.alpha)
-        assertTrue(softenedUnderlay.alpha < defaultUnderlay.alpha)
-        assertTrue(softenedUnderlay.alpha > 0f)
     }
 
 
@@ -441,14 +429,6 @@ class HomeHeaderVisualPolicyTest {
 
 
 
-
-    @Test
-    fun `glass top chrome render modes are recognized`() {
-        assertTrue(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP))
-        assertTrue(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.LIQUID_GLASS_HAZE))
-        assertFalse(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.BLUR))
-        assertFalse(isHomeTopGlassChromeRenderMode(HomeTopChromeRenderMode.PLAIN))
-    }
 
     @Test
     fun `md3 home header prefers material surface container tiers`() {
@@ -977,15 +957,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `top tab content underlay stays lighter than main readability layer`() {
-        val underlay = resolveHomeTopTabContentUnderlayAlpha(HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP)
-        val readability = resolveHomeTopChromeReadabilityAlpha(HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP)
-
-        assertTrue(underlay < readability)
-        assertTrue(underlay > 0f)
-    }
-
-    @Test
     fun `top tab unselected alpha is strengthened for readability`() {
         assertTrue(resolveTopTabUnselectedAlpha() > 0.65f)
     }
@@ -1020,18 +991,6 @@ class HomeHeaderVisualPolicyTest {
             Color.White.copy(alpha = 0.92f),
             resolveHomeTopForegroundColor(isLightMode = false)
         )
-    }
-
-    @Test
-    fun `dark mode top tab underlay uses dark tint instead of white`() {
-        val underlay = resolveHomeTopInnerUnderlayColor(
-            isLightMode = false,
-            renderMode = HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP
-        )
-
-        assertNotEquals(Color.White, underlay)
-        assertTrue(underlay.red < 0.2f && underlay.green < 0.2f && underlay.blue < 0.2f)
-        assertTrue(underlay.alpha > 0f)
     }
 
     @Test
@@ -1104,25 +1063,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `top tab chrome ignores vertical scroll motion to avoid stop flicker`() {
-        val liquidPolicy = resolveHomeTopTabChromeMotionPolicy(
-            renderMode = HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
-            isScrolling = true,
-            isTransitionRunning = true
-        )
-        val hazePolicy = resolveHomeTopTabChromeMotionPolicy(
-            renderMode = HomeTopChromeRenderMode.LIQUID_GLASS_HAZE,
-            isScrolling = true,
-            isTransitionRunning = false
-        )
-
-        assertFalse(liquidPolicy.isScrolling)
-        assertFalse(liquidPolicy.isTransitionRunning)
-        assertFalse(hazePolicy.isScrolling)
-        assertFalse(hazePolicy.isTransitionRunning)
-    }
-
-    @Test
     fun `top blur container color reuses bottom bar surface color rule`() {
         val colors = resolveHomeTopBlurContainerColors(
             colors = HomeGlassResolvedColors(
@@ -1145,19 +1085,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `docked blur top tabs use same overlay alpha as blur chrome container`() {
-        assertEquals(
-            0.4f,
-            resolveHomeTopTabOverlayAlpha(
-                materialMode = TopTabMaterialMode.BLUR,
-                isTabFloating = false,
-                containerAlpha = 0.4f
-            ),
-            0.0001f
-        )
-    }
-
-    @Test
     fun `dark selected capsule matches the bottom bar moving indicator`() {
         val darkSelectedCapsule = resolveIosTopTabCapsuleContainerColor(
             isDarkTheme = true,
@@ -1169,58 +1096,6 @@ class HomeHeaderVisualPolicyTest {
         assertEquals(bottomIndicatorColor.green, darkSelectedCapsule.green, 0.001f)
         assertEquals(bottomIndicatorColor.blue, darkSelectedCapsule.blue, 0.001f)
         assertEquals(0.28f, darkSelectedCapsule.alpha, 0.002f)
-    }
-
-    @Test
-    fun `top tab secondary blur enabled only in static state`() {
-        assertTrue(
-            shouldEnableTopTabSecondaryBlur(
-                hasHeaderBlur = true,
-                topTabMaterialMode = TopTabMaterialMode.BLUR,
-                isScrolling = false,
-                isTransitionRunning = false
-            )
-        )
-    }
-
-    @Test
-    fun `liquid glass top tab secondary blur disabled during motion to reduce duplicate blur passes`() {
-        assertFalse(
-            shouldEnableTopTabSecondaryBlur(
-                hasHeaderBlur = true,
-                topTabMaterialMode = TopTabMaterialMode.LIQUID_GLASS,
-                isScrolling = true,
-                isTransitionRunning = false
-            )
-        )
-        assertFalse(
-            shouldEnableTopTabSecondaryBlur(
-                hasHeaderBlur = true,
-                topTabMaterialMode = TopTabMaterialMode.LIQUID_GLASS,
-                isScrolling = false,
-                isTransitionRunning = true
-            )
-        )
-    }
-
-    @Test
-    fun `blur mode keeps top tab secondary blur during motion`() {
-        assertTrue(
-            shouldEnableTopTabSecondaryBlur(
-                hasHeaderBlur = true,
-                topTabMaterialMode = TopTabMaterialMode.BLUR,
-                isScrolling = true,
-                isTransitionRunning = false
-            )
-        )
-        assertTrue(
-            shouldEnableTopTabSecondaryBlur(
-                hasHeaderBlur = true,
-                topTabMaterialMode = TopTabMaterialMode.BLUR,
-                isScrolling = false,
-                isTransitionRunning = true
-            )
-        )
     }
 
     @Test

@@ -112,7 +112,6 @@ import com.android.bilix.app.feature.home.resolveHomeTopTabRowHeightHostingActio
 import com.android.bilix.app.feature.home.resolveHomeTopEdgeControlVisualGapDp
 import com.android.bilix.app.feature.home.HomeGlassResolvedColors
 import com.android.bilix.app.feature.home.rememberHomeGlassChromeColors
-import com.android.bilix.app.feature.home.resolveHomeGlassChromeStyle
 import com.android.bilix.app.feature.home.resolveHomeGlassPillStyle
 import com.android.bilix.app.feature.home.components.liquid.vibrancy
 import com.android.bilix.app.core.store.resolveGlobalLiquidGlassReuseEnabled
@@ -386,18 +385,6 @@ internal fun resolveHomeTopChromeSurfaceTreatment(
 internal fun resolveHomeTopBlurContainerAlpha(
     blurIntensity: BlurIntensity
 ): Float = BlurStyles.getBackgroundAlpha(blurIntensity)
-
-internal fun resolveHomeTopTabOverlayAlpha(
-    materialMode: TopTabMaterialMode,
-    isTabFloating: Boolean,
-    containerAlpha: Float
-): Float {
-    return when (materialMode) {
-        TopTabMaterialMode.PLAIN -> if (isTabFloating) containerAlpha else 1f
-        TopTabMaterialMode.BLUR -> containerAlpha
-        TopTabMaterialMode.LIQUID_GLASS -> containerAlpha
-    }
-}
 
 internal fun resolveHomeTopTabVerticalPaddingDp(isTabFloating: Boolean): Float {
     // Keep a hairline inset so floating glass doesn't weld to the reserved track edge.
@@ -745,13 +732,6 @@ internal fun resolveEffectiveHomeTopContinuousSlabRenderMode(
 }
 
 
-
-/** 顶栏外壳是否走液态玻璃渲染（玻璃档自带对比度处理，不再叠遮色）。 */
-internal fun isHomeTopGlassChromeRenderMode(renderMode: HomeTopChromeRenderMode): Boolean =
-    renderMode == HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP ||
-        renderMode == HomeTopChromeRenderMode.LIQUID_GLASS_HAZE
-
-
 internal fun resolveHomeTopUnifiedSearchContainerColor(
     isLightMode: Boolean,
     renderMode: HomeTopChromeRenderMode = HomeTopChromeRenderMode.BLUR
@@ -844,40 +824,6 @@ internal fun resolveHomeTopChromeMotionPolicy(
     }
 }
 
-internal fun resolveHomeTopTabChromeMotionPolicy(
-    renderMode: HomeTopChromeRenderMode,
-    isScrolling: Boolean,
-    isTransitionRunning: Boolean
-): HomeTopChromeMotionPolicy {
-    return when (renderMode) {
-        HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
-        HomeTopChromeRenderMode.LIQUID_GLASS_HAZE,
-        HomeTopChromeRenderMode.BLUR -> HomeTopChromeMotionPolicy(
-            isScrolling = false,
-            isTransitionRunning = false
-        )
-        HomeTopChromeRenderMode.PLAIN -> resolveHomeTopChromeMotionPolicy(
-            renderMode = renderMode,
-            isScrolling = isScrolling,
-            isTransitionRunning = isTransitionRunning
-        )
-    }
-}
-
-internal fun shouldEnableTopTabSecondaryBlur(
-    hasHeaderBlur: Boolean,
-    topTabMaterialMode: TopTabMaterialMode,
-    isScrolling: Boolean,
-    isTransitionRunning: Boolean,
-): Boolean {
-    if (!hasHeaderBlur) return false
-    if (topTabMaterialMode == TopTabMaterialMode.PLAIN) return false
-    if (topTabMaterialMode == TopTabMaterialMode.LIQUID_GLASS && (isScrolling || isTransitionRunning)) {
-        return false
-    }
-    return true
-}
-
 internal fun resolveHomeHeaderTabBorderAlpha(
     isTabFloating: Boolean,
     isTabGlassEnabled: Boolean
@@ -914,22 +860,6 @@ internal fun resolveHomeTopForegroundColor(
         OpticalContrastPalette.Shadow
     } else {
         OpticalContrastPalette.Highlight.copy(alpha = 0.92f)
-    }
-}
-
-internal fun resolveHomeTopInnerUnderlayColor(
-    isLightMode: Boolean,
-    renderMode: HomeTopChromeRenderMode,
-    softenWideChrome: Boolean = false
-): Color {
-    val alpha = resolveHomeTopTabContentUnderlayAlpha(
-        renderMode = renderMode,
-        softenWideChrome = softenWideChrome
-    )
-    return if (isLightMode) {
-        OpticalContrastPalette.Highlight.copy(alpha = alpha)
-    } else {
-        OpticalContrastPalette.Shadow.copy(alpha = (alpha * 0.72f).coerceAtLeast(0.05f))
     }
 }
 
@@ -1021,23 +951,6 @@ internal fun resolveHomeTopActionIconAlpha(
 }
 
 
-
-internal fun resolveHomeTopTabContentUnderlayAlpha(
-    renderMode: HomeTopChromeRenderMode,
-    softenWideChrome: Boolean = false
-): Float {
-    val base = when (renderMode) {
-        HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP -> 0.10f
-        HomeTopChromeRenderMode.LIQUID_GLASS_HAZE -> 0.12f
-        HomeTopChromeRenderMode.BLUR -> 0.14f
-        HomeTopChromeRenderMode.PLAIN -> 0.08f
-    }
-    return if (softenWideChrome && renderMode == HomeTopChromeRenderMode.BLUR) {
-        (base * 0.42f).coerceAtLeast(0.04f)
-    } else {
-        base
-    }
-}
 
 internal fun resolveHomeTopChromeLensShape(shape: Shape): Shape? {
     return when {
@@ -1624,12 +1537,6 @@ internal fun HomeHeader(
     )
     val compactSearch = compactPlainHeader && !searchLiquidGlassEnabled && uiSkinDecoration?.searchCapsuleImagePath.isNullOrBlank()
     val useUnifiedTopPanel = !usePlainIllustratedTopTabs && shouldUseUnifiedHomeTopPanel(topChromePolicy)
-    val enableTopTabSecondaryBlur = shouldEnableTopTabSecondaryBlur(
-        hasHeaderBlur = hazeState != null,
-        topTabMaterialMode = topChromeMaterialMode,
-        isScrolling = isScrolling,
-        isTransitionRunning = isTransitionRunning,
-    )
     val isGlassSupported = shouldAllowHomeChromeLiquidGlass(Build.VERSION.SDK_INT)
     val allowHazeLiquidGlassFallback = shouldAllowDirectHazeLiquidGlassFallback(Build.VERSION.SDK_INT)
     val bottomBarLiquidGlassPreset = homeSettings?.bottomBarLiquidGlassPreset
@@ -1646,17 +1553,12 @@ internal fun HomeHeader(
     val surfaceContainerColor = MaterialTheme.colorScheme.surfaceContainer
     val surfaceContainerHighColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
-    val tabShape = RoundedCornerShape(if (isTabFloating) AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro else AppSpacingTokens.None)
-    val tabSurfaceColor = surfaceColor
     val isLightMode = surfaceColor.luminance() > 0.5f
-    val effectiveTabMaterialMode = resolveEffectiveHomeHeaderTabMaterialMode(
-        materialMode = topChromeMaterialMode,
-        interactionBudget = interactionBudget
-    )
-    // 同时关闭液态玻璃与悬浮底栏时恢复旧式纯文字分栏：选中项仅显示短下划线。
-    // 皮肤插画路径下插画本身就是分栏底板；其余路径分栏都带自己的底板。
+    // 2026-12-11：分栏行不再自带底板。顶栏背景已经是一块覆盖状态栏 + 搜索行 + 分栏行的
+    // 连续衬底，分栏再叠一层自己的底板就会在分栏这一行多出一条色带。
+    // 皮肤插画路径下插画本身就是分栏底板，按无外壳契约排版。
     val hasIllustratedTabBackground = !uiSkinDecoration?.topTabBackgroundImagePath.isNullOrBlank()
-    val drawTopTabDockChrome = shouldDrawHomeTopTabDockChrome(
+    val useTopTabDockSurfaceLayout = shouldUseHomeTopTabDockSurfaceLayout(
         skinIllustratedTabBackground = hasIllustratedTabBackground
     )
     val rawHeaderChromeColors = tuneHomeTopGlassColors(
@@ -1695,31 +1597,6 @@ internal fun HomeHeader(
             outlineVariantColor = outlineVariantColor
         )
     }
-    val rawTabChromeColors = tuneHomeTopGlassColors(
-        colors = rememberHomeGlassChromeColors(
-            glassEnabled = effectiveTabMaterialMode == TopTabMaterialMode.LIQUID_GLASS,
-            blurEnabled = enableTopTabSecondaryBlur || effectiveTabMaterialMode != TopTabMaterialMode.PLAIN
-        ),
-        isLightMode = isLightMode,
-        emphasized = false
-    )
-    val tabChromeColors = remember(rawTabChromeColors, effectiveTabMaterialMode, blurIntensity) {
-        if (effectiveTabMaterialMode == TopTabMaterialMode.BLUR) {
-            resolveHomeTopBlurContainerColors(
-                colors = rawTabChromeColors,
-                surfaceColor = tabSurfaceColor,
-                blurIntensity = blurIntensity
-            )
-        } else {
-            rawTabChromeColors
-        }
-    }
-    val tabChromeStyle = remember(effectiveTabMaterialMode, enableTopTabSecondaryBlur) {
-        resolveHomeGlassChromeStyle(
-            glassEnabled = effectiveTabMaterialMode == TopTabMaterialMode.LIQUID_GLASS,
-            blurEnabled = enableTopTabSecondaryBlur || effectiveTabMaterialMode != TopTabMaterialMode.PLAIN
-        )
-    }
     val baseTopForegroundColor = resolveHomeTopForegroundColor(isLightMode = isLightMode)
     val resolvedSkinHeaderForeground = uiSkinDecoration?.takeIf { hasIllustratedHeader }?.let {
         resolveHomeSkinTopTabContentColor(
@@ -1742,26 +1619,6 @@ internal fun HomeHeader(
         isScrolling = isScrolling,
         isTransitionRunning = isTransitionRunning
     )
-    val tabChromeRenderMode = when (effectiveTabMaterialMode) {
-        TopTabMaterialMode.LIQUID_GLASS -> resolveHomeTopChromeRenderMode(
-            materialMode = effectiveTabMaterialMode,
-            isGlassSupported = isGlassSupported,
-            hasBackdrop = miuixBackdrop != null,
-            hasHazeState = hazeState != null,
-            allowHazeLiquidGlassFallback = allowHazeLiquidGlassFallback
-        )
-        TopTabMaterialMode.BLUR -> if (enableTopTabSecondaryBlur) {
-            HomeTopChromeRenderMode.BLUR
-        } else {
-            HomeTopChromeRenderMode.PLAIN
-        }
-        TopTabMaterialMode.PLAIN -> HomeTopChromeRenderMode.PLAIN
-    }
-    val tabChromeMotionPolicy = resolveHomeTopTabChromeMotionPolicy(
-        renderMode = tabChromeRenderMode,
-        isScrolling = isScrolling,
-        isTransitionRunning = isTransitionRunning
-    )
     val useTopControlBlur = searchChromeMaterialMode == TopTabMaterialMode.BLUR
     // Only sample the sibling feed source supplied by HomeScreen. The navigation-wide
     // backdrop captures this header too, so using it as a fallback creates a RenderNode cycle.
@@ -1776,10 +1633,6 @@ internal fun HomeHeader(
     val useBottomBarMatchedTopControls = topChromeLiquidGlassEnabled
     val localTopChromeRenderMode = resolveHomeTopLocalChromeRenderMode(
         renderMode = topChromeRenderMode,
-        usesNativeContainerTreatment = usesNativeContainerTreatment,
-    )
-    val localTabChromeRenderMode = resolveHomeTopLocalChromeRenderMode(
-        renderMode = tabChromeRenderMode,
         usesNativeContainerTreatment = usesNativeContainerTreatment,
     )
     val continuousSlabRenderMode = resolveHomeTopContinuousSlabRenderMode(
@@ -1994,22 +1847,6 @@ internal fun HomeHeader(
         animationSpec = AppMotionTokens.standardSpec(),
         label = "tabVerticalOffset"
     )
-    val tabShadowElevation by animateDpAsState(
-        targetValue = if (usesNativeContainerTreatment) {
-            AppSpacingTokens.None
-        } else if (isTabFloating) {
-            AppSpacingTokens.Small
-        } else {
-            AppSpacingTokens.None
-        },
-        animationSpec = AppMotionTokens.standardSpec(),
-        label = "tabShadowElevation"
-    )
-    val tabOverlayAlpha = resolveHomeTopTabOverlayAlpha(
-        materialMode = effectiveTabMaterialMode,
-        isTabFloating = isTabFloating,
-        containerAlpha = tabChromeColors.containerColor.alpha
-    )
     val tabContentAlphaState = animateFloatAsState(
         targetValue = if (topTabsVisible) {
             returnTabRevealFraction ?: if (topTabsCollapsed) 0f else 1f
@@ -2034,9 +1871,6 @@ internal fun HomeHeader(
         liquidGlassEnabled = isGlassEnabled || topChromeLiquidGlassEnabled,
         integratedCollapsedTopBar = integratedCollapsedTopBar,
     )
-    val effectiveTabChromeRenderMode = localTabChromeRenderMode
-    val topTabDockHazeState = hazeState
-    val effectiveTabSurfaceColor = tabSurfaceColor.copy(alpha = tabOverlayAlpha)
     // 面板作废后只保留面板的垂直留白（只对原来就有面板的预设）：
     // 2026-12-10 起这条留白压到 2dp，列表预留高度会同步变小。
     val unifiedPanelVerticalInsetActive = useUnifiedTopPanel && remember(
@@ -2059,10 +1893,10 @@ internal fun HomeHeader(
         AppSpacingTokens.None
     }
     // 2026-12-10（①a）：分栏选中态改成纯色横条后，首页分栏不再渲染底栏同款浮动胶囊外壳，
-    // 内层浮动外壳随之取消；分栏外壳三档统一由顶栏自绘（homeTopChromeSurface）。
+    // 内层浮动外壳随之取消；分栏底板已整层删除（2026-12-11），排版契约保持不变。
     // Floating dock shell + tabs share one wrap decision so glass length matches content.
     val wrapTopTabDockFloatingStyle = isTabFloating
-    val wrapTopTabDockHasOuterChrome = drawTopTabDockChrome
+    val wrapTopTabDockHasOuterChrome = useTopTabDockSurfaceLayout
     val wrapTopTabDockWidth = shouldWrapTopTabDockWidth(
         isFloatingStyle = wrapTopTabDockFloatingStyle,
         hasOuterChromeSurface = wrapTopTabDockHasOuterChrome,
@@ -2075,7 +1909,6 @@ internal fun HomeHeader(
         blurRadiusDp = liquidGlassTuning.progressiveBlurRadius,
     ) && !isLowBlurBudgetForced(forceLowBlurBudget)
     val isProgressiveFadeActive = progressiveTopFadeEnabled && !isHeaderBlurEnabled
-    val tabBorderAlpha = if (isTabFloating) tabChromeStyle.borderAlpha else 0f
     val topLayoutOrder = homeSettings?.homeTopLayoutOrder ?: HomeTopLayoutOrder.SEARCH_THEN_TABS
     // 布局阶段实时复算的组合间距与 pinned 内容高度：与组合期 scrollLayout /
     // resolveHomeTopPinnedChromeLayout 同式同源，逐帧变化只触发重排，子树不再重组。
@@ -2147,7 +1980,7 @@ internal fun HomeHeader(
             includeTabInBlur = true,
             // 纯色档也要保留整块顶栏背景，否则正文会从顶栏透出。
             alwaysReserveBackground = true,
-            // 衬底要盖住面板上下留白：分栏底板探出衬底就会在滚动后切出两级台阶。
+            // 衬底要盖住面板上下留白：分栏行探出衬底就会在滚动后切出两级台阶。
             panelVerticalInset = panelVerticalInset,
         ).blurHeight
         // 与共用顶栏衬底同一条判定：能采样 feed、未强制低模糊预算、且系统支持 RenderEffect 才算真磨砂。
@@ -2184,9 +2017,6 @@ internal fun HomeHeader(
     val topTabsContent: @Composable (Dp) -> Unit = tabs@{ maxDockWidth ->
         // 高度与布局使用同一像素边界，退场仍可见时保留频道栏。
         if (!tabRowMounted) return@tabs
-        val effectiveTabShadowElevation = if (interactionBudget == HomeInteractionMotionBudget.REDUCED) {
-            AppSpacingTokens.None
-        } else tabShadowElevation
         val renderTabs: @Composable () -> Unit = {
         Box(modifier = Modifier.fillMaxWidth()) {
             uiSkinDecoration?.topTabBackgroundImagePath?.let { tabBackground ->
@@ -2204,7 +2034,7 @@ internal fun HomeHeader(
                 tabAlphaState = tabAlphaState,
                 tabContentAlphaState = tabContentAlphaState,
                 // The illustrated tab background is a sibling behind this chrome:
-                // the dock shell must stay above it, including in the liquid glass skin.
+                // the tab content must stay above it, including in the liquid glass skin.
                 // 没有插画底图时这个 Box 没有兄弟节点可重排，-1f 不会改变叠放顺序。
                 containerZIndex = if (usePlainIllustratedTopTabs || hasIllustratedTabBackground) 0f else -1f,
                 // 分栏 dock 最大宽度 = 顶部三控件合计宽度，保证左右对齐。
@@ -2213,55 +2043,12 @@ internal fun HomeHeader(
                 tabVerticalPadding = resolveNonNegativeHomeTopPadding(tabVerticalPadding),
                 tabVerticalOffset = tabVerticalOffset,
                 isTabFloating = if (usePlainIllustratedTopTabs) false else isTabFloating,
-                effectiveTabShadowElevation = effectiveTabShadowElevation,
-                tabShape = tabShape,
-                tabChromeRenderMode = if (usePlainIllustratedTopTabs) {
-                    HomeTopChromeRenderMode.PLAIN
-                } else {
-                    effectiveTabChromeRenderMode
-                },
-                tabSurfaceColor = if (usePlainIllustratedTopTabs) {
-                    Color.Transparent
-                } else if (hasIllustratedHeader && topChromeLiquidGlassEnabled && uiSkinDecoration != null) {
-                    (uiSkinDecoration.liquidGlassSurfaceTint ?: uiSkinDecoration.topAtmosphereTint)
-                        .copy(alpha = uiSkinDecoration.liquidGlassTintOpacity.coerceIn(0.08f, 0.30f))
-                } else {
-                    effectiveTabSurfaceColor
-                },
-                // 磨砂/纯色档分栏底板不再自己采样背景：顶栏背景已经磨砂，再采一层会叠成双层磨砂。
-                hazeState = if (shouldHomeTopTabDockSampleBackdrop(effectiveTabMaterialMode)) topTabDockHazeState else null,
-                miuixBackdrop = if (shouldHomeTopTabDockSampleBackdrop(effectiveTabMaterialMode)) miuixBackdrop else null,
-                liquidGlassTuning = liquidGlassTuning,
-                liquidGlassPreset = bottomBarLiquidGlassPreset,
-                motionTier = motionTier,
-                isScrolling = tabChromeMotionPolicy.isScrolling,
-                isTransitionRunning = tabChromeMotionPolicy.isTransitionRunning,
-                forceLowBlurBudget = forceLowBlurBudget,
-                preferFlatGlass = true,
-                tabBorderAlpha = tabBorderAlpha,
-                tabHighlightColor = Color.Transparent,
-                tabContentUnderlayColor = if (usePlainIllustratedTopTabs ||
-                    isHomeTopGlassChromeRenderMode(tabChromeRenderMode)
-                ) {
-                    // 玻璃档外壳自带对比度处理，不再叠一层遮色（否则玻璃发闷、像双层）。
-                    Color.Transparent
-                } else {
-                    resolveHomeTopInnerUnderlayColor(
-                        isLightMode = isLightMode,
-                        renderMode = tabChromeRenderMode,
-                        softenWideChrome = true
-                    )
-                },
                 gestureEnabled = topTabsVisible &&
                     isTopTabsManualCollapseEnabled &&
                     !isHeaderCollapseEnabled &&
                     !isTopTabsAutoCollapseEnabled,
                 isTabsCollapsed = topTabsCollapsed && returnTabRevealFraction == null,
                 onTabsCollapsedChange = onTopTabsCollapsedChange,
-                // 2026-12-10（①a）：分栏外壳（含液态玻璃档）统一由顶栏自绘，不再借用底栏浮动胶囊外壳。
-                drawChromeSurface = !usePlainIllustratedTopTabs && shouldHomeTopTabChromeDrawOuterShell(
-                    drawOuterChrome = drawTopTabDockChrome,
-                ),
                 // Floating / matched dock: length follows icon+text × tab count (no full-bleed empty glass).
                 wrapDockWidth = !usePlainIllustratedTopTabs && wrapTopTabDockWidth,
                 dockCategoryCount = topCategories.size,
@@ -2293,7 +2080,7 @@ internal fun HomeHeader(
                         skinPlainContentColor = resolvedSkinHeaderForeground?.takeIf { usePlainIllustratedTopTabs },
                         isFloatingStyle = !usePlainIllustratedTopTabs && isTabFloating,
                         edgeToEdge = integratedCollapsedTopBar,
-                        hasOuterChromeSurface = !usePlainIllustratedTopTabs && drawTopTabDockChrome,
+                        hasOuterChromeSurface = !usePlainIllustratedTopTabs && useTopTabDockSurfaceLayout,
                         // Same wrap decision as HomeTopTabChrome so shell length matches tab content.
                         wrapDockWidth = !usePlainIllustratedTopTabs && wrapTopTabDockWidth,
                         interactionBudget = interactionBudget,

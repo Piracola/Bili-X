@@ -48,13 +48,3 @@ internal fun resolveHomeTopBarBackgroundSurfaceColor(
     HomeTopChromeRenderMode.LIQUID_GLASS_BACKDROP,
     HomeTopChromeRenderMode.LIQUID_GLASS_HAZE -> Color.Transparent
 }
-
-/**
- * 分栏底板是否自己采样背景。
- *
- * 只有液态玻璃档允许：磨砂档的顶栏背景已经磨砂，分栏再采一层会叠成双层磨砂，
- * 分栏就浮不起来；纯色档没有背景可采。
- */
-internal fun shouldHomeTopTabDockSampleBackdrop(
-    materialMode: TopTabMaterialMode,
-): Boolean = materialMode == TopTabMaterialMode.LIQUID_GLASS
