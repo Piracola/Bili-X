@@ -300,6 +300,20 @@ class VideoCardScrollLiteVisualPolicyTest {
             ),
             0.001f,
         )
+        // c816e9cfa 起 IDLE 不再算「飞行层已覆盖来源卡槽」：列表卡要继续画。
+        // 所以即便共享转场仍在进行、进度已经走满，也必须回到 1f（不能落到 0f）。
+        assertEquals(
+            1f,
+            resolveHomeCardStationaryRevealAlpha(
+                isReturnContext = true,
+                preferWholeCardReturn = false,
+                transitionBackgroundPhase = VideoCardTransitionBackgroundPhase.IDLE,
+                isVideoCardReturnGestureInProgress = false,
+                isSharedTransitionActive = true,
+                transitionBackgroundProgress = 1f,
+            ),
+            0.001f,
+        )
         assertEquals(
             1f,
             resolveHomeCardStationaryRevealAlpha(
@@ -374,12 +388,14 @@ class VideoCardScrollLiteVisualPolicyTest {
 
     @Test
     fun homeCardChromeStaysHiddenUntilReverseReturnCompletes() {
+        // 返回途中（RETURNING）才由飞行层接管，列表卡外壳保持隐藏。
         assertEquals(
             0f,
             resolveHomeCardChromeAlphaDuringShellReturnMorph(
                 useCardContainerSharedBounds = true,
                 isSharedMorphSourceCard = true,
                 isReturningFromDetail = true,
+                transitionBackgroundPhase = VideoCardTransitionBackgroundPhase.RETURNING,
                 isSharedTransitionActive = true,
                 transitionBackgroundProgress = 1f,
             ),
