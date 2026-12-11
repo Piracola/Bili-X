@@ -10,14 +10,16 @@ import kotlin.test.assertTrue
 class LoginEntryPolicyTest {
 
     @Test
-    fun `login methods expose authorization while transfer stays hidden`() {
+    fun `login methods expose authorization and device transfer`() {
+        // Release 0.2.4 起设备间传输入口已开放（ENABLE_BILIPAI_TRANSFER = true）。
         assertEquals(
             listOf(
                 LoginMethod.TV_QR,
                 LoginMethod.OFFICIAL_TV_SCAN,
                 LoginMethod.PASSWORD,
                 LoginMethod.SMS,
-                LoginMethod.COOKIE_IMPORT
+                LoginMethod.COOKIE_IMPORT,
+                LoginMethod.BILIPAI_TRANSFER
             ),
             resolveAvailableLoginMethods()
         )

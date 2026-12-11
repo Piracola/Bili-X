@@ -516,7 +516,9 @@ class HomeRefreshPolicyTest {
         val color = resolveOldContentDividerContainerColor(lightScheme)
 
         assertEquals(lightScheme.primaryContainer, color.copy(alpha = 1f))
-        assertEquals(OLD_CONTENT_DIVIDER_CONTAINER_ALPHA, color.alpha)
+        // Compose 的 Color 按 8 位通道存储：0.72f 量化成 184/255（0.7215686），不是精确的 0.72。
+        // 期望值写成字面锚点而不是引用生产常量，生产把 alpha 改掉这里就红。
+        assertEquals(184f / 255f, color.alpha, absoluteTolerance = 0.0001f)
         // 半透明是刻意的：让模糊壁纸背景透出，与毛玻璃卡片观感一致。
         assertTrue(color.alpha < 1f)
     }

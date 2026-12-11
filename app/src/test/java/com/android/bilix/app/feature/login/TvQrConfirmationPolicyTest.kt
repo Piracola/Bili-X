@@ -5,11 +5,14 @@ import com.android.bilix.app.core.network.PassportApi
 import com.android.bilix.app.core.network.applyForcedCookieHeader
 import okhttp3.Request
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.http.FieldMap
 import retrofit2.http.Header
+import retrofit2.http.Headers
 
 class TvQrConfirmationPolicyTest {
     @Test
@@ -60,10 +63,16 @@ class TvQrConfirmationPolicyTest {
     }
 
     @Test
-    fun confirmationApiRequiresExplicitCookieOverride() {
+    fun confirmationApiAuthenticatesBySignedParamsInsteadOfCookieOverride() {
+        // 确认接口改成 access_key + appkey/appsec 签名，不再走 SESSDATA Cookie。
         val method = PassportApi::class.java.methods.single { it.name == "confirmTvQrCode" }
-        assertTrue(method.parameterAnnotations.flatten().filterIsInstance<Header>().any {
-            it.value == FORCE_COOKIE_HEADER
-        })
+        val annotations = method.parameterAnnotations.flatten()
+        val headerValues = annotations.filterIsInstance<Header>().map { it.value }
+        assertFalse(headerValues.contains(FORCE_COOKIE_HEADER))
+        assertTrue(headerValues.contains("Buvid"))
+        assertTrue(annotations.filterIsInstance<FieldMap>().isNotEmpty())
+        // 方法级静态头（app-key / env / User-Agent）是签名认证的一部分，参数注解看不到它。
+        val methodHeaders = method.getAnnotation(Headers::class.java)?.value.orEmpty()
+        assertTrue(methodHeaders.any { it.startsWith("app-key:") })
     }
 }

@@ -36,11 +36,13 @@ class LyricsHighlightPolicyTest {
 
     @Test
     fun `char highlight advances one character at a time`() {
-        // Four chars, half-way progress should light the first two fully and the third partially.
+        // 线性不重叠口径：整行 50% 时前两个字已经点亮，第三个字还没开始（0.5*4-2=0，仍是未点亮态）。
         assertEquals(0.38f, resolveCharHighlightAlpha(0, 4, 0f), absoluteTolerance = 0.001f)
         assertEquals(1f, resolveCharHighlightAlpha(0, 4, 0.25f), absoluteTolerance = 0.001f)
         assertEquals(1f, resolveCharHighlightAlpha(1, 4, 0.5f), absoluteTolerance = 0.001f)
-        assertEquals(0.69f, resolveCharHighlightAlpha(2, 4, 0.5f), absoluteTolerance = 0.001f)
+        assertEquals(0.38f, resolveCharHighlightAlpha(2, 4, 0.5f), absoluteTolerance = 0.001f)
+        // 第 3 个字走到自己那一格的半程（0.625）才是半亮；补这条才能区分线性插值与整字二值填充。
+        assertEquals(0.69f, resolveCharHighlightAlpha(2, 4, 0.625f), absoluteTolerance = 0.001f)
         assertEquals(0.38f, resolveCharHighlightAlpha(3, 4, 0.5f), absoluteTolerance = 0.001f)
         assertEquals(1f, resolveCharHighlightAlpha(3, 4, 1f), absoluteTolerance = 0.001f)
     }

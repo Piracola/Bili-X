@@ -122,7 +122,9 @@ class PbpProgressPolicyTest {
             durationSeconds = 10_800L // 3h -> step = 10s
         )
         assertEquals(1080, values.size)
-        assertEquals(2f, values[6]) // 60s / 10s = bucket 6
+        // 两条弹幕分属不同桶：0ms 落桶 0、60000ms 落桶 6，各自计数都是 1。
+        assertEquals(1f, values[0])
+        assertEquals(1f, values[6])
     }
 
     @Test

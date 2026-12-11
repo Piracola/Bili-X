@@ -51,8 +51,10 @@ class PlaybackServicePolicyTest {
 
     @Test
     fun `fallback notification icon should follow selected app icon`() {
+        // 通知 small icon 必须是单色透明底资源：自适应启动图标会被系统渲染成色块，
+        // 所以 icon_3d 映射到单色 drawable 而不是 mipmap 启动图标。
         assertEquals(
-            R.mipmap.ic_launcher_3d,
+            R.drawable.ic_launcher_play_window_monochrome,
             resolvePlaybackServiceFallbackIconRes("icon_3d")
         )
         assertEquals(
