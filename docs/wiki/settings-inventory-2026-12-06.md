@@ -34,21 +34,21 @@
 
 | 范围 | 数量 |
 |---|---|
-| **设置项总数（各域表格行合计）** | **571** |
+| **设置项总数（各域表格行合计）** | **567** |
 | ├ 核心必需 | 67 |
-| ├ 可选保留 | 427 |
+| ├ 可选保留 | 423 |
 | └ 冗余候选 | 62 |
 | （另：内部状态键⑦ / 待核项，未计入上表档位） | 15 |
 | SettingsManager key 总数（本附录行数） | 426 |
 | 上游 key 总数（对照） | 477 |
-| 上游有、本项目已删除的 key | 57 |
+| 上游有、本项目已删除的 key | 61 |
 | 其它 store / SharedPreferences key | 47 |
 | 设置搜索索引中的 UI 设置 ID | 236 |
 | 首次安装默认档案里的 key | 90 |
 
 各功能域统计见 3.1；档位分布见 3.2。
 
-> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 17 条已删设置项（4.2 一条、4.3 十六条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。
+> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。
 
 ### 3.1 各功能域设置项数量与档位分布
 
@@ -56,10 +56,10 @@
 |---|---|---|---|---|
 | 4.1 外观与主题 | 5 | 50 | 2 | 57 |
 | 4.2 动画 / 动效 / 液态玻璃 | 0 | 32 | 1 | 33 |
-| 4.3 播放 / 弹幕 / 直播播放 | 31 | 174 | 14 | 219 |
+| 4.3 播放 / 弹幕 / 直播播放 | 31 | 170 | 14 | 215 |
 | 4.4 首页 / 动态 / 导航 / 底栏 / 顶栏 / 搜索 | 18 | 78 | 22 | 118 |
 | 4.5 其余杂项（通知、权限、隐私、插件、下载、更新、诊断等） | 13 | 93 | 23 | 129 |
-| **合计** | **67** | **427** | **62** | **556** |
+| **合计** | **67** | **423** | **62** | **552** |
 
 ### 3.2 冗余候选分组概览
 
@@ -380,10 +380,6 @@
 | 歌词翻译字号 | `music_lyrics_translation_font_scale` | `STANDARD`（1） | `core/store/AudioLyricsSettingsStore.kt:87` | `feature/audio/screen/MusicPlayerContent.kt:5063/5072` | 上游带来 | 可选保留 | 仅开启翻译时生效 |
 | 显示歌词翻译（听视频歌词页） | `music_lyrics_show_translations` | true（`!videoAudioMode`） | `core/store/AudioLyricsSettingsStore.kt:91-93`（`translationKey` 动态键） | `feature/audio/screen/MusicPlayerContent.kt:2594/5081`（读+写） | 上游带来 | 可选保留 | 无设置页入口，仅听视频页内开关 |
 | 听视频字幕显示翻译 | `audio_mode_subtitle_show_translations` | false（`videoAudioMode=true` 时） | `core/store/AudioLyricsSettingsStore.kt:91-93` | `feature/audio/screen/MusicPlayerContent.kt:2594/5081` | 上游带来 | 可选保留 | 同上，与上一项共用一套读写函数 |
-| 单耳模式（立体声合单声道） | `pili_player_mono_audio_enabled` | false | `core/store/player/PiliPlayerMenuStore.kt:17` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:176/383`；`core/player/audio/PlayerAudioEffectController.kt:32` | 上游带来 | 可选保留 | 播放页菜单写入，音频控制器消费 |
-| 切耳机防震耳保护 | `pili_bt_safe_gain_enabled` | true | `core/store/player/PiliPlayerMenuStore.kt:18` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:178/387`；`core/player/audio/BluetoothAudioExperiencePolicy.kt:135-146` | 上游带来 | 可选保留 | 有真实消费 |
-| 断连回退与淡入续播 | `pili_bt_disconnect_rewind_enabled` | true | `core/store/player/PiliPlayerMenuStore.kt:19` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:180/391`；`core/player/audio/BluetoothAudioExperiencePolicy.kt:210` | 上游带来 | 可选保留 | 有真实消费 |
-| 耳机上下曲按键 | `pili_bt_media_button_behavior` | 未核（枚举默认值在 `core/player/audio/BluetoothAudioExperiencePolicy.kt`） | `core/store/player/PiliPlayerMenuStore.kt:21` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:184/395` | 上游带来 | 可选保留 | 播放页菜单写入；默认值本次未核 |
 
 ## 5. 倍速与长按手势
 
@@ -639,12 +635,14 @@
 ## 17. 非设置项说明（避免误判为冗余设置）
 
 - **`feature/audio/lyrics/halcyon/HalcyonLyricSettings.kt`**：全部为 `const val` 硬编码常量（`appleMusicLyricsSustainThresholdMs=1200`、`playerAppleFlowSpeed=10`、`lyricPauseCurrentOnly=true`、`lyricNonCurrentBlurPercent=70`、`lyricWordSeekEnabled=false`、`lyricTouchFeedbackEnabled=false`、`lyricPronunciationBelow=false`、`appleMusicLyricsFullTrailBreath=false`、`lyricHdrHighlightEnabled=false`、`lyricRainbowEnabled=false`、`primaryTextSizeSp=32f`、`secondaryTextSizeSp=16f`、`lyricFontWeight=800`、`HALCYON_DEFAULT_SUSTAIN_THRESHOLD_MS`、`HALCYON_DEFAULT_APPLE_FLOW_SPEED`、`PLAYER_POSITION_BACKWARD_DRIFT_TOLERANCE_MS=600L`）。无 key、无 UI、无存储 → **不是用户设置项**，属硬编码参数。
-- **`feature/audio/player/SystemMediaPreferences.kt`**：`system_media_preferences` 是跨进程镜像（`MultiProcessPreferences`）。`libraryProtectionKey` / `privateHistory` / `audioEffectPresetKey` / `audioAmplificationKey` / `devicePresetsKey` / `bluetoothSafeGainKey` / `monoAudioEnabledKey` / `bluetoothDisconnectRewindKey` / `bluetoothMediaButtonBehaviorKey` / `superIslandMediaShareKey` 均由 `observe()` 从 `SettingsManager` / `PiliPlayerMenuStore` 单向写入，音频进程只读 → **镜像键，不是独立用户设置项**。
+- **`feature/audio/player/SystemMediaPreferences.kt`**：`system_media_preferences` 是跨进程镜像（`MultiProcessPreferences`）。`libraryProtectionKey` / `privateHistory` / `audioEffectPresetKey` / `audioAmplificationKey` / `devicePresetsKey` / `superIslandMediaShareKey` 均由 `observe()` 从 `SettingsManager` / `PiliPlayerMenuStore` 单向写入，音频进程只读 → **镜像键，不是独立用户设置项**。
 - **`core/store/PlaybackPreferencesSettings.kt`**：内部 data class 快照（含 `loudnessNormalizationEnabled` 等），无自有 key → 仅作聚合读取载体。
 - **`core/store/PlaybackCompletionBehaviorSyncPolicy.kt`、`core/store/EndScreenNextPromptPolicy.kt`、`feature/settings/PlaybackSettingsSelectionPolicy.kt`、`feature/settings/PlaybackCdnPreferenceMenu.kt`**：策略 / UI 辅助，无自有 key（`PlaybackCdnPreferenceMenu` 展示 CDN 测速并写 `playback_cdn_preference`）。
 - **播放页会话态开关（不持久化，不计入本表）**：左右/上下翻转（`feature/video/ui/components/VideoSettingsPanel.kt:918-919`）、A-B 区间循环（`:911-914`）、画面缩放（`:931`）、画质增强 Anime4K（`:974-977`）、AI 原生翻译（`:1222`）、线路诊断（`:1036`）、编辑播放地址（`feature/video/ui/overlay/PiliPlayerMenuSession.kt:312`）、举报视频（`:351`）。
 
 ## 18. 已随代码下线的条目（行已整行退役，删除痕迹见附录 A.3）
+
+### 18.1 2026-12-11 随设置删改 batch1 合并下线的条目
 
 下列条目原属本域，已于 2026-12-11 随设置删改 batch1 合并（`173207f33` + `46cc1d3da`）从代码删除，正文对应行已整行退役；存储键与删除提交见附录 A.3。
 
@@ -667,11 +665,22 @@
 | 环境光省电模式 | `video_ambient_saving` | 1af6dab01 | 可选保留 |
 | 横屏顶部按钮 · 设备接力 | `show_fs_top_nearby_handoff` | 20f6eea5c | 可选保留 |
 
+### 18.2 2026-12-07 随 d10b0bf72 下线的条目
+
+下列条目同样已从代码删除（蓝牙体验相关的四个持久化键整体下线，`BluetoothAudioExperiencePolicy.kt` 现只剩枚举、`MonoDownmix` 零引用），正文对应行本轮一并整行退役；属既有陈旧，本轮独立审查发现后一并修正。
+
+| 原条目 | 存储键 | 删除提交 | 原档位 |
+|---|---|---|---|
+| 单耳模式（立体声合单声道） | `pili_player_mono_audio_enabled` | d10b0bf72 | 可选保留 |
+| 切耳机防震耳保护 | `pili_bt_safe_gain_enabled` | d10b0bf72 | 可选保留 |
+| 断连回退与淡入续播 | `pili_bt_disconnect_rewind_enabled` | d10b0bf72 | 可选保留 |
+| 耳机上下曲按键 | `pili_bt_media_button_behavior` | d10b0bf72 | 可选保留 |
+
 ## 小结
 
-**本域总数**：228 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明；另有 16 条随 batch1 下线，见 §18）。设置页共 146 个 `SettingsItemAnchor`（**2026-12-06 快照口径，取数方法未能复现，batch1 后未改写此数**），按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
+**本域总数**：224 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明；另有 20 条已随代码下线，见 §18）。设置页共 146 个 `SettingsItemAnchor`（**2026-12-06 快照口径，取数方法未能复现，batch1 后未改写此数**），按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
 
-**按档位统计**：核心必需 31；可选保留 174；冗余候选 14；状态型内部键（⑦）7；待核 2。
+**按档位统计**：核心必需 31；可选保留 170；冗余候选 14；状态型内部键（⑦）7；待核 2。
 
 **冗余候选按理由归类**：
 - ①默认值恒定、缺少写入方（2 条）：`long_press_speed_hint_close_enabled`、`seek_fast_enabled`。
@@ -693,7 +702,7 @@
 - `tablet_theater_mode_enabled`（`SettingsManager.kt:9194`）、`phone_theater_mode_enabled`（`:9195`）的入口与消费点。
 - `live_preferred_stream`（`SettingsManager.kt:1444`）的界面入口（`LivePlayerScreen.kt:1616`「切换线路」是否绑定该键未验证）。
 - 直播页定时关闭 UI（`feature/live/LivePlayerScreen.kt:2916-2956`，含「暂停直播」「退出应用」）的存储键。
-- 默认值未核：`pili_bt_media_button_behavior`、`pili_player_audio_effect_preset`、`pili_device_audio_preset_$deviceKey`、`live_cdn_host`、`live_preferred_stream`、`danmaku_scroll_fixed_velocity` / `static_to_scroll` / `massive_mode` / `merge_duplicates` / `smart_occlusion` / `send_color` / `send_mode` / `send_font_size`、`unlock_high_quality`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、`end_screen_next_countdown_enabled`、`danmaku_cloud_sync_enabled`、`danmaku_defaults_version`、`CACHE_KEY_RESUME_PROMPT_SHOWN`、`hw_decode_cache`。
+- 默认值未核：`pili_player_audio_effect_preset`、`pili_device_audio_preset_$deviceKey`、`live_cdn_host`、`live_preferred_stream`、`danmaku_scroll_fixed_velocity` / `static_to_scroll` / `massive_mode` / `merge_duplicates` / `smart_occlusion` / `send_color` / `send_mode` / `send_font_size`、`unlock_high_quality`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、`end_screen_next_countdown_enabled`、`danmaku_cloud_sync_enabled`、`danmaku_defaults_version`、`CACHE_KEY_RESUME_PROMPT_SHOWN`、`hw_decode_cache`。
 - `PlayerMenuStore` 的 `_top_shortcut` / `_bottom_control_placements` 两组键的上游存在性。
 - 「主要使用点」中标注「字段级消费点本次未单独定位」的条目：`portrait_swipe_to_fullscreen`、`double_tap_jump_ahead_enabled`、`progress_peak_danmaku_enabled`、`remember_last_playback_speed`（播放侧应用上次倍速）、`long_press_speed_lock_enabled`、`show_video_follow_button`、`danmaku_fullscreen_panel_width_mode`。
 
@@ -1794,7 +1803,7 @@
 | app/src/main/java/com/android/bilix/app/feature/video/danmaku/DanmakuManager.kt | 2578 | SharedPreferences | `playback_notices` |
 | app/src/main/java/com/android/bilix/app/feature/video/ui/components/PlaybackHttp3Notice.kt | 50 | SharedPreferences | `playback_notices` |
 
-## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考；共 57 个，其中 SettingsManager 键 51 个、store 键 6 个）
+## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考；共 61 个，其中 SettingsManager 键 51 个、store 键 10 个）
 
 - `liquid_controls_use_theme_color`
 - `liquid_glass_advanced_preset`
@@ -1844,6 +1853,10 @@
 - `nearby_handoff_enabled`（2026-12-11 随 20f6eea5c 删除）
 - `nearby_trusted_devices_v1`（2026-12-11 随 20f6eea5c 删除）
 - `pause_on_player_collapse`（2026-12-11 随 acb651215 删除）
+- `pili_bt_disconnect_rewind_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `pili_bt_media_button_behavior`（2026-12-07 随 d10b0bf72 删除）
+- `pili_bt_safe_gain_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `pili_player_mono_audio_enabled`（2026-12-07 随 d10b0bf72 删除）
 - `pili_bt_headphone_hires_policy`（2026-12-11 随 f53dce2bb 删除）
 - `portrait_letterbox_ambient_haze`（2026-12-11 随 1af6dab01 删除）
 - `show_fs_top_nearby_handoff`（2026-12-11 随 20f6eea5c 删除）
