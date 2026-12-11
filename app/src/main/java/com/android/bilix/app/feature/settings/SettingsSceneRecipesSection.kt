@@ -256,7 +256,6 @@ internal fun PlaybackSceneRecipesSection(
                         scope.launch {
                             when (recipe) {
                                 PlaybackSceneRecipe.LATE_NIGHT_PODCAST -> {
-                                    SettingsManager.setStopPlaybackOnExit(context, false)
                                     SettingsManager.setBackgroundPlaybackEnabled(context, true)
                                     SettingsManager.setLoudnessNormalizationEnabled(context, true)
                                     SettingsManager.setSleepTimerFadeOutEnabled(context, true)

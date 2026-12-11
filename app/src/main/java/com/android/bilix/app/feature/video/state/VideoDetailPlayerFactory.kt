@@ -44,7 +44,6 @@ internal fun createVideoDetailPlayer(context: Context): ExoPlayer {
     // 使用 PlayerSettingsCache 直接从内存读取，避免 I/O
     val seekFastEnabled = com.android.bilix.app.core.store.PlayerSettingsCache.isSeekFastEnabled(context)
     val miniPlayerMode = SettingsManager.getMiniPlayerModeSync(context)
-    val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
     val audioFocusEnabled = SettingsManager.getAudioFocusEnabledSync(context)
     val bufferPolicy = resolvePlayerBufferPolicy(
         isOnWifi = DataSaverState.get(context).isOnWifi,
@@ -88,7 +87,6 @@ internal fun createVideoDetailPlayer(context: Context): ExoPlayer {
         .setWakeMode(
             resolvePlaybackWakeMode(
                 miniPlayerMode = miniPlayerMode,
-                stopPlaybackOnExit = stopPlaybackOnExit
             )
         )
         .build()

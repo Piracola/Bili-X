@@ -1646,8 +1646,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_SUB_REPLY_THREADED_ENABLED = booleanPreferencesKey("sub_reply_threaded_enabled")
     private val KEY_SUB_REPLY_LOADED_COUNT_ENABLED =
         booleanPreferencesKey("sub_reply_loaded_count_enabled")
-    // 离开播放页后停止播放（优先于小窗/画中画模式）
-    private val KEY_STOP_PLAYBACK_ON_EXIT = booleanPreferencesKey("stop_playback_on_exit")
     private val KEY_BACKGROUND_PLAYBACK_ENABLED = booleanPreferencesKey("background_playback_enabled")
     private val KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED = booleanPreferencesKey("super_island_media_share_enabled")
     private val KEY_AUDIO_FOCUS_ENABLED = booleanPreferencesKey("audio_focus_enabled")
@@ -7334,7 +7332,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     internal fun mapPlaybackPreferencesSettings(preferences: Preferences): PlaybackPreferencesSettings =
         PlaybackPreferencesSettings(
             miniPlayerMode = MiniPlayerMode.fromValue(preferences[KEY_MINI_PLAYER_MODE] ?: MiniPlayerMode.OFF.value),
-            stopPlaybackOnExit = preferences[KEY_STOP_PLAYBACK_ON_EXIT] ?: false,
             backgroundPlaybackEnabled = preferences[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: true,
             audioFocusEnabled = preferences[KEY_AUDIO_FOCUS_ENABLED] ?: true,
             audioModeAutoPipEnabled = preferences[KEY_AUDIO_MODE_AUTO_PIP_ENABLED] ?: false,
@@ -7376,28 +7373,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val value = context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
             .getInt("mode", MiniPlayerMode.OFF.value)
         return MiniPlayerMode.fromValue(value)
-    }
-
-    /**
-     * 离开播放页后停止播放（优先级高于后台播放模式）
-     * - true: 离开播放页立即停止，不进入小窗/画中画/后台播放
-     * - false: 按后台播放模式执行（默认）
-     */
-    fun getStopPlaybackOnExit(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_STOP_PLAYBACK_ON_EXIT] ?: false }
-
-    suspend fun setStopPlaybackOnExit(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_STOP_PLAYBACK_ON_EXIT] = value
-        }
-        // 同步到 SharedPreferences，供 MiniPlayerManager 同步读取
-        context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .edit().putBoolean("stop_playback_on_exit", value).apply()
-    }
-
-    fun getStopPlaybackOnExitSync(context: Context): Boolean {
-        return context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .getBoolean("stop_playback_on_exit", false)
     }
 
     fun getBackgroundPlaybackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -9323,7 +9298,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_COMMENT_IP_LOCATION_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_SEX_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_DETAILED_COMMENT_TIME_ENABLED, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(KEY_STOP_PLAYBACK_ON_EXIT, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_BACKGROUND_PLAYBACK_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_AUDIO_FOCUS_ENABLED, SettingsShareSection.PLAYBACK),
@@ -9663,7 +9637,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }.apply()
         context.getSharedPreferences("mini_player", Context.MODE_PRIVATE).edit().apply {
             imported(KEY_MINI_PLAYER_MODE, MiniPlayerMode.OFF.value)?.let { putInt("mode", it) }
-            imported(KEY_STOP_PLAYBACK_ON_EXIT, false)?.let { putBoolean("stop_playback_on_exit", it) }
             imported(KEY_BACKGROUND_PLAYBACK_ENABLED, true)?.let { putBoolean("background_playback_enabled", it) }
             imported(KEY_AUDIO_FOCUS_ENABLED, true)?.let { putBoolean("audio_focus_enabled", it) }
             imported(KEY_AUDIO_MODE_AUTO_PIP_ENABLED, false)?.let { putBoolean("audio_mode_auto_pip_enabled", it) }

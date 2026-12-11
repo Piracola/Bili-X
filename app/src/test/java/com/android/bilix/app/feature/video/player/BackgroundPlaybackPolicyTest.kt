@@ -20,7 +20,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.IN_APP_ONLY,
                 isActive = true,
                 isNavigatingToVideo = false,
-                stopPlaybackOnExit = false
             )
         )
         assertFalse(
@@ -28,7 +27,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.IN_APP_ONLY,
                 isActive = true,
                 isNavigatingToVideo = true,
-                stopPlaybackOnExit = false
             )
         )
     }
@@ -40,7 +38,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.OFF,
                 isActive = active,
                 isNavigatingToVideo = navigating,
-                stopPlaybackOnExit = false,
                 forcedByUser = forced,
             )
         assertTrue(visible(forced = true))
@@ -56,37 +53,48 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.IN_APP_AND_SYSTEM_PIP,
                 isActive = true,
                 isNavigatingToVideo = false,
-                stopPlaybackOnExit = false
             )
         )
         assertTrue(
             shouldEnterPipByPolicy(
                 mode = SettingsManager.MiniPlayerMode.IN_APP_AND_SYSTEM_PIP,
                 isActive = true,
-                stopPlaybackOnExit = false
             )
         )
     }
 
+    /** 小窗模式 = 关闭：不进小窗、不进画中画，播放不接力。 */
     @Test
-    fun stopOnExitDisablesInAppMiniPlayer() {
+    fun miniPlayerModeOffKeepsLeavingPageWithoutMiniPlayerOrPip() {
         assertFalse(
+            shouldShowInAppMiniPlayerByPolicy(
+                mode = SettingsManager.MiniPlayerMode.OFF,
+                isActive = true,
+                isNavigatingToVideo = false,
+            )
+        )
+        assertFalse(
+            shouldEnterPipByPolicy(
+                mode = SettingsManager.MiniPlayerMode.OFF,
+                isActive = true,
+            )
+        )
+    }
+
+    /** 用户主动选了小窗或画中画就是显式意图，豁免离开即停。 */
+    @Test
+    fun selectedMiniPlayerModeIsExemptFromStopOnExit() {
+        assertTrue(
             shouldShowInAppMiniPlayerByPolicy(
                 mode = SettingsManager.MiniPlayerMode.IN_APP_ONLY,
                 isActive = true,
                 isNavigatingToVideo = false,
-                stopPlaybackOnExit = true
             )
         )
-    }
-
-    @Test
-    fun stopOnExitDisablesSystemPip() {
-        assertFalse(
+        assertTrue(
             shouldEnterPipByPolicy(
                 mode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
                 isActive = true,
-                stopPlaybackOnExit = true
             )
         )
     }
@@ -97,40 +105,25 @@ class BackgroundPlaybackPolicyTest {
             shouldEnterPipByPolicy(
                 mode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
                 isActive = true,
-                stopPlaybackOnExit = false
             )
         )
         assertFalse(
             shouldEnterPipByPolicy(
                 mode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
                 isActive = false,
-                stopPlaybackOnExit = false
             )
         )
     }
 
+    /** 切到别的应用时是否继续播由「后台播放」独立决定，与离开即停无关。 */
     @Test
-    fun stopOnExitDisablesBackgroundAudioEvenInDefaultMode() {
-        assertFalse(
-            shouldContinueBackgroundAudioByPolicy(
-                backgroundPlaybackEnabled = true,
-                mode = SettingsManager.MiniPlayerMode.OFF,
-                isActive = true,
-                isLeavingByNavigation = false,
-                stopPlaybackOnExit = true
-            )
-        )
-    }
-
-    @Test
-    fun defaultModeStillSupportsBackgroundAudioWhenOptionOff() {
+    fun backgroundPlaybackEnabledKeepsBackgroundAudioWhenSwitchingApps() {
         assertTrue(
             shouldContinueBackgroundAudioByPolicy(
                 backgroundPlaybackEnabled = true,
                 mode = SettingsManager.MiniPlayerMode.OFF,
                 isActive = true,
                 isLeavingByNavigation = false,
-                stopPlaybackOnExit = false
             )
         )
     }
@@ -143,7 +136,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.OFF,
                 isActive = true,
                 isLeavingByNavigation = true,
-                stopPlaybackOnExit = false
             )
         )
     }
@@ -156,7 +148,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.IN_APP_ONLY,
                 isActive = true,
                 isLeavingByNavigation = false,
-                stopPlaybackOnExit = false,
                 shouldKeepPlaybackForPipTransition = false
             )
         )
@@ -170,7 +161,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
                 isActive = true,
                 isLeavingByNavigation = false,
-                stopPlaybackOnExit = false,
                 shouldKeepPlaybackForPipTransition = false
             )
         )
@@ -184,7 +174,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
                 isActive = true,
                 isLeavingByNavigation = false,
-                stopPlaybackOnExit = false,
                 shouldKeepPlaybackForPipTransition = true
             )
         )
@@ -198,7 +187,6 @@ class BackgroundPlaybackPolicyTest {
                 mode = SettingsManager.MiniPlayerMode.OFF,
                 isActive = true,
                 isLeavingByNavigation = false,
-                stopPlaybackOnExit = false
             )
         )
     }
@@ -946,25 +934,21 @@ class BackgroundPlaybackPolicyTest {
         assertTrue(
             shouldClearPlaybackNotificationOnNavigationExit(
                 mode = SettingsManager.MiniPlayerMode.OFF,
-                stopPlaybackOnExit = false
             )
         )
         assertTrue(
             shouldClearPlaybackNotificationOnNavigationExit(
                 mode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
-                stopPlaybackOnExit = false
             )
         )
         assertFalse(
             shouldClearPlaybackNotificationOnNavigationExit(
                 mode = SettingsManager.MiniPlayerMode.IN_APP_ONLY,
-                stopPlaybackOnExit = false
             )
         )
         assertFalse(
             shouldClearPlaybackNotificationOnNavigationExit(
                 mode = SettingsManager.MiniPlayerMode.IN_APP_AND_SYSTEM_PIP,
-                stopPlaybackOnExit = false
             )
         )
     }

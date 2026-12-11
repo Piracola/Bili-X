@@ -101,7 +101,6 @@ class MiniPlayerManagerLeakCleanupTest {
         every { ContextCompat.registerReceiver(any(), any(), any(), any()) } returns null
         mockkObject(SettingsManager)
         every { SettingsManager.getMiniPlayerModeSync(any()) } returns SettingsManager.MiniPlayerMode.OFF
-        every { SettingsManager.getStopPlaybackOnExitSync(any()) } returns true
         mockkStatic(Looper::class)
         every { Looper.getMainLooper() } returns mockk(relaxed = true)
         mockkConstructor(Handler::class)

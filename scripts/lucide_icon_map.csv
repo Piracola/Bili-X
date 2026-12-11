@@ -503,7 +503,6 @@
 "ms_view_stream_24","drawable","monitor-play","approximate","串流视图"
 "ph_compass_24","drawable","compass","exact","名称完全一致"
 "ic_settings_dark_theme_style_24","drawable","moon","equivalent","暗色主题样式"
-"ph_stop_circle_24","drawable","stop-circle","exact","名称完全一致"
 "ph_music_note_simple_24","drawable","music","equivalent","简版音符"
 "ms_format_color_text_24","drawable","baseline","approximate","彩色文字基线"
 "ic_settings_progressive_top_blur_24","drawable","aperture","approximate","渐进顶部模糊"

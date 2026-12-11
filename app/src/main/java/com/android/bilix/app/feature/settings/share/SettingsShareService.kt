@@ -137,9 +137,6 @@ class SettingsShareService(
             SettingsManager.setResumePlaybackPromptEnabled(
                 context, SettingsManager.getResumePlaybackPromptEnabled(context).first()
             )
-            SettingsManager.setStopPlaybackOnExit(
-                context, SettingsManager.getStopPlaybackOnExit(context).first()
-            )
             SettingsManager.setBackgroundPlaybackEnabled(
                 context, SettingsManager.getBackgroundPlaybackEnabled(context).first()
             )

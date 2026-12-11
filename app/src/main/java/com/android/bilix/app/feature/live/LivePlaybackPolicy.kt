@@ -255,13 +255,18 @@ internal fun resolveLivePreferredCandidateIndex(candidates: List<LivePlaybackCan
     return if (codecIndex >= 0) codecIndex else formatIndex
 }
 
-/** 自动小窗只接管仍有播放意图的有效直播，退出即停开关优先。 */
+/**
+ * 自动小窗只接管仍有播放意图的有效直播。
+ *
+ * 直播的「应用内接管」由直播自己的偏好决定，与普通视频的小窗模式各自独立；
+ * 离开播放页后是否继续播，对直播来说由这个偏好说了算。
+ * 系统画中画另算：它仍按普通视频的小窗模式判定（见 MiniPlayerManager.shouldEnterPip）。
+ */
 internal fun shouldAutoEnterLiveMiniPlayer(
     enabled: Boolean,
     isActive: Boolean,
     isMatchingLiveRoom: Boolean,
     playWhenReady: Boolean,
     playbackState: Int,
-    stopPlaybackOnExit: Boolean,
-): Boolean = enabled && isActive && isMatchingLiveRoom && playWhenReady && !stopPlaybackOnExit &&
+): Boolean = enabled && isActive && isMatchingLiveRoom && playWhenReady &&
     (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING)
