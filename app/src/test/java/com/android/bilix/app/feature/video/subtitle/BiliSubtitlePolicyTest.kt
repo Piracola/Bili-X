@@ -502,8 +502,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_offAlwaysDisablesSubtitles() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_offAlwaysDisablesSubtitles() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.OFF,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
@@ -518,8 +519,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_onUsesDefaultTrackMode() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_onUsesDefaultTrackMode() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.ON,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
@@ -534,8 +536,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_withoutAiSkipsWhenDefaultTrackIsAi() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_withoutAiSkipsWhenDefaultTrackIsAi() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.WITHOUT_AI,
             hasPrimaryTrack = true,
             hasSecondaryTrack = false,
@@ -550,9 +553,10 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_withoutAiUsesOnlyTheNonAiTrack() {
+    fun resolveSubtitleInitialDisplayMode_withoutAiUsesOnlyTheNonAiTrack() {
         fun displayMode(primaryAi: Boolean, secondaryAi: Boolean) =
-            resolveSubtitleDisplayModeByAutoPreference(
+            resolveSubtitleInitialDisplayMode(
+                rememberedMode = null,
                 preference = SubtitleAutoPreference.WITHOUT_AI,
                 hasPrimaryTrack = true,
                 hasSecondaryTrack = true,
@@ -569,8 +573,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_autoEnablesAiOnlyWhenMuted() {
-        val unmuted = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_autoEnablesAiOnlyWhenMuted() {
+        val unmuted = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.AUTO,
             hasPrimaryTrack = true,
             hasSecondaryTrack = false,
@@ -580,7 +585,8 @@ class BiliSubtitlePolicyTest {
             primaryTrackLanguage = "zh-Hans",
             secondaryTrackLanguage = "en-US"
         )
-        val muted = resolveSubtitleDisplayModeByAutoPreference(
+        val muted = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.AUTO,
             hasPrimaryTrack = true,
             hasSecondaryTrack = false,
@@ -596,8 +602,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_chineseOnlyKeepsChinesePrimaryTrack() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_chineseOnlyKeepsChinesePrimaryTrack() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.CHINESE_ONLY,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
@@ -613,8 +620,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_chineseOnlyAcceptsAiChineseTrack() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_chineseOnlyAcceptsAiChineseTrack() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.CHINESE_ONLY,
             hasPrimaryTrack = true,
             hasSecondaryTrack = false,
@@ -629,8 +637,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_chineseOnlyDisablesWhenNoChineseTrack() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_chineseOnlyDisablesWhenNoChineseTrack() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.CHINESE_ONLY,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
@@ -645,8 +654,9 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
-    fun resolveSubtitleDisplayModeByAutoPreference_chineseOnlyFallsBackToChineseSecondaryTrack() {
-        val mode = resolveSubtitleDisplayModeByAutoPreference(
+    fun resolveSubtitleInitialDisplayMode_chineseOnlyFallsBackToChineseSecondaryTrack() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
             preference = SubtitleAutoPreference.CHINESE_ONLY,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
@@ -686,6 +696,23 @@ class BiliSubtitlePolicyTest {
         assertTrue(availability.trackAvailable)
         assertTrue(availability.primarySelectable)
         assertTrue(availability.secondarySelectable)
+    }
+    @Test
+    fun resolveSubtitleInitialDisplayMode_rememberedModeWinsOverAutoPreference() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = SubtitleDisplayMode.PRIMARY_ONLY,
+            preference = SubtitleAutoPreference.AUTO,
+            hasPrimaryTrack = true,
+            hasSecondaryTrack = true,
+            primaryTrackLikelyAi = false,
+            secondaryTrackLikelyAi = false,
+            isMuted = false,
+            primaryTrackLanguage = "zh-Hans",
+            secondaryTrackLanguage = "en-US"
+        )
+
+        // 记忆值是玩家亲自选的模式，压过旧偏好策略。
+        assertEquals(SubtitleDisplayMode.PRIMARY_ONLY, mode)
     }
     @Test
     fun `track identity survives signed url refresh and distinguishes paths`() {
