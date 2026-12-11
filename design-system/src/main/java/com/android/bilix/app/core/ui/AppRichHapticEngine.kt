@@ -80,7 +80,6 @@ enum class AppRichHapticPattern {
     TRIPLE_CHARGE_HIGH,
     /** 一键三连完成瞬间的清脆双脉冲 */
     TRIPLE_COMPLETE,
-    /** 设备接力卡片甩出的紧致磁吸反馈 */
     GLASS_SNAP,
     /** 长按倍速锁定双脉冲 */
     SPEED_LOCK,
