@@ -85,16 +85,6 @@ enum class BluetoothMediaButtonBehavior(
         storageKey = "queue",
         label = "切集 / 切曲（默认）",
         description = "双击下一集、三击上一集，保持系统默认习惯",
-    ),
-    SMART_VIDEO_SEEK(
-        storageKey = "smart_seek",
-        label = "智能适配（长视频快进退 15 秒）",
-        description = "多 P / 播单内切曲，单视频播放时改为快进 / 后退 15 秒",
-    ),
-    SEEK_15S(
-        storageKey = "seek_15s",
-        label = "始终快进 / 后退 15 秒",
-        description = "耳机上下曲按键统一改为 15 秒步进，避免听播客误切视频",
     );
 
     companion object {
@@ -152,8 +142,8 @@ internal fun shouldPauseAmbientNoiseOnRouteTransition(
     (current.kind == AudioOutputRouteKind.SPEAKER || current.kind == AudioOutputRouteKind.BLUETOOTH_SPEAKER)
 
 /**
- * 决定蓝牙/线控耳机触发「上一曲 / 下一曲」时是切集还是步进快进/快退。
- * 直播流不支持进度回退，始终维持默认切台/队列语义。
+ * 决定蓝牙/线控耳机触发「上一曲 / 下一曲」时的动作。
+ * 「智能适配 / 始终快进」两种步进快进/快退行为已随设置项下线，这里只剩切集 / 切曲语义。
  */
 internal fun resolveBluetoothNavigationAction(
     isNext: Boolean,
@@ -164,10 +154,9 @@ internal fun resolveBluetoothNavigationAction(
     if (isLiveMode) {
         return if (isNext) BluetoothNavigationAction.NEXT_ITEM else BluetoothNavigationAction.PREVIOUS_ITEM
     }
+    // 「智能适配 / 始终快进」两种 seek 行为已随设置项下线，行为只剩「切集 / 切曲」。
     val useSeek = when (behavior) {
         BluetoothMediaButtonBehavior.QUEUE_TRACK -> false
-        BluetoothMediaButtonBehavior.SEEK_15S -> true
-        BluetoothMediaButtonBehavior.SMART_VIDEO_SEEK -> !hasQueueNavigation
     }
     return when {
         useSeek && isNext -> BluetoothNavigationAction.SEEK_FORWARD_15S
