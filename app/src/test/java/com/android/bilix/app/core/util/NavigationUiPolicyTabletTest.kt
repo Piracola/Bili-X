@@ -8,14 +8,16 @@ import kotlin.test.assertTrue
 class NavigationUiPolicyTabletTest {
 
     @Test
-    fun sidebarDisabledOnBookPosture() {
+    fun sidebarEnabledOnBookPostureBecauseCreaseIsVertical() {
         val windowSizeClass = WindowSizeClass(
             widthSizeClass = WindowWidthSizeClass.Expanded,
             heightSizeClass = WindowHeightSizeClass.Medium,
             widthDp = 900.dp,
             heightDp = 800.dp
         )
-        assertFalse(
+        // Book 姿态的铰链在屏幕中央（竖向），侧栏留在最左侧、远离折痕，所以不禁用；
+        // 只有 Tabletop 的横向铰链会压到侧栏（NavigationUiPolicy.kt:16-23 的注释）。
+        assertTrue(
             shouldUseSidebarNavigationForLayout(
                 windowSizeClass = windowSizeClass,
                 tabletUseSidebar = true,
