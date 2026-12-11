@@ -217,7 +217,6 @@ internal enum class SettingsIconRole(
     HOME_HERO_AUTOPLAY(R.drawable.ms_smart_display_24, R.drawable.ph_monitor_play_24),
     AUTO_PLAY_NEXT(R.drawable.ms_playlist_play_24, R.drawable.ph_playlist_24),
     VIDEO_NOTE_COLLAPSE(R.drawable.ms_short_text_24, R.drawable.ph_text_align_right_24),
-    DANMAKU_TAP(R.drawable.ic_settings_danmaku_tap_24),
     INTERACTIVE_COMMANDS(R.drawable.ms_comments_disabled_24, R.drawable.ph_chat_slash_24),
     PORTRAIT_SWIPE_FULLSCREEN(R.drawable.ms_swipe_up_24, R.drawable.ph_hand_arrow_up_24),
     CENTER_SWIPE_FULLSCREEN(R.drawable.ms_swipe_24, R.drawable.ph_hand_swipe_left_24),

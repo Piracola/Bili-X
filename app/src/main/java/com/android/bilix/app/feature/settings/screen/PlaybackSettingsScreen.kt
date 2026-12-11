@@ -1516,8 +1516,6 @@ private fun PlaybackInteractionSettingsSection(
 ) {
     val playerConfiguration = rememberSettingsPlayerConfiguration()
     val scope = rememberCoroutineScope()
-    val danmakuTapInteractionEnabled by remember(context) { SettingsManager.getDanmakuTapInteractionEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
     val hideInteractiveCommandDanmaku by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDanmakuHideInteractiveCommands(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val showDetailRelatedVideos by remember(context) { SettingsManager.getShowDetailRelatedVideos(context) }
@@ -1839,18 +1837,6 @@ SettingsItemAnchor("playback.subtitle_auto_preference") {
             )
         }
         } else {
-        SettingsItemAnchor("playback.danmaku_tap_interaction_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.DANMAKU_TAP),
-                title = playbackSettingTitle("playback.danmaku_tap_interaction_enabled"),
-                subtitle = "点击弹幕可悬停并打开点赞、复制等操作；关闭不影响弹幕显示",
-                checked = danmakuTapInteractionEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch { SettingsManager.setDanmakuTapInteractionEnabled(context, enabled) }
-                },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.hide_interactive_command_danmaku") {
     AppSwitchPreference(
