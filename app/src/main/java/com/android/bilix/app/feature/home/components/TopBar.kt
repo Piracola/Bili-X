@@ -2,18 +2,12 @@ package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.navigation.tabSelectedPage
 import com.android.bilix.app.navigation.tabIndicatorPosition
-import androidx.compose.foundation.text.handwriting.handwritingDetector
 import com.android.bilix.app.core.ui.AppContentColors
 
-import coil3.request.crossfade
 import com.android.bilix.app.core.ui.components.AppIcon
-import com.android.bilix.app.core.ui.components.AppPressShiftContent
 import com.android.bilix.app.core.ui.components.AppText
 
-import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.AppSpacingTokens
-import com.android.bilix.app.core.ui.components.AppIconButton
-import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.resolveMd3TabUnderlineTopPx
 import com.android.bilix.app.core.ui.components.resolveScrollableTabIndicatorFollowDeltaPx
 
@@ -36,8 +30,6 @@ import com.android.bilix.app.core.ui.icons.outlined.CollectionsBookmark
 import com.android.bilix.app.core.ui.icons.outlined.Lightbulb
 import com.android.bilix.app.core.ui.icons.outlined.LiveTv
 import com.android.bilix.app.core.ui.icons.outlined.Person
-import com.android.bilix.app.core.ui.icons.outlined.Search
-import com.android.bilix.app.core.ui.icons.outlined.Settings
 import com.android.bilix.app.core.ui.icons.outlined.SmartToy
 import com.android.bilix.app.core.ui.icons.outlined.SportsEsports
 
@@ -48,11 +40,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import com.android.bilix.app.core.ui.components.appActionClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -63,7 +53,6 @@ import androidx.compose.foundation.layout.*
 import com.android.bilix.app.core.ui.components.AppLazyRow as LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,7 +62,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -86,7 +74,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
@@ -98,14 +85,11 @@ import androidx.compose.ui.util.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
 import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.core.ui.rememberAppTopChromePolicy
-import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.core.util.HapticType
-import com.android.bilix.app.feature.home.UserState
 import com.android.bilix.app.feature.home.HomeCategory
 import com.android.bilix.app.feature.home.resolveHomeTopCategories
 import com.android.bilix.app.core.store.BottomBarLiquidGlassPreset
@@ -125,7 +109,6 @@ import dev.chrisbanes.haze.HazeState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -805,162 +788,6 @@ internal fun performHomeTopBarTap(
 ) {
     haptic(hapticType)
     onClick()
-}
-
-/**
- * Q弹点击效果
- */
-fun Modifier.premiumClickable(onClick: () -> Unit): Modifier = composed {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scaleState = animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1f,
-        label = "scale"
-    )
-    this
-        .graphicsLayer {
-            val s = scaleState.value
-            scaleX = s
-            scaleY = s
-        }
-        .appActionClickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-}
-
-/**
- *  iOS 风格悬浮顶栏
- * - 不贴边，有水平边距
- * - 圆角 + 毛玻璃效果
- */
-@Composable
-fun FluidHomeTopBar(
-    user: UserState,
-    onAvatarClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    onSearchClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-    ) {
-        //  悬浮式导航栏容器 - 增强视觉层次
-        AppSurface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = AppSpacingTokens.Large, vertical = AppSpacingTokens.Small),
-            shape = AppShapes.borderedContainer(ContainerLevel.Floating),
-            color = AppSurfaceTokens.cardContainer(),  //  使用预设感知表面色，适配深色模式
-            shadowElevation = AppSpacingTokens.ExtraSmall + AppSpacingTokens.Micro,  // 添加阴影增加层次感
-            border = androidx.compose.foundation.BorderStroke(
-                width = AppSpacingTokens.Micro / 2,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-            )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(AppSpacingTokens.TripleExtraLarge + AppSpacingTokens.ExtraSmall) // 稍微减小高度
-                    .padding(horizontal = AppSpacingTokens.Medium),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                //  左侧：头像
-                Box(
-                    modifier = Modifier
-                        .size(AppChromeSizeTokens.MinimumTouchTarget)
-                        .clip(CircleShape)
-                        .premiumClickable { onAvatarClick() }
-                        .semantics { contentDescription = "个人中心" },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.ExtraSmall)
-                            .clip(CircleShape)
-                            .border(AppSpacingTokens.Micro / 2, MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-                    ) {
-                        val displayFace = user.face
-                        if (user.isLogin && displayFace.isNotEmpty()) {
-                            val avatarContext = LocalContext.current
-                            val avatarRequest = remember(avatarContext, displayFace) {
-                                ImageRequest.Builder(avatarContext)
-                                    .data(FormatUtils.fixImageUrl(displayFace))
-                                    .size(128, 128)
-                                    .crossfade(true)
-                                    .build()
-                            }
-                            AsyncImage(
-                                model = avatarRequest,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Box(
-                                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                AppIcon(
-                                    imageVector = Icons.Filled.Person,
-                                    contentDescription = if (user.isLogin) "用户头像" else "未登录，点击登录",
-                                    tint = AppContentColors.accent(),
-                                    modifier = Modifier.fillMaxSize(0.6f),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
-
-                //  中间：搜索框
-                val searchClickInteractionSource = remember { MutableInteractionSource() }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.ExtraSmall)
-                        .clip(AppShapes.container(ContainerLevel.Pill))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .handwritingDetector { onSearchClick() }
-                        .appActionClickable(
-                            interactionSource = searchClickInteractionSource,
-                            indication = null
-                        ) {
-                            onSearchClick()
-                        }
-                        .padding(horizontal = AppSpacingTokens.Medium),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    val searchPressed by searchClickInteractionSource.collectIsPressedAsState()
-                    AppPressShiftContent(
-                        pressed = searchPressed,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            AppIcon(
-                                Icons.Outlined.Search,
-                                "搜索",
-                                tint = AppContentColors.secondaryText().copy(0.5f),
-                                modifier = Modifier.size(AppSpacingTokens.Large + AppSpacingTokens.Micro)
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(AppSpacingTokens.Small))
-
-                //  右侧：设置按钮
-                AppIconButton(
-                    onClick = onSettingsClick
-                ) {
-                    AppIcon(
-                        Icons.Outlined.Settings,
-                        contentDescription = "设置",
-                        tint = AppContentColors.primaryText().copy(alpha = 0.7f),
-                        modifier = Modifier.size(AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro)
-                    )
-                }
-            }
-        }
-    }
 }
 
 /**

@@ -74,8 +74,6 @@ import com.android.bilix.app.feature.dynamic.resolveDynamicVisibleTabIdsAfterTog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.feature.settings.screen.CommentFraudHistoryScreen
 
-const val GITHUB_URL = OFFICIAL_GITHUB_URL
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
