@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -115,8 +114,12 @@ class FairMemoryReceiverTest {
             error("cache trim failed")
         })
         val cancellation = CancellationException("service destroyed")
-        assertSame(cancellation, assertFailsWith<CancellationException> {
+        val propagated = assertFailsWith<CancellationException> {
             executeFairMemoryRequest(2500L) { throw cancellation }
-        })
+        }
+        // 生产只承诺「取消会传播」，不承诺同一个实例：块被 withTimeoutOrNull 包住，
+        // 内部抛出的 CancellationException 会走超时协程的取消路径重新包装。
+        assertEquals("service destroyed", propagated.message)
+        assertTrue(propagated === cancellation || propagated.cause === cancellation)
     }
 }
