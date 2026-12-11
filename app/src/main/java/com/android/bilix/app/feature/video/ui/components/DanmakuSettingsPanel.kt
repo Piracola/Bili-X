@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.store.SettingsManager
+import com.android.bilix.app.core.util.Logger
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -337,7 +338,8 @@ fun DanmakuSettingsPanel(
         SettingsManager.getDanmakuTapInteractionEnabled(settingsContext)
     }.collectAsStateWithLifecycle(initialValue = true)
     // 「视频内互动提示」以设置库为真值：面板自己读回存储、自己落库。
-    // 开关的显示不再依赖宿主把参数回灌回来，宿主回调只负责把变更同步给播放器自己的本地状态。
+    // 宿主参数只在存储首帧还没读到时兜底，之后显示一律以存储为准；
+    // 宿主回调仍会调用，只负责把变更同步给播放器自己的本地状态。
     val storedHideInteractiveCommands by remember(settingsContext) {
         SettingsManager.getDanmakuHideInteractiveCommands(settingsContext)
     }.collectAsStateWithLifecycle<Boolean?>(initialValue = null)
@@ -354,13 +356,20 @@ fun DanmakuSettingsPanel(
         }
     }
     val onHideInteractiveCommandsToggleChanged: (Boolean) -> Unit = { toggleChecked ->
-        pendingHideInteractiveCommands = danmakuHideValueForToggle(toggleChecked)
+        val hideValue = danmakuHideValueForToggle(toggleChecked)
+        pendingHideInteractiveCommands = hideValue
+        // 宿主回调同步发出，播放器的本地状态与面板同一帧更新。
+        onHideInteractiveCommandsChange(hideValue)
         settingsScopeCoroutine.launch {
-            applyDanmakuHideInteractiveCommandsToggle(
-                context = settingsContext,
-                toggleChecked = toggleChecked,
-                onHostValue = onHideInteractiveCommandsChange,
-            )
+            try {
+                persistDanmakuHideInteractiveCommands(settingsContext, hideValue)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                // 写失败就别把用户的选择钉在显示上，退回存储真值。
+                pendingHideInteractiveCommands = null
+                Logger.e("DanmakuSettingsPanel", "写入「视频内互动提示」失败", error)
+            }
         }
     }
     var showBlockManager by remember { mutableStateOf(false) }

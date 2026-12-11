@@ -11,21 +11,13 @@ import com.android.bilix.app.core.store.SettingsManager
  * 否则播放器的本地状态和存储会各说各话。
  */
 
-/** 开关拨到某个状态后，存储里该写入的「隐藏互动提示」值。 */
+/** 开关拨到某个状态后，存储里该写入、也该回传给宿主的「隐藏互动提示」值。 */
 internal fun danmakuHideValueForToggle(toggleChecked: Boolean): Boolean = !toggleChecked
 
 /** 存储里的「隐藏互动提示」值，换算成开关应该显示的状态。 */
 internal fun danmakuToggleCheckedForHideValue(hideInteractiveCommands: Boolean): Boolean = !hideInteractiveCommands
 
-/**
- * 拨动开关后落库并回传宿主：两处用同一个值。
- */
-internal suspend fun applyDanmakuHideInteractiveCommandsToggle(
-    context: Context,
-    toggleChecked: Boolean,
-    onHostValue: (Boolean) -> Unit,
-) {
-    val hideValue = danmakuHideValueForToggle(toggleChecked)
-    onHostValue(hideValue)
+/** 把「隐藏互动提示」值写进存储。 */
+internal suspend fun persistDanmakuHideInteractiveCommands(context: Context, hideValue: Boolean) {
     SettingsManager.setDanmakuHideInteractiveCommands(context, hideValue)
 }
