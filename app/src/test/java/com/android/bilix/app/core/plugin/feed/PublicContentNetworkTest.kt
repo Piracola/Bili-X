@@ -54,6 +54,28 @@ class PublicContentNetworkTest {
     }
 
     @Test
+    fun `percent encoded token aliases are removed while public parameters survive`() {
+        val url = sanitizePublicContentUrl(
+            "https://example.com/article?bvid=BV1x&access_token=plain&%61ccess_token=encoded".toHttpUrl(),
+        )
+        assertEquals(setOf("bvid"), url.queryParameterNames)
+        assertEquals("BV1x", url.queryParameter("bvid"))
+        assertNull(url.queryParameter("access_token"))
+        assertEquals("https://example.com/article?bvid=BV1x", url.toString())
+    }
+
+    @Test
+    fun `every encoded credential spelling is removed without touching public values`() {
+        val url = sanitizePublicContentUrl(
+            "https://example.com/article?bvid=access_token&%61ccess%5Ftoken=encoded&access%2Dtoken=dash".toHttpUrl(),
+        )
+        assertEquals(setOf("bvid"), url.queryParameterNames)
+        assertEquals("access_token", url.queryParameter("bvid"))
+        assertNull(url.queryParameter("access_token"))
+        assertEquals("https://example.com/article?bvid=access_token", url.toString())
+    }
+
+    @Test
     fun `redirect destinations and CDN images cannot reintroduce credentials`() {
         val redirected = Request.Builder()
             .url("https://images.example.net/photo?access_token=redirect-token&size=large")

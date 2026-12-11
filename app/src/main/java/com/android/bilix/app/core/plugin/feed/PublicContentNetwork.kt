@@ -26,8 +26,24 @@ internal fun createPublicContentHttpClient(): OkHttpClient = OkHttpClient.Builde
 
 internal fun sanitizePublicContentUrl(url: HttpUrl): HttpUrl {
     val builder = url.newBuilder().username("").password("")
-    url.queryParameterNames.filter(::isPublicContentCredential).forEach(builder::removeAllQueryParameters)
+    encodedQueryNames(url).forEach { encodedName ->
+        if (isPublicContentCredential(decodedQueryName(url, encodedName))) {
+            builder.removeAllEncodedQueryParameters(encodedName)
+        }
+    }
     return builder.build()
+}
+
+/** Encoded query names as they travel on the wire, so percent-encoded aliases are seen as well. */
+private fun encodedQueryNames(url: HttpUrl): List<String> {
+    val encodedQuery = url.encodedQuery ?: return emptyList()
+    return encodedQuery.split('&').map { segment -> segment.substringBefore('=') }
+}
+
+/** Decodes one encoded query name the way okhttp does, so an encoded alias reads like its plain spelling. */
+private fun decodedQueryName(url: HttpUrl, encodedName: String): String {
+    val probe = url.newBuilder().encodedQuery(encodedName).build()
+    return probe.queryParameterNames.firstOrNull() ?: ""
 }
 
 internal fun sanitizePublicContentRequest(request: Request, includeBiliImageReferer: Boolean = true): Request {
