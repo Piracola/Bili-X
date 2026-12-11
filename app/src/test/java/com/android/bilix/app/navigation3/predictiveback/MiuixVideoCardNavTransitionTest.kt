@@ -478,6 +478,9 @@ class MiuixVideoCardNavTransitionTest {
         assertEquals(false, progress.isGestureInProgress())
         assertEquals(0f, progress.depthOr(0f))
 
+        // The settings navigation brings no settle of its own; the released video
+        // settle must not drag the new entry into a commit spring.
+        scope.settle = null
         progress.bind(scope)
         assertEquals(.8f, progress.depthOrNull())
     }
