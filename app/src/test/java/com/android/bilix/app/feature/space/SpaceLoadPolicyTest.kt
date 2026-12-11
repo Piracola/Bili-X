@@ -24,6 +24,7 @@ import com.android.bilix.app.data.model.response.VideoSortOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -824,6 +825,26 @@ class SpaceLoadPolicyTest {
         assertEquals(
             "https://i0.hdslb.com/bfs/space/night-cover.jpg",
             seed?.userInfo?.topPhoto
+        )
+    }
+
+    @Test
+    fun `resolveSpaceInitialSeedFromAggregate needs both a name and a face`() {
+        // 身份守卫：name 与 face 必须同时有，只缺一个就建不出种子。
+        assertNull(
+            resolveSpaceInitialSeedFromAggregate(
+                data = SpaceAggregateData(card = SpaceAggregateCard(mid = "42", name = "UP"))
+            )
+        )
+        assertNull(
+            resolveSpaceInitialSeedFromAggregate(
+                data = SpaceAggregateData(card = SpaceAggregateCard(mid = "42", name = "", face = "face"))
+            )
+        )
+        assertNotNull(
+            resolveSpaceInitialSeedFromAggregate(
+                data = SpaceAggregateData(card = SpaceAggregateCard(mid = "42", name = "UP", face = "face"))
+            )
         )
     }
 
