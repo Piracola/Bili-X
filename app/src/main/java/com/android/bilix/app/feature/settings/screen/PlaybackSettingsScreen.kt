@@ -83,7 +83,6 @@ import com.android.bilix.app.core.ui.components.*
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 
@@ -693,27 +692,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                                 showPipPermissionDialog = true
                             }
                         }
-                    )
-                }
-            }
-
-            miniPlayerPreferenceGroup(PlaybackMiniPlayerGroup.NOW_PLAYING_BAR) {
-                val returnHomeFromVideoChain by remember(context) {
-                    NavigationSettingsStore.getReturnHomeFromVideoChain(context)
-                }.collectAsStateWithLifecycle(initialValue = false)
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.return_home_from_video_chain") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_FEED),
-                        title = playbackSettingTitle("playback.return_home_from_video_chain"),
-                        subtitle = "从视频详情打开另一条视频后，返回时直接回到首页",
-                        checked = returnHomeFromVideoChain,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                NavigationSettingsStore.setReturnHomeFromVideoChain(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
                     )
                 }
             }
@@ -2132,10 +2110,7 @@ internal enum class PlaybackMiniPlayerGroup(
         "playback.super_island_media_share_enabled",
         "playback.mini_player_mode",
     ),
-    NOW_PLAYING_BAR(
-        AppPreferenceGroupSegment.MIDDLE,
-        "playback.return_home_from_video_chain",
-    ),
+
     AUDIO(
         AppPreferenceGroupSegment.MIDDLE,
         "playback.loudness_normalization_enabled",

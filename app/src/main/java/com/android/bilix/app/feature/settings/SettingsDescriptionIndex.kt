@@ -103,7 +103,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "playback.global_screenshot_share_overlay_enabled" to "系统截屏后弹出快捷浮层，一键生成带顶部 Bili X 水印的分享图（Android 14+）",
     "playback.audio_focus_enabled" to "播放视频时会请求其他音乐或视频应用暂停；关闭后可能与其他应用同时发声",
     "playback.audio_mode_auto_pip_enabled" to "回到桌面或使用离开手势时，自动进入画中画；关闭后仅保留听视频页内的画中画按钮；仅支持系统画中画的模式下生效",
-    "playback.return_home_from_video_chain" to "从视频详情打开另一条视频后，返回时直接回到首页",
     "playback.auto_enter_fullscreen" to "视频开始播放后自动切到全屏",
     "playback.auto_highest_quality_enabled" to "自动选择账号和设备支持的最高画质；关闭后按下方的无线网络和移动网络默认画质播放",
     "playback.resilient_video_buffer" to "增加视频预缓冲以应对网络波动，可能消耗更多流量；新播放器生效",
