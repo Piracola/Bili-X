@@ -713,15 +713,24 @@ class VideoCardReturnTimelineTest {
         // Mid-handoff: secondary has started shrinking toward card-info size.
         assertTrue(returnTransform.scale in VIDEO_CARD_SECONDARY_YIELD_MIN_SCALE..0.999f)
 
+        // Reduced 档没有独立的空间动效：alpha 直接跟 depth 走，不进 SECONDARY_CONTENT_ENTER 窗。
         val reduced = resolveVideoCardSecondaryContentVisualFrame(
             morphDepthProgress = 0.1f,
             phase = VideoCardTransitionBackgroundPhase.OPENING,
             isReturnGestureInProgress = false,
             motionTier = MotionTier.Reduced,
         )
-        assertEquals(0.5f, reduced.alpha, 0.001f)
+        val reducedLater = resolveVideoCardSecondaryContentVisualFrame(
+            morphDepthProgress = 0.6f,
+            phase = VideoCardTransitionBackgroundPhase.OPENING,
+            isReturnGestureInProgress = false,
+            motionTier = MotionTier.Reduced,
+        )
+        assertEquals(0.1f, reduced.alpha, 0.001f)
+        assertEquals(0.6f, reducedLater.alpha, 0.001f)
         assertEquals(0f, reduced.translationYDp, 0.001f)
         assertEquals(1f, reduced.scale, 0.001f)
+        assertEquals(1f, reducedLater.scale, 0.001f)
         assertEquals(140, VideoCardTransitionVisualTimeline.REDUCED_MOTION_DURATION_MILLIS)
     }
 
