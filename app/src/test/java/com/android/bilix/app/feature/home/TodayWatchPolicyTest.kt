@@ -395,10 +395,35 @@ class TodayWatchPolicyTest {
             nowEpochSec = 1_700_010_000
         )
 
+        // 理由按固定优先级拼接，最多保留三条：常看UP → 学习向 → 夜间友好 → 近期更新。
         val explanation = plan.explanationByBvid["explain1"].orEmpty()
         assertTrue(explanation.isNotBlank())
-        assertTrue(explanation.contains("学习"))
-        assertTrue(explanation.contains("近期更新"))
+        assertEquals("常看UP · 学习向 · 夜间友好", explanation)
+    }
+
+    @Test
+    fun `plan explanation surfaces freshness for a fresh upload from an unseen creator`() {
+        val candidates = listOf(
+            VideoItem(
+                bvid = "fresh_new",
+                owner = Owner(mid = 99, name = "UP-NEW"),
+                duration = 2400,
+                stat = Stat(view = 5_000, like = 10),
+                title = "公开课讲座回放现场记录",
+                pubdate = 1_700_009_500
+            )
+        )
+
+        val plan = buildTodayWatchPlan(
+            historyVideos = emptyList(),
+            candidateVideos = candidates,
+            mode = TodayWatchMode.RELAX,
+            eyeCareNightActive = false,
+            nowEpochSec = 1_700_010_000
+        )
+
+        // 没有常看 UP、没有模式契合也没有夜间信号时，只剩近期更新与新 UP 探索。
+        assertEquals("近期更新 · 新UP探索", plan.explanationByBvid["fresh_new"].orEmpty())
     }
 
     @Test
@@ -631,13 +656,17 @@ class TodayWatchPolicyTest {
 
     @Test
     fun `v3 spreads near-duplicate hot-topic titles across different creators`() {
+        // 夹具按「基础分接近 + 标题高度重合」构造：hot_2 的基础分高于 fresh_topic，
+        // 只有 MMR 相似度惩罚才能把近重复的 hot_2 压到队尾。
+        // 前提：hot_1 与 hot_2 的标题只差最后一个字（二元组重合度约 0.87），
+        // 改动标题用词会削弱相似度惩罚，让这条失去鉴别力。
         val candidates = listOf(
             VideoItem(
                 bvid = "hot_1",
                 owner = Owner(mid = 1, name = "UP-1"),
                 title = "新一代芯片架构发布深度评测体验",
                 duration = 600,
-                stat = Stat(view = 50_000, like = 2_000, coin = 600, favorite = 500)
+                stat = Stat(view = 50_000, like = 3_000, coin = 900, favorite = 800)
             ),
             VideoItem(
                 bvid = "hot_2",
@@ -649,8 +678,8 @@ class TodayWatchPolicyTest {
             VideoItem(
                 bvid = "fresh_topic",
                 owner = Owner(mid = 3, name = "UP-3"),
-                title = "深夜街头拉面小馆美食探店",
-                duration = 600,
+                title = "深夜街头拉面小馆纪实",
+                duration = 2400,
                 stat = Stat(view = 46_000, like = 1_900, coin = 560, favorite = 460)
             )
         )
@@ -663,8 +692,9 @@ class TodayWatchPolicyTest {
             queueLimit = 3
         )
 
-        assertEquals("hot_1", plan.videoQueue[0].bvid)
-        assertEquals("fresh_topic", plan.videoQueue[1].bvid)
+        assertEquals(listOf("hot_1", "fresh_topic", "hot_2"), plan.videoQueue.map { it.bvid })
+        // 同一条事实的数值化表述：近重复标题的基础分更高，终分被相似度惩罚压到 fresh_topic 之后。
+        assertTrue(plan.scoreByBvid.getValue("hot_2") < plan.scoreByBvid.getValue("fresh_topic"))
     }
 
     @Test
