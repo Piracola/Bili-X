@@ -33,7 +33,6 @@ import com.android.bilix.app.core.ui.icons.outlined.Person
 import com.android.bilix.app.core.ui.icons.outlined.SmartToy
 import com.android.bilix.app.core.ui.icons.outlined.SportsEsports
 
-import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
