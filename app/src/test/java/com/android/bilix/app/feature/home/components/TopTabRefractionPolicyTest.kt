@@ -35,6 +35,73 @@ class TopTabRefractionPolicyTest {
     }
 
     @Test
+    fun `hidden capture layer gate always matches the glass indicator gate`() {
+        var combinations = 0
+        for (glass in listOf(false, true)) {
+            for (skinPlain in listOf(false, true)) {
+                for (stickerIcons in listOf(false, true)) {
+                    for (underline in listOf(false, true)) {
+                        val indicator = resolveTopTabLiquidGlassIndicatorEnabled(
+                            isLiquidGlassEnabled = glass,
+                            skinPlainStyle = skinPlain,
+                            hasSkinStickerIcons = stickerIcons,
+                            shouldUseMd3NativeUnderline = underline,
+                        )
+                        val capture = resolveTopTabCaptureLayerEnabled(
+                            isLiquidGlassEnabled = glass,
+                            skinPlainStyle = skinPlain,
+                            hasSkinStickerIcons = stickerIcons,
+                            shouldUseMd3NativeUnderline = underline,
+                        )
+                        // 采集层只被玻璃指示器消费：两个门必须永远相等。
+                        assertEquals(indicator, capture)
+                        combinations++
+                    }
+                }
+            }
+        }
+        assertEquals(16, combinations)
+    }
+
+    @Test
+    fun `home underline tabs keep the glass indicator and its hidden capture layer off`() {
+        // 首页恒走 MD3 原生下划线 ⇒ 玻璃指示器关；隐藏采集层随之不录没人看的画面。
+        assertFalse(
+            resolveTopTabLiquidGlassIndicatorEnabled(
+                isLiquidGlassEnabled = true,
+                skinPlainStyle = false,
+                hasSkinStickerIcons = false,
+                shouldUseMd3NativeUnderline = true,
+            )
+        )
+        assertFalse(
+            resolveTopTabCaptureLayerEnabled(
+                isLiquidGlassEnabled = true,
+                skinPlainStyle = false,
+                hasSkinStickerIcons = false,
+                shouldUseMd3NativeUnderline = true,
+            )
+        )
+        // 不是 MD3 原生下划线时两个门照旧开，隐藏采集层随之保留。
+        assertTrue(
+            resolveTopTabLiquidGlassIndicatorEnabled(
+                isLiquidGlassEnabled = true,
+                skinPlainStyle = false,
+                hasSkinStickerIcons = false,
+                shouldUseMd3NativeUnderline = false,
+            )
+        )
+        assertTrue(
+            resolveTopTabCaptureLayerEnabled(
+                isLiquidGlassEnabled = true,
+                skinPlainStyle = false,
+                hasSkinStickerIcons = false,
+                shouldUseMd3NativeUnderline = false,
+            )
+        )
+    }
+
+    @Test
     fun `indicator should not refract when stationary on integer page`() {
         assertFalse(
             shouldTopTabIndicatorUseRefraction(
