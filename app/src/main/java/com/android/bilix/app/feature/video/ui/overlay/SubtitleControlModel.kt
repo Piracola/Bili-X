@@ -19,6 +19,8 @@ data class SubtitleControlUiState(
 data class SubtitleControlCallbacks(
     val onDisplayModeChange: (SubtitleDisplayMode) -> Unit = {},
     val onEnabledChange: (Boolean) -> Unit = {},
+    /** 系统动作（如导入字幕）关掉原生字幕显示时调用；不写进「记忆的字幕显示模式」。 */
+    val onNativeSubtitleDisabledBySystem: () -> Unit = {},
     val onTrackSelected: (String) -> Unit = {},
     val onLargeTextChange: (Boolean) -> Unit = {},
     val onPositionLockedChange: (Boolean) -> Unit = {}

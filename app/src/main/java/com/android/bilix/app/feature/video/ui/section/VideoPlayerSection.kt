@@ -5039,10 +5039,27 @@ private fun VideoPlayerSectionContent(
             subtitleDisplayModePreferenceOverride,
             onSubtitleDisplayModePreferenceOverrideChange
         ) {
-            if (subtitleDisplayModePreferenceOverride != null) {
-                onSubtitleDisplayModePreferenceOverrideChange
-            } else {
-                { mode -> localSubtitleDisplayModePreference = mode }
+            { mode ->
+                // 玩家手动选过的字幕模式要记住，下次进视频按它起字幕。
+                scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, mode) }
+                if (subtitleDisplayModePreferenceOverride != null) {
+                    onSubtitleDisplayModePreferenceOverrideChange(mode)
+                } else {
+                    localSubtitleDisplayModePreference = mode
+                }
+            }
+        }
+        // 导入字幕等系统动作要关掉原生字幕显示，但不写进「记忆的字幕显示模式」。
+        val disableNativeSubtitleBySystem: () -> Unit = remember(
+            subtitleDisplayModePreferenceOverride,
+            onSubtitleDisplayModePreferenceOverrideChange
+        ) {
+            {
+                if (subtitleDisplayModePreferenceOverride != null) {
+                    onSubtitleDisplayModePreferenceOverrideChange(SubtitleDisplayMode.OFF)
+                } else {
+                    localSubtitleDisplayModePreference = SubtitleDisplayMode.OFF
+                }
             }
         }
         val subtitleDisplayMode = remember(
@@ -5784,6 +5801,7 @@ private fun VideoPlayerSectionContent(
                         primarySelectable = subtitleControlAvailability.primarySelectable,
                         secondarySelectable = subtitleControlAvailability.secondarySelectable,
                         onModePreferenceChange = applySubtitleDisplayModePreferenceChange,
+                        onNativeSubtitleDisabledBySystem = disableNativeSubtitleBySystem,
                         onTrackSelected = onSubtitleTrackSelected,
                         onLargeTextChange = { subtitleLargeTextByUser = it },
                         onPositionLockedChange = { locked ->

@@ -236,7 +236,7 @@ fun rememberPiliSubtitleTools(
                     }
                     if (subtitleDocumentResultBelongsTo(request, currentIdentity)) {
                         session.append(track.first, track.second)
-                        currentNativeCallbacks.onEnabledChange(false)
+                        currentNativeCallbacks.onNativeSubtitleDisabledBySystem()
                     }
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
@@ -269,7 +269,7 @@ fun rememberPiliSubtitleTools(
                         }
                         if (subtitleDocumentResultBelongsTo(request, currentIdentity)) {
                             session.append(track.first, track.second)
-                            currentNativeCallbacks.onEnabledChange(false)
+                            currentNativeCallbacks.onNativeSubtitleDisabledBySystem()
                             message("已加载拖入字幕：${track.first}")
                         }
                     } catch (error: Exception) {
@@ -340,7 +340,7 @@ fun rememberPiliSubtitleTools(
             if (session.importedTracks.any { it.key == key }) {
                 session.selectedTrackKey = key
                 session.externalEnabled = true
-                currentNativeCallbacks.onEnabledChange(false)
+                currentNativeCallbacks.onNativeSubtitleDisabledBySystem()
             } else if (managedNative && session.acquiredTracks.any { it.trackKey == key }) {
                 val track = session.acquiredTracks.first { it.trackKey == key }
                 val cueGeneration = session.downloadedCueGeneration

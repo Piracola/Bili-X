@@ -3811,7 +3811,6 @@ internal fun VideoDetailScreenStateHolder(
     val isSendingDanmakuHandle = viewModel.isSendingDanmaku.collectAsStateWithLifecycle()
     val composerDraftsHandle = viewModel.composerDrafts.collectAsStateWithLifecycle()
     val danmakuSendPreferenceScope = rememberCoroutineScope()
-    val subtitlePreferenceScope = rememberCoroutineScope()
     val rememberedDanmakuSendColor by remember(context) {
         com.android.bilix.app.core.store.SettingsManager.getDanmakuSendColor(context)
     }.collectAsStateWithLifecycle(initialValue = 16777215)
@@ -3922,14 +3921,11 @@ internal fun VideoDetailScreenStateHolder(
                 detailShellSharedBoundsEnabled && useReturningVideoDetailVisualState,
             suppressSubtitleOverlay = shouldSuppressSubtitleOverlay,
             subtitleDisplayModePreferenceOverride = subtitleDisplayModeOverride,
+            // 这里只更新本次会话的显示模式；「记住玩家选的模式」由播放器侧在手动选择时落库，
+            // 导入字幕这类系统动作不经过这条回调，因此不会覆盖记忆值。
             onSubtitleDisplayModePreferenceOverrideChange = {
                 subtitleManuallyChanged = true
                 subtitleDisplayModeOverride = it
-                // 玩家手动选过的字幕模式要记住，下次进视频按它起字幕。
-                subtitlePreferenceScope.launch {
-                    com.android.bilix.app.core.store.SettingsManager
-                        .setSubtitleDisplayModePreference(context, it)
-                }
             },
             fullscreenExtras = ContinuousPlayerFullscreenExtras(
                 commentStateHandle = commentStateHandle,
