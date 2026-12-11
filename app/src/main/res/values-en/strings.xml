@@ -1239,7 +1239,7 @@
     <string name="live_update_cast_action_stop">Disconnect</string>
     <string name="live_update_reserve_action_dismiss">Dismiss</string>
     <string name="live_update_app_update_title">Downloading app update</string>
-    <string name="media_route2_provider_label">Bili X Cast &amp; Handoff</string>
+    <string name="media_route2_provider_label">Bili X Cast</string>
     <string name="app_functions_description">Search Bilibili, open Watch Later, resume audio playback, and query today\'s anime schedule via system AI</string>
     <string name="watchlater_bangumi_widget_name">Watch Later &amp; Anime</string>
     <string name="watchlater_bangumi_widget_description">Browse your Watch Later queue and today\'s anime updates directly from home or lock screen</string>

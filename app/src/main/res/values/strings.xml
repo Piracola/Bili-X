@@ -1241,7 +1241,7 @@
     <string name="live_update_cast_action_stop">断开</string>
     <string name="live_update_reserve_action_dismiss">关闭</string>
     <string name="live_update_app_update_title">正在下载应用更新</string>
-    <string name="media_route2_provider_label">Bili X 投屏与设备接力</string>
+    <string name="media_route2_provider_label">Bili X 投屏</string>
     <string name="app_functions_description">通过系统 AI 助手搜索 B 站内容、打开稍后再看、续播听视频与查询今日追番</string>
     <string name="watchlater_bangumi_widget_name">稍后再看与今日追番</string>
     <string name="watchlater_bangumi_widget_description">在桌面或锁屏快速浏览稍后再看与今日番剧更新，点击直达播放</string>

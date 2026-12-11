@@ -215,7 +215,7 @@
     <string name="live_update_cast_action_stop">中斷</string>
     <string name="live_update_reserve_action_dismiss">關閉</string>
     <string name="live_update_app_update_title">正在下載應用程式更新</string>
-    <string name="media_route2_provider_label">Bili X 投屏與裝置接力</string>
+    <string name="media_route2_provider_label">Bili X 投屏</string>
     <string name="app_functions_description">透過系統 AI 助理搜尋 B 站內容、開啟稍後再看、續播聽影片與查詢今日追番</string>
     <string name="watchlater_bangumi_widget_name">稍後再看與今日追番</string>
     <string name="watchlater_bangumi_widget_description">在桌面或鎖定畫面快速瀏覽稍後再看與今日番劇更新，點擊直達播放</string>
