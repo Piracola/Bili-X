@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -199,11 +198,6 @@ internal fun LargeScreenVideoPlayerTransitionHost(
         )
     }
     val origin = { geometry.playerOrigin.value }
-    // Bounds stay in source pixels; the media-layout modifier applies the inverse
-    // once. Both axes use the uniform content scale to preserve the bitmap's ratio.
-    val nativeBarBounds: (() -> Rect?)? = if (nativeBarBitmap != null) {
-        { transition.sourceBoundsProvider() }
-    } else null
     mediaGeometry.frameProvider = {
         val viewport = mediaGeometry.viewportSize.value
         if (viewport.width <= 0 || viewport.height <= 0) null else {
@@ -215,7 +209,7 @@ internal fun LargeScreenVideoPlayerTransitionHost(
                 handoffProgress = progress(),
                 inverseScaleX = inverse.scaleX,
                 inverseScaleY = inverse.scaleY,
-                nativeSnapshotBounds = nativeBarBounds?.invoke(),
+                nativeSnapshotBounds = null,
             )
             // The info facade lives in entry space, outside the split player slot.
             val local = resolveVideoDetailReturnMediaFrameInSlot(frame, origin(), progress())
@@ -270,7 +264,7 @@ internal fun LargeScreenVideoPlayerTransitionHost(
             ).graphicsLayer {
                 alpha = if (transition.enabled && shouldHideLargeScreenVideoAfterReturn(
                     isCommittedReturn, phaseProvider(),
-                )) 0f else if (nativeBarBitmap != null) 1f - sourceChromeAlpha() else 1f
+                )) 0f else 1f
             },
         ) { content(viewportWidth) }
         if (request != null && landing != null) {
@@ -293,12 +287,7 @@ internal fun LargeScreenVideoPlayerTransitionHost(
                     val hideAfterReturn = shouldHideLargeScreenVideoAfterReturn(
                         isCommittedReturn, phaseProvider(),
                     )
-                    val result = if (hideAfterReturn) 0f else if (nativeBarBitmap != null) {
-                        // 源卡片顶栏截图的显现度。进入时 sourceChrome 从 1 淡到 0，
-                        // 封面要跟着一起淡出，所以是正相关；写成 1 - sourceChrome
-                        // 会在源 chrome 消失后把封面画成全不透明，一直盖住播放器。
-                        sourceChromeAlpha()
-                    } else if (!hasRenderedFirstFrame) {
+                    val result = if (hideAfterReturn) 0f else if (!hasRenderedFirstFrame) {
                         1f
                     } else {
                         // Use the same handoff as the source information band; geometry
@@ -313,26 +302,6 @@ internal fun LargeScreenVideoPlayerTransitionHost(
                     }
                     result
                 },
-            )
-        }
-        if (nativeBarBitmap != null && landing != null) {
-            Image(
-                bitmap = nativeBarBitmap,
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .videoDetailReturnMediaLayout(
-                        landingLayout = landing,
-                        handoffProgressProvider = { 1f },
-                        inverseScaleXProvider = { inverseScale().scaleX },
-                        inverseScaleYProvider = { inverseScale().scaleX },
-                        nativeSnapshotBoundsProvider = nativeBarBounds,
-                        slotOriginProvider = origin,
-                        clipCornerDp = corner,
-                    )
-                    .zIndex(2f)
-                    .graphicsLayer { alpha = sourceChromeAlpha() },
             )
         }
     }

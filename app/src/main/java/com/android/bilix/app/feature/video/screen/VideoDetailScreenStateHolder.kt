@@ -5091,7 +5091,7 @@ internal fun VideoDetailScreenStateHolder(
                                     // cull its fully opaque interior; live frames, crossfades, rounded
                                     // corners and the floating top inset retain the original backing.
                                     val coverAlpha = if (residentCoverImageRequest != null) {
-                                        returnMediaFrameProvider().coverAlpha * nowPlayingMediaAlphaProvider()
+                                        returnMediaFrameProvider().coverAlpha
                                     } else 0f
                                     val opaqueCoverInterior = if (coverAlpha >= 1f) {
                                         val coverTopInsetPx = floatingPlayerTopInsetProvider().roundToPx()
@@ -5176,11 +5176,7 @@ internal fun VideoDetailScreenStateHolder(
                                     inverseScaleXProvider = { returnMediaInverseScaleProvider().scaleX },
                                     inverseScaleYProvider = { returnMediaInverseScaleProvider().scaleY },
                                     clipCornerDp = returnMediaClipCornerDp,
-                                    alphaProvider = {
-                                        val frameAlpha = returnMediaFrameProvider().coverAlpha
-                                        val mediaAlpha = nowPlayingMediaAlphaProvider()
-                                        frameAlpha * mediaAlpha
-                                    },
+                                    alphaProvider = { returnMediaFrameProvider().coverAlpha },
                                     backingColor = Color.Black,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -5209,7 +5205,7 @@ internal fun VideoDetailScreenStateHolder(
                                     .zIndex(0f)
                                     .videoDetailTopOverscrollZoom(topOverscrollZoomState)
                                     .graphicsLayer {
-                                        alpha = returnMediaFrameProvider().playerAlpha * nowPlayingMediaAlphaProvider()
+                                        alpha = returnMediaFrameProvider().playerAlpha
                                     }
                             ) {
                                 CompositionLocalProvider(
