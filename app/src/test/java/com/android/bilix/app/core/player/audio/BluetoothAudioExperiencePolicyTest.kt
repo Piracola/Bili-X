@@ -80,7 +80,7 @@ class BluetoothAudioExperiencePolicyTest {
     }
 
     @Test
-    fun mediaButtonBehaviorAdaptsBetweenQueueAndSeek() {
+    fun mediaButtonBehaviorResolvesToQueueTrack() {
         assertEquals(
             BluetoothNavigationAction.NEXT_ITEM,
             resolveBluetoothNavigationAction(
@@ -91,28 +91,10 @@ class BluetoothAudioExperiencePolicyTest {
             ),
         )
         assertEquals(
-            BluetoothNavigationAction.SEEK_FORWARD_15S,
-            resolveBluetoothNavigationAction(
-                isNext = true,
-                behavior = BluetoothMediaButtonBehavior.SMART_VIDEO_SEEK,
-                hasQueueNavigation = false,
-                isLiveMode = false,
-            ),
-        )
-        assertEquals(
-            BluetoothNavigationAction.NEXT_ITEM,
-            resolveBluetoothNavigationAction(
-                isNext = true,
-                behavior = BluetoothMediaButtonBehavior.SMART_VIDEO_SEEK,
-                hasQueueNavigation = true,
-                isLiveMode = false,
-            ),
-        )
-        assertEquals(
-            BluetoothNavigationAction.SEEK_BACKWARD_15S,
+            BluetoothNavigationAction.PREVIOUS_ITEM,
             resolveBluetoothNavigationAction(
                 isNext = false,
-                behavior = BluetoothMediaButtonBehavior.SEEK_15S,
+                behavior = BluetoothMediaButtonBehavior.QUEUE_TRACK,
                 hasQueueNavigation = true,
                 isLiveMode = false,
             ),
@@ -121,7 +103,7 @@ class BluetoothAudioExperiencePolicyTest {
             BluetoothNavigationAction.NEXT_ITEM,
             resolveBluetoothNavigationAction(
                 isNext = true,
-                behavior = BluetoothMediaButtonBehavior.SEEK_15S,
+                behavior = BluetoothMediaButtonBehavior.QUEUE_TRACK,
                 hasQueueNavigation = false,
                 isLiveMode = true,
             ),
