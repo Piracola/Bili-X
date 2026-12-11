@@ -67,7 +67,6 @@ internal fun rememberVideoDetailWholeCardReturn(
     keepLoadedContentForBackPreview: Boolean,
     sourceBounds: Rect?,
     sourceLayout: VideoCardSourceLayout,
-    isNowPlayingBar: Boolean,
     depthProvider: () -> Float,
     phaseProvider: () -> VideoCardTransitionBackgroundPhase,
     gestureProvider: () -> Boolean,
@@ -81,7 +80,7 @@ internal fun rememberVideoDetailWholeCardReturn(
     var retained by remember(bvid, sourceRoute) { mutableStateOf<ImageBitmap?>(null) }
     val captured = CardPositionManager.lastClickedWholeCardReturnSnapshot
     val bitmap = captured?.bitmap
-    val candidate: ImageBitmap? = if (ownsTransition && !isNowPlayingBar &&
+    val candidate: ImageBitmap? = if (ownsTransition &&
         sourceLayout != VideoCardSourceLayout.COVER_ONLY && pixelOwner != null &&
         captured?.owner === pixelOwner &&
         bitmap != null && bitmap.width > 1 && bitmap.height > 1 &&

@@ -195,11 +195,6 @@ private fun BgmDetailContent(
     val listState = rememberLazyListState()
     val detail = state.detail
     val canComment = detail?.musicComment?.oid?.let { it > 0 } == true && detail?.flowAttr?.noComment != true
-    val nowPlayingAvoidance = if (rememberNowPlayingBarOverlayVisible()) {
-        NowPlayingBarOverlayAvoidancePadding
-    } else {
-        0.dp
-    }
     AppScaffold(
         modifier = modifier,
         topBar = { AppTopBar(
@@ -221,11 +216,8 @@ private fun BgmDetailContent(
                                     color = if (detail.wishListen) AppContentColors.accent() else AppContentColors.primaryText())
                             }
                         }
-                        Spacer(Modifier.height(nowPlayingAvoidance))
                     }
                 }
-            } else if (nowPlayingAvoidance > 0.dp) {
-                Spacer(Modifier.fillMaxWidth().navigationBarsPadding().height(nowPlayingAvoidance))
             }
         },
         floatingActionButton = {

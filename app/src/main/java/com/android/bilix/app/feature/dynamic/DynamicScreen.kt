@@ -578,13 +578,7 @@ fun DynamicScreen(
         }
     }
     val dynamicListBottomPadding =
-        if (shouldAutoCollapseBottomBar) stickyListBottomPadding else stickyListBottomPadding +
-            // 听视频小横条悬浮时统一上浮避让（与首页/稍后再看一致）
-            if (com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible()) {
-                com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-            } else {
-                0.dp
-            }
+        if (shouldAutoCollapseBottomBar) stickyListBottomPadding else stickyListBottomPadding
 
     // GIF 图片加载器
     val gifImageLoader = context.imageLoader

@@ -1661,12 +1661,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED = booleanPreferencesKey("super_island_media_share_enabled")
     private val KEY_AUDIO_FOCUS_ENABLED = booleanPreferencesKey("audio_focus_enabled")
     private val KEY_AUDIO_MODE_AUTO_PIP_ENABLED = booleanPreferencesKey("audio_mode_auto_pip_enabled")
-    private val KEY_AUDIO_NOW_PLAYING_BAR_ENABLED = booleanPreferencesKey("audio_now_playing_bar_enabled")
-    private val KEY_AUDIO_NOW_PLAYING_BAR_DELETE_BUTTON = booleanPreferencesKey("audio_now_playing_bar_delete_button")
-    private val KEY_AUDIO_NOW_PLAYING_BAR_IMMERSIVE_ENABLED =
-        booleanPreferencesKey("audio_now_playing_bar_immersive_enabled")
-    private val KEY_AUDIO_NOW_PLAYING_BAR_OPENS_AUDIO_MODE =
-        booleanPreferencesKey("audio_now_playing_bar_opens_audio_mode")
     private val KEY_MUSIC_LYRICS_UI_STYLE = intPreferencesKey("music_lyrics_ui_style")
     private val KEY_MUSIC_PLAYER_UI_STYLE = intPreferencesKey("music_player_ui_style")
     private val KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED = booleanPreferencesKey("video_ai_summary_entry_enabled")
@@ -7410,9 +7404,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             backgroundPlaybackEnabled = preferences[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: true,
             audioFocusEnabled = preferences[KEY_AUDIO_FOCUS_ENABLED] ?: true,
             audioModeAutoPipEnabled = preferences[KEY_AUDIO_MODE_AUTO_PIP_ENABLED] ?: false,
-            audioNowPlayingBarEnabled = preferences[KEY_AUDIO_NOW_PLAYING_BAR_ENABLED] ?: true,
-            audioNowPlayingBarImmersiveEnabled = preferences[KEY_AUDIO_NOW_PLAYING_BAR_IMMERSIVE_ENABLED] ?: true,
-            audioNowPlayingBarOpensAudioMode = preferences[KEY_AUDIO_NOW_PLAYING_BAR_OPENS_AUDIO_MODE] ?: false,
             musicPlayerUiStyle = MusicPlayerUiStyle.fromValue(preferences[KEY_MUSIC_PLAYER_UI_STYLE] ?: MusicPlayerUiStyle.ALBUM.value),
             musicLyricsUiStyle = MusicLyricsUiStyle.fromValue(preferences[KEY_MUSIC_LYRICS_UI_STYLE] ?: MusicLyricsUiStyle.ARC.value),
             loudnessNormalizationEnabled = preferences[KEY_LOUDNESS_NORMALIZATION_ENABLED] ?: false,
@@ -7431,16 +7422,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.data
             .map(::mapPlaybackPreferencesSettings)
             .distinctUntilChanged()
-            .onEach { settings ->
-                // 保留独立开关读取路径的缓存同步行为，供播放服务同步查询；仅在值变化时落盘。
-                val prefs = context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-                val enabled = settings.audioNowPlayingBarEnabled
-                if (prefs.getBoolean("audio_now_playing_bar_enabled", !enabled) != enabled) {
-                    prefs.edit()
-                        .putBoolean("audio_now_playing_bar_enabled", enabled)
-                        .apply()
-                }
-            }
 
     fun getMiniPlayerMode(context: Context): Flow<MiniPlayerMode> = context.settingsDataStore.data
         .map { preferences -> 
@@ -7634,65 +7615,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean("audio_mode_auto_pip_enabled", false)
     }
 
-    fun getAudioNowPlayingBarEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUDIO_NOW_PLAYING_BAR_ENABLED] ?: true }
-        .distinctUntilChanged()
-        .onEach { value ->
-            val prefs = context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            if (prefs.getBoolean("audio_now_playing_bar_enabled", !value) != value) {
-                prefs.edit()
-                    .putBoolean("audio_now_playing_bar_enabled", value)
-                    .apply()
-            }
-        }
-
-    suspend fun setAudioNowPlayingBarEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_AUDIO_NOW_PLAYING_BAR_ENABLED] = value
-        }
-        context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean("audio_now_playing_bar_enabled", value)
-            .apply()
-    }
-
-    fun getAudioNowPlayingBarEnabledSync(context: Context): Boolean {
-        return context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .getBoolean("audio_now_playing_bar_enabled", true)
-    }
-
-    fun getAudioNowPlayingBarDeleteButton(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { it[KEY_AUDIO_NOW_PLAYING_BAR_DELETE_BUTTON] ?: true }
-
-    suspend fun setAudioNowPlayingBarDeleteButton(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { it[KEY_AUDIO_NOW_PLAYING_BAR_DELETE_BUTTON] = value }
-    }
-
-    fun getAudioNowPlayingBarOpensAudioMode(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_AUDIO_NOW_PLAYING_BAR_OPENS_AUDIO_MODE] ?: false
-        }
-
-    suspend fun setAudioNowPlayingBarOpensAudioMode(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_AUDIO_NOW_PLAYING_BAR_OPENS_AUDIO_MODE] = value
-        }
-    }
-
-    /**
-     * 听视频标题横条自动沉浸：开启后进入听视频页且播放中静置 5 秒，
-     * 底部标题横条自动隐藏，点按底部把柄恢复。默认开启。
-     */
-    fun getAudioNowPlayingBarImmersiveEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_AUDIO_NOW_PLAYING_BAR_IMMERSIVE_ENABLED] ?: true
-        }
-
-    suspend fun setAudioNowPlayingBarImmersiveEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_AUDIO_NOW_PLAYING_BAR_IMMERSIVE_ENABLED] = value
-        }
-    }
 
     /**
      * 听视频界面风格。
@@ -9484,11 +9406,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_BACKGROUND_PLAYBACK_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_AUDIO_FOCUS_ENABLED, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(KEY_AUDIO_NOW_PLAYING_BAR_DELETE_BUTTON, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(
-                KEY_AUDIO_NOW_PLAYING_BAR_OPENS_AUDIO_MODE,
-                SettingsShareSection.PLAYBACK,
-            ),
             IntShareablePreferenceDefinition(KEY_MUSIC_PLAYER_UI_STYLE, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_MUSIC_LYRICS_UI_STYLE, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED, SettingsShareSection.PLAYBACK),

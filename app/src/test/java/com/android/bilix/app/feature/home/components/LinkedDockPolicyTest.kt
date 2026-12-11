@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.home.components
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LinkedDockPolicyTest {
@@ -113,88 +114,97 @@ class LinkedDockPolicyTest {
     }
 
     @Test
-    fun globalCollapseRequestUsesCompactPlaybackPhaseWhenAudioIsPresent() {
+    fun globalCollapseRequestUsesCompactPhaseOnlyWhenSearchMergeIsEnabled() {
         assertEquals(
-            LinkedDockPhase.Playback,
-            resolveLinkedDockRestingPhase(collapseRequested = true, hasAudio = true),
+            LinkedDockPhase.Compact,
+            resolveLinkedDockRestingPhase(collapseRequested = true, searchMergeEnabled = true),
+        )
+        assertEquals(
+            LinkedDockPhase.Expanded,
+            resolveLinkedDockRestingPhase(collapseRequested = true, searchMergeEnabled = false),
+        )
+        assertEquals(
+            LinkedDockPhase.Expanded,
+            resolveLinkedDockRestingPhase(collapseRequested = false, searchMergeEnabled = true),
         )
     }
 
     @Test
-    fun compactSearchDockKeepsHomeAndSearchOnOneRowWithoutAudio() {
+    fun compactSearchDockKeepsHomeAndSearchOnOneRow() {
         val geometry = resolveLinkedDockGeometry(
             width = 336,
             button = 56,
             barHeight = 64,
             gap = 8,
-            hasAudio = false,
             searchEnabled = true,
-            mergeProgress = 1f,
             searchProgress = 1f,
         )
         assertEquals(272, geometry.searchWidth)
-        assertEquals(0, geometry.audioWidth)
         assertEquals(0, geometry.top)
         assertEquals(64, geometry.height)
     }
 
     @Test
-    fun collapsedWithoutAudioKeepsSearchShrunk() {
+    fun collapsedDockWithoutSearchMergeStaysExpanded() {
         assertEquals(
             LinkedDockPhase.Expanded,
-            resolveLinkedDockRestingPhase(collapseRequested = true, hasAudio = false),
+            resolveLinkedDockRestingPhase(collapseRequested = true, searchMergeEnabled = false),
         )
         assertEquals(
             LinkedDockPhase.Expanded,
-            resolveLinkedDockRestingPhase(collapseRequested = false, hasAudio = true),
+            resolveLinkedDockRestingPhase(collapseRequested = false, searchMergeEnabled = false),
         )
     }
 
     @Test
-    fun audioDismissalRestoresExpandedDockAndPreservesSearch() {
+    fun searchDismissRestoresExpandedUnlessSearchMergeKeepsCompact() {
+        assertEquals(LinkedDockPhase.Expanded, resolveLinkedDockPhaseOnSearchDismiss())
         assertEquals(
             LinkedDockPhase.Expanded,
-            resolveLinkedDockPhaseOnAudioChange(LinkedDockPhase.Playback, hasAudio = false),
+            resolveLinkedDockPhaseOnSearchDismiss(
+                previousPhase = LinkedDockPhase.Compact,
+                searchMergeEnabled = false,
+            ),
         )
+        assertEquals(
+            LinkedDockPhase.Compact,
+            resolveLinkedDockPhaseOnSearchDismiss(
+                previousPhase = LinkedDockPhase.Compact,
+                searchMergeEnabled = true,
+            ),
+        )
+        assertTrue(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Expanded))
+        assertTrue(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Compact))
+        assertFalse(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Search))
+    }
+
+    @Test
+    fun compactPhaseIsDroppedOnceSearchMergeIsTurnedOff() {
         assertEquals(
             LinkedDockPhase.Expanded,
-            resolveLinkedDockPhaseOnAudioChange(LinkedDockPhase.Compact, hasAudio = false),
+            resolveLinkedDockPhaseOnSearchMergeChange(LinkedDockPhase.Compact, searchMergeEnabled = false),
         )
         assertEquals(
-            LinkedDockPhase.Playback,
-            resolveLinkedDockPhaseOnAudioChange(LinkedDockPhase.Compact, hasAudio = true),
-        )
-        assertEquals(
-            LinkedDockPhase.Playback,
-            resolveLinkedDockPhaseOnAudioChange(LinkedDockPhase.Playback, hasAudio = true),
+            LinkedDockPhase.Compact,
+            resolveLinkedDockPhaseOnSearchMergeChange(LinkedDockPhase.Compact, searchMergeEnabled = true),
         )
         assertEquals(
             LinkedDockPhase.Search,
-            resolveLinkedDockPhaseOnAudioChange(LinkedDockPhase.Search, hasAudio = false),
+            resolveLinkedDockPhaseOnSearchMergeChange(LinkedDockPhase.Search, searchMergeEnabled = false),
         )
         assertEquals(
             LinkedDockPhase.Expanded,
-            resolveLinkedDockPhaseOnAudioChange(LinkedDockPhase.Expanded, hasAudio = false),
+            resolveLinkedDockPhaseOnSearchMergeChange(LinkedDockPhase.Expanded, searchMergeEnabled = false),
         )
     }
 
     @Test
     fun initialPhasePreservesSavedPhaseAcrossMounts() {
         assertEquals(
-            LinkedDockPhase.Playback,
-            resolveLinkedDockInitialPhase(
-                currentItem = BottomNavItem.HOME,
-                collapseRequested = false,
-                hasAudio = true,
-                savedPhase = LinkedDockPhase.Playback,
-            ),
-        )
-        assertEquals(
             LinkedDockPhase.Search,
             resolveLinkedDockInitialPhase(
                 currentItem = BottomNavItem.HOME,
                 collapseRequested = false,
-                hasAudio = true,
                 savedPhase = LinkedDockPhase.Search,
             ),
         )
@@ -203,8 +213,7 @@ class LinkedDockPolicyTest {
             resolveLinkedDockInitialPhase(
                 currentItem = BottomNavItem.HOME,
                 collapseRequested = false,
-                hasAudio = false,
-                savedPhase = LinkedDockPhase.Playback,
+                savedPhase = LinkedDockPhase.Compact,
             ),
         )
         assertEquals(
@@ -212,17 +221,16 @@ class LinkedDockPolicyTest {
             resolveLinkedDockInitialPhase(
                 currentItem = BottomNavItem.HOME,
                 collapseRequested = false,
-                hasAudio = true,
                 savedPhase = null,
             ),
         )
         assertEquals(
-            LinkedDockPhase.Playback,
+            LinkedDockPhase.Compact,
             resolveLinkedDockInitialPhase(
                 currentItem = BottomNavItem.DYNAMIC,
                 collapseRequested = true,
-                hasAudio = true,
                 savedPhase = null,
+                searchMergeEnabled = true,
             ),
         )
         assertEquals(
@@ -230,130 +238,82 @@ class LinkedDockPolicyTest {
             resolveLinkedDockInitialPhase(
                 currentItem = BottomNavItem.DYNAMIC,
                 collapseRequested = true,
-                hasAudio = false,
                 savedPhase = null,
+                searchMergeEnabled = false,
             ),
         )
     }
 
     @Test
-    fun expandedAudioOccupiesItsOwnRow() {
+    fun dockWithoutPlaybackKeepsASingleRowAtEveryWidth() {
         for (width in listOf(240, 336, 600)) {
             for (searchEnabled in listOf(false, true)) {
                 val geometry = resolveLinkedDockGeometry(
-                    width = width, button = 56, barHeight = 64, gap = 8,
-                    hasAudio = true, searchEnabled = searchEnabled,
-                    mergeProgress = 0f, searchProgress = 0f,
+                    width = width,
+                    button = 56,
+                    barHeight = 64,
+                    gap = 8,
+                    searchEnabled = searchEnabled,
+                    searchProgress = 1f,
                 )
-                assertEquals(width, geometry.audioWidth)
-                assertEquals(0, geometry.audioX)
-                assertEquals(0, geometry.audioY)
-                assertEquals(72, geometry.top)
-                assertEquals(136, geometry.height)
+                assertEquals(0, geometry.top)
+                assertEquals(64, geometry.height)
+                if (searchEnabled) {
+                    assertTrue(geometry.searchWidth >= 56)
+                    assertTrue(geometry.searchWidth <= width - 56)
+                } else {
+                    assertEquals(0, geometry.searchWidth)
+                }
             }
         }
     }
 
     @Test
-    fun compactPlaybackKeepsGapsBetweenThreeSeparateCapsules() {
-        val geometry = geometry(merge = 1f, search = 0f)
-        assertEquals(64, geometry.audioX)
-        assertEquals(208, geometry.audioWidth)
-        assertEquals(336, geometry.audioX + geometry.audioWidth + 8 + geometry.searchWidth)
-        assertEquals(64, geometry.height)
-    }
-
-    @Test
-    fun intermediateMergeKeepsAudioYZeroToAvoidQuadraticDropDistortion() {
-        val half = geometry(merge = 0.5f, search = 0f)
-        assertEquals(0, half.audioY)
-        assertEquals(36, half.top)
-        assertEquals(100, half.height)
-        assertEquals(32, half.audioX)
-        assertEquals(272, half.audioWidth)
-    }
-
-    @Test
-    fun playbackGapsRemainVisibleAcrossWindowWidths() {
+    fun searchCapsuleFillsTheRemainingRowWithoutPlayback() {
         for (width in listOf(240, 296, 336, 600)) {
-            for (searchEnabled in listOf(false, true)) {
-                val geometry = resolveLinkedDockGeometry(width, 56, 64, 8, true, searchEnabled, 1f, 0f)
-                assertEquals(8, geometry.audioX - 56)
-                val trailingGap = width - geometry.searchWidth - geometry.audioX - geometry.audioWidth
-                assertEquals(if (searchEnabled) 8 else 0, trailingGap)
-                assertTrue(geometry.audioWidth >= 112)
-            }
+            val geometry = resolveLinkedDockGeometry(
+                width = width,
+                button = 56,
+                barHeight = 64,
+                gap = 8,
+                searchEnabled = true,
+                searchProgress = 1f,
+            )
+            // 按钮 + 搜索胶囊 + 尾部间距恰好铺满一行。
+            assertEquals(width, 56 + geometry.searchWidth + 8)
         }
-    }
-
-    @Test
-    fun searchLeavesOneAccessibleArtworkTarget() {
-        val geometry = geometry(merge = 1f, search = 1f)
-        assertEquals(56, geometry.audioWidth)
-        assertEquals(208, geometry.searchWidth)
-        assertEquals(64, geometry.height)
     }
 
     @Test
     fun narrowAndWideLayoutsDoNotOverlapAtRest() {
         for (width in listOf(240, 296, 336, 600)) {
-            for (hasAudio in listOf(false, true)) {
-                val geometry = resolveLinkedDockGeometry(width, 56, 64, 8, hasAudio, true, 1f, 1f)
-                assertTrue(geometry.searchWidth >= 56)
-                assertTrue(geometry.audioWidth >= 0)
-                val occupiedWidth = 56 + geometry.audioWidth + geometry.searchWidth +
-                    if (hasAudio) 16 else 8
-                assertEquals(width, occupiedWidth)
-            }
+            val geometry = resolveLinkedDockGeometry(
+                width = width,
+                button = 56,
+                barHeight = 64,
+                gap = 8,
+                searchEnabled = true,
+                searchProgress = 1f,
+            )
+            assertTrue(geometry.searchWidth >= 56)
+            val occupiedWidth = 56 + geometry.searchWidth + 8
+            assertEquals(width, occupiedWidth)
         }
     }
 
     @Test
     fun outOfRangeAnimationProgressCannotProduceNegativeSizes() {
-        val geometry = geometry(merge = 1.05f, search = 1.04f)
+        val geometry = resolveLinkedDockGeometry(
+            width = 336,
+            button = 56,
+            barHeight = 64,
+            gap = 8,
+            searchEnabled = true,
+            searchProgress = 1.04f,
+        )
         assertEquals(0, geometry.top)
-        assertEquals(56, geometry.audioWidth)
+        assertEquals(272, geometry.searchWidth)
         assertEquals(64, geometry.height)
-    }
-
-    @Test
-    fun presenceCollapsesTowardTheRightEdgeWithoutMovingTheAnchor() {
-        val full = resolveLinkedDockGeometry(
-            width = 336, button = 56, barHeight = 64, gap = 8,
-            hasAudio = true, searchEnabled = true,
-            mergeProgress = 1f, searchProgress = 0f,
-            presenceProgress = 1f,
-        )
-        val half = resolveLinkedDockGeometry(
-            width = 336, button = 56, barHeight = 64, gap = 8,
-            hasAudio = true, searchEnabled = true,
-            mergeProgress = 1f, searchProgress = 0f,
-            presenceProgress = 0.5f,
-        )
-        val gone = resolveLinkedDockGeometry(
-            width = 336, button = 56, barHeight = 64, gap = 8,
-            hasAudio = true, searchEnabled = true,
-            mergeProgress = 1f, searchProgress = 0f,
-            presenceProgress = 0f,
-        )
-        // 右缘锚定：胶囊收放时右边界不动，左缘随宽度移动。
-        val rightEdge = full.audioX + full.audioWidth
-        assertEquals(rightEdge, half.audioX + half.audioWidth)
-        assertEquals(full.audioWidth / 2, half.audioWidth)
-        assertEquals(0, gone.audioWidth)
-        assertEquals(rightEdge, gone.audioX)
-    }
-
-    @Test
-    fun expandedPresenceAnchorsToTheContainerRightEdge() {
-        val half = resolveLinkedDockGeometry(
-            width = 336, button = 56, barHeight = 64, gap = 8,
-            hasAudio = true, searchEnabled = true,
-            mergeProgress = 0f, searchProgress = 0f,
-            presenceProgress = 0.5f,
-        )
-        assertEquals(336 / 2, half.audioWidth)
-        assertEquals(336, half.audioX + half.audioWidth)
     }
 
     @Test
@@ -367,77 +327,53 @@ class LinkedDockPolicyTest {
     fun backHandlerOnlyEnabledForSearchAtTopLevel() {
         assertTrue(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Search, isTopLevelDestination = true))
         kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Search, isTopLevelDestination = false))
-        kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Playback, isTopLevelDestination = true))
-        kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Playback, isTopLevelDestination = false))
+        kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Compact, isTopLevelDestination = true))
+        kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Compact, isTopLevelDestination = false))
         kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Expanded, isTopLevelDestination = true))
         kotlin.test.assertFalse(shouldEnableLinkedDockBackHandler(LinkedDockPhase.Expanded, isTopLevelDestination = false))
     }
 
     @Test
-    fun searchDismissRestoresPlaybackIfAudioActiveElseExpanded() {
-        assertEquals(LinkedDockPhase.Playback, resolveLinkedDockPhaseOnSearchDismiss(hasAudio = true))
-        assertEquals(LinkedDockPhase.Expanded, resolveLinkedDockPhaseOnSearchDismiss(hasAudio = false))
-        assertTrue(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Expanded))
-        assertTrue(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Compact))
-        assertTrue(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Playback))
-        assertFalse(shouldResetLinkedDockSearchQuery(LinkedDockPhase.Search))
-        assertEquals(
-            LinkedDockPhase.Expanded,
-            resolveLinkedDockPhaseOnSearchDismiss(
-                hasAudio = false,
-                previousPhase = LinkedDockPhase.Compact,
-            ),
-        )
+    fun scrollCompactIntentNeedsAFullThresholdInEitherDirection() {
+        assertNull(resolveScrollCompactIntent(23f, 24f))
+        assertEquals(true, resolveScrollCompactIntent(24f, 24f))
+        assertEquals(false, resolveScrollCompactIntent(-24f, 24f))
     }
-
-    @Test
-    fun searchPlaybackTargetConsumesFirstTapToRestorePlayback() {
-        assertTrue(shouldExpandPlaybackFromSearch(LinkedDockPhase.Search, hasAudio = true))
-        kotlin.test.assertFalse(shouldExpandPlaybackFromSearch(LinkedDockPhase.Search, hasAudio = false))
-        kotlin.test.assertFalse(shouldExpandPlaybackFromSearch(LinkedDockPhase.Playback, hasAudio = true))
-        kotlin.test.assertFalse(shouldExpandPlaybackFromSearch(LinkedDockPhase.Expanded, hasAudio = true))
-    }
-
-    private fun geometry(merge: Float, search: Float) =
-        resolveLinkedDockGeometry(336, 56, 64, 8, true, true, merge, search)
 
     @Test
     fun searchScrollMergeWorksWithoutPlaybackAndRespectsTheSwitch() {
         assertEquals(LinkedDockPhase.Compact, resolveLinkedDockScrollPhase(24f, 24f,
-            hasAudio = false, searchEnabled = true, mergeOnScrollDownEnabled = true))
-        assertEquals(LinkedDockPhase.Playback, resolveLinkedDockScrollPhase(24f, 24f,
-            hasAudio = true, searchEnabled = true, mergeOnScrollDownEnabled = true))
+            searchEnabled = true, mergeOnScrollDownEnabled = true))
         assertEquals(null, resolveLinkedDockScrollPhase(24f, 24f,
-            hasAudio = false, searchEnabled = true, mergeOnScrollDownEnabled = false))
+            searchEnabled = true, mergeOnScrollDownEnabled = false))
         assertEquals(null, resolveLinkedDockScrollPhase(24f, 24f,
-            hasAudio = false, searchEnabled = false, mergeOnScrollDownEnabled = true))
+            searchEnabled = false, mergeOnScrollDownEnabled = true))
         assertEquals(null, resolveLinkedDockScrollPhase(23f, 24f,
-            hasAudio = false, searchEnabled = true, mergeOnScrollDownEnabled = true))
+            searchEnabled = true, mergeOnScrollDownEnabled = true))
         assertEquals(LinkedDockPhase.Expanded, resolveLinkedDockScrollPhase(-24f, 24f,
-            hasAudio = false, searchEnabled = true, mergeOnScrollDownEnabled = false))
+            searchEnabled = true, mergeOnScrollDownEnabled = false))
     }
 
     @Test
     fun searchMergeTakesPrecedenceOverStandaloneNavigationCompacting() {
-        assertFalse(shouldUseScrollCompactNavigation(enabled = true, hasAudio = false,
-            retainingAudio = false, searchMergeEnabled = true))
-        assertTrue(shouldUseScrollCompactNavigation(enabled = true, hasAudio = false,
-            retainingAudio = false, searchMergeEnabled = false))
+        assertFalse(shouldUseScrollCompactNavigation(enabled = true, searchMergeEnabled = true))
+        assertTrue(shouldUseScrollCompactNavigation(enabled = true, searchMergeEnabled = false))
+        assertFalse(shouldUseScrollCompactNavigation(enabled = false, searchMergeEnabled = false))
     }
 
     @Test
     fun mergedSearchSurvivesReconciliationRemountAndInputDismissal() {
-        assertEquals(LinkedDockPhase.Compact, resolveLinkedDockPhaseOnAudioChange(
-            LinkedDockPhase.Compact, hasAudio = false, searchMergeEnabled = true))
+        assertEquals(LinkedDockPhase.Compact, resolveLinkedDockPhaseOnSearchMergeChange(
+            LinkedDockPhase.Compact, searchMergeEnabled = true))
         assertEquals(LinkedDockPhase.Compact, resolveLinkedDockInitialPhase(
-            BottomNavItem.HOME, collapseRequested = false, hasAudio = false,
-            savedPhase = LinkedDockPhase.Compact, searchMergeEnabled = true))
+            BottomNavItem.HOME, collapseRequested = false, savedPhase = LinkedDockPhase.Compact,
+            searchMergeEnabled = true))
         assertEquals(LinkedDockPhase.Compact, resolveLinkedDockPhaseOnSearchDismiss(
-            hasAudio = false, previousPhase = LinkedDockPhase.Compact, searchMergeEnabled = true))
-        assertEquals(LinkedDockPhase.Expanded, resolveLinkedDockPhaseOnAudioChange(
-            LinkedDockPhase.Compact, hasAudio = false, searchMergeEnabled = false))
-        assertEquals(LinkedDockPhase.Search, resolveLinkedDockPhaseOnAudioChange(
-            LinkedDockPhase.Search, hasAudio = false, searchMergeEnabled = false))
+            previousPhase = LinkedDockPhase.Compact, searchMergeEnabled = true))
+        assertEquals(LinkedDockPhase.Expanded, resolveLinkedDockPhaseOnSearchMergeChange(
+            LinkedDockPhase.Compact, searchMergeEnabled = false))
+        assertEquals(LinkedDockPhase.Search, resolveLinkedDockPhaseOnSearchMergeChange(
+            LinkedDockPhase.Search, searchMergeEnabled = false))
     }
 
 }

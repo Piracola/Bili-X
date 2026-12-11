@@ -220,6 +220,24 @@ internal fun resolveVideoCardTimelineWindowProgress(
     return ((value - safeStart) / (safeEnd - safeStart)).coerceIn(0f, 1f)
 }
 
+/**
+ * 加载中详情等无 live/封面内容的壳填充窗口（settle 0→[SOURCE_SHELL_FILL_REVEAL_END]）。
+ *
+ * 详情正文还在加载且无封面接管时，飞行壳会长时间是黑壳；冻结快照在返回 settle 的
+ * 前段就接管壳内容。旧的 `/0.18f` 字面量收口于此。
+ */
+internal const val SOURCE_SHELL_FILL_REVEAL_START = 0f
+internal const val SOURCE_SHELL_FILL_REVEAL_END = 0.18f
+
+/** 壳填充显现进度（0 刚开始缩回，1 已完成壳填充）。仅用于黑壳兜底场景。 */
+internal fun resolveSourceShellFillReveal(
+    morphDepthProgress: Float,
+): Float = resolveVideoCardTimelineWindowProgress(
+    progress = resolveVideoCardReturnSettleFromMorphDepth(morphDepthProgress),
+    start = SOURCE_SHELL_FILL_REVEAL_START,
+    end = SOURCE_SHELL_FILL_REVEAL_END,
+)
+
 /** Shared, reversible envelope for native body opacity and the flying viewport's height. */
 internal fun resolveVideoCardNativeBodyPresence(morphDepthProgress: Float): Float {
     val progress = resolveVideoCardTimelineWindowProgress(
@@ -728,7 +746,7 @@ internal fun shouldUseVideoCardLiveReturnMorph(
     liveSurfaceCardTransitionEnabled: Boolean = false,
     sourceLayout: VideoCardSourceLayout? = null,
 ): Boolean {
-    // 纯封面卡（如首页横幅 Banner、音频横条等）在源列表无视频图层，返回时必须使用静止封面接管
+    // 纯封面卡（如首页横幅 Banner 等）在源列表无视频图层，返回时必须使用静止封面接管
     if (sourceLayout == VideoCardSourceLayout.COVER_ONLY) {
         return false
     }

@@ -49,9 +49,7 @@ import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
-import com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
 import com.android.bilix.app.core.ui.components.AppSurface
-import com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.VideoItem
 import com.android.bilix.app.core.ui.icons.Icons
@@ -119,11 +117,6 @@ fun VideoPreviewDialog(
         LocalBottomBarContentPadding.current,
         safeDrawingPadding.calculateBottomPadding(),
     )
-    val nowPlayingPadding = if (rememberNowPlayingBarOverlayVisible()) {
-        NowPlayingBarOverlayAvoidancePadding
-    } else {
-        AppSpacingTokens.None
-    }
     val allowBackgroundBlur = backgroundBlurEnabled &&
         shouldAllowRenderEffectBackedHazeEffect(android.os.Build.VERSION.SDK_INT) &&
         !isLowBlurBudgetForced()
@@ -208,7 +201,7 @@ fun VideoPreviewDialog(
                     start = AppSpacingTokens.Small,
                     top = safeDrawingPadding.calculateTopPadding() + AppSpacingTokens.Small,
                     end = AppSpacingTokens.Small,
-                    bottom = bottomBarPadding + nowPlayingPadding + AppSpacingTokens.Small,
+                    bottom = bottomBarPadding + AppSpacingTokens.Small,
                 )
                 .width(AppSpacingTokens.TripleExtraLarge * 6 + AppSpacingTokens.Medium),
         ) {

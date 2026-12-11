@@ -29,7 +29,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.android.bilix.app.core.player.PlayerVolumeController
-import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.Page
 import com.android.bilix.app.feature.audio.lyrics.BiliSubtitleLyricsPolicy
@@ -420,11 +419,7 @@ internal fun AudioModeMusicPlayer(
     val sleepAfterCurrent by viewModel.sleepAfterCurrent.collectAsStateWithLifecycle()
     val currentIndex = displayQueue.currentIndex
     val coverUrl = queue.getOrNull(currentIndex)?.coverUrl ?: FormatUtils.fixImageUrl(info.pic)
-    val audioNowPlayingBarEnabled by SettingsManager
-        .getAudioNowPlayingBarEnabled(context)
-        .collectAsStateWithLifecycle(initialValue = true)
-    LaunchedEffect(player, info.bvid, info.cid, displayTitle, coverUrl, audioNowPlayingBarEnabled) {
-        if (!audioNowPlayingBarEnabled) return@LaunchedEffect
+    LaunchedEffect(player, info.bvid, info.cid, displayTitle, coverUrl) {
         val exoPlayer = player as? ExoPlayer ?: return@LaunchedEffect
         MiniPlayerManager.getInstance(context).setVideoInfo(
             bvid = info.bvid,

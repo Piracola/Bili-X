@@ -237,7 +237,6 @@ class MiniPlayerManagerLeakCleanupTest {
         playerState.value = player
         manager.mediaSession = mediaSession
         AudioNowPlayingSession.markListening()
-        AudioNowPlayingSession.publishBarOverlayVisible(true)
 
         try {
             manager.dismissForTaskRemoval()
@@ -249,12 +248,10 @@ class MiniPlayerManagerLeakCleanupTest {
             verify(exactly = 1) { context.stopService(any()) }
             verify(exactly = 0) { context.startService(any()) }
             assertFalse(AudioNowPlayingSession.active.value)
-            assertFalse(AudioNowPlayingSession.barOverlayVisible.value)
         } finally {
             playerState.value = null
             manager.release()
             AudioNowPlayingSession.dismiss()
-            AudioNowPlayingSession.publishBarOverlayVisible(false)
         }
     }
 

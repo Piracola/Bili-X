@@ -166,10 +166,6 @@ internal fun LargeScreenVideoPlayerTransitionHost(
                 .crossfade(false).build()
         }
     }
-    val isNowPlayingBar = transition.sourceChromeSnapshot?.isNowPlayingBar == true
-    val nativeBarBitmap = if (transition.enabled && isNowPlayingBar) {
-        CardPositionManager.nativeVideoCardBitmapFor(transition.sourceChromeSnapshot)
-    } else null
     val isReturning = { isReturningProvider() }
     val sourceChromeAlpha: () -> Float = {
         if (landing == null) 0f else resolveVideoDetailFlyingSourceChromeAlpha(
@@ -178,7 +174,6 @@ internal fun LargeScreenVideoPlayerTransitionHost(
             isReturnGestureInProgress = isReturning(),
             sourceLayout = transition.sourceLayout,
             detailContentLoading = detailContentLoading,
-            isNowPlayingBar = isNowPlayingBar,
             isCommittedCardReturn = isCommittedReturn,
         )
     }
@@ -191,7 +186,6 @@ internal fun LargeScreenVideoPlayerTransitionHost(
             depth = transition.progressProvider(),
             sourceLayout = transition.sourceLayout,
             sourceChromeAlpha = sourceChromeAlpha(),
-            isNowPlayingBar = isNowPlayingBar,
         )
     }
     val inverseScale = {

@@ -1343,12 +1343,7 @@ fun SearchScreen(
             extraBottomPadding = 16.dp
         ),
         com.android.bilix.app.core.ui.LocalBottomBarContentPadding.current,
-    ) + if (com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible()) {
-        // 听视频小横条悬浮时统一上浮避让（与首页/稍后再看一致）
-        com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-    } else {
-        0.dp
-    }
+    )
 
     val searchSnackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     val bulletinController = com.android.bilix.app.core.ui.components.LocalAppBulletinController.current

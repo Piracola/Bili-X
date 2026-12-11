@@ -30,9 +30,8 @@ class VideoCardFloatingBackdropPolicyTest {
     }
 
     @Test
-    fun independentPlaybackAndFloatingContentKeepTheirBackgroundWithoutTheBottomBar() {
+    fun floatingContentKeepsItsBackgroundWithoutTheBottomBar() {
         for (exposure in VideoCardTransitionExposure.entries) {
-            assertTrue(record(video = true, exposure = exposure, audio = true))
             assertTrue(record(video = true, exposure = exposure, consumer = true))
         }
     }
@@ -41,7 +40,6 @@ class VideoCardFloatingBackdropPolicyTest {
     fun nativeMaterialsRetainRecordingForVisibleChrome() {
         for (exposure in VideoCardTransitionExposure.entries) {
             assertTrue(record(glass = false, video = true, exposure = exposure, bottomBar = true))
-            assertTrue(record(glass = false, video = true, exposure = exposure, audio = true))
             assertTrue(record(glass = false, video = true, exposure = exposure, consumer = true))
         }
     }
@@ -51,14 +49,12 @@ class VideoCardFloatingBackdropPolicyTest {
         video: Boolean = false,
         exposure: VideoCardTransitionExposure = VideoCardTransitionExposure.Idle,
         bottomBar: Boolean = false,
-        audio: Boolean = false,
         consumer: Boolean = false,
     ) = shouldRecordVideoCardFloatingBackdrop(
         liquidGlassEnabled = glass,
         isVideoDetailDestination = video,
         exposure = exposure,
         hasBottomBarConsumer = bottomBar,
-        hasAudioBarConsumer = audio,
         hasFloatingConsumer = consumer,
     )
 }

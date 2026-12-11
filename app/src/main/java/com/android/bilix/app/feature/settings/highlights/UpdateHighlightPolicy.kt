@@ -701,7 +701,7 @@ internal val updateHighlightCatalog = listOf(
         id = "comment_and_music_controls_637",
         introducedVersionCode = 637,
         title = "大屏评论与音乐页布局改进",
-        description = "大屏视频的评论预览可显示表情，输入栏布局也有调整。音乐详情页底部按钮会避让听视频小横条。",
+        description = "大屏视频的评论预览可显示表情，输入栏布局也有调整。",
         icon = UpdateHighlightIcon.VIDEO_COMPANION,
     ),
     UpdateHighlight(

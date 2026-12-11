@@ -4027,7 +4027,6 @@ private fun VideoPlayerSectionContent(
         val currentVideoInfo = (uiState as? VideoPlaybackUiState.Success)?.info
         val miniPlayerMotion = com.android.bilix.app.feature.video.ui.overlay.LocalVideoMiniPlayerMotion.current
         val returnFrameCapture = miniPlayerMotion
-            ?: com.android.bilix.app.feature.video.ui.overlay.LocalVideoWindowReturnCapture.current
         val miniMotionCoordinates = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
         val miniMotionSource = playerViewRef?.takeIf {
             playerVisualWorkActive && hasCurrentOutputFrame && !requiresHdrSurface &&

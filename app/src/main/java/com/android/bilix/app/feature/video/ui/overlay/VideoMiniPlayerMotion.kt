@@ -47,7 +47,6 @@ import androidx.compose.ui.zIndex
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import com.android.bilix.app.core.ui.motion.iosMorphTween
-import com.android.bilix.app.core.ui.transition.resolveNowPlayingBarSourceChromeReveal
 import com.android.bilix.app.feature.video.util.captureVideoAmbientFrame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -60,7 +59,6 @@ import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 internal val LocalVideoMiniPlayerMotion = staticCompositionLocalOf<VideoMiniPlayerMotion?> { null }
-internal val LocalVideoWindowReturnCapture = staticCompositionLocalOf<VideoMiniPlayerMotion?> { null }
 
 private const val FRAME_CAPTURE_TIMEOUT_MS = 84L
 private const val MINI_LAYOUT_TIMEOUT_MS = 200L
@@ -139,32 +137,6 @@ internal class MiniPlayerBackPreview(
     }
 }
 
-internal class NowPlayingBarLanding(
-    val bvid: String,
-    val cid: Long,
-    val isDestinationCurrent: () -> Boolean,
-) {
-    var committed by mutableStateOf(false)
-
-    private var artworkCoordinates by mutableStateOf<LayoutCoordinates?>(null)
-    private var cornerRadiusPx = 0f
-
-    fun recordArtwork(coordinates: LayoutCoordinates, cornerRadiusPx: Float) {
-        if (coordinates.size.width <= 0 || coordinates.size.height <= 0) return
-        this.cornerRadiusPx = cornerRadiusPx
-        artworkCoordinates = coordinates
-    }
-
-    fun target(): MiniPlayerMotionTarget? {
-        val coordinates = artworkCoordinates?.takeIf { it.isAttached } ?: return null
-        val topLeft = coordinates.positionInWindow()
-        val bottomRight = coordinates.localToWindow(
-            Offset(coordinates.size.width.toFloat(), coordinates.size.height.toFloat()),
-        )
-        val bounds = Rect(topLeft, bottomRight)
-        return if (bounds.isEmpty) null else MiniPlayerMotionTarget(bounds, cornerRadiusPx)
-    }
-}
 
 internal class VideoMiniPlayerHandoff(
     val player: Player,
@@ -172,7 +144,6 @@ internal class VideoMiniPlayerHandoff(
     source: Rect,
     val image: ImageBitmap,
     val preview: MiniPlayerBackPreview? = null,
-    val nowPlayingLanding: NowPlayingBarLanding? = null,
 ) {
     private val sourcePose = MiniPlayerMotionTarget(source, cornerRadiusPx = 0f)
     private val gestureCatchUp = preview?.let {
@@ -196,8 +167,6 @@ internal class VideoMiniPlayerHandoff(
     }
 
     val progress = Animatable(0f)
-
-    fun nowPlayingBarReveal(): Float = resolveNowPlayingBarSourceChromeReveal(1f - progress.value)
 
     var target by mutableStateOf<MiniPlayerMotionTarget?>(null)
     var landed by mutableStateOf(false)
@@ -244,16 +213,6 @@ internal class VideoMiniPlayerMotion(
 ) {
     private data class Source(val view: PlayerView, val output: View, val bounds: Rect)
 
-    private class WindowReturnCover(
-        val frame: VideoMiniPlayerHandoff,
-        val decor: View,
-        val drawable: BitmapDrawable,
-    ) {
-        var removalPosted = false
-        var timeout: Job? = null
-    }
-
-    private var windowReturnCover by mutableStateOf<WindowReturnCover?>(null)
     private val sources = LinkedHashMap<PlayerView, () -> LayoutCoordinates?>()
     private var overlayHost: LayoutCoordinates? = null
     private var capturingPlayer: Player? = null
@@ -378,59 +337,6 @@ internal class VideoMiniPlayerMotion(
 
     fun hasReturnSource(player: Player): Boolean = sourceFor(player) != null
 
-    suspend fun captureWindowReturn(
-        player: Player,
-        landing: NowPlayingBarLanding,
-    ): VideoMiniPlayerHandoff? {
-        val source = sourceFor(player) ?: return null
-        return capture(player, source, nowPlayingLanding = landing)
-    }
-
-    fun acceptWindowReturn(frame: VideoMiniPlayerHandoff): Boolean {
-        if (ownsNavigationMotion || capturingPlayer != null || !hostView.isAttachedToWindow) return false
-        val bounds = frame.commitPose?.bounds ?: return false
-        val decor = hostView.rootView
-        val origin = IntArray(2).also(decor::getLocationInWindow)
-        val drawable = BitmapDrawable(decor.resources, frame.image.asAndroidBitmap()).apply {
-            setBounds(
-                bounds.left.roundToInt() - origin[0],
-                bounds.top.roundToInt() - origin[1],
-                bounds.right.roundToInt() - origin[0],
-                bounds.bottom.roundToInt() - origin[1],
-            )
-        }
-        val cover = WindowReturnCover(frame, decor, drawable)
-        windowReturnCover = cover
-        // 来源 Activity 下一次绘制即有封面，等同窗动效层画出第一帧再交接。
-        decor.overlay.add(drawable)
-        handoff = frame
-        cover.timeout = scope.launch {
-            try {
-                delay(WINDOW_RETURN_FIRST_DRAW_TIMEOUT_MS)
-            } finally {
-                if (windowReturnCover === cover) finish(frame)
-            }
-        }
-        return true
-    }
-
-    fun isWaitingForWindowFirstDraw(frame: VideoMiniPlayerHandoff): Boolean =
-        windowReturnCover?.frame === frame
-
-    fun onWindowFrameDrawn(frame: VideoMiniPlayerHandoff) {
-        val cover = windowReturnCover?.takeIf { it.frame === frame } ?: return
-        if (cover.removalPosted) return
-        cover.removalPosted = true
-        cover.decor.post { removeWindowReturnCover(frame) }
-    }
-
-    private fun removeWindowReturnCover(frame: VideoMiniPlayerHandoff) {
-        val cover = windowReturnCover?.takeIf { it.frame === frame } ?: return
-        windowReturnCover = null
-        cover.decor.overlay.remove(cover.drawable)
-        cover.timeout?.cancel()
-    }
-
     private fun sourceFor(player: Player): Source? {
         val (view, sourceCoordinates) = sources.entries.lastOrNull { (view, _) ->
             view.player === player && view.isAttachedToWindow && view.isShown &&
@@ -451,7 +357,6 @@ internal class VideoMiniPlayerMotion(
         player: Player,
         source: Source,
         preview: MiniPlayerBackPreview? = null,
-        nowPlayingLanding: NowPlayingBarLanding? = null,
     ): VideoMiniPlayerHandoff? {
         val width = source.output.width
         val height = source.output.height
@@ -469,7 +374,7 @@ internal class VideoMiniPlayerMotion(
             return null
         }
         return VideoMiniPlayerHandoff(
-            player, source.view, source.bounds, frame.asImageBitmap(), preview, nowPlayingLanding,
+            player, source.view, source.bounds, frame.asImageBitmap(), preview,
         )
     }
 
@@ -540,10 +445,8 @@ internal class VideoMiniPlayerMotion(
     fun tryStart(
         player: Player,
         canCommit: () -> Boolean,
-        nowPlayingLanding: NowPlayingBarLanding? = null,
         onCommit: (hasMotion: Boolean) -> Unit,
     ): Boolean {
-        if (nowPlayingLanding != null && backGesture != null) return false
         val gesture = backGesture?.takeIf { it.player === player }
         if (gesture != null) {
             restoreJob?.cancel()
@@ -568,7 +471,7 @@ internal class VideoMiniPlayerMotion(
         capturingPlayer = player
         scope.launch {
             try {
-                val frame = capture(player, source, nowPlayingLanding = nowPlayingLanding)
+                val frame = capture(player, source)
                 if (!canCommit()) {
                     frame?.image?.asAndroidBitmap()?.recycle()
                     return@launch
@@ -594,7 +497,6 @@ internal class VideoMiniPlayerMotion(
 
     fun finish(motion: VideoMiniPlayerHandoff, coverTransferred: Boolean = false) {
         if (handoff !== motion) return
-        removeWindowReturnCover(motion)
         if (!coverTransferred) motion.stopObservingFirstFrame()
         handoff = null
     }
@@ -612,7 +514,6 @@ internal fun VideoMiniPlayerMotionLayer(
     }
     val handoff = motion.handoff ?: return
     val commitPose = handoff.commitPose
-    val nowPlayingLanding = handoff.nowPlayingLanding
     val progress = handoff.progress
     val path = remember(handoff) { Path() }
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -622,27 +523,11 @@ internal fun VideoMiniPlayerMotionLayer(
     }
     LaunchedEffect(handoff, commitPose, enabled) {
         if (!enabled) {
-            if (!motion.isWaitingForWindowFirstDraw(handoff)) motion.finish(handoff)
+            motion.finish(handoff)
             return@LaunchedEffect
         }
         if (commitPose == null) {
             handoff.connectPreview()
-            return@LaunchedEffect
-        }
-        if (nowPlayingLanding != null) {
-            try {
-                if (motion.isWaitingForWindowFirstDraw(handoff)) {
-                    snapshotFlow { motion.isWaitingForWindowFirstDraw(handoff) }.first { !it }
-                }
-                val landingTarget = withTimeoutOrNull(MINI_LAYOUT_TIMEOUT_MS) {
-                    snapshotFlow { nowPlayingLanding.target() }.filterNotNull().first()
-                } ?: return@LaunchedEffect
-                handoff.target = landingTarget
-                progress.animateTo(1f, iosMorphTween(MINI_MORPH_DURATION_MS))
-                withFrameNanos { }
-            } finally {
-                motion.finish(handoff)
-            }
             return@LaunchedEffect
         }
         var coverTransferred = false
@@ -669,7 +554,7 @@ internal fun VideoMiniPlayerMotionLayer(
     if (!enabled) return
     // On navigation or PiP changes, an already-started handoff cannot cover a different playback UI.
     LaunchedEffect(handoff, miniPlayerVisible) {
-        if (handoff.nowPlayingLanding == null && handoff.target != null && !miniPlayerVisible) {
+        if (handoff.target != null && !miniPlayerVisible) {
             motion.finish(handoff)
         }
     }
@@ -681,17 +566,16 @@ internal fun VideoMiniPlayerMotionLayer(
         val pose = if (commitPose == null) {
             handoff.previewPose()
         } else {
-            val target = nowPlayingLanding?.target() ?: handoff.target
+            val target = handoff.target
             commitPose.interpolateTo(target ?: commitPose, progress.value)
         }
         drawMiniPlayerFrame(
             image = handoff.image,
             pose = pose.copy(bounds = pose.bounds.translate(-origin)),
             path = path,
-            cropFraction = if (nowPlayingLanding != null) progress.value else 0f,
-            alpha = if (nowPlayingLanding != null) 1f - handoff.nowPlayingBarReveal() else 1f,
+            cropFraction = 0f,
+            alpha = 1f,
         )
-        motion.onWindowFrameDrawn(handoff)
     }
 }
 
