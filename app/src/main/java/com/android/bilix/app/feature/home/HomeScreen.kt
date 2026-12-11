@@ -13,7 +13,6 @@ import com.android.bilix.app.core.ui.wallpaper.LocalGlobalWallpaperBackdropSourc
 import com.android.bilix.app.core.ui.wallpaper.LocalGlobalWallpaperUri
 import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.*
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
