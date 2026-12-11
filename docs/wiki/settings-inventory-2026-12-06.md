@@ -34,30 +34,32 @@
 
 | 范围 | 数量 |
 |---|---|
-| **设置项总数（各域表格行合计）** | **588** |
-| ├ 核心必需 | 69 |
-| ├ 可选保留 | 442 |
+| **设置项总数（各域表格行合计）** | **563** |
+| ├ 核心必需 | 67 |
+| ├ 可选保留 | 419 |
 | └ 冗余候选 | 62 |
 | （另：内部状态键⑦ / 待核项，未计入上表档位） | 15 |
-| SettingsManager key 总数 | 442 |
+| SettingsManager key 总数（本附录行数） | 421 |
 | 上游 key 总数（对照） | 477 |
-| 上游有、本项目已删除的 key | 37 |
-| 其它 store / SharedPreferences key | 48 |
-| 设置搜索索引中的 UI 设置 ID | 256 |
-| 首次安装默认档案里的 key | 94 |
+| 上游有、本项目已删除的 key | 67 |
+| 其它 store / SharedPreferences key | 47 |
+| 设置搜索索引中的 UI 设置 ID | 231 |
+| 首次安装默认档案里的 key | 89 |
 
 各功能域统计见 3.1；档位分布见 3.2。
+
+> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。
 
 ### 3.1 各功能域设置项数量与档位分布
 
 | 功能域 | 核心必需 | 可选保留 | 冗余候选 | 小计 |
 |---|---|---|---|---|
 | 4.1 外观与主题 | 5 | 50 | 2 | 57 |
-| 4.2 动画 / 动效 / 液态玻璃 | 0 | 33 | 1 | 34 |
-| 4.3 播放 / 弹幕 / 直播播放 | 33 | 188 | 14 | 235 |
+| 4.2 动画 / 动效 / 液态玻璃 | 0 | 32 | 1 | 33 |
+| 4.3 播放 / 弹幕 / 直播播放 | 31 | 166 | 14 | 211 |
 | 4.4 首页 / 动态 / 导航 / 底栏 / 顶栏 / 搜索 | 18 | 78 | 22 | 118 |
 | 4.5 其余杂项（通知、权限、隐私、插件、下载、更新、诊断等） | 13 | 93 | 23 | 129 |
-| **合计** | **69** | **442** | **62** | **573** |
+| **合计** | **67** | **419** | **62** | **548** |
 
 ### 3.2 冗余候选分组概览
 
@@ -227,7 +229,7 @@
 ## 覆盖范围与判定方法
 
 - 覆盖「动效与反馈」二级页（`app/src/main/java/com/android/bilix/app/feature/settings/screen/AnimationSettingsScreen.kt`，1045 行）全部条目：液态玻璃与磨砂、卡片与转场、返回与导航、页面动效、触感（总开关 / 质感 / 11 个振动场景）、骨架屏、滚动反馈、折叠屏铰链动效与诊断面板；另含 `SettingsSceneRecipesSection.kt` 的配方引导开关、`SkeletonSettingsStore.kt`、`BackToTopSettingsStore.kt`、`design-system/.../AppHapticSettings.kt`，以及三轮「精简液态玻璃」之后仍留在 `SettingsManager.kt` 里但已无界面的键。
-- 上游判定：上游尖端 `731b76b40` 是本仓库 main 的祖先，用 `git grep -F "<key>" 731b76b40 -- '*.kt'` 逐 key 核对。**本次盘点的 40 个持久化 key 全部在上游已存在（上游带来），本项目未新增任何持久化 key**；本项目改动集中在删减界面（三轮精简）与新增「液态玻璃总开关」这一处入口语义。
+- 上游判定：上游尖端 `731b76b40` 是本仓库 main 的祖先，用 `git grep -F "<key>" 731b76b40 -- '*.kt'` 逐 key 核对。**本次盘点的 39 个持久化 key 全部在上游已存在（上游带来），本项目未新增任何持久化 key**；本项目改动集中在删减界面（三轮精简）与新增「液态玻璃总开关」这一处入口语义。
 - 档位口径按任务给的七条判据；本域**没有「核心必需」项**——全部属于视觉与手感层，删掉不改变内容、播放、账号、网络下载与数据安全行为。最接近核心的三项是「一镜到底动画 / 接口」「打开页面时淡入」「触感反馈」，理由见小结。
 - 表格按分组顺序排列：液态玻璃与磨砂 → 卡片与转场 → 返回与导航 → 页面动效 → 触感 → 引导与回顶 → 无界面 / 只写不读 → 边界项。
 - 路径省略前缀 `app/src/main/java/com/android/bilix/app/`，写为 `core/store/SettingsManager.kt:行号`；其它模块写全相对路径。
@@ -243,7 +245,6 @@
 | 卡片背景模糊 | appearance.home_card_frosted_glass_enabled | 关（HomeSettings 587；resolveHomeCardFrostedGlassEnabled） | core/store/SettingsManager.kt:1732-1733、4480-4492 | feature/home/components/cards/VideoCard.kt:896-960；navigation/AppNavigation.kt:789；AnimationSettingsScreen.kt:454-471 | 上游带来 | 可选保留 | 首页卡片材质，读取点集中在 VideoCard |
 | 转场时模糊背景 | animation.video_transition_realtime_blur_enabled | 关（4006） | core/store/SettingsManager.kt:1665-1666、4004-4012 | navigation/AppNavigation.kt:632、769、1863；navigation3/BiliPaiNavDisplayHost.kt:246 | 上游带来 | 可选保留 | 仅在一镜到底返回路径生效；副标题按设备能力变化（AnimationSettingsScreen.kt:230-238） |
 | 模糊强度 | animation.blur_intensity → blur_intensity | THIN 轻度（5466-5474；AppThemeConfig 7488-7492） | core/store/SettingsManager.kt:1614、5466-5474、5526-5530；UI 在 feature/settings/ui/SettingsComponents.kt:11-33 | core/ui/blur/UnifiedBlur.kt:56-68；feature/list/CommonListScreen.kt:1286；feature/home/components/VerticalPhoneDock.kt:376 | 上游带来 | 可选保留 | 三档（THIN / THICK / APPLE_DOCK）读写闭环完整；仅在任一模糊开启时显示（AnimationSettingsScreen.kt:486） |
-| 首页卡片淡入 | animation.card_animation_enabled | 关（3845） | core/store/SettingsManager.kt:1639、3844-3849 | navigation/AppNavigation.kt:3404；feature/home/HomeCategoryPage.kt:674、726；feature/watchlater/WatchLaterScreen.kt:1881 | 上游带来 | 可选保留 | 列表入场动效，默认关闭 |
 | 一镜到底动画 | animation.card_transition_enabled | 关（3853） | core/store/SettingsManager.kt:1641、3852-3857 | navigation/AppNavigation.kt:746、748（sharedVideoCardTransitionEnabled）；AppNavigation.kt:769 | 上游带来 | 可选保留 | 视频卡片转场总开关；系统「减弱动效」会覆盖（AppNavigation.kt:740-748） |
 | 一镜到底接口 | animation.card_transition_method | AUTO（fromStorageValue(null) = AUTO，494-495） | core/store/SettingsManager.kt:1642、3859-3865；枚举 484-497 | navigation/AppNavigation.kt:750-764；AnimationSettingsScreen.kt:206-208（设备能力探测） | 上游带来 | 可选保留 | 七个厂商接口可选，界面显示当前实际生效方式 |
 | 卡片移除粒子消散 | animation.card_removal_dissolve_enabled（+ card_removal_dissolve_quick 编码三态） | STANDARD 标准（3867-3871） | core/store/SettingsManager.kt:1643-1644、3867-3882 | feature/home/HomeScreen.kt:967、2720；feature/watchlater/WatchLaterScreen.kt:1077 | 上游带来 | 可选保留 | 三态由两个布尔键编码（编码键另列在内部键） |
@@ -279,10 +280,10 @@
 
 ### 数量与档位
 
-- 表格共 40 行：带界面入口的用户可见条目 35 行（33 个可选保留 + 折叠屏动效诊断 + 点按文字复制），其余 5 行为 ⑦ 状态型内部键。
-- 核心必需 0；可选保留 33；冗余候选 1；⑦ 状态型内部键 5；边界项 1。
+- 表格共 39 行：带界面入口的用户可见条目 34 行（32 个可选保留 + 折叠屏动效诊断 + 点按文字复制），其余 5 行为 ⑦ 状态型内部键。
+- 核心必需 0；可选保留 32；冗余候选 1；⑦ 状态型内部键 5；边界项 1。
 - 本域无「核心必需」项：全部属于视觉与手感层，删除不改变内容呈现正确性、播放、账号、网络下载与数据安全。最接近核心的三项是「一镜到底动画 / 一镜到底接口」（决定视频卡片转场路径，AppNavigation.kt:746-764）、「打开页面时淡入」（同时决定播放交接与小窗动效，AppNavigation.kt:741-744）、「触感反馈」（全应用振动总开关，AppHapticSettings.kt:47-58），若后续做删减应最后动它们。
-- 来源：40 个持久化 key 全部「上游带来」，本项目未新增持久化 key；本项目的改动是删界面（三轮精简）与把玻璃观感收敛到「液态玻璃」一个总开关。
+- 来源：39 个持久化 key 全部「上游带来」，本项目未新增持久化 key；本项目的改动是删界面（三轮精简）、把玻璃观感收敛到「液态玻璃」一个总开关，以及 2026-12-11 随 batch1 下线「首页卡片淡入」。
 
 ### 冗余候选按理由归类
 
@@ -305,6 +306,7 @@
 - d689733af（第二档第一批：底栏动画 / 菜单动画 / 弹窗配色）：删除 core/store/home/LiquidGlassSettingsStore.kt 的 glassDockMotionStyle、glassPopupMotionStyle、glassPopupPalette 三个键与对应枚举。
 - e81a62da4（第二档第二批：材质配方与调节面板）：删除 LiquidGlassLivePreview.kt、LiquidGlassSavedPresets.kt、AnimationSettingsPolicy.kt、LiquidGlassReadabilityMode.kt、SettingsShareService.kt，SettingsManager.kt 减 465 行；LiquidGlassTuning.kt 改为常量。
 - 三轮之后仍残留的项已在下列提交里全部删除并从本表整行退役：`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`（7d8d37ca6，2026-12-08）、`liquid_glass_mode`、`liquid_glass_strength`、`liquid_glass_style`（eb38b3615，2026-12-07）、`smart_visual_guard_enabled`、`video_shared_transition_speed`、`video_shared_transition_custom_duration_millis`、`android_native_top_tab_liquid_glass_enabled`（d10b0bf72，2026-12-07）。删除前的判定结论见附录 A.3。
+- 2026-12-11 随设置删改 batch1 合并（`173207f33` + `46cc1d3da`），「首页卡片淡入」（存储键 `card_animation_enabled`，9c3976c6a）从代码删除并从本表整行退役，删除痕迹见附录 A.3。
 
 ### 4.3 播放 / 弹幕 / 直播播放
 
@@ -341,14 +343,12 @@
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
 | 进入视频自动播放 | `click_to_play` | true | `core/store/SettingsManager.kt:2147` | `feature/video/screen/VideoDetailScreenStateHolder.kt:633`；`feature/video/ui/section/VideoPlayerSection.kt:3899`；`feature/download/OfflineVideoPlayerScreen.kt:1197` | 上游带来 | 核心必需 | 进页是否自动起播 |
-| 分 P 和合集续播 | `auto_play` | true | `core/store/SettingsManager.kt:1381` | `feature/video/ui/pager/PortraitVideoPager.kt:534` 决定播完是否续播 | 上游带来 | 核心必需 | 连播核心开关 |
-| 播放列表续播 | `external_playlist_auto_continue` | true | `core/store/SettingsManager.kt:2397` | `feature/video/ui/pager/PortraitVideoPager.kt:537` | 上游带来 | 可选保留 | 与「分 P 和合集续播」相邻但作用对象不同（外部播放列表） |
+| 播放列表续播 | `external_playlist_auto_continue` | true | `core/store/SettingsManager.kt:2397` | `feature/video/ui/pager/PortraitVideoPager.kt:537` | 上游带来 | 可选保留 | 与已退役的「分 P 和合集续播」相邻但作用对象不同（外部播放列表；后者已随 batch1 下线，见 §18） |
 | 合集播完后继续播放 UP 主投稿 | `space_collection_continue_to_uploads` | false | `core/store/SettingsManager.kt:2400` | `feature/video/viewmodel/VideoPlaybackViewModel.kt:3383/3621/5238` | 上游带来 | 可选保留 | 合集播完后的续播来源；搜索索引 ID：`playback.space_collection_continue_to_uploads_enabled` |
 | 视频播完后 | `playback_completion_behavior` | `CONTINUE_CURRENT_LOGIC` | `core/store/SettingsManager.kt:1382` | `feature/video/state/VideoPlayerState.kt:1315`；`feature/video/ui/overlay/VideoPlayerOverlay.kt:2852`；`feature/download/OfflineVideoPlayerScreen.kt:304` | 上游带来 | 核心必需 | 播完行为总开关 |
 | 自动跳过片头片尾 | `exp_auto_skip_op_ed` | false | `core/store/SettingsManager.kt:6879` | `feature/bangumi/BangumiPlayerScreen.kt:212` | 上游带来 | 可选保留 | 番剧跳过片头片尾，有真实消费 |
 | 继续播放提示 | `resume_playback_prompt_enabled` | true | `core/store/SettingsManager.kt:2148` | `feature/video/viewmodel/VideoPlaybackViewModel.kt:9684` | 上游带来 | 可选保留 | 提示类开关 |
 | 上次观看分P跳转提示 | `show_continue_part_notice` | true | `core/store/SettingsManager.kt:1421` | `feature/video/viewmodel/VideoPlaybackViewModel.kt:4666/7414` | 上游带来 | 可选保留 | 提示类开关 |
-| UP 主主页观看定位 | `space_played_video_locate_prompt_enabled` | true | `core/store/SettingsManager.kt:2149` | `feature/space/SpaceScreen.kt:535` | 上游带来 | 可选保留 | 提示类开关 |
 | 显示视频详情页相关推荐 | `show_detail_related_videos` | true | `core/store/SettingsManager.kt:1376` | `feature/video/screen/DetailRelatedVisibility.kt:30` | 上游带来 | 可选保留 | 详情页区块可见性 |
 | 完结纪念弹窗 | `completion_keepsake_prompt_enabled` | true | `core/store/SettingsManager.kt:1380` | `feature/bangumi/BangumiPlayerViewModel.kt:348`；`feature/video/viewmodel/VideoPlaybackViewModel.kt:2949` | 上游带来 | 可选保留 | 播完弹窗开关 |
 | 片尾下一集提示 | `end_screen_next_prompt_mode` | `resolveEndScreenNextPromptMode`（无新值时按 legacy 双布尔默认 true/true → `BOTTOM_RIGHT_COUNTDOWN`） | `core/store/SettingsManager.kt:1378`；策略 `core/store/EndScreenNextPromptPolicy.kt` | `feature/video/ui/overlay/NextWatchOverlay.kt:74` 决定片尾提示形态 | 上游带来 | 核心必需 | 已由 legacy 双布尔迁移为单枚举，读取仅一处但直接决定片尾 UI |
@@ -361,22 +361,14 @@
 | 离开播放页后停止 | `stop_playback_on_exit` | false | `core/store/SettingsManager.kt:1784` | `feature/video/player/MiniPlayerManager.kt:1481/1482` 与小窗模式共同判定 | 上游带来 | 可选保留 | 与「离开播放页后的方式」语义相邻（一个选模式、一个强制停止），功能不重叠但易混淆 |
 | 后台播放 | `background_playback_enabled` | true | `core/store/SettingsManager.kt:1785` | `feature/video/player/PlayerBackgroundPlaybackSession.kt:43/194`；`feature/video/ui/overlay/PiliPlayerMenuSession.kt:200` | 上游带来 | 核心必需 | 后台/锁屏续播 |
 | 播放时暂停其他应用的声音 | `audio_focus_enabled` | true | `core/store/SettingsManager.kt:1787` | `feature/video/player/MiniPlayerManager.kt:1048` 请求音频焦点 | 上游带来 | 可选保留 | 音频焦点策略 |
-| 小窗中隐藏弹幕 | `pip_no_danmaku` | false | `core/store/SettingsManager.kt:1426` | `feature/live/LivePlayerScreen.kt:544`（画中画/小窗分支不渲染弹幕） | 上游带来 | 可选保留 | 小窗弹幕可见性 |
 | 连续播放后返回首页 | `return_home_from_video_chain` | false | `core/store/navigation/NavigationSettingsStore.kt:94`（getter `:96`、setter `:100`） | `navigation/AppNavigation.kt:1192` 决定视频链返回目标 | 上游带来 | 可选保留 | 键在 `NavigationSettingsStore` 而非 `SettingsManager`，设置页通过 settingId `playback.return_home_from_video_chain` 暴露 |
-| 设备接力 | `nearby_handoff_enabled` | false | `feature/nearby/NearbySession.kt:838`（`PREF_ENABLED`）；读 `:143`、写 `:172` | `feature/nearby/NearbyHandoffHost.kt:228`；`MainActivity.kt:1954`；`feature/audio/screen/MusicPlayerContent.kt:460/2016` | 上游带来 | 可选保留 | 独立 SharedPreferences，非 DataStore；入口由 `LocalNearbyHandoff` 控制是否展示 |
 
 ## 4. 音频与听视频
 
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
-| 底部播放条 | `audio_now_playing_bar_enabled` | true | `core/store/SettingsManager.kt:1789` | `navigation/AppNavigation.kt:2719`；`MainActivity.kt:2039`；`feature/video/screen/AudioModeMusicPlayer.kt:510` | 上游带来 | 核心必需 | 离开播放页后的底部入口 |
-| 点击底部播放条进入听视频 | `audio_now_playing_bar_opens_audio_mode` | false | `core/store/SettingsManager.kt:1793-1794` | `navigation/AppNavigation.kt:2721` 决定点击跳转目标 | 上游带来 | 可选保留 | 有真实消费 |
-| 底部播放条关闭按钮 | `audio_now_playing_bar_delete_button` | true | `core/store/SettingsManager.kt:1790` | `navigation/AppNavigation.kt:2724` | 上游带来 | 可选保留 | 有真实消费 |
-| 底部播放条自动隐藏标题 | `audio_now_playing_bar_immersive_enabled` | true | `core/store/SettingsManager.kt:1791-1792` | `navigation/AppNavigationBottomChrome.kt:553` | 上游带来 | 可选保留 | 有真实消费 |
 | 听视频离开时自动进入画中画 | `audio_mode_auto_pip_enabled` | false | `core/store/SettingsManager.kt:1788` | `MainActivity.kt:2937`（`getAudioModeAutoPipEnabledSync`） | 上游带来 | 可选保留 | 仅在 `shouldEnableAudioModeAutoPipToggle`（`SettingsManager.kt:8428`）允许时可在设置页操作 |
 | 响度均衡 | `loudness_normalization_enabled` | false | `core/store/SettingsManager.kt:1510` | `feature/video/player/MiniPlayerManager.kt:1022/2936`（Sync 读取，决定是否挂 `LoudnessAwareRenderersFactory`） | 上游带来 | 可选保留 | 有真实消费 |
-| 封面律动 | `audio_spectrum_enabled` | false | `core/store/SettingsManager.kt:1515` | `feature/audio/screen/MusicPlayerContent.kt:771/1977` | 上游带来 | 可选保留 | 有真实消费 |
-| 重新打开后继续播放 | `startup_auto_play_enabled` | false | `core/store/SettingsManager.kt:1516` | `feature/video/screen/AudioModeMusicPlayer.kt:435` | 上游带来 | 可选保留 | 有真实消费 |
 | 小米超级岛拖拽分享 | `super_island_media_share_enabled` | true | `core/store/SettingsManager.kt:1786` | `feature/audio/player/SystemMediaPreferences.kt:61`（镜像到音频进程）；`feature/video/player/MiniPlayerManager.kt:4270` | 上游带来 | 可选保留 | 有真实消费 |
 | 听视频界面 | `music_player_ui_style` | `ALBUM` | `core/store/SettingsManager.kt:1796` | `feature/audio/screen/MusicPlayerContent.kt:685/689` | 上游带来 | 可选保留 | 有真实消费 |
 | 听视频歌词界面 | `music_lyrics_ui_style` | `ARC` | `core/store/SettingsManager.kt:1795` | `feature/audio/screen/MusicPlayerContent.kt:693/698` | 上游带来 | 可选保留 | 有真实消费 |
@@ -387,22 +379,15 @@
 | 歌词翻译字号 | `music_lyrics_translation_font_scale` | `STANDARD`（1） | `core/store/AudioLyricsSettingsStore.kt:87` | `feature/audio/screen/MusicPlayerContent.kt:5063/5072` | 上游带来 | 可选保留 | 仅开启翻译时生效 |
 | 显示歌词翻译（听视频歌词页） | `music_lyrics_show_translations` | true（`!videoAudioMode`） | `core/store/AudioLyricsSettingsStore.kt:91-93`（`translationKey` 动态键） | `feature/audio/screen/MusicPlayerContent.kt:2594/5081`（读+写） | 上游带来 | 可选保留 | 无设置页入口，仅听视频页内开关 |
 | 听视频字幕显示翻译 | `audio_mode_subtitle_show_translations` | false（`videoAudioMode=true` 时） | `core/store/AudioLyricsSettingsStore.kt:91-93` | `feature/audio/screen/MusicPlayerContent.kt:2594/5081` | 上游带来 | 可选保留 | 同上，与上一项共用一套读写函数 |
-| 单耳模式（立体声合单声道） | `pili_player_mono_audio_enabled` | false | `core/store/player/PiliPlayerMenuStore.kt:17` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:176/383`；`core/player/audio/PlayerAudioEffectController.kt:32` | 上游带来 | 可选保留 | 播放页菜单写入，音频控制器消费 |
-| 切耳机防震耳保护 | `pili_bt_safe_gain_enabled` | true | `core/store/player/PiliPlayerMenuStore.kt:18` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:178/387`；`core/player/audio/BluetoothAudioExperiencePolicy.kt:135-146` | 上游带来 | 可选保留 | 有真实消费 |
-| 断连回退与淡入续播 | `pili_bt_disconnect_rewind_enabled` | true | `core/store/player/PiliPlayerMenuStore.kt:19` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:180/391`；`core/player/audio/BluetoothAudioExperiencePolicy.kt:210` | 上游带来 | 可选保留 | 有真实消费 |
-| 耳机优先高音质（外放省流） | `pili_bt_headphone_hires_policy` | false | `core/store/player/PiliPlayerMenuStore.kt:20` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:182/406` | 上游带来 | 可选保留 | 有真实消费；搜索索引 ID：`playback.bluetooth_headphone_hires_policy_enabled` |
-| 耳机上下曲按键 | `pili_bt_media_button_behavior` | 未核（枚举默认值在 `core/player/audio/BluetoothAudioExperiencePolicy.kt`） | `core/store/player/PiliPlayerMenuStore.kt:21` | `feature/video/ui/overlay/PiliPlayerMenuSession.kt:184/395` | 上游带来 | 可选保留 | 播放页菜单写入；默认值本次未核 |
 
 ## 5. 倍速与长按手势
 
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
-| 记住上次倍速 | `remember_last_playback_speed` | false | `core/store/player/PlayerSettingsStore.kt:39` | `feature/video/ui/components/VideoSettingsPanel.kt:1350`（写）；`feature/video/ui/components/glass/VideoSettingsPanel.kt:1543`（写） | 上游带来 | 可选保留 | 面板内可读写；播放侧应用「上次倍速」（`last_playback_speed`，`PlayerSettingsStore.kt:40`）的读取点本次未单独定位 |
 | 长按倍速滑动调节 | `long_press_speed_slide_mode`；legacy `long_press_speed_slide_adjust_enabled` | `PRESETS`（无新值且 legacy=true 时） | `core/store/SettingsManager.kt:8932-8933`（mode）、`:8930-8931`（legacy）；解析 `:9396-9403`、`:1045-1051` | `feature/video/ui/components/VideoSettingsPanel.kt:791/834` 读取并切换档位 | 上游带来 | 可选保留 | 新枚举 + 旧布尔双写（`setLongPressSpeedSlideMode` 同时写两个键） |
 | 长按锁倍速 | `long_press_speed_lock_enabled` | false | `core/store/SettingsManager.kt:1450` | `feature/video/ui/components/VideoSettingsPanel.kt:1511`（写）；`feature/video/ui/components/glass/VideoSettingsPanel.kt:1704` 附近（写） | 上游带来 | 可选保留 | 面板可读写；播放侧手势消费点本次未单独定位 |
 | 倍速锁定与解锁气泡 | `long_press_speed_lock_feedback_enabled` | true | `core/store/SettingsManager.kt:1452` | `feature/video/ui/components/VideoSettingsPanel.kt:1531`（写） | 上游带来 | 可选保留 | 面板可读写 |
 | 双指上下调速 | `two_finger_vertical_speed_enabled` | false | `core/store/SettingsManager.kt:1460` | `feature/video/ui/components/VideoSettingsPanel.kt:1548`（写） | 上游带来 | 可选保留 | 面板可读写 |
-| 隐藏长按倍速提示 | `long_press_speed_hint_hidden` | false | `core/store/SettingsManager.kt:1448` | `feature/video/ui/pager/PortraitVideoPager.kt:550/551`；`feature/video/ui/section/VideoPlayerSection.kt:1166/1168` | 上游带来 | 可选保留 | 有真实消费 |
 | 手势灵敏度（设置页无锚点、无目录条目） | `gesture_sensitivity` | 1.0f | `core/store/SettingsManager.kt:1423` | `feature/bangumi/ui/player/BangumiPlayerComponents.kt:627/646`；`feature/download/OfflineVideoPlayerScreen.kt:1380` | 上游带来 | 可选保留 | 设置页 `PlaybackSettingsScreen.kt:3069-3072` 用 `AppSliderDialogPreference` 暴露，但既无 `SettingsItemAnchor` 也无目录条目 → 设置搜索不可达 |
 | 双击快进或后退（设置页无锚点、无目录条目） | `double_tap_seek_enabled` | false | `core/store/SettingsManager.kt:1437` | `feature/video/ui/components/VideoSettingsPanel.kt:1398`（写）、`:427-466`（读） | 上游带来 | 可选保留 | 设置页 `PlaybackSettingsScreen.kt:3112` 写入，同样无锚点、无目录条目 → 搜索不可达；播放面板另有同一开关 |
 
@@ -413,7 +398,6 @@
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
 | 浏览时缩小视频 | `portrait_player_collapse_mode`；legacy `swipe_hide_player` | `INTRO_ONLY`（`resolvePortraitPlayerCollapseModePreference`，`SettingsManager.kt:8987-8993`） | `core/store/SettingsManager.kt:8898`；legacy `:8897` | `feature/bangumi/BangumiPlayerScreen.kt:1191`；`feature/video/screen/VideoDetailScreenStateHolder.kt:4362` | 上游带来 | 核心必需 | 已由 legacy 布尔迁移为三档枚举 |
-| 缩小后自动暂停 | `pause_on_player_collapse` | true | `core/store/SettingsManager.kt:8900` | `feature/bangumi/BangumiPlayerScreen.kt:1194`；`feature/video/screen/VideoDetailScreenStateHolder.kt:4527` | 上游带来 | 可选保留 | 有真实消费 |
 | 竖屏上滑进入全屏 | `portrait_swipe_to_fullscreen` | true | `core/store/SettingsManager.kt:8901` | 经聚合 `PlayerInteractionSettings.portraitSwipeToFullscreenEnabled`（`SettingsManager.kt:1059`）供 `feature/video/ui/section/VideoPlayerSection.kt` 手势分支使用 | 上游带来 | 可选保留 | 字段级消费点本次未单独定位 |
 | 点竖屏视频直接全屏 | `auto_portrait_fullscreen` | false | `core/store/SettingsManager.kt:6918` | `feature/video/SystemVideoCardTransition.kt:305`；`feature/video/screen/VideoDetailScreenStateHolder.kt:541` | 上游带来 | 可选保留 | 聚合字段名为 `directPortraitStoryEntry`（`SettingsManager.kt:2088` 附近） |
 | 刷视频时只推荐竖屏（测试） | `portrait_only_vertical_recommendations` | false | `core/store/SettingsManager.kt:6920` | `feature/story/StoryScreen.kt:71`；`feature/video/screen/VideoDetailPortraitOverlayAdapter.kt:127` | 上游带来 | 可选保留 | 界面已标「测试」 |
@@ -441,10 +425,6 @@
 | 默认全屏方向 | `fullscreen_mode` | `AUTO` | `core/store/SettingsManager.kt:8981` | `feature/download/OfflineVideoPlayerScreen.kt:302`；`feature/video/screen/VideoDetailScreenStateHolder.kt:1520`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:276` | 上游带来 | 核心必需 | 有真实消费 |
 | 固定全屏比例 | `fullscreen_aspect_ratio` | `FIT` | `core/store/SettingsManager.kt:8982` | `feature/download/OfflineVideoPlayerScreen.kt:302`；`feature/video/screen/VideoDetailScreenStateHolder.kt:1520`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:276` | 上游带来 | 可选保留 | 聚合字段名为 `fixedFullscreenAspectRatio` |
 | 状态栏背景模糊 | `hide_video_page_status_bar` | false | `core/store/SettingsManager.kt:8906` | `feature/bangumi/BangumiPlayerScreen.kt:281`；`feature/bangumi/ui/player/BangumiPlayerComponents.kt:329`；`feature/video/screen/VideoDetailScreenStateHolder.kt:1459` | 上游带来 | 可选保留 | 有真实消费 |
-| 竖屏上下环境光 | `portrait_letterbox_ambient_haze` | true | `core/store/SettingsManager.kt:8907-8908` | `feature/video/ui/pager/PortraitVideoPager.kt:554`（`getPortraitLetterboxAmbientHazeSync`） | 上游带来 | 可选保留 | 有真实消费 |
-| 动态环境光 | `video_ambient_enabled` | false | `core/store/SettingsManager.kt:9097`；聚合 `:9101-9108` | `feature/video/ambient/AmbientPlayerBinding.kt:42` | 上游带来 | 可选保留 | 有真实消费 |
-| 环境光强度 | `video_ambient_strength` | 1（coerce 0..2） | `core/store/SettingsManager.kt:9098` | `feature/video/ambient/AmbientPlayerBinding.kt:42`（经 `getVideoAmbientSettings`） | 上游带来 | 可选保留 | 依赖「动态环境光」开启 |
-| 环境光省电模式 | `video_ambient_saving` | false | `core/store/SettingsManager.kt:9099` | `feature/video/ambient/AmbientPlayerBinding.kt:42`（经 `getVideoAmbientSettings`） | 上游带来 | 可选保留 | 依赖「动态环境光」开启 |
 
 ## 7. 大屏 / 平板播放布局
 
@@ -477,7 +457,6 @@
 | 横屏顶部按钮 · 电量与时间 | `show_fs_top_status` | true | `core/store/FullscreenTopBarSettings.kt:21` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 横屏顶部按钮 · 听音频 | `show_fs_top_audio` | true | `core/store/FullscreenTopBarSettings.kt:22` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 横屏顶部按钮 · 投屏 | `show_fs_top_cast` | true | `core/store/FullscreenTopBarSettings.kt:23` | 同上 | 上游带来 | 可选保留 | 与设置页「显示投屏按钮」(`show_player_cast_button`) 语义相邻、作用范围不同（顶栏入口 vs 全局入口），属④重叠疑点但两者都有效 |
-| 横屏顶部按钮 · 设备接力 | `show_fs_top_nearby_handoff` | true | `core/store/FullscreenTopBarSettings.kt:24` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 横屏顶部按钮 · 空降助手 | `show_fs_top_sponsor` | true | `core/store/FullscreenTopBarSettings.kt:25` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 横屏顶部按钮 · 发弹幕 | `show_fs_top_send_danmaku` | true | `core/store/FullscreenTopBarSettings.kt:26` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 横屏顶部按钮 · 弹幕开关 | `show_fs_top_danmaku_toggle` | true | `core/store/FullscreenTopBarSettings.kt:27` | 同上 | 上游带来 | 可选保留 | 同上 |
@@ -511,11 +490,10 @@
 | 进度条显示弹幕热度 | `progress_peak_danmaku_enabled` | false | `core/store/SettingsManager.kt:8975-8976` | `feature/video/ui/components/VideoSettingsPanel.kt:1578`（写）、`:427-466`（读）；进度条渲染侧字段级消费点本次未单独定位 | 上游带来 | 可选保留 | 面板可读写 |
 | 进度条上滑精准时间轴 | `progress_fine_scrubbing_enabled` | true | `core/store/SettingsManager.kt:8938-8939` | `feature/download/OfflineVideoPlayerScreen.kt:2159`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1500`；`feature/video/ui/overlay/VideoPlayerOverlay.kt:1874` | 上游带来 | 可选保留 | 有真实消费 |
 | 进度条磁吸与回原点取消 | `progress_snap_and_origin_cancel_enabled` | true | `core/store/SettingsManager.kt:8940-8941` | `feature/download/OfflineVideoPlayerScreen.kt:2160`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1501`；`feature/video/ui/overlay/VideoPlayerOverlay.kt:1875` | 上游带来 | 可选保留 | 有真实消费 |
-| 进度条相对位移拖动 | `progress_relative_drag_enabled` | false | `core/store/SettingsManager.kt:8942-8943` | `feature/settings/screen/PlaybackSettingsScreen.kt:3986/4074`（读+写）；`feature/settings/PlaybackSettingDirectory.kt:181`（搜索项）；`feature/download/OfflineVideoPlayerScreen.kt:2161`、`feature/video/ui/overlay/VideoPlayerOverlay.kt:1657`、`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1491`（消费） | 上游带来 | 可选保留 | 有真实消费 |
 
 ## 11. 字幕
 
-> 设置页入口为 `playback.subtitle_appearance`，标题「字幕样式」（`SUBTITLE_APPEARANCE_TITLE`，`feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:41`）；12 项样式参数存 `SubtitleToolsStore`，面板为 `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt`。
+> 设置页入口 `playback.subtitle_appearance`（标题「字幕样式」，`SUBTITLE_APPEARANCE_TITLE`，`feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:41`）已于 2026-12-11 随 1b7a2492a 下线：设置页不再有「字幕样式」入口块与弹出面板宿主；**播放器侧面板保留**（`feature/video/subtitle/PiliSubtitleTools.kt:389` 弹层宿主、`VideoSettingsPanel.kt:616` 入口、`OfflineVideoPlayerScreen.kt:2988` 同入口）。12 项样式参数仍存 `SubtitleToolsStore`，面板组件仍为 `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt`。
 
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
@@ -571,8 +549,8 @@
 | 屏蔽大量重复 | `danmaku_duplicate_suppress_threshold`（无作用域） | 0（coerce 0..20） | `core/store/SettingsManager.kt:9182`；范围 `:9184-9186` | `feature/video/danmaku/DanmakuConfig.kt:62`；`feature/video/ui/components/DanmakuSettingsPanel.kt:524/983`（读写） | 上游带来 | 可选保留 | 与「合并重复弹幕」三件套功能相邻，均有效，属④重叠疑点但不定为冗余 |
 | 智能云屏蔽等级 | `danmaku_weight_filter_level`（无作用域） | 0（coerce 0..11） | `core/store/SettingsManager.kt:5639` | `feature/video/ui/components/DanmakuSettingsPanel.kt:396` | 上游带来 | 可选保留 | 有真实消费 |
 | 全屏弹幕面板宽度 | `danmaku_fullscreen_panel_width_mode`（无作用域） | `THIRD` | `core/store/SettingsManager.kt:5640-5641` | `feature/video/ui/components/DanmakuSettingsPanel.kt`（面板宽度档位，具体行未核） | 上游带来 | 可选保留 | 仅全屏面板布局 |
-| 点击弹幕操作 | `danmaku_tap_interaction_enabled`（无作用域） | true | `core/store/SettingsManager.kt:5635`；getter `:6445` | `feature/video/danmaku/DanmakuManager.kt:1136-1138`；设置页 `PlaybackSettingsScreen.kt:1895/2286` | 上游带来 | 可选保留 | 目录分类为 `COMMENTS_CONTENT`，但属弹幕行为项，故列入本域 |
-| 隐藏视频内互动提示 | `danmaku_block_attention_commands`（无作用域） | false | `core/store/SettingsManager.kt:5636-5637`；getter `:6453`（`getDanmakuBlockAttentionCommands` 为其别名） | `feature/video/ui/section/VideoPlayerSection.kt:3396/4886-4887`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1659/1700/1817-1819`；`feature/video/ui/pager/PortraitVideoPager.kt:4115/4333` | 上游带来 | 可选保留 | 目录分类为 `COMMENTS_CONTENT`，但属弹幕行为项，故列入本域 |
+| 点击弹幕操作 | `danmaku_tap_interaction_enabled`（无作用域） | true | `core/store/SettingsManager.kt:5635`；getter `:6445` | `feature/video/danmaku/DanmakuManager.kt:1136-1138`；播放器弹幕面板 `feature/video/ui/components/DanmakuSettingsPanel.kt:337/565/1112`（读+写） | 上游带来 | 可选保留 | 设置页入口与目录项已于 2026-12-11 随 7d0f43990 下线，入口迁到播放器弹幕面板（存储键保留）；原目录分类为 `COMMENTS_CONTENT`，但属弹幕行为项，故列入本域 |
+| 隐藏视频内互动提示 | `danmaku_block_attention_commands`（无作用域） | false | `core/store/SettingsManager.kt:5636-5637`；getter `:6453`（`getDanmakuBlockAttentionCommands` 为其别名） | `feature/video/ui/components/DanmakuSettingsPanel.kt:563`（播放器弹幕面板开关）、`:1102`（全屏行）；`feature/video/ui/components/glass/DanmakuSettingsPanel.kt:334/402`；`feature/video/ui/overlay/VideoPlayerOverlay.kt:2842`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1646-1647/1687`；`feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:244` | 上游带来 | 可选保留 | 设置页入口与目录项已随 `3c7389d4f`（`082ee51e7`）下线，入口迁到播放器弹幕面板（存储键保留）；属弹幕行为项，故列入本域 |
 | 发送弹幕颜色 | `danmaku_send_color`（无作用域） | 未核 | `core/store/SettingsManager.kt:5648` | `feature/video/screen/VideoDetailInputOverlayAdapter.kt:103-162`；`feature/video/screen/VideoDetailScreenStateHolder.kt:3864-3870` | 上游带来 | 可选保留 | 发送侧记忆 |
 | 发送弹幕模式 | `danmaku_send_mode`（无作用域） | 未核 | `core/store/SettingsManager.kt:5649` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 发送弹幕字号 | `danmaku_send_font_size`（无作用域） | 未核 | `core/store/SettingsManager.kt:5650` | 同上 | 上游带来 | 可选保留 | 同上 |
@@ -653,16 +631,65 @@
 ## 17. 非设置项说明（避免误判为冗余设置）
 
 - **`feature/audio/lyrics/halcyon/HalcyonLyricSettings.kt`**：全部为 `const val` 硬编码常量（`appleMusicLyricsSustainThresholdMs=1200`、`playerAppleFlowSpeed=10`、`lyricPauseCurrentOnly=true`、`lyricNonCurrentBlurPercent=70`、`lyricWordSeekEnabled=false`、`lyricTouchFeedbackEnabled=false`、`lyricPronunciationBelow=false`、`appleMusicLyricsFullTrailBreath=false`、`lyricHdrHighlightEnabled=false`、`lyricRainbowEnabled=false`、`primaryTextSizeSp=32f`、`secondaryTextSizeSp=16f`、`lyricFontWeight=800`、`HALCYON_DEFAULT_SUSTAIN_THRESHOLD_MS`、`HALCYON_DEFAULT_APPLE_FLOW_SPEED`、`PLAYER_POSITION_BACKWARD_DRIFT_TOLERANCE_MS=600L`）。无 key、无 UI、无存储 → **不是用户设置项**，属硬编码参数。
-- **`feature/audio/player/SystemMediaPreferences.kt`**：`system_media_preferences` 是跨进程镜像（`MultiProcessPreferences`）。`libraryProtectionKey` / `privateHistory` / `audioEffectPresetKey` / `audioAmplificationKey` / `devicePresetsKey` / `bluetoothSafeGainKey` / `monoAudioEnabledKey` / `bluetoothDisconnectRewindKey` / `bluetoothMediaButtonBehaviorKey` / `headphoneHiResPolicyKey` / `superIslandMediaShareKey` 均由 `observe()` 从 `SettingsManager` / `PiliPlayerMenuStore` 单向写入，音频进程只读 → **镜像键，不是独立用户设置项**。
+- **`feature/audio/player/SystemMediaPreferences.kt`**：`system_media_preferences` 是跨进程镜像（`MultiProcessPreferences`）。`libraryProtectionKey` / `privateHistory` / `audioEffectPresetKey` / `audioAmplificationKey` / `devicePresetsKey` / `superIslandMediaShareKey` 均由 `observe()` 从 `SettingsManager` / `PiliPlayerMenuStore` 单向写入，音频进程只读 → **镜像键，不是独立用户设置项**。
 - **`core/store/PlaybackPreferencesSettings.kt`**：内部 data class 快照（含 `loudnessNormalizationEnabled` 等），无自有 key → 仅作聚合读取载体。
 - **`core/store/PlaybackCompletionBehaviorSyncPolicy.kt`、`core/store/EndScreenNextPromptPolicy.kt`、`feature/settings/PlaybackSettingsSelectionPolicy.kt`、`feature/settings/PlaybackCdnPreferenceMenu.kt`**：策略 / UI 辅助，无自有 key（`PlaybackCdnPreferenceMenu` 展示 CDN 测速并写 `playback_cdn_preference`）。
 - **播放页会话态开关（不持久化，不计入本表）**：左右/上下翻转（`feature/video/ui/components/VideoSettingsPanel.kt:918-919`）、A-B 区间循环（`:911-914`）、画面缩放（`:931`）、画质增强 Anime4K（`:974-977`）、AI 原生翻译（`:1222`）、线路诊断（`:1036`）、编辑播放地址（`feature/video/ui/overlay/PiliPlayerMenuSession.kt:312`）、举报视频（`:351`）。
 
+## 18. 已随代码下线的条目（行已整行退役，删除痕迹见附录 A.3）
+
+### 18.1 2026-12-11 随设置删改 batch1 合并下线的条目
+
+下列条目原属本域，已于 2026-12-11 随设置删改 batch1 合并（`173207f33` + `46cc1d3da`）从代码删除，正文对应行已整行退役；存储键与删除提交见附录 A.3。
+
+| 原条目 | 存储键 | 删除提交 | 原档位 |
+|---|---|---|---|
+| 分 P 和合集续播 | `auto_play` | 8ef2c351d | 核心必需 |
+| UP 主主页观看定位 | `space_played_video_locate_prompt_enabled` | c4c6e3f82 | 可选保留 |
+| 设备接力 | `nearby_handoff_enabled` | 20f6eea5c | 可选保留 |
+| 底部播放条 | `audio_now_playing_bar_enabled` | 0ce44bb8b | 核心必需 |
+| 点击底部播放条进入听视频 | `audio_now_playing_bar_opens_audio_mode` | 0ce44bb8b | 可选保留 |
+| 底部播放条关闭按钮 | `audio_now_playing_bar_delete_button` | 0ce44bb8b | 可选保留 |
+| 底部播放条自动隐藏标题 | `audio_now_playing_bar_immersive_enabled` | 0ce44bb8b | 可选保留 |
+| 封面律动 | `audio_spectrum_enabled` | f8ce91e50 | 可选保留 |
+| 重新打开后继续播放 | `startup_auto_play_enabled` | 5cc711a3c | 可选保留 |
+| 耳机优先高音质（外放省流） | `pili_bt_headphone_hires_policy` | f53dce2bb | 可选保留 |
+| 缩小后自动暂停 | `pause_on_player_collapse` | acb651215 | 可选保留 |
+| 竖屏上下环境光 | `portrait_letterbox_ambient_haze` | 1af6dab01 | 可选保留 |
+| 动态环境光 | `video_ambient_enabled` | 1af6dab01 | 可选保留 |
+| 环境光强度 | `video_ambient_strength` | 1af6dab01 | 可选保留 |
+| 环境光省电模式 | `video_ambient_saving` | 1af6dab01 | 可选保留 |
+| 横屏顶部按钮 · 设备接力 | `show_fs_top_nearby_handoff` | 20f6eea5c | 可选保留 |
+
+### 18.2 2026-12-07 随 d10b0bf72 下线的条目
+
+下列条目同样已从代码删除（蓝牙体验相关的四个持久化键整体下线，`BluetoothAudioExperiencePolicy.kt` 现只剩枚举、`MonoDownmix` 零引用），正文对应行本轮一并整行退役；属既有陈旧，本轮独立审查发现后一并修正。
+
+| 原条目 | 存储键 | 删除提交 | 原档位 |
+|---|---|---|---|
+| 单耳模式（立体声合单声道） | `pili_player_mono_audio_enabled` | d10b0bf72 | 可选保留 |
+| 切耳机防震耳保护 | `pili_bt_safe_gain_enabled` | d10b0bf72 | 可选保留 |
+| 断连回退与淡入续播 | `pili_bt_disconnect_rewind_enabled` | d10b0bf72 | 可选保留 |
+| 耳机上下曲按键 | `pili_bt_media_button_behavior` | d10b0bf72 | 可选保留 |
+
+### 18.3 2026-12-11 随设置线旧分支合入 main 下线的条目
+
+下列条目已随设置线旧分支（7 笔删除，合并提交 `3c7389d4f`）从代码删除，正文对应行已整行退役；存储键与删除提交见附录 A.3。
+
+| 原条目 | 存储键 | 删除提交 | 原档位 |
+|---|---|---|---|
+| 小窗中隐藏弹幕 | `pip_no_danmaku` | 22ffdeccb | 可选保留 |
+| 记住上次倍速 | `remember_last_playback_speed` | 3808cedf2 | 可选保留 |
+| 隐藏长按倍速提示 | `long_press_speed_hint_hidden` | c207402e7 | 可选保留 |
+| 进度条相对位移拖动 | `progress_relative_drag_enabled` | c096b44a3 | 可选保留 |
+
+另有一项「图片立体翻页」（`image_preview_3d_page_enabled`，删除提交 `c207402e7`）本就没有正文行，只在附录 A 主表与 A.4 里登记，本轮一并退役。
+
 ## 小结
 
-**本域总数**：244 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明）。设置页共 146 个 `SettingsItemAnchor`，按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
+**本域总数**：220 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明；另有 24 条已随代码下线，见 §18）。设置页共 146 个 `SettingsItemAnchor`（**2026-12-06 快照口径，取数方法未能复现，batch1 后未改写此数**），按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项的设置页入口已下线、入口迁到播放器弹幕面板，仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
 
-**按档位统计**：核心必需 33；可选保留 188；冗余候选 14；状态型内部键（⑦）7；待核 2。
+**按档位统计**：核心必需 31；可选保留 170；冗余候选 14；状态型内部键（⑦）7；待核 2。
 
 **冗余候选按理由归类**：
 - ①默认值恒定、缺少写入方（2 条）：`long_press_speed_hint_close_enabled`、`seek_fast_enabled`。
@@ -684,9 +711,9 @@
 - `tablet_theater_mode_enabled`（`SettingsManager.kt:9194`）、`phone_theater_mode_enabled`（`:9195`）的入口与消费点。
 - `live_preferred_stream`（`SettingsManager.kt:1444`）的界面入口（`LivePlayerScreen.kt:1616`「切换线路」是否绑定该键未验证）。
 - 直播页定时关闭 UI（`feature/live/LivePlayerScreen.kt:2916-2956`，含「暂停直播」「退出应用」）的存储键。
-- 默认值未核：`pili_bt_media_button_behavior`、`pili_player_audio_effect_preset`、`pili_device_audio_preset_$deviceKey`、`live_cdn_host`、`live_preferred_stream`、`danmaku_scroll_fixed_velocity` / `static_to_scroll` / `massive_mode` / `merge_duplicates` / `smart_occlusion` / `send_color` / `send_mode` / `send_font_size`、`unlock_high_quality`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、`end_screen_next_countdown_enabled`、`danmaku_cloud_sync_enabled`、`danmaku_defaults_version`、`CACHE_KEY_RESUME_PROMPT_SHOWN`、`hw_decode_cache`。
+- 默认值未核：`pili_player_audio_effect_preset`、`pili_device_audio_preset_$deviceKey`、`live_cdn_host`、`live_preferred_stream`、`danmaku_scroll_fixed_velocity` / `static_to_scroll` / `massive_mode` / `merge_duplicates` / `smart_occlusion` / `send_color` / `send_mode` / `send_font_size`、`unlock_high_quality`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、`end_screen_next_countdown_enabled`、`danmaku_cloud_sync_enabled`、`danmaku_defaults_version`、`CACHE_KEY_RESUME_PROMPT_SHOWN`、`hw_decode_cache`。
 - `PlayerMenuStore` 的 `_top_shortcut` / `_bottom_control_placements` 两组键的上游存在性。
-- 「主要使用点」中标注「字段级消费点本次未单独定位」的条目：`portrait_swipe_to_fullscreen`、`double_tap_jump_ahead_enabled`、`progress_peak_danmaku_enabled`、`remember_last_playback_speed`（播放侧应用上次倍速）、`long_press_speed_lock_enabled`、`show_video_follow_button`、`danmaku_fullscreen_panel_width_mode`。
+- 「主要使用点」中标注「字段级消费点本次未单独定位」的条目：`portrait_swipe_to_fullscreen`、`double_tap_jump_ahead_enabled`、`progress_peak_danmaku_enabled`、`long_press_speed_lock_enabled`、`show_video_follow_button`、`danmaku_fullscreen_panel_width_mode`。
 
 ### 4.4 首页 / 动态 / 导航 / 底栏 / 顶栏 / 搜索
 
@@ -1141,7 +1168,7 @@
 
 - 数据源：`app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt`（解析 `*PreferencesKey(...)` 定义、`it[KEY] ?: 默认值` 与 `readXxx(KEY, 默认值)` 调用）
 - 上游对照：`git show 731b76b40:app/src/main/java/com/android/purebilibili/core/store/SettingsManager.kt`（上游尖端即 merge-base）
-- 本地 key 总数：**442**，上游 key 总数：**477**
+- 本地 key 总数：**421**（本附录行数），上游 key 总数：**477**
 - 「访问器」= 该 key 实际被读取的 SettingsManager 成员；「外部引用数」= 该成员在 SettingsManager 之外的被引用次数（近似值，用于快速定位「只写不读」）。
 - 本附录为机器抽取，访问器归属与引用计数是近似值；**逐项的名称、默认值、使用点、来源与档位以正文各功能域表格为准**（那些由子代理逐行读过代码确认）。
 
@@ -1151,7 +1178,6 @@
 | `next_watch_hint_enabled` | KEY_NEXT_WATCH_HINT_ENABLED | boolean | - | core/store/SettingsManager.kt:1377 | legacyFlags | 0 | （无外部调用） | 上游带来 |
 | `end_screen_next_prompt_mode` | KEY_END_SCREEN_NEXT_PROMPT_MODE | int | EndScreenNextPromptMode.BOTTOM_RIGHT_COUNTDOWN.value | core/store/SettingsManager.kt:1378 | mode | 0 | （无外部调用） | 上游带来 |
 | `completion_keepsake_prompt_enabled` | KEY_COMPLETION_KEEPSAKE_PROMPT_ENABLED | boolean | true | core/store/SettingsManager.kt:1379 | getCompletionKeepsakePromptEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:102；feature/settings/screen/PlaybackSettingsScreen.kt:1909 | 上游带来 |
-| `auto_play` | KEY_AUTO_PLAY | boolean | true | core/store/SettingsManager.kt:1381 | getAutoPlay | 6 | feature/settings/PlaybackSettingDirectory.kt:105；feature/settings/SettingsSceneRecipesSection.kt:217；feature/settings/screen/PlaybackSettingsScreen.kt:1900 | 上游带来 |
 | `playback_completion_behavior` | KEY_PLAYBACK_COMPLETION_BEHAVIOR | int | - | core/store/SettingsManager.kt:1382 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `hw_decode` | KEY_HW_DECODE | boolean | true | core/store/SettingsManager.kt:1383 | getHwDecode | 1 | feature/settings/SettingsViewModel.kt:376 | 上游带来 |
 | `theme_mode_v2` | KEY_THEME_MODE | int | AppThemeMode.FOLLOW_SYSTEM.value | core/store/SettingsManager.kt:1384 | modeInt | 0 | （无外部调用） | 上游带来 |
@@ -1186,7 +1212,6 @@
 | `gesture_sensitivity` | KEY_GESTURE_SENSITIVITY | float | 1.0f | core/store/SettingsManager.kt:1423 | getGestureSensitivity | 1 | feature/settings/SettingsViewModel.kt:413 | 上游带来 |
 | `slide_volume_brightness_enabled` | KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED | boolean | true | core/store/SettingsManager.kt:1424 | getSlideVolumeBrightnessEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:162 | 上游带来 |
 | `set_system_brightness` | KEY_SET_SYSTEM_BRIGHTNESS | boolean | false | core/store/SettingsManager.kt:1425 | getSetSystemBrightnessEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:163 | 上游带来 |
-| `pip_no_danmaku` | KEY_PIP_NO_DANMAKU | boolean | false | core/store/SettingsManager.kt:1426 | getPipNoDanmakuEnabled | 2 | feature/live/LivePlayerScreen.kt:544；feature/settings/PlaybackSettingDirectory.kt:78 | 上游带来 |
 | `danmaku_cloud_sync_enabled` | KEY_LEGACY_DANMAKU_CLOUD_SYNC_ENABLED | boolean | - | core/store/SettingsManager.kt:1428 | hasLegacyCloudSyncKey | 0 | （无外部调用） | 上游带来 |
 | `show_player_cast_button` | KEY_SHOW_PLAYER_CAST_BUTTON | boolean | true | core/store/SettingsManager.kt:1429 | getPlayerControlVisibilitySettings | 5 | feature/settings/PlaybackSettingDirectory.kt:170；feature/settings/PlaybackSettingDirectory.kt:171；feature/settings/PlaybackSettingDirectory.kt:172 | 上游带来 |
 | `show_video_follow_button` | KEY_SHOW_VIDEO_FOLLOW_BUTTON | boolean | true | core/store/SettingsManager.kt:1430 | getPlayerControlVisibilitySettings | 5 | feature/settings/PlaybackSettingDirectory.kt:170；feature/settings/PlaybackSettingDirectory.kt:171；feature/settings/PlaybackSettingDirectory.kt:172 | 上游带来 |
@@ -1204,7 +1229,6 @@
 | `live_preferred_stream` | KEY_LIVE_PREFERRED_STREAM | string | - | core/store/SettingsManager.kt:1444 | - | 0 | （无外部调用） | 上游带来 |
 | `seek_backward_seconds` | KEY_SEEK_BACKWARD_SECONDS | int | 10 | core/store/SettingsManager.kt:1445 | getSeekBackwardSeconds | 3 | feature/settings/SettingsAdditionalDirectory.kt:352；feature/video/ui/components/VideoSettingsPanel.kt:431；feature/video/ui/components/glass/VideoSettingsPanel.kt:398 | 上游带来 |
 | `long_press_speed_hint_close_enabled` | KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED | boolean | false | core/store/SettingsManager.kt:1446 | getLongPressSpeedHintCloseEnabled | 0 | （无外部调用） | 上游带来 |
-| `long_press_speed_hint_hidden` | KEY_LONG_PRESS_SPEED_HINT_HIDDEN | boolean | false | core/store/SettingsManager.kt:1448 | getLongPressSpeedHintHidden | 1 | feature/settings/PlaybackSettingDirectory.kt:54 | 上游带来 |
 | `long_press_speed_lock_enabled` | KEY_LONG_PRESS_SPEED_LOCK_ENABLED | boolean | false | core/store/SettingsManager.kt:1450 | getLongPressSpeedLockEnabled | 5 | feature/settings/PlaybackSettingDirectory.kt:56；feature/settings/SettingsSceneRecipesSection.kt:227；feature/settings/screen/PlaybackSettingsScreen.kt:496 | 上游带来 |
 | `long_press_speed_lock_feedback_enabled` | KEY_LONG_PRESS_SPEED_LOCK_FEEDBACK_ENABLED | boolean | true | core/store/SettingsManager.kt:1452 | getLongPressSpeedLockFeedbackEnabled | 4 | feature/settings/PlaybackSettingDirectory.kt:57；feature/settings/screen/PlaybackSettingsScreen.kt:514；feature/video/ui/components/VideoSettingsPanel.kt:446 | 上游带来 |
 | `long_press_speed_lock_hint_shown` | KEY_LONG_PRESS_SPEED_LOCK_HINT_SHOWN | boolean | false | core/store/SettingsManager.kt:1454 | getLongPressSpeedLockHintShown | 0 | （无外部调用） | 上游带来 |
@@ -1217,7 +1241,6 @@
 | `subtitle_portrait_vertical_offset_fraction` | KEY_SUBTITLE_PORTRAIT_VERTICAL_OFFSET_FRACTION | float | 0.0f | core/store/SettingsManager.kt:1468 | getSubtitlePortraitVerticalOffsetFraction | 2 | feature/video/subtitle/PiliSubtitleTools.kt:486；feature/video/ui/overlay/PortraitSubtitleOverlay.kt:263 | 上游带来 |
 | `subtitle_position_locked` | KEY_SUBTITLE_POSITION_LOCKED | boolean | true | core/store/SettingsManager.kt:1470 | getSubtitlePositionLocked | 3 | feature/bangumi/ui/player/BangumiPlayerFeatures.kt:74；feature/video/subtitle/PiliSubtitleTools.kt:92；feature/video/ui/overlay/PortraitSubtitleOverlay.kt:266 | 上游带来 |
 | `default_playback_speed` | KEY_DEFAULT_PLAYBACK_SPEED | float | - | core/store/SettingsManager.kt:1473 | playbackSpeedKeys | 0 | （无外部调用） | 上游带来 |
-| `remember_last_playback_speed` | KEY_REMEMBER_LAST_PLAYBACK_SPEED | boolean | - | core/store/SettingsManager.kt:1474 | playbackSpeedKeys | 0 | （无外部调用） | 上游带来 |
 | `last_playback_speed` | KEY_LAST_PLAYBACK_SPEED | float | - | core/store/SettingsManager.kt:1475 | - | 0 | （无外部调用） | 上游带来 |
 | `theme_color_index` | KEY_THEME_COLOR_INDEX | int | 0 | core/store/SettingsManager.kt:1476 | getThemeColorIndex | 2 | feature/onboarding/FirstLaunchSetupScreen.kt:202；feature/settings/SettingsViewModel.kt:414 | 上游带来 |
 | `app_font_size_preset` | KEY_APP_FONT_SIZE_PRESET | int | AppFontSizePreset.DEFAULT.value | core/store/SettingsManager.kt:1477 | getAppFontSizePreset | 1 | feature/settings/SettingsViewModel.kt:418 | 上游带来 |
@@ -1250,8 +1273,6 @@
 | `sleep_timer_fade_duration_sec` | KEY_SLEEP_TIMER_FADE_DURATION_SEC | int | - | core/store/SettingsManager.kt:1512 | - | 0 | （无外部调用） | 上游带来 |
 | `settings_recipe_guides_enabled` | KEY_SETTINGS_RECIPE_GUIDES_ENABLED | boolean | true | core/store/SettingsManager.kt:1513 | getSettingsRecipeGuidesEnabled | 5 | feature/settings/SettingsSceneRecipesSection.kt:87；feature/settings/SettingsSceneRecipesSection.kt:211；feature/settings/SettingsSceneRecipesSection.kt:474 | 上游带来 |
 | `focus_viewing_hide_stats_enabled` | KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED | boolean | false | core/store/SettingsManager.kt:1514 | getFocusViewingHideStatsEnabled | 1 | feature/settings/ContentDisplayPreferences.kt:37 | 上游带来 |
-| `audio_spectrum_enabled` | KEY_AUDIO_SPECTRUM_ENABLED | boolean | false | core/store/SettingsManager.kt:1515 | getAudioSpectrumEnabled | 2 | feature/audio/screen/MusicPlayerContent.kt:771；feature/settings/PlaybackSettingDirectory.kt:71 | 上游带来 |
-| `startup_auto_play_enabled` | KEY_STARTUP_AUTO_PLAY_ENABLED | boolean | false | core/store/SettingsManager.kt:1516 | getStartupAutoPlayEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:77；feature/video/screen/AudioModeMusicPlayer.kt:435 | 上游带来 |
 | `dynamic_image_preview_text_visible` | KEY_DYNAMIC_IMAGE_PREVIEW_TEXT_VISIBLE | boolean | true | core/store/SettingsManager.kt:1517 | getDynamicImagePreviewTextVisible | 4 | feature/settings/HomeFeedSettingsSection.kt:27；feature/settings/SettingsAdditionalDirectory.kt:260；feature/settings/screen/SettingsScreen.kt:157 | 上游带来 |
 | `dynamic_detail_image_layout` | KEY_DYNAMIC_DETAIL_IMAGE_LAYOUT | int | 0 | core/store/SettingsManager.kt:1519 | getDynamicDetailImageLayout | 3 | feature/dynamic/DynamicDetailScreen.kt:229；feature/settings/HomeFeedSettingsSection.kt:31；feature/settings/screen/SettingsScreen.kt:161 | 上游带来 |
 | `dynamic_top_bar_collapse_on_scroll` | KEY_DYNAMIC_TOP_BAR_COLLAPSE_ON_SCROLL | boolean | false | core/store/SettingsManager.kt:1520 | getDynamicTopBarCollapseOnScroll | 4 | feature/dynamic/DynamicScreen.kt:428；feature/settings/HomeFeedSettingsSection.kt:34；feature/settings/SettingsAdditionalDirectory.kt:263 | 上游带来 |
@@ -1300,7 +1321,6 @@
 | `home_feed_card_style` | KEY_HOME_FEED_CARD_STYLE | int | HomeFeedCardStyle.CURRENT.value | core/store/SettingsManager.kt:1633 | getHomeFeedCardStyle | 8 | data/repository/VideoRepository.kt:445；feature/category/CategoryScreen.kt:206；feature/home/HomeScreen.kt:818 | 上游带来 |
 | `home_hero_carousel_enabled` | KEY_HOME_HERO_CAROUSEL_ENABLED | boolean | false | core/store/SettingsManager.kt:1634 | getHomeHeroCarouselEnabled | 1 | feature/settings/SettingsAdditionalDirectory.kt:116 | 上游带来 |
 | `home_hero_carousel_autoplay_enabled` | KEY_HOME_HERO_CAROUSEL_AUTOPLAY_ENABLED | boolean | false | core/store/SettingsManager.kt:1636 | getHomeHeroCarouselAutoplayEnabled | 1 | feature/settings/SettingsAdditionalDirectory.kt:117 | 上游带来 |
-| `card_animation_enabled` | KEY_CARD_ANIMATION_ENABLED | boolean | false | core/store/SettingsManager.kt:1639 | getCardAnimationEnabled | 4 | feature/search/SearchScreen.kt:770；feature/settings/SettingsViewModel.kt:444；feature/video/ui/overlay/VideoPlayerOverlay.kt:3481 | 上游带来 |
 | `card_transition_enabled` | KEY_CARD_TRANSITION_ENABLED | boolean | false | core/store/SettingsManager.kt:1641 | getCardTransitionEnabled | 2 | feature/search/SearchScreen.kt:824；feature/settings/SettingsViewModel.kt:445 | 上游带来 |
 | `card_transition_method` | KEY_CARD_TRANSITION_METHOD | string | - | core/store/SettingsManager.kt:1642 | - | 0 | （无外部调用） | 上游带来 |
 | `card_removal_dissolve_enabled` | KEY_CARD_REMOVAL_DISSOLVE_ENABLED | boolean | - | core/store/SettingsManager.kt:1643 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
@@ -1308,7 +1328,7 @@
 | `live_surface_card_transition_enabled` | KEY_LIVE_SURFACE_CARD_TRANSITION_ENABLED | boolean | false | core/store/SettingsManager.kt:1646 | getLiveSurfaceCardTransitionEnabled | 1 | feature/video/screen/VideoDetailScreenStateHolder.kt:550 | 上游带来 |
 | `live_super_chat_panel_enabled` | KEY_LIVE_SUPER_CHAT_PANEL_ENABLED | boolean | true | core/store/SettingsManager.kt:1649 | getLiveSuperChatPanelEnabled | 1 | feature/live/LivePlayerScreen.kt:501 | 上游带来 |
 | `live_super_chat_flash_enabled` | KEY_LIVE_SUPER_CHAT_FLASH_ENABLED | boolean | true | core/store/SettingsManager.kt:1650 | getLiveSuperChatFlashEnabled | 1 | feature/live/LivePlayerScreen.kt:504 | 上游带来 |
-| `live_danmaku_enabled` | KEY_LIVE_DANMAKU_ENABLED | boolean | true | core/store/SettingsManager.kt:1652 | getLiveDanmakuEnabled | 2 | feature/live/LivePlayerScreen.kt:541；feature/nearby/NearbyHandoffHost.kt:228 | 上游带来 |
+| `live_danmaku_enabled` | KEY_LIVE_DANMAKU_ENABLED | boolean | true | core/store/SettingsManager.kt:1652 | getLiveDanmakuEnabled | 1 | feature/live/LivePlayerScreen.kt:541 | 上游带来 |
 | `live_auto_wear_medal` | KEY_LIVE_AUTO_WEAR_MEDAL | boolean | false | core/store/SettingsManager.kt:1653 | getLiveAutoWearMedal | 2 | feature/live/components/LivePlaybackPreferencesDialog.kt:32；feature/live/components/LiveRoomMedalPanel.kt:69 | 上游带来 |
 | `live_auto_mini_player_enabled` | KEY_LIVE_AUTO_MINI_PLAYER_ENABLED | boolean | true | core/store/SettingsManager.kt:1654 | getLiveAutoMiniPlayerEnabled | 2 | feature/live/components/LivePlaybackPreferencesDialog.kt:31；navigation/AppNavigation.kt:3677 | 上游带来 |
 | `live_super_chat_persistent` | KEY_LIVE_SUPER_CHAT_PERSISTENT | boolean | false | core/store/SettingsManager.kt:1655 | getLiveSuperChatPersistent | 2 | feature/live/LivePlayerScreen.kt:507；feature/live/LivePlayerViewModel.kt:356 | 上游带来 |
@@ -1372,9 +1392,7 @@
 | `auto_cache_clear_interval_days` | KEY_AUTO_CACHE_CLEAR_INTERVAL | int | AutoCacheClearInterval.NEVER.days | core/store/SettingsManager.kt:1755 | days | 0 | （无外部调用） | 上游带来 |
 | `auto_cache_clear_threshold_gb` | KEY_AUTO_CACHE_CLEAR_THRESHOLD_GB | int | - | core/store/SettingsManager.kt:1756 | - | 0 | （无外部调用） | 上游带来 |
 | `last_auto_cache_clear_at` | KEY_LAST_AUTO_CACHE_CLEAR_AT | long | 0L | core/store/SettingsManager.kt:1757 | getLastAutoCacheClearAt | 2 | core/util/CacheUtils.kt:90；feature/settings/screen/SettingsScreen.kt:468 | 上游带来 |
-| `comment_avatar_push_enabled` | KEY_COMMENT_AVATAR_PUSH_ENABLED | boolean | false | core/store/SettingsManager.kt:1758 | getCommentAvatarPushEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:149；feature/settings/screen/PlaybackSettingsScreen.kt:1951；feature/video/ui/components/CommentAvatarPush.kt:157 | 上游带来 |
 | `comment_member_decorations_enabled` | KEY_COMMENT_MEMBER_DECORATIONS_ENABLED | boolean | false | core/store/SettingsManager.kt:1760 | getCommentMemberDecorationsEnabled | 5 | feature/bangumi/ui/player/BangumiPlayerContent.kt:170；feature/settings/PlaybackSettingDirectory.kt:151；feature/settings/screen/PlaybackSettingsScreen.kt:1955 | 上游带来 |
-| `sub_reply_preview_likes_enabled` | KEY_SUB_REPLY_PREVIEW_LIKES_ENABLED | boolean | true | core/store/SettingsManager.kt:1762 | getCommentDisplaySettings | 2 | MainActivity.kt:1475；feature/video/VideoActivity.kt:264 | 上游带来 |
 | `comment_ip_location_enabled` | KEY_COMMENT_IP_LOCATION_ENABLED | boolean | true | core/store/SettingsManager.kt:1764 | getCommentDisplaySettings | 2 | MainActivity.kt:1475；feature/video/VideoActivity.kt:264 | 上游带来 |
 | `comment_sex_enabled` | KEY_COMMENT_SEX_ENABLED | boolean | false | core/store/SettingsManager.kt:1765 | getCommentDisplaySettings | 2 | MainActivity.kt:1475；feature/video/VideoActivity.kt:264 | 上游带来 |
 | `detailed_comment_time_enabled` | KEY_DETAILED_COMMENT_TIME_ENABLED | boolean | false | core/store/SettingsManager.kt:1766 | getCommentDisplaySettings | 2 | MainActivity.kt:1475；feature/video/VideoActivity.kt:264 | 上游带来 |
@@ -1382,16 +1400,11 @@
 | `comment_hide_search_keywords` | KEY_COMMENT_HIDE_SEARCH_KEYWORDS | boolean | true | core/store/SettingsManager.kt:1770 | getCommentDisplaySettings | 2 | MainActivity.kt:1475；feature/video/VideoActivity.kt:264 | 上游带来 |
 | `sub_reply_threaded_enabled` | KEY_SUB_REPLY_THREADED_ENABLED | boolean | false | core/store/SettingsManager.kt:1776 | getSubReplyThreadedEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:141；feature/settings/screen/PlaybackSettingsScreen.kt:1965；feature/video/ui/components/SubReplyDetailComponents.kt:516 | 上游带来 |
 | `sub_reply_loaded_count_enabled` | KEY_SUB_REPLY_LOADED_COUNT_ENABLED | boolean | false | core/store/SettingsManager.kt:1777 | getSubReplyLoadedCountEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:147；feature/settings/screen/PlaybackSettingsScreen.kt:1967；feature/video/ui/components/SubReplyDetailComponents.kt:514 | 上游带来 |
-| `image_preview_3d_page_enabled` | KEY_IMAGE_PREVIEW_3D_PAGE_ENABLED | boolean | false | core/store/SettingsManager.kt:1781 | getImagePreview3dPageEnabled | 3 | feature/dynamic/components/ImagePreviewDialog.kt:568；feature/settings/PlaybackSettingDirectory.kt:154；feature/settings/screen/PlaybackSettingsScreen.kt:1971 | 上游带来 |
 | `stop_playback_on_exit` | KEY_STOP_PLAYBACK_ON_EXIT | boolean | false | core/store/SettingsManager.kt:1784 | getStopPlaybackOnExit | 2 | feature/settings/PlaybackSettingDirectory.kt:59；feature/settings/share/SettingsShareService.kt:95 | 上游带来 |
 | `background_playback_enabled` | KEY_BACKGROUND_PLAYBACK_ENABLED | boolean | true | core/store/SettingsManager.kt:1785 | getBackgroundPlaybackEnabled | 6 | feature/live/LivePlayerScreen.kt:371；feature/settings/PlaybackSettingDirectory.kt:60；feature/settings/SettingsSceneRecipesSection.kt:219 | 上游带来 |
 | `super_island_media_share_enabled` | KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED | boolean | true | core/store/SettingsManager.kt:1786 | getSuperIslandMediaShareEnabled | 3 | feature/audio/player/SystemMediaPreferences.kt:61；feature/settings/PlaybackSettingDirectory.kt:62；feature/video/player/MiniPlayerManager.kt:4270 | 上游带来 |
 | `audio_focus_enabled` | KEY_AUDIO_FOCUS_ENABLED | boolean | true | core/store/SettingsManager.kt:1787 | getAudioFocusEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:61 | 上游带来 |
 | `audio_mode_auto_pip_enabled` | KEY_AUDIO_MODE_AUTO_PIP_ENABLED | boolean | false | core/store/SettingsManager.kt:1788 | getAudioModeAutoPipEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:79 | 上游带来 |
-| `audio_now_playing_bar_enabled` | KEY_AUDIO_NOW_PLAYING_BAR_ENABLED | boolean | true | core/store/SettingsManager.kt:1789 | getAudioNowPlayingBarEnabled | 4 | MainActivity.kt:2039；feature/settings/PlaybackSettingDirectory.kt:63；feature/video/screen/AudioModeMusicPlayer.kt:510 | 上游带来 |
-| `audio_now_playing_bar_delete_button` | KEY_AUDIO_NOW_PLAYING_BAR_DELETE_BUTTON | boolean | true | core/store/SettingsManager.kt:1790 | getAudioNowPlayingBarDeleteButton | 3 | feature/settings/PlaybackSettingDirectory.kt:66；feature/settings/screen/PlaybackSettingsScreen.kt:205；navigation/AppNavigation.kt:2724 | 上游带来 |
-| `audio_now_playing_bar_immersive_enabled` | KEY_AUDIO_NOW_PLAYING_BAR_IMMERSIVE_ENABLED | boolean | true | core/store/SettingsManager.kt:1791 | getAudioNowPlayingBarImmersiveEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:67；navigation/AppNavigationBottomChrome.kt:553 | 上游带来 |
-| `audio_now_playing_bar_opens_audio_mode` | KEY_AUDIO_NOW_PLAYING_BAR_OPENS_AUDIO_MODE | boolean | false | core/store/SettingsManager.kt:1793 | getAudioNowPlayingBarOpensAudioMode | 2 | feature/settings/PlaybackSettingDirectory.kt:65；navigation/AppNavigation.kt:2721 | 上游带来 |
 | `music_lyrics_ui_style` | KEY_MUSIC_LYRICS_UI_STYLE | int | MusicLyricsUiStyle.ARC.value | core/store/SettingsManager.kt:1795 | getMusicLyricsUiStyle | 3 | feature/audio/screen/MusicPlayerContent.kt:689；feature/audio/screen/MusicPlayerContent.kt:3408；feature/settings/SettingsAdditionalDirectory.kt:337 | 上游带来 |
 | `music_player_ui_style` | KEY_MUSIC_PLAYER_UI_STYLE | int | MusicPlayerUiStyle.ALBUM.value | core/store/SettingsManager.kt:1796 | getMusicPlayerUiStyle | 3 | feature/audio/screen/MusicPlayerContent.kt:685；feature/settings/SettingsAdditionalDirectory.kt:336；feature/video/screen/AudioModeScreen.kt:417 | 上游带来 |
 | `video_ai_summary_entry_enabled` | KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED | boolean | true | core/store/SettingsManager.kt:1797 | getVideoAiSummaryEntryEnabled | 4 | feature/settings/PlaybackSettingDirectory.kt:116；feature/settings/screen/PlaybackSettingsScreen.kt:1935；feature/video/screen/VideoContentSection.kt:2306 | 上游带来 |
@@ -1404,7 +1417,6 @@
 | `video_detail_chrome_scroll_hide_enabled` | KEY_VIDEO_DETAIL_CHROME_SCROLL_HIDE_ENABLED | boolean | false | core/store/SettingsManager.kt:1804 | getVideoDetailChromeScrollHideEnabled | 5 | feature/bangumi/ui/player/BangumiCommentPanel.kt:121；feature/settings/PlaybackSettingDirectory.kt:155；feature/settings/screen/PlaybackSettingsScreen.kt:3209 | 上游带来 |
 | `click_to_play` | KEY_CLICK_TO_PLAY | boolean | true | core/store/SettingsManager.kt:2147 | getClickToPlay | 7 | feature/download/OfflineVideoPlayerScreen.kt:1197；feature/settings/PlaybackSettingDirectory.kt:89；feature/settings/screen/PlaybackSettingsScreen.kt:1987 | 上游带来 |
 | `resume_playback_prompt_enabled` | KEY_RESUME_PLAYBACK_PROMPT_ENABLED | boolean | true | core/store/SettingsManager.kt:2148 | getResumePlaybackPromptEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:90；feature/settings/screen/PlaybackSettingsScreen.kt:1915；feature/settings/share/SettingsShareService.kt:92 | 上游带来 |
-| `space_played_video_locate_prompt_enabled` | KEY_SPACE_PLAYED_VIDEO_LOCATE_PROMPT_ENABLED | boolean | true | core/store/SettingsManager.kt:2149 | getSpacePlayedVideoLocatePromptEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:92；feature/settings/screen/PlaybackSettingsScreen.kt:1916；feature/space/SpaceScreen.kt:535 | 上游带来 |
 | `resilient_video_buffer` | KEY_RESILIENT_VIDEO_BUFFER | boolean | false | core/store/SettingsManager.kt:2237 | getResilientVideoBuffer | 2 | feature/settings/PlaybackSettingDirectory.kt:85；feature/settings/screen/PlaybackSettingsScreen.kt:1521 | 上游带来 |
 | `weak_network_degrade_prompt_enabled` | KEY_WEAK_NETWORK_DEGRADE_PROMPT_ENABLED | boolean | true | core/store/SettingsManager.kt:2260 | getWeakNetworkDegradePromptEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:86；feature/settings/screen/PlaybackSettingsScreen.kt:1526；feature/video/ui/overlay/WeakNetworkQualityDegradeBanner.kt:387 | 上游带来 |
 | `weak_network_prompt_strictness` | KEY_WEAK_NETWORK_PROMPT_STRICTNESS | int | 0 | core/store/SettingsManager.kt:2262 | getWeakNetworkAdaptiveLearningState | 2 | feature/settings/screen/PlaybackSettingsScreen.kt:1529；feature/video/ui/overlay/WeakNetworkQualityDegradeBanner.kt:396 | 上游带来 |
@@ -1440,8 +1452,8 @@
 | `danmaku_allow_bottom` | KEY_DANMAKU_ALLOW_BOTTOM | boolean | - | core/store/SettingsManager.kt:5632 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `danmaku_allow_colorful` | KEY_DANMAKU_ALLOW_COLORFUL | boolean | - | core/store/SettingsManager.kt:5633 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `danmaku_allow_special` | KEY_DANMAKU_ALLOW_SPECIAL | boolean | - | core/store/SettingsManager.kt:5634 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
-| `danmaku_tap_interaction_enabled` | KEY_DANMAKU_TAP_INTERACTION_ENABLED | boolean | true | core/store/SettingsManager.kt:5635 | getDanmakuTapInteractionEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:108；feature/settings/screen/PlaybackSettingsScreen.kt:1895 | 上游带来 |
-| `danmaku_block_attention_commands` | KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS | boolean | false | core/store/SettingsManager.kt:5636 | getDanmakuHideInteractiveCommands | 2 | feature/settings/PlaybackSettingDirectory.kt:109；feature/settings/screen/PlaybackSettingsScreen.kt:1897 | 上游带来 |
+| `danmaku_tap_interaction_enabled` | KEY_DANMAKU_TAP_INTERACTION_ENABLED | boolean | true | core/store/SettingsManager.kt:5635 | getDanmakuTapInteractionEnabled | 3 | feature/video/ui/components/DanmakuSettingsPanel.kt:337/565/1112 | 上游带来 |
+| `danmaku_block_attention_commands` | KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS | boolean | false | core/store/SettingsManager.kt:5636 | getDanmakuHideInteractiveCommands | 4 | 设置页入口与目录项已下线（`3c7389d4f` / `082ee51e7`）；读点：feature/video/ui/components/DanmakuSettingsPanel.kt:563、:1102（播放器弹幕面板）、feature/video/ui/components/glass/DanmakuSettingsPanel.kt:334/402、feature/video/ui/overlay/VideoPlayerOverlay.kt:2842、feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1646-1647/1687、feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:244；写点：feature/video/ui/section/VideoPlayerDanmakuSettingsCallbacks.kt:241、feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1806、feature/video/ui/pager/PortraitVideoPager.kt:4265、feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:369 | 上游带来 |
 | `danmaku_smart_occlusion` | KEY_DANMAKU_SMART_OCCLUSION | boolean | false | core/store/SettingsManager.kt:5638 | shared | 0 | （无外部调用） | 上游带来 |
 | `danmaku_weight_filter_level` | KEY_DANMAKU_WEIGHT_FILTER_LEVEL | int | 0 | core/store/SettingsManager.kt:5639 | getDanmakuWeightFilterLevel | 0 | （无外部调用） | 上游带来 |
 | `danmaku_fullscreen_panel_width_mode` | KEY_DANMAKU_FULLSCREEN_PANEL_WIDTH_MODE | int | - | core/store/SettingsManager.kt:5640 | - | 0 | （无外部调用） | 上游带来 |
@@ -1513,14 +1525,12 @@
 | `easter_egg_enabled` | KEY_EASTER_EGG_ENABLED | boolean | false | core/store/SettingsManager.kt:8876 | getEasterEggEnabled | 2 | feature/settings/SettingsAdditionalDirectory.kt:332；feature/settings/screen/SettingsScreen.kt:134 | 上游带来 |
 | `swipe_hide_player` | KEY_SWIPE_HIDE_PLAYER | boolean | - | core/store/SettingsManager.kt:8897 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `portrait_player_collapse_mode` | KEY_PORTRAIT_PLAYER_COLLAPSE_MODE | int | - | core/store/SettingsManager.kt:8898 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
-| `pause_on_player_collapse` | KEY_PAUSE_ON_PLAYER_COLLAPSE | boolean | true | core/store/SettingsManager.kt:8900 | getPauseOnPlayerCollapseEnabled | 4 | feature/bangumi/BangumiPlayerScreen.kt:1194；feature/settings/PlaybackSettingDirectory.kt:156；feature/settings/screen/PlaybackSettingsScreen.kt:3255 | 上游带来 |
 | `portrait_swipe_to_fullscreen` | KEY_PORTRAIT_SWIPE_TO_FULLSCREEN | boolean | true | core/store/SettingsManager.kt:8901 | getPortraitSwipeToFullscreenEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:157 | 上游带来 |
 | `center_swipe_to_fullscreen` | KEY_CENTER_SWIPE_TO_FULLSCREEN | boolean | true | core/store/SettingsManager.kt:8902 | getCenterSwipeToFullscreenEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:161 | 上游带来 |
 | `fullscreen_swipe_seek_enabled` | KEY_FULLSCREEN_SWIPE_SEEK_ENABLED | boolean | true | core/store/SettingsManager.kt:8903 | getFullscreenSwipeSeekEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:164 | 上游带来 |
 | `swipe_seek_seconds` | KEY_SWIPE_SEEK_SECONDS | int | 30 | core/store/SettingsManager.kt:8904 | getSwipeSeekSeconds | 1 | feature/settings/PlaybackSettingDirectory.kt:165 | 上游带来 |
 | `fullscreen_gesture_reverse` | KEY_FULLSCREEN_GESTURE_REVERSE | boolean | false | core/store/SettingsManager.kt:8905 | getFullscreenGestureReverse | 2 | feature/live/LivePlayerScreen.kt:380；feature/settings/PlaybackSettingDirectory.kt:173 | 上游带来 |
 | `hide_video_page_status_bar` | KEY_HIDE_VIDEO_PAGE_STATUS_BAR | boolean | false | core/store/SettingsManager.kt:8906 | getPlayerOverlaySettings | 3 | feature/download/OfflineVideoPlayerScreen.kt:346；feature/video/ui/overlay/VideoPlayerOverlay.kt:1118 | 上游带来 |
-| `portrait_letterbox_ambient_haze` | KEY_PORTRAIT_LETTERBOX_AMBIENT_HAZE | boolean | true | core/store/SettingsManager.kt:8907 | getPortraitLetterboxAmbientHaze | 1 | feature/settings/PlaybackSettingDirectory.kt:176 | 上游带来 |
 | `tablet_comment_panel_width_preset` | KEY_TABLET_COMMENT_PANEL_WIDTH_PRESET | int | - | core/store/SettingsManager.kt:8909 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `tablet_secondary_default_tab` | KEY_TABLET_SECONDARY_DEFAULT_TAB | int | TabletSecondaryDefaultTab.RELATED.value | core/store/SettingsManager.kt:8911 | getTabletSecondaryDefaultTab | 5 | feature/settings/SettingsAdditionalDirectory.kt:355；feature/settings/screen/PlaybackSettingsScreen.kt:3685；feature/video/screen/LargeScreenVideoLayout.kt:161 | 上游带来 |
 | `tablet_secondary_danmaku_actions_enabled` | KEY_TABLET_SECONDARY_DANMAKU_ACTIONS_ENABLED | boolean | true | core/store/SettingsManager.kt:8912 | getTabletSecondaryDanmakuActionsEnabled | 3 | feature/settings/SettingsAdditionalDirectory.kt:363；feature/settings/screen/PlaybackSettingsScreen.kt:3688；feature/video/screen/TabletVideoLayout.kt:368 | 上游带来 |
@@ -1542,7 +1552,6 @@
 | `double_tap_jump_ahead_enabled` | KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED | boolean | true | core/store/SettingsManager.kt:8936 | getDoubleTapJumpAheadEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:195；feature/settings/screen/PlaybackSettingsScreen.kt:3158 | 上游带来 |
 | `progress_fine_scrubbing_enabled` | KEY_PROGRESS_FINE_SCRUBBING_ENABLED | boolean | true | core/store/SettingsManager.kt:8938 | getPlayerOverlaySettings | 3 | feature/download/OfflineVideoPlayerScreen.kt:346；feature/video/ui/overlay/VideoPlayerOverlay.kt:1118 | 上游带来 |
 | `progress_snap_and_origin_cancel_enabled` | KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED | boolean | true | core/store/SettingsManager.kt:8940 | getPlayerOverlaySettings | 3 | feature/download/OfflineVideoPlayerScreen.kt:346；feature/video/ui/overlay/VideoPlayerOverlay.kt:1118 | 上游带来 |
-| `progress_relative_drag_enabled` | KEY_PROGRESS_RELATIVE_DRAG_ENABLED | boolean | false | core/store/SettingsManager.kt:8942 | getPlayerOverlaySettings | 3 | feature/download/OfflineVideoPlayerScreen.kt:346；feature/video/ui/overlay/VideoPlayerOverlay.kt:1118 | 上游带来 |
 | `fullscreen_swipe_up_more_enabled` | KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED | boolean | true | core/store/SettingsManager.kt:8944 | getFullscreenSwipeUpMoreEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:196；feature/settings/screen/PlaybackSettingsScreen.kt:3486 | 上游带来 |
 | `end_screen_next_countdown_enabled` | KEY_END_SCREEN_NEXT_COUNTDOWN_ENABLED | boolean | - | core/store/SettingsManager.kt:8946 | legacyFlags | 0 | （无外部调用） | 上游带来 |
 | `pinch_zoom_snap_and_badge_enabled` | KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED | boolean | true | core/store/SettingsManager.kt:8948 | getPinchZoomSnapAndBadgeEnabled | 2 | feature/settings/PlaybackSettingDirectory.kt:197；feature/settings/screen/PlaybackSettingsScreen.kt:3506 | 上游带来 |
@@ -1563,9 +1572,6 @@
 | `landscape_back_shows_comments` | KEY_LANDSCAPE_BACK_COMMENTS | boolean | false | core/store/SettingsManager.kt:8980 | getLandscapeBackShowsComments | 3 | feature/settings/PlaybackSettingDirectory.kt:169；feature/settings/screen/PlaybackSettingsScreen.kt:3536；feature/video/screen/VideoDetailScreenStateHolder.kt:1466 | 上游带来 |
 | `fullscreen_mode` | KEY_FULLSCREEN_MODE | int | FullscreenMode.AUTO.value | core/store/SettingsManager.kt:8981 | getFullscreenMode | 4 | feature/download/OfflineVideoPlayerScreen.kt:302；feature/settings/SettingsAdditionalDirectory.kt:369；feature/settings/screen/PlaybackSettingsScreen.kt:3690 | 上游带来 |
 | `fullscreen_aspect_ratio` | KEY_FULLSCREEN_ASPECT_RATIO | int | FullscreenAspectRatio.FIT.value | core/store/SettingsManager.kt:8982 | getFullscreenAspectRatio | 3 | feature/settings/SettingsAdditionalDirectory.kt:370；feature/video/ui/overlay/FullscreenPlayerOverlay.kt:276 | 上游带来 |
-| `video_ambient_enabled` | KEY_VIDEO_AMBIENT_ENABLED | boolean | false | core/store/SettingsManager.kt:9097 | getVideoAmbientSettings | 5 | feature/settings/PlaybackSettingDirectory.kt:174；feature/settings/SettingsAdditionalDirectory.kt:371；feature/settings/SettingsAdditionalDirectory.kt:372 | 上游带来 |
-| `video_ambient_strength` | KEY_VIDEO_AMBIENT_STRENGTH | int | 1 | core/store/SettingsManager.kt:9098 | getVideoAmbientSettings | 5 | feature/settings/PlaybackSettingDirectory.kt:174；feature/settings/SettingsAdditionalDirectory.kt:371；feature/settings/SettingsAdditionalDirectory.kt:372 | 上游带来 |
-| `video_ambient_saving` | KEY_VIDEO_AMBIENT_SAVING | boolean | false | core/store/SettingsManager.kt:9099 | getVideoAmbientSettings | 5 | feature/settings/PlaybackSettingDirectory.kt:174；feature/settings/SettingsAdditionalDirectory.kt:371；feature/settings/SettingsAdditionalDirectory.kt:372 | 上游带来 |
 | `danmaku_duplicate_suppress_threshold` | KEY_DANMAKU_DUPLICATE_SUPPRESS_THRESHOLD | int | 0 | core/store/SettingsManager.kt:9182 | getDanmakuDuplicateSuppressThreshold | 2 | feature/video/ui/components/DanmakuSettingsPanel.kt:510；feature/video/ui/components/DanmakuSettingsPanel.kt:969 | 上游带来 |
 | `tablet_theater_mode_enabled` | KEY_TABLET_THEATER_MODE_ENABLED | boolean | false | core/store/SettingsManager.kt:9194 | getTabletTheaterModeEnabled | 2 | feature/video/screen/LargeScreenVideoLayout.kt:191；feature/video/screen/TabletVideoLayout.kt:371 | 上游带来 |
 | `phone_theater_mode_enabled` | KEY_PHONE_THEATER_MODE_ENABLED | boolean | false | core/store/SettingsManager.kt:9195 | getPhoneTheaterModeEnabled | 1 | feature/video/screen/VideoDetailScreenStateHolder.kt:4803 | 上游带来 |
@@ -1632,7 +1638,6 @@
 | `long_press_speed_lock_hint_shown` | KEY_LONG_PRESS_SPEED_LOCK_HINT_SHOWN | false | getLongPressSpeedLockHintShown | setLongPressSpeedLockHintShown | feature/video/ui/components/VideoSettingsPanel.kt:1514；feature/video/ui/components/glass/VideoSettingsPanel.kt:1707 | 0 | 5 |
 | `hi_res_long_press_compat_hint_shown` | KEY_HI_RES_LONG_PRESS_COMPAT_HINT_SHOWN | false | getHiResLongPressCompatHintShown | setHiResLongPressCompatHintShown | feature/video/ui/section/VideoPlayerSection.kt:2184 | 0 | 1 |
 | `default_playback_speed` | KEY_DEFAULT_PLAYBACK_SPEED | - | playbackSpeedKeys | - | - | 0 | 0 |
-| `remember_last_playback_speed` | KEY_REMEMBER_LAST_PLAYBACK_SPEED | - | playbackSpeedKeys | - | - | 0 | 0 |
 | `last_playback_speed` | KEY_LAST_PLAYBACK_SPEED | - | - | - | - | 0 | 0 |
 | `app_dpi_override_percent` | KEY_APP_DPI_OVERRIDE_PERCENT | 0 | rawValue | setAppDpiOverridePercent | feature/settings/SettingsViewModel.kt:941；feature/settings/screen/AppearanceSettingsScreen.kt:1473 | 0 | 3 |
 | `app_icon_key` | KEY_APP_ICON | - | shareableSettingDefinitions | - | - | 0 | 0 |
@@ -1747,7 +1752,7 @@
 | `hide_cache_button` | KEY_HIDE_CACHE_BUTTON | false | getHideCacheButton | setHideCacheButton | - | 0 | 0 |
 | `dynamic_page_layout_direction` | KEY_DYNAMIC_PAGE_LAYOUT_DIRECTION | 0 | getDynamicLayoutDirection | setDynamicLayoutDirection | - | 0 | 0 |
 
-共 152 个 key 外部零读取；其中「外部写入引用数 > 0 但读取为 0」（写了但没人读）共 65 个；「读写都找不到」共 87 个。
+共 151 个 key 外部零读取；其中「外部写入引用数 > 0 但读取为 0」（写了但没人读）共 65 个；「读写都找不到」共 86 个。
 
 ## A.2 其它 store / SharedPreferences 的 key
 
@@ -1788,7 +1793,6 @@
 | app/src/main/java/com/android/bilix/app/feature/dynamic/components/DynamicDraftStore.kt | 82 | SharedPreferences | `dynamic_publish_drafts` |
 | app/src/main/java/com/android/bilix/app/feature/home/HomeViewModel.kt | 2507 | SharedPreferences | `following_cache` |
 | app/src/main/java/com/android/bilix/app/feature/login/BiliPaiTransferContent.kt | 257 | SharedPreferences | `json_plugins` |
-| app/src/main/java/com/android/bilix/app/feature/nearby/NearbySession.kt | 98 | SharedPreferences | `nearby_trusted_devices_v1` |
 | app/src/main/java/com/android/bilix/app/feature/onboarding/FirstLaunchSetupScreen.kt | 273 | SharedPreferences | `app_prefs` |
 | app/src/main/java/com/android/bilix/app/feature/plugin/js/BiliPaiJsPluginContentScreen.kt | 990 | SharedPreferences | `bilipai_js_plugin_params` |
 | app/src/main/java/com/android/bilix/app/feature/plugin/js/BiliPaiJsPluginContentScreen.kt | 1004 | SharedPreferences | `bilipai_js_plugin_params` |
@@ -1802,7 +1806,7 @@
 | app/src/main/java/com/android/bilix/app/feature/video/danmaku/DanmakuManager.kt | 2578 | SharedPreferences | `playback_notices` |
 | app/src/main/java/com/android/bilix/app/feature/video/ui/components/PlaybackHttp3Notice.kt | 50 | SharedPreferences | `playback_notices` |
 
-## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考；共 37 个，其中 SettingsManager 键 35 个、store 键 2 个）
+## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考；共 67 个，其中 SettingsManager 键 56 个、store 键 11 个）
 
 - `liquid_controls_use_theme_color`
 - `liquid_glass_advanced_preset`
@@ -1841,13 +1845,43 @@
 - `ui_preset`（2026-12-08 随 c424115c1 删除）
 - `video_shared_transition_custom_duration_millis`（2026-12-07 随 d10b0bf72 删除）
 - `video_shared_transition_speed`（2026-12-07 随 d10b0bf72 删除）
+- `auto_play`（2026-12-11 随 8ef2c351d 删除）
+- `audio_now_playing_bar_delete_button`（2026-12-11 随 0ce44bb8b 删除）
+- `audio_now_playing_bar_enabled`（2026-12-11 随 0ce44bb8b 删除）
+- `audio_now_playing_bar_immersive_enabled`（2026-12-11 随 0ce44bb8b 删除）
+- `audio_now_playing_bar_opens_audio_mode`（2026-12-11 随 0ce44bb8b 删除）
+- `audio_spectrum_enabled`（2026-12-11 随 f8ce91e50 删除）
+- `card_animation_enabled`（2026-12-11 随 9c3976c6a 删除）
+- `comment_avatar_push_enabled`（2026-12-11 随 aa7b0b753 删除）
+- `nearby_handoff_enabled`（2026-12-11 随 20f6eea5c 删除）
+- `nearby_trusted_devices_v1`（2026-12-11 随 20f6eea5c 删除）
+- `pause_on_player_collapse`（2026-12-11 随 acb651215 删除）
+- `pili_bt_disconnect_rewind_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `pili_bt_media_button_behavior`（2026-12-07 随 d10b0bf72 删除）
+- `pili_bt_safe_gain_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `pili_player_mono_audio_enabled`（2026-12-07 随 d10b0bf72 删除）
+- `pili_bt_headphone_hires_policy`（2026-12-11 随 f53dce2bb 删除）
+- `portrait_letterbox_ambient_haze`（2026-12-11 随 1af6dab01 删除）
+- `show_fs_top_nearby_handoff`（2026-12-11 随 20f6eea5c 删除）
+- `space_played_video_locate_prompt_enabled`（2026-12-11 随 c4c6e3f82 删除）
+- `startup_auto_play_enabled`（2026-12-11 随 5cc711a3c 删除）
+- `sub_reply_preview_likes_enabled`（2026-12-11 随 6ae81c59e 删除）
+- `video_ambient_enabled`（2026-12-11 随 1af6dab01 删除）
+- `video_ambient_saving`（2026-12-11 随 1af6dab01 删除）
+- `video_ambient_strength`（2026-12-11 随 1af6dab01 删除）
+- `image_preview_3d_page_enabled`（2026-12-11 随 3c7389d4f / `c207402e7` 删除）
+- `long_press_speed_hint_hidden`（2026-12-11 随 3c7389d4f / `c207402e7` 删除）
+- `pip_no_danmaku`（2026-12-11 随 3c7389d4f / `22ffdeccb` 删除）
+- `progress_relative_drag_enabled`（2026-12-11 随 3c7389d4f / `c096b44a3` 删除）
+- `remember_last_playback_speed`（2026-12-11 随 3c7389d4f / `3808cedf2` 删除；SettingsManager 键）
+- `remember_last_playback_speed`（2026-12-11 随 3c7389d4f / `3808cedf2` 删除；PlayerSettingsStore 键，同名另计）
 
-## A.4 设置搜索索引里的 UI 设置 ID（256 个）
+## A.4 设置搜索索引里的 UI 设置 ID（231 个）
 
-animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_navigation_settings.settings_container_morph_enabled, animation.back_exit_direction, animation.back_preview_progress, animation.blur_intensity, animation.bottom_bar_blur_enabled, animation.card_animation_enabled, animation.card_transition_enabled, animation.external_drag_share_enabled, animation.foldable_unfold_effect_enabled, animation.foldable_unfold_effect_intensity, animation.foldable_unfold_effect_mode, animation.full_screen_swipe_back_enabled, animation.global_drag_feedback_enabled, animation.global_text_tap_copy_enabled, animation.haptic_feedback_enabled, animation.header_blur_enabled, animation.page_transition_style, animation.predictive_back_enabled, animation.progressive_top_blur_enabled, animation.progressive_top_fade_enabled, animation.skeleton_breathing_enabled, animation.ui_entrance_animation_enabled, animation.video_transition_realtime_blur_enabled, appearance.app_font_size_preset, appearance.app_font_weight_preset, appearance.app_icon_style, appearance.app_ui_scale_preset, appearance.back_to_top_button_enabled, appearance.common_list_header_collapse_mode, appearance.compact_video_stats_on_cover, appearance.dark_theme_schedule, appearance.effective_liquid_glass_enabled, appearance.full_video_card_content_visible, appearance.grid_column_count, appearance.home_card_dynamic_tint_enabled, appearance.home_card_frosted_glass_enabled, appearance.home_duration_style, appearance.home_feed_card_style, appearance.home_feed_card_width_preset, appearance.home_hero_carousel_autoplay_enabled, appearance.home_hero_carousel_enabled, appearance.home_publish_time_visible, appearance.home_refresh_count, appearance.home_refresh_tip_visible, appearance.home_refresh_undo_visible, appearance.home_up_avatars_visible, appearance.home_up_badges_visible, appearance.home_wallpaper_effect_mode, appearance.home_wallpaper_effect_scope, appearance.is_header_collapse_enabled, appearance.is_splash_enabled, appearance.md3_color_source, appearance.pinch_to_change_grid_columns_enabled, appearance.refresh_locator_button_visible, appearance.refresh_locator_duration, appearance.show_online_count, appearance.show_pgc_timeline, appearance.show_profile_edit_button, appearance.single_choice_presentation, appearance.splash_icon_animation_enabled, appearance.splash_random_enabled, appearance.theme_role_overrides.enabled, appearance.theme_switch_transition_style, appearance.video_card_long_press_action_enabled, appearance.video_card_open_up_space, content.focus_viewing_hide_stats, custom_push.mode, diagnostics.analytics_enabled, diagnostics.crash_tracking_enabled, diagnostics.enhanced_diagnostic_logging_enabled, diagnostics.foldable_unfold_diagnostics, gamepad.auto_hide_cursor, gamepad.auto_swap_switch, gamepad.enabled, gamepad.hide_bottom_key_hints, gamepad.hover_highlight, gamepad.invert_scroll, gamepad.player_shortcuts, gamepad.swap_confirm_back, help.auto_check_update_enabled, help.easter_egg_enabled, help.github_mirror_enabled, home.dynamic_comment_preview_visible, home.dynamic_image_preview_text_visible, home.dynamic_top_bar_collapse_on_scroll, home.dynamic_up_list_visible, home.incremental_timeline_refresh_enabled, navigation.bottom_bar_scroll_compact_enabled, navigation.bottom_bar_search_enabled, navigation.bottom_bar_search_inside_dock, navigation.bottom_bar_search_open_panel_enabled, navigation.hide_top_tabs, navigation.home_avatar_drawer, navigation.home_top_tab_swipe_drawer, navigation.is_bottom_bar_floating, navigation.keep_home_top_search, navigation.linked_dock_merge_on_scroll_enabled, navigation.list_scoped_search_enabled, navigation.navigation_icon_cross_scale_enabled, navigation.partition_side_rail_position, navigation.phone_dock_placement, navigation.sidebar_account_switcher_enabled, navigation.startup_bottom_tab_id, navigation.tablet_sidebar_placement, navigation.tablet_use_sidebar, navigation.video_companion_enabled, navigation.visibility_mode, notification.custom_push, notification.enabled, notification.foreground_toast_enabled, notification.mode, notification.notify_at_me, notification.notify_dynamic_updates, notification.notify_likes, notification.notify_live_alerts, notification.notify_private_messages, notification.notify_replies, notification.notify_system_notices, notification.resident_enabled, playback.app_gesture_screenshot_enabled, playback.app_screenshot_capture_mode, playback.app_screenshot_gesture_mode, playback.app_screenshot_watermark_enabled, playback.audio_focus_enabled, playback.audio_mode_auto_pip_enabled, playback.audio_now_playing_bar_delete_button, playback.audio_now_playing_bar_enabled, playback.audio_now_playing_bar_immersive_enabled, playback.audio_now_playing_bar_opens_audio_mode, playback.audio_spectrum_enabled, playback.auto_enter_fullscreen, playback.auto_exit_fullscreen_mode, playback.auto_highest_quality_enabled, playback.auto_play_enabled, playback.auto_rotate_enabled, playback.auto_skip_op_ed, playback.background_playback_enabled, playback.bluetooth_headphone_hires_policy_enabled, playback.bottom_progress_behavior, playback.center_swipe_to_fullscreen_enabled, playback.chapter_display_mode, playback.click_to_play_enabled, playback.comment_avatar_push_enabled, playback.comment_collapsed_reply_preview_limit, playback.comment_fraud_detection_enabled, playback.comment_hide_search_keywords, playback.comment_ip_location_enabled, playback.comment_member_decorations_enabled, playback.comment_sex_enabled, playback.completion_keepsake_prompt_enabled, playback.danmaku_tap_interaction_enabled, playback.data_saver_mode, playback.default_audio_quality, playback.detailed_comment_time_enabled, playback.direct_portrait_story_entry, playback.directed_traffic_enabled, playback.double_tap_jump_ahead_enabled, playback.double_tap_like, playback.external_playlist_auto_continue_enabled, playback.favorite_quick_save_default_folder, playback.fullscreen_action_counts, playback.fullscreen_aspect_ratio, playback.fullscreen_gesture_reverse, playback.fullscreen_mode, playback.fullscreen_swipe_seek_enabled, playback.fullscreen_swipe_up_more_enabled, playback.global_screenshot_share_overlay_enabled, playback.hide_interactive_command_danmaku, playback.home_settings.low_quality_home_cover_in_data_saver, playback.horizontal_adaptation_enabled, playback.hw_decode, playback.image_preview3d_page_enabled, playback.immersive_video_page_status_bar, playback.landscape_back_shows_comments, playback.landscape_hold_enabled, playback.launch_to_portrait_feed_on_startup, playback.long_press_speed_hint_hidden, playback.long_press_speed_slide_adjust_enabled, playback.loudness_normalization_enabled, playback.mini_player_mode, playback.mobile_quality, playback.music_lyrics_ui_style, playback.music_player_ui_style, playback.music_theme_color_mode, playback.nearby_handoff, playback.next_watch_hint_enabled, playback.pause_on_player_collapse_enabled, playback.pinch_zoom_snap_and_badge_enabled, playback.pip_no_danmaku_enabled, playback.playback_cdn_preference, playback.playback_completion_behavior, playback.player_control_visibility.compact_player_chrome, playback.player_control_visibility.show_cast_button, playback.player_control_visibility.show_follow_button, playback.portrait_letterbox_ambient_haze, playback.portrait_only_vertical_recommendations, playback.portrait_player_collapse_mode, playback.portrait_swipe_down_minimize_enabled, playback.portrait_swipe_to_fullscreen_enabled, playback.progress_fine_scrubbing_enabled, playback.progress_relative_drag_enabled, playback.progress_snap_and_origin_cancel_enabled, playback.resilient_video_buffer, playback.resume_playback_prompt_enabled, playback.return_home_from_video_chain, playback.set_system_brightness_enabled, playback.show_center_playback_button, playback.show_continue_part_notice, playback.show_detail_related_videos, playback.show_fullscreen_action_items, playback.show_fullscreen_battery_level, playback.show_fullscreen_lock_button, playback.show_fullscreen_screenshot_button, playback.show_fullscreen_time, playback.show_online_count, playback.show_video_detail_comment_count, playback.sleep_timer_fade_duration_sec, playback.sleep_timer_fade_out_enabled, playback.slide_volume_brightness_enabled, playback.space_collection_continue_to_uploads_enabled, playback.space_played_video_locate_prompt_enabled, playback.startup_auto_play_enabled, playback.stop_playback_on_exit, playback.sub_reply_loaded_count_enabled, playback.sub_reply_preview_likes_enabled, playback.subtitle_appearance, playback.subtitle_auto_preference, playback.super_island_media_share_enabled, playback.swipe_seek_seconds, playback.tablet_comment_panel_width_preset, playback.tablet_secondary_danmaku_actions_enabled, playback.tablet_secondary_default_tab, playback.two_finger_chapter_skip_enabled, playback.video_ai_summary_entry_enabled, playback.video_ambient_settings.enabled, playback.video_ambient_settings.power_saving, playback.video_ambient_settings.strength, playback.video_argue_msg_shown, playback.video_codec_preference, playback.video_detail_bgm_visible, playback.video_detail_chrome_scroll_hide_enabled, playback.video_info_default_expanded, playback.video_note_default_collapsed, playback.video_note_enabled, playback.video_second_codec_preference, playback.video_tag_size_preset, playback.weak_network_degrade_prompt_enabled, playback.wifi_quality, privacy.link_preview_enabled, privacy.privacy_content_authentication_enabled, privacy.privacy_mode_enabled, privacy.search_discover_control, privacy.search_history_control, privacy.search_hot_control, privacy.search_suggestions_enabled
-**口径**：本段 = 现行设置搜索索引里**以字符串字面量出现**的锚点（18 个索引产出文件里 `SettingsItemAnchor(` / `PlaybackSettingItem(` / `SettingItem(` 的首个字符串字面量去重），共 **256** 个 = 246 个两段形态（域.键）+ 10 个多段形态（域.子.键）。另有 32 个以常量引用的搜索索引 ID（如 `playback.sub_reply_threaded_enabled`、`content.hide_ai_replies`）不属本口径，未计入本段。
+animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_navigation_settings.settings_container_morph_enabled, animation.back_exit_direction, animation.back_preview_progress, animation.blur_intensity, animation.bottom_bar_blur_enabled, animation.card_transition_enabled, animation.external_drag_share_enabled, animation.foldable_unfold_effect_enabled, animation.foldable_unfold_effect_intensity, animation.foldable_unfold_effect_mode, animation.full_screen_swipe_back_enabled, animation.global_drag_feedback_enabled, animation.global_text_tap_copy_enabled, animation.haptic_feedback_enabled, animation.header_blur_enabled, animation.page_transition_style, animation.predictive_back_enabled, animation.progressive_top_blur_enabled, animation.progressive_top_fade_enabled, animation.skeleton_breathing_enabled, animation.ui_entrance_animation_enabled, animation.video_transition_realtime_blur_enabled, appearance.app_font_size_preset, appearance.app_font_weight_preset, appearance.app_icon_style, appearance.app_ui_scale_preset, appearance.back_to_top_button_enabled, appearance.common_list_header_collapse_mode, appearance.compact_video_stats_on_cover, appearance.dark_theme_schedule, appearance.effective_liquid_glass_enabled, appearance.full_video_card_content_visible, appearance.grid_column_count, appearance.home_card_dynamic_tint_enabled, appearance.home_card_frosted_glass_enabled, appearance.home_duration_style, appearance.home_feed_card_style, appearance.home_feed_card_width_preset, appearance.home_hero_carousel_autoplay_enabled, appearance.home_hero_carousel_enabled, appearance.home_publish_time_visible, appearance.home_refresh_count, appearance.home_refresh_tip_visible, appearance.home_refresh_undo_visible, appearance.home_up_avatars_visible, appearance.home_up_badges_visible, appearance.home_wallpaper_effect_mode, appearance.home_wallpaper_effect_scope, appearance.is_header_collapse_enabled, appearance.is_splash_enabled, appearance.md3_color_source, appearance.pinch_to_change_grid_columns_enabled, appearance.refresh_locator_button_visible, appearance.refresh_locator_duration, appearance.show_online_count, appearance.show_pgc_timeline, appearance.show_profile_edit_button, appearance.single_choice_presentation, appearance.splash_icon_animation_enabled, appearance.splash_random_enabled, appearance.theme_role_overrides.enabled, appearance.theme_switch_transition_style, appearance.video_card_long_press_action_enabled, appearance.video_card_open_up_space, content.focus_viewing_hide_stats, custom_push.mode, diagnostics.analytics_enabled, diagnostics.crash_tracking_enabled, diagnostics.enhanced_diagnostic_logging_enabled, diagnostics.foldable_unfold_diagnostics, gamepad.auto_hide_cursor, gamepad.auto_swap_switch, gamepad.enabled, gamepad.hide_bottom_key_hints, gamepad.hover_highlight, gamepad.invert_scroll, gamepad.player_shortcuts, gamepad.swap_confirm_back, help.auto_check_update_enabled, help.easter_egg_enabled, help.github_mirror_enabled, home.dynamic_comment_preview_visible, home.dynamic_image_preview_text_visible, home.dynamic_top_bar_collapse_on_scroll, home.dynamic_up_list_visible, home.incremental_timeline_refresh_enabled, navigation.bottom_bar_scroll_compact_enabled, navigation.bottom_bar_search_enabled, navigation.bottom_bar_search_inside_dock, navigation.bottom_bar_search_open_panel_enabled, navigation.hide_top_tabs, navigation.home_avatar_drawer, navigation.home_top_tab_swipe_drawer, navigation.is_bottom_bar_floating, navigation.keep_home_top_search, navigation.linked_dock_merge_on_scroll_enabled, navigation.list_scoped_search_enabled, navigation.navigation_icon_cross_scale_enabled, navigation.partition_side_rail_position, navigation.phone_dock_placement, navigation.sidebar_account_switcher_enabled, navigation.startup_bottom_tab_id, navigation.tablet_sidebar_placement, navigation.tablet_use_sidebar, navigation.video_companion_enabled, navigation.visibility_mode, notification.custom_push, notification.enabled, notification.foreground_toast_enabled, notification.mode, notification.notify_at_me, notification.notify_dynamic_updates, notification.notify_likes, notification.notify_live_alerts, notification.notify_private_messages, notification.notify_replies, notification.notify_system_notices, notification.resident_enabled, playback.app_gesture_screenshot_enabled, playback.app_screenshot_capture_mode, playback.app_screenshot_gesture_mode, playback.app_screenshot_watermark_enabled, playback.audio_focus_enabled, playback.audio_mode_auto_pip_enabled, playback.auto_enter_fullscreen, playback.auto_exit_fullscreen_mode, playback.auto_highest_quality_enabled, playback.auto_rotate_enabled, playback.auto_skip_op_ed, playback.background_playback_enabled, playback.bottom_progress_behavior, playback.center_swipe_to_fullscreen_enabled, playback.chapter_display_mode, playback.click_to_play_enabled, playback.comment_collapsed_reply_preview_limit, playback.comment_fraud_detection_enabled, playback.comment_hide_search_keywords, playback.comment_ip_location_enabled, playback.comment_member_decorations_enabled, playback.comment_sex_enabled, playback.completion_keepsake_prompt_enabled, playback.data_saver_mode, playback.default_audio_quality, playback.detailed_comment_time_enabled, playback.direct_portrait_story_entry, playback.directed_traffic_enabled, playback.double_tap_jump_ahead_enabled, playback.double_tap_like, playback.external_playlist_auto_continue_enabled, playback.favorite_quick_save_default_folder, playback.fullscreen_action_counts, playback.fullscreen_aspect_ratio, playback.fullscreen_gesture_reverse, playback.fullscreen_mode, playback.fullscreen_swipe_seek_enabled, playback.fullscreen_swipe_up_more_enabled, playback.global_screenshot_share_overlay_enabled, playback.home_settings.low_quality_home_cover_in_data_saver, playback.horizontal_adaptation_enabled, playback.hw_decode, playback.immersive_video_page_status_bar, playback.landscape_back_shows_comments, playback.landscape_hold_enabled, playback.launch_to_portrait_feed_on_startup, playback.long_press_speed_slide_adjust_enabled, playback.loudness_normalization_enabled, playback.mini_player_mode, playback.mobile_quality, playback.music_lyrics_ui_style, playback.music_player_ui_style, playback.music_theme_color_mode, playback.next_watch_hint_enabled, playback.pinch_zoom_snap_and_badge_enabled, playback.playback_cdn_preference, playback.playback_completion_behavior, playback.player_control_visibility.compact_player_chrome, playback.player_control_visibility.show_cast_button, playback.player_control_visibility.show_follow_button, playback.portrait_only_vertical_recommendations, playback.portrait_player_collapse_mode, playback.portrait_swipe_down_minimize_enabled, playback.portrait_swipe_to_fullscreen_enabled, playback.progress_fine_scrubbing_enabled, playback.progress_snap_and_origin_cancel_enabled, playback.resilient_video_buffer, playback.resume_playback_prompt_enabled, playback.return_home_from_video_chain, playback.set_system_brightness_enabled, playback.show_center_playback_button, playback.show_continue_part_notice, playback.show_detail_related_videos, playback.show_fullscreen_action_items, playback.show_fullscreen_battery_level, playback.show_fullscreen_lock_button, playback.show_fullscreen_screenshot_button, playback.show_fullscreen_time, playback.show_online_count, playback.show_video_detail_comment_count, playback.sleep_timer_fade_duration_sec, playback.sleep_timer_fade_out_enabled, playback.slide_volume_brightness_enabled, playback.space_collection_continue_to_uploads_enabled, playback.stop_playback_on_exit, playback.sub_reply_loaded_count_enabled, playback.subtitle_auto_preference, playback.super_island_media_share_enabled, playback.swipe_seek_seconds, playback.tablet_comment_panel_width_preset, playback.tablet_secondary_danmaku_actions_enabled, playback.tablet_secondary_default_tab, playback.two_finger_chapter_skip_enabled, playback.video_ai_summary_entry_enabled, playback.video_argue_msg_shown, playback.video_codec_preference, playback.video_detail_bgm_visible, playback.video_detail_chrome_scroll_hide_enabled, playback.video_info_default_expanded, playback.video_note_default_collapsed, playback.video_note_enabled, playback.video_second_codec_preference, playback.video_tag_size_preset, playback.weak_network_degrade_prompt_enabled, playback.wifi_quality, privacy.link_preview_enabled, privacy.privacy_content_authentication_enabled, privacy.privacy_mode_enabled, privacy.search_discover_control, privacy.search_history_control, privacy.search_hot_control, privacy.search_suggestions_enabled
+**口径**：本段 = 现行设置搜索索引里**以字符串字面量出现**的锚点（18 个索引产出文件里 `SettingsItemAnchor(` / `PlaybackSettingItem(` / `SettingItem(` 的首个字符串字面量去重），共 **231** 个 = 224 个两段形态（域.键）+ 7 个多段形态（域.子.键）。另有 32 个以常量引用的搜索索引 ID（如 `playback.sub_reply_threaded_enabled`、`content.hide_ai_replies`）不属本口径，未计入本段。
 
-**多段形态 ID（10 个）与 4.x 归属**：
+**多段形态 ID（7 个）与 4.x 归属**：
 
 | 搜索索引 ID | 4.x 归属 |
 |---|---|
@@ -1858,11 +1892,8 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 | `playback.player_control_visibility.compact_player_chrome` | 4.3 §8「精简播放按钮」（存储键 `compact_player_chrome`） |
 | `playback.player_control_visibility.show_cast_button` | 4.3 §8「显示投屏按钮」（存储键 `show_player_cast_button`） |
 | `playback.player_control_visibility.show_follow_button` | 4.3 §8「显示关注按钮」（存储键 `show_video_follow_button`） |
-| `playback.video_ambient_settings.enabled` | 4.3「动态环境光」（存储键 `video_ambient_enabled`） |
-| `playback.video_ambient_settings.power_saving` | 4.3「环境光省电模式」（存储键 `video_ambient_saving`） |
-| `playback.video_ambient_settings.strength` | 4.3「环境光强度」（存储键 `video_ambient_strength`） |
 
-10 个多段 ID 全部是 4.x 某条目的子键/复合项，没有只出现在索引、4.x 正文查不到的条目；A.4 的 246 个两段形态 ID 与这 10 个合起来 = 256，是字面量口径下的全部锚点；含常量引用的口径另有 32 个未计入（合计 288）。
+7 个多段 ID 全部是 4.x 某条目的子键/复合项，没有只出现在索引、4.x 正文查不到的条目；A.4 的 224 个两段形态 ID 与这 7 个合起来 = 231，是字面量口径下的全部锚点；含常量引用的口径另有 32 个未计入（合计 263）。
 
 ## 6. 附录 B：首次安装默认档案（default_settings_profile.json）原文
 
@@ -1906,7 +1937,6 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
       "home_wallpaper_effect_mode": 0,
       "home_video_duration_badges_visible": true,
       "home_duration_style": 0,
-      "card_animation_enabled": false,
       "grid_column_count": 0,
       "grid_column_count_compact": 0,
       "grid_column_customization_enabled": true,
@@ -1922,13 +1952,10 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
       "video_info_default_expanded": false,
       "video_detail_chrome_scroll_hide_enabled": false,
       "click_to_play": true,
-      "space_played_video_locate_prompt_enabled": false,
       "stop_playback_on_exit": true,
       "hw_decode": true,
-      "auto_play": false,
       "playback_completion_behavior": 1,
       "default_playback_speed": 1.0,
-      "remember_last_playback_speed": false,
       "wifi_default_quality": 80,
       "mobile_default_quality": 64,
       "auto_highest_quality": false,
@@ -1947,7 +1974,6 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
       "exp_double_tap_like": false,
       "swipe_hide_player": false,
       "portrait_player_collapse_mode": 0,
-      "pause_on_player_collapse": true,
       "portrait_swipe_to_fullscreen": false
     },
     "danmaku": {
@@ -1985,10 +2011,10 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 
 ## 7. 首次安装默认档案里的失效 key
 
-- `app/src/main/assets/default_settings_profile.json` 共 94 个 key（与附录 B 原文一致），其中 **`video_transition_mode` 在全仓代码里已不存在**（只在档案中出现），属失效条目。
-- 其余 93 个都能对上：`skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
-- 已在 2026-12-07 与 2026-12-08 随代码一起删除的 6 个键（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`）已同步从附录 B 原文中移除，档案与代码现已一致。
-- 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件目前由并行的顶栏线占用，改动需先协调。**
+- `app/src/main/assets/default_settings_profile.json` 共 89 个 key（与附录 B 原文一致），其中 **`video_transition_mode` 在全仓代码里已不存在**（只在档案中出现），属失效条目。
+- 其余 89 个都能对上：`skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
+- 已随代码一起删除并同步从附录 B 原文中移除的 10 个键：2026-12-07 与 2026-12-08 的 6 个（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`），以及 2026-12-11 随 batch1 删除的 4 个（`card_animation_enabled`、`space_played_video_locate_prompt_enabled`、`auto_play`、`pause_on_player_collapse`）；档案与代码现已一致。
+- 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件已在 2026-12-11 随 batch1 同步更新（减 4 个键），后续改动仍需与设置线协调。**
 ## 8. 分批删除方案（建议，不含任何执行）
 
 # 分批删除方案（建议，**本轮不执行**）
