@@ -457,7 +457,8 @@ fun resolveSubtitleDisplayModeByAutoPreference(
     }
 
     return when (preference) {
-        // 跟随档在 resolveSubtitleInitialDisplayMode 里已被拦下，这里不会走到。
+        // 跟随档在 resolveSubtitleInitialDisplayMode 里已被拦下，这里不会走到；
+        // 万一有人直接调这个函数，兜底为关闭，不静默当成某一档策略。
         SubtitleAutoPreference.FOLLOW_PLAYER -> SubtitleDisplayMode.OFF
         SubtitleAutoPreference.OFF -> SubtitleDisplayMode.OFF
         SubtitleAutoPreference.ON -> defaultMode

@@ -65,9 +65,9 @@ class PlayerInteractionSettingsMappingPolicyTest {
             SubtitleAutoPreference.FOLLOW_PLAYER,
             SettingsManager.resolveEffectiveSubtitleAutoPreference(null, null)
         )
-        // 存量用户停在默认档「关闭」：按跟随处理（默认值改成跟随播放器）。
+        // 存量用户显式选过「关闭」：保持他选过的语义，不被当成默认档改成跟随。
         assertEquals(
-            SubtitleAutoPreference.FOLLOW_PLAYER,
+            SubtitleAutoPreference.OFF,
             SettingsManager.resolveEffectiveSubtitleAutoPreference(
                 SubtitleAutoPreference.OFF.ordinal,
                 null

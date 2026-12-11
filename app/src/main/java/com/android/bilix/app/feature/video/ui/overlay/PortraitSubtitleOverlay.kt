@@ -197,7 +197,12 @@ fun PortraitSubtitleHost(
     }
     // 记忆值是异步读到的，键里带上它：值到位后重新解析一次初始模式，否则竖屏会一直用
     // 「还没读到记忆值」时算出的初值。
-    var displayModePreference by rememberSaveable(pageBvid, pageCid, subtitleRememberedMode?.name) {
+    var displayModePreference by rememberSaveable(
+        pageBvid,
+        pageCid,
+        subtitleRememberedMode?.name,
+        subtitleAutoPreference.name,
+    ) {
         mutableStateOf(
             resolveSubtitleInitialDisplayMode(
                 rememberedMode = subtitleRememberedMode,

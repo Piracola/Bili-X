@@ -1471,7 +1471,7 @@ private fun PlaybackInteractionSettingsSection(
                 .DEFAULT_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT
         )
     val subtitlePreferenceDescription = when (subtitleAutoPreference) {
-        SubtitleAutoPreference.FOLLOW_PLAYER -> "跟随你在播放器里最后选的字幕模式"
+        SubtitleAutoPreference.FOLLOW_PLAYER -> "跟随你在播放器里最后选的字幕模式，没选过就关闭字幕"
         SubtitleAutoPreference.OFF -> "默认关闭字幕"
         SubtitleAutoPreference.ON -> "自动开启可用字幕"
         SubtitleAutoPreference.WITHOUT_AI -> "自动启用一条非 AI 字幕"

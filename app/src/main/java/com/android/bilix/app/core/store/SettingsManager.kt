@@ -8688,19 +8688,19 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
 
     /**
-     * 存量用户没有跟随标记：档位是默认的「关闭」时按跟随处理（默认值改成跟随播放器），
-     * 档位是显式选的其它档时保持原语义，不静默改用户已经选过的策略。
+     * 存量用户没有跟随标记：只有「从没存过档位」（键不存在）才算默认，按跟随处理；
+     * 存过值的一律保持用户自己选过的语义，不静默改用户已经选过的策略。
+     * 首装默认档案里没有这一项，所以键不存在就代表用户没表态过。
      */
     internal fun resolveEffectiveSubtitleAutoPreference(
         storedRaw: Int?,
         followsRaw: Boolean?,
     ): SubtitleAutoPreference {
-        val follows = followsRaw
-            ?: (storedRaw == null || storedRaw == SubtitleAutoPreference.OFF.ordinal)
+        val follows = followsRaw ?: (storedRaw == null)
         if (follows) return SubtitleAutoPreference.FOLLOW_PLAYER
         return SubtitleAutoPreference.entries.getOrElse(
             storedRaw ?: SubtitleAutoPreference.OFF.ordinal
-        ) { SubtitleAutoPreference.FOLLOW_PLAYER }
+        ) { SubtitleAutoPreference.OFF }
     }
 
     suspend fun setSubtitleAutoPreference(context: Context, preference: SubtitleAutoPreference) {
