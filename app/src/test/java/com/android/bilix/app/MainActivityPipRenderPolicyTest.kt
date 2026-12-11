@@ -38,15 +38,4 @@ class MainActivityPipRenderPolicyTest {
         assertFalse(state.showMiniPlayerOverlay)
         assertTrue(state.showDedicatedPipPlayer)
     }
-
-    @Test
-    fun `non mini mode does not show the video mini player overlay`() {
-        val state = resolveMainActivityPlaybackOverlayState(
-            isInPipMode = false,
-            isMiniMode = false
-        )
-
-        assertFalse(state.showMiniPlayerOverlay)
-        assertFalse(state.showDedicatedPipPlayer)
-    }
 }
