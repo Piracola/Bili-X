@@ -157,16 +157,6 @@ internal fun resolveHomeTopEdgeControlGap(
 internal fun shouldUseUnifiedHomeTopPanel(uiPreset: UiPreset = UiPreset.IOS): Boolean =
     shouldUseUnifiedHomeTopPanel(legacyHomeChromePolicy(uiPreset))
 
-internal fun shouldUseDetachedHomeTopTabDock(
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): Boolean = shouldUseDetachedHomeTopTabDock(
-    legacyHomeChromePolicy(uiPreset, androidNativeVariant).tabPresentation,
-)
-
-internal fun resolveHomeTopUnifiedPanelHorizontalPadding(uiPreset: UiPreset = UiPreset.IOS): Dp =
-    resolveHomeTopUnifiedPanelHorizontalPadding(legacyHomeChromePolicy(uiPreset))
-
 internal fun resolveHomeTopUnifiedPanelInnerPadding(
     uiPreset: UiPreset = UiPreset.IOS,
     androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
@@ -176,22 +166,10 @@ internal fun resolveHomeTopUnifiedPanelInnerPadding(
     collapsedIntoStatusBar = collapsedIntoStatusBar,
 )
 
-internal fun resolveHomeTopUnifiedPanelCornerRadius(
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    collapsedIntoStatusBar: Boolean = false,
-): Dp = resolveHomeTopUnifiedPanelCornerRadius(
-    chromePolicy = legacyHomeChromePolicy(uiPreset, androidNativeVariant),
-    collapsedIntoStatusBar = collapsedIntoStatusBar,
-)
-
 internal fun resolveHomeTopReservedContentBottomGap(
     uiPreset: UiPreset = UiPreset.IOS,
     androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
 ): Dp = resolveHomeTopReservedContentBottomGap(legacyHomeChromePolicy(uiPreset, androidNativeVariant))
-
-internal fun resolveHomeTopEmbeddedTabHorizontalPadding(uiPreset: UiPreset = UiPreset.IOS): Dp =
-    resolveHomeTopEmbeddedTabHorizontalPadding(legacyHomeChromePolicy(uiPreset))
 
 internal fun resolveHomeTopTabHorizontalPadding(
     isTabFloating: Boolean,
@@ -243,113 +221,12 @@ internal fun resolveHomeTopContinuousSlabOverlap(
 internal fun resolveHomeTopContinuousSlabShape(uiPreset: UiPreset): Shape =
     resolveHomeTopContinuousSlabShape()
 
-internal fun resolveHomeTopReservedListPadding(
-    statusBarHeight: Dp,
-    searchBarHeight: Dp,
-    tabRowHeight: Dp,
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    isTabFloating: Boolean = false,
-): Dp = resolveHomeTopReservedListPadding(
-    statusBarHeight = statusBarHeight,
-    searchBarHeight = searchBarHeight,
-    tabRowHeight = tabRowHeight,
-    chromePolicy = legacyHomeChromePolicy(uiPreset, androidNativeVariant),
-    isTabFloating = isTabFloating,
-)
-
 @Suppress("UNUSED_PARAMETER")
 internal fun resolveHomeTopContinuousSlabRenderMode(
     renderMode: HomeTopChromeRenderMode,
     uiPreset: UiPreset,
 ): HomeTopChromeRenderMode = resolveHomeTopContinuousSlabRenderMode(renderMode)
 
-@Suppress("UNUSED_PARAMETER")
-internal fun resolveHomeTopContinuousSlabHeight(
-    statusBarHeight: Dp,
-    searchBarHeight: Dp,
-    tabRowHeight: Dp,
-    renderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    hasVisibleTopContent: Boolean = true,
-): Dp = resolveHomeTopContinuousSlabHeight(
-    statusBarHeight = statusBarHeight,
-    searchBarHeight = searchBarHeight,
-    tabRowHeight = tabRowHeight,
-    renderMode = renderMode,
-    hasVisibleTopContent = hasVisibleTopContent,
-)
-
-internal fun resolveHomeTopContinuousSlabSurfaceColor(
-    baseColor: Color,
-    blurAlpha: Float,
-    uiPreset: UiPreset = UiPreset.IOS,
-    renderMode: HomeTopChromeRenderMode,
-): Color = resolveHomeTopContinuousSlabSurfaceColor(
-    baseColor = baseColor,
-    blurAlpha = blurAlpha,
-    usesNativeContainerTreatment = uiPreset.usesNativeContainerTreatment(),
-    renderMode = renderMode,
-)
-
-internal fun resolveHomeTopPanelChromeRenderMode(
-    renderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset = UiPreset.IOS,
-    useUnifiedPanel: Boolean = false,
-): HomeTopChromeRenderMode = resolveHomeTopPanelChromeRenderMode(
-    renderMode = renderMode,
-    usesNativeContainerTreatment = uiPreset.usesNativeContainerTreatment(),
-    useUnifiedPanel = useUnifiedPanel,
-)
-
-@Suppress("UNUSED_PARAMETER")
-internal fun resolveHomeTopSearchChromeRenderMode(
-    renderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset = UiPreset.IOS,
-    useUnifiedPanel: Boolean = false,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): HomeTopChromeRenderMode = resolveHomeTopSearchChromeRenderMode(
-    renderMode = renderMode,
-    useUnifiedPanel = useUnifiedPanel,
-    usesNativeContainerTreatment = uiPreset.usesNativeContainerTreatment(),
-)
-
-internal fun resolveHomeTopUnifiedTabChromeRenderMode(
-    localTabChromeRenderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    useUnifiedLiquidChrome: Boolean,
-): HomeTopChromeRenderMode = resolveHomeTopUnifiedTabChromeRenderMode(
-    localTabChromeRenderMode = localTabChromeRenderMode,
-    usesTonalContainerTreatment = usesTonalContainerTreatment(uiPreset, androidNativeVariant),
-    useUnifiedLiquidChrome = useUnifiedLiquidChrome,
-)
-
-internal fun resolveHomeTopUnifiedLocalTabChromeRenderMode(
-    renderMode: HomeTopChromeRenderMode,
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): HomeTopChromeRenderMode = resolveHomeTopUnifiedLocalTabChromeRenderMode(
-    renderMode = renderMode,
-    usesNativeContainerTreatment = uiPreset.usesNativeContainerTreatment(),
-    usesTonalContainerTreatment = usesTonalContainerTreatment(uiPreset, androidNativeVariant),
-)
-
-internal fun resolveHomeTopUnifiedTabSurfaceColor(
-    tabContainerColor: Color,
-    tabOverlayAlpha: Float,
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-    useUnifiedLiquidChrome: Boolean,
-    tabChromeRenderMode: HomeTopChromeRenderMode = HomeTopChromeRenderMode.PLAIN,
-): Color = resolveHomeTopUnifiedTabSurfaceColor(
-    tabContainerColor = tabContainerColor,
-    tabOverlayAlpha = tabOverlayAlpha,
-    usesTonalContainerTreatment = usesTonalContainerTreatment(uiPreset, androidNativeVariant),
-    useUnifiedLiquidChrome = useUnifiedLiquidChrome,
-    tabChromeRenderMode = tabChromeRenderMode,
-)
 
 internal fun resolveHomeTopLocalChromeRenderMode(
     renderMode: HomeTopChromeRenderMode,
@@ -378,8 +255,3 @@ internal fun resolveHomeTopContainerColors(
     surfaceContainerHighColor = surfaceContainerHighColor,
     outlineVariantColor = outlineVariantColor,
 )
-
-internal fun shouldShowUnifiedHomeTopPanelDivider(
-    uiPreset: UiPreset = UiPreset.IOS,
-    androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,
-): Boolean = shouldShowUnifiedHomeTopPanelDivider(legacyHomeChromePolicy(uiPreset, androidNativeVariant))

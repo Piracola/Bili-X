@@ -58,7 +58,6 @@ import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
 import top.yukonga.miuix.kmp.blur.Backdrop
 import com.android.bilix.app.core.ui.blur.BlurSurfaceType
 import com.android.bilix.app.core.ui.blur.unifiedBlur
-import com.android.bilix.app.core.ui.blur.recoverableBlurEnabled
 import dev.chrisbanes.haze.HazeState
 
 //  动态页面布局模式
@@ -123,7 +122,6 @@ fun DynamicTopBarWithTabs(
     val headerBlurEnabled = appThemeConfig.headerBlurEnabled
     val progressiveTopBlurEnabled = appThemeConfig.progressiveTopBlurEnabled
     val isProgressiveBlurActive = progressiveTopBlurEnabled && !headerBlurEnabled
-    val isProgressiveFadeActive = appThemeConfig.progressiveTopFadeEnabled && !headerBlurEnabled
     val collapseArrowRotation = animateFloatAsState(
         targetValue = if (actionDockCollapsed) 0f else 180f,
         animationSpec = com.android.bilix.app.core.ui.motion.softLandingSpring(),
@@ -136,10 +134,6 @@ fun DynamicTopBarWithTabs(
     BiliPaiImmersiveTopBar(
         backdrop = dockBackdrop,
         enabled = isProgressiveBlurActive,
-        headerBlurActive = headerBlurEnabled &&
-            hazeState?.let { recoverableBlurEnabled(it) } == true &&
-            !isProgressiveBlurActive,
-        fadeEnabled = isProgressiveFadeActive,
         iconSurfaceColor = if (!isProgressiveBlurActive && headerBlurEnabled && hazeState != null) {
             AppSurfaceTokens.cardContainer().copy(alpha = AppSurfaceTokens.FrostedScrimAlpha)
         } else Color.Transparent,

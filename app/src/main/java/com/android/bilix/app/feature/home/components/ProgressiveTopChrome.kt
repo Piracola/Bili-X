@@ -18,11 +18,15 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlurEffect
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 
 internal const val BILIPAI_PROGRESSIVE_TOP_BLUR_RADIUS_DP = 10f
+
+/** 顶栏普通磨砂模糊半径；首页顶栏与共用顶栏衬底共用。 */
+internal const val BILIPAI_TOP_CHROME_BLUR_RADIUS_DP = 25f
 internal const val BILIPAI_PROGRESSIVE_TOP_BLUR_START_FRACTION = 0f
 internal const val BILIPAI_PROGRESSIVE_TOP_BLUR_FALLOFF_CURVE = 1.25f
 private const val BILIPAI_PROGRESSIVE_TOP_BLUR_MIN_EXTENSION_DP = 20f
@@ -52,12 +56,16 @@ internal fun shouldUseBiliPaiProgressiveTopBlur(
 ): Boolean = enabled && hasBackdrop && sdkInt >= Build.VERSION_CODES.TIRAMISU &&
     blurRadiusDp.isFinite() && blurRadiusDp > 0.001f
 
-/** Floating controls need a continuous opaque surface when neither header blur is active. */
-internal fun shouldUseOpaqueTopChromeBackground(
-    progressiveBlurActive: Boolean,
-    headerBlurActive: Boolean,
-    liquidGlassActive: Boolean = false,
-): Boolean = !progressiveBlurActive && !headerBlurActive && !liquidGlassActive
+/**
+ * 顶栏衬底与首页同一套判定：能采样页面内容、未强制低模糊预算、且系统支持 RenderEffect（API 31+）才画模糊，
+ * 否则退成不透明底色。门槛与仓库里 RenderEffect 系的 haze 一致（shouldAllowRenderEffectBackedHazeEffect）；
+ * miuix 模糊在 API 31 以下的行为未核实，保守按不出效果处理，保证正文不会从顶栏透出。
+ */
+internal fun shouldUseBiliPaiTopChromeSlabBlur(
+    hasBackdrop: Boolean,
+    lowBlurBudget: Boolean,
+    sdkInt: Int = Build.VERSION.SDK_INT,
+): Boolean = hasBackdrop && !lowBlurBudget && sdkInt >= Build.VERSION_CODES.S
 
 internal fun resolveProgressiveTopBlurBottomExtension(
     enabled: Boolean,
@@ -75,6 +83,27 @@ internal fun shouldExtendProgressiveTopBlurBelowTabs(
     progressiveBlurEnabled: Boolean,
     tabRowIncludedInBlur: Boolean,
 ): Boolean = progressiveBlurEnabled && !tabRowIncludedInBlur
+
+/** 顶栏普通磨砂：模糊在下，遮色由调用方叠加；首页顶栏与共用顶栏衬底共用同一半径。 */
+@Composable
+internal fun Modifier.biliPaiTopChromeBlur(
+    backdrop: Backdrop,
+    shape: Shape = androidx.compose.ui.graphics.RectangleShape,
+): Modifier {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val blurRadiusPx = with(density) { BILIPAI_TOP_CHROME_BLUR_RADIUS_DP.dp.toPx() }
+    val shapeBlock = remember(shape) { { shape } }
+    // 普通磨砂也保持效果回调身份，滚动引发的无关重组不重建效果缓存。
+    return this.then(
+        remember(backdrop, shapeBlock, blurRadiusPx) {
+            Modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = shapeBlock,
+                effects = { blur(blurRadiusPx, blurRadiusPx) },
+            )
+        }
+    )
+}
 
 /** 在调用处解析材质并复用绘制节点，避免每个顶栏再创建一层修饰器组合。 */
 @Composable
@@ -173,7 +202,9 @@ internal fun currentTopChromeWallpaperPalette(surfaceColor: Color): com.android.
 }
 
 /**
- * Draws the shared gradient beyond the chrome without enlarging its layout or touch region.
+ * 共用顶栏。衬底始终绘制：能采样页面内容时是磨砂（模糊在下、遮色在上），
+ * 采不到背景或低模糊预算时退成不透明底色；底边不透明，正文不会穿过顶栏。
+ * 顶栏渐进模糊仍按设置画在衬底之上，壁纸可读性保护随之保留。
  *
  * When [extendBelowBounds] is false (default) the progressive blur is confined to the chrome's own height
  * and does not bleed below its bottom edge into content or lists under the bar.
@@ -183,22 +214,19 @@ internal fun currentTopChromeWallpaperPalette(surfaceColor: Color): com.android.
 internal fun BiliPaiImmersiveTopBar(
     backdrop: Backdrop?,
     enabled: Boolean,
-    /** True only when a real Haze effect is attached and ready to render. */
-    headerBlurActive: Boolean = false,
-    liquidGlassActive: Boolean = false,
     modifier: Modifier = Modifier,
     surfaceColor: Color = MaterialTheme.colorScheme.background,
-    fadeEnabled: Boolean? = null,
     extendBelowBounds: Boolean = false,
-    opaqueBackgroundFallback: Boolean = true,
     progressiveCompositeEnabled: Boolean = true,
     iconSurfaceColor: Color = Color.Transparent,
     content: @androidx.compose.runtime.Composable () -> Unit,
 ) {
-    val themeConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
-    val active = shouldUseBiliPaiProgressiveTopBlur(enabled, backdrop != null) &&
-        !isLowBlurBudgetForced()
-    val solidFadeActive = (fadeEnabled ?: themeConfig.progressiveTopFadeEnabled) && !headerBlurActive
+    val lowBlurBudget = isLowBlurBudgetForced()
+    val active = shouldUseBiliPaiProgressiveTopBlur(enabled, backdrop != null) && !lowBlurBudget
+    val slabBlurAvailable = shouldUseBiliPaiTopChromeSlabBlur(
+        hasBackdrop = backdrop != null,
+        lowBlurBudget = lowBlurBudget,
+    )
     val wallpaperPalette = currentTopChromeWallpaperPalette(surfaceColor)
     val readability = wallpaperPalette?.readability
     // 渐隐取色属于顶部特效，玻璃和原生路径共用；特效关闭后的背景不参与。
@@ -209,9 +237,8 @@ internal fun BiliPaiImmersiveTopBar(
         backgroundColor = wallpaperPalette?.topColor,
         readabilityBand = readability?.top,
     )
-    // Local protection is part of the enabled progressive material. With both effects off,
-    // preserve the user's plain chrome choice; Haze continues to own its existing scrim.
-    val drawProtectionFade = solidFadeActive || (active && !headerBlurActive && readability != null)
+    // 壁纸可读性保护属于渐进模糊材质：衬底遮色被渐进层盖住后，仍要保住控件区的对比度。
+    val drawProtectionFade = active && readability != null
     val protectedFraction = if (readability != null) 0.65f else 0f
     val fadeBrush = if (drawProtectionFade) {
         remember(fadeColor, protectedFraction) {
@@ -222,22 +249,20 @@ internal fun BiliPaiImmersiveTopBar(
             )
         }
     } else null
-    val opaqueBackground = opaqueBackgroundFallback && shouldUseOpaqueTopChromeBackground(
-        progressiveBlurActive = (active || solidFadeActive),
-        headerBlurActive = headerBlurActive,
-        liquidGlassActive = liquidGlassActive,
-    )
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
-            .background(
-                if (opaqueBackground) MaterialTheme.colorScheme.background.copy(alpha = 1f)
-                else Color.Transparent
+            .then(
+                if (slabBlurAvailable) {
+                    Modifier.biliPaiTopChromeBlur(requireNotNull(backdrop))
+                } else {
+                    Modifier
+                }
             )
+            .background(resolveTopChromeSlabSurfaceColor(surfaceColor, slabBlurAvailable))
             .then(modifier),
     ) {
-        // 两种特效共用相同绘制边界：先绘制模糊，再叠加渐隐，不增加第二个测量层。
-        // 不改变玻璃开关关闭时的原生布局，也不改变任一特效的独立开关。
-        if (active || drawProtectionFade) {
+        // 渐进模糊与壁纸保护共用相同绘制边界：先绘制模糊，再叠加渐隐，不增加第二个测量层。
+        if (active) {
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -264,13 +289,16 @@ internal fun BiliPaiImmersiveTopBar(
                     .then(if (fadeBrush != null) Modifier.background(fadeBrush) else Modifier),
             )
         }
-        val iconBackground = if (opaqueBackground) {
-            iconSurfaceColor.compositeOver(MaterialTheme.colorScheme.background)
-        } else iconSurfaceColor
+        // 衬底始终在位：顶栏内容不再自绘底色。衬底能采样页面内容时图标表面色原样透传
+        // （全透明即纯玻璃采样）；衬底退成不透明时按底色合成，图标 dock 与实色顶栏一致。
+        val iconBackground = if (slabBlurAvailable) {
+            iconSurfaceColor
+        } else {
+            iconSurfaceColor.compositeOver(surfaceColor)
+        }
         androidx.compose.runtime.CompositionLocalProvider(
             com.android.bilix.app.core.ui.components.LocalAppTopBarSurfaceColor provides iconBackground,
-            com.android.bilix.app.core.ui.LocalImmersiveTopChromeActive provides
-                ((active || headerBlurActive) || solidFadeActive),
+            com.android.bilix.app.core.ui.LocalImmersiveTopChromeActive provides true,
             content = content,
         )
     }

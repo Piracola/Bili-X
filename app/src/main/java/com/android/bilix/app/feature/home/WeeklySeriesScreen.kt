@@ -98,14 +98,10 @@ private fun WeeklySeriesContent(
         enabled = themeConfig.progressiveTopBlurEnabled && !themeConfig.headerBlurEnabled,
         hasBackdrop = true,
     ) && !lowBlurBudget
-    // Keep one content source through loading/period changes. It never records the header itself.
-    val chromeSource = if (progressiveRequested || themeConfig.liquidGlassEnabled) {
-        rememberChromeBackdropSource()
-    } else null
-    val chromeBackdrop = chromeSource?.takeIf { it.isReady }?.backdrop
+    // 顶栏衬底始终采样页面内容；加载与换期期间共用同一个源，且从不录制顶栏自身。
+    val chromeSource = rememberChromeBackdropSource()
+    val chromeBackdrop = chromeSource.takeIf { it.isReady }?.backdrop
     val progressiveActive = progressiveRequested && chromeBackdrop != null
-    val fadeActive = themeConfig.progressiveTopFadeEnabled && !themeConfig.headerBlurEnabled
-    val chromeActive = hazeActive || progressiveActive || fadeActive
     val pageColor = MaterialTheme.colorScheme.background
     val chromeColor = globalWallpaperAwareChromeColor(pageColor)
 
@@ -117,8 +113,6 @@ private fun WeeklySeriesContent(
             BiliPaiImmersiveTopBar(
                 backdrop = chromeBackdrop,
                 enabled = progressiveActive,
-                headerBlurActive = hazeActive,
-                fadeEnabled = fadeActive,
                 surfaceColor = chromeColor,
                 extendBelowBounds = false,
                 modifier = if (hazeActive) {
@@ -130,9 +124,10 @@ private fun WeeklySeriesContent(
                 CompositionLocalProvider(LocalAppTopBarIconBackdrop provides chromeBackdrop) {
                     AppTopBar(
                         title = "每周必看",
+                        // 衬底由共用顶栏绘制，顶栏自身不再自绘底色。
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = if (chromeActive) Color.Transparent else chromeColor,
-                            scrolledContainerColor = if (chromeActive) Color.Transparent else chromeColor,
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent,
                         ),
                         navigationIcon = {
                             AppIconButton(onClick = onBack) { AppIcon(rememberAppBackIcon(), contentDescription = "返回") }
@@ -150,7 +145,7 @@ private fun WeeklySeriesContent(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .then(chromeSource?.modifier ?: Modifier)
+                .then(chromeSource.modifier)
                 .then(
                     if (hazeState != null &&
                         com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current

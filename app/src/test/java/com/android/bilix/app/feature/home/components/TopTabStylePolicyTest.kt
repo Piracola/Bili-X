@@ -170,7 +170,6 @@ class TopTabStylePolicyTest {
 
         assertEquals(ios.searchBarHeight, material3.searchBarHeight)
         assertEquals(material3.searchBarHeight, miuix.searchBarHeight)
-        assertNotEquals(material3.unifiedPanelCornerRadius, miuix.unifiedPanelCornerRadius)
         // 2B 迁移：iOS 输入并入 MIUIX，与 miuix 呈现一致。
         assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, ios.presentation)
         assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, material3.presentation)
@@ -333,47 +332,10 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `capsule top tabs reuse the bottom-bar floating dock shell`() {
+    fun `top tab dock shell width follows the bottom bar contract`() {
         assertTrue(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                liquidGlassEnabled = true,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
-            )
-        )
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                liquidGlassEnabled = false,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.MD3_UNDERLINE,
-            )
-        )
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = false,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                liquidGlassEnabled = false,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
-            )
-        )
-        assertFalse(
-            shouldHomeTopTabUseFloatingBottomBarDock(
-                skinPlainStyle = true,
-                hasSkinStickerIcons = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                liquidGlassEnabled = true,
-                selectionIndicatorStyle = HomeSelectionIndicatorStyle.CAPSULE,
-            )
-        )
-        assertFalse(
             shouldHomeTopTabChromeDrawOuterShell(
                 drawOuterChrome = true,
-                innerOwnsFloatingDock = true,
             )
         )
         assertEquals(56.dp, FloatingBottomBarDefaultShellHeight)
@@ -393,6 +355,15 @@ class TopTabStylePolicyTest {
             ),
         )
     }
+
+    @Test
+    fun `official top tab bar is a short solid bar capped by the label width`() {
+        assertEquals(16.dp, resolveHomeTopOfficialIndicatorWidth(40.dp))
+        // 单字标签：内容宽 = 文字 15dp + 留白 8dp，横条收敛到文字宽。
+        assertEquals(15.dp, resolveHomeTopOfficialIndicatorWidth(23.dp))
+        assertEquals(16.dp, resolveHomeTopOfficialIndicatorWidth(0.dp))
+    }
+
 
     @Test
     fun `liquid top tab keeps selected icon and text on the export layer even at rest`() {
@@ -529,47 +500,17 @@ class TopTabStylePolicyTest {
 
 
     @Test
-    fun `top tabs only draw outer dock for liquid glass`() {
+    fun `top tabs draw their own dock except the skin illustration path`() {
+        // 2026-12-09 新口径：分栏独立浮动，三种材质都带自己的底板；
+        // 皮肤插画路径除外——插画本身就是分栏底板。
         assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
+            shouldDrawHomeTopTabDockChrome(
+                skinIllustratedTabBackground = false
             )
         )
         assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
-                materialMode = TopTabMaterialMode.BLUR
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
-                materialMode = TopTabMaterialMode.PLAIN
-            )
-        )
-        assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.PLAIN
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.BLUR
-            )
-        )
-        assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
+            shouldDrawHomeTopTabDockChrome(
+                skinIllustratedTabBackground = true
             )
         )
     }
@@ -646,27 +587,6 @@ class TopTabStylePolicyTest {
         )
     }
 
-    @Test
-    fun `md3 top tabs only keep outer dock in liquid glass mode`() {
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.BLUR
-            )
-        )
-        assertFalse(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.PLAIN
-            )
-        )
-        assertTrue(
-            shouldDrawHomeTopTabOuterChromeSurface(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                materialMode = TopTabMaterialMode.LIQUID_GLASS
-            )
-        )
-    }
 
     @Test
     fun `md3 top tabs use underline row semantics and tighter action shape`() {

@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.search
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
@@ -42,32 +41,6 @@ class SearchChromePolicyTest {
                 }
             }
         }
-    }
-
-    @Test
-    fun `global wallpaper makes search top bar protected but translucent`() {
-        assertEquals(
-            Color.White.copy(alpha = 0.96f),
-            resolveSearchTopBarHeaderColor(
-                surfaceColor = Color.White,
-                backgroundAlpha = 0.96f,
-                globalWallpaperVisible = true,
-                useHeaderBlur = false
-            )
-        )
-    }
-
-    @Test
-    fun `search top bar keeps fallback surface without wallpaper or blur`() {
-        assertEquals(
-            Color.White.copy(alpha = 0.96f),
-            resolveSearchTopBarHeaderColor(
-                surfaceColor = Color.White,
-                backgroundAlpha = 0.96f,
-                globalWallpaperVisible = false,
-                useHeaderBlur = false
-            )
-        )
     }
 
     @Test

@@ -31,7 +31,6 @@ data class HomeTopPresetStyle(
     val actions: HomeTopActionStyle
 ) {
     val useUnifiedPanel: Boolean get() = panel.useUnified
-    val showUnifiedPanelDivider: Boolean get() = panel.showDivider
     val searchBarHeight: Dp get() = search.barHeight
     val searchRevealDeadZone: Dp get() = search.revealDeadZone
     val searchRowHorizontalPadding: Dp get() = search.rowHorizontalPadding
@@ -39,11 +38,8 @@ data class HomeTopPresetStyle(
     val searchContentHorizontalPadding: Dp get() = search.content.horizontalPadding
     val searchIconTextGap: Dp get() = search.content.iconTextGap
     val edgeControlGap: Dp get() = spacing.edgeControlGap
-    val unifiedPanelHorizontalPadding: Dp get() = panel.horizontalPadding
     val unifiedPanelInnerPadding: Dp get() = panel.innerPadding
-    val unifiedPanelCornerRadius: Dp get() = panel.cornerRadius
     val reservedContentBottomGap: Dp get() = panel.reservedContentBottomGap
-    val embeddedTabHorizontalPadding: Dp get() = spacing.embeddedTabHorizontalPadding
     val tabHorizontalPaddingDocked: Dp get() = tabs.horizontalPadding.docked
     val tabHorizontalPaddingFloating: Dp get() = tabs.horizontalPadding.floating
     val searchToTabsSpacing: Dp get() = spacing.searchToTabs
@@ -76,16 +72,12 @@ data class HomeTopSearchContentStyle(
 
 data class HomeTopPanelStyle(
     val useUnified: Boolean,
-    val showDivider: Boolean,
-    val horizontalPadding: Dp,
     val innerPadding: Dp,
-    val cornerRadius: Dp,
     val reservedContentBottomGap: Dp
 )
 
 data class HomeTopSpacingStyle(
     val edgeControlGap: Dp,
-    val embeddedTabHorizontalPadding: Dp,
     /** Vertical gap between search row and top tab dock. */
     val searchToTabs: Dp,
     /**
@@ -149,17 +141,12 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    showDivider = false,
-                    horizontalPadding = 0.dp,
-                    innerPadding = 6.dp,
-                    cornerRadius = 32.dp,
+                    innerPadding = 4.dp,
                     reservedContentBottomGap = 5.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 6.dp,
-                    // Align the category strip with the avatar/search/settings row.
-                    embeddedTabHorizontalPadding = 14.dp,
-                    searchToTabs = 6.dp,
+                    searchToTabs = 4.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 0.dp,
                     continuousSlabOverlap = 0.dp
@@ -210,17 +197,12 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    showDivider = false,
-                    horizontalPadding = 0.dp,
-                    innerPadding = 9.dp,
-                    cornerRadius = 18.dp,
+                    innerPadding = 4.dp,
                     reservedContentBottomGap = 12.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 7.dp,
-                    // Align the category strip with the avatar/search/settings row.
-                    embeddedTabHorizontalPadding = 14.dp,
-                    searchToTabs = 6.dp,
+                    searchToTabs = 4.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 20.dp
@@ -269,17 +251,12 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    showDivider = true,
-                    horizontalPadding = 0.dp,
-                    innerPadding = 10.dp,
-                    cornerRadius = 0.dp,
+                    innerPadding = 4.dp,
                     reservedContentBottomGap = 0.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 8.dp,
-                    // Align the category strip with the avatar/search/settings row.
-                    embeddedTabHorizontalPadding = 16.dp,
-                    searchToTabs = 6.dp,
+                    searchToTabs = 4.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 0.dp
@@ -345,6 +322,30 @@ internal fun resolveTopTabRenderMaterialMode(
 enum class TopTabIndicatorStyle {
     CAPSULE,
     MATERIAL
+}
+
+/**
+ * B 站官方客户端同款选中横条：更短更粗的纯色条，贴在选中栏目文字下方。
+ *
+ * 与 MD3 原生下划线的区别：宽度固定为短条（不跟随文字宽度），高度也更粗。
+ */
+internal val OfficialTopTabIndicatorWidth = AppSpacingTokens.Large
+internal val OfficialTopTabIndicatorHeight = AppSpacingTokens.ExtraSmall
+
+/**
+ * 官方横条宽度：固定短条，且永远不长于选中文字。
+ *
+ * [contentWidth] 是分栏项的内容宽（文字宽 + 项内水平留白 8dp，见 TopBar 的 md3ContentWidths），
+ * 这里先扣掉留白再与短条上限比较：两字中文约 30dp 文字得到 16dp 短条，
+ * 单字标签也不会比文字更宽。
+ */
+internal fun resolveHomeTopOfficialIndicatorWidth(contentWidth: Dp): Dp {
+    val textWidth = contentWidth - AppSpacingTokens.ExtraSmall * 2
+    return if (textWidth <= AppSpacingTokens.None) {
+        OfficialTopTabIndicatorWidth
+    } else {
+        minOf(textWidth, OfficialTopTabIndicatorWidth)
+    }
 }
 
 // Compact top docks scale the 56/64 rest fill from the 64dp home bottom bar.
@@ -665,13 +666,10 @@ internal fun resolveEffectiveTopTabLiquidGlassEnabled(
     return isLiquidGlassEnabled
 }
 
-@Suppress("UNUSED_PARAMETER")
-internal fun shouldDrawHomeTopTabOuterChromeSurface(
-    presentation: AppTopTabPresentation,
-    materialMode: TopTabMaterialMode
-): Boolean {
-    // The full-width track is a liquid-glass affordance. In blur/plain modes it turns
-    // into a high-contrast white pill that competes with the search field, so let the
-    // tab row sit directly on the continuous top backdrop instead.
-    return materialMode == TopTabMaterialMode.LIQUID_GLASS
-}
+/**
+ * 分栏底板：2026-12-09 新口径下，液态玻璃 / 磨砂 / 纯色三种材质都画自己的底板。
+ * 皮肤插画路径除外——插画本身就是分栏底板，不再叠一层底板。
+ */
+internal fun shouldDrawHomeTopTabDockChrome(
+    skinIllustratedTabBackground: Boolean
+): Boolean = !skinIllustratedTabBackground

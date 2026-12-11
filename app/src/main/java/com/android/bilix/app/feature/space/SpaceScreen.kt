@@ -583,12 +583,9 @@ fun SpaceScreen(
         hasBackdrop = true,
     ) && !isLowBlurBudgetForced()
     val spaceFadeActive = spaceThemeConfig.progressiveTopFadeEnabled && !spaceThemeConfig.headerBlurEnabled
-    val spaceChromeSource = if (spaceProgressiveBlur || spaceThemeConfig.liquidGlassEnabled) {
-        com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
-    } else {
-        null
-    }
-    val spaceChromeBackdrop = spaceChromeSource?.takeIf {
+    // 顶栏衬底始终采样页面内容；渐进模糊与液态玻璃只是叠加在其上的材质。
+    val spaceChromeSource = com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
+    val spaceChromeBackdrop = spaceChromeSource.takeIf {
         uiState is SpaceUiState.Success && it.isReady
     }?.backdrop
     val spaceHeaderBlurActive = spaceThemeConfig.headerBlurEnabled &&
@@ -617,10 +614,7 @@ fun SpaceScreen(
             BiliPaiImmersiveTopBar(
                 backdrop = spaceChromeBackdrop,
                 enabled = spaceProgressiveBlur,
-                headerBlurActive = spaceHeaderBlurActive,
                 surfaceColor = chromeSurfaceColor,
-                fadeEnabled = spaceFadeActive,
-                opaqueBackgroundFallback = false,
                 modifier = if (drawTopChromeScrim) Modifier.drawBehind {
                     drawRect(chromeSurfaceColor.copy(alpha = pinnedTopChromeScrim.value))
                 } else Modifier,
@@ -979,7 +973,7 @@ fun SpaceScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(spaceChromeSource?.modifier ?: Modifier)
+                                .then(spaceChromeSource.modifier)
                                 .then(
                                     if (hazeState != null &&
                                         com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current

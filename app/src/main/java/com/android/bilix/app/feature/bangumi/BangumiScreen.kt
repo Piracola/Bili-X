@@ -57,7 +57,6 @@ import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced
 import com.android.bilix.app.core.ui.resolveTopChromeRenderMode
 import com.android.bilix.app.core.ui.TopChromeRenderMode
 import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
-import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur
 import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.core.ui.AppTopBar
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -169,20 +168,10 @@ private fun BangumiHubScreen(
     ) rememberRecoverableHazeState() else null
     val hazeReady = hazeState?.let { recoverableBlurEnabled(it) } == true
     val progressiveRequested = themeConfig.progressiveTopBlurEnabled && !headerBlurRequested
-    val progressiveBlur = shouldUseBiliPaiProgressiveTopBlur(
-        enabled = progressiveRequested,
-        hasBackdrop = true,
-    ) && !lowBlurBudget
-    // Keep progressive sampling attached through skeleton → content transitions.
-    // Recreating its graphics layers briefly exposes an empty/dark texture.
-    val chromeSource = if (progressiveBlur || themeConfig.liquidGlassEnabled) {
-        rememberChromeBackdropSource(recordingBackground = MaterialTheme.colorScheme.background)
-    } else {
-        null
-    }
-    val chromeBackdrop = chromeSource?.takeIf {
-        (progressiveBlur || shouldCaptureBangumiHubChrome(state)) && it.isReady
-    }?.backdrop
+    // 顶栏衬底始终采样页面内容；骨架屏 → 真实内容切换期间也不重建录制图层，
+    // 否则顶栏会短暂露出空纹理。
+    val chromeSource = rememberChromeBackdropSource(recordingBackground = MaterialTheme.colorScheme.background)
+    val chromeBackdrop = chromeSource.takeIf { it.isReady }?.backdrop
     val renderMode = resolveTopChromeRenderMode(
         headerBlurRequested = headerBlurRequested,
         progressiveBlurRequested = progressiveRequested,
@@ -204,16 +193,11 @@ private fun BangumiHubScreen(
         },
         topBar = {
             BiliPaiImmersiveTopBar(
-                backdrop = chromeBackdrop.takeIf { progressiveActive },
+                backdrop = chromeBackdrop,
                 enabled = progressiveActive,
-                headerBlurActive = hazeActive,
                 surfaceColor = globalWallpaperAwareChromeColor(MaterialTheme.colorScheme.background),
-                fadeEnabled = fadeActive,
                 extendBelowBounds = false,
-                modifier = Modifier.background(
-                    if (chromeActive) Color.Transparent
-                    else globalWallpaperAwareChromeColor(MaterialTheme.colorScheme.background)
-                ).then(
+                modifier = Modifier.then(
                     if (hazeActive) {
                         hazeState?.let {
                             Modifier
@@ -267,8 +251,9 @@ private fun BangumiHubScreen(
                                 }
                             },
                             colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = if (chromeActive) Color.Transparent else AppSurfaceTokens.groupedListContainer(),
-                                scrolledContainerColor = if (chromeActive) Color.Transparent else AppSurfaceTokens.groupedListContainer(),
+                                // 衬底由共用顶栏绘制，顶栏自身不再自绘底色。
+                                containerColor = Color.Transparent,
+                                scrolledContainerColor = Color.Transparent,
                             ),
                         )
                     }
@@ -336,7 +321,7 @@ private fun BangumiHubScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(chromeSource?.modifier ?: Modifier)
+                    .then(chromeSource.modifier)
                     .then(
                         if (hazeState != null &&
                             com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current

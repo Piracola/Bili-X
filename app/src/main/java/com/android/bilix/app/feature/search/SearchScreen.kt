@@ -129,7 +129,6 @@ import com.android.bilix.app.core.ui.OfficialVerifyAvatarBadge
 import com.android.bilix.app.core.ui.UserAvatarCornerMarkBadge
 import com.android.bilix.app.core.ui.resolveUserAvatarCornerMark
 import com.android.bilix.app.core.ui.globalWallpaperAwareBackground
-import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
 import com.android.bilix.app.core.ui.resolveBottomSafeAreaPadding
 import com.android.bilix.app.core.ui.AppTopChromePolicy
 import com.android.bilix.app.core.ui.AppTopTabPresentation
@@ -273,22 +272,6 @@ internal fun rememberSearchInputHeightDp(minHeightDp: Int): Int {
 internal fun shouldOmitSearchInputLeadingIcon(
     tabPresentation: AppTopTabPresentation,
 ): Boolean = tabPresentation == AppTopTabPresentation.MATERIAL_UNDERLINE
-
-internal fun resolveSearchTopBarHeaderColor(
-    surfaceColor: Color,
-    backgroundAlpha: Float,
-    globalWallpaperVisible: Boolean,
-    useHeaderBlur: Boolean
-): Color {
-    return if (globalWallpaperVisible) {
-        val protectiveColor = resolveGlobalWallpaperProtectiveColor(surfaceColor)
-        protectiveColor.copy(alpha = maxOf(protectiveColor.alpha, backgroundAlpha))
-    } else if (useHeaderBlur) {
-        Color.Transparent
-    } else {
-        surfaceColor.copy(alpha = backgroundAlpha)
-    }
-}
 
 internal fun shouldUseSearchTopBarHeaderBlur(
     headerBlurRequested: Boolean,
@@ -1065,14 +1048,6 @@ fun SearchScreen(
         headerBlurRequested = headerBlurEnabled,
         progressiveBlurRequested = progressiveTopBlurEnabled,
     )
-    val searchTopBarHeaderColor = resolveSearchTopBarHeaderColor(
-        // Keep the top chrome on the same semantic plane as the Miuix list scaffold.
-        // Using Material surface here made the header black while the list stayed gray.
-        surfaceColor = AppSurfaceTokens.groupedListContainer(),
-        backgroundAlpha = if (searchUsesSolidChrome) 1f else 0.96f,
-        globalWallpaperVisible = globalWallpaperVisible,
-        useHeaderBlur = shouldUseSearchTopBarBlur
-    )
     val dismissSearchKeyboardAndFocus = {
         pendingSearchImeRestore = false
         restoreVisibleSearchIme = false
@@ -1396,22 +1371,13 @@ fun SearchScreen(
                 )
                 .padding(padding)
         ) {
-            val searchChromeSource = if (
-                shouldKeepSearchChromeBackdropSource(
-                    progressiveTopBlurEnabled = progressiveTopBlurEnabled,
-                    liquidGlassEnabled = effectiveLiquidGlassEnabled,
-                )
-            ) {
-                com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
-            } else {
-                null
-            }
-            val searchChromeBackdrop = searchChromeSource?.takeIf { it.isReady }?.backdrop
+            // 顶栏衬底始终采样页面内容；结果类型切换期间也不重建源，避免顶栏闪一下。
+            val searchChromeSource = com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource()
+            val searchChromeBackdrop = searchChromeSource.takeIf { it.isReady }?.backdrop
             val immersiveSearchChrome = shouldUseBiliPaiProgressiveTopBlur(
                 enabled = progressiveTopBlurEnabled && !headerBlurEnabled,
                 hasBackdrop = searchChromeBackdrop != null,
             ) && !com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced()
-            val searchFadeActive = appThemeConfig.progressiveTopFadeEnabled && !headerBlurEnabled
             // 列表内容层
             if (state.showResults) {
                 AppScaffold(
@@ -1438,16 +1404,12 @@ fun SearchScreen(
                         BiliPaiImmersiveTopBar(
                             backdrop = searchChromeBackdrop,
                             enabled = immersiveSearchChrome,
-                            headerBlurActive = shouldUseSearchTopBarBlur && !immersiveSearchChrome,
                             surfaceColor = searchChromeSurface,
-                            iconSurfaceColor = if (immersiveSearchChrome || searchFadeActive) Color.Transparent
+                            iconSurfaceColor = if (immersiveSearchChrome) Color.Transparent
                             else searchChromeSurface.copy(alpha = if (shouldUseSearchTopBarBlur) AppSurfaceTokens.FrostedScrimAlpha else searchChromeSurface.alpha),
-                            fadeEnabled = searchFadeActive,
                             extendBelowBounds = false,
                             modifier = Modifier.then(
-                                if (immersiveSearchChrome || searchFadeActive) {
-                                    Modifier.background(Color.Transparent)
-                                } else if (shouldUseSearchTopBarBlur) {
+                                if (shouldUseSearchTopBarBlur) {
                                     Modifier
                                         .unifiedBlur(
                                             hazeState = hazeState,
@@ -1458,7 +1420,7 @@ fun SearchScreen(
                                                 .copy(alpha = AppSurfaceTokens.FrostedScrimAlpha)
                                         )
                                 } else {
-                                    Modifier.background(searchChromeSurface)
+                                    Modifier
                                 }
                             ),
                         ) {
@@ -1699,7 +1661,7 @@ fun SearchScreen(
                             userScrollEnabled = false,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(searchChromeSource?.modifier ?: Modifier)
+                                .then(searchChromeSource.modifier)
                                 .globalWallpaperAwareBackground()
                                 .verticalPriorityHorizontalPagerSwipe(searchPagerState),
                             beyondViewportPageCount = 0,
@@ -1813,7 +1775,7 @@ fun SearchScreen(
                     onClearHistory = viewModel::clearHistory,
                     onDeleteHistory = viewModel::deleteHistory,
                     modifier = Modifier
-                        .then(searchChromeSource?.modifier ?: Modifier)
+                        .then(searchChromeSource.modifier)
                         .globalWallpaperAwareBackground()
                         .graphicsLayer { alpha = exitContentAlpha }
                         .then(
@@ -1828,7 +1790,6 @@ fun SearchScreen(
             BiliPaiImmersiveTopBar(
                 backdrop = searchChromeBackdrop,
                 enabled = immersiveSearchChrome,
-                headerBlurActive = shouldUseSearchTopBarBlur && !immersiveSearchChrome,
                 extendBelowBounds = false,
                 modifier = Modifier.align(Alignment.TopCenter),
             ) {
@@ -1868,13 +1829,6 @@ fun SearchScreen(
                                 Modifier
                             }
                         )
-                        .background(
-                            if (immersiveSearchChrome || shouldUseSearchTopBarBlur) {
-                                Color.Transparent
-                            } else {
-                                searchTopBarHeaderColor
-                            }
-                        ),
                 ),
                 null,
                 searchTopBarCallbacks,
