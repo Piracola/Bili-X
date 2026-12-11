@@ -701,7 +701,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 
 「自动启用字幕」**不算退役，但口径变过两次**：B-23（`96d4cd9ba`）先把设置页入口与搜索索引锚点下线，存储键只作只读回退；随后按用户 2026-12-11 22:08 的答复返工（`ce95c3a35` + `3c3e9ddb5`）恢复该行 —— 档位扩到 6 档、默认值改成「跟随播放器」，新增布尔键 `subtitle_auto_preference_follows_player`（`SettingsManager.kt:8132` 键定义、`:8708` 写入），A.4 的 `playback.subtitle_auto_preference` 锚点随之恢复。本节按返工后的口径记录；返工分支 `fix/b23-restore-preference`（tip `3c3e9ddb5`）合入 main 后即为准。
 
-该新键（`subtitle_display_mode_preference`）在附录 A 主表与正文尚无登记，属另一批（新增键入库）待补，本轮不并入。
+B-23 下线时另加的键 `subtitle_display_mode_preference` 在附录 A 主表与正文尚无登记，属另一批（新增键入库）待补，本轮不并入。
 
 ## 小结
 
