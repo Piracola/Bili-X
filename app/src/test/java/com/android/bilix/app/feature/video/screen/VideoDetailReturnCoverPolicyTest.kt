@@ -208,7 +208,8 @@ class VideoDetailReturnCoverPolicyTest {
         )
     }
 
-    @Test\n    fun flyingSourceChromeOwnsClickFrameAndReturnLandingFrame() {
+    @Test
+    fun flyingSourceChromeOwnsClickFrameAndReturnLandingFrame() {
         assertEquals(
             1f,
             resolveVideoDetailFlyingSourceChromeAlpha(

@@ -67,6 +67,7 @@ import com.android.bilix.app.feature.article.shouldUseArticleNoOpRouteTransition
 import com.android.bilix.app.feature.audio.library.resolveListenVideoPlaybackSelection
 import com.android.bilix.app.feature.audio.screen.ListenVideoRoute
 import com.android.bilix.app.feature.home.components.LinkedDockPhase
+import com.android.bilix.app.feature.home.components.resolveLinkedDockPhaseOnSearchMergeChange
 import com.android.bilix.app.feature.home.HomeVideoClickRequest
 import com.android.bilix.app.feature.home.HomeVideoClickSource
 import com.android.bilix.app.feature.home.HomeCategory
@@ -2596,6 +2597,15 @@ fun AppNavigation(
         var linkedDockPhase by rememberSaveable { mutableStateOf(LinkedDockPhase.Expanded) }
         val linkedSearchMergeEnabled = bottomBarHomeSettings.isBottomBarSearchEnabled &&
             bottomBarHomeSettings.linkedDockMergeOnScrollEnabled
+        // 受控相位在这里对账：搜索合体关闭后，停在 Compact 的底栏要自己回到展开态。
+        LaunchedEffect(linkedSearchMergeEnabled) {
+            val reconciled = resolveLinkedDockPhaseOnSearchMergeChange(
+                linkedDockPhase, linkedSearchMergeEnabled,
+            )
+            if (reconciled != linkedDockPhase) {
+                linkedDockPhase = reconciled
+            }
+        }
         // Shared scroll position is also used by non-home destinations to drive the
         // linked playback dock without forcing the bottom bar itself to disappear.
         val scrollOffsetState = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
