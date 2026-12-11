@@ -70,7 +70,7 @@ internal fun rememberBangumiSubtitles(bvid: String, cid: Long, player: Player): 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val preference by SettingsManager.getSubtitleAutoPreference(context)
-        .collectAsStateWithLifecycle(initialValue = SubtitleAutoPreference.OFF)
+        .collectAsStateWithLifecycle(initialValue = SubtitleAutoPreference.FOLLOW_PLAYER)
     val rememberedMode by SettingsManager.getSubtitleDisplayModePreference(context)
         .collectAsStateWithLifecycle(initialValue = null)
     val positionLocked by SettingsManager.getSubtitlePositionLocked(context)

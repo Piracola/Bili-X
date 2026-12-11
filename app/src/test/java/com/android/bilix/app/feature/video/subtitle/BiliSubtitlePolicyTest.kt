@@ -698,10 +698,10 @@ class BiliSubtitlePolicyTest {
         assertTrue(availability.secondarySelectable)
     }
     @Test
-    fun resolveSubtitleInitialDisplayMode_rememberedModeWinsOverAutoPreference() {
+    fun resolveSubtitleInitialDisplayMode_followPlayerUsesRememberedMode() {
         val mode = resolveSubtitleInitialDisplayMode(
             rememberedMode = SubtitleDisplayMode.PRIMARY_ONLY,
-            preference = SubtitleAutoPreference.AUTO,
+            preference = SubtitleAutoPreference.FOLLOW_PLAYER,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
             primaryTrackLikelyAi = false,
@@ -711,8 +711,44 @@ class BiliSubtitlePolicyTest {
             secondaryTrackLanguage = "en-US"
         )
 
-        // 记忆值是玩家亲自选的模式，压过旧偏好策略。
+        // 跟随播放器时，玩家在播放器里选过的模式就是起字幕的模式。
         assertEquals(SubtitleDisplayMode.PRIMARY_ONLY, mode)
+    }
+
+    @Test
+    fun resolveSubtitleInitialDisplayMode_followPlayerWithoutMemoryKeepsSubtitlesOff() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = null,
+            preference = SubtitleAutoPreference.FOLLOW_PLAYER,
+            hasPrimaryTrack = true,
+            hasSecondaryTrack = true,
+            primaryTrackLikelyAi = false,
+            secondaryTrackLikelyAi = false,
+            isMuted = false,
+            primaryTrackLanguage = "zh-Hans",
+            secondaryTrackLanguage = "en-US"
+        )
+
+        // 还没在播放器里选过时，跟随播放器也没有可跟随的，默认关闭字幕。
+        assertEquals(SubtitleDisplayMode.OFF, mode)
+    }
+
+    @Test
+    fun resolveSubtitleInitialDisplayMode_explicitStrategyWinsOverRememberedMode() {
+        val mode = resolveSubtitleInitialDisplayMode(
+            rememberedMode = SubtitleDisplayMode.PRIMARY_ONLY,
+            preference = SubtitleAutoPreference.ON,
+            hasPrimaryTrack = true,
+            hasSecondaryTrack = true,
+            primaryTrackLikelyAi = false,
+            secondaryTrackLikelyAi = false,
+            isMuted = false,
+            primaryTrackLanguage = "zh-Hans",
+            secondaryTrackLanguage = "en-US"
+        )
+
+        // 显式选了自动策略时按那一档起，不被播放器里记住的模式覆盖。
+        assertEquals(SubtitleDisplayMode.BILINGUAL, mode)
     }
     @Test
     fun `track identity survives signed url refresh and distinguishes paths`() {

@@ -104,7 +104,12 @@ enum class SubtitleAutoPreference {
     WITHOUT_AI,
     AUTO,
     /** 只自动启用中文字幕（含 AI 中文），没有中文字幕时不开启。 */
-    CHINESE_ONLY
+    CHINESE_ONLY,
+    /**
+     * 跟随播放器：按玩家在播放器里最后选的字幕显示模式起字幕，没选过就默认关闭。
+     * 加在末尾，存量档位的 ordinal 不变。
+     */
+    FOLLOW_PLAYER
 }
 
 private val SUBTITLE_JSON = Json {
@@ -452,6 +457,8 @@ fun resolveSubtitleDisplayModeByAutoPreference(
     }
 
     return when (preference) {
+        // 跟随档在 resolveSubtitleInitialDisplayMode 里已被拦下，这里不会走到。
+        SubtitleAutoPreference.FOLLOW_PLAYER -> SubtitleDisplayMode.OFF
         SubtitleAutoPreference.OFF -> SubtitleDisplayMode.OFF
         SubtitleAutoPreference.ON -> defaultMode
         SubtitleAutoPreference.WITHOUT_AI -> when {
@@ -476,9 +483,10 @@ fun resolveSubtitleDisplayModeByAutoPreference(
 /**
  * 解析进视频时的初始字幕显示模式。
  *
- * 优先级：玩家在播放器里最后选择的模式 > 旧偏好策略 > 默认关闭。
- * 记忆值是"具体模式"，旧偏好是"策略"，策略要运行时才知道轨道才能定，
- * 所以两者不能互相迁移，这里只做取值优先级，不做值转换。
+ * 设置里选「跟随播放器」时：按玩家在播放器里最后选择的模式起字幕，没选过就默认关闭。
+ * 设置里显式选了某一档自动策略时：按那一档起字幕，播放器里记住的模式不覆盖它。
+ * 记忆值是"具体模式"，策略要运行时才知道轨道才能定，所以两者不能互相迁移，
+ * 这里只做取值优先级，不做值转换。
  */
 fun resolveSubtitleInitialDisplayMode(
     rememberedMode: SubtitleDisplayMode?,
@@ -491,23 +499,25 @@ fun resolveSubtitleInitialDisplayMode(
     primaryTrackLanguage: String?,
     secondaryTrackLanguage: String?
 ): SubtitleDisplayMode {
-    if (rememberedMode != null) {
-        // 记忆值是玩家亲自选的模式，按当前可用轨道归一化即可。
-        return normalizeSubtitleDisplayMode(
-            preferredMode = rememberedMode,
+    if (preference != SubtitleAutoPreference.FOLLOW_PLAYER) {
+        // 设置里显式选了自动策略：按那一档起字幕，不受播放器里记住的模式影响。
+        return resolveSubtitleDisplayModeByAutoPreference(
+            preference = preference,
             hasPrimaryTrack = hasPrimaryTrack,
-            hasSecondaryTrack = hasSecondaryTrack
+            hasSecondaryTrack = hasSecondaryTrack,
+            primaryTrackLikelyAi = primaryTrackLikelyAi,
+            secondaryTrackLikelyAi = secondaryTrackLikelyAi,
+            isMuted = isMuted,
+            primaryTrackLanguage = primaryTrackLanguage,
+            secondaryTrackLanguage = secondaryTrackLanguage
         )
     }
-    return resolveSubtitleDisplayModeByAutoPreference(
-        preference = preference,
+    val remembered = rememberedMode ?: return SubtitleDisplayMode.OFF
+    // 跟随播放器：按玩家在播放器里最后选的模式起字幕；没选过就默认关闭。
+    return normalizeSubtitleDisplayMode(
+        preferredMode = remembered,
         hasPrimaryTrack = hasPrimaryTrack,
-        hasSecondaryTrack = hasSecondaryTrack,
-        primaryTrackLikelyAi = primaryTrackLikelyAi,
-        secondaryTrackLikelyAi = secondaryTrackLikelyAi,
-        isMuted = isMuted,
-        primaryTrackLanguage = primaryTrackLanguage,
-        secondaryTrackLanguage = secondaryTrackLanguage
+        hasSecondaryTrack = hasSecondaryTrack
     )
 }
 

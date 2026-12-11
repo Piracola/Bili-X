@@ -36,7 +36,7 @@ class SubtitleOverridePolicyTest {
             secondaryTrackLikelyAi = false,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
-            preference = SubtitleAutoPreference.ON
+            preference = SubtitleAutoPreference.FOLLOW_PLAYER
         )
         val withMemory = resolveSubtitlePreferenceSession(
             bvid = "BV1TEST",
@@ -47,13 +47,14 @@ class SubtitleOverridePolicyTest {
             secondaryTrackLikelyAi = false,
             hasPrimaryTrack = true,
             hasSecondaryTrack = true,
-            preference = SubtitleAutoPreference.ON,
+            preference = SubtitleAutoPreference.FOLLOW_PLAYER,
             rememberedMode = SubtitleDisplayMode.PRIMARY_ONLY
         )
 
         // 记忆值进会话键：玩家改过字幕模式后重新进视频，初始模式要能重新解析。
         assertNotEquals(withoutMemory.key, withMemory.key)
-        assertEquals(SubtitleDisplayMode.BILINGUAL, withoutMemory.initialMode)
+        // 跟随播放器时：没选过按默认关闭，选过按记忆值。
+        assertEquals(SubtitleDisplayMode.OFF, withoutMemory.initialMode)
         assertEquals(SubtitleDisplayMode.PRIMARY_ONLY, withMemory.initialMode)
     }
 
