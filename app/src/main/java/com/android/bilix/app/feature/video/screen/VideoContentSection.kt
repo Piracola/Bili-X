@@ -955,7 +955,7 @@ internal fun VideoContentSection(
     val commentHeaderCollapseProgress = {
         val selectedTabIndex = pagerState.currentPage
         when {
-            !liquidGlassEnabled -> 0f
+            // 排序栏收起是固定行为，渐隐进度与玻璃开关无关。
             tabBarScrollHideEnabled -> resolveVideoContentTabBarCollapseProgress(
                 collapsePx = commentHeaderCollapsePx,
                 maxCollapsePx = commentHeaderHeightProvider(),
