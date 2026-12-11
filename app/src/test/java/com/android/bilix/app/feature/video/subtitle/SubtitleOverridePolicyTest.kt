@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.video.subtitle
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class SubtitleOverridePolicyTest {
 
@@ -19,15 +20,48 @@ class SubtitleOverridePolicyTest {
             preference = SubtitleAutoPreference.ON
         )
 
-        assertEquals("BV1TEST_1001_zh-Hans_en-US_false_false_ON", session.key)
+        // 会话键带上记忆值：玩家还没选过时是 none。
+        assertEquals("BV1TEST_1001_zh-Hans_en-US_false_false_ON_none", session.key)
         assertEquals(SubtitleDisplayMode.BILINGUAL, session.initialMode)
+    }
+
+    @Test
+    fun resolveSubtitlePreferenceSession_keyCarriesRememberedDisplayMode() {
+        val withoutMemory = resolveSubtitlePreferenceSession(
+            bvid = "BV1TEST",
+            cid = 1001L,
+            primaryLanguage = "zh-Hans",
+            secondaryLanguage = "en-US",
+            primaryTrackLikelyAi = false,
+            secondaryTrackLikelyAi = false,
+            hasPrimaryTrack = true,
+            hasSecondaryTrack = true,
+            preference = SubtitleAutoPreference.ON
+        )
+        val withMemory = resolveSubtitlePreferenceSession(
+            bvid = "BV1TEST",
+            cid = 1001L,
+            primaryLanguage = "zh-Hans",
+            secondaryLanguage = "en-US",
+            primaryTrackLikelyAi = false,
+            secondaryTrackLikelyAi = false,
+            hasPrimaryTrack = true,
+            hasSecondaryTrack = true,
+            preference = SubtitleAutoPreference.ON,
+            rememberedMode = SubtitleDisplayMode.PRIMARY_ONLY
+        )
+
+        // 记忆值进会话键：玩家改过字幕模式后重新进视频，初始模式要能重新解析。
+        assertNotEquals(withoutMemory.key, withMemory.key)
+        assertEquals(SubtitleDisplayMode.BILINGUAL, withoutMemory.initialMode)
+        assertEquals(SubtitleDisplayMode.PRIMARY_ONLY, withMemory.initialMode)
     }
 
     @Test
     fun resolveSubtitleDisplayModePreference_keepsManualOverrideForSameVideoSession() {
         val mode = resolveSubtitleDisplayModePreference(
-            previousSessionKey = "BV1TEST_1001_zh-Hans_en-US_false_false_ON",
-            nextSessionKey = "BV1TEST_1001_zh-Hans_en-US_false_false_ON",
+            previousSessionKey = "BV1TEST_1001_zh-Hans_en-US_false_false_ON_none",
+            nextSessionKey = "BV1TEST_1001_zh-Hans_en-US_false_false_ON_none",
             previousMode = SubtitleDisplayMode.OFF,
             nextInitialMode = SubtitleDisplayMode.BILINGUAL
         )
@@ -38,8 +72,8 @@ class SubtitleOverridePolicyTest {
     @Test
     fun resolveSubtitleDisplayModePreference_reinitializesForNewVideoSession() {
         val mode = resolveSubtitleDisplayModePreference(
-            previousSessionKey = "BV1OLD_1000_zh-Hans_en-US_false_false_ON",
-            nextSessionKey = "BV1NEW_1001_zh-Hans_en-US_false_false_ON",
+            previousSessionKey = "BV1OLD_1000_zh-Hans_en-US_false_false_ON_none",
+            nextSessionKey = "BV1NEW_1001_zh-Hans_en-US_false_false_ON_none",
             previousMode = SubtitleDisplayMode.OFF,
             nextInitialMode = SubtitleDisplayMode.BILINGUAL
         )
