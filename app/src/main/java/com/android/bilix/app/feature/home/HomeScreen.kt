@@ -92,7 +92,6 @@ import com.android.bilix.app.core.ui.rememberAppPullRefreshProfile
 import com.android.bilix.app.core.ui.rememberAppSemanticVisualPolicy
 import com.android.bilix.app.core.ui.rememberAppTopChromePolicy
 
-import com.android.bilix.app.feature.settings.GITHUB_URL
 import com.android.bilix.app.core.store.CommonListHeaderCollapseMode
 import com.android.bilix.app.core.store.HomeHeaderCollapseMode
 import com.android.bilix.app.core.store.SettingsManager //  引入 SettingsManager
@@ -102,9 +101,6 @@ import com.android.bilix.app.core.store.resolveHomeHeaderBlurEnabled
 import com.android.bilix.app.core.plugin.skin.rememberUiSkinState
 //  从 components 包导入拆分后的组件
 import com.android.bilix.app.feature.home.components.BottomNavItem
-import com.android.bilix.app.feature.home.components.FluidHomeTopBar
-import com.android.bilix.app.feature.home.components.FrostedSideBar
-import com.android.bilix.app.feature.home.components.CategoryTabRow
 import com.android.bilix.app.feature.home.components.HomeHeader
 import com.android.bilix.app.feature.home.components.HomeRefreshIndicator
 import com.android.bilix.app.feature.home.components.HomeInteractionMotionBudget
