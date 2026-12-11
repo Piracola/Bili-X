@@ -259,6 +259,9 @@ class DampedDragAnimationTargetTest {
             repeat(240) { frame ->
                 testScheduler.runCurrent()
                 clock.sendFrame(frame * 16_000_000L)
+                // The release waits on a wall-clock timeout; a unit test has to advance the
+                // virtual clock for it to elapse.
+                testScheduler.advanceTimeBy(16L)
                 testScheduler.runCurrent()
                 peak = maxOf(peak, animation.scaleX)
             }
@@ -288,6 +291,9 @@ class DampedDragAnimationTargetTest {
                 }
                 testScheduler.runCurrent()
                 clock.sendFrame(frame * 16_000_000L)
+                // The release waits on a wall-clock timeout; a unit test has to advance the
+                // virtual clock for it to elapse.
+                testScheduler.advanceTimeBy(16L)
                 testScheduler.runCurrent()
             }
             assertEquals(1f, animation.value, 0.001f)
@@ -307,6 +313,9 @@ class DampedDragAnimationTargetTest {
             repeat(240) { frame ->
                 testScheduler.runCurrent()
                 clock.sendFrame(frame * 16_000_000L)
+                // The release waits on a wall-clock timeout; a unit test has to advance the
+                // virtual clock for it to elapse.
+                testScheduler.advanceTimeBy(16L)
                 testScheduler.runCurrent()
                 peak = maxOf(peak, animation.scaleX)
             }
