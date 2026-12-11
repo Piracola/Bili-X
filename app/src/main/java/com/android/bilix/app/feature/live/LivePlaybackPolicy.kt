@@ -258,8 +258,9 @@ internal fun resolveLivePreferredCandidateIndex(candidates: List<LivePlaybackCan
 /**
  * 自动小窗只接管仍有播放意图的有效直播。
  *
- * 直播接管由直播自己的偏好决定，与普通视频的小窗模式各自独立；
+ * 直播的「应用内接管」由直播自己的偏好决定，与普通视频的小窗模式各自独立；
  * 离开播放页后是否继续播，对直播来说由这个偏好说了算。
+ * 系统画中画另算：它仍按普通视频的小窗模式判定（见 MiniPlayerManager.shouldEnterPip）。
  */
 internal fun shouldAutoEnterLiveMiniPlayer(
     enabled: Boolean,
