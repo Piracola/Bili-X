@@ -987,10 +987,11 @@ data class PlayerInteractionSettings(
      */
     val autoExitFullscreenMode: AutoExitFullscreenMode = AutoExitFullscreenMode.ALL_PARTS,
     val fixedFullscreenAspectRatio: FullscreenAspectRatio = FullscreenAspectRatio.FIT,
-    val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
+    /** 自动启用字幕档位；默认跟随播放器。 */
+    val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.FOLLOW_PLAYER,
     /**
      * 玩家在播放器里最后选择的字幕显示模式。null = 还没选过，
-     * 此时按旧偏好策略 [subtitleAutoPreference] 起字幕。
+     * 此时按 [subtitleAutoPreference] 那一档起字幕（跟随档且没有记忆值时默认关闭）。
      */
     val subtitleRememberedMode: SubtitleDisplayMode? = null,
     val longPressSpeed: Float = 2.0f,
@@ -1864,9 +1865,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             fixedFullscreenAspectRatio = FullscreenAspectRatio.fromValue(
                 preferences[KEY_FULLSCREEN_ASPECT_RATIO] ?: FullscreenAspectRatio.FIT.value
             ),
-            subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(
-                preferences[KEY_SUBTITLE_AUTO_PREFERENCE] ?: SubtitleAutoPreference.OFF.ordinal
-            ) { SubtitleAutoPreference.OFF },
+            subtitleAutoPreference = resolveEffectiveSubtitleAutoPreference(
+                preferences[KEY_SUBTITLE_AUTO_PREFERENCE],
+                preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS],
+            ),
             subtitleRememberedMode = preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
                 ?.let { SubtitleDisplayMode.fromValueOrNull(it) },
             longPressSpeed = normalizeLongPressSpeed(
@@ -6926,7 +6928,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val doubleTapSeekEnabled: Boolean = false,
         val seekForwardSeconds: Int = 10,
         val seekBackwardSeconds: Int = 10,
-        val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
+        /** 自动启用字幕档位；默认跟随播放器。 */
+        val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.FOLLOW_PLAYER,
         /** 玩家在播放器里最后选择的字幕显示模式；null = 还没选过。 */
         val subtitleRememberedMode: SubtitleDisplayMode? = null,
         val portraitHeatmapEnabled: Boolean = false,
@@ -6936,7 +6939,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getPortraitPlayerSettings(context: Context): Flow<PortraitPlayerSettings> =
         context.settingsDataStore.data
             .map { preferences ->
-                val rawSubtitle = preferences[KEY_SUBTITLE_AUTO_PREFERENCE] ?: SubtitleAutoPreference.OFF.ordinal
                 PortraitPlayerSettings(
                     longPressSpeed = normalizeLongPressSpeed(
                         preferences[com.android.bilix.app.core.store.player.longPressSpeedPreferenceKey]
@@ -6952,9 +6954,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     doubleTapSeekEnabled = preferences[KEY_DOUBLE_TAP_SEEK_ENABLED] ?: false,
                     seekForwardSeconds = preferences[KEY_SEEK_FORWARD_SECONDS] ?: 10,
                     seekBackwardSeconds = preferences[KEY_SEEK_BACKWARD_SECONDS] ?: 10,
-                    subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(rawSubtitle) {
-                        SubtitleAutoPreference.OFF
-                    },
+                    subtitleAutoPreference = resolveEffectiveSubtitleAutoPreference(
+                        preferences[KEY_SUBTITLE_AUTO_PREFERENCE],
+                        preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS],
+                    ),
                     subtitleRememberedMode = preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
                         ?.let { SubtitleDisplayMode.fromValueOrNull(it) },
                     portraitHeatmapEnabled = preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] ?: false,
@@ -8123,8 +8126,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_FULLSCREEN_MODE = intPreferencesKey("fullscreen_mode")
     private val KEY_FULLSCREEN_ASPECT_RATIO = intPreferencesKey("fullscreen_aspect_ratio")
     private val KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE = intPreferencesKey("subtitle_display_mode_preference")
-    /** 旧偏好：用户手动选过哪一档自动启用策略。设置项已下线，仅作只读回退。 */
+    /** 自动启用字幕的策略档位（ordinal）：OFF/ON/WITHOUT_AI/AUTO/CHINESE_ONLY。 */
     private val KEY_SUBTITLE_AUTO_PREFERENCE = intPreferencesKey("subtitle_auto_preference")
+    /** 是否跟随播放器：true = 按玩家在播放器里最后选的字幕模式起字幕。 */
+    private val KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS =
+        booleanPreferencesKey("subtitle_auto_preference_follows_player")
     const val DEFAULT_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT = 3
 
     fun normalizeCommentCollapsedReplyPreviewLimit(value: Int): Int = value.coerceIn(1, 10)
@@ -8669,14 +8675,41 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     /**
-     * 旧偏好只读回退：设置项已下线，老用户存的档位继续按原语义生效，
-     * 直到他在播放器里手动改过一次字幕模式。
+     * 自动启用字幕的当前档位。
+     *
+     * 跟随播放器时按玩家在播放器里最后选的模式起字幕；显式选了某一档时按那一档起。
      */
     fun getSubtitleAutoPreference(context: Context): Flow<SubtitleAutoPreference> =
         context.settingsDataStore.data.map { preferences ->
-            val raw = preferences[KEY_SUBTITLE_AUTO_PREFERENCE] ?: SubtitleAutoPreference.OFF.ordinal
-            SubtitleAutoPreference.entries.getOrElse(raw) { SubtitleAutoPreference.OFF }
+            resolveEffectiveSubtitleAutoPreference(
+                preferences[KEY_SUBTITLE_AUTO_PREFERENCE],
+                preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS],
+            )
         }
+
+    /**
+     * 存量用户没有跟随标记：只有「从没存过档位」（键不存在）才算默认，按跟随处理；
+     * 存过值的一律保持用户自己选过的语义，不静默改用户已经选过的策略。
+     * 首装默认档案里没有这一项，所以键不存在就代表用户没表态过。
+     */
+    internal fun resolveEffectiveSubtitleAutoPreference(
+        storedRaw: Int?,
+        followsRaw: Boolean?,
+    ): SubtitleAutoPreference {
+        val follows = followsRaw ?: (storedRaw == null)
+        if (follows) return SubtitleAutoPreference.FOLLOW_PLAYER
+        return SubtitleAutoPreference.entries.getOrElse(
+            storedRaw ?: SubtitleAutoPreference.OFF.ordinal
+        ) { SubtitleAutoPreference.OFF }
+    }
+
+    suspend fun setSubtitleAutoPreference(context: Context, preference: SubtitleAutoPreference) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS] =
+                preference == SubtitleAutoPreference.FOLLOW_PLAYER
+            preferences[KEY_SUBTITLE_AUTO_PREFERENCE] = preference.ordinal
+        }
+    }
 
     fun getChapterDisplayMode(context: Context): Flow<ChapterDisplayMode> =
         context.settingsDataStore.data.map { preferences ->
@@ -9326,9 +9359,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_VIDEO_ARGUE_MSG_SHOWN, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_VIDEO_TAG_SIZE_PRESET, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE, SettingsShareSection.PLAYBACK),
-            // 旧偏好仍是活路径：老用户没在播放器里手动选过字幕模式时，初始模式仍按它解析，
-            // 所以导出/导入要把这一项一起带走，否则跨设备后自动字幕会平白关掉。
+            // 自动启用字幕的档位与跟随标记要一起带走，否则跨设备后起字幕的行为会变。
             IntShareablePreferenceDefinition(KEY_SUBTITLE_AUTO_PREFERENCE, SettingsShareSection.PLAYBACK),
+            BooleanShareablePreferenceDefinition(
+                KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS,
+                SettingsShareSection.PLAYBACK
+            ),
             BooleanShareablePreferenceDefinition(KEY_CLICK_TO_PLAY, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_RESUME_PLAYBACK_PROMPT_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_AUTO_ROTATE_ENABLED, SettingsShareSection.PLAYBACK),
@@ -9552,6 +9588,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     }
                     else -> skippedKeys += key
                 }
+            }
+            // 老版本分享文件只带档位键、不带跟随键：文件里的档位是文件主人显式选的那一档，
+            // 本地若还留着「跟随」标记会把导入的档位吃掉，这里在同一事务里按文件意图补写。
+            if (KEY_SUBTITLE_AUTO_PREFERENCE.name in appliedKeys &&
+                KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS.name !in appliedKeys
+            ) {
+                preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS] = false
+                appliedKeys += KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS.name
             }
             if (playbackSpeedChanged) {
                 PlayerSettingsStore.reconcilePlaybackSpeedSelections(preferences)

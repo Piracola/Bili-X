@@ -59,6 +59,51 @@ class PlayerInteractionSettingsMappingPolicyTest {
     }
 
     @Test
+    fun subtitleAutoPreference_readsFollowPlayerAsDefault() {
+        // 从没设过：默认跟随播放器。
+        assertEquals(
+            SubtitleAutoPreference.FOLLOW_PLAYER,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(null, null)
+        )
+        // 存量用户显式选过「关闭」：保持他选过的语义，不被当成默认档改成跟随。
+        assertEquals(
+            SubtitleAutoPreference.OFF,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(
+                SubtitleAutoPreference.OFF.ordinal,
+                null
+            )
+        )
+        // 存量用户显式选过其它档：保持原语义。
+        assertEquals(
+            SubtitleAutoPreference.ON,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(
+                SubtitleAutoPreference.ON.ordinal,
+                null
+            )
+        )
+        // 跟随标记在：按标记走；显式选了「关闭」时不再被当成跟随。
+        assertEquals(
+            SubtitleAutoPreference.FOLLOW_PLAYER,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(
+                SubtitleAutoPreference.ON.ordinal,
+                true
+            )
+        )
+        assertEquals(
+            SubtitleAutoPreference.OFF,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(
+                SubtitleAutoPreference.OFF.ordinal,
+                false
+            )
+        )
+        // 越界档位 + 显式档位：回退关闭，不当成跟随。
+        assertEquals(
+            SubtitleAutoPreference.OFF,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(99, false)
+        )
+    }
+
+    @Test
     fun removingPlaybackOption_doesNotChangeIndependentLongPressSpeed() {
         val defaultKey = floatPreferencesKey("default_playback_speed")
         val lastKey = floatPreferencesKey("last_playback_speed")

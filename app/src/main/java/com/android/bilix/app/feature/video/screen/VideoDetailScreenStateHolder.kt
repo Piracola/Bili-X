@@ -2688,7 +2688,7 @@ internal fun VideoDetailScreenStateHolder(
     val subtitleAutoPreference by remember(context) {
         com.android.bilix.app.core.store.SettingsManager.getSubtitleAutoPreference(context)
     }.collectAsStateWithLifecycle(
-            initialValue = SubtitleAutoPreference.OFF,
+            initialValue = SubtitleAutoPreference.FOLLOW_PLAYER,
             lifecycle = lifecycleOwner.lifecycle
         )
     // 玩家在播放器里最后选择的字幕模式；null = 还没选过，回退旧偏好策略。

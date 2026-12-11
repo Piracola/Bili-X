@@ -76,6 +76,12 @@ fun resolveSubtitleInitialDisplayMode(
     secondaryTrackLanguage: String?
 ): SubtitleDisplayMode = com.android.bilix.app.core.subtitle.resolveSubtitleInitialDisplayMode(rememberedMode = rememberedMode, preference = preference, hasPrimaryTrack = hasPrimaryTrack, hasSecondaryTrack = hasSecondaryTrack, primaryTrackLikelyAi = primaryTrackLikelyAi, secondaryTrackLikelyAi = secondaryTrackLikelyAi, isMuted = isMuted, primaryTrackLanguage = primaryTrackLanguage, secondaryTrackLanguage = secondaryTrackLanguage)
 
+fun resolveSubtitleDisplayModePreservingManualChoice(
+    currentMode: SubtitleDisplayMode,
+    policyMode: SubtitleDisplayMode,
+    manuallyChanged: Boolean
+): SubtitleDisplayMode = com.android.bilix.app.core.subtitle.resolveSubtitleDisplayModePreservingManualChoice(currentMode = currentMode, policyMode = policyMode, manuallyChanged = manuallyChanged)
+
 fun resolveSubtitlePreferenceSession(
     bvid: String,
     cid: Long,
