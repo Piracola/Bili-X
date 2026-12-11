@@ -679,7 +679,7 @@
 | 原条目 | 存储键 | 设置页入口 | 存储键现状 | 删除提交 | 原档位 |
 |---|---|---|---|---|---|
 | 小窗中隐藏弹幕 | `pip_no_danmaku` | 已下线（入口与目录项一并移除） | 键已从代码删除；存量设备上的旧值不再被读取 | 22ffdeccb | 可选保留 |
-| 记住上次倍速 | `remember_last_playback_speed` | 已下线 | 键已从代码删除（SettingsManager 与 PlayerSettingsStore 两份同名键都没了）；同族的 `last_playback_speed` 键仍在代码里，只在 `PlayerSettingsStore.playbackSpeedOptions` 的 legacy 回退里被读 | 3808cedf2 | 可选保留 |
+| 记住上次倍速 | `remember_last_playback_speed` | 已下线 | 键已从代码删除（SettingsManager 与 PlayerSettingsStore 两份同名键都没了），存量设备上的旧值不再被读取；同族的 `last_playback_speed` 键**仍在用**：`PlayerSettingsStore` 读 3 处（:69 legacy 回退、:104 reconcile、:146 getLastPlaybackSpeed）、写 :103-104 与 :152，经 `SettingsManager.setLastPlaybackSpeed`（SettingsManager.kt:3301）有 4 处生产写入（OfflineVideoPlayerScreen.kt:884、FullscreenPlayerOverlay.kt:1836、VideoPlayerOverlay.kt:1991 / :2312）——下线的是「记住上次倍速」这个开关，不是这个值键 | 3808cedf2 | 可选保留 |
 | 隐藏长按倍速提示 | `long_press_speed_hint_hidden` | 已下线 | 键已从代码删除；存量设备上的旧值不再被读取 | c207402e7 | 可选保留 |
 | 进度条相对位移拖动 | `progress_relative_drag_enabled` | 已下线 | 键已从代码删除；存量设备上的旧值不再被读取 | c096b44a3 | 可选保留 |
 
