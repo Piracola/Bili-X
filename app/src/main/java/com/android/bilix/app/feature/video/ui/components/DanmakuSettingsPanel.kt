@@ -336,6 +336,23 @@ fun DanmakuSettingsPanel(
     val tapInteractionEnabled by remember(settingsContext) {
         SettingsManager.getDanmakuTapInteractionEnabled(settingsContext)
     }.collectAsStateWithLifecycle(initialValue = true)
+    // 「视频内互动提示」由面板自己持有状态并直接落库：
+    // 竖屏详情页播放器这条链没有把宿主的互动提示回调接进来，开关会变成哑开关。
+    val hideInteractiveCommandsToggle = remember(settingsContext) {
+        DanmakuHideInteractiveCommandsToggle(settingsContext)
+    }
+    var hideInteractiveCommandsState by remember(settingsContext) {
+        mutableStateOf(hideInteractiveCommands)
+    }
+    LaunchedEffect(hideInteractiveCommands) {
+        hideInteractiveCommandsState = hideInteractiveCommands
+    }
+    val onHideInteractiveCommandsToggleChanged: (Boolean) -> Unit = { toggleChecked ->
+        val hideValue = hideInteractiveCommandsToggle.resolveHideValue(toggleChecked)
+        hideInteractiveCommandsState = hideValue
+        settingsScopeCoroutine.launch { hideInteractiveCommandsToggle.persist(toggleChecked) }
+        onHideInteractiveCommandsChange(hideValue)
+    }
     var showBlockManager by remember { mutableStateOf(false) }
     val blockManagerSections = remember(blockRulesRaw) {
         resolveDanmakuBlockManagerSections(blockRulesRaw)
@@ -560,7 +577,7 @@ fun DanmakuSettingsPanel(
                             )
                         }
                         DanmakuSettingsSectionTitle("互动与屏蔽")
-                        DanmakuSettingsToggle("视频内互动提示", !hideInteractiveCommands, { onHideInteractiveCommandsChange(!it) })
+                        DanmakuSettingsToggle("视频内互动提示", !hideInteractiveCommandsState, onHideInteractiveCommandsToggleChanged)
                         DanmakuSettingsToggle("点击弹幕操作", tapInteractionEnabled, { enabled ->
                             settingsScopeCoroutine.launch { SettingsManager.setDanmakuTapInteractionEnabled(settingsContext, enabled) }
                         })
@@ -1099,8 +1116,8 @@ fun DanmakuSettingsPanel(
                             )
                             DanmakuFilterSwitchRow(
                                 label = "视频内互动提示",
-                                checked = !hideInteractiveCommands,
-                                onCheckedChange = { onHideInteractiveCommandsChange(!it) },
+                                checked = !hideInteractiveCommandsState,
+                                onCheckedChange = onHideInteractiveCommandsToggleChanged,
                                 showDivider = true,
                                 colors = panelColors,
                                 fullscreenStyle = isFullscreenStyle
