@@ -1017,14 +1017,31 @@ class VideoCardReturnTimelineTest {
             0.001f,
         )
         // 两路 settle 都进入整卡 chrome 窗口时，景深更靠后应更早让位。
+        // 让位窗现在是 MEDIA_RETURN_START..END（0.82..0.98），采样点必须落在窗内，
+        // 否则两路的 settle 都还在窗外，alpha 同为 1f，先后关系测不出来。
+        assertEquals(
+            VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_START,
+            VideoCardTransitionVisualTimeline.MEDIA_RETURN_START,
+            0.0001f,
+        )
+        assertEquals(
+            VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_END,
+            VideoCardTransitionVisualTimeline.MEDIA_RETURN_END,
+            0.0001f,
+        )
+        val yieldStart = VideoCardTransitionVisualTimeline.MEDIA_RETURN_START
+        val yieldEnd = VideoCardTransitionVisualTimeline.MEDIA_RETURN_END
+        val transitionProgressAtWindow20 = 1f - (yieldStart + (yieldEnd - yieldStart) * 0.2f)
         val withDepth = resolveVideoCardLiveMorphSecondaryContentAlpha(
-            transitionProgress = 0.6f,
-            depthBlurProgress = 0.45f,
+            transitionProgress = transitionProgressAtWindow20,
+            depthBlurProgress = 1f - (yieldStart + (yieldEnd - yieldStart) * 0.8f),
         )
         val withoutDepth = resolveVideoCardLiveMorphSecondaryContentAlpha(
-            transitionProgress = 0.6f,
+            transitionProgress = transitionProgressAtWindow20,
         )
-        assertTrue(withDepth < withoutDepth)
+        // transition 一路必须已经进了让位窗，否则两条 alpha 同为 1f，先后断言根本不成立。
+        assertTrue(withoutDepth < 1f, "让位窗应等于 MEDIA_RETURN 窗")
+        assertTrue(withDepth < withoutDepth, "景深更靠后应更早让位")
     }
 
     @Test
