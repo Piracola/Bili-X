@@ -270,6 +270,42 @@ class DampedDragAnimationTargetTest {
     }
 
     @Test
+    fun `glass release defers the recoil while the position is still flying`() = runTest {
+        val clock = BroadcastFrameClock()
+        withContext(clock) {
+            val owner = Job(coroutineContext[Job])
+            val animation = createAnimation(
+                CoroutineScope(coroutineContext + owner),
+                useMiuixIndicatorMotion = true,
+                dampDragReleaseScale = true,
+            )
+            animation.press()
+            repeat(90) { frame ->
+                testScheduler.runCurrent()
+                clock.sendFrame(frame * 16_000_000L)
+                testScheduler.runCurrent()
+            }
+            assertTrue(animation.scaleX > 1.05f)
+            animation.updateValue(1f)
+            // The glass release waits for the position to land before it recolls.
+            animation.release(fromDrag = true)
+            repeat(30) { frame ->
+                testScheduler.runCurrent()
+                clock.sendFrame((frame + 90) * 16_000_000L)
+                testScheduler.runCurrent()
+                // The recoil and the press reset both wait for the landing, so the pressed
+                // shape is kept while the position is still in flight.
+                assertTrue(animation.scaleX > 1.05f)
+                assertTrue(animation.pressProgress > 0.9f)
+            }
+            // The landing wait never resolves in a JVM unit test, so the owner tears the
+            // pending release down with the test.
+            owner.cancel()
+            testScheduler.runCurrent()
+        }
+    }
+
+    @Test
     fun `tap visibly enlarges before settling back`() = runTest {
         val clock = BroadcastFrameClock()
         withContext(clock) {
