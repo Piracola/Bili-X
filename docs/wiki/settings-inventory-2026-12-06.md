@@ -29,26 +29,27 @@
 
 - 「设置项总数」= 各功能域正文表格中的条目数（用户可见设置项 + 独立 store 的设置项）。
 - 「key 总数」= `SettingsManager.kt` 里 `*PreferencesKey(...)` 定义的 key 数，以及其它 store / SharedPreferences 的 key 数。key 数大于设置项数，差额是内部状态键（例如「上次清理时间」「已看过的一次性提示」），已在附录 A.1 单列。
+- **快照口径提示**：附录 A 主表以 2026-12-06 机器抽取的快照为底（B-23 返工新增的 `subtitle_auto_preference_follows_player` 已补入），与当前代码仍不同步 —— 返工分支的 `SettingsManager.kt` 里键字面量比主表多 11 个（其中 `subtitle_display_mode_preference` 是 B-23 新键，其余 10 个是旧账），待下一批补齐，本轮不并入。
 
 ## 3. 总量统计
 
 | 范围 | 数量 |
 |---|---|
-| **设置项总数（各域表格行合计）** | **563** |
+| **设置项总数（各域表格行合计）** | **560** |
 | ├ 核心必需 | 67 |
-| ├ 可选保留 | 419 |
+| ├ 可选保留 | 416 |
 | └ 冗余候选 | 62 |
 | （另：内部状态键⑦ / 待核项，未计入上表档位） | 15 |
-| SettingsManager key 总数（本附录行数） | 421 |
+| SettingsManager key 总数（本附录行数） | 420 |
 | 上游 key 总数（对照） | 477 |
-| 上游有、本项目已删除的 key | 67 |
+| 上游有、本项目已删除的 key | 70 |
 | 其它 store / SharedPreferences key | 47 |
-| 设置搜索索引中的 UI 设置 ID | 231 |
-| 首次安装默认档案里的 key | 89 |
+| 设置搜索索引中的 UI 设置 ID | 228 |
+| 首次安装默认档案里的 key | 86 |
 
 各功能域统计见 3.1；档位分布见 3.2。
 
-> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。另按 2026-12-11 协调线拍板：§3.2 冗余候选分组概览的 ②③ 两列改用「4.x 表内『档位』与『理由』两列逐行统计、每条判据各只归一次（同一条目命中多条判据时各列各计一次）」口径（② 12→11、③ 16→17；各列之和 84 与冗余候选去重总数 62 不变），4.x 各域归类清单未改动。
+> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。另按 2026-12-11 协调线拍板：§3.2 冗余候选分组概览的 ②③ 两列改用「4.x 表内『档位』与『理由』两列逐行统计、每条判据各只归一次（同一条目命中多条判据时各列各计一次）」口径（② 12→11、③ 16→17；各列之和 84 与冗余候选去重总数 62 不变），4.x 各域归类清单未改动。另按 2026-12-11 合入 main 的 B-13（`e9df7434b`）、B-14（`de15a1c7b`）、B-26（`7c6c3456f`）与死代码线（`5d0437b03`）重算：正文再整行退役 3 条已删设置项（4.3 三条）、附录 A 主表退役 2 行、A.3 补 3 个已删上游键、附录 B 退役 3 个 key（默认档案 89 → 86，与 `origin/main` 的资产文件逐键一致）；再按 B-23（`96d4cd9ba`）移除「自动启用字幕」的搜索索引锚点（A.4 共退役 4 个 ID，与 `origin/main` 索引文件抽出的 227 个锚点一致）；随后按 B-23 返工（`ce95c3a35` + `3c3e9ddb5`）恢复该设置页入口与锚点（A.4 回到 228 个 ID，与返工分支 `fix/b23-restore-preference` 抽出的 228 个锚点一致），并把新键 `subtitle_auto_preference_follows_player` 登记进附录 A 主表。
 
 ### 3.1 各功能域设置项数量与档位分布
 
@@ -56,10 +57,10 @@
 |---|---|---|---|---|
 | 4.1 外观与主题 | 5 | 50 | 2 | 57 |
 | 4.2 动画 / 动效 / 液态玻璃 | 0 | 32 | 1 | 33 |
-| 4.3 播放 / 弹幕 / 直播播放 | 31 | 166 | 14 | 211 |
+| 4.3 播放 / 弹幕 / 直播播放 | 31 | 163 | 14 | 208 |
 | 4.4 首页 / 动态 / 导航 / 底栏 / 顶栏 / 搜索 | 18 | 78 | 22 | 118 |
 | 4.5 其余杂项（通知、权限、隐私、插件、下载、更新、诊断等） | 13 | 93 | 23 | 129 |
-| **合计** | **67** | **419** | **62** | **548** |
+| **合计** | **67** | **416** | **62** | **545** |
 
 ### 3.2 冗余候选分组概览
 
@@ -358,10 +359,8 @@
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
 | 离开播放页后的方式 | `mini_player_mode` | `MiniPlayerMode.OFF` | `core/store/SettingsManager.kt:7995` | `feature/video/player/MiniPlayerManager.kt:1481/1482` 决定小窗/画中画/停止 | 上游带来 | 核心必需 | 离开播放页的总行为 |
-| 离开播放页后停止 | `stop_playback_on_exit` | false | `core/store/SettingsManager.kt:1784` | `feature/video/player/MiniPlayerManager.kt:1481/1482` 与小窗模式共同判定 | 上游带来 | 可选保留 | 与「离开播放页后的方式」语义相邻（一个选模式、一个强制停止），功能不重叠但易混淆 |
 | 后台播放 | `background_playback_enabled` | true | `core/store/SettingsManager.kt:1785` | `feature/video/player/PlayerBackgroundPlaybackSession.kt:43/194`；`feature/video/ui/overlay/PiliPlayerMenuSession.kt:200` | 上游带来 | 核心必需 | 后台/锁屏续播 |
 | 播放时暂停其他应用的声音 | `audio_focus_enabled` | true | `core/store/SettingsManager.kt:1787` | `feature/video/player/MiniPlayerManager.kt:1048` 请求音频焦点 | 上游带来 | 可选保留 | 音频焦点策略 |
-| 连续播放后返回首页 | `return_home_from_video_chain` | false | `core/store/navigation/NavigationSettingsStore.kt:94`（getter `:96`、setter `:100`） | `navigation/AppNavigation.kt:1192` 决定视频链返回目标 | 上游带来 | 可选保留 | 键在 `NavigationSettingsStore` 而非 `SettingsManager`，设置页通过 settingId `playback.return_home_from_video_chain` 暴露 |
 
 ## 4. 音频与听视频
 
@@ -419,7 +418,6 @@
 | 横屏保持 | `landscape_hold_enabled` | false | `core/store/SettingsManager.kt:7099` | `feature/bangumi/BangumiPlayerScreen.kt:304`；`feature/download/OfflineVideoPlayerScreen.kt:339`；`feature/live/LivePlayerScreen.kt:351`；`feature/video/screen/VideoDetailScreenStateHolder.kt:2172` | 上游带来 | 可选保留 | 有真实消费 |
 | 横屏适配 | `horizontal_adaptation_enabled` | `isLargeScreenOrFoldableConfiguration(context)` | `core/store/SettingsManager.kt:8979`；默认判定 `:9084-9086` | `feature/bangumi/BangumiPlayerScreen.kt:220`；`feature/video/screen/VideoDetailEntryHost.kt:81` | 上游带来 | 核心必需 | 大屏分栏布局总开关 |
 | 横屏返回先看评论 | `landscape_back_shows_comments` | false | `core/store/SettingsManager.kt:8980` | `feature/video/screen/VideoDetailScreenStateHolder.kt:1466` | 上游带来 | 可选保留 | 有真实消费 |
-| 浏览评论时收起排序栏 | `video_detail_chrome_scroll_hide_enabled` | false | `core/store/SettingsManager.kt:1804` | `feature/bangumi/ui/player/BangumiCommentPanel.kt:121`；`feature/video/screen/VideoContentSection.kt:942`；`feature/video/screen/TabletVideoLayout.kt:1427` | 上游带来 | 可选保留 | 有真实消费 |
 | 自动进入全屏 | `auto_enter_fullscreen` | false | `core/store/SettingsManager.kt:8915` | `feature/live/LivePlayerScreen.kt:374`；聚合字段 `autoEnterFullscreenEnabled` | 上游带来 | 可选保留 | 有真实消费 |
 | 自动退出全屏 | `auto_exit_fullscreen_mode`；legacy `auto_exit_fullscreen` | `ALL_PARTS`（无新值时按 legacy 默认 true 映射，`SettingsManager.kt:1028-1034`） | `core/store/SettingsManager.kt:8917`；legacy `:8916` | `feature/video/ui/section/VideoPlayerSectionPolicy.kt:986-995` 判定退出时机；`feature/video/ui/section/VideoPlayerSection.kt:6101-6190` | 上游带来 | 核心必需 | 三档粒度直接影响连播体验 |
 | 默认全屏方向 | `fullscreen_mode` | `AUTO` | `core/store/SettingsManager.kt:8981` | `feature/download/OfflineVideoPlayerScreen.kt:302`；`feature/video/screen/VideoDetailScreenStateHolder.kt:1520`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:276` | 上游带来 | 核心必需 | 有真实消费 |
@@ -497,7 +495,7 @@
 
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
-| 自动启用字幕 | `subtitle_auto_preference` | `SubtitleAutoPreference.OFF` | `core/store/SettingsManager.kt:8972` | `feature/bangumi/ui/player/BangumiPlayerFeatures.kt:72/74`；`feature/video/subtitle/PiliSubtitleTools.kt:92/131/189` | 上游带来 | 可选保留 | 有真实消费 |
+| 自动启用字幕 | `subtitle_auto_preference`；跟随标记 `subtitle_auto_preference_follows_player` | 跟随（`SubtitleAutoPreference.FOLLOW_PLAYER`）；其余 5 档 ordinal 0..4 | `core/store/SettingsManager.kt:8130-8133` | `feature/bangumi/ui/player/BangumiPlayerFeatures.kt:72`；`feature/settings/SettingsAdditionalDirectory.kt:330`；`feature/settings/screen/PlaybackSettingsScreen.kt:1691/1708`；`feature/video/screen/VideoDetailScreenStateHolder.kt:2689`；`feature/video/subtitle/PiliSubtitleTools.kt:131/191` | 上游带来（跟随标记键为本项目新增） | 可选保留 | 设置页 6 个偏好档（跟随 / 关闭 / 开启 / 非 AI / 自动 / 仅中文）：跟随档按玩家在播放器里最后选的字幕模式起、没选过就关闭，显式档压过记忆值；存量用户只有「从没存过档位」才按跟随处理，显式存过档位的保持原语义；B-23 先整项下线（`96d4cd9ba`）、后按用户答复返工恢复（`ce95c3a35` + `3c3e9ddb5`），见 §18.5 |
 | 字幕样式 · 字体大小 | `subtitle_tools_inline_scale` | 1f（coerce 0.5..2.5） | `feature/video/subtitle/SubtitleToolsStore.kt:14` | `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:135`；`feature/video/subtitle/PiliSubtitleTools.kt:486/531` | 上游带来 | 可选保留 | 面板可读写，渲染侧消费 |
 | 字幕样式 · 全屏字体大小 | `subtitle_tools_fullscreen_scale` | 1.5f（coerce 0.5..2.5） | `feature/video/subtitle/SubtitleToolsStore.kt:15` | `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:138` | 上游带来 | 可选保留 | 同上 |
 | 字幕样式 · 字体粗细 | `subtitle_tools_weight` | 6（coerce 1..9） | `feature/video/subtitle/SubtitleToolsStore.kt:16` | `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:141` | 上游带来 | 可选保留 | 同上 |
@@ -687,11 +685,29 @@
 
 B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录项已下线（`082ee51e7`），入口迁到播放器弹幕面板，存储键 `danmaku_block_attention_commands` 仍在代码里（`SettingsManager.kt:5066` 键定义、`:5366` 读取、`:5865` 写入）。
 
+### 18.4 2026-12-11 随 B-13 / B-14 / B-26 与死代码线下线的条目
+
+下列三条的**设置页入口与存储键**都已从代码里删除（不是只下线入口）：开关下线后行为改为固定，正文对应行已整行退役，附录 A 主表、A.3、A.4 与附录 B 的对应登记同步改写。
+
+| 原条目 | 存储键 | 设置页入口 | 存储键现状 | 删除提交 | 原档位 |
+|---|---|---|---|---|---|
+| 离开播放页后停止 | `stop_playback_on_exit` | 已下线（入口与目录项一并移除）；行为改为固定「离开播放页即停止播放」，小窗模式与画中画豁免 | 键已从代码删除；存量设备上的旧值不再被读取 | de15a1c7b（B-14，合并提交） | 可选保留 |
+| 浏览评论时收起排序栏 | `video_detail_chrome_scroll_hide_enabled` | 已下线（入口与目录项一并移除）；行为固定为恒开（下滑收起 / 上滑展开 + 渐隐渐显） | 键已从代码删除；存量设备上的旧值不再被读取 | 7c6c3456f（B-26） | 可选保留 |
+| 连续播放后返回首页 | `return_home_from_video_chain` | 已下线（入口与目录项一并移除）；回首页改由视频页左上角主页图标承担 | 键已从代码删除（`NavigationSettingsStore` 里的同名键也没了）；存量设备上的旧值不再被读取 | e9df7434b（B-13） | 可选保留 |
+
+另有一项 `video_transition_mode`（死代码线 `5d0437b03` 从默认档案里删掉）：它从来不是设置项、全仓代码零命中，只在默认档案里出现过，因此本轮只从附录 B 原文里移除，不进 A.3（它不是上游键）。
+
+### 18.5 2026-12-11 随 B-23 下线后又返工恢复的条目
+
+「自动启用字幕」**不算退役，但口径变过两次**：B-23（`96d4cd9ba`）先把设置页入口与搜索索引锚点下线，存储键只作只读回退；随后按用户 2026-12-11 22:08 的答复返工（`ce95c3a35` + `3c3e9ddb5`）恢复该行 —— 档位扩到 6 档、默认值改成「跟随播放器」，新增布尔键 `subtitle_auto_preference_follows_player`（`SettingsManager.kt:8132` 键定义、`:8708` 写入），A.4 的 `playback.subtitle_auto_preference` 锚点随之恢复。本节按返工后的口径记录；返工分支 `fix/b23-restore-preference`（tip `3c3e9ddb5`）合入 main 后即为准。
+
+该新键（`subtitle_display_mode_preference`）在附录 A 主表与正文尚无登记，属另一批（新增键入库）待补，本轮不并入。
+
 ## 小结
 
-**本域总数**：220 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明；另有 24 条已随代码下线，见 §18）。设置页共 146 个 `SettingsItemAnchor`（**2026-12-06 快照口径，取数方法未能复现，batch1 后未改写此数**），按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项的设置页入口已下线、入口迁到播放器弹幕面板，仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
+**本域总数**：217 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明；另有 27 条已随代码下线，见 §18）。设置页共 146 个 `SettingsItemAnchor`（**2026-12-06 快照口径，取数方法未能复现，batch1 后未改写此数**），按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项的设置页入口已下线、入口迁到播放器弹幕面板，仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
 
-**按档位统计**：核心必需 31；可选保留 166；冗余候选 14；状态型内部键（⑦）7；待核 2。
+**按档位统计**：核心必需 31；可选保留 163；冗余候选 14；状态型内部键（⑦）7；待核 2。
 
 **冗余候选按理由归类**：
 - ①默认值恒定、缺少写入方（2 条）：`long_press_speed_hint_close_enabled`、`seek_fast_enabled`。
@@ -1170,7 +1186,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 
 - 数据源：`app/src/main/java/com/android/bilix/app/core/store/SettingsManager.kt`（解析 `*PreferencesKey(...)` 定义、`it[KEY] ?: 默认值` 与 `readXxx(KEY, 默认值)` 调用）
 - 上游对照：`git show 731b76b40:app/src/main/java/com/android/purebilibili/core/store/SettingsManager.kt`（上游尖端即 merge-base）
-- 本地 key 总数：**421**（本附录行数），上游 key 总数：**477**
+- 本地 key 总数：**420**（本附录行数），上游 key 总数：**477**（按本文档 §3 的「上游 key 477」口径：本地 = 上游 477 − A.3 的 58 个已删 SM 键 + 本项目新增并已入表的 1 个；主表与当前代码的 11 个键缺口见 §2.3）
 - 「访问器」= 该 key 实际被读取的 SettingsManager 成员；「外部引用数」= 该成员在 SettingsManager 之外的被引用次数（近似值，用于快速定位「只写不读」）。
 - 本附录为机器抽取，访问器归属与引用计数是近似值；**逐项的名称、默认值、使用点、来源与档位以正文各功能域表格为准**（那些由子代理逐行读过代码确认）。
 - 说明：`last_playback_speed` / `KEY_LAST_PLAYBACK_SPEED` 在本附录与 A.1 里都记成「外部零引用」，因为机器抽取只认 `SettingsManager.kt` 里的这个常量（它确实无外部引用）；实际读写走 `PlayerSettingsStore` 的 `keyLastPlaybackSpeed`，详见 §18.3 —— 两条记录指向同一功能的两个层面，不冲突。
@@ -1403,7 +1419,6 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | `comment_hide_search_keywords` | KEY_COMMENT_HIDE_SEARCH_KEYWORDS | boolean | true | core/store/SettingsManager.kt:1770 | getCommentDisplaySettings | 2 | MainActivity.kt:1475；feature/video/VideoActivity.kt:264 | 上游带来 |
 | `sub_reply_threaded_enabled` | KEY_SUB_REPLY_THREADED_ENABLED | boolean | false | core/store/SettingsManager.kt:1776 | getSubReplyThreadedEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:141；feature/settings/screen/PlaybackSettingsScreen.kt:1965；feature/video/ui/components/SubReplyDetailComponents.kt:516 | 上游带来 |
 | `sub_reply_loaded_count_enabled` | KEY_SUB_REPLY_LOADED_COUNT_ENABLED | boolean | false | core/store/SettingsManager.kt:1777 | getSubReplyLoadedCountEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:147；feature/settings/screen/PlaybackSettingsScreen.kt:1967；feature/video/ui/components/SubReplyDetailComponents.kt:514 | 上游带来 |
-| `stop_playback_on_exit` | KEY_STOP_PLAYBACK_ON_EXIT | boolean | false | core/store/SettingsManager.kt:1784 | getStopPlaybackOnExit | 2 | feature/settings/PlaybackSettingDirectory.kt:59；feature/settings/share/SettingsShareService.kt:95 | 上游带来 |
 | `background_playback_enabled` | KEY_BACKGROUND_PLAYBACK_ENABLED | boolean | true | core/store/SettingsManager.kt:1785 | getBackgroundPlaybackEnabled | 6 | feature/live/LivePlayerScreen.kt:371；feature/settings/PlaybackSettingDirectory.kt:60；feature/settings/SettingsSceneRecipesSection.kt:219 | 上游带来 |
 | `super_island_media_share_enabled` | KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED | boolean | true | core/store/SettingsManager.kt:1786 | getSuperIslandMediaShareEnabled | 3 | feature/audio/player/SystemMediaPreferences.kt:61；feature/settings/PlaybackSettingDirectory.kt:62；feature/video/player/MiniPlayerManager.kt:4270 | 上游带来 |
 | `audio_focus_enabled` | KEY_AUDIO_FOCUS_ENABLED | boolean | true | core/store/SettingsManager.kt:1787 | getAudioFocusEnabled | 1 | feature/settings/PlaybackSettingDirectory.kt:61 | 上游带来 |
@@ -1417,7 +1432,6 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | `video_argue_msg_shown` | KEY_VIDEO_ARGUE_MSG_SHOWN | boolean | true | core/store/SettingsManager.kt:1801 | getVideoArgueMsgShown | 4 | feature/settings/PlaybackSettingDirectory.kt:111；feature/settings/screen/PlaybackSettingsScreen.kt:1945 | 上游带来 |
 | `video_tag_size_preset` | KEY_VIDEO_TAG_SIZE_PRESET | int | AppTagChipSize.STANDARD.value | core/store/SettingsManager.kt:1802 | getVideoTagSizePreset | 3 | feature/settings/SettingsAdditionalDirectory.kt:349；feature/settings/screen/PlaybackSettingsScreen.kt:2428；feature/video/ui/section/VideoInfoSection.kt:1079 | 上游带来 |
 | `video_detail_bgm_visible` | KEY_VIDEO_DETAIL_BGM_VISIBLE | boolean | true | core/store/SettingsManager.kt:1803 | getVideoDetailBgmVisible | 4 | feature/settings/PlaybackSettingDirectory.kt:117；feature/settings/screen/PlaybackSettingsScreen.kt:1937；feature/video/ui/section/VideoInfoSection.kt:546 | 上游带来 |
-| `video_detail_chrome_scroll_hide_enabled` | KEY_VIDEO_DETAIL_CHROME_SCROLL_HIDE_ENABLED | boolean | false | core/store/SettingsManager.kt:1804 | getVideoDetailChromeScrollHideEnabled | 5 | feature/bangumi/ui/player/BangumiCommentPanel.kt:121；feature/settings/PlaybackSettingDirectory.kt:155；feature/settings/screen/PlaybackSettingsScreen.kt:3209 | 上游带来 |
 | `click_to_play` | KEY_CLICK_TO_PLAY | boolean | true | core/store/SettingsManager.kt:2147 | getClickToPlay | 7 | feature/download/OfflineVideoPlayerScreen.kt:1197；feature/settings/PlaybackSettingDirectory.kt:89；feature/settings/screen/PlaybackSettingsScreen.kt:1987 | 上游带来 |
 | `resume_playback_prompt_enabled` | KEY_RESUME_PLAYBACK_PROMPT_ENABLED | boolean | true | core/store/SettingsManager.kt:2148 | getResumePlaybackPromptEnabled | 3 | feature/settings/PlaybackSettingDirectory.kt:90；feature/settings/screen/PlaybackSettingsScreen.kt:1915；feature/settings/share/SettingsShareService.kt:92 | 上游带来 |
 | `resilient_video_buffer` | KEY_RESILIENT_VIDEO_BUFFER | boolean | false | core/store/SettingsManager.kt:2237 | getResilientVideoBuffer | 2 | feature/settings/PlaybackSettingDirectory.kt:85；feature/settings/screen/PlaybackSettingsScreen.kt:1521 | 上游带来 |
@@ -1566,7 +1580,8 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | `show_profile_edit_button` | KEY_SHOW_PROFILE_EDIT_BUTTON | boolean | true | core/store/SettingsManager.kt:8958 | getShowProfileEditButton | 3 | feature/profile/ProfileScreen.kt:1485；feature/settings/SettingsAdditionalDirectory.kt:134；feature/settings/screen/AppearanceSettingsScreen.kt:545 | 上游带来 |
 | `comment_collapsed_reply_preview_limit` | KEY_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT | int | - | core/store/SettingsManager.kt:8959 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `playback_cdn_preference` | KEY_PLAYBACK_CDN_PREFERENCE | string | - | core/store/SettingsManager.kt:8965 | - | 0 | （无外部调用） | 上游带来 |
-| `subtitle_auto_preference` | KEY_SUBTITLE_AUTO_PREFERENCE | int | SubtitleAutoPreference.OFF.ordinal | core/store/SettingsManager.kt:8972 | raw | 0 | （无外部调用） | 上游带来 |
+| `subtitle_auto_preference` | KEY_SUBTITLE_AUTO_PREFERENCE | int | 无（键不存在 = 用户没表态过，默认按跟随处理）；显式档 ordinal 0..4 | core/store/SettingsManager.kt:8130 | getSubtitleAutoPreference / setSubtitleAutoPreference | 6 | feature/bangumi/ui/player/BangumiPlayerFeatures.kt:72；feature/settings/SettingsAdditionalDirectory.kt:330；feature/settings/screen/PlaybackSettingsScreen.kt:1708；feature/video/screen/VideoDetailScreenStateHolder.kt:2689；feature/video/subtitle/PiliSubtitleTools.kt:131/191 | 上游带来 |
+| `subtitle_auto_preference_follows_player` | KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS | boolean | 无（键不存在 = 用户没表态过，默认按跟随处理） | core/store/SettingsManager.kt:8132 | getSubtitleAutoPreference / setSubtitleAutoPreference | 0 | （无外部调用；只在上面两个成员里读写） | 本项目新增 |
 | `chapter_display_mode` | KEY_CHAPTER_DISPLAY_MODE | int | ChapterDisplayMode.WITH_CONTROLS.value | core/store/SettingsManager.kt:8973 | getPlayerOverlaySettings | 3 | feature/download/OfflineVideoPlayerScreen.kt:346；feature/video/ui/overlay/VideoPlayerOverlay.kt:1118 | 上游带来 |
 | `bottom_progress_behavior` | KEY_BOTTOM_PROGRESS_BEHAVIOR | int | BottomProgressBehavior.ALWAYS_HIDE.value | core/store/SettingsManager.kt:8974 | getPlayerOverlaySettings | 3 | feature/download/OfflineVideoPlayerScreen.kt:346；feature/video/ui/overlay/VideoPlayerOverlay.kt:1118 | 上游带来 |
 | `progress_peak_danmaku_enabled` | KEY_PROGRESS_PEAK_DANMAKU_ENABLED | boolean | false | core/store/SettingsManager.kt:8975 | getProgressPeakDanmakuEnabled | 6 | feature/settings/PlaybackSettingDirectory.kt:191；feature/settings/screen/PlaybackSettingsScreen.kt:4226；feature/video/screen/VideoDetailScreenStateHolder.kt:1691 | 上游带来 |
@@ -1743,7 +1758,6 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | `end_screen_next_countdown_enabled` | KEY_END_SCREEN_NEXT_COUNTDOWN_ENABLED | - | legacyFlags | - | - | 0 | 0 |
 | `comment_collapsed_reply_preview_limit` | KEY_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT | - | shareableSettingDefinitions | - | - | 0 | 0 |
 | `playback_cdn_preference` | KEY_PLAYBACK_CDN_PREFERENCE | - | - | setPlaybackCdnPreference | feature/settings/screen/PlaybackSettingsScreen.kt:1561 | 0 | 1 |
-| `subtitle_auto_preference` | KEY_SUBTITLE_AUTO_PREFERENCE | SubtitleAutoPreference.OFF.ordinal | raw | setSubtitleAutoPreference | feature/settings/screen/PlaybackSettingsScreen.kt:2257 | 0 | 1 |
 | `tablet_use_sidebar` | KEY_TABLET_NAVIGATION_MODE | defaultTabletUseSidebar | savedVisibility | - | - | 0 | 0 |
 | `video_companion_enabled` | KEY_VIDEO_COMPANION_ENABLED | - | shareableSettingDefinitions | - | - | 0 | 0 |
 | `sidebar_expanded` | KEY_SIDEBAR_EXPANDED | true | savedVisibility | - | - | 0 | 0 |
@@ -1755,7 +1769,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | `hide_cache_button` | KEY_HIDE_CACHE_BUTTON | false | getHideCacheButton | setHideCacheButton | - | 0 | 0 |
 | `dynamic_page_layout_direction` | KEY_DYNAMIC_PAGE_LAYOUT_DIRECTION | 0 | getDynamicLayoutDirection | setDynamicLayoutDirection | - | 0 | 0 |
 
-共 151 个 key 外部零读取；其中「外部写入引用数 > 0 但读取为 0」（写了但没人读）共 65 个；「读写都找不到」共 86 个。
+共 150 个 key 外部零读取；其中「外部写入引用数 > 0 但读取为 0」（写了但没人读）共 64 个；「读写都找不到」共 86 个。
 
 ## A.2 其它 store / SharedPreferences 的 key
 
@@ -1809,7 +1823,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | app/src/main/java/com/android/bilix/app/feature/video/danmaku/DanmakuManager.kt | 2578 | SharedPreferences | `playback_notices` |
 | app/src/main/java/com/android/bilix/app/feature/video/ui/components/PlaybackHttp3Notice.kt | 50 | SharedPreferences | `playback_notices` |
 
-## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考；共 67 个，其中 SettingsManager 键 56 个、store 键 11 个）
+## A.3 上游有、本项目已删除的 key（历史删减痕迹，可作为回退参考；共 70 个，其中 SettingsManager 键 58 个、store 键 12 个）
 
 - `liquid_controls_use_theme_color`
 - `liquid_glass_advanced_preset`
@@ -1878,11 +1892,14 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 - `progress_relative_drag_enabled`（2026-12-11 随 3c7389d4f / `c096b44a3` 删除）
 - `remember_last_playback_speed`（2026-12-11 随 3c7389d4f / `3808cedf2` 删除；SettingsManager 键）
 - `remember_last_playback_speed`（2026-12-11 随 3c7389d4f / `3808cedf2` 删除；PlayerSettingsStore 键，同名另计）
+- `stop_playback_on_exit`（2026-12-11 随 B-14 / `de15a1c7b` 删除；SettingsManager 键）
+- `video_detail_chrome_scroll_hide_enabled`（2026-12-11 随 B-26 / `7c6c3456f` 删除；SettingsManager 键）
+- `return_home_from_video_chain`（2026-12-11 随 B-13 / `e9df7434b` 删除；NavigationSettingsStore 键）
 
-## A.4 设置搜索索引里的 UI 设置 ID（231 个）
+## A.4 设置搜索索引里的 UI 设置 ID（228 个）
 
-animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_navigation_settings.settings_container_morph_enabled, animation.back_exit_direction, animation.back_preview_progress, animation.blur_intensity, animation.bottom_bar_blur_enabled, animation.card_transition_enabled, animation.external_drag_share_enabled, animation.foldable_unfold_effect_enabled, animation.foldable_unfold_effect_intensity, animation.foldable_unfold_effect_mode, animation.full_screen_swipe_back_enabled, animation.global_drag_feedback_enabled, animation.global_text_tap_copy_enabled, animation.haptic_feedback_enabled, animation.header_blur_enabled, animation.page_transition_style, animation.predictive_back_enabled, animation.progressive_top_blur_enabled, animation.progressive_top_fade_enabled, animation.skeleton_breathing_enabled, animation.ui_entrance_animation_enabled, animation.video_transition_realtime_blur_enabled, appearance.app_font_size_preset, appearance.app_font_weight_preset, appearance.app_icon_style, appearance.app_ui_scale_preset, appearance.back_to_top_button_enabled, appearance.common_list_header_collapse_mode, appearance.compact_video_stats_on_cover, appearance.dark_theme_schedule, appearance.effective_liquid_glass_enabled, appearance.full_video_card_content_visible, appearance.grid_column_count, appearance.home_card_dynamic_tint_enabled, appearance.home_card_frosted_glass_enabled, appearance.home_duration_style, appearance.home_feed_card_style, appearance.home_feed_card_width_preset, appearance.home_hero_carousel_autoplay_enabled, appearance.home_hero_carousel_enabled, appearance.home_publish_time_visible, appearance.home_refresh_count, appearance.home_refresh_tip_visible, appearance.home_refresh_undo_visible, appearance.home_up_avatars_visible, appearance.home_up_badges_visible, appearance.home_wallpaper_effect_mode, appearance.home_wallpaper_effect_scope, appearance.is_header_collapse_enabled, appearance.is_splash_enabled, appearance.md3_color_source, appearance.pinch_to_change_grid_columns_enabled, appearance.refresh_locator_button_visible, appearance.refresh_locator_duration, appearance.show_online_count, appearance.show_pgc_timeline, appearance.show_profile_edit_button, appearance.single_choice_presentation, appearance.splash_icon_animation_enabled, appearance.splash_random_enabled, appearance.theme_role_overrides.enabled, appearance.theme_switch_transition_style, appearance.video_card_long_press_action_enabled, appearance.video_card_open_up_space, content.focus_viewing_hide_stats, custom_push.mode, diagnostics.analytics_enabled, diagnostics.crash_tracking_enabled, diagnostics.enhanced_diagnostic_logging_enabled, diagnostics.foldable_unfold_diagnostics, gamepad.auto_hide_cursor, gamepad.auto_swap_switch, gamepad.enabled, gamepad.hide_bottom_key_hints, gamepad.hover_highlight, gamepad.invert_scroll, gamepad.player_shortcuts, gamepad.swap_confirm_back, help.auto_check_update_enabled, help.easter_egg_enabled, help.github_mirror_enabled, home.dynamic_comment_preview_visible, home.dynamic_image_preview_text_visible, home.dynamic_top_bar_collapse_on_scroll, home.dynamic_up_list_visible, home.incremental_timeline_refresh_enabled, navigation.bottom_bar_scroll_compact_enabled, navigation.bottom_bar_search_enabled, navigation.bottom_bar_search_inside_dock, navigation.bottom_bar_search_open_panel_enabled, navigation.hide_top_tabs, navigation.home_avatar_drawer, navigation.home_top_tab_swipe_drawer, navigation.is_bottom_bar_floating, navigation.keep_home_top_search, navigation.linked_dock_merge_on_scroll_enabled, navigation.list_scoped_search_enabled, navigation.navigation_icon_cross_scale_enabled, navigation.partition_side_rail_position, navigation.phone_dock_placement, navigation.sidebar_account_switcher_enabled, navigation.startup_bottom_tab_id, navigation.tablet_sidebar_placement, navigation.tablet_use_sidebar, navigation.video_companion_enabled, navigation.visibility_mode, notification.custom_push, notification.enabled, notification.foreground_toast_enabled, notification.mode, notification.notify_at_me, notification.notify_dynamic_updates, notification.notify_likes, notification.notify_live_alerts, notification.notify_private_messages, notification.notify_replies, notification.notify_system_notices, notification.resident_enabled, playback.app_gesture_screenshot_enabled, playback.app_screenshot_capture_mode, playback.app_screenshot_gesture_mode, playback.app_screenshot_watermark_enabled, playback.audio_focus_enabled, playback.audio_mode_auto_pip_enabled, playback.auto_enter_fullscreen, playback.auto_exit_fullscreen_mode, playback.auto_highest_quality_enabled, playback.auto_rotate_enabled, playback.auto_skip_op_ed, playback.background_playback_enabled, playback.bottom_progress_behavior, playback.center_swipe_to_fullscreen_enabled, playback.chapter_display_mode, playback.click_to_play_enabled, playback.comment_collapsed_reply_preview_limit, playback.comment_fraud_detection_enabled, playback.comment_hide_search_keywords, playback.comment_ip_location_enabled, playback.comment_member_decorations_enabled, playback.comment_sex_enabled, playback.completion_keepsake_prompt_enabled, playback.data_saver_mode, playback.default_audio_quality, playback.detailed_comment_time_enabled, playback.direct_portrait_story_entry, playback.directed_traffic_enabled, playback.double_tap_jump_ahead_enabled, playback.double_tap_like, playback.external_playlist_auto_continue_enabled, playback.favorite_quick_save_default_folder, playback.fullscreen_action_counts, playback.fullscreen_aspect_ratio, playback.fullscreen_gesture_reverse, playback.fullscreen_mode, playback.fullscreen_swipe_seek_enabled, playback.fullscreen_swipe_up_more_enabled, playback.global_screenshot_share_overlay_enabled, playback.home_settings.low_quality_home_cover_in_data_saver, playback.horizontal_adaptation_enabled, playback.hw_decode, playback.immersive_video_page_status_bar, playback.landscape_back_shows_comments, playback.landscape_hold_enabled, playback.launch_to_portrait_feed_on_startup, playback.long_press_speed_slide_adjust_enabled, playback.loudness_normalization_enabled, playback.mini_player_mode, playback.mobile_quality, playback.music_lyrics_ui_style, playback.music_player_ui_style, playback.music_theme_color_mode, playback.next_watch_hint_enabled, playback.pinch_zoom_snap_and_badge_enabled, playback.playback_cdn_preference, playback.playback_completion_behavior, playback.player_control_visibility.compact_player_chrome, playback.player_control_visibility.show_cast_button, playback.player_control_visibility.show_follow_button, playback.portrait_only_vertical_recommendations, playback.portrait_player_collapse_mode, playback.portrait_swipe_down_minimize_enabled, playback.portrait_swipe_to_fullscreen_enabled, playback.progress_fine_scrubbing_enabled, playback.progress_snap_and_origin_cancel_enabled, playback.resilient_video_buffer, playback.resume_playback_prompt_enabled, playback.return_home_from_video_chain, playback.set_system_brightness_enabled, playback.show_center_playback_button, playback.show_continue_part_notice, playback.show_detail_related_videos, playback.show_fullscreen_action_items, playback.show_fullscreen_battery_level, playback.show_fullscreen_lock_button, playback.show_fullscreen_screenshot_button, playback.show_fullscreen_time, playback.show_online_count, playback.show_video_detail_comment_count, playback.sleep_timer_fade_duration_sec, playback.sleep_timer_fade_out_enabled, playback.slide_volume_brightness_enabled, playback.space_collection_continue_to_uploads_enabled, playback.stop_playback_on_exit, playback.sub_reply_loaded_count_enabled, playback.subtitle_auto_preference, playback.super_island_media_share_enabled, playback.swipe_seek_seconds, playback.tablet_comment_panel_width_preset, playback.tablet_secondary_danmaku_actions_enabled, playback.tablet_secondary_default_tab, playback.two_finger_chapter_skip_enabled, playback.video_ai_summary_entry_enabled, playback.video_argue_msg_shown, playback.video_codec_preference, playback.video_detail_bgm_visible, playback.video_detail_chrome_scroll_hide_enabled, playback.video_info_default_expanded, playback.video_note_default_collapsed, playback.video_note_enabled, playback.video_second_codec_preference, playback.video_tag_size_preset, playback.weak_network_degrade_prompt_enabled, playback.wifi_quality, privacy.link_preview_enabled, privacy.privacy_content_authentication_enabled, privacy.privacy_mode_enabled, privacy.search_discover_control, privacy.search_history_control, privacy.search_hot_control, privacy.search_suggestions_enabled
-**口径**：本段 = 现行设置搜索索引里**以字符串字面量出现**的锚点（18 个索引产出文件里 `SettingsItemAnchor(` / `PlaybackSettingItem(` / `SettingItem(` 的首个字符串字面量去重），共 **231** 个 = 224 个两段形态（域.键）+ 7 个多段形态（域.子.键）。另有 32 个以常量引用的搜索索引 ID（如 `playback.sub_reply_threaded_enabled`、`content.hide_ai_replies`）不属本口径，未计入本段。
+animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_navigation_settings.settings_container_morph_enabled, animation.back_exit_direction, animation.back_preview_progress, animation.blur_intensity, animation.bottom_bar_blur_enabled, animation.card_transition_enabled, animation.external_drag_share_enabled, animation.foldable_unfold_effect_enabled, animation.foldable_unfold_effect_intensity, animation.foldable_unfold_effect_mode, animation.full_screen_swipe_back_enabled, animation.global_drag_feedback_enabled, animation.global_text_tap_copy_enabled, animation.haptic_feedback_enabled, animation.header_blur_enabled, animation.page_transition_style, animation.predictive_back_enabled, animation.progressive_top_blur_enabled, animation.progressive_top_fade_enabled, animation.skeleton_breathing_enabled, animation.ui_entrance_animation_enabled, animation.video_transition_realtime_blur_enabled, appearance.app_font_size_preset, appearance.app_font_weight_preset, appearance.app_icon_style, appearance.app_ui_scale_preset, appearance.back_to_top_button_enabled, appearance.common_list_header_collapse_mode, appearance.compact_video_stats_on_cover, appearance.dark_theme_schedule, appearance.effective_liquid_glass_enabled, appearance.full_video_card_content_visible, appearance.grid_column_count, appearance.home_card_dynamic_tint_enabled, appearance.home_card_frosted_glass_enabled, appearance.home_duration_style, appearance.home_feed_card_style, appearance.home_feed_card_width_preset, appearance.home_hero_carousel_autoplay_enabled, appearance.home_hero_carousel_enabled, appearance.home_publish_time_visible, appearance.home_refresh_count, appearance.home_refresh_tip_visible, appearance.home_refresh_undo_visible, appearance.home_up_avatars_visible, appearance.home_up_badges_visible, appearance.home_wallpaper_effect_mode, appearance.home_wallpaper_effect_scope, appearance.is_header_collapse_enabled, appearance.is_splash_enabled, appearance.md3_color_source, appearance.pinch_to_change_grid_columns_enabled, appearance.refresh_locator_button_visible, appearance.refresh_locator_duration, appearance.show_online_count, appearance.show_pgc_timeline, appearance.show_profile_edit_button, appearance.single_choice_presentation, appearance.splash_icon_animation_enabled, appearance.splash_random_enabled, appearance.theme_role_overrides.enabled, appearance.theme_switch_transition_style, appearance.video_card_long_press_action_enabled, appearance.video_card_open_up_space, content.focus_viewing_hide_stats, custom_push.mode, diagnostics.analytics_enabled, diagnostics.crash_tracking_enabled, diagnostics.enhanced_diagnostic_logging_enabled, diagnostics.foldable_unfold_diagnostics, gamepad.auto_hide_cursor, gamepad.auto_swap_switch, gamepad.enabled, gamepad.hide_bottom_key_hints, gamepad.hover_highlight, gamepad.invert_scroll, gamepad.player_shortcuts, gamepad.swap_confirm_back, help.auto_check_update_enabled, help.easter_egg_enabled, help.github_mirror_enabled, home.dynamic_comment_preview_visible, home.dynamic_image_preview_text_visible, home.dynamic_top_bar_collapse_on_scroll, home.dynamic_up_list_visible, home.incremental_timeline_refresh_enabled, navigation.bottom_bar_scroll_compact_enabled, navigation.bottom_bar_search_enabled, navigation.bottom_bar_search_inside_dock, navigation.bottom_bar_search_open_panel_enabled, navigation.hide_top_tabs, navigation.home_avatar_drawer, navigation.home_top_tab_swipe_drawer, navigation.is_bottom_bar_floating, navigation.keep_home_top_search, navigation.linked_dock_merge_on_scroll_enabled, navigation.list_scoped_search_enabled, navigation.navigation_icon_cross_scale_enabled, navigation.partition_side_rail_position, navigation.phone_dock_placement, navigation.sidebar_account_switcher_enabled, navigation.startup_bottom_tab_id, navigation.tablet_sidebar_placement, navigation.tablet_use_sidebar, navigation.video_companion_enabled, navigation.visibility_mode, notification.custom_push, notification.enabled, notification.foreground_toast_enabled, notification.mode, notification.notify_at_me, notification.notify_dynamic_updates, notification.notify_likes, notification.notify_live_alerts, notification.notify_private_messages, notification.notify_replies, notification.notify_system_notices, notification.resident_enabled, playback.app_gesture_screenshot_enabled, playback.app_screenshot_capture_mode, playback.app_screenshot_gesture_mode, playback.app_screenshot_watermark_enabled, playback.audio_focus_enabled, playback.audio_mode_auto_pip_enabled, playback.auto_enter_fullscreen, playback.auto_exit_fullscreen_mode, playback.auto_highest_quality_enabled, playback.auto_rotate_enabled, playback.auto_skip_op_ed, playback.background_playback_enabled, playback.bottom_progress_behavior, playback.center_swipe_to_fullscreen_enabled, playback.chapter_display_mode, playback.click_to_play_enabled, playback.comment_collapsed_reply_preview_limit, playback.comment_fraud_detection_enabled, playback.comment_hide_search_keywords, playback.comment_ip_location_enabled, playback.comment_member_decorations_enabled, playback.comment_sex_enabled, playback.completion_keepsake_prompt_enabled, playback.data_saver_mode, playback.default_audio_quality, playback.detailed_comment_time_enabled, playback.direct_portrait_story_entry, playback.directed_traffic_enabled, playback.double_tap_jump_ahead_enabled, playback.double_tap_like, playback.external_playlist_auto_continue_enabled, playback.favorite_quick_save_default_folder, playback.fullscreen_action_counts, playback.fullscreen_aspect_ratio, playback.fullscreen_gesture_reverse, playback.fullscreen_mode, playback.fullscreen_swipe_seek_enabled, playback.fullscreen_swipe_up_more_enabled, playback.global_screenshot_share_overlay_enabled, playback.home_settings.low_quality_home_cover_in_data_saver, playback.horizontal_adaptation_enabled, playback.hw_decode, playback.immersive_video_page_status_bar, playback.landscape_back_shows_comments, playback.landscape_hold_enabled, playback.launch_to_portrait_feed_on_startup, playback.long_press_speed_slide_adjust_enabled, playback.loudness_normalization_enabled, playback.mini_player_mode, playback.mobile_quality, playback.music_lyrics_ui_style, playback.music_player_ui_style, playback.music_theme_color_mode, playback.next_watch_hint_enabled, playback.pinch_zoom_snap_and_badge_enabled, playback.playback_cdn_preference, playback.playback_completion_behavior, playback.player_control_visibility.compact_player_chrome, playback.player_control_visibility.show_cast_button, playback.player_control_visibility.show_follow_button, playback.portrait_only_vertical_recommendations, playback.portrait_player_collapse_mode, playback.portrait_swipe_down_minimize_enabled, playback.portrait_swipe_to_fullscreen_enabled, playback.progress_fine_scrubbing_enabled, playback.progress_snap_and_origin_cancel_enabled, playback.resilient_video_buffer, playback.resume_playback_prompt_enabled, playback.set_system_brightness_enabled, playback.show_center_playback_button, playback.show_continue_part_notice, playback.show_detail_related_videos, playback.show_fullscreen_action_items, playback.show_fullscreen_battery_level, playback.show_fullscreen_lock_button, playback.show_fullscreen_screenshot_button, playback.show_fullscreen_time, playback.show_online_count, playback.show_video_detail_comment_count, playback.sleep_timer_fade_duration_sec, playback.sleep_timer_fade_out_enabled, playback.slide_volume_brightness_enabled, playback.space_collection_continue_to_uploads_enabled, playback.sub_reply_loaded_count_enabled, playback.subtitle_auto_preference, playback.super_island_media_share_enabled, playback.swipe_seek_seconds, playback.tablet_comment_panel_width_preset, playback.tablet_secondary_danmaku_actions_enabled, playback.tablet_secondary_default_tab, playback.two_finger_chapter_skip_enabled, playback.video_ai_summary_entry_enabled, playback.video_argue_msg_shown, playback.video_codec_preference, playback.video_detail_bgm_visible, playback.video_info_default_expanded, playback.video_note_default_collapsed, playback.video_note_enabled, playback.video_second_codec_preference, playback.video_tag_size_preset, playback.weak_network_degrade_prompt_enabled, playback.wifi_quality, privacy.link_preview_enabled, privacy.privacy_content_authentication_enabled, privacy.privacy_mode_enabled, privacy.search_discover_control, privacy.search_history_control, privacy.search_hot_control, privacy.search_suggestions_enabled
+**口径**：本段 = 现行设置搜索索引里**以字符串字面量出现**的锚点（18 个索引产出文件里 `SettingsItemAnchor(` / `PlaybackSettingItem(` / `SettingItem(` 的首个字符串字面量去重；只计 ID 形态，即域.键 / 域.子.键），共 **228** 个 = 221 个两段形态（域.键）+ 7 个多段形态（域.子.键）。另有 32 个以常量引用的搜索索引 ID（如 `playback.sub_reply_threaded_enabled`、`content.hide_ai_replies`）不属本口径，未计入本段。
 
 **多段形态 ID（7 个）与 4.x 归属**：
 
@@ -1896,7 +1913,7 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 | `playback.player_control_visibility.show_cast_button` | 4.3 §8「显示投屏按钮」（存储键 `show_player_cast_button`） |
 | `playback.player_control_visibility.show_follow_button` | 4.3 §8「显示关注按钮」（存储键 `show_video_follow_button`） |
 
-7 个多段 ID 全部是 4.x 某条目的子键/复合项，没有只出现在索引、4.x 正文查不到的条目；A.4 的 224 个两段形态 ID 与这 7 个合起来 = 231，是字面量口径下的全部锚点；含常量引用的口径另有 32 个未计入（合计 263）。
+7 个多段 ID 全部是 4.x 某条目的子键/复合项，没有只出现在索引、4.x 正文查不到的条目；A.4 的 221 个两段形态 ID 与这 7 个合起来 = 228，是字面量口径下的全部锚点；含常量引用的口径另有 32 个未计入（合计 260）。
 
 ## 6. 附录 B：首次安装默认档案（default_settings_profile.json）原文
 
@@ -1931,7 +1948,6 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
       "card_transition_enabled": false,
       "card_removal_dissolve_enabled": true,
       "card_removal_dissolve_quick": false,
-      "video_transition_mode": "system_preferred",
       "live_surface_card_transition_enabled": false,
       "skeleton_breathing_enabled": false,
       "video_transition_realtime_blur_enabled": false,
@@ -1953,9 +1969,7 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
       "video_ai_summary_entry_enabled": false,
       "video_note_enabled": false,
       "video_info_default_expanded": false,
-      "video_detail_chrome_scroll_hide_enabled": false,
       "click_to_play": true,
-      "stop_playback_on_exit": true,
       "hw_decode": true,
       "playback_completion_behavior": 1,
       "default_playback_speed": 1.0,
@@ -2012,12 +2026,12 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 }
 ```
 
-## 7. 首次安装默认档案里的失效 key
+## 7. 首次安装默认档案的现状核对
 
-- `app/src/main/assets/default_settings_profile.json` 共 89 个 key（与附录 B 原文一致），其中 **`video_transition_mode` 在全仓代码里已不存在**（只在档案中出现），属失效条目。
-- 其余 88 个都能对上：`skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
-- 已随代码一起删除并同步从附录 B 原文中移除的 11 个键：2026-12-07 与 2026-12-08 的 6 个（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`），2026-12-11 随 batch1 删除的 4 个（`card_animation_enabled`、`space_played_video_locate_prompt_enabled`、`auto_play`、`pause_on_player_collapse`），以及 2026-12-11 随设置线旧分支合入 main 删除的 1 个（`remember_last_playback_speed`）；档案与代码现已一致。
-- 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件已在 2026-12-11 随 batch1 同步更新（减 4 个键），同日随设置线旧分支合入 main 再减 1 个键（`remember_last_playback_speed`），合计减 5 个键；后续改动仍需与设置线协调。**
+- `app/src/main/assets/default_settings_profile.json` 共 86 个 key（与附录 B 原文一致），全部都能对上代码里的现存键。
+- 逐键都能对上；不在 `SettingsManager` 里定义的键，例如 `skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
+- 已随代码一起删除并同步从附录 B 原文中移除的 14 个键：2026-12-07 与 2026-12-08 的 6 个（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`），2026-12-11 随 batch1 删除的 4 个（`card_animation_enabled`、`space_played_video_locate_prompt_enabled`、`auto_play`、`pause_on_player_collapse`），2026-12-11 随设置线旧分支合入 main 删除的 1 个（`remember_last_playback_speed`），以及 2026-12-11 随 B-14（`de15a1c7b`）、B-26（`7c6c3456f`）与死代码线（`5d0437b03`）删除的 3 个（`stop_playback_on_exit`、`video_transition_mode`、`video_detail_chrome_scroll_hide_enabled`）；档案与代码现已一致。
+- 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件已在 2026-12-11 随 batch1 同步更新（减 4 个键），同日随设置线旧分支合入 main 再减 1 个键（`remember_last_playback_speed`），同日随 B-14（`de15a1c7b`）、B-26（`7c6c3456f`）与死代码线（`5d0437b03`）再减 3 个键（`stop_playback_on_exit`、`video_transition_mode`、`video_detail_chrome_scroll_hide_enabled`），合计减 8 个键，当前档案 86 个 key 与 `origin/main` 的资产文件逐键一致；后续改动仍需与设置线协调。**
 ## 8. 分批删除方案（建议，不含任何执行）
 
 # 分批删除方案（建议，**本轮不执行**）
