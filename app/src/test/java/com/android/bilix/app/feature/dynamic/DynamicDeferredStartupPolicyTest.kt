@@ -34,12 +34,24 @@ class DynamicDeferredStartupPolicyTest {
     }
 
     @Test
-    fun restoredUpTabStillShowsUserSelectionInsteadOfTimelineLoading() {
-        val state = createDynamicStartupUiState(4)
-        val presentation = resolveDynamicPagePresentation(state, 4, null)
+    fun selectedUserFeedNeverFallsBackToTimelineLoading() {
+        // 9ee5fc5fe「合并动态分类并按当前分类筛选 UP 主内容」删掉了 logicalTab == 4 分支：
+        // 现在逻辑 tab 是 0..3 四个，其中已选作者流在 0 / 1 / 3 生效
+        // （生产 shouldUseSelectedUserDynamicFeed:225），作者 tab 是追加页、逻辑索引是 0。
+        // 所以「选中 UP 主」必须按逻辑 tab + 已选作者来表达，
+        // 沿用已经不存在的 tab 4 只会得到一条永远绿但没意义的用例。
+        for (logicalTab in listOf(0, 1, 3)) {
+            val state = createDynamicStartupUiState(logicalTab)
+            val presentation = resolveDynamicPagePresentation(state, logicalTab, 123L)
 
-        assertFalse(presentation.isSelectedUserFeed)
-        assertFalse(presentation.isLoading)
+            assertTrue(presentation.isSelectedUserFeed)
+            assertFalse(presentation.isLoading)
+            assertNull(presentation.error)
+        }
+        // 反向：tab 2（番剧）不在生效档位里，选了作者也仍是普通时间线流。
+        assertFalse(
+            resolveDynamicPagePresentation(createDynamicStartupUiState(2), 2, 123L).isSelectedUserFeed
+        )
     }
 
     @Test
