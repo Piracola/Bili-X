@@ -437,7 +437,7 @@ internal fun resolveHomeTopPinnedChromeLayout(
     /**
      * 面板垂直留白：列布局把它加在搜索行上方与分栏行下方。
      *
-     * 衬底高度必须按同一口径计算，否则分栏底板会探出衬底，滚动后内容被切成两级台阶。
+     * 衬底高度必须按同一口径计算，否则分栏行会探出衬底，滚动后内容被切成两级台阶。
      */
     panelVerticalInset: Dp = AppSpacingTokens.None,
 ): HomeTopPinnedChromeLayout {
@@ -1886,7 +1886,7 @@ internal fun HomeHeader(
         }
     }.value
     // 面板作废后仍保留的垂直留白：列布局把它加在搜索行上方与分栏行下方，
-    // 衬底高度按同一口径计算，否则分栏底板会探出衬底、滚动后内容被切成两级台阶。
+    // 衬底高度按同一口径计算，否则分栏行会探出衬底、滚动后内容被切成两级台阶。
     val panelVerticalInset = if (unifiedPanelVerticalInsetActive) {
         unifiedPanelInnerPadding
     } else {

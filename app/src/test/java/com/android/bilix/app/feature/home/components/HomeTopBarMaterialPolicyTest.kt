@@ -129,7 +129,7 @@ class HomeTopBarMaterialPolicyTest {
             panelVerticalInset = 4.dp,
         )
 
-        // 面板留白加在搜索行上方与分栏行下方：衬底跟着长，分栏底板才不会探出衬底。
+        // 面板留白加在搜索行上方与分栏行下方：衬底跟着长，分栏行才不会探出衬底。
         assertEquals(withoutInset.blurHeight + 8.dp, withInset.blurHeight)
         assertEquals(withoutInset.tabTop + 4.dp, withInset.tabTop)
     }
@@ -155,7 +155,7 @@ class HomeTopBarMaterialPolicyTest {
             searchToTabsSpacing = 4.dp,
         )
 
-        // 列表预留的顶栏高度必须等于实际画出的衬底高度：否则分栏底板与内容之间会切出台阶。
+        // 列表预留的顶栏高度必须等于实际画出的衬底高度：否则分栏行与内容之间会切出台阶。
         assertEquals(44.dp + reserved, layout.blurHeight)
     }
 
