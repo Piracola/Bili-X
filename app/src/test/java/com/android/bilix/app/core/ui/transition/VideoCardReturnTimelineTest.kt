@@ -713,15 +713,24 @@ class VideoCardReturnTimelineTest {
         // Mid-handoff: secondary has started shrinking toward card-info size.
         assertTrue(returnTransform.scale in VIDEO_CARD_SECONDARY_YIELD_MIN_SCALE..0.999f)
 
+        // Reduced 档没有独立的空间动效：alpha 直接跟 depth 走，不进 SECONDARY_CONTENT_ENTER 窗。
         val reduced = resolveVideoCardSecondaryContentVisualFrame(
             morphDepthProgress = 0.1f,
             phase = VideoCardTransitionBackgroundPhase.OPENING,
             isReturnGestureInProgress = false,
             motionTier = MotionTier.Reduced,
         )
-        assertEquals(0.5f, reduced.alpha, 0.001f)
+        val reducedLater = resolveVideoCardSecondaryContentVisualFrame(
+            morphDepthProgress = 0.6f,
+            phase = VideoCardTransitionBackgroundPhase.OPENING,
+            isReturnGestureInProgress = false,
+            motionTier = MotionTier.Reduced,
+        )
+        assertEquals(0.1f, reduced.alpha, 0.001f)
+        assertEquals(0.6f, reducedLater.alpha, 0.001f)
         assertEquals(0f, reduced.translationYDp, 0.001f)
         assertEquals(1f, reduced.scale, 0.001f)
+        assertEquals(1f, reducedLater.scale, 0.001f)
         assertEquals(140, VideoCardTransitionVisualTimeline.REDUCED_MOTION_DURATION_MILLIS)
     }
 
@@ -1017,14 +1026,31 @@ class VideoCardReturnTimelineTest {
             0.001f,
         )
         // 两路 settle 都进入整卡 chrome 窗口时，景深更靠后应更早让位。
+        // 让位窗现在是 MEDIA_RETURN_START..END（0.82..0.98），采样点必须落在窗内，
+        // 否则两路的 settle 都还在窗外，alpha 同为 1f，先后关系测不出来。
+        assertEquals(
+            VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_START,
+            VideoCardTransitionVisualTimeline.MEDIA_RETURN_START,
+            0.0001f,
+        )
+        assertEquals(
+            VIDEO_CARD_RETURN_LIVE_CONTENT_YIELD_END,
+            VideoCardTransitionVisualTimeline.MEDIA_RETURN_END,
+            0.0001f,
+        )
+        val yieldStart = VideoCardTransitionVisualTimeline.MEDIA_RETURN_START
+        val yieldEnd = VideoCardTransitionVisualTimeline.MEDIA_RETURN_END
+        val transitionProgressAtWindow20 = 1f - (yieldStart + (yieldEnd - yieldStart) * 0.2f)
         val withDepth = resolveVideoCardLiveMorphSecondaryContentAlpha(
-            transitionProgress = 0.6f,
-            depthBlurProgress = 0.45f,
+            transitionProgress = transitionProgressAtWindow20,
+            depthBlurProgress = 1f - (yieldStart + (yieldEnd - yieldStart) * 0.8f),
         )
         val withoutDepth = resolveVideoCardLiveMorphSecondaryContentAlpha(
-            transitionProgress = 0.6f,
+            transitionProgress = transitionProgressAtWindow20,
         )
-        assertTrue(withDepth < withoutDepth)
+        // transition 一路必须已经进了让位窗，否则两条 alpha 同为 1f，先后断言根本不成立。
+        assertTrue(withoutDepth < 1f, "让位窗应等于 MEDIA_RETURN 窗")
+        assertTrue(withDepth < withoutDepth, "景深更靠后应更早让位")
     }
 
     @Test

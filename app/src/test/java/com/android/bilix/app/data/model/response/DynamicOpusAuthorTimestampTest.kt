@@ -81,7 +81,10 @@ class DynamicOpusAuthorTimestampTest {
         assertEquals(1786739799L, item?.modules?.module_author?.pub_ts)
         assertEquals(
             listOf(
-                OpusContentBlock.Text("开门见山"),
+                OpusContentBlock.Text(
+                    "开门见山",
+                    richTextNodes = listOf(RichTextNode(type = "RICH_TEXT_NODE_TYPE_TEXT", text = "开门见山"))
+                ),
                 OpusContentBlock.Image(
                     OpusPic(
                         url = "https://i0.hdslb.com/first.jpg",
@@ -89,7 +92,12 @@ class DynamicOpusAuthorTimestampTest {
                         height = 2400
                     )
                 ),
-                OpusContentBlock.Text("图片后的正文也必须保留")
+                OpusContentBlock.Text(
+                    "图片后的正文也必须保留",
+                    richTextNodes = listOf(
+                        RichTextNode(type = "RICH_TEXT_NODE_TYPE_TEXT", text = "图片后的正文也必须保留")
+                    )
+                )
             ),
             item?.modules?.module_dynamic?.major?.opus?.contentBlocks
         )
@@ -202,7 +210,10 @@ class DynamicOpusAuthorTimestampTest {
         assertEquals(1786778582L, item?.modules?.module_author?.pub_ts)
         assertEquals(
             listOf(
-                OpusContentBlock.Text("第一段正文"),
+                OpusContentBlock.Text(
+                    "第一段正文",
+                    richTextNodes = listOf(RichTextNode(type = "RICH_TEXT_NODE_TYPE_TEXT", text = "第一段正文"))
+                ),
                 OpusContentBlock.Image(
                     OpusPic(
                         url = "https://i0.hdslb.com/deck.jpg",
@@ -210,7 +221,10 @@ class DynamicOpusAuthorTimestampTest {
                         height = 2400
                     )
                 ),
-                OpusContentBlock.Text("图片后的富文本")
+                OpusContentBlock.Text(
+                    "图片后的富文本",
+                    richTextNodes = listOf(RichTextNode(text = "图片后的富文本", orig_text = "图片后的富文本"))
+                )
             ),
             opus?.contentBlocks
         )

@@ -449,6 +449,7 @@ class ImagePreviewTransitionPolicyTest {
     }
 
     @Test
+
     fun resolveImagePreviewLivePhotoAlpha_fadesInAcrossTail() {
         assertEquals(0f, resolveImagePreviewLivePhotoAlpha(0f))
         assertEquals(0f, resolveImagePreviewLivePhotoAlpha(0.7f))
@@ -479,7 +480,8 @@ class ImagePreviewTransitionPolicyTest {
     @Test
     fun dismissVelocity_handlesMissingAndCoincidentAnchorsWithoutOvershoot() {
         val rect = Rect(0f, 0f, 200f, 200f)
-        assertEquals(0f, resolveImagePreviewDismissProgressVelocity(3000f, rect, rect, 2000f))
+        // 起止锚点重合时投影分量为 -0.0，数值等于 0 但符号位不同，精确比较会误判失败。
+        assertEquals(0f, resolveImagePreviewDismissProgressVelocity(3000f, rect, rect, 2000f), 0.000001f)
         assertEquals(-0.75f, resolveImagePreviewDismissProgressVelocity(-3000f, rect, null, 2000f, 0.5f))
         assertEquals(-6f, resolveImagePreviewDismissProgressVelocity(3000f, null, null, 0f, 0.5f))
     }

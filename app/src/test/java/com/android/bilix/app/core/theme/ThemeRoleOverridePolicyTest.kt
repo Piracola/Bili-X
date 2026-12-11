@@ -7,9 +7,14 @@ import androidx.compose.ui.graphics.luminance
 import com.android.bilix.app.core.store.ThemeModeRoleOverrides
 import com.android.bilix.app.core.store.ThemeRoleOverrides
 import com.android.bilix.app.feature.settings.Md3ColorSource
+import com.materialkolor.Contrast
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.material3.dynamicColorScheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class ThemeRoleOverridePolicyTest {
@@ -138,12 +143,33 @@ class ThemeRoleOverridePolicyTest {
         val light = applyThemeRoleOverrides(lightColorScheme(), overrides, darkTheme = false)
         val dark = applyThemeRoleOverrides(darkColorScheme(), overrides, darkTheme = true)
 
-        assertEquals(Color.White, light.onPrimary)
+        // 2025 规范下 onPrimary 是带冷调的近白生成色，不是旧版的纯白。
+        val generatedLight = dynamicColorScheme(
+            seedColor = Color(0xFF007AFF),
+            isDark = false,
+            style = PaletteStyle.TonalSpot,
+            specVersion = ColorSpec.SpecVersion.SPEC_2025,
+            contrastLevel = Contrast.Default.value,
+        )
+        assertEquals(generatedLight.onPrimary, light.onPrimary)
+        assertNotEquals(Color.White, light.onPrimary)
+        assertTrue(light.onPrimary.luminance() > 0.9f)
         assertTrue(light.primary.luminance() < light.onPrimary.luminance())
         assertTrue(dark.primary.luminance() > dark.onPrimary.luminance())
         assertTrue(dark.onPrimary != Color.Black)
         assertTrue(light.primary != dark.primary)
-        assertEquals(light.primaryFixed, dark.primaryFixed)
+        // 2025 规范的 fixed 角色按明暗分别取值，不再是明暗共用的一组固定色。
+        val generatedDark = dynamicColorScheme(
+            seedColor = Color(0xFF007AFF),
+            isDark = true,
+            style = PaletteStyle.TonalSpot,
+            specVersion = ColorSpec.SpecVersion.SPEC_2025,
+            contrastLevel = Contrast.Default.value,
+        )
+        assertEquals(generatedLight.primaryFixed, light.primaryFixed)
+        assertEquals(generatedDark.primaryFixed, dark.primaryFixed)
+        assertNotEquals(light.primaryFixed, dark.primaryFixed)
+        assertNotEquals(light.onPrimary, dark.onPrimary)
         for (scheme in listOf(light, dark)) {
             assertTrue(themeRoleContrastRatio(
                 formatMd3CustomColorHex(scheme.onPrimary), formatMd3CustomColorHex(scheme.primary)
@@ -167,30 +193,43 @@ class ThemeRoleOverridePolicyTest {
 
     @Test
     fun currentSchemes_becomeAdvancedColorStartingValues() {
-        val result = themeRoleOverridesFromSchemes(
-            lightScheme = lightColorScheme(
-                primary = Color(0xFF00BCD4),
-                background = Color(0xFFF8FDFF),
-                onBackground = Color(0xFF102023),
-                onSurfaceVariant = Color(0xFF405C61)
-            ),
-            darkScheme = darkColorScheme(
-                primary = Color(0xFF4FD8EA),
-                background = Color(0xFF071416),
-                onBackground = Color(0xFFD8F6FA),
-                onSurfaceVariant = Color(0xFFA8C9CE)
-            ),
+        val lightScheme = lightColorScheme(
+            primary = Color(0xFF00BCD4),
+            background = Color(0xFFF8FDFF),
+            onBackground = Color(0xFF102023),
+            onSurfaceVariant = Color(0xFF405C61)
+        )
+        val darkScheme = darkColorScheme(
+            primary = Color(0xFF4FD8EA),
+            background = Color(0xFF071416),
+            onBackground = Color(0xFFD8F6FA),
+            onSurfaceVariant = Color(0xFFA8C9CE)
         )
 
+        val result = themeRoleOverridesFromSchemes(lightScheme = lightScheme, darkScheme = darkScheme)
+
+        // 高级编辑器的起始值取当前材质实际画布（Miuix 原生 surface 与文本角色），
+        // 不是入参里的 background / onBackground / onSurfaceVariant 字段。
+        val nativeLight = resolveNativeMiuixColors(lightScheme, false, false)
+        val nativeDark = resolveNativeMiuixColors(darkScheme, true, false)
         assertFalse(result.enabled)
-        assertEquals("#F8FDFF", result.light.backgroundHex)
-        assertEquals("#102023", result.light.primaryTextHex)
-        assertEquals("#405C61", result.light.secondaryTextHex)
-        assertEquals("#00BCD4", result.light.controlAccentHex)
-        assertEquals("#071416", result.dark.backgroundHex)
-        assertEquals("#D8F6FA", result.dark.primaryTextHex)
-        assertEquals("#A8C9CE", result.dark.secondaryTextHex)
-        assertEquals("#4FD8EA", result.dark.controlAccentHex)
+        // 独立锚点：Miuix 原生画布的字面值，不依赖生产函数自证。
+        assertEquals("#F7F7F7", result.light.backgroundHex)
+        assertEquals("#121212", result.dark.backgroundHex)
+        assertEquals(formatMd3CustomColorHex(nativeLight.surface), result.light.backgroundHex)
+        assertEquals(formatMd3CustomColorHex(nativeLight.onSurface), result.light.primaryTextHex)
+        assertEquals(
+            formatMd3CustomColorHex(nativeLight.onSurfaceVariantSummary),
+            result.light.secondaryTextHex,
+        )
+        assertEquals(formatMd3CustomColorHex(lightScheme.primary), result.light.controlAccentHex)
+        assertEquals(formatMd3CustomColorHex(nativeDark.surface), result.dark.backgroundHex)
+        assertEquals(formatMd3CustomColorHex(nativeDark.onSurface), result.dark.primaryTextHex)
+        assertEquals(
+            formatMd3CustomColorHex(nativeDark.onSurfaceVariantSummary),
+            result.dark.secondaryTextHex,
+        )
+        assertEquals(formatMd3CustomColorHex(darkScheme.primary), result.dark.controlAccentHex)
     }
 
     @Test

@@ -5,7 +5,14 @@ import androidx.compose.ui.input.key.KeyEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+// android.view.KeyEvent 在普通 JVM 单测里是桩（unitTests.isReturnDefaultValues = true），
+// 所有 getter 返回 0，按键码永远映射成 Key.Unknown，策略函数一律返回 null；这里改用 Robolectric 提供真实实现。
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], manifest = Config.NONE)
 class PlayerKeyboardPolicyTest {
 
     private fun createKeyEvent(

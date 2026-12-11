@@ -136,6 +136,9 @@ class VideoCardTransitionBackgroundPolicyTest {
                         phase = phase,
                         isGestureRestoreInProgress = restoring,
                         sdkInt = 35,
+                        // 生产已关闭整页背景缩放（常量 0f，见 864cab4fb），
+                        // 本用例锁定的是缩放数学本身，故显式传入缩放量。
+                        scaleReduction = 0.04f,
                     )
                     if (phase == VideoCardTransitionBackgroundPhase.IDLE || progress == 0f) {
                         assertEquals(1f, frame.contentScale, 0.0001f)
@@ -766,6 +769,8 @@ class VideoCardTransitionBackgroundPolicyTest {
             motionTier = MotionTier.Normal,
             sdkInt = 35,
             density = 2.75f,
+            // 圆角只在有缩放时建立（生产默认缩放为 0），这里锁定密度换算本身。
+            scaleReduction = 0.04f,
         )
         val tablet = resolveVideoCardTransitionBackgroundFrame(
             progress = 1f,
@@ -773,6 +778,7 @@ class VideoCardTransitionBackgroundPolicyTest {
             motionTier = MotionTier.Normal,
             sdkInt = 35,
             density = 1.5f,
+            scaleReduction = 0.04f,
         )
 
         // 12dp × 2.75 ≈ 33px；12dp × 1.5 = 18px
@@ -962,6 +968,8 @@ class VideoCardTransitionBackgroundPolicyTest {
             phase = VideoCardTransitionBackgroundPhase.OPENING,
             motionTier = MotionTier.Normal,
             sdkInt = 35,
+            // 圆角只在有缩放时建立（生产默认缩放为 0）。
+            scaleReduction = 0.04f,
         )
         // 清晰附近采用 0.5px 步长，2.4px → 2.5px。
         assertEquals(2.5f, early.blurRadiusPx, 0.01f)
@@ -1206,7 +1214,9 @@ class VideoCardTransitionBackgroundPolicyTest {
         val frame = resolveVideoCardTransitionBackgroundFrame(
             progress = 0.25f,
             phase = VideoCardTransitionBackgroundPhase.RETURNING,
-            sdkInt = 35
+            sdkInt = 35,
+            // 缩放与圆角都只在有缩放量时成立（生产默认缩放为 0）。
+            scaleReduction = 0.04f,
         )
 
         assertTrue(frame.blurRadiusPx > 0f)

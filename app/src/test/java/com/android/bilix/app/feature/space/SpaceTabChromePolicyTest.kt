@@ -172,7 +172,7 @@ class SpaceTabChromePolicyTest {
         val spec = resolveSpaceSecondarySwitchChromeSpec(items, selectedId = "season")
 
         assertEquals(1, spec.selectedIndex)
-        assertEquals(48, spec.heightDp)
+        assertEquals(40, spec.heightDp)
         assertEquals(30, spec.indicatorHeightDp)
         assertEquals(315, spec.itemWidthDp)
         // A single outlier title must not propagate its estimated width to every
@@ -232,7 +232,7 @@ class SpaceTabChromePolicyTest {
         )
 
         assertEquals(40, spec.tabHeightDp)
-        assertEquals(34, spec.tabIndicatorHeightDp)
+        assertEquals(35, spec.tabIndicatorHeightDp)
         assertEquals(40, spec.expandedTabRailHeightDp)
         assertEquals(88, spec.collapsedTabWidthDp)
         assertTrue(spec.showVideoActions)

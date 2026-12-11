@@ -2,6 +2,7 @@ package com.android.bilix.app.core.plugin.json
 
 import android.app.Application
 import android.content.Context
+import com.android.bilix.app.testutil.JsonPluginManagerSingletonReset
 import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -21,6 +22,7 @@ import org.robolectric.annotation.Config
 class JsonPluginStorageConcurrencyTest {
     @Test fun concurrentRestoreAndEditKeepNewRulesAndSkipDamagedFiles() = runTest {
         val context = RuntimeEnvironment.getApplication() as Context
+        JsonPluginManagerSingletonReset.clearInitialized()
         val directory = File(context.filesDir, "json_plugins").apply { mkdirs() }
         File(directory, "restore_test.json").writeText(
             """{"id":"restore_test","name":"旧规则","type":"feed","rules":[{"field":"title","op":"contains","value":"旧词","action":"hide"}]}"""

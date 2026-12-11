@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.math.abs
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.CoroutineScope
@@ -235,17 +236,72 @@ class DampedDragAnimationTargetTest {
             assertTrue(animation.scaleY > 1.05f)
 
             animation.updateValue(1f)
+            // The glass release waits for the position to land through a snapshot flow.
+            // A JVM unit test cannot drive that flow, so land the position first and
+            // release afterwards: that is the arrangement where the recoil runs.
+            var frame = 90
+            while (abs(animation.value - animation.targetValue) > 0.001f && frame < 330) {
+                testScheduler.runCurrent()
+                clock.sendFrame(frame * 16_000_000L)
+                testScheduler.runCurrent()
+                frame++
+            }
+            assertEquals(1f, animation.value, 0.001f)
+            val recoilStart = animation.scaleX
             animation.release(fromDrag = true)
-            repeat(90) { frame ->
+            var peakScale = recoilStart
+            repeat(90) { step ->
                 testScheduler.runCurrent()
-                clock.sendFrame((frame + 90) * 16_000_000L)
+                clock.sendFrame((frame + step) * 16_000_000L)
                 testScheduler.runCurrent()
+                peakScale = maxOf(peakScale, animation.scaleX)
                 assertTrue(animation.scaleX >= 1f)
                 assertTrue(animation.scaleY >= 1f)
             }
-            assertEquals(1f, animation.value, 0.001f)
+            // The recoil may not bounce above the scale it started from, and it may not
+            // dip below the resting scale either.
+            assertTrue(peakScale <= recoilStart + 0.001f)
             assertEquals(1f, animation.scaleX, 0.001f)
             assertEquals(1f, animation.scaleY, 0.001f)
+            assertEquals(0f, animation.pressProgress, 0.001f)
+            // The recoil may not move the position away from the landed slot.
+            assertEquals(1f, animation.value, 0.001f)
+        }
+    }
+
+    @Test
+    fun `glass release defers the recoil while the position is still flying`() = runTest {
+        val clock = BroadcastFrameClock()
+        withContext(clock) {
+            val owner = Job(coroutineContext[Job])
+            val animation = createAnimation(
+                CoroutineScope(coroutineContext + owner),
+                useMiuixIndicatorMotion = true,
+                dampDragReleaseScale = true,
+            )
+            animation.press()
+            repeat(90) { frame ->
+                testScheduler.runCurrent()
+                clock.sendFrame(frame * 16_000_000L)
+                testScheduler.runCurrent()
+            }
+            assertTrue(animation.scaleX > 1.05f)
+            animation.updateValue(1f)
+            // The glass release waits for the position to land before it recolls.
+            animation.release(fromDrag = true)
+            repeat(30) { frame ->
+                testScheduler.runCurrent()
+                clock.sendFrame((frame + 90) * 16_000_000L)
+                testScheduler.runCurrent()
+                // The recoil and the press reset both wait for the landing, so the pressed
+                // shape is kept while the position is still in flight.
+                assertTrue(animation.scaleX > 1.05f)
+                assertTrue(animation.pressProgress > 0.9f)
+            }
+            // The landing wait never resolves in a JVM unit test, so the owner tears the
+            // pending release down with the test.
+            owner.cancel()
+            testScheduler.runCurrent()
         }
     }
 
@@ -259,6 +315,9 @@ class DampedDragAnimationTargetTest {
             repeat(240) { frame ->
                 testScheduler.runCurrent()
                 clock.sendFrame(frame * 16_000_000L)
+                // The release waits on a wall-clock timeout; a unit test has to advance the
+                // virtual clock for it to elapse.
+                testScheduler.advanceTimeBy(16L)
                 testScheduler.runCurrent()
                 peak = maxOf(peak, animation.scaleX)
             }
@@ -288,6 +347,9 @@ class DampedDragAnimationTargetTest {
                 }
                 testScheduler.runCurrent()
                 clock.sendFrame(frame * 16_000_000L)
+                // The release waits on a wall-clock timeout; a unit test has to advance the
+                // virtual clock for it to elapse.
+                testScheduler.advanceTimeBy(16L)
                 testScheduler.runCurrent()
             }
             assertEquals(1f, animation.value, 0.001f)
@@ -307,6 +369,9 @@ class DampedDragAnimationTargetTest {
             repeat(240) { frame ->
                 testScheduler.runCurrent()
                 clock.sendFrame(frame * 16_000_000L)
+                // The release waits on a wall-clock timeout; a unit test has to advance the
+                // virtual clock for it to elapse.
+                testScheduler.advanceTimeBy(16L)
                 testScheduler.runCurrent()
                 peak = maxOf(peak, animation.scaleX)
             }

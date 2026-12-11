@@ -173,7 +173,8 @@ class LiveFeedParsePolicyTest {
         assertEquals(1, snapshot.followRooms.size)
         assertEquals("avatar", snapshot.followRooms.single().face)
         assertEquals(123L, snapshot.followRooms.single().roomid)
-        assertFalse(needsLiveFollowSupplement(snapshot))
+        // total_count=18 大于解析出的 1 个房间，按模型仍要补取（LiveFeedParsePolicy.kt:103-106）。
+        assertTrue(needsLiveFollowSupplement(snapshot))
     }
 
     @Test

@@ -234,18 +234,33 @@ class MiuixVideoCardNavTransitionTest {
         scope.gesture = NavGesture(.999f, NavSwipeEdge.Left, 500f)
         // Manual drag reaches (almost) full landing; the last sliver waits for the driver.
         assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .002f)
-        scope.settle = object : NavSettle {
+        val commitSettle = object : NavSettle {
             override val phase = NavSettlePhase.Commit
             override val releaseVelocity = 0f
-            override val elapsedMillis = 0f
+            // The host advances one settle object every frame; overriding the val as a var
+            // reproduces that without the host runtime (see NavPresentation.kt:32).
+            override var elapsedMillis = 0f
         }
+        scope.settle = commitSettle
         scope.role = NavRole.Outgoing
         // Commit at a fully-dragged release has no remaining distance: no second flight.
         assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .002f)
         scope.relativeDepth = -.9995f
         assertEquals(.0005f, progress.depthOrNull()!!, absoluteTolerance = .002f)
         scope.relativeDepth = -1f
-        assertEquals(0f, progress.depthOrNull())
+        // The commit spring is sampled at settle.elapsedMillis; at 0 it still holds the
+        // release pose, so the card must stay there instead of flying back up. The tight
+        // tolerance tells the spring release pose apart from a driver driven fallback,
+        // which would drop the card onto 0.
+        assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .0005f)
+        // The settle spring owns the depth: a driver far away must not pull the card back.
+        scope.relativeDepth = -.5f
+        assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .0005f)
+        // Advancing the settle clock must carry the card onto the landing target. 300ms is
+        // where the commit spring has converged; the spring lives in an external artifact,
+        // so the sample point comes from the measured curve.
+        commitSettle.elapsedMillis = 300f
+        assertEquals(0f, progress.depthOrNull()!!, absoluteTolerance = .0005f)
     }
 
     @Test
@@ -292,16 +307,27 @@ class MiuixVideoCardNavTransitionTest {
         val progress = MiuixVideoCardTransitionProgress()
         progress.bind(scope)
         val released = progress.depthOrNull()!!
-        scope.settle = object : NavSettle {
+        val cancelSettle = object : NavSettle {
             override val phase = NavSettlePhase.Cancel
             override val releaseVelocity = 0f
-            override val elapsedMillis = 0f
+            // The host advances one settle object every frame; overriding the val as a var
+            // reproduces that without the host runtime (see NavPresentation.kt:32).
+            override var elapsedMillis = 0f
         }
-        assertEquals(released, progress.depthOrNull())
-        scope.relativeDepth = -.3f
-        assertTrue(progress.depthOrNull()!! > released)
-        scope.relativeDepth = 0f
-        assertEquals(1f, progress.depthOrNull())
+        scope.settle = cancelSettle
+        assertEquals(released, progress.depthOrNull()!!, absoluteTolerance = .0005f)
+        // A cancel settle hands the card to the restore spring (target 1f), which is sampled
+        // at settle.elapsedMillis; the depth no longer follows relativeDepth. 300ms and 900ms
+        // are the samples where the restore spring is measurably moving and already back at
+        // full screen; the spring lives in an external artifact, so the sample points come
+        // from the measured curve.
+        cancelSettle.elapsedMillis = 300f
+        val restoring = progress.depthOrNull()!!
+        assertTrue(restoring > released)
+        cancelSettle.elapsedMillis = 900f
+        val restored = progress.depthOrNull()!!
+        assertTrue(restored > restoring)
+        assertEquals(1f, restored, absoluteTolerance = .001f)
     }
 
     @Test
@@ -452,6 +478,9 @@ class MiuixVideoCardNavTransitionTest {
         assertEquals(false, progress.isGestureInProgress())
         assertEquals(0f, progress.depthOr(0f))
 
+        // The settings navigation brings no settle of its own; the released video
+        // settle must not drag the new entry into a commit spring.
+        scope.settle = null
         progress.bind(scope)
         assertEquals(.8f, progress.depthOrNull())
     }

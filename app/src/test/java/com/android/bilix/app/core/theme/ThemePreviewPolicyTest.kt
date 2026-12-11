@@ -32,7 +32,12 @@ class ThemePreviewPolicyTest {
                     SeedPaletteStyle.Standard, configuration).material
                 val actual = if (isDark) dark else light
                 assertEquals(actual.primary, preview.primary)
-                assertEquals(if (isDark && amoled) Color.Black else actual.background, preview.background)
+                // Material 画布统一映射到 Miuix 的 surface 角色：壁纸色板里的 background 字段
+                // 不直接当画布，卡片仍留在 surfaceContainer 上。
+                assertEquals(preview.surface, preview.background)
+                assertNotEquals(actual.background, preview.background)
+                assertNotEquals(preview.surface, preview.surfaceContainer)
+                if (isDark && amoled) assertEquals(Color.Black, preview.background)
             }
         }
     }
@@ -75,12 +80,9 @@ class ThemePreviewPolicyTest {
                     seedPaletteStyle = seedStyle,
                 )
                 val edited = applyThemeRoleOverrides(base, effective, dark)
-                val configured = if (seedStyle.enabled) edited else alignLiquidAccentColorScheme(
-                    edited, resolveLiquidControlAccentColor(
-                        Md3ColorSource.CUSTOM, seed, edited.primary, effective.enabled,
-                        if (dark) effective.dark.controlAccentHex else effective.light.controlAccentHex,
-                    ), glass, Md3ColorSource.CUSTOM,
-                )
+                // 高级角色覆盖开启时生产的 resolveConfiguredMaterialScheme 直接返回角色方案：
+                // 控制色只作为种子生成角色对，不再走玻璃强调色对齐。
+                val configured = edited
                 val expected = resolveAppThemeEndpointPalette(
                     configured, Md3ColorSource.CUSTOM, dark, amoledDarkTheme = true,
                     customSeed = seed, roleOverrides = effective, liquidGlassEnabled = glass,
@@ -89,6 +91,9 @@ class ThemePreviewPolicyTest {
                 val preview = resolveThemePreviewPalette(seed, dark, PaletteStyle.TonalSpot,
                     ColorSpec.SpecVersion.SPEC_2025, Contrast.Default, seedStyle, configuration)
                 assertEquals(expected.material.primary, preview.material.primary)
+                // 高级角色覆盖下控制色只是种子，最终主色是生成的角色色而不是控制色本身。
+                assertNotEquals(Color(0xFF8800AA), preview.material.primary)
+                assertEquals(edited.primary, preview.material.primary)
                 assertEquals(expected.material.background, preview.material.background)
                 assertEquals(expected.material.onSurface, preview.material.onSurface)
                 assertEquals(expected.material.onSurfaceVariant, preview.material.onSurfaceVariant)

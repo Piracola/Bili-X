@@ -80,11 +80,12 @@ object BilibiliUrlParser {
         
         // URL 的来源/追踪参数可能携带当前视频 ID，只从明确的视频路径识别视频。
         // 无 scheme 的分享文本仍保留原有 ID 提取行为。
+        // scheme 深链的 host 已吃掉 video 段，这里前置 /video，让 parse() 内的视频 ID 规则只有一套。
         val videoInput = if (inputUri?.scheme != null) {
             val path = inputUri.path.orEmpty()
             when {
                 inputUri.scheme.lowercase() in listOf("bilibili", "bili") &&
-                    inputUri.host.equals("video", ignoreCase = true) -> path
+                    inputUri.host.equals("video", ignoreCase = true) -> "/video$path"
                 isBilibiliShortHost(inputUri.host) -> path
                 isBilibiliHost(inputUri.host) &&
                     path.startsWith("/video/", ignoreCase = true) -> path

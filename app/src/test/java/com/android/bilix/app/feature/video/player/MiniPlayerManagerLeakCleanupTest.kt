@@ -23,6 +23,12 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -31,10 +37,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MiniPlayerManagerLeakCleanupTest {
 
     @BeforeTest
     fun setUp() {
+        // SettingsManager 在暂停与释放链上会切 Dispatchers.Main.immediate，单测里没有平台主线程，必须自带一个。
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         mockkObject(PlaybackWidgetProvider.Companion)
         every { PlaybackWidgetProvider.requestUpdate(any()) } returns Unit
     }
@@ -42,6 +51,7 @@ class MiniPlayerManagerLeakCleanupTest {
     @AfterTest
     fun tearDown() {
         unmockkAll()
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -205,6 +215,9 @@ class MiniPlayerManagerLeakCleanupTest {
 
             verify(exactly = 1) { mediaSession.release() }
         } finally {
+            // dismiss 不会取消 manager 的 Main scope；不 release，init 里订阅 DataStore 的收集器
+            // 会在 resetMain 之后继续往主线程派发，污染同一 JVM 里的后续测试类。
+            manager.release()
             BackgroundManager.removeListener(manager)
         }
     }
@@ -264,6 +277,11 @@ class MiniPlayerManagerLeakCleanupTest {
     private fun mockContext(): Context {
         val context = mockk<Context>(relaxed = true)
         val notificationManager = mockk<NotificationManager>(relaxed = true)
+        // 这个 Context 会被进程级单例（设置/音频库 DataStore）记住，必须给出真实可用目录，
+        // 否则同一 JVM 里后续测试类读设置时会在 File 构造处空指针。
+        val filesDir = File(System.getProperty("java.io.tmpdir") ?: ".", "bilipai-leak-cleanup").apply { mkdirs() }
+        every { context.applicationContext } returns context
+        every { context.filesDir } returns filesDir
         every { context.getSystemService(Context.NOTIFICATION_SERVICE) } returns notificationManager
         every { context.startService(any()) } returns ComponentName("com.android.bilix.app", "PlaybackService")
         return context

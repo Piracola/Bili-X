@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.list
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import androidx.lifecycle.ViewModelStore
 import com.android.bilix.app.core.store.AccountSessionIdentity
@@ -47,7 +49,7 @@ class FavoriteSubscribedFoldersViewModelTest {
         mockkObject(TokenManager, FavoriteRepository, ActionRepository, SettingsManager)
         every { TokenManager.accountIdentity } returns identities
         coEvery { SettingsManager.setCollectionSubscription(any(), any(), any()) } returns Unit
-        viewModel = FavoriteViewModel(mockk<Application>(relaxed = true))
+        viewModel = FavoriteViewModel(relaxedApplication())
         store.put("favorites", viewModel)
     }
 
@@ -296,12 +298,13 @@ class FavoriteSubscribedFoldersViewModelTest {
         viewModel.loadMoreSubscribedFolders()
         runCurrent()
 
-        viewModel.toggleSubscribedFolderSubscription(firstPage.first())
-        runCurrent()
+        // 订阅改变服务端页码偏移，切换成功后立刻用新的 Paging 源从第 1 页重新校准。
         coEvery { FavoriteRepository.getCollectedFavFolders(101L, 1, 20, "web") } returns
             Result.success(page(folders(2L..21L), 39))
-        viewModel.loadMoreSubscribedFolders()
+        viewModel.toggleSubscribedFolderSubscription(firstPage.first())
         runCurrent()
+
+        // 切换前发出的旧第 2 页到达后必须被丢弃，不能混进重新校准后的列表。
         oldPage.complete(Result.success(page(folders(21L..40L), 40)))
         runCurrent()
         assertEquals((1L..21L).toList(), viewModel.subscribedFolders.value.map { it.id })
@@ -329,11 +332,10 @@ class FavoriteSubscribedFoldersViewModelTest {
         coEvery { ActionRepository.setCollectionSubscription(1L, false) } returns Result.success(false)
         viewModel.ensureSubscribedFoldersLoaded()
         runCurrent()
-        viewModel.toggleSubscribedFolderSubscription(firstPage.first())
-        runCurrent()
+        // 切换订阅会立刻用新 Paging 源重新校准第 1 页，这一页失败时错误必须落到进度状态上。
         coEvery { FavoriteRepository.getCollectedFavFolders(101L, 1, 20, "web") } returns
             Result.failure(IllegalStateException("重新校准失败"))
-        viewModel.loadMoreSubscribedFolders()
+        viewModel.toggleSubscribedFolderSubscription(firstPage.first())
         runCurrent()
         assertEquals("重新校准失败", viewModel.subscribedFolderProgressState.value.error)
 
@@ -354,7 +356,7 @@ class FavoriteSubscribedFoldersViewModelTest {
     fun `search cancellation and source page resubscription stay synchronized`() = runTest(dispatcher) {
         val folder = subscribedFolder()
         val key = resolveSubscribedFavoriteFolderKey(folder)
-        val searchViewModel = FavoriteViewModel(mockk<Application>(relaxed = true))
+        val searchViewModel = FavoriteViewModel(relaxedApplication())
         store.put("search", searchViewModel)
         coEvery { FavoriteRepository.getCollectedFavFolders(101L, 1, 20, "web") } returns
             Result.success(page(listOf(folder), 1))

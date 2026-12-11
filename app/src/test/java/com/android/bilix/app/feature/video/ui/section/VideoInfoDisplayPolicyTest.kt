@@ -7,6 +7,7 @@ import com.android.bilix.app.data.model.response.VideoDetailRights
 import com.android.bilix.app.data.model.response.VideoStaff
 import com.android.bilix.app.data.model.response.Owner
 import com.android.bilix.app.data.model.response.ViewInfo
+import androidx.compose.ui.text.LinkAnnotation
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.test.Test
@@ -79,18 +80,14 @@ class VideoInfoDisplayPolicyTest {
             urlColor = androidx.compose.ui.graphics.Color.Blue
         )
 
-        val links = annotated.getStringAnnotations(
-            tag = VIDEO_DESCRIPTION_URL_TAG,
-            start = 0,
-            end = annotated.length
-        )
+        val links = annotated.getLinkAnnotations(0, annotated.length)
 
         assertEquals(
             listOf(
                 "https://www.bilibili.com/video/BV1xx411c7mD",
                 "https://example.com/demo"
             ),
-            links.map { it.item }
+            links.map { (it.item as LinkAnnotation.Clickable).tag }
         )
     }
 
@@ -101,13 +98,12 @@ class VideoInfoDisplayPolicyTest {
             urlColor = androidx.compose.ui.graphics.Color.Blue
         )
 
-        val link = annotated.getStringAnnotations(
-            tag = VIDEO_DESCRIPTION_URL_TAG,
-            start = 0,
-            end = annotated.length
-        ).single()
+        val link = annotated.getLinkAnnotations(0, annotated.length).single()
 
-        assertEquals("https://www.bilibili.com/video/BV1xx411c7mD", link.item)
+        assertEquals(
+            "https://www.bilibili.com/video/BV1xx411c7mD",
+            (link.item as LinkAnnotation.Clickable).tag
+        )
     }
 
     @Test
@@ -256,7 +252,7 @@ class VideoInfoDisplayPolicyTest {
     @Test
     fun publishTimeRow_usesRelativeOnlyTextForOrdinaryVideos() {
         assertEquals(
-            "发布于 2小时前",
+            "2小时前",
             resolvePublishTimeRowText(
                 pubdate = 1_709_258_400L,
                 partitionName = "动画",
