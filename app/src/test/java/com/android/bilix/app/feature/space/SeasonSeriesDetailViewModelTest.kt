@@ -50,6 +50,10 @@ class SeasonSeriesDetailViewModelTest {
         every { TokenManager.accountIdentity } returns MutableStateFlow(AccountSessionIdentity(101L, 1L))
         every { TokenManager.midCache } returns 101L
         every { NetworkModule.spaceApi } returns mockk(relaxed = true)
+        // 兜底：生产签名再变时不要掉进真实实现（那会走 Dispatchers.IO 发真请求），直接失败。
+        coEvery {
+            FavoriteRepository.getFavoriteList(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns Result.failure(IllegalStateException("未预期的 getFavoriteList 调用"))
         viewModel = SeasonSeriesDetailViewModel(relaxedApplication())
         store.put("detail", viewModel)
     }
@@ -154,7 +158,7 @@ class SeasonSeriesDetailViewModelTest {
     @Test
     fun `server owner prevents a foreign favorite folder from being removed or moved`() = runTest(dispatcher) {
         runCurrent()
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1, order = any()) } returns
             Result.success(resources(1..2, hasMore = false).copy(info = FavoriteInfo(mid = 202L)))
         viewModel.init("favorite", 900L, 101L, "他人的收藏夹")
         runCurrent()
@@ -171,11 +175,11 @@ class SeasonSeriesDetailViewModelTest {
     fun `oldest first traverses forty one resources from last page and explicitly retries failures`() = runTest(dispatcher) {
         runCurrent()
         val info = FavoriteInfo(id = 900L, mid = 101L, title = "收藏夹", media_count = 41)
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1, order = any()) } returns
             Result.success(resources(41 downTo 22, hasMore = true).copy(info = info))
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 3) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 3, order = any()) } returns
             Result.success(resources(1..1, hasMore = false).copy(info = info))
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2, order = any()) } returns
             Result.failure(IllegalStateException("中间页失败"))
         viewModel.init("favorite", 900L, 101L, "收藏夹")
         runCurrent()
@@ -185,11 +189,20 @@ class SeasonSeriesDetailViewModelTest {
         runCurrent()
         assertFalse(viewModel.changeFavoriteDetailSortOrder(FavoriteDetailSortOrder.OLDEST_FIRST))
 
+        // 排序契约：请求必须带上服务端 order 参数，不能退化成 null（第 17 批修掉的正是这个失配点）。
+        coVerify(atLeast = 1) {
+            FavoriteRepository.getFavoriteList(
+                mediaId = 900L,
+                pn = 1,
+                order = FavoriteDetailSortOrder.OLDEST_FIRST.serverOrder,
+            )
+        }
+
         assertEquals(listOf(1L), viewModel.uiState.value.items.map { it.aid })
         assertEquals(3, viewModel.favoriteDetailProgressState.value.currentPage)
         assertEquals(41, viewModel.favoriteDetailProgressState.value.expectedCount)
         assertTrue(viewModel.hasMoreState.value)
-        coVerify(exactly = 0) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2) }
+        coVerify(exactly = 0) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2, order = any()) }
 
         viewModel.loadMore()
         runCurrent()
@@ -198,9 +211,9 @@ class SeasonSeriesDetailViewModelTest {
         assertEquals(3, viewModel.favoriteDetailProgressState.value.currentPage)
         viewModel.loadMore()
         runCurrent()
-        coVerify(exactly = 1) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2) }
+        coVerify(exactly = 1) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2, order = any()) }
 
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2, order = any()) } returns
             Result.success(resources(21 downTo 2, hasMore = true).copy(info = info))
         viewModel.retryLoadMore()
         runCurrent()
@@ -214,14 +227,14 @@ class SeasonSeriesDetailViewModelTest {
         assertEquals(41, viewModel.favoriteDetailProgressState.value.loadedCount)
         assertEquals(1, viewModel.favoriteDetailProgressState.value.currentPage)
         assertFalse(viewModel.hasMoreState.value)
-        coVerify(exactly = 2) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2) }
-        coVerify(exactly = 1) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 3) }
+        coVerify(exactly = 2) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 2, order = any()) }
+        coVerify(exactly = 1) { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 3, order = any()) }
     }
 
     @Test
     fun `editor loads complete folder metadata instead of resource list summary`() = runTest(dispatcher) {
         runCurrent()
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1, order = any()) } returns
             Result.success(resources(1..2, hasMore = false).copy(info = FavoriteInfo(mid = 101L)))
         val complete = FavoriteInfo(
             id = 900L,
@@ -252,7 +265,7 @@ class SeasonSeriesDetailViewModelTest {
     @Test
     fun `private folder cannot be posted to dynamics`() = runTest(dispatcher) {
         runCurrent()
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1, order = any()) } returns
             Result.success(resources(1..2, false).copy(info = FavoriteInfo(id = 900L, mid = 101L, attr = 1)))
         viewModel.init("favorite", 900L, 101L, "私密收藏")
         runCurrent()
@@ -267,7 +280,7 @@ class SeasonSeriesDetailViewModelTest {
     fun `sharing rechecks remote privacy before posting and releases busy state on refusal`() = runTest(dispatcher) {
         runCurrent()
         val info = FavoriteInfo(id = 900L, mid = 101L, attr = 0)
-        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1) } returns
+        coEvery { FavoriteRepository.getFavoriteList(mediaId = 900L, pn = 1, order = any()) } returns
             Result.success(resources(1..2, false).copy(info = info))
         coEvery { FavoriteRepository.getFolderInfo(900L) } returns Result.success(info.copy(attr = 1))
         viewModel.init("favorite", 900L, 101L, "公开收藏")

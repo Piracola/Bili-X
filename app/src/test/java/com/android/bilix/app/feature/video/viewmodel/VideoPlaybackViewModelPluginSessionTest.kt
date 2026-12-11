@@ -78,6 +78,23 @@ class VideoPlaybackViewModelPluginSessionTest {
         }
     }
 
+    @Test fun switchingToAnotherVideoThatAlsoHasAdsRestoresThenMutesAgain() = runTest(dispatcher) {
+        withFixture { fixture ->
+            fixture.prepareMutedReview()
+            // 新视频同样有广告段：旧会话的静音先被复原，随后被新的广告段重新静音。
+            fixture.definition.adsForEveryCid = true
+            fixture.state.value = success(cid = 2L)
+            runCurrent()
+
+            // 复原与重新静音发生在同一轮调度里，只能从音量写入顺序上看出来：先写 0.65，再写 0。
+            val history = fixture.volumeHistory
+            val restoredAt = history.indexOf(0.65f)
+            assertTrue(restoredAt >= 0, "换 cid 后没有复原过音量：$history")
+            assertTrue(restoredAt < history.lastIndexOf(0f), "复原必须发生在再次静音之前：$history")
+            assertEquals(0f, history.last())
+        }
+    }
+
     @Test fun localWriteFailureKeepsTheMarkedRangeAvailableForRetry() = runTest(dispatcher) {
         withFixture { fixture ->
             fixture.loadPlayer()
@@ -240,12 +257,14 @@ class VideoPlaybackViewModelPluginSessionTest {
         @Suppress("UNCHECKED_CAST")
         val state = owner.field("_uiState") as MutableStateFlow<VideoPlaybackUiState>
         var volume = 0.65f
+        /** 记录每一次音量写入，用来断言「先复原再重新静音」的先后顺序。 */
+        val volumeHistory = mutableListOf<Float>()
         var position = 1_000L
         var playing = true
         var positionReads = 0
         private val player = mockk<ExoPlayer>(relaxed = true).also { player ->
             every { player.volume } answers { volume }
-            every { player.volume = any() } answers { volume = firstArg() }
+            every { player.volume = any() } answers { volume = firstArg(); volumeHistory += volume }
             every { player.currentPosition } answers { positionReads++; position }
             every { player.duration } returns 120_000L
             every { player.isPlaying } answers { playing }
@@ -301,7 +320,9 @@ class VideoPlaybackViewModelPluginSessionTest {
         val sessions = mutableListOf<Session>()
         var failNextLoads = 0
         var loads = 0
-        override fun createSession() = Session {
+        /** 置位后新建的会话对任意 cid 都配广告段，用来观察「先复原再重新静音」。 */
+        var adsForEveryCid = false
+        override fun createSession() = Session(adsForEveryCid) {
             loads++
             if (failNextLoads > 0) {
                 failNextLoads--
@@ -310,7 +331,10 @@ class VideoPlaybackViewModelPluginSessionTest {
         }.also(sessions::add)
     }
 
-    private class Session(private val load: () -> Unit) : SponsorBlockSessionApi {
+    private class Session(
+        private val adsForEveryCid: Boolean,
+        private val load: () -> Unit,
+    ) : SponsorBlockSessionApi {
         var ends = 0
         var updates = 0
         var loadedCid = 0L
@@ -324,18 +348,25 @@ class VideoPlaybackViewModelPluginSessionTest {
         )
         override suspend fun onVideoLoad(bvid: String, cid: Long) { load(); loadedCid = cid }
         override suspend fun onPositionUpdate(positionMs: Long): SkipAction {
+            // 会话还没 onVideoLoad 就收到位置回调，说明静音路径根本没走到：要报错，不能静默跳过。
+            check(loadedCid != 0L) { "会话未加载就收到位置回调" }
             pendingAction?.let { return it.await() }
+            // 夹具只给 cid=1 的视频配了广告段，cid=2 代表另一段没有广告的视频：
+            // 否则新会话会立刻重新静音，旧会话静音被释放这件事就观测不到。
+            if (!hasAds()) return SkipAction.None
             return if (updates++ == 0) SkipAction.Mute(60_000L, "mute", showToast = false)
             else SkipAction.ShowButton(30_000L, "skip", "segment")
         }
+
+        private fun hasAds(): Boolean = loadedCid == 1L || adsForEveryCid
         override fun onVideoEnd() { ends++ }
         override fun markAsSkipped(segmentId: String): SponsorSegment? = null
         override fun getProgressMarkers(): List<SponsorProgressMarker> =
-            if (loadedCid == 1L) listOf(
+            if (hasAds()) listOf(
                 SponsorProgressMarker("segment", SponsorCategory.SPONSOR, 1_000L, 30_000L),
             ) else emptyList()
         override fun getSegments(): List<SponsorSegment> =
-            if (loadedCid == 1L) listOf(segment) else emptyList()
+            if (hasAds()) listOf(segment) else emptyList()
         override fun getActiveSegment(): SponsorSegment = segment
         override fun isCommunityContributionEnabled() = true
         override fun isLocalModeOnly() = localOnly

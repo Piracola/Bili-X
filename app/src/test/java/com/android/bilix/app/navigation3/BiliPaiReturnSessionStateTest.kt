@@ -1,16 +1,35 @@
 package com.android.bilix.app.navigation3
 
+import android.net.Uri
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.android.bilix.app.core.ui.transition.VideoCardSourceChromeSnapshot
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionExposure
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BiliPaiReturnSessionStateTest {
+
+    @BeforeTest
+    fun setUp() {
+        // 单测里的 android.net.Uri 是空实现，Uri.encode 返回 null，
+        // 路由构造的非空参数检查会直接抛 NPE；这里给出可用的编码结果。
+        mockkStatic(Uri::class)
+        every { Uri.encode(any()) } answers { firstArg<String>() }
+    }
+
+    @AfterTest
+    fun tearDown() {
+        unmockkStatic(Uri::class)
+    }
 
     @Test
     fun relatedSourceRestoreWaitsForObservedTransitionThenIdle() {
