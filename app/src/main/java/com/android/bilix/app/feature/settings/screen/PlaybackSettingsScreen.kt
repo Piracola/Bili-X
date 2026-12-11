@@ -2144,7 +2144,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
                     iconTint = AppContentColors.secondaryText()
                 )
             }
-            }
     }
 
     }
