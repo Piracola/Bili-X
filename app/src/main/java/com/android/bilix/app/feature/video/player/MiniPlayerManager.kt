@@ -111,37 +111,40 @@ private class SavedVideoTrackParameters(
     val videoEnabled: TrackSelectionParameters,
 )
 
+/**
+ * 离开播放页后是否显示应用内小窗。
+ *
+ * 「小窗模式 = 关闭」就是离开即停；用户主动选了小窗或画中画则是显式意图，豁免离开即停。
+ */
 internal fun shouldShowInAppMiniPlayerByPolicy(
     mode: SettingsManager.MiniPlayerMode,
     isActive: Boolean,
     isNavigatingToVideo: Boolean,
-    stopPlaybackOnExit: Boolean,
     forcedByUser: Boolean = false,
 ): Boolean {
-    if (stopPlaybackOnExit) return false
     // forcedByUser：用户点了播放器上的小窗按钮。那是显式意图，不该被
     // 「小窗播放模式 = 关闭」的设置挡住，否则按钮点下去什么都不发生。
     return (mode.supportsInAppMiniPlayer || forcedByUser) && isActive && !isNavigatingToVideo
 }
 
+/** 离开播放页后是否进入系统画中画：只有用户选了画中画模式才进。 */
 internal fun shouldEnterPipByPolicy(
     mode: SettingsManager.MiniPlayerMode,
-    isActive: Boolean,
-    stopPlaybackOnExit: Boolean
-): Boolean {
-    if (stopPlaybackOnExit) return false
-    return mode.supportsSystemPip && isActive
-}
+    isActive: Boolean
+): Boolean = mode.supportsSystemPip && isActive
 
+/**
+ * 切到别的应用时是否继续后台播放。
+ *
+ * 由「后台播放」独立决定；在应用内导航离开播放页则一律停止（离开即停）。
+ */
 internal fun shouldContinueBackgroundAudioByPolicy(
     backgroundPlaybackEnabled: Boolean,
     mode: SettingsManager.MiniPlayerMode,
     isActive: Boolean,
     isLeavingByNavigation: Boolean,
-    stopPlaybackOnExit: Boolean,
     shouldKeepPlaybackForPipTransition: Boolean = false,
 ): Boolean {
-    if (stopPlaybackOnExit) return false
     if (!isActive) return false
     if (!backgroundPlaybackEnabled) return false
     if (isLeavingByNavigation) return false
@@ -164,14 +167,11 @@ internal fun resolveHandleAudioFocusByPolicy(audioFocusEnabled: Boolean): Boolea
     return audioFocusEnabled
 }
 
+/** 导航离开播放页后是否清掉播放通知：小窗模式不是应用内小窗时播放已停，通知要收掉。 */
 internal fun shouldClearPlaybackNotificationOnNavigationExit(
     mode: SettingsManager.MiniPlayerMode,
-    stopPlaybackOnExit: Boolean,
-): Boolean {
-    if (stopPlaybackOnExit) return true
-    return mode == SettingsManager.MiniPlayerMode.OFF ||
-        mode == SettingsManager.MiniPlayerMode.SYSTEM_PIP
-}
+): Boolean = mode == SettingsManager.MiniPlayerMode.OFF ||
+    mode == SettingsManager.MiniPlayerMode.SYSTEM_PIP
 
 internal fun shouldHandleNavigationLeaveForBvid(
     expectedBvid: String?,
@@ -1429,7 +1429,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 owner.setWakeMode(
                     resolvePlaybackWakeMode(
                         miniPlayerMode = SettingsManager.getMiniPlayerModeSync(context),
-                        stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context),
                     )
                 )
             }
@@ -1668,7 +1667,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
             currentPlayer.setWakeMode(
                 resolvePlaybackWakeMode(
                     miniPlayerMode = SettingsManager.getMiniPlayerModeSync(context),
-                    stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context),
                 )
             )
         }
@@ -2533,12 +2531,10 @@ class MiniPlayerManager private constructor(private val context: Context) :
      */
     fun shouldShowInAppMiniPlayer(): Boolean {
         val mode = getCurrentMode()
-        val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
         val result = shouldShowInAppMiniPlayerByPolicy(
             mode = mode,
             isActive = isActive && !isPageOwnedSession,
             isNavigatingToVideo = isNavigatingToVideo,
-            stopPlaybackOnExit = stopPlaybackOnExit,
             forcedByUser = forcedMiniMode,
         )
         Logger.d(TAG, "📲 shouldShowInAppMiniPlayer: mode=$mode, isActive=$isActive, navigating=$isNavigatingToVideo, result=$result")
@@ -2550,11 +2546,9 @@ class MiniPlayerManager private constructor(private val context: Context) :
      */
     fun shouldEnterPip(): Boolean {
         val mode = getCurrentMode()
-        val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
         val result = shouldEnterPipByPolicy(
             mode = mode,
             isActive = isActive && !isPageOwnedSession,
-            stopPlaybackOnExit = stopPlaybackOnExit
         )
         Logger.d(TAG, " shouldEnterPip: mode=$mode, isActive=$isActive, result=$result")
         return result
@@ -2575,13 +2569,11 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }?.second ?: PlayerBackgroundPlaybackSessions.effective(
             player, backgroundKey, SettingsManager.getBackgroundPlaybackEnabledSync(context),
         )
-        val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
         return shouldContinueBackgroundAudioByPolicy(
             backgroundPlaybackEnabled = backgroundPlaybackEnabled,
             mode = mode,
             isActive = isActive,
             isLeavingByNavigation = isLeavingByNavigation,
-            stopPlaybackOnExit = stopPlaybackOnExit,
             shouldKeepPlaybackForPipTransition = shouldKeepPlaybackForPipTransition(),
         )
     }
@@ -2746,12 +2738,10 @@ class MiniPlayerManager private constructor(private val context: Context) :
             return
         }
         val mode = getCurrentMode()
-        val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
         if (
             forceStop ||
             shouldClearPlaybackNotificationOnNavigationExit(
                 mode = mode,
-                stopPlaybackOnExit = stopPlaybackOnExit,
             )
         ) {
             AudioNowPlayingSession.dismiss()
@@ -2817,7 +2807,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
                 .build()
             val miniPlayerMode = SettingsManager.getMiniPlayerModeSync(context)
-            val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
             val audioFocusEnabled = SettingsManager.getAudioFocusEnabledSync(context)
 
             val renderersFactory = if (SettingsManager.getLoudnessNormalizationEnabledSync(context)) {
@@ -2840,7 +2829,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 .setWakeMode(
                     resolvePlaybackWakeMode(
                         miniPlayerMode = miniPlayerMode,
-                        stopPlaybackOnExit = stopPlaybackOnExit
                     )
                 )
                 .build().withAppVideoDecoderDiagnostics(context)
@@ -3007,7 +2995,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
                 isMatchingLiveRoom = isLiveMode && roomId > 0L && currentRoomId == roomId,
                 playWhenReady = currentPlayer.playWhenReady,
                 playbackState = currentPlayer.playbackState,
-                stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context),
             )
         ) return false
         // 直播独立偏好允许应用内接管，不依赖普通视频选择的小窗模式。
@@ -3098,7 +3085,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
         incomingPlayer.setWakeMode(
             resolvePlaybackWakeMode(
                 miniPlayerMode = getCurrentMode(),
-                stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context),
             )
         )
         replaceExternalPlayer(incomingPlayer)

@@ -67,7 +67,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
-import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
@@ -492,9 +491,7 @@ fun OfflineVideoPlayerScreen(
                     .withAppVideoDecoderPreference(context)
             )
             .experimentalSetDynamicSchedulingEnabled(true)
-            .setWakeMode(
-                if (SettingsManager.getStopPlaybackOnExitSync(context)) C.WAKE_MODE_NONE else C.WAKE_MODE_LOCAL,
-            )
+            .setWakeMode(C.WAKE_MODE_LOCAL)
             .build().withAppVideoDecoderDiagnostics(context)
     }
     val sponsorConfig by remember(context) { sponsorBlockPlaybackConfigFlow(context) }

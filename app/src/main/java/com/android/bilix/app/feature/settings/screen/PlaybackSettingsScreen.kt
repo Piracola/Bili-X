@@ -189,9 +189,8 @@ fun PlaybackSettingsContent(
     }
 
     val miniPlayerMode = playbackPreferences.miniPlayerMode
-    val stopPlaybackOnExit = playbackPreferences.stopPlaybackOnExit
     val backgroundPlaybackEnabled = playbackPreferences.backgroundPlaybackEnabled
-    val modeControlsEnabled = !stopPlaybackOnExit && backgroundPlaybackEnabled
+    val modeControlsEnabled = backgroundPlaybackEnabled
     var pipPermissionGranted by remember(context) { mutableStateOf<Boolean?>(null) }
     val audioFocusEnabled = playbackPreferences.audioFocusEnabled
     val superIslandMediaShareEnabled = playbackPreferences.superIslandMediaShareEnabled
@@ -607,22 +606,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         AppSegmentOption(mode, mode.label, description = mode.description)
                     }
                 }
-                SettingsItemAnchor("playback.stop_playback_on_exit") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.STOP_ON_EXIT),
-                        title = playbackSettingTitle("playback.stop_playback_on_exit"),
-                        subtitle = "开启后，返回其他页面时立即停止，也不会进入小窗或后台播放",
-                        checked = stopPlaybackOnExit,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setStopPlaybackOnExit(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                AppPreferenceDivider()
                 SettingsItemAnchor("playback.background_playback_enabled") {
                     AppSwitchPreference(
                         icon = rememberSettingsSemanticIcon(SettingsIconRole.BACKGROUND_PLAYBACK),
@@ -635,10 +618,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         checked = backgroundPlaybackEnabled,
                         onCheckedChange = { enabled ->
                             settingsScope.launch {
-                                if (enabled && stopPlaybackOnExit) {
-                                    com.android.bilix.app.core.store.SettingsManager
-                                        .setStopPlaybackOnExit(context, false)
-                                }
                                 com.android.bilix.app.core.store.SettingsManager
                                     .setBackgroundPlaybackEnabled(context, enabled)
                             }
@@ -691,9 +670,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                     SettingsSingleChoicePreference(
                         icon = rememberSettingsSemanticIcon(SettingsIconRole.EXIT_PLAYER_MODE),
                         title = settingItemTitle("playback.mini_player_mode"),
-                        subtitle = if (stopPlaybackOnExit) {
-                            "当前离开视频页会停止播放；直接选择小窗或画中画将自动开启继续播放"
-                        } else if (!backgroundPlaybackEnabled) {
+                        subtitle = if (!backgroundPlaybackEnabled) {
                             "当前未开启后台播放；直接选择小窗或画中画将自动为你开启"
                         } else {
                             miniPlayerMode.description
@@ -703,15 +680,9 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         enabled = true,
                         onSelectionChange = { mode ->
                             settingsScope.launch {
-                                if (mode != SettingsManager.MiniPlayerMode.OFF) {
-                                    if (stopPlaybackOnExit) {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setStopPlaybackOnExit(context, false)
-                                    }
-                                    if (!backgroundPlaybackEnabled) {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setBackgroundPlaybackEnabled(context, true)
-                                    }
+                                if (mode != SettingsManager.MiniPlayerMode.OFF && !backgroundPlaybackEnabled) {
+                                    com.android.bilix.app.core.store.SettingsManager
+                                        .setBackgroundPlaybackEnabled(context, true)
                                 }
                                 com.android.bilix.app.core.store.SettingsManager
                                     .setMiniPlayerMode(context, mode)
@@ -2156,7 +2127,6 @@ internal enum class PlaybackMiniPlayerGroup(
 ) {
     BACKGROUND(
         AppPreferenceGroupSegment.FIRST,
-        "playback.stop_playback_on_exit",
         "playback.background_playback_enabled",
         "playback.audio_focus_enabled",
         "playback.super_island_media_share_enabled",

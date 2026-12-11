@@ -30,7 +30,6 @@ class PlaybackPreferencesSettingsTest {
     fun oneSnapshotPreservesIndependentMiniPlayerAndQualityChoices() {
         val settings = SettingsManager.mapPlaybackPreferencesSettings(mutablePreferencesOf(
             intPreferencesKey("mini_player_mode") to 3,
-            booleanPreferencesKey("stop_playback_on_exit") to true,
             booleanPreferencesKey("background_playback_enabled") to false,
             booleanPreferencesKey("super_island_media_share_enabled") to false,
             intPreferencesKey("wifi_default_quality") to 120,
@@ -42,7 +41,6 @@ class PlaybackPreferencesSettingsTest {
             intPreferencesKey("music_player_ui_style") to SettingsManager.MusicPlayerUiStyle.PODCAST.value,
         ))
         assertEquals(SettingsManager.MiniPlayerMode.IN_APP_AND_SYSTEM_PIP, settings.miniPlayerMode)
-        assertTrue(settings.stopPlaybackOnExit)
         assertFalse(settings.backgroundPlaybackEnabled)
         assertFalse(settings.superIslandMediaShareEnabled)
         assertEquals(120, settings.wifiQuality)
