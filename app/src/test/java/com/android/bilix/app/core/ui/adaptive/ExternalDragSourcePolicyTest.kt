@@ -20,8 +20,10 @@ class ExternalDragSourcePolicyTest {
 
     @Test
     fun buildsVideoAndDynamicShareLinks() {
+        // 标题内部空白按生产 ExternalDragSourcePolicy.kt:63 折成单个空格（\s+ → " "），
+        // 不是删除空白；换行与制表符都折成一个空格。
         assertEquals(
-            "测试视频 https://www.bilibili.com/video/BV1xx411c7mD",
+            "测试 视频 https://www.bilibili.com/video/BV1xx411c7mD",
             buildVideoDragShareText(" BV1xx411c7mD ", "  测试\n视频 "),
         )
         assertEquals(
@@ -31,13 +33,13 @@ class ExternalDragSourcePolicyTest {
         assertNull(buildVideoDragShareText("   ", "标题"))
 
         assertEquals(
-            "动态摘要 https://t.bilibili.com/987654321",
+            "动态 摘要 https://t.bilibili.com/987654321",
             buildDynamicDragShareText(" 987654321 ", "动态\t摘要"),
         )
         assertNull(buildDynamicDragShareText(""))
 
         assertEquals(
-            "直播标题 https://live.bilibili.com/21452505",
+            "直播 标题 https://live.bilibili.com/21452505",
             buildLiveDragShareText(21452505L, " 直播\n标题 "),
         )
         assertNull(buildLiveDragShareText(0L, "直播"))
