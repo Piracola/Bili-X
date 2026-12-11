@@ -392,7 +392,7 @@ class CdnPlaybackDataSourceTest {
             assertContentEquals(bytes, readAll(source))
             assertEquals(0, upstream.opens)
             assertEquals(listOf(akamaiUrl), requestedUrls.distinct())
-            assertEquals(16, CdnTransferRuntime.permits.availablePermits())
+            awaitPermitsReturned(16)
         } finally {
             source.close()
             CdnTransferRuntime.configure(false, false)
@@ -448,7 +448,7 @@ class CdnPlaybackDataSourceTest {
                 requestedRangesByHost.any { (_, range) -> range.startsWith("bytes=40960-") },
                 "Expected hedge rescue starting at partial prefix 40960, saw $requestedRangesByHost"
             )
-            assertEquals(8, CdnTransferRuntime.permits.availablePermits())
+            awaitPermitsReturned(8)
         } finally {
             stalledReleased.countDown()
             source.close()
@@ -485,7 +485,7 @@ class CdnPlaybackDataSourceTest {
             assertContentEquals(bytes.copyOfRange(200, bytes.size), readAll(source))
             assertEquals(1, upstream.opens)
             assertEquals(200L, upstream.openPosition)
-            assertEquals(8, CdnTransferRuntime.permits.availablePermits())
+            awaitPermitsReturned(8)
         } finally {
             source.close()
             CdnTransferRuntime.configure(false, false)
@@ -572,6 +572,29 @@ class CdnPlaybackDataSourceTest {
             CdnTransferRuntime.configure(false, false)
         }
         assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
+    }
+
+    /**
+     * 许可的归还在回调路径上完成，不保证发生在断言线程：hedge rescue 胜出后要取消落后的
+     * attempt，那次释放跑在假 call 的线程上，断言线程可能先读到「还没归还」。
+     * 这里改成「等到全部归还再断言」，断言强度不变（仍是精确相等），只是不再依赖瞬时计数。
+     *
+     * 超时取 3s：hedge 要连续 900ms 无进展才触发，等开始时假 call 的 5s 闸门已烧掉约 1s，
+     * 剩余约 4s，阈值必须低于它（3s 留 1s 余量）。假 call 到了闸门超时也会归还，
+     * 所以这条阈值正好把两类回归分开：取消路径正常时毫秒级归还；取消路径被改坏时
+     * 许可只能靠闸门超时归还（>4s），用例会红。
+     *
+     * 必须在 configure 之前调用：configure 会把许可池换成全新对象，对着旧池等只会空转到超时。
+     */
+    private fun awaitPermitsReturned(expected: Int, timeoutMs: Long = 3_000L) {
+        val permits = CdnTransferRuntime.permits
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        var actual = permits.availablePermits()
+        while (actual != expected && System.nanoTime() < deadline) {
+            Thread.sleep(10)
+            actual = permits.availablePermits()
+        }
+        assertEquals(expected, actual, "许可池应全部归还：期望 $expected，实际 $actual")
     }
 
     private fun withSource(responder: (Request) -> Response): Fixture {
