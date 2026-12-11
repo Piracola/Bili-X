@@ -9589,6 +9589,13 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     else -> skippedKeys += key
                 }
             }
+            // 老版本分享文件只带档位键、不带跟随键：文件里的档位是文件主人显式选的那一档，
+            // 本地若还留着「跟随」标记会把导入的档位吃掉，这里在同一事务里按文件意图补写。
+            if (KEY_SUBTITLE_AUTO_PREFERENCE.name in appliedKeys &&
+                KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS.name !in appliedKeys
+            ) {
+                preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS] = false
+            }
             if (playbackSpeedChanged) {
                 PlayerSettingsStore.reconcilePlaybackSpeedSelections(preferences)
             }

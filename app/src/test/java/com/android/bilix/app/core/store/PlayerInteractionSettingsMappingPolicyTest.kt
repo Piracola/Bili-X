@@ -96,6 +96,11 @@ class PlayerInteractionSettingsMappingPolicyTest {
                 false
             )
         )
+        // 越界档位 + 显式档位：回退关闭，不当成跟随。
+        assertEquals(
+            SubtitleAutoPreference.OFF,
+            SettingsManager.resolveEffectiveSubtitleAutoPreference(99, false)
+        )
     }
 
     @Test
