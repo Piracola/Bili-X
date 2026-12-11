@@ -29,7 +29,7 @@
 
 - 「设置项总数」= 各功能域正文表格中的条目数（用户可见设置项 + 独立 store 的设置项）。
 - 「key 总数」= `SettingsManager.kt` 里 `*PreferencesKey(...)` 定义的 key 数，以及其它 store / SharedPreferences 的 key 数。key 数大于设置项数，差额是内部状态键（例如「上次清理时间」「已看过的一次性提示」），已在附录 A.1 单列。
-- **快照口径提示**：附录 A 主表以 2026-12-06 机器抽取的快照为底（B-23 返工新增的 `subtitle_auto_preference_follows_player` 已补入），与当前代码仍不同步 —— 返工分支的 `SettingsManager.kt` 里键字面量比主表多 11 个（其中 `subtitle_display_mode_preference` 是 B-23 新键，其余 10 个是旧账），待下一批补齐，本轮不并入。
+- **快照口径提示**：附录 A 主表以 2026-12-06 机器抽取的快照为底（B-23 返工新增的 `subtitle_auto_preference_follows_player` 已补入），与当前代码仍不同步 —— main 现值（`08d9721c7` 合入后）的 `SettingsManager.kt` 里键字面量比主表多 11 个（其中 `subtitle_display_mode_preference` 是 B-23 新键，其余 10 个是旧账），待下一批补齐，本轮不并入。
 
 ## 3. 总量统计
 
@@ -49,7 +49,7 @@
 
 各功能域统计见 3.1；档位分布见 3.2。
 
-> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。另按 2026-12-11 协调线拍板：§3.2 冗余候选分组概览的 ②③ 两列改用「4.x 表内『档位』与『理由』两列逐行统计、每条判据各只归一次（同一条目命中多条判据时各列各计一次）」口径（② 12→11、③ 16→17；各列之和 84 与冗余候选去重总数 62 不变），4.x 各域归类清单未改动。另按 2026-12-11 合入 main 的 B-13（`e9df7434b`）、B-14（`de15a1c7b`）、B-26（`7c6c3456f`）与死代码线（`5d0437b03`）重算：正文再整行退役 3 条已删设置项（4.3 三条）、附录 A 主表退役 2 行、A.3 补 3 个已删上游键、附录 B 退役 3 个 key（默认档案 89 → 86，与 `origin/main` 的资产文件逐键一致）；再按 B-23（`96d4cd9ba`）移除「自动启用字幕」的搜索索引锚点（A.4 共退役 4 个 ID，与 `origin/main` 索引文件抽出的 227 个锚点一致）；随后按 B-23 返工（`ce95c3a35` + `3c3e9ddb5`）恢复该设置页入口与锚点（A.4 回到 228 个 ID，与返工分支 `fix/b23-restore-preference` 抽出的 228 个锚点一致），并把新键 `subtitle_auto_preference_follows_player` 登记进附录 A 主表。
+> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。另按 2026-12-11 协调线拍板：§3.2 冗余候选分组概览的 ②③ 两列改用「4.x 表内『档位』与『理由』两列逐行统计、每条判据各只归一次（同一条目命中多条判据时各列各计一次）」口径（② 12→11、③ 16→17；各列之和 84 与冗余候选去重总数 62 不变），4.x 各域归类清单未改动。另按 2026-12-11 合入 main 的 B-13（`e9df7434b`）、B-14（`de15a1c7b`）、B-26（`7c6c3456f`）与死代码线（`5d0437b03`）重算：正文再整行退役 3 条已删设置项（4.3 三条）、附录 A 主表退役 2 行、A.3 补 3 个已删上游键、附录 B 退役 3 个 key（默认档案 89 → 86，与 `origin/main` 的资产文件逐键一致）；再按 B-23（`96d4cd9ba`）移除「自动启用字幕」的搜索索引锚点（A.4 共退役 4 个 ID，与 `origin/main` 索引文件抽出的 227 个锚点一致）；随后按 B-23 返工（`ce95c3a35` + `3c3e9ddb5`）恢复该设置页入口与锚点（A.4 回到 228 个 ID，与返工分支 `fix/b23-restore-preference` 抽出的 228 个锚点一致），并把新键 `subtitle_auto_preference_follows_player` 登记进附录 A 主表。再按 2026-12-12 合入 main 的 B-23 返工（合并提交 `08d9721c7`）把 §18.5 改写成 main 现值：去掉「返工分支 tip」这种指向分支的说法，补记返工后的两条行为（导入老分享文件时按文件意图补写跟随标记、竖屏手动选过的字幕不被档位与记忆值顶回）与跟随档说明文案；本批只改 §18.5、4.x 表里「自动启用字幕」那一行的说明列与本说明，4.x 行合计（560）、附录 A 主表（420）、A.4 锚点（228）、附录 B（86 键）均不重算 —— 已按 main 现值复核：A.4 的 228 个 ID 与 `origin/main` 抽出的 228 个锚点双向差集 0，附录 B 86 键与 main 资产文件逐键一致。
 
 ### 3.1 各功能域设置项数量与档位分布
 
@@ -495,7 +495,7 @@
 
 | 设置项名称（界面文案） | key | 默认值 | 定义位置（文件:行号） | 主要使用点 | 来源 | 档位 | 理由 |
 |---|---|---|---|---|---|---|---|
-| 自动启用字幕 | `subtitle_auto_preference`；跟随标记 `subtitle_auto_preference_follows_player` | 跟随（`SubtitleAutoPreference.FOLLOW_PLAYER`）；其余 5 档 ordinal 0..4 | `core/store/SettingsManager.kt:8130-8133` | `feature/bangumi/ui/player/BangumiPlayerFeatures.kt:72`；`feature/settings/SettingsAdditionalDirectory.kt:330`；`feature/settings/screen/PlaybackSettingsScreen.kt:1691/1708`；`feature/video/screen/VideoDetailScreenStateHolder.kt:2689`；`feature/video/subtitle/PiliSubtitleTools.kt:131/191` | 上游带来（跟随标记键为本项目新增） | 可选保留 | 设置页 6 个偏好档（跟随 / 关闭 / 开启 / 非 AI / 自动 / 仅中文）：跟随档按玩家在播放器里最后选的字幕模式起、没选过就关闭，显式档压过记忆值；存量用户只有「从没存过档位」才按跟随处理，显式存过档位的保持原语义；B-23 先整项下线（`96d4cd9ba`）、后按用户答复返工恢复（`ce95c3a35` + `3c3e9ddb5`），见 §18.5 |
+| 自动启用字幕 | `subtitle_auto_preference`；跟随标记 `subtitle_auto_preference_follows_player` | 跟随（`SubtitleAutoPreference.FOLLOW_PLAYER`）；其余 5 档 ordinal 0..4 | `core/store/SettingsManager.kt:8130-8133` | `feature/bangumi/ui/player/BangumiPlayerFeatures.kt:72`；`feature/settings/SettingsAdditionalDirectory.kt:330`；`feature/settings/screen/PlaybackSettingsScreen.kt:1691/1708`；`feature/video/screen/VideoDetailScreenStateHolder.kt:2689`；`feature/video/subtitle/PiliSubtitleTools.kt:131/191` | 上游带来（跟随标记键为本项目新增） | 可选保留 | 设置页 6 个偏好档（跟随 / 关闭 / 开启 / 非 AI / 自动 / 仅中文）：跟随档按玩家在播放器里最后选的字幕模式起、没选过就关闭；没手动改过时显式档压过记忆值，手动改过就以手动选择为准（档位与记忆值都不顶回）；存量用户只有「从没存过档位」才按跟随处理，显式存过档位的保持原语义；B-23 先整项下线（`96d4cd9ba`）、后按用户答复返工恢复（`ce95c3a35` + `3c3e9ddb5`）并已合入 main；导入老分享文件时按文件意图补写跟随标记，详见 §18.5 |
 | 字幕样式 · 字体大小 | `subtitle_tools_inline_scale` | 1f（coerce 0.5..2.5） | `feature/video/subtitle/SubtitleToolsStore.kt:14` | `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:135`；`feature/video/subtitle/PiliSubtitleTools.kt:486/531` | 上游带来 | 可选保留 | 面板可读写，渲染侧消费 |
 | 字幕样式 · 全屏字体大小 | `subtitle_tools_fullscreen_scale` | 1.5f（coerce 0.5..2.5） | `feature/video/subtitle/SubtitleToolsStore.kt:15` | `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:138` | 上游带来 | 可选保留 | 同上 |
 | 字幕样式 · 字体粗细 | `subtitle_tools_weight` | 6（coerce 1..9） | `feature/video/subtitle/SubtitleToolsStore.kt:16` | `feature/video/ui/components/PlayerSubtitleSettingsPanel.kt:141` | 上游带来 | 可选保留 | 同上 |
@@ -699,7 +699,10 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 
 ### 18.5 2026-12-11 随 B-23 下线后又返工恢复的条目
 
-「自动启用字幕」**不算退役，但口径变过两次**：B-23（`96d4cd9ba`）先把设置页入口与搜索索引锚点下线，存储键只作只读回退；随后按用户 2026-12-11 22:08 的答复返工（`ce95c3a35` + `3c3e9ddb5`）恢复该行 —— 档位扩到 6 档、默认值改成「跟随播放器」，新增布尔键 `subtitle_auto_preference_follows_player`（`SettingsManager.kt:8132` 键定义、`:8708` 写入），A.4 的 `playback.subtitle_auto_preference` 锚点随之恢复。本节按返工后的口径记录；返工分支 `fix/b23-restore-preference`（tip `3c3e9ddb5`）合入 main 后即为准。
+「自动启用字幕」**不算退役，但口径变过两次**：B-23（`96d4cd9ba`）先把设置页入口与搜索索引锚点下线，存储键只作只读回退；随后按用户 2026-12-11 22:08 的答复返工（`ce95c3a35` + `3c3e9ddb5`）恢复该行 —— 档位扩到 6 档、默认值改成「跟随播放器」，新增布尔键 `subtitle_auto_preference_follows_player`（`SettingsManager.kt:8132` 键定义、`:8708` 写入），A.4 的 `playback.subtitle_auto_preference` 锚点随之恢复。返工这一组改动已于 2026-12-12 合入 main（合并提交 `08d9721c7`），本节按 main 现值记录。返工后又补了两处行为与一处文案：
+- **导入老分享文件时按文件意图补写跟随标记**：老版本分享文件只带档位键、不带跟随键，而文件里的档位是文件主人显式选的那一档；本地若还留着「跟随」标记会把导入的档位吃掉，所以导入时在同一事务里按文件意图把跟随键补写成 false（`SettingsManager.kt:9594-9598`）—— 文件意图优先于本地遗留标记。
+- **竖屏手动选过的字幕不被档位与记忆值顶回**：玩家在播放器里手动改过显示模式时，本次会话以手动选择为准，档位和记忆值回流都不再把它顶回去（对齐横屏的手动覆盖语义）；没手动改过才按策略重算。实现是 `resolveSubtitleDisplayModePreservingManualChoice`（`core-data/src/main/java/com/android/bilix/app/core/subtitle/BiliSubtitlePolicy.kt:532-536`），竖屏侧在 `PortraitSubtitleOverlay.kt:225-229` 调用，竖屏字幕初值改在组合期算好（会话键与初值都走 `remember`，见 `:186` 与 `:211`）。
+- **档位说明文案**：跟随档的说明改成「跟随你在播放器里最后选的字幕模式，没选过就关闭字幕」（`PlaybackSettingsScreen.kt:1474`、`SettingsDynamicDescriptionIndex.kt:15`）。
 
 B-23 下线时另加的键 `subtitle_display_mode_preference` 在附录 A 主表与正文尚无登记，属另一批（新增键入库）待补，本轮不并入。
 
