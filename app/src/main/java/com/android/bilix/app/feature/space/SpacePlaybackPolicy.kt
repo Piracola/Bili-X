@@ -209,7 +209,7 @@ internal fun resolveSpaceVideoProgressState(
         serverProgressSec = syncedProgress?.progressSec ?: 0,
         durationSec = durationSec,
         localPositionMs = if (syncedProgress == null) localPositionMs else 0L,
-        viewAt = syncedProgress?.viewAt ?: if (localPositionMs > 0L) 1L else 0L
+        viewAt = syncedProgress?.viewAt ?: 0L
     )
 }
 

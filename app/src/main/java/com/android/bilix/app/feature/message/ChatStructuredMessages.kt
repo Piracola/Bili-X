@@ -55,7 +55,10 @@ internal fun parseChatTip(content: String): String {
             else -> ""
         }
     }
-    return runCatching { extract(Json.parseToJsonElement(content), 0) }.getOrDefault("")
+    val root = runCatching { Json.parseToJsonElement(content) }.getOrNull() ?: return ""
+    // 顶层只接受对象或数组：裸词不是提示结构，解析不了就按没有提示处理。
+    if (root !is JsonObject && root !is JsonArray) return ""
+    return runCatching { extract(root, 0) }.getOrDefault("")
 }
 
 @Composable

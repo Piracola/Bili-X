@@ -63,6 +63,11 @@ internal suspend fun fetchPortraitRecommendationAppendBatch(
     val fetchAttemptLimit = resolvePortraitRecommendationFetchAttemptLimit(
         onlyVerticalRecommendations = request.onlyVertical,
     )
+    // 已经在列表里的视频不占批次名额；否则第 0 页就看着凑够了，首页不翻页、related 也不回退。
+    val excludedBvids = request.existingBvids + request.currentBvid
+    suspend fun acceptNew(items: List<RelatedVideo>): List<RelatedVideo> =
+        filterVertical(items, request.onlyVertical, request.minVerticalRatio)
+            .filterNot { it.bvid in excludedBvids }
 
     var storyAttempts = 0
     while (storyAttempts < fetchAttemptLimit && verifiedRecommendations.size < request.targetBatchSize) {
@@ -70,7 +75,7 @@ internal suspend fun fetchPortraitRecommendationAppendBatch(
         nextStoryDisplayId += 1
         storyAttempts += 1
         if (storyPage.isEmpty()) break
-        verifiedRecommendations += filterVertical(storyPage, request.onlyVertical, request.minVerticalRatio)
+        verifiedRecommendations += acceptNew(storyPage)
     }
 
     var homeAttempts = 0
@@ -79,11 +84,11 @@ internal suspend fun fetchPortraitRecommendationAppendBatch(
         nextHomeFeedCursor += 1
         homeAttempts += 1
         if (homePage.isEmpty()) break
-        verifiedRecommendations += filterVertical(homePage, request.onlyVertical, request.minVerticalRatio)
+        verifiedRecommendations += acceptNew(homePage)
     }
 
     val relatedFallback = if (verifiedRecommendations.size < request.targetBatchSize) {
-        filterVertical(fetchRelated(request.currentBvid), request.onlyVertical, request.minVerticalRatio)
+        acceptNew(fetchRelated(request.currentBvid))
     } else {
         emptyList()
     }

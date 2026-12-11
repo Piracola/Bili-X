@@ -163,7 +163,26 @@ class LyricsRepositoryTest {
         val repository = LyricsRepository(listOf(provider), FakeLyricsCache())
         assertIs<LyricsLoadResult.Found>(repository.load("video:BV1:2", query(), null))
         val previousSearches = provider.searchCalls
-        assertIs<LyricsLoadResult.NotFound>(repository.load("video:BV1:2", query().copy(durationMs = 210_000L), null))
+        // 标题、歌手一致属于强元数据，时长容差是 LYRIC_MATCH_STRONG_METADATA_DURATION_TOLERANCE_MS（30s），
+        // 与排序侧同口径；这里差 60s 超出窗口，缓存作废后重新搜索也匹配不上。
+        assertIs<LyricsLoadResult.NotFound>(repository.load("video:BV1:2", query().copy(durationMs = 240_000L), null))
+        assertTrue(provider.searchCalls > previousSearches)
+    }
+
+    @Test fun `automatic cache is reevaluated but strong metadata keeps candidates inside the duration window`() = runTest {
+        val provider = FakeLyricsProvider(
+            LyricSource.NETEASE,
+            candidates = listOf(candidate(LyricSource.NETEASE, "song")),
+            rawLyrics = RawLyrics("[00:01.00]Matched"),
+        )
+        val repository = LyricsRepository(listOf(provider), FakeLyricsCache())
+        assertIs<LyricsLoadResult.Found>(repository.load("video:BV1:2", query(), null))
+        val previousSearches = provider.searchCalls
+        // 时长变了 ⇒ 缓存里的 match_duration_ms 对不上 ⇒ 缓存作废、重新搜索；
+        // 差 10s 仍在强元数据的 30s 窗口（LYRIC_MATCH_STRONG_METADATA_DURATION_TOLERANCE_MS，与排序侧同口径）内 ⇒ 候选依然成立。
+        assertIs<LyricsLoadResult.Found>(
+            repository.load("video:BV1:2", query().copy(durationMs = 190_000L), null)
+        )
         assertTrue(provider.searchCalls > previousSearches)
     }
 

@@ -76,10 +76,16 @@ internal fun isAutomaticLyricCandidateAllowed(
     durationToleranceMs: Long = LYRIC_MATCH_DURATION_TOLERANCE_MS,
 ): Boolean {
     if (!lyricVersionsMatch(query.originalTitle, candidate.title)) return false
-    if (query.durationMs > 0L && candidate.durationMs > 0L &&
-        abs(query.durationMs - candidate.durationMs) > durationToleranceMs
-    ) return false
     val match = matchLyricCandidate(query, candidate)
+    // 时长门与排序侧同口径：强元数据放行到 30s，否则用传入容差。
+    if (!isDurationAllowed(
+            query = query,
+            candidate = candidate,
+            titleScore = match.titleScore,
+            artistScore = match.artistScore,
+            durationToleranceMs = durationToleranceMs,
+        )
+    ) return false
     if (match.score < minimumScore || match.titleScore < 0.72) return false
     val performerKnown = (!query.artistIsUploader && query.artist.isNotBlank()) ||
         extractPerformerVariants(query.originalTitle).isNotEmpty()

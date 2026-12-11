@@ -369,7 +369,7 @@ internal fun togglePlayerPlaybackFromUserAction(player: Player) {
             "VideoPlaybackUseCase",
             "USER_DBG togglePlayerPlaybackFromUserAction restart from beginning"
         )
-        player.seekTo(0L)
+        // 归零由 playPlayerFromUserAction 统一做（ENDED 时 play() 不会重新起播）。
         playPlayerFromUserAction(player)
         return
     }

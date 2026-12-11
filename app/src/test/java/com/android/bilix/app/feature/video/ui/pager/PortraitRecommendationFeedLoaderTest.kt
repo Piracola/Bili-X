@@ -118,6 +118,58 @@ class PortraitRecommendationFeedLoaderTest {
         assertEquals(setOf("BV_S1", "BV_S2"), result.appendItems.map { it.bvid }.toSet())
     }
 
+    @Test
+    fun `fetchPortraitRecommendationAppendBatch keeps fetching while pages only repeat videos already in the list`() = runTest {
+        val storyCalls = mutableListOf<Int>()
+        val homeCalls = mutableListOf<Int>()
+        var relatedCalls = 0
+
+        val result = fetchPortraitRecommendationAppendBatch(
+            request = PortraitRecommendationBatchRequest(
+                currentBvid = "BV_CUR",
+                currentAid = 100L,
+                startingStoryDisplayId = 2,
+                startingHomeFeedCursor = 0,
+                onlyVertical = true,
+                minVerticalRatio = 1.2f,
+                recommendationShuffleSeed = 42,
+                existingBvids = setOf("BV_CUR", "BV_EXISTING"),
+                existingRecommendations = emptyList(),
+                precedingOwnerMid = 1L,
+                targetBatchSize = 1,
+            ),
+            fetchStoryPage = { _, _, displayId ->
+                storyCalls += displayId
+                when (displayId) {
+                    2 -> listOf(video("BV_EXISTING", ownerMid = 12L, isVertical = true))
+                    else -> emptyList()
+                }
+            },
+            fetchHomePage = { cursor ->
+                homeCalls += cursor
+                when (cursor) {
+                    0 -> listOf(video("BV_EXISTING", ownerMid = 12L, isVertical = true))
+                    1 -> listOf(video("BV_FRESH", ownerMid = 13L, isVertical = true))
+                    else -> emptyList()
+                }
+            },
+            fetchRelated = {
+                relatedCalls += 1
+                emptyList()
+            },
+            filterVertical = { items, enabled, _ ->
+                if (!enabled) items else items.filter { it.isVertical == true }
+            },
+        )
+
+        // 已经在列表里的视频不占名额：Story 第 0 页全是重复项，首页要继续翻到第 1 页才凑够。
+        assertEquals(listOf(2, 3), storyCalls)
+        assertEquals(listOf(0, 1), homeCalls)
+        assertEquals(0, relatedCalls)
+        assertEquals(2, result.nextHomeFeedCursor)
+        assertEquals(listOf("BV_FRESH"), result.appendItems.map { it.bvid })
+    }
+
     private fun video(bvid: String, ownerMid: Long, isVertical: Boolean) = RelatedVideo(
         bvid = bvid,
         aid = ownerMid * 10L,
