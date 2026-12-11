@@ -34,10 +34,12 @@ internal fun mapJsDanmuCommentsToItems(comments: List<BiliPaiJsDanmuComment>): L
 internal fun parseJsDanmuColorInt(raw: String): Int? {
     val value = raw.trim()
     if (value.isEmpty()) return null
+    // 只有 # 前缀才是十六进制；其余按十进制整数解析。
+    if (!value.startsWith("#")) return value.toLongOrNull()?.toInt()
     val hex = value.removePrefix("#")
     return when (hex.length) {
         6 -> hex.toLongOrNull(16)?.let { (0xFF000000L or it).toInt() }
         8 -> hex.toLongOrNull(16)?.toInt()
-        else -> value.toLongOrNull()?.toInt()
+        else -> null
     }
 }
