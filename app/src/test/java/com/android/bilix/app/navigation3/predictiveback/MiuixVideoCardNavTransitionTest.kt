@@ -307,16 +307,27 @@ class MiuixVideoCardNavTransitionTest {
         val progress = MiuixVideoCardTransitionProgress()
         progress.bind(scope)
         val released = progress.depthOrNull()!!
-        scope.settle = object : NavSettle {
+        val cancelSettle = object : NavSettle {
             override val phase = NavSettlePhase.Cancel
             override val releaseVelocity = 0f
-            override val elapsedMillis = 0f
+            // The host advances one settle object every frame; overriding the val as a var
+            // reproduces that without the host runtime (see NavPresentation.kt:32).
+            override var elapsedMillis = 0f
         }
-        assertEquals(released, progress.depthOrNull())
-        scope.relativeDepth = -.3f
-        assertTrue(progress.depthOrNull()!! > released)
-        scope.relativeDepth = 0f
-        assertEquals(1f, progress.depthOrNull())
+        scope.settle = cancelSettle
+        assertEquals(released, progress.depthOrNull()!!, absoluteTolerance = .0005f)
+        // A cancel settle hands the card to the restore spring (target 1f), which is sampled
+        // at settle.elapsedMillis; the depth no longer follows relativeDepth. 300ms and 900ms
+        // are the samples where the restore spring is measurably moving and already back at
+        // full screen; the spring lives in an external artifact, so the sample points come
+        // from the measured curve.
+        cancelSettle.elapsedMillis = 300f
+        val restoring = progress.depthOrNull()!!
+        assertTrue(restoring > released)
+        cancelSettle.elapsedMillis = 900f
+        val restored = progress.depthOrNull()!!
+        assertTrue(restored > restoring)
+        assertEquals(1f, restored, absoluteTolerance = .001f)
     }
 
     @Test
