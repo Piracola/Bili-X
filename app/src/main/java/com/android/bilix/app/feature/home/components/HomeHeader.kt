@@ -447,16 +447,23 @@ internal fun resolveHomeTopPinnedChromeLayout(
      * 纯色档也要保留整块顶栏背景：高度只跟布局有关，材质只决定遮色与模糊。
      */
     alwaysReserveBackground: Boolean = false,
+    /**
+     * 面板垂直留白：列布局把它加在搜索行上方与分栏行下方。
+     *
+     * 衬底高度必须按同一口径计算，否则分栏底板会探出衬底，滚动后内容被切成两级台阶。
+     */
+    panelVerticalInset: Dp = AppSpacingTokens.None,
 ): HomeTopPinnedChromeLayout {
     val visibleSearchBlockHeight = if (visibleSearchHeight > AppSpacingTokens.None) {
         searchToTabsSpacing + visibleSearchHeight
     } else {
         AppSpacingTokens.None
     }
-    val visibleChromeHeight = statusBarHeight + visibleSearchBlockHeight +
-        if (includeTabInBlur) tabRowHeight else AppSpacingTokens.None
+    val panelInset = panelVerticalInset.coerceAtLeast(AppSpacingTokens.None)
+    val visibleChromeHeight = statusBarHeight + panelInset + visibleSearchBlockHeight +
+        (if (includeTabInBlur) tabRowHeight else AppSpacingTokens.None) + panelInset
     return HomeTopPinnedChromeLayout(
-        tabTop = statusBarHeight + visibleSearchBlockHeight,
+        tabTop = statusBarHeight + panelInset + visibleSearchBlockHeight,
         searchTop = statusBarHeight,
         blurHeight = if (renderMode == HomeTopChromeRenderMode.PLAIN && !alwaysReserveBackground) {
             AppSpacingTokens.None
@@ -2044,6 +2051,13 @@ internal fun HomeHeader(
             )
         }
     }.value
+    // 面板作废后仍保留的垂直留白：列布局把它加在搜索行上方与分栏行下方，
+    // 衬底高度按同一口径计算，否则分栏底板会探出衬底、滚动后内容被切成两级台阶。
+    val panelVerticalInset = if (unifiedPanelVerticalInsetActive) {
+        unifiedPanelInnerPadding
+    } else {
+        AppSpacingTokens.None
+    }
     // 2026-12-10（①a）：分栏选中态改成纯色横条后，首页分栏不再渲染底栏同款浮动胶囊外壳，
     // 内层浮动外壳随之取消；分栏外壳三档统一由顶栏自绘（homeTopChromeSurface）。
     // Floating dock shell + tabs share one wrap decision so glass length matches content.
@@ -2083,6 +2097,7 @@ internal fun HomeHeader(
         isHeaderCollapseEnabled,
         hideTopTabs,
         searchToTabsSpacing,
+        panelVerticalInset,
         density,
         revealFractionProvider,
     ) {
@@ -2096,7 +2111,8 @@ internal fun HomeHeader(
                 tabRowHeight = currentTabHeight,
                 searchToTabsSpacing = searchToTabsSpacingProvider(),
                 renderMode = effectiveContinuousSlabRenderMode,
-            ).tabTop + currentTabHeight
+                panelVerticalInset = panelVerticalInset,
+            ).tabTop + currentTabHeight + panelVerticalInset
         }
     }
     // 连续材质几何只使该组合范围失效；前景标签、搜索框不订阅搜索收缩高度。
@@ -2131,6 +2147,8 @@ internal fun HomeHeader(
             includeTabInBlur = true,
             // 纯色档也要保留整块顶栏背景，否则正文会从顶栏透出。
             alwaysReserveBackground = true,
+            // 衬底要盖住面板上下留白：分栏底板探出衬底就会在滚动后切出两级台阶。
+            panelVerticalInset = panelVerticalInset,
         ).blurHeight
         // 与共用顶栏衬底同一条判定：能采样 feed、未强制低模糊预算、且系统支持 RenderEffect 才算真磨砂。
         val slabBlurAvailable = shouldUseBiliPaiTopChromeSlabBlur(
