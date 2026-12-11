@@ -3486,7 +3486,8 @@ internal fun normalizeHttpImageUrl(url: String?): String {
 
 internal fun resolveDecorationImageUrl(url: String?): String {
     val trimmed = url?.trim().orEmpty()
-    if (trimmed.startsWith("file://") || trimmed.startsWith("/")) return trimmed
+    // 协议相对地址（//host/path）要交给 normalizeHttpImageUrl 补 scheme，不能当站内绝对路径。
+    if (trimmed.startsWith("file://") || (trimmed.startsWith("/") && !trimmed.startsWith("//"))) return trimmed
     return normalizeHttpImageUrl(trimmed)
 }
 
