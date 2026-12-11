@@ -62,11 +62,18 @@ data class SubtitleLanguageSelection(
     val secondaryLanguage: String?
 )
 
-enum class SubtitleDisplayMode {
-    OFF,
-    PRIMARY_ONLY,
-    SECONDARY_ONLY,
-    BILINGUAL
+enum class SubtitleDisplayMode(val value: Int) {
+    OFF(0),
+    PRIMARY_ONLY(1),
+    SECONDARY_ONLY(2),
+    BILINGUAL(3);
+
+    companion object {
+        /**
+         * 未知值返回 null：表示「玩家还没在播放器里选过」，要和「选了关闭」区分开。
+         */
+        fun fromValueOrNull(value: Int): SubtitleDisplayMode? = entries.find { it.value == value }
+    }
 }
 
 data class SubtitleDisplayOption(

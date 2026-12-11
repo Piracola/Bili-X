@@ -1868,7 +1868,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_SUBTITLE_AUTO_PREFERENCE] ?: SubtitleAutoPreference.OFF.ordinal
             ) { SubtitleAutoPreference.OFF },
             subtitleRememberedMode = preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
-                ?.let { SubtitleDisplayMode.entries.getOrNull(it) },
+                ?.let { SubtitleDisplayMode.fromValueOrNull(it) },
             longPressSpeed = normalizeLongPressSpeed(
                 preferences[longPressSpeedPreferenceKey] ?: DEFAULT_LONG_PRESS_SPEED
             ),
@@ -6956,7 +6956,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                         SubtitleAutoPreference.OFF
                     },
                     subtitleRememberedMode = preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
-                        ?.let { SubtitleDisplayMode.entries.getOrNull(it) },
+                        ?.let { SubtitleDisplayMode.fromValueOrNull(it) },
                     portraitHeatmapEnabled = preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] ?: false,
                 )
             }
@@ -8659,12 +8659,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getSubtitleDisplayModePreference(context: Context): Flow<SubtitleDisplayMode?> =
         context.settingsDataStore.data.map { preferences ->
             preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
-                ?.let { SubtitleDisplayMode.entries.getOrNull(it) }
+                ?.let { SubtitleDisplayMode.fromValueOrNull(it) }
         }
 
     suspend fun setSubtitleDisplayModePreference(context: Context, mode: SubtitleDisplayMode) {
         context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE] = mode.ordinal
+            preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE] = mode.value
         }
     }
 
