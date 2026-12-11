@@ -246,7 +246,7 @@ internal object VideoCardSourceInstances {
 internal fun Modifier.videoCardSourceAnchor(
     bvid: String,
     shape: Shape,
-    // 导航内容外的横条显式启用；页面卡片仍沿用原有导航作用域开关。
+    // 导航内容外的共享容器显式启用；页面卡片仍沿用原有导航作用域开关。
     enabled: Boolean = LocalVideoCardSourceTrackingEnabled.current,
     sharedSource: com.android.bilix.app.navigation3.NavigationSharedContainerSource? = null,
     drawSharedContent: Boolean = true,

@@ -2661,8 +2661,8 @@ private fun SubscriptionArticleScreen(
                 }
             }
             if (excerptMode) {
-                // 摘录提示按钮悬浮于文章层之上：需要让出底栏（含导航栏）与音频播放条的
-                // 高度，否则会被两者盖住。64dp ≈ 音频横条自身高度。
+                // 摘录提示按钮悬浮于文章层之上：需要让出底栏（含导航栏）的高度，
+                // 并额外预留 64dp 余量，避免被底栏遮挡。
                 val excerptBottomClearance = maxOf(
                     32.dp,
                     LocalBottomBarContentPadding.current + 64.dp,
