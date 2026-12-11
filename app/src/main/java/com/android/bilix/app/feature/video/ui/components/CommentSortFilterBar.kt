@@ -1,13 +1,18 @@
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.outlined.Search
 import androidx.compose.material3.*
@@ -143,17 +148,30 @@ fun CommentSortHeader(
     modifier: Modifier = Modifier,
     onSearchClick: (() -> Unit)? = null,
     compactTypography: Boolean = false,
+    /** 收起进度 0..1，0 = 完全可见；排序与搜索入口随评论列表下滑渐隐。 */
+    collapseProgress: () -> Float = { 0f },
 ) {
     val sortModes = remember { listOf(CommentSortMode.HOT, CommentSortMode.NEWEST) }
     val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     val spec = remember(sortModes.size, liquidGlassEnabled) {
         resolveCommentSortSegmentedControlSpec(sortModes.size, liquidGlassEnabled)
     }
+    // 圆形底色跟随统一设置：玻璃主题用主题表面色，其它主题用扁平着色。
+    val searchButtonBackground = if (liquidGlassEnabled) {
+        AppSurfaceTokens.surfaceContainer().copy(alpha = 0.55f)
+    } else {
+        AppContentColors.secondaryText().copy(alpha = 0.12f)
+    }
     FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(top = 6.dp),
+            .padding(top = 6.dp)
+            .graphicsLayer {
+                // 渐隐渐显：下滑收起时排序与搜索入口一起淡出，回到顶部再淡入。
+                val progress = collapseProgress().coerceIn(0f, 1f)
+                alpha = 1f - progress
+            },
         itemVerticalAlignment = Alignment.CenterVertically,
         verticalArrangement = Arrangement.spacedBy(2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -171,7 +189,13 @@ fun CommentSortHeader(
             if (onSearchClick != null) {
                 AppIconButton(
                     onClick = onSearchClick,
-                    modifier = Modifier.size(spec.heightDp.dp),
+                    modifier = Modifier
+                        .size(spec.heightDp.dp)
+                        .clip(CircleShape)
+                        .background(
+                            color = searchButtonBackground,
+                            shape = CircleShape,
+                        ),
                 ) {
                     AppIcon(
                         imageVector = Icons.Outlined.Search,
@@ -221,6 +245,8 @@ fun CommentSortFilterBar(
     miuixBackdrop: MiuixBackdrop? = null,
     liquidGlassEffectsEnabled: Boolean = true,
     onSearchClick: (() -> Unit)? = null,
+    /** 收起进度 0..1，0 = 完全可见；排序与搜索入口随评论列表下滑渐隐。 */
+    collapseProgress: () -> Float = { 0f },
 ) {
     val sortModes = remember { listOf(CommentSortMode.HOT, CommentSortMode.NEWEST) }
     val liquidGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
@@ -228,15 +254,31 @@ fun CommentSortFilterBar(
     val spec = remember(sortModes.size, liquidGlassEnabled) {
         resolveCommentSortSegmentedControlSpec(sortModes.size, liquidGlassEnabled)
     }
+    // 圆形底色跟随统一设置：玻璃主题用主题表面色，其它主题用扁平着色。
+    val searchButtonBackground = if (liquidGlassEnabled) {
+        AppSurfaceTokens.surfaceContainer().copy(alpha = 0.55f)
+    } else {
+        AppContentColors.secondaryText().copy(alpha = 0.12f)
+    }
     Row(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            // 渐隐渐显：下滑收起时排序与搜索入口一起淡出，回到顶部再淡入。
+            val progress = collapseProgress().coerceIn(0f, 1f)
+            alpha = 1f - progress
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (onSearchClick != null) {
             AppIconButton(
                 onClick = onSearchClick,
-                modifier = Modifier.size(spec.heightDp.dp),
+                modifier = Modifier
+                    .size(spec.heightDp.dp)
+                    .clip(CircleShape)
+                    .background(
+                        color = searchButtonBackground,
+                        shape = CircleShape,
+                    ),
             ) {
                 AppIcon(
                     imageVector = Icons.Outlined.Search,

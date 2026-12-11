@@ -935,9 +935,8 @@ internal fun VideoContentSection(
         }
     }
     val backToTopButtonEnabled = rememberBackToTopButtonEnabled()
-    val tabBarScrollHideEnabled by SettingsManager
-        .getVideoDetailChromeScrollHideEnabled(context)
-        .collectAsStateWithLifecycle(initialValue = false)
+    // 浏览评论时收起排序栏是固定行为，不再由设置项控制。
+    val tabBarScrollHideEnabled = true
     val commentHeaderCollapseEnabled by remember(pagerState, showFloatingCommentHeader, tabBarScrollHideEnabled) {
         derivedStateOf {
             shouldKeepVideoContentTabBarCollapse(
@@ -956,7 +955,7 @@ internal fun VideoContentSection(
     val commentHeaderCollapseProgress = {
         val selectedTabIndex = pagerState.currentPage
         when {
-            !liquidGlassEnabled -> 0f
+            // 排序栏收起是固定行为，渐隐进度与玻璃开关无关。
             tabBarScrollHideEnabled -> resolveVideoContentTabBarCollapseProgress(
                 collapsePx = commentHeaderCollapsePx,
                 maxCollapsePx = commentHeaderHeightProvider(),
@@ -1291,6 +1290,7 @@ internal fun VideoContentSection(
                         liquidGlassEnabled = liquidGlassEnabled,
                         compactTitleTypography = true,
                         titleCollapseProgress = commentHeaderCollapseProgress,
+                        sortCollapseProgress = commentHeaderCollapseProgress,
                         modifier = Modifier
                             // 子项按自然高度测量、折叠容器只做高度裁剪：否则收起时
                             // 测量高度被同步压小，形成回环后回顶也无法恢复。

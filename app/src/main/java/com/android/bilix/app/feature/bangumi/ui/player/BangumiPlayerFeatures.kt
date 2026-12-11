@@ -71,6 +71,8 @@ internal fun rememberBangumiSubtitles(bvid: String, cid: Long, player: Player): 
     val scope = rememberCoroutineScope()
     val preference by SettingsManager.getSubtitleAutoPreference(context)
         .collectAsStateWithLifecycle(initialValue = SubtitleAutoPreference.OFF)
+    val rememberedMode by SettingsManager.getSubtitleDisplayModePreference(context)
+        .collectAsStateWithLifecycle(initialValue = null)
     val positionLocked by SettingsManager.getSubtitlePositionLocked(context)
         .collectAsStateWithLifecycle(initialValue = true)
     var isMuted by remember(player) { mutableStateOf(player.volume == 0f) }
@@ -117,7 +119,8 @@ internal fun rememberBangumiSubtitles(bvid: String, cid: Long, player: Player): 
         secondaryCues = load(secondary)
     }
     val mode = normalizeSubtitleDisplayMode(
-        modeOverride ?: resolveSubtitleDisplayModeByAutoPreference(
+        modeOverride ?: resolveSubtitleInitialDisplayMode(
+            rememberedMode = rememberedMode,
             preference = preference,
             hasPrimaryTrack = primary != null,
             hasSecondaryTrack = secondary != null,
@@ -138,12 +141,31 @@ internal fun rememberBangumiSubtitles(bvid: String, cid: Long, player: Player): 
             largeTextEnabled = largeText, positionLocked = positionLocked,
         ),
         callbacks = SubtitleControlCallbacks(
-            onDisplayModeChange = { modeOverride = it; enabled = it != SubtitleDisplayMode.OFF },
-            onEnabledChange = {
-                enabled = it
-                if (it && mode == SubtitleDisplayMode.OFF) modeOverride = SubtitleDisplayMode.PRIMARY_ONLY
+            onDisplayModeChange = { mode ->
+                modeOverride = mode
+                enabled = mode != SubtitleDisplayMode.OFF
+                // 玩家手动选过的字幕模式要记住，下次进视频按它起字幕。
+                scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, mode) }
             },
-            onTrackSelected = { selectedKey = it; enabled = true; modeOverride = SubtitleDisplayMode.PRIMARY_ONLY },
+            onEnabledChange = { isEnabled ->
+                enabled = isEnabled
+                if (isEnabled && mode == SubtitleDisplayMode.OFF) modeOverride = SubtitleDisplayMode.PRIMARY_ONLY
+                // 记住玩家选过的模式：关字幕记为关闭，开字幕记为当前显示模式。
+                val remembered = if (isEnabled) {
+                    modeOverride ?: SubtitleDisplayMode.PRIMARY_ONLY
+                } else {
+                    SubtitleDisplayMode.OFF
+                }
+                scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, remembered) }
+            },
+            onTrackSelected = { key ->
+                selectedKey = key
+                enabled = true
+                modeOverride = SubtitleDisplayMode.PRIMARY_ONLY
+                scope.launch {
+                    SettingsManager.setSubtitleDisplayModePreference(context, SubtitleDisplayMode.PRIMARY_ONLY)
+                }
+            },
             onLargeTextChange = { largeText = it },
             onPositionLockedChange = { scope.launch { SettingsManager.setSubtitlePositionLocked(context, it) } },
         ),

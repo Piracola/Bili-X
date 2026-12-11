@@ -117,9 +117,8 @@ internal fun BangumiCommentPanel(
     val commentHeaderHeightProvider = remember(commentHeaderHeightPx) {
         { commentHeaderHeightPx.floatValue }
     }
-    val hideSortDock by remember(context) {
-        SettingsManager.getVideoDetailChromeScrollHideEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = false)
+    // 浏览评论时收起排序栏是固定行为，不再由设置项控制。
+    val hideSortDock = true
     val headerCollapsePx = remember(listState) { mutableFloatStateOf(0f) }
     val headerScroll = rememberVideoCommentHeaderScrollConnection(
         listState = listState,
@@ -286,6 +285,7 @@ internal fun BangumiCommentPanel(
                     liquidGlassEnabled = liquidGlassEnabled,
                     compactTitleTypography = true,
                     titleCollapseProgress = titleCollapseProgress,
+                    sortCollapseProgress = titleCollapseProgress,
                     modifier = Modifier
                         .fillMaxWidth()
                         .wrapContentHeight(unbounded = true)

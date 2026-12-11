@@ -1172,13 +1172,6 @@ fun AppNavigation(
         }
         val companionSessionVisible = companionVideoDetailKey != null &&
             currentNavigation3Key == companionSourceKey
-        val returnHomeFromVideoChain by remember(context) {
-            NavigationSettingsStore.getReturnHomeFromVideoChain(context)
-        }.collectAsStateWithLifecycle(initialValue = false)
-        fun shouldReplaceVideoChain(): Boolean = returnHomeFromVideoChain &&
-            (navigation3BackStack.lastOrNull() is BiliPaiNavKey.VideoDetail ||
-                companionVideoDetailKey != null && navigation3BackStack.lastOrNull() == companionSourceKey)
-
         val companionCanSplit = companionVideoDetailKey?.let { key ->
             resolveVideoDetailPresentation(
                 VideoDetailPresentationInput(
@@ -1511,7 +1504,7 @@ fun AppNavigation(
         // 共用普通视频入口选择分栏，列表来源不再限定为首页。
         fun tryOpenCompanionVideoDetail(key: BiliPaiNavKey): Boolean {
             val originKey = navigation3BackStack.lastOrNull()
-            if (key !is BiliPaiNavKey.VideoDetail || shouldReplaceVideoChain()) return false
+            if (key !is BiliPaiNavKey.VideoDetail) return false
             val candidate = key.copy(initialVertical = key.initialVertical ||
                 com.android.bilix.app.data.repository.VideoRepository.getCachedVerticalFlag(key.bvid) == true)
             if (!shouldOpenVideoCompanion(
@@ -1584,13 +1577,8 @@ fun AppNavigation(
                 else -> key
             }
             val nextStack = when (sessionScopedKey) {
-                is BiliPaiNavKey.VideoDetail -> if (shouldReplaceVideoChain()) {
-                    val homeIndex = visibleBottomBarItems.indexOf(BottomNavItem.HOME)
-                    if (homeIndex >= 0) switchMainBottomPagerPage(homeIndex)
-                    listOf(BiliPaiNavKey.MainHost, sessionScopedKey)
-                } else {
+                is BiliPaiNavKey.VideoDetail ->
                     pushBiliPaiNavKey(navigation3BackStack, sessionScopedKey)
-                }
                 is BiliPaiNavKey.SettingsCategory -> pushOrReplaceSettingsCategoryNavKey(
                     currentStack = navigation3BackStack,
                     key = sessionScopedKey,
@@ -2049,7 +2037,7 @@ fun AppNavigation(
                 videoKey.commentRootRpid > 0L || videoKey.commentTargetRpid > 0L || videoKey.linkStartPositionMs != null
             )
             if (!skipPortraitStoryResolution && !hasLinkLocation &&
-                videoKey?.suppressPortraitAutoEnter != true && !shouldReplaceVideoChain()
+                videoKey?.suppressPortraitAutoEnter != true
             ) {
                 resolvePortraitStoryNavigationSeed(
                     directPortraitStoryEntry = playerInteractionSettings.directPortraitStoryEntry,
@@ -2103,7 +2091,7 @@ fun AppNavigation(
                 navigation3ReturnSession = navigation3ReturnSession
                     .recordTransitionSession(
                         session = transitionSession,
-                        preserveCurrentSession = !shouldReplaceVideoChain() &&
+                        preserveCurrentSession =
                             navigation3BackStack.any { it is BiliPaiNavKey.VideoDetail },
                     )
                     .markDetailEntered(SystemClock.uptimeMillis())
@@ -2170,7 +2158,7 @@ fun AppNavigation(
             }
             val transitionMethod = systemCardTransitionMethod
             // Keep the video chain in this window so Back can reveal the retained Home host.
-            if (key is BiliPaiNavKey.VideoDetail && !returnHomeFromVideoChain &&
+            if (key is BiliPaiNavKey.VideoDetail &&
                 com.android.bilix.app.feature.video.SystemVideoCardTransition.canAttempt(
                     systemCardTransitionEnabled, transitionSession, hostActivity, transitionMethod,
                 )
@@ -2245,7 +2233,7 @@ fun AppNavigation(
                 coverUrl = coverUrl,
                 startAudio = startAudio,
             ) || directPortraitEntry
-            if (!skipPortraitStoryResolution && !shouldReplaceVideoChain()) {
+            if (!skipPortraitStoryResolution) {
                 resolvePortraitStoryNavigationSeed(
                     directPortraitStoryEntry = playerInteractionSettings.directPortraitStoryEntry,
                     isVerticalVideo = navigationVertical,
