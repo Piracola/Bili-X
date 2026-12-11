@@ -2683,6 +2683,7 @@ private fun VideoPageItem(
         }.orEmpty()
     }
     val subtitleAutoPreference = portraitPlayerSettings.subtitleAutoPreference
+    val subtitleRememberedMode = portraitPlayerSettings.subtitleRememberedMode
     var keepPortraitPagerAwake by remember(exoPlayer) {
         mutableStateOf(
             shouldKeepVideoPlaybackAwake(
@@ -4559,6 +4560,7 @@ private fun VideoPageItem(
             ),
             commentExpansionProgress = commentSheetVisibilityProgress,
             subtitleAutoPreference = subtitleAutoPreference,
+            subtitleRememberedMode = subtitleRememberedMode,
             isMuted = exoPlayer.volume <= 0f,
             onSubtitleTrackSelected = { trackKey ->
                 viewModel.selectSubtitleTrack(trackKey)

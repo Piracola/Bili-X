@@ -70,8 +70,6 @@ import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.feature.screenshot.AppScreenshotCaptureMode
 import com.android.bilix.app.feature.screenshot.AppScreenshotGestureMode
-import com.android.bilix.app.feature.video.subtitle.SubtitleAutoPreference
-import com.android.bilix.app.feature.video.subtitle.isSubtitleFeatureEnabledForUser
 import com.android.bilix.app.feature.plugin.PlaybackCdnPreference
 import com.android.bilix.app.feature.settings.AI_REPLY_FILTER_SETTING_ID
 import com.android.bilix.app.feature.settings.AiReplyFilterPreference
@@ -83,7 +81,6 @@ import com.android.bilix.app.core.ui.components.*
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.android.bilix.app.core.store.navigation.NavigationSettingsStore
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 
@@ -693,27 +690,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                                 showPipPermissionDialog = true
                             }
                         }
-                    )
-                }
-            }
-
-            miniPlayerPreferenceGroup(PlaybackMiniPlayerGroup.NOW_PLAYING_BAR) {
-                val returnHomeFromVideoChain by remember(context) {
-                    NavigationSettingsStore.getReturnHomeFromVideoChain(context)
-                }.collectAsStateWithLifecycle(initialValue = false)
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.return_home_from_video_chain") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_FEED),
-                        title = playbackSettingTitle("playback.return_home_from_video_chain"),
-                        subtitle = "从视频详情打开另一条视频后，返回时直接回到首页",
-                        checked = returnHomeFromVideoChain,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                NavigationSettingsStore.setReturnHomeFromVideoChain(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
                     )
                 }
             }
@@ -1455,8 +1431,6 @@ private fun PlaybackInteractionSettingsSection(
     val resumePlaybackPromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getResumePlaybackPromptEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
     val playbackCompletionBehavior by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlaybackCompletionBehavior(context) }
         .collectAsStateWithLifecycle(initialValue = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC)
-    val subtitleFeatureEnabled = isSubtitleFeatureEnabledForUser()
-    val subtitleAutoPreference = playerConfiguration.subtitleAutoPreference
 
     val videoAiSummaryEntryEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getVideoAiSummaryEntryEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = true)
@@ -1492,14 +1466,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.SettingsManager
                 .DEFAULT_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT
         )
-    val subtitlePreferenceDescription = when (subtitleAutoPreference) {
-        SubtitleAutoPreference.OFF -> "默认关闭字幕"
-        SubtitleAutoPreference.ON -> "自动开启可用字幕"
-        SubtitleAutoPreference.WITHOUT_AI -> "自动启用一条非 AI 字幕"
-        SubtitleAutoPreference.AUTO -> "静音时可自动启用 AI 字幕"
-        SubtitleAutoPreference.CHINESE_ONLY -> "只开启中文字幕，含 AI 中文；没有中文字幕时不开启"
-    }
-
     AppPreferenceGroup {
         // Click to Play
         val clickToPlayEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getClickToPlay(context) }.collectAsStateWithLifecycle(initialValue = true)
@@ -1707,31 +1673,6 @@ private fun PlaybackInteractionSettingsSection(
                 },
                 iconTint = AppContentColors.secondaryText()
             )
-        }
-        if (subtitleFeatureEnabled) {
-            AppPreferenceDivider()
-SettingsItemAnchor("playback.subtitle_auto_preference") {
-            SettingsSingleChoicePreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SUBTITLE_TRACK),
-                title = settingItemTitle("playback.subtitle_auto_preference"),
-                subtitle = subtitlePreferenceDescription,
-                options = listOf(
-                    AppSegmentOption(SubtitleAutoPreference.OFF, "关闭"),
-                    AppSegmentOption(SubtitleAutoPreference.ON, "开启"),
-                    AppSegmentOption(SubtitleAutoPreference.WITHOUT_AI, "非 AI"),
-                    AppSegmentOption(SubtitleAutoPreference.AUTO, "自动"),
-                    AppSegmentOption(SubtitleAutoPreference.CHINESE_ONLY, "仅中文")
-                ),
-                selectedValue = subtitleAutoPreference,
-                onSelectionChange = { preference ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSubtitleAutoPreference(context, preference)
-                    }
-                }
-            )
-}
-            AppPreferenceDivider()
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.auto_skip_op_ed") {
@@ -2132,10 +2073,7 @@ internal enum class PlaybackMiniPlayerGroup(
         "playback.super_island_media_share_enabled",
         "playback.mini_player_mode",
     ),
-    NOW_PLAYING_BAR(
-        AppPreferenceGroupSegment.MIDDLE,
-        "playback.return_home_from_video_chain",
-    ),
+
     AUDIO(
         AppPreferenceGroupSegment.MIDDLE,
         "playback.loudness_normalization_enabled",
@@ -2178,7 +2116,6 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
     ),
     PORTRAIT(
         "playback.portrait_player_collapse_mode",
-        "playback.video_detail_chrome_scroll_hide_enabled",
         "playback.portrait_swipe_to_fullscreen_enabled",
         "playback.direct_portrait_story_entry",
         "playback.portrait_only_vertical_recommendations",
@@ -2511,8 +2448,6 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
         val playerConfiguration = rememberSettingsPlayerConfiguration()
         val portraitPlayerCollapseMode by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPortraitPlayerCollapseMode(context) }
         .collectAsStateWithLifecycle(initialValue = PortraitPlayerCollapseMode.INTRO_ONLY)
-        val videoDetailChromeScrollHideEnabled by remember(context) { SettingsManager.getVideoDetailChromeScrollHideEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
         val portraitSwipeToFullscreenEnabled = playerConfiguration.portraitSwipeToFullscreenEnabled
         val directPortraitStoryEntry = playerConfiguration.directPortraitStoryEntry
         val portraitOnlyVerticalRecommendations by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPortraitOnlyVerticalRecommendations(context) }
@@ -2536,26 +2471,6 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
         )
         PortraitPlayerCollapseLivePreview(mode = portraitPlayerCollapseMode)
 }
-
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.video_detail_chrome_scroll_hide_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_HEADER_COLLAPSE),
-                title = playbackSettingTitle("playback.video_detail_chrome_scroll_hide_enabled"),
-                subtitle = if (videoDetailChromeScrollHideEnabled) {
-                    "收起最热／最新排序与搜索入口，回到列表顶部恢复；最热评论标题始终随下滑收起"
-                } else {
-                    "排序与搜索入口始终显示；最热评论标题仍随下滑收起、回顶出现"
-                },
-                checked = videoDetailChromeScrollHideEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setVideoDetailChromeScrollHideEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.portrait_swipe_to_fullscreen_enabled") {

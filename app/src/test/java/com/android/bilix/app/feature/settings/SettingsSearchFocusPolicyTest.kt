@@ -90,19 +90,21 @@ class SettingsSearchFocusPolicyTest {
     fun playbackSearchLocatesMiniPlayerGroupsAndLaterSections() {
         val page = PlaybackSettingsPage.PLAYBACK
         val focusId = SettingsSearchFocusIds.PLAYBACK_MINI_PLAYER
+        // 「连续播放后返回首页」那一组下线后，小窗与后台少一个分组，其后的行序号整体前移一位。
         assertEquals(5, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.mini_player_mode"))
-        assertEquals(7, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.music_lyrics_ui_style"))
-        assertEquals(8, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.audio_mode_auto_pip_enabled"))
-        assertEquals(10, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_NETWORK, null))
-        assertEquals(16, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_COMMENTS, null))
+        assertEquals(6, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.music_lyrics_ui_style"))
+        assertEquals(7, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.audio_mode_auto_pip_enabled"))
+        assertEquals(9, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_NETWORK, null))
+        assertEquals(15, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_COMMENTS, null))
     }
 
     @Test
     fun fullscreenSearchLocatesOffscreenItemsInBothPlaybackPages() {
         val focusId = SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
-        assertEquals(18, resolvePlaybackSettingsItemScrollIndex(PlaybackSettingsPage.PLAYBACK, focusId, null))
+        // 同上：播放设置页合并展示时，前面的分组少一个，这几行的序号整体前移一位。
+        assertEquals(17, resolvePlaybackSettingsItemScrollIndex(PlaybackSettingsPage.PLAYBACK, focusId, null))
         assertEquals(1, resolvePlaybackSettingsItemScrollIndex(PlaybackSettingsPage.FULLSCREEN, focusId, null))
-        assertEquals(20, resolvePlaybackSettingsItemScrollIndex(
+        assertEquals(19, resolvePlaybackSettingsItemScrollIndex(
             PlaybackSettingsPage.PLAYBACK, focusId, "playback.set_system_brightness_enabled"
         ))
         assertEquals(10, resolvePlaybackSettingsItemScrollIndex(

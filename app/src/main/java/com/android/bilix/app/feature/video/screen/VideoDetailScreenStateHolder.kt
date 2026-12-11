@@ -2691,6 +2691,13 @@ internal fun VideoDetailScreenStateHolder(
             initialValue = SubtitleAutoPreference.OFF,
             lifecycle = lifecycleOwner.lifecycle
         )
+    // 玩家在播放器里最后选择的字幕模式；null = 还没选过，回退旧偏好策略。
+    val subtitleRememberedMode by remember(context) {
+        com.android.bilix.app.core.store.SettingsManager.getSubtitleDisplayModePreference(context)
+    }.collectAsStateWithLifecycle(
+            initialValue = null,
+            lifecycle = lifecycleOwner.lifecycle
+        )
     val subtitleAudioManager = remember {
         context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
     }
@@ -2700,7 +2707,13 @@ internal fun VideoDetailScreenStateHolder(
         }.getOrDefault(false)
         systemMuted || playerState.player.volume <= 0f
     }
-    val subtitlePreferenceSession = remember(uiState, currentBvid, subtitleAutoPreference, subtitleAutoModeMuted) {
+    val subtitlePreferenceSession = remember(
+        uiState,
+        currentBvid,
+        subtitleAutoPreference,
+        subtitleRememberedMode,
+        subtitleAutoModeMuted,
+    ) {
         val success = uiState as? VideoPlaybackUiState.Success
         if (success == null) {
             resolveSubtitlePreferenceSession(
@@ -2713,7 +2726,8 @@ internal fun VideoDetailScreenStateHolder(
                 hasPrimaryTrack = false,
                 hasSecondaryTrack = false,
                 preference = subtitleAutoPreference,
-                isMuted = subtitleAutoModeMuted
+                isMuted = subtitleAutoModeMuted,
+                rememberedMode = subtitleRememberedMode
             )
         } else {
             val subtitleBelongsToCurrentVideo =
@@ -2734,7 +2748,8 @@ internal fun VideoDetailScreenStateHolder(
                 hasPrimaryTrack = hasPrimaryTrack,
                 hasSecondaryTrack = hasSecondaryTrack,
                 preference = subtitleAutoPreference,
-                isMuted = subtitleAutoModeMuted
+                isMuted = subtitleAutoModeMuted,
+                rememberedMode = subtitleRememberedMode
             )
         }
     }
@@ -3906,6 +3921,8 @@ internal fun VideoDetailScreenStateHolder(
                 detailShellSharedBoundsEnabled && useReturningVideoDetailVisualState,
             suppressSubtitleOverlay = shouldSuppressSubtitleOverlay,
             subtitleDisplayModePreferenceOverride = subtitleDisplayModeOverride,
+            // 这里只更新本次会话的显示模式；「记住玩家选的模式」由播放器侧在手动选择时落库，
+            // 导入字幕这类系统动作不经过这条回调，因此不会覆盖记忆值。
             onSubtitleDisplayModePreferenceOverrideChange = {
                 subtitleManuallyChanged = true
                 subtitleDisplayModeOverride = it

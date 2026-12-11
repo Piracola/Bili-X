@@ -1,6 +1,8 @@
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter
+import com.android.bilix.app.feature.video.screen.isVideoContentCommentListAtTop
+import com.android.bilix.app.feature.video.screen.resolveVideoContentTabBarCollapseProgress
 import com.android.bilix.app.feature.video.ui.components.rememberCommentDockBackdrop
 import com.android.bilix.app.feature.video.ui.components.commentSectionNotice
 import com.android.bilix.app.navigation.tabSelectedPage
@@ -1421,9 +1423,8 @@ internal fun TabletSecondaryContent(
                             )
                         } else null
                         val commentChromeBackdrop = commentChromeBackdropSource?.backdrop
-                        val hideSortHeader by remember(context) {
-                            SettingsManager.getVideoDetailChromeScrollHideEnabled(context)
-                        }.collectAsStateWithLifecycle(initialValue = false)
+                        // 浏览评论时收起排序栏是固定行为，不再由设置项控制。
+                        val hideSortHeader = true
                         val sortHeaderHeightPx = remember { mutableFloatStateOf(0f) }
                         val sortHeaderCollapsePx = remember(listState) { mutableFloatStateOf(0f) }
                         val sortHeaderScroll = rememberVideoCommentHeaderScrollConnection(
@@ -1446,6 +1447,17 @@ internal fun TabletSecondaryContent(
                                 },
                                 onSearchClick = { showCommentSearchSheet = true },
                                 compactTypography = true,
+                                collapseProgress = {
+                                    resolveVideoContentTabBarCollapseProgress(
+                                        collapsePx = sortHeaderCollapsePx.floatValue,
+                                        maxCollapsePx = sortHeaderHeightPx.floatValue,
+                                        selectedTabIndex = 1,
+                                        listAtTop = isVideoContentCommentListAtTop(
+                                            listState.firstVisibleItemIndex,
+                                            listState.firstVisibleItemScrollOffset,
+                                        ),
+                                    )
+                                },
                                 modifier = Modifier
                                     .graphicsLayer {
                                         clip = hideSortHeader && sortHeaderCollapsePx.floatValue > 0f

@@ -63,6 +63,7 @@ import com.android.bilix.app.feature.video.ui.components.CollectionSortMode
 import com.android.bilix.app.feature.video.danmaku.DANMAKU_DEFAULT_OPACITY
 import com.android.bilix.app.feature.video.danmaku.normalizeDanmakuOpacity
 import com.android.bilix.app.feature.video.danmaku.parseDanmakuBlockRules
+import com.android.bilix.app.core.subtitle.SubtitleDisplayMode
 import com.android.bilix.app.feature.video.subtitle.SubtitleAutoPreference
 import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleVerticalOffsetFraction
 import com.android.bilix.app.feature.video.ui.gesture.TwoFingerSpeedToggleState
@@ -987,6 +988,11 @@ data class PlayerInteractionSettings(
     val autoExitFullscreenMode: AutoExitFullscreenMode = AutoExitFullscreenMode.ALL_PARTS,
     val fixedFullscreenAspectRatio: FullscreenAspectRatio = FullscreenAspectRatio.FIT,
     val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
+    /**
+     * 玩家在播放器里最后选择的字幕显示模式。null = 还没选过，
+     * 此时按旧偏好策略 [subtitleAutoPreference] 起字幕。
+     */
+    val subtitleRememberedMode: SubtitleDisplayMode? = null,
     val longPressSpeed: Float = 2.0f,
     val longPressSpeedLockEnabled: Boolean = false,
     val longPressSpeedLockFeedbackEnabled: Boolean = true,
@@ -1659,8 +1665,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_VIDEO_ARGUE_MSG_SHOWN = booleanPreferencesKey("video_argue_msg_shown")
     private val KEY_VIDEO_TAG_SIZE_PRESET = intPreferencesKey("video_tag_size_preset")
     private val KEY_VIDEO_DETAIL_BGM_VISIBLE = booleanPreferencesKey("video_detail_bgm_visible")
-    private val KEY_VIDEO_DETAIL_CHROME_SCROLL_HIDE_ENABLED =
-        booleanPreferencesKey("video_detail_chrome_scroll_hide_enabled")
     private const val VIDEO_NOTE_CACHE_PREFS = "video_note_settings"
     private const val CACHE_KEY_VIDEO_NOTE_ENABLED = "video_note_enabled"
     private const val CACHE_KEY_VIDEO_NOTE_DEFAULT_COLLAPSED = "video_note_default_collapsed"
@@ -1863,6 +1867,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(
                 preferences[KEY_SUBTITLE_AUTO_PREFERENCE] ?: SubtitleAutoPreference.OFF.ordinal
             ) { SubtitleAutoPreference.OFF },
+            subtitleRememberedMode = preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
+                ?.let { SubtitleDisplayMode.fromValueOrNull(it) },
             longPressSpeed = normalizeLongPressSpeed(
                 preferences[longPressSpeedPreferenceKey] ?: DEFAULT_LONG_PRESS_SPEED
             ),
@@ -6921,6 +6927,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val seekForwardSeconds: Int = 10,
         val seekBackwardSeconds: Int = 10,
         val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
+        /** 玩家在播放器里最后选择的字幕显示模式；null = 还没选过。 */
+        val subtitleRememberedMode: SubtitleDisplayMode? = null,
         val portraitHeatmapEnabled: Boolean = false,
     )
 
@@ -6947,6 +6955,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(rawSubtitle) {
                         SubtitleAutoPreference.OFF
                     },
+                    subtitleRememberedMode = preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
+                        ?.let { SubtitleDisplayMode.fromValueOrNull(it) },
                     portraitHeatmapEnabled = preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] ?: false,
                 )
             }
@@ -7682,17 +7692,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getVideoDetailChromeScrollHideEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_VIDEO_DETAIL_CHROME_SCROLL_HIDE_ENABLED] ?: false
-        }
-
-    suspend fun setVideoDetailChromeScrollHideEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_DETAIL_CHROME_SCROLL_HIDE_ENABLED] = enabled
-        }
-    }
-
     // 底栏显示模式
     
     private val KEY_BOTTOM_BAR_VISIBILITY_MODE = intPreferencesKey("bottom_bar_visibility_mode")
@@ -8113,7 +8112,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT =
         intPreferencesKey("comment_collapsed_reply_preview_limit")
     private val KEY_PLAYBACK_CDN_PREFERENCE = stringPreferencesKey("playback_cdn_preference")
-    private val KEY_SUBTITLE_AUTO_PREFERENCE = intPreferencesKey("subtitle_auto_preference")
     private val KEY_CHAPTER_DISPLAY_MODE = intPreferencesKey("chapter_display_mode")
     private val KEY_BOTTOM_PROGRESS_BEHAVIOR = intPreferencesKey("bottom_progress_behavior")
     private val KEY_PROGRESS_PEAK_DANMAKU_ENABLED =
@@ -8124,6 +8122,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_LANDSCAPE_BACK_COMMENTS = booleanPreferencesKey("landscape_back_shows_comments")
     private val KEY_FULLSCREEN_MODE = intPreferencesKey("fullscreen_mode")
     private val KEY_FULLSCREEN_ASPECT_RATIO = intPreferencesKey("fullscreen_aspect_ratio")
+    private val KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE = intPreferencesKey("subtitle_display_mode_preference")
+    /** 旧偏好：用户手动选过哪一档自动启用策略。设置项已下线，仅作只读回退。 */
+    private val KEY_SUBTITLE_AUTO_PREFERENCE = intPreferencesKey("subtitle_auto_preference")
     const val DEFAULT_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT = 3
 
     fun normalizeCommentCollapsedReplyPreviewLimit(value: Int): Int = value.coerceIn(1, 10)
@@ -8650,17 +8651,32 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
+    /**
+     * 玩家在播放器里最后选择的字幕显示模式。下次进视频按这个记忆值起字幕，
+     * 轨道是否可用由 [com.android.bilix.app.core.subtitle.normalizeSubtitleDisplayMode] 归一化。
+     * 键不存在 = 用户还没在播放器里选过，此时回退旧偏好。
+     */
+    fun getSubtitleDisplayModePreference(context: Context): Flow<SubtitleDisplayMode?> =
+        context.settingsDataStore.data.map { preferences ->
+            preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE]
+                ?.let { SubtitleDisplayMode.fromValueOrNull(it) }
+        }
+
+    suspend fun setSubtitleDisplayModePreference(context: Context, mode: SubtitleDisplayMode) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE] = mode.value
+        }
+    }
+
+    /**
+     * 旧偏好只读回退：设置项已下线，老用户存的档位继续按原语义生效，
+     * 直到他在播放器里手动改过一次字幕模式。
+     */
     fun getSubtitleAutoPreference(context: Context): Flow<SubtitleAutoPreference> =
         context.settingsDataStore.data.map { preferences ->
             val raw = preferences[KEY_SUBTITLE_AUTO_PREFERENCE] ?: SubtitleAutoPreference.OFF.ordinal
             SubtitleAutoPreference.entries.getOrElse(raw) { SubtitleAutoPreference.OFF }
         }
-
-    suspend fun setSubtitleAutoPreference(context: Context, preference: SubtitleAutoPreference) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUBTITLE_AUTO_PREFERENCE] = preference.ordinal
-        }
-    }
 
     fun getChapterDisplayMode(context: Context): Flow<ChapterDisplayMode> =
         context.settingsDataStore.data.map { preferences ->
@@ -9309,10 +9325,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_VIDEO_INFO_DEFAULT_EXPANDED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_VIDEO_ARGUE_MSG_SHOWN, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_VIDEO_TAG_SIZE_PRESET, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(
-                KEY_VIDEO_DETAIL_CHROME_SCROLL_HIDE_ENABLED,
-                SettingsShareSection.PLAYBACK,
-            ),
+            IntShareablePreferenceDefinition(KEY_SUBTITLE_DISPLAY_MODE_PREFERENCE, SettingsShareSection.PLAYBACK),
+            // 旧偏好仍是活路径：老用户没在播放器里手动选过字幕模式时，初始模式仍按它解析，
+            // 所以导出/导入要把这一项一起带走，否则跨设备后自动字幕会平白关掉。
+            IntShareablePreferenceDefinition(KEY_SUBTITLE_AUTO_PREFERENCE, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_CLICK_TO_PLAY, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_RESUME_PLAYBACK_PROMPT_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_AUTO_ROTATE_ENABLED, SettingsShareSection.PLAYBACK),
@@ -9331,7 +9347,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             FloatShareablePreferenceDefinition(KEY_VERTICAL_VIDEO_RATIO, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_FULLSCREEN_MODE, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_FULLSCREEN_ASPECT_RATIO, SettingsShareSection.PLAYBACK),
-            IntShareablePreferenceDefinition(KEY_SUBTITLE_AUTO_PREFERENCE, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_CHAPTER_DISPLAY_MODE, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_BOTTOM_PROGRESS_BEHAVIOR, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(

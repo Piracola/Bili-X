@@ -13,6 +13,8 @@ internal fun createPlayerSubtitleControlCallbacks(
     onTrackSelected: (String) -> Unit,
     onLargeTextChange: (Boolean) -> Unit,
     onPositionLockedChange: (Boolean) -> Unit,
+    /** 系统动作（如导入字幕）关掉原生字幕显示时调用；不写进「记忆的字幕显示模式」。 */
+    onNativeSubtitleDisabledBySystem: () -> Unit = {},
 ): SubtitleControlCallbacks = SubtitleControlCallbacks(
     onDisplayModeChange = { mode ->
         Logger.d(
@@ -36,6 +38,7 @@ internal fun createPlayerSubtitleControlCallbacks(
         }
         onModePreferenceChange(nextMode)
     },
+    onNativeSubtitleDisabledBySystem = onNativeSubtitleDisabledBySystem,
     onTrackSelected = { trackKey ->
         onTrackSelected(trackKey)
     },

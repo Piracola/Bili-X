@@ -65,7 +65,7 @@ import com.android.bilix.app.feature.video.subtitle.isSubtitleFeatureEnabledForU
 import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleDisplayMode
 import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleVerticalOffsetFraction
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleControlAvailability
-import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayModeByAutoPreference
+import com.android.bilix.app.feature.video.subtitle.resolveSubtitleInitialDisplayMode
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayOptions
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitlePositionPollingIdentity
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayTextAt
@@ -119,6 +119,8 @@ fun PortraitSubtitleHost(
     controlsVisible: Boolean,
     commentExpansionProgress: Float,
     subtitleAutoPreference: SubtitleAutoPreference,
+    /** 玩家在播放器里最后选择的字幕模式；null = 还没选过。 */
+    subtitleRememberedMode: SubtitleDisplayMode? = null,
     isMuted: Boolean,
     onSubtitleTrackSelected: (String) -> Unit,
     onControlsChange: (SubtitleControlUiState, SubtitleControlCallbacks) -> Unit = { _, _ -> },
@@ -187,14 +189,18 @@ fun PortraitSubtitleHost(
         success.subtitleSecondaryLanguage,
         success.subtitlePrimaryLikelyAi,
         success.subtitleSecondaryLikelyAi,
-        subtitleAutoPreference
+        subtitleAutoPreference,
+        subtitleRememberedMode
     ) {
         "${pageBvid}_${pageCid}_${success.subtitlePrimaryLanguage}_${success.subtitleSecondaryLanguage}_" +
-            "${success.subtitlePrimaryLikelyAi}_${success.subtitleSecondaryLikelyAi}_${subtitleAutoPreference.name}"
+            "${success.subtitlePrimaryLikelyAi}_${success.subtitleSecondaryLikelyAi}_${subtitleAutoPreference.name}_${subtitleRememberedMode?.name ?: "none"}"
     }
-    var displayModePreference by rememberSaveable(pageBvid, pageCid) {
+    // 记忆值是异步读到的，键里带上它：值到位后重新解析一次初始模式，否则竖屏会一直用
+    // 「还没读到记忆值」时算出的初值。
+    var displayModePreference by rememberSaveable(pageBvid, pageCid, subtitleRememberedMode?.name) {
         mutableStateOf(
-            resolveSubtitleDisplayModeByAutoPreference(
+            resolveSubtitleInitialDisplayMode(
+                rememberedMode = subtitleRememberedMode,
                 preference = subtitleAutoPreference,
                 hasPrimaryTrack = availability.primarySelectable,
                 hasSecondaryTrack = availability.secondarySelectable,
@@ -293,13 +299,25 @@ fun PortraitSubtitleHost(
     val currentTrackSelected = rememberUpdatedState(onSubtitleTrackSelected)
     val controlCallbacks = remember(sessionKey, context, scope) {
         SubtitleControlCallbacks(
-            onDisplayModeChange = { displayModePreference = it },
-            onEnabledChange = {
-                displayModePreference = if (it) SubtitleDisplayMode.PRIMARY_ONLY else SubtitleDisplayMode.OFF
+            onDisplayModeChange = { mode ->
+                displayModePreference = mode
+                // 玩家手动选过的字幕模式要记住，下次进视频按它起字幕。
+                scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, mode) }
+            },
+            onEnabledChange = { enabled ->
+                val mode = if (enabled) SubtitleDisplayMode.PRIMARY_ONLY else SubtitleDisplayMode.OFF
+                displayModePreference = mode
+                scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, mode) }
             },
             onTrackSelected = {
                 currentTrackSelected.value(it)
                 displayModePreference = SubtitleDisplayMode.PRIMARY_ONLY
+                scope.launch {
+                    SettingsManager.setSubtitleDisplayModePreference(
+                        context,
+                        SubtitleDisplayMode.PRIMARY_ONLY,
+                    )
+                }
             },
             onLargeTextChange = { largeTextEnabled = it },
             onPositionLockedChange = { locked ->

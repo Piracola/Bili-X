@@ -64,7 +64,8 @@ fun normalizeSubtitleDisplayMode(
     hasSecondaryTrack: Boolean
 ): SubtitleDisplayMode = com.android.bilix.app.core.subtitle.normalizeSubtitleDisplayMode(preferredMode = preferredMode, hasPrimaryTrack = hasPrimaryTrack, hasSecondaryTrack = hasSecondaryTrack)
 
-fun resolveSubtitleDisplayModeByAutoPreference(
+fun resolveSubtitleInitialDisplayMode(
+    rememberedMode: SubtitleDisplayMode?,
     preference: SubtitleAutoPreference,
     hasPrimaryTrack: Boolean,
     hasSecondaryTrack: Boolean,
@@ -73,7 +74,7 @@ fun resolveSubtitleDisplayModeByAutoPreference(
     isMuted: Boolean,
     primaryTrackLanguage: String?,
     secondaryTrackLanguage: String?
-): SubtitleDisplayMode = com.android.bilix.app.core.subtitle.resolveSubtitleDisplayModeByAutoPreference(preference = preference, hasPrimaryTrack = hasPrimaryTrack, hasSecondaryTrack = hasSecondaryTrack, primaryTrackLikelyAi = primaryTrackLikelyAi, secondaryTrackLikelyAi = secondaryTrackLikelyAi, isMuted = isMuted, primaryTrackLanguage = primaryTrackLanguage, secondaryTrackLanguage = secondaryTrackLanguage)
+): SubtitleDisplayMode = com.android.bilix.app.core.subtitle.resolveSubtitleInitialDisplayMode(rememberedMode = rememberedMode, preference = preference, hasPrimaryTrack = hasPrimaryTrack, hasSecondaryTrack = hasSecondaryTrack, primaryTrackLikelyAi = primaryTrackLikelyAi, secondaryTrackLikelyAi = secondaryTrackLikelyAi, isMuted = isMuted, primaryTrackLanguage = primaryTrackLanguage, secondaryTrackLanguage = secondaryTrackLanguage)
 
 fun resolveSubtitlePreferenceSession(
     bvid: String,
@@ -85,8 +86,9 @@ fun resolveSubtitlePreferenceSession(
     hasPrimaryTrack: Boolean,
     hasSecondaryTrack: Boolean,
     preference: SubtitleAutoPreference,
-    isMuted: Boolean = false
-): SubtitlePreferenceSession = com.android.bilix.app.core.subtitle.resolveSubtitlePreferenceSession(bvid = bvid, cid = cid, primaryLanguage = primaryLanguage, secondaryLanguage = secondaryLanguage, primaryTrackLikelyAi = primaryTrackLikelyAi, secondaryTrackLikelyAi = secondaryTrackLikelyAi, hasPrimaryTrack = hasPrimaryTrack, hasSecondaryTrack = hasSecondaryTrack, preference = preference, isMuted = isMuted)
+    isMuted: Boolean = false,
+    rememberedMode: SubtitleDisplayMode? = null
+): SubtitlePreferenceSession = com.android.bilix.app.core.subtitle.resolveSubtitlePreferenceSession(bvid = bvid, cid = cid, primaryLanguage = primaryLanguage, secondaryLanguage = secondaryLanguage, primaryTrackLikelyAi = primaryTrackLikelyAi, secondaryTrackLikelyAi = secondaryTrackLikelyAi, hasPrimaryTrack = hasPrimaryTrack, hasSecondaryTrack = hasSecondaryTrack, preference = preference, isMuted = isMuted, rememberedMode = rememberedMode)
 
 fun resolveSubtitleDisplayModePreference(
     previousSessionKey: String?,

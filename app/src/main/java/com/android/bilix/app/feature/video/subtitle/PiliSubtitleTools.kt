@@ -129,6 +129,7 @@ fun rememberPiliSubtitleTools(
             if (hasPreloadedOfflineTracks) {
                 val initializeDisplay = !session.acquiredInitialized || session.acquiredTracks.isEmpty()
                 val preference = if (initializeDisplay) SettingsManager.getSubtitleAutoPreference(context).first() else null
+                val rememberedMode = if (initializeDisplay) SettingsManager.getSubtitleDisplayModePreference(context).first() else null
                 if (!subtitleDocumentResultBelongsTo(identity, currentIdentity)) return@LaunchedEffect
                 if (!session.replaceOfflineCues(preloadedCuesByTrackKey, cueGeneration)) return@LaunchedEffect
 
@@ -147,7 +148,8 @@ fun rememberPiliSubtitleTools(
                         it.lan == languages.secondaryLanguage && it.trackKey != primary?.trackKey
                     }
                     session.acquiredSecondaryTrackKey = secondary?.trackKey
-                    session.acquiredDisplayMode = resolveSubtitleDisplayModeByAutoPreference(
+                    session.acquiredDisplayMode = resolveSubtitleInitialDisplayMode(
+                        rememberedMode = rememberedMode,
                         preference = preference,
                         hasPrimaryTrack = primary != null,
                         hasSecondaryTrack = secondary != null,
@@ -187,11 +189,13 @@ fun rememberPiliSubtitleTools(
             val secondary = tracks.firstOrNull { it.lan == languages.secondaryLanguage && it.trackKey != primary?.trackKey }
             val loaded = listOfNotNull(primary, secondary).associate { it.trackKey to loadNativeCues(it) }
             val preference = SettingsManager.getSubtitleAutoPreference(context).first()
+            val rememberedMode = SettingsManager.getSubtitleDisplayModePreference(context).first()
             if (!subtitleDocumentResultBelongsTo(identity, currentIdentity)) return@LaunchedEffect
             if (!session.mergeAcquiredCues(loaded, cueGeneration)) return@LaunchedEffect
             if (initializationSelectionSerial == nativeSelectionSerial) {
                 session.acquiredSecondaryTrackKey = secondary?.trackKey
-                session.acquiredDisplayMode = resolveSubtitleDisplayModeByAutoPreference(
+                session.acquiredDisplayMode = resolveSubtitleInitialDisplayMode(
+                    rememberedMode = rememberedMode,
                     preference = preference,
                     hasPrimaryTrack = primary != null,
                     hasSecondaryTrack = secondary != null,
@@ -232,7 +236,7 @@ fun rememberPiliSubtitleTools(
                     }
                     if (subtitleDocumentResultBelongsTo(request, currentIdentity)) {
                         session.append(track.first, track.second)
-                        currentNativeCallbacks.onEnabledChange(false)
+                        currentNativeCallbacks.onNativeSubtitleDisabledBySystem()
                     }
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
@@ -265,7 +269,7 @@ fun rememberPiliSubtitleTools(
                         }
                         if (subtitleDocumentResultBelongsTo(request, currentIdentity)) {
                             session.append(track.first, track.second)
-                            currentNativeCallbacks.onEnabledChange(false)
+                            currentNativeCallbacks.onNativeSubtitleDisabledBySystem()
                             message("已加载拖入字幕：${track.first}")
                         }
                     } catch (error: Exception) {
@@ -336,7 +340,7 @@ fun rememberPiliSubtitleTools(
             if (session.importedTracks.any { it.key == key }) {
                 session.selectedTrackKey = key
                 session.externalEnabled = true
-                currentNativeCallbacks.onEnabledChange(false)
+                currentNativeCallbacks.onNativeSubtitleDisabledBySystem()
             } else if (managedNative && session.acquiredTracks.any { it.trackKey == key }) {
                 val track = session.acquiredTracks.first { it.trackKey == key }
                 val cueGeneration = session.downloadedCueGeneration
