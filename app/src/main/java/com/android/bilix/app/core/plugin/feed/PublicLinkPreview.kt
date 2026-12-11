@@ -115,8 +115,19 @@ private sealed interface PublicPagePreviewResponse {
 internal fun resolvePublicPreviewRedirect(source: HttpUrl, location: String): HttpUrl? {
     val destination = source.resolve(location)?.toString()?.let(::publicLinkPreviewUrl) ?: return null
     if (source.host == destination.host) return destination
-    val site = source.topPrivateDomain() ?: return null
-    return destination.takeIf { it.topPrivateDomain() == site }
+    val site = source.siteRoot() ?: return null
+    return destination.takeIf { it.siteRoot() == site }
+}
+
+/**
+ * 站点根 = 可注册域（PSL +1）。
+ * okhttp 5.x 的 Android 变体从 assets 读 PSL，JVM 单测拿不到这份资源会抛 IllegalStateException；
+ * 这种环境退回按标签推断的站点根，设备上的判定口径不变。
+ */
+private fun HttpUrl.siteRoot(): String? = try {
+    topPrivateDomain()
+} catch (_: IllegalStateException) {
+    publicSiteRoot(host)
 }
 
 internal suspend fun <T> readPublicPreviewResponse(
