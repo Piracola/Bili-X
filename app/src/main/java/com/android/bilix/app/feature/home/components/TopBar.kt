@@ -1600,10 +1600,19 @@ private fun LightweightHomeTopTabs(
         // 2026-12-10（①a）：首页分栏用 B 站官方款短粗纯色横条；皮肤插画顶栏保留原指示线。
         val useOfficialSelectionBar = !skinPlainStyle
         // Underlines do not render exported glyphs; keep selected labels in the visible row.
-        val shouldUseLiquidGlassIndicator = isLiquidGlassEnabled &&
-            !skinPlainStyle &&
-            !hasSkinStickerIcons &&
-            !shouldUseMd3NativeUnderline
+        val shouldUseLiquidGlassIndicator = resolveTopTabLiquidGlassIndicatorEnabled(
+            isLiquidGlassEnabled = isLiquidGlassEnabled,
+            skinPlainStyle = skinPlainStyle,
+            hasSkinStickerIcons = hasSkinStickerIcons,
+            shouldUseMd3NativeUnderline = shouldUseMd3NativeUnderline,
+        )
+        // 隐藏采集层只服务玻璃指示器，两个门必须同开同关（见 resolveTopTabCaptureLayerEnabled）。
+        val shouldCaptureTopTabGlassLayer = resolveTopTabCaptureLayerEnabled(
+            isLiquidGlassEnabled = isLiquidGlassEnabled,
+            skinPlainStyle = skinPlainStyle,
+            hasSkinStickerIcons = hasSkinStickerIcons,
+            shouldUseMd3NativeUnderline = shouldUseMd3NativeUnderline,
+        )
 
         val indicatorIsInteracting = glassTapSelectionActive || pagerIsDragging || pagerIsScrolling ||
             topTabIndicatorDirectDragActive
@@ -1690,13 +1699,10 @@ private fun LightweightHomeTopTabs(
         // Selected-tab pill position: item slot center minus half the pill width, so the
         // capsule follows the pager offset and the row scroll while staying inside the dock.
         // （推导移入 LightweightTopTabIndicatorOverlay，位置经 State 注入。）
-        val shouldPrimeTopTabLiquidGlassCapture =
-            isLiquidGlassEnabled &&
-                !skinPlainStyle &&
-                !hasSkinStickerIcons
+        // 隐藏采集层只服务玻璃指示器：指示器关着时录制的画面没人消费，不再每帧录一层。
         // Record the glass export without a transparent graphics layer: navigation
         // fades must not let the renderer skip the labels sampled by the capsule.
-        val topTabCaptureSource = if (shouldPrimeTopTabLiquidGlassCapture) {
+        val topTabCaptureSource = if (shouldCaptureTopTabGlassLayer) {
             rememberChromeBackdropSource(drawContentToScreen = false)
         } else null
         val topTabMiuixContentBackdrop = topTabCaptureSource?.backdrop
@@ -1918,7 +1924,7 @@ private fun LightweightHomeTopTabs(
                 // tab strip rebound with the indicator and desynchronizes backdrop sampling from
                 // LazyRow's own gesture transform. Only the indicator receives the liquid offset.
                 val captureHighlightScope = rememberCoroutineScope()
-                val topTabCaptureHighlight = if (shouldPrimeTopTabLiquidGlassCapture &&
+                val topTabCaptureHighlight = if (shouldCaptureTopTabGlassLayer &&
                     com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current
                 ) {
                     remember(captureHighlightScope, listState, rowHeight, topTabCaptureHeight, density, itemWidth, topTabHorizontalPadding) {
@@ -1950,7 +1956,7 @@ private fun LightweightHomeTopTabs(
                 // Match the bottom bar's resting-indicator capture height. Sampling the
                 // full shell erases the narrow material boundary used by rim dispersion.
                 // Capture layer: BiliPai-style tabsBackdrop (export-tinted glyphs under glass).
-                if (shouldPrimeTopTabLiquidGlassCapture) {
+                if (shouldCaptureTopTabGlassLayer) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2657,6 +2663,40 @@ internal fun resolveTopTabVisibleContentAlpha(
 internal fun resolveTopTabUsesGlassExportForSelectedGlyphs(
     liquidGlassEnabled: Boolean,
 ): Boolean = liquidGlassEnabled
+
+/**
+ * 玻璃指示器总开关；隐藏采集层与它同门。
+ *
+ * 首页恒走 MD3 原生下划线（①a 起首页传 forceMaterialUnderline），指示器因此恒关；
+ * 隐藏采集层录制的画面只被玻璃指示器采样，指示器关着时没有人消费，不该每帧录一层。
+ */
+internal fun resolveTopTabLiquidGlassIndicatorEnabled(
+    isLiquidGlassEnabled: Boolean,
+    skinPlainStyle: Boolean,
+    hasSkinStickerIcons: Boolean,
+    shouldUseMd3NativeUnderline: Boolean,
+): Boolean = isLiquidGlassEnabled &&
+    !skinPlainStyle &&
+    !hasSkinStickerIcons &&
+    !shouldUseMd3NativeUnderline
+
+/**
+ * 隐藏采集层的门：与它的唯一消费者（玻璃指示器）同门。
+ *
+ * 采集层只录不画（drawContentToScreen = false），录到的画面只被玻璃指示器采样；
+ * 指示器关着时没人消费，不该每帧录一层。两个门永远相等，改一处必须改另一处。
+ */
+internal fun resolveTopTabCaptureLayerEnabled(
+    isLiquidGlassEnabled: Boolean,
+    skinPlainStyle: Boolean,
+    hasSkinStickerIcons: Boolean,
+    shouldUseMd3NativeUnderline: Boolean,
+): Boolean = resolveTopTabLiquidGlassIndicatorEnabled(
+    isLiquidGlassEnabled = isLiquidGlassEnabled,
+    skinPlainStyle = skinPlainStyle,
+    hasSkinStickerIcons = hasSkinStickerIcons,
+    shouldUseMd3NativeUnderline = shouldUseMd3NativeUnderline,
+)
 
 @Composable
 private fun LightweightTopTabItem(
