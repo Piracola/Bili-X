@@ -3,6 +3,7 @@ package com.android.bilix.app.core.lifecycle
 import android.app.Application
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.AudioPlaybackCheckpoint
 import com.android.bilix.app.core.store.MultiProcessPreferences
 import com.android.bilix.app.core.store.TokenManager
@@ -79,7 +80,17 @@ class FairMemoryRecoveryTest {
     @Test
     fun persistedCheckpointIsConsumedOnlyOnce() = runTest {
         val context: Application = RuntimeEnvironment.getApplication()
-        val saved = snapshot().copy(accountMid = TokenManager.midCache ?: 0L)
+        // 消费侧按 TokenManager.midCache / NetworkModule.playbackAccount() 判定账号
+        // （FairMemoryRecovery.kt:159-161），快照里的 accountMid 与 playbackAccountMid
+        // 都要跟它一致，否则判定为不可恢复。
+        // 这里把「单测环境没有登录态」写成显式前提，而不是照抄生产表达式：
+        // 照抄会跟着生产一起漂移，失败时不好定位。
+        assertNull(TokenManager.midCache)
+        assertNull(NetworkModule.playbackAccount())
+        val saved = snapshot().copy(
+            accountMid = 0L,
+            playbackAccountMid = 0L,
+        )
         val store = MultiProcessPreferences.get(context, "fair_memory_recovery")
         store.edit {
             it[stringPreferencesKey("navigation_snapshot")] = FairMemoryRecoveryStore.json.encodeToString(saved)
