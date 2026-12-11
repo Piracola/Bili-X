@@ -699,83 +699,18 @@ fun BangumiPlayerScreen(
         onDispose { danmakuManager.detachPlayer(exoPlayer) }
     }
 
-    val nearbyBangumiTitle = successState?.let { state ->
-        listOf(
-            state.seasonDetail.title,
-            state.currentEpisode.longTitle.ifBlank { state.currentEpisode.title },
-        ).filter { it.isNotBlank() }.joinToString(" · ")
-    }.orEmpty()
-    val nearbyBangumiCover = successState?.let { state ->
-        state.currentEpisode.cover.ifBlank { state.seasonDetail.cover }
-    }.orEmpty()
-    val nearbyBangumiBvid = successState?.currentEpisode?.bvid.orEmpty()
-    val nearbyBangumiQualityId = successState?.quality ?: 0
-    val nearbyBangumiQualityLabel = remember(
-        successState?.quality,
-        successState?.acceptQuality,
-        successState?.acceptDescription,
-    ) {
-        val state = successState ?: return@remember ""
-        val idx = state.acceptQuality.indexOf(state.quality)
-        state.acceptDescription.getOrNull(idx).orEmpty()
-    }
-    val nearbyBangumiAvailableQualities = successState?.acceptQuality.orEmpty()
-    val nearbyBangumiAudioQualityId = successState?.selectedAudioQuality?.takeIf { it > 0 } ?: 0
-    val nearbyBangumiAudioQualityLabel = remember(
-        successState?.selectedAudioQuality,
-        successState?.availableAudioQualities,
-    ) {
-        val state = successState ?: return@remember ""
-        state.availableAudioQualities.firstOrNull { it.preferenceId == state.selectedAudioQuality }?.label.orEmpty()
-    }
-    val nearbyBangumiAvailableAudioQualities = remember(successState?.availableAudioQualities) {
-        successState?.availableAudioQualities
-            ?.map { it.preferenceId }
-            ?.filter { it > 0 }
-            .orEmpty()
-    }
     DisposableEffect(
         exoPlayer,
         seasonId,
         currentEpisodeIdForDebug,
-        currentCid,
-        nearbyBangumiTitle,
-        nearbyBangumiCover,
-        nearbyBangumiBvid,
-        nearbyBangumiQualityId,
-        nearbyBangumiQualityLabel,
-        danmakuEnabled,
-        nearbyBangumiAudioQualityId,
-        nearbyBangumiAudioQualityLabel,
-        nearbyBangumiAvailableQualities,
-        nearbyBangumiAvailableAudioQualities,
     ) {
         PlaybackHandoffRegistry.publishBangumi(
             seasonId = seasonId,
             epId = currentEpisodeIdForDebug,
             positionProvider = { exoPlayer.currentPosition }
         )
-        com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.bindBangumi(
-            seasonId = seasonId,
-            epId = currentEpisodeIdForDebug,
-            bvid = nearbyBangumiBvid,
-            cid = currentCid,
-            title = nearbyBangumiTitle,
-            cover = nearbyBangumiCover,
-            player = exoPlayer,
-            qualityId = nearbyBangumiQualityId,
-            qualityLabel = nearbyBangumiQualityLabel,
-            danmakuEnabled = danmakuEnabled,
-            audioQualityId = nearbyBangumiAudioQualityId,
-            audioQualityLabel = nearbyBangumiAudioQualityLabel,
-            availableQualityIds = nearbyBangumiAvailableQualities,
-            availableAudioQualityIds = nearbyBangumiAvailableAudioQualities,
-            onChangeQuality = { viewModel.changeQuality(it) },
-            onChangeAudioQuality = viewModel::changeAudioQuality,
-        )
         onDispose {
             PlaybackHandoffRegistry.clearBangumi(seasonId, currentEpisodeIdForDebug)
-            com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.unbindBangumi(exoPlayer)
         }
     }
 

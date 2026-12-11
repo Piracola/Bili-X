@@ -341,53 +341,6 @@ internal fun AudioModeMusicPlayer(
     val engagementState by engagementViewModel.uiState.collectAsStateWithLifecycle()
     val sleepTimerMiniManager = remember(context) { MiniPlayerManager.getInstance(context) }
     val sleepTimerFinishedEvent by sleepTimerMiniManager.sleepTimerFinishedEvent.collectAsStateWithLifecycle()
-    val nearbyHandoff = com.android.bilix.app.feature.nearby.LocalNearbyHandoff.current
-    val nearbyAudioQualityId = successState.selectedAudioQuality.takeIf { it > 0 } ?: 0
-    val nearbyAudioQualityLabel = remember(
-        successState.selectedAudioQuality,
-        successState.availableAudioQualities,
-    ) {
-        successState.availableAudioQualities
-            .firstOrNull { it.preferenceId == successState.selectedAudioQuality }
-            ?.label
-            .orEmpty()
-    }
-    val nearbyAvailableAudioQualities = remember(successState.availableAudioQualities) {
-        successState.availableAudioQualities
-            .map { it.preferenceId }
-            .filter { it > 0 }
-    }
-    DisposableEffect(
-        player,
-        info.bvid,
-        info.cid,
-        displayTitle,
-        info.pic,
-        nearbyAudioQualityId,
-        nearbyAudioQualityLabel,
-        nearbyAvailableAudioQualities,
-    ) {
-        val activePlayer = player
-        if (activePlayer != null && info.bvid.isNotBlank() && info.cid > 0L) {
-            com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.bindAudioMode(
-                bvid = info.bvid,
-                cid = info.cid,
-                title = displayTitle,
-                cover = info.pic,
-                player = activePlayer,
-                audioQualityId = nearbyAudioQualityId,
-                audioQualityLabel = nearbyAudioQualityLabel,
-                availableAudioQualityIds = nearbyAvailableAudioQualities,
-                onChangeAudioQuality = viewModel::setAudioQuality,
-            )
-        }
-        onDispose {
-            if (activePlayer != null) {
-                com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.unbindAudioMode(activePlayer)
-            }
-        }
-    }
-
     // 播放中每 5 秒保存续播会话，供「启动自动播放」使用
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(player, playback.isPlaying, info.bvid, info.cid, lifecycleOwner) {
@@ -770,9 +723,6 @@ internal fun AudioModeMusicPlayer(
             AudioNowPlayingSession.dismiss()
             onVideoModeClick(info.bvid, info.cid)
         },
-        onNearbyHandoffClick = nearbyHandoff
-            ?.takeIf { com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED }
-            ?.openDevices,
         onCollectionClick = when {
             info.pages.size > 1 -> ({ showPageSelector = true })
             info.ugc_season != null -> ({ showCollectionSheet = true })

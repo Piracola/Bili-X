@@ -1942,12 +1942,6 @@ class MainActivity : AppCompatActivity() {
                                             }
                                         ),
                                 ) {
-                                com.android.bilix.app.feature.nearby.NearbyHandoffHost(
-                                    miniPlayer = miniPlayerManager,
-                                    onOpenVideo = { media ->
-                                        pendingNavigationRoute = com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.toNavigationRoute(media)
-                                    },
-                                ) {
                                 AppNavigation(
                                 miniPlayerManager = miniPlayerManager,
                                 bulletinController = appBulletinController,
@@ -2013,7 +2007,6 @@ class MainActivity : AppCompatActivity() {
                                 mainHazeState = mainHazeState, //  传递全局 Haze 状态
                                 onBrandFeedbackBottomInsetChanged = { brandFeedbackBottomInset = it }
                                 )
-                                }
                                 }
                                     }
                                 }

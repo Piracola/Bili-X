@@ -392,7 +392,6 @@ internal fun VideoSettingsPanel(
     val customSectionIconGap = if (useMiuixNonGlassPresentation) panelSpec.iconGap else 16.dp
     val customInlineTextGap = if (useMiuixNonGlassPresentation) AppSpacingTokens.Small else 8.dp
     val customTitleToOptionsGap = if (useMiuixNonGlassPresentation) AppSpacingTokens.Medium else 12.dp
-    val nearbyHandoff = com.android.bilix.app.feature.nearby.LocalNearbyHandoff.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val codecChoices = remember(availableCodecIds) {
         resolvePiliCodecPreferenceOptions(availableCodecIds)
@@ -497,9 +496,6 @@ internal fun VideoSettingsPanel(
         }
         val mainRows = if (page == "main" || page == "editMenu" || page == "playbackSettings") {
             buildMap<FullscreenMoreMenuEntry, @Composable () -> Unit> {
-                nearbyHandoff?.takeIf { com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED }?.let { controller ->
-                    put(NEARBY_HANDOFF) { PlayerSettingsRow(NEARBY_HANDOFF.title) { dismissWithAction(controller.openDevices) } }
-                }
                 onWatchLater?.let { action ->
                     put(WATCH_LATER) { PlayerSettingsRow(WATCH_LATER.title) { dismissWithAction(action) } }
                 }

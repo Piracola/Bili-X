@@ -3549,54 +3549,6 @@ internal fun VideoDetailScreenStateHolder(
         }
     }
 
-    val nearbyVideoSuccess = uiState as? VideoPlaybackUiState.Success
-    val nearbyVideoCid = nearbyVideoSuccess?.info?.cid ?: 0L
-    val nearbySwitchableQualities = remember(
-        nearbyVideoSuccess?.switchableQualityIds,
-        nearbyVideoSuccess?.qualityIds,
-    ) {
-        nearbyVideoSuccess?.let { state ->
-            state.switchableQualityIds.ifEmpty { state.qualityIds }
-        }.orEmpty()
-    }
-    val nearbyAvailableAudioQualities = remember(nearbyVideoSuccess?.availableAudioQualities) {
-        nearbyVideoSuccess?.availableAudioQualities
-            ?.map { it.preferenceId }
-            ?.filter { it > 0 }
-            .orEmpty()
-    }
-    val nearbyAvailableAudioLangs = remember(nearbyVideoSuccess?.aiAudio) {
-        nearbyVideoSuccess?.aiAudio?.items
-            ?.mapNotNull { it.langCode.takeIf { code -> code.isNotBlank() } }
-            .orEmpty()
-    }
-    DisposableEffect(
-        playerState.player,
-        currentBvid,
-        nearbyVideoCid,
-        nearbySwitchableQualities,
-        nearbyAvailableAudioQualities,
-        nearbyAvailableAudioLangs,
-        isVisible,
-    ) {
-        if (isVisible && currentBvid.isNotBlank() && nearbyVideoCid > 0L) {
-            com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.bindVideoControls(
-                bvid = currentBvid,
-                cid = nearbyVideoCid,
-                availableQualityIds = nearbySwitchableQualities,
-                player = playerState.player,
-                onChangeQuality = viewModel::changeQuality,
-                availableAudioQualityIds = nearbyAvailableAudioQualities,
-                availableAudioLangs = nearbyAvailableAudioLangs,
-                onChangeAudioQuality = viewModel::setAudioQuality,
-                onChangeAudioLang = viewModel::changeAudioLanguage,
-            )
-        }
-        onDispose {
-            com.android.bilix.app.feature.nearby.NearbyPlaybackBridge.unbindVideoControls(playerState.player)
-        }
-    }
-
     //  弹幕加载逻辑已移至 VideoPlayerState 内部处理
     // 避免在此处重复消耗 InputStream
 

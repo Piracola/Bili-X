@@ -191,7 +191,6 @@ internal fun resolvePlaybackSettingsItemScrollIndex(
     page: PlaybackSettingsPage,
     focusId: String,
     settingId: String?,
-    includeNearbyHandoff: Boolean = com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED,
 ): Int? {
     val sections = when (page) {
         PlaybackSettingsPage.PLAYBACK -> playbackSettingsSectionKeys
@@ -214,10 +213,6 @@ internal fun resolvePlaybackSettingsItemScrollIndex(
             when (key) {
                 SettingsSearchFocusIds.PLAYBACK_MINI_PLAYER -> {
                     PlaybackMiniPlayerGroup.entries.forEach { add(it.itemKey) }
-                    if (page == PlaybackSettingsPage.PLAYBACK && includeNearbyHandoff) {
-                        add("playback_nearby_handoff_title")
-                        add("playback_nearby_handoff")
-                    }
                 }
                 SettingsSearchFocusIds.PLAYBACK_FULLSCREEN -> PlaybackFullscreenGroup.entries.forEach { add(it.itemKey) }
                 else -> add(key)
@@ -300,8 +295,6 @@ internal fun resolveSettingsSceneDetailFocus(
     SettingsSearchTarget.IMAGE_SAVE_PATH,
     SettingsSearchTarget.CLEAR_CACHE,
     SettingsSearchTarget.PLUGINS,
-    // 设备接力从设置搜索点击时直接弹出设备面板，无需滚动焦点。
-    SettingsSearchTarget.NEARBY_HANDOFF,
     SettingsSearchTarget.EXPORT_LOGS,
     SettingsSearchTarget.OPEN_SOURCE_LICENSES,
     SettingsSearchTarget.OPEN_SOURCE_HOME,

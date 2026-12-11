@@ -176,8 +176,4 @@ internal fun settingsDestinationCopy(target: SettingsSearchTarget): SettingsDest
         title = "发布渠道声明",
         summary = "GitHub · Telegram 频道与群组",
     )
-    SettingsSearchTarget.NEARBY_HANDOFF -> SettingsDestinationCopy(
-        title = com.android.bilix.app.feature.nearby.NEARBY_TITLE,
-        summary = "手机与平板局域网加密配对、双向接力续播",
-    )
 }

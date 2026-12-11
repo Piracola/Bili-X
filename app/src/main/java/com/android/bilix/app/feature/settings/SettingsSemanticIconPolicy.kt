@@ -59,7 +59,6 @@ internal enum class SettingsIconRole(
     AUTO_CLEAR_CACHE(R.drawable.ms_auto_delete_24),
     CACHE_CAPACITY_LIMIT(R.drawable.ms_storage_fill_24, R.drawable.ph_hard_drives_24),
     PLUGINS(R.drawable.ms_extension_24, R.drawable.ph_puzzle_piece_24),
-    NEARBY_HANDOFF(R.drawable.ic_settings_nearby_handoff_24),
     EXPORT_LOGS(R.drawable.ms_article_24, R.drawable.ph_file_text_24),
     OPEN_SOURCE_LICENSES(R.drawable.ms_gavel_24, R.drawable.ph_scales_24),
     OPEN_SOURCE_HOME(R.drawable.ms_open_in_new_24, R.drawable.ph_arrow_square_out_24),
@@ -468,7 +467,6 @@ internal fun resolveSettingsSearchTargetIconRole(
     SettingsSearchTarget.IMAGE_SAVE_PATH -> SettingsIconRole.IMAGE_SAVE_PATH
     SettingsSearchTarget.CLEAR_CACHE -> SettingsIconRole.CLEAR_CACHE
     SettingsSearchTarget.PLUGINS -> SettingsIconRole.PLUGINS
-    SettingsSearchTarget.NEARBY_HANDOFF -> SettingsIconRole.NEARBY_HANDOFF
     SettingsSearchTarget.EXPORT_LOGS -> SettingsIconRole.EXPORT_LOGS
     SettingsSearchTarget.OPEN_SOURCE_LICENSES -> SettingsIconRole.OPEN_SOURCE_LICENSES
     SettingsSearchTarget.OPEN_SOURCE_HOME -> SettingsIconRole.OPEN_SOURCE_HOME

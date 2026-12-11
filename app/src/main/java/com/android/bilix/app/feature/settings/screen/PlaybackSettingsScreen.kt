@@ -1206,32 +1206,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
             //  手势设置
             }
 
-            if (page == PlaybackSettingsPage.PLAYBACK && com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED) {
-                item(key = "playback_nearby_handoff_title") {
-                    Box(modifier = Modifier.entrance()) {
-                        AppPreferenceSectionTitle("跨设备播放")
-                    }
-                }
-                item(key = "playback_nearby_handoff") {
-                    Box(modifier = Modifier.entrance()) {
-                        val nearbyHandoff = com.android.bilix.app.feature.nearby.LocalNearbyHandoff.current
-                        val copy = com.android.bilix.app.feature.settings.settingsDestinationCopy(
-                            com.android.bilix.app.feature.settings.SettingsSearchTarget.NEARBY_HANDOFF
-                        )
-                        AppPreferenceGroup {
-                            SettingsItemAnchor("playback.nearby_handoff") {
-                                com.android.bilix.app.core.ui.components.AppPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.NEARBY_HANDOFF),
-                                    title = copy.title,
-                                    subtitle = copy.summary,
-                                    onClick = { nearbyHandoff?.openDeviceManager?.invoke() },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
             if (page == PlaybackSettingsPage.PLAYBACK) {
             item(key = SettingsSearchFocusIds.PLAYBACK_NETWORK + "_title") {
                 Box(modifier = Modifier.entrance()) {

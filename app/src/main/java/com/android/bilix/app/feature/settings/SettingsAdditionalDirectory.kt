@@ -76,18 +76,6 @@ internal val additionalSettingsDirectory = listOf(
     PlaybackSettingItem(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_DYNAMIC, com.android.bilix.app.core.store.ContentDisplaySettings.title(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_DYNAMIC), SettingsRootCategory.HOME_RECOMMENDATION, "home_options", { context -> com.android.bilix.app.core.store.ContentDisplaySettings.observe(context, com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_DYNAMIC).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.HOME_FEED, openCategory = true),
     PlaybackSettingItem(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_REPLY, com.android.bilix.app.core.store.ContentDisplaySettings.title(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_REPLY), SettingsRootCategory.HOME_RECOMMENDATION, "home_options", { context -> com.android.bilix.app.core.store.ContentDisplaySettings.observe(context, com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_REPLY).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.HOME_FEED, openCategory = true),
     PlaybackSettingItem(HAPTIC_SCENES_SETTING_ID, HAPTIC_SCENES_TITLE, SettingsRootCategory.ANIMATION_HAPTICS, "animation_page", null, target = SettingsSearchTarget.ANIMATION, readState = { if (it.hapticFeedbackEnabled) "按场景控制" else "需先开启触感反馈" }),
-    PlaybackSettingItem(
-        "playback.nearby_handoff",
-        com.android.bilix.app.feature.nearby.NEARBY_TITLE,
-        SettingsRootCategory.PLAYBACK_QUALITY,
-        "playback_nearby_handoff",
-        { context ->
-            com.android.bilix.app.feature.nearby.NearbyHandoffRuntime.getInstance(context).enabled
-                .map { if (it) "已开启" else "已关闭" }
-        },
-        aliases = listOf("接力续播", "跨设备播放", "平板联动", "手机平板", "局域网接力", "多设备"),
-        target = SettingsSearchTarget.NEARBY_HANDOFF,
-    ),
     PlaybackSettingItem("appearance.theme_role_overrides.enabled", "高级配色", SettingsRootCategory.APPEARANCE_THEME, "appearance_theme_color", { context -> com.android.bilix.app.core.store.SettingsManager.getThemeRoleOverrides(context).map { if (it.enabled) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.splash_random_enabled", "随机展示开屏壁纸", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.getSplashRandomEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.splash_icon_animation_enabled", "开屏图标动画", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.getSplashIconAnimationEnabled(context).map { if (it) "开启" else "关闭" } }, aliases = listOf("启动动画", "开屏动画", "开屏图标遮罩动画", "图标遮罩动画", "显示开屏图标", "隐藏开屏图标"), target = SettingsSearchTarget.APPEARANCE),
