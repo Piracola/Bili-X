@@ -9595,6 +9595,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS.name !in appliedKeys
             ) {
                 preferences[KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS] = false
+                appliedKeys += KEY_SUBTITLE_AUTO_PREFERENCE_FOLLOWS.name
             }
             if (playbackSpeedChanged) {
                 PlayerSettingsStore.reconcilePlaybackSpeedSelections(preferences)
