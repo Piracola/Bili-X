@@ -31,8 +31,10 @@ internal fun VideoCommentFloatingHeader(
     liquidGlassEnabled: Boolean,
     /** 详情页可在玻璃关闭时也使用紧凑标题；番剧等宿主保持原生默认。 */
     compactTitleTypography: Boolean = false,
-    /** 标题文字随评论列表滚动隐藏的进度 0..1，0 = 完全可见；排序控件不跟随隐藏。 */
+    /** 标题文字随评论列表滚动隐藏的进度 0..1，0 = 完全可见。 */
     titleCollapseProgress: () -> Float = { 0f },
+    /** 排序与搜索入口随评论列表滚动渐隐的进度 0..1，0 = 完全可见。 */
+    sortCollapseProgress: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val nativeSortDockLiftDp = remember {
@@ -69,6 +71,7 @@ internal fun VideoCommentFloatingHeader(
             miuixBackdrop = if (liquidGlassEnabled) backdrop else null,
             liquidGlassEffectsEnabled = liquidGlassEnabled,
             onSearchClick = onSearchClick,
+            collapseProgress = sortCollapseProgress,
         )
     }
 }

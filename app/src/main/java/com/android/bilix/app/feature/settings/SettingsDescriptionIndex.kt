@@ -178,7 +178,6 @@ internal val settingsStaticDescriptionIndex: Map<String, String> = mapOf(
     "playback.video_ai_summary_entry_enabled" to "视频简介区展示 AI 总结按钮，点按后展开内容；关闭后隐藏视频简介区的 AI 总结入口",
     "playback.video_argue_msg_shown" to "显示视频警告、争议信息及禁止转载声明；视频页不显示警告与争议提示",
     "playback.video_detail_bgm_visible" to "视频包含背景音乐时，在详情页显示 BGM 条目与音乐标签；关闭后隐藏详情页的 BGM 条目与音乐标签",
-    "playback.video_detail_chrome_scroll_hide_enabled" to "浏览评论时收起最热／最新排序与搜索入口，回到列表顶部恢复；最热评论标题文字始终随下滑收起，不受此开关影响",
     "playback.video_info_default_expanded" to "进入视频页时默认展开标题、简介和标签；进入视频页时默认收起简介，点击标题区域后展开",
     "playback.video_note_default_collapsed" to "先开启“显示视频笔记”；进入视频页时先显示笔记摘要，需要时再展开；进入视频页时直接展开视频笔记内容和操作",
     "playback.video_note_enabled" to "视频简介区展示笔记入口，并加载私有笔记和公开笔记；隐藏笔记入口，也不加载笔记",

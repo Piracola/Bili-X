@@ -2153,7 +2153,6 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
     ),
     PORTRAIT(
         "playback.portrait_player_collapse_mode",
-        "playback.video_detail_chrome_scroll_hide_enabled",
         "playback.portrait_swipe_to_fullscreen_enabled",
         "playback.direct_portrait_story_entry",
         "playback.portrait_only_vertical_recommendations",
@@ -2486,8 +2485,7 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
         val playerConfiguration = rememberSettingsPlayerConfiguration()
         val portraitPlayerCollapseMode by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPortraitPlayerCollapseMode(context) }
         .collectAsStateWithLifecycle(initialValue = PortraitPlayerCollapseMode.INTRO_ONLY)
-        val videoDetailChromeScrollHideEnabled by remember(context) { SettingsManager.getVideoDetailChromeScrollHideEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
+            .collectAsStateWithLifecycle(initialValue = false)
         val portraitSwipeToFullscreenEnabled = playerConfiguration.portraitSwipeToFullscreenEnabled
         val directPortraitStoryEntry = playerConfiguration.directPortraitStoryEntry
         val portraitOnlyVerticalRecommendations by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPortraitOnlyVerticalRecommendations(context) }
@@ -2511,26 +2509,6 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
         )
         PortraitPlayerCollapseLivePreview(mode = portraitPlayerCollapseMode)
 }
-
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.video_detail_chrome_scroll_hide_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_HEADER_COLLAPSE),
-                title = playbackSettingTitle("playback.video_detail_chrome_scroll_hide_enabled"),
-                subtitle = if (videoDetailChromeScrollHideEnabled) {
-                    "收起最热／最新排序与搜索入口，回到列表顶部恢复；最热评论标题始终随下滑收起"
-                } else {
-                    "排序与搜索入口始终显示；最热评论标题仍随下滑收起、回顶出现"
-                },
-                checked = videoDetailChromeScrollHideEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setVideoDetailChromeScrollHideEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.portrait_swipe_to_fullscreen_enabled") {

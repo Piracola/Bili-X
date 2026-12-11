@@ -50,7 +50,6 @@
       "video_ai_summary_entry_enabled": false,
       "video_note_enabled": false,
       "video_info_default_expanded": false,
-      "video_detail_chrome_scroll_hide_enabled": false,
       "click_to_play": true,
       "hw_decode": true,
       "playback_completion_behavior": 1,
