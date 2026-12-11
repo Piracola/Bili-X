@@ -466,6 +466,44 @@ fun resolveSubtitleDisplayModeByAutoPreference(
     }
 }
 
+/**
+ * 解析进视频时的初始字幕显示模式。
+ *
+ * 优先级：玩家在播放器里最后选择的模式 > 旧偏好策略 > 默认关闭。
+ * 记忆值是"具体模式"，旧偏好是"策略"，策略要运行时才知道轨道才能定，
+ * 所以两者不能互相迁移，这里只做取值优先级，不做值转换。
+ */
+fun resolveSubtitleInitialDisplayMode(
+    rememberedMode: SubtitleDisplayMode?,
+    preference: SubtitleAutoPreference,
+    hasPrimaryTrack: Boolean,
+    hasSecondaryTrack: Boolean,
+    primaryTrackLikelyAi: Boolean,
+    secondaryTrackLikelyAi: Boolean,
+    isMuted: Boolean,
+    primaryTrackLanguage: String?,
+    secondaryTrackLanguage: String?
+): SubtitleDisplayMode {
+    if (rememberedMode != null) {
+        // 记忆值是玩家亲自选的模式，按当前可用轨道归一化即可。
+        return normalizeSubtitleDisplayMode(
+            preferredMode = rememberedMode,
+            hasPrimaryTrack = hasPrimaryTrack,
+            hasSecondaryTrack = hasSecondaryTrack
+        )
+    }
+    return resolveSubtitleDisplayModeByAutoPreference(
+        preference = preference,
+        hasPrimaryTrack = hasPrimaryTrack,
+        hasSecondaryTrack = hasSecondaryTrack,
+        primaryTrackLikelyAi = primaryTrackLikelyAi,
+        secondaryTrackLikelyAi = secondaryTrackLikelyAi,
+        isMuted = isMuted,
+        primaryTrackLanguage = primaryTrackLanguage,
+        secondaryTrackLanguage = secondaryTrackLanguage
+    )
+}
+
 fun resolveSubtitlePreferenceSession(
     bvid: String,
     cid: Long,
@@ -476,10 +514,13 @@ fun resolveSubtitlePreferenceSession(
     hasPrimaryTrack: Boolean,
     hasSecondaryTrack: Boolean,
     preference: SubtitleAutoPreference,
-    isMuted: Boolean = false
+    isMuted: Boolean = false,
+    rememberedMode: SubtitleDisplayMode? = null
 ): SubtitlePreferenceSession {
-    val sessionKey = "${bvid.trim()}_${cid}_${primaryLanguage}_${secondaryLanguage}_${primaryTrackLikelyAi}_${secondaryTrackLikelyAi}_${preference.name}"
-    val initialMode = resolveSubtitleDisplayModeByAutoPreference(
+    // 记忆值参与会话键：玩家改了记忆值后重新进视频时，初始模式要能重新解析。
+    val sessionKey = "${bvid.trim()}_${cid}_${primaryLanguage}_${secondaryLanguage}_${primaryTrackLikelyAi}_${secondaryTrackLikelyAi}_${preference.name}_${rememberedMode?.name ?: "none"}"
+    val initialMode = resolveSubtitleInitialDisplayMode(
+        rememberedMode = rememberedMode,
         preference = preference,
         hasPrimaryTrack = hasPrimaryTrack,
         hasSecondaryTrack = hasSecondaryTrack,

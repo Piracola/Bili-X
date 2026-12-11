@@ -70,7 +70,6 @@ import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.feature.screenshot.AppScreenshotCaptureMode
 import com.android.bilix.app.feature.screenshot.AppScreenshotGestureMode
-import com.android.bilix.app.feature.video.subtitle.SubtitleAutoPreference
 import com.android.bilix.app.feature.video.subtitle.isSubtitleFeatureEnabledForUser
 import com.android.bilix.app.feature.plugin.PlaybackCdnPreference
 import com.android.bilix.app.feature.settings.AI_REPLY_FILTER_SETTING_ID
@@ -1433,8 +1432,6 @@ private fun PlaybackInteractionSettingsSection(
     val resumePlaybackPromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getResumePlaybackPromptEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
     val playbackCompletionBehavior by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlaybackCompletionBehavior(context) }
         .collectAsStateWithLifecycle(initialValue = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC)
-    val subtitleFeatureEnabled = isSubtitleFeatureEnabledForUser()
-    val subtitleAutoPreference = playerConfiguration.subtitleAutoPreference
 
     val videoAiSummaryEntryEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getVideoAiSummaryEntryEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = true)
@@ -1470,14 +1467,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.SettingsManager
                 .DEFAULT_COMMENT_COLLAPSED_REPLY_PREVIEW_LIMIT
         )
-    val subtitlePreferenceDescription = when (subtitleAutoPreference) {
-        SubtitleAutoPreference.OFF -> "默认关闭字幕"
-        SubtitleAutoPreference.ON -> "自动开启可用字幕"
-        SubtitleAutoPreference.WITHOUT_AI -> "自动启用一条非 AI 字幕"
-        SubtitleAutoPreference.AUTO -> "静音时可自动启用 AI 字幕"
-        SubtitleAutoPreference.CHINESE_ONLY -> "只开启中文字幕，含 AI 中文；没有中文字幕时不开启"
-    }
-
     AppPreferenceGroup {
         // Click to Play
         val clickToPlayEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getClickToPlay(context) }.collectAsStateWithLifecycle(initialValue = true)
@@ -1685,31 +1674,6 @@ private fun PlaybackInteractionSettingsSection(
                 },
                 iconTint = AppContentColors.secondaryText()
             )
-        }
-        if (subtitleFeatureEnabled) {
-            AppPreferenceDivider()
-SettingsItemAnchor("playback.subtitle_auto_preference") {
-            SettingsSingleChoicePreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SUBTITLE_TRACK),
-                title = settingItemTitle("playback.subtitle_auto_preference"),
-                subtitle = subtitlePreferenceDescription,
-                options = listOf(
-                    AppSegmentOption(SubtitleAutoPreference.OFF, "关闭"),
-                    AppSegmentOption(SubtitleAutoPreference.ON, "开启"),
-                    AppSegmentOption(SubtitleAutoPreference.WITHOUT_AI, "非 AI"),
-                    AppSegmentOption(SubtitleAutoPreference.AUTO, "自动"),
-                    AppSegmentOption(SubtitleAutoPreference.CHINESE_ONLY, "仅中文")
-                ),
-                selectedValue = subtitleAutoPreference,
-                onSelectionChange = { preference ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSubtitleAutoPreference(context, preference)
-                    }
-                }
-            )
-}
-            AppPreferenceDivider()
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.auto_skip_op_ed") {
@@ -2485,7 +2449,6 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
         val playerConfiguration = rememberSettingsPlayerConfiguration()
         val portraitPlayerCollapseMode by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPortraitPlayerCollapseMode(context) }
         .collectAsStateWithLifecycle(initialValue = PortraitPlayerCollapseMode.INTRO_ONLY)
-            .collectAsStateWithLifecycle(initialValue = false)
         val portraitSwipeToFullscreenEnabled = playerConfiguration.portraitSwipeToFullscreenEnabled
         val directPortraitStoryEntry = playerConfiguration.directPortraitStoryEntry
         val portraitOnlyVerticalRecommendations by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPortraitOnlyVerticalRecommendations(context) }

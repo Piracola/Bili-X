@@ -255,7 +255,7 @@ import com.android.bilix.app.feature.video.subtitle.isSubtitleFeatureEnabledForU
 import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleDisplayMode
 import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleVerticalOffsetFraction
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleControlAvailability
-import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayModeByAutoPreference
+import com.android.bilix.app.feature.video.subtitle.resolveSubtitleInitialDisplayMode
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayTextAt
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleTrackDisplayLabel
 import com.android.bilix.app.feature.video.subtitle.shouldRenderPrimarySubtitle
@@ -1226,6 +1226,7 @@ private fun VideoPlayerSectionContent(
         )
     val fixedFullscreenAspectRatio = playerInteractionSettings.fixedFullscreenAspectRatio
     val subtitleAutoPreference = playerInteractionSettings.subtitleAutoPreference
+    val subtitleRememberedMode = playerInteractionSettings.subtitleRememberedMode
 
     // 双击跳转视觉反馈状态
     var seekFeedbackText by remember { mutableStateOf<String?>(null) }
@@ -4996,19 +4997,20 @@ private fun VideoPlayerSectionContent(
         val subtitleAutoModeMuted = runCatching {
             audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) <= 0
         }.getOrDefault(false) || playerState.player.volume <= 0f
-        val subtitleToggleKey = remember(uiState, bvid, subtitleAutoPreference) {
+        val subtitleToggleKey = remember(uiState, bvid, subtitleAutoPreference, subtitleRememberedMode) {
             val success = uiState as? VideoPlaybackUiState.Success
             if (success == null) {
                 "no-subtitle"
             } else {
-                "${bvid}_${success.info.cid}_${success.subtitlePrimaryLanguage}_${success.subtitleSecondaryLanguage}_${success.subtitlePrimaryLikelyAi}_${success.subtitleSecondaryLikelyAi}_${subtitleAutoPreference.name}"
+                "${bvid}_${success.info.cid}_${success.subtitlePrimaryLanguage}_${success.subtitleSecondaryLanguage}_${success.subtitlePrimaryLikelyAi}_${success.subtitleSecondaryLikelyAi}_${subtitleAutoPreference.name}_${subtitleRememberedMode?.name ?: "none"}"
             }
         }
         var localSubtitleDisplayModePreference by rememberSaveable("${subtitleToggleKey}_mode") {
             mutableStateOf(
                 if (subtitleFeatureEnabled) {
                     val subtitleSuccess = uiState as? VideoPlaybackUiState.Success
-                    resolveSubtitleDisplayModeByAutoPreference(
+                    resolveSubtitleInitialDisplayMode(
+                        rememberedMode = subtitleRememberedMode,
                         preference = subtitleAutoPreference,
                         hasPrimaryTrack = subtitlePrimaryTrackBound,
                         hasSecondaryTrack = subtitleSecondaryTrackBound,

@@ -2691,6 +2691,13 @@ internal fun VideoDetailScreenStateHolder(
             initialValue = SubtitleAutoPreference.OFF,
             lifecycle = lifecycleOwner.lifecycle
         )
+    // 玩家在播放器里最后选择的字幕模式；null = 还没选过，回退旧偏好策略。
+    val subtitleRememberedMode by remember(context) {
+        com.android.bilix.app.core.store.SettingsManager.getSubtitleDisplayModePreference(context)
+    }.collectAsStateWithLifecycle(
+            initialValue = null,
+            lifecycle = lifecycleOwner.lifecycle
+        )
     val subtitleAudioManager = remember {
         context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
     }
@@ -2700,7 +2707,13 @@ internal fun VideoDetailScreenStateHolder(
         }.getOrDefault(false)
         systemMuted || playerState.player.volume <= 0f
     }
-    val subtitlePreferenceSession = remember(uiState, currentBvid, subtitleAutoPreference, subtitleAutoModeMuted) {
+    val subtitlePreferenceSession = remember(
+        uiState,
+        currentBvid,
+        subtitleAutoPreference,
+        subtitleRememberedMode,
+        subtitleAutoModeMuted,
+    ) {
         val success = uiState as? VideoPlaybackUiState.Success
         if (success == null) {
             resolveSubtitlePreferenceSession(
@@ -2713,7 +2726,8 @@ internal fun VideoDetailScreenStateHolder(
                 hasPrimaryTrack = false,
                 hasSecondaryTrack = false,
                 preference = subtitleAutoPreference,
-                isMuted = subtitleAutoModeMuted
+                isMuted = subtitleAutoModeMuted,
+                rememberedMode = subtitleRememberedMode
             )
         } else {
             val subtitleBelongsToCurrentVideo =
@@ -2734,7 +2748,8 @@ internal fun VideoDetailScreenStateHolder(
                 hasPrimaryTrack = hasPrimaryTrack,
                 hasSecondaryTrack = hasSecondaryTrack,
                 preference = subtitleAutoPreference,
-                isMuted = subtitleAutoModeMuted
+                isMuted = subtitleAutoModeMuted,
+                rememberedMode = subtitleRememberedMode
             )
         }
     }
@@ -3796,6 +3811,7 @@ internal fun VideoDetailScreenStateHolder(
     val isSendingDanmakuHandle = viewModel.isSendingDanmaku.collectAsStateWithLifecycle()
     val composerDraftsHandle = viewModel.composerDrafts.collectAsStateWithLifecycle()
     val danmakuSendPreferenceScope = rememberCoroutineScope()
+    val subtitlePreferenceScope = rememberCoroutineScope()
     val rememberedDanmakuSendColor by remember(context) {
         com.android.bilix.app.core.store.SettingsManager.getDanmakuSendColor(context)
     }.collectAsStateWithLifecycle(initialValue = 16777215)
@@ -3909,6 +3925,11 @@ internal fun VideoDetailScreenStateHolder(
             onSubtitleDisplayModePreferenceOverrideChange = {
                 subtitleManuallyChanged = true
                 subtitleDisplayModeOverride = it
+                // 玩家手动选过的字幕模式要记住，下次进视频按它起字幕。
+                subtitlePreferenceScope.launch {
+                    com.android.bilix.app.core.store.SettingsManager
+                        .setSubtitleDisplayModePreference(context, it)
+                }
             },
             fullscreenExtras = ContinuousPlayerFullscreenExtras(
                 commentStateHandle = commentStateHandle,

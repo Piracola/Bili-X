@@ -71,6 +71,8 @@ internal fun rememberBangumiSubtitles(bvid: String, cid: Long, player: Player): 
     val scope = rememberCoroutineScope()
     val preference by SettingsManager.getSubtitleAutoPreference(context)
         .collectAsStateWithLifecycle(initialValue = SubtitleAutoPreference.OFF)
+    val rememberedMode by SettingsManager.getSubtitleDisplayModePreference(context)
+        .collectAsStateWithLifecycle(initialValue = null)
     val positionLocked by SettingsManager.getSubtitlePositionLocked(context)
         .collectAsStateWithLifecycle(initialValue = true)
     var isMuted by remember(player) { mutableStateOf(player.volume == 0f) }
@@ -117,7 +119,8 @@ internal fun rememberBangumiSubtitles(bvid: String, cid: Long, player: Player): 
         secondaryCues = load(secondary)
     }
     val mode = normalizeSubtitleDisplayMode(
-        modeOverride ?: resolveSubtitleDisplayModeByAutoPreference(
+        modeOverride ?: resolveSubtitleInitialDisplayMode(
+            rememberedMode = rememberedMode,
             preference = preference,
             hasPrimaryTrack = primary != null,
             hasSecondaryTrack = secondary != null,
