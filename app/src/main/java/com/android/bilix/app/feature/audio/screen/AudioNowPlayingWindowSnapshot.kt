@@ -75,7 +75,7 @@ internal suspend fun captureAudioNowPlayingWindowSnapshot(
         } catch (error: RuntimeException) {
             bitmap.recycle()
             com.android.bilix.app.core.util.Logger.w(
-                "AudioNowPlayingBar", "Window capture failed: ${error.message}",
+                "AudioNowPlayingWindowSnapshot", "Window capture failed: ${error.message}",
             )
             if (continuation.isActive) continuation.resume(null)
         }

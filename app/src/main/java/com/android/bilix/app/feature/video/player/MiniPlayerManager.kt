@@ -139,11 +139,9 @@ internal fun shouldContinueBackgroundAudioByPolicy(
     isLeavingByNavigation: Boolean,
     stopPlaybackOnExit: Boolean,
     shouldKeepPlaybackForPipTransition: Boolean = false,
-    keepForAudioNowPlaying: Boolean = false,
 ): Boolean {
     if (stopPlaybackOnExit) return false
     if (!isActive) return false
-    if (keepForAudioNowPlaying) return true
     if (!backgroundPlaybackEnabled) return false
     if (isLeavingByNavigation) return false
     return when (mode) {
@@ -165,18 +163,11 @@ internal fun resolveHandleAudioFocusByPolicy(audioFocusEnabled: Boolean): Boolea
     return audioFocusEnabled
 }
 
-internal fun shouldKeepPlaybackForAudioNowPlayingBar(
-    sessionActive: Boolean,
-    barEnabled: Boolean = true,
-): Boolean = sessionActive && barEnabled
-
 internal fun shouldClearPlaybackNotificationOnNavigationExit(
     mode: SettingsManager.MiniPlayerMode,
     stopPlaybackOnExit: Boolean,
-    keepForAudioNowPlaying: Boolean = false,
 ): Boolean {
     if (stopPlaybackOnExit) return true
-    if (keepForAudioNowPlaying) return false
     return mode == SettingsManager.MiniPlayerMode.OFF ||
         mode == SettingsManager.MiniPlayerMode.SYSTEM_PIP
 }
@@ -2262,7 +2253,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
             isLiveMode || isMiniMode || shouldKeepPlaybackForPipTransition() || target.playWhenReady
         ) return
         if (target.playbackState == Player.STATE_READY || target.playbackState == Player.STATE_BUFFERING) {
-            // 详情页已交出播放器，暂停的小横条只需要曲目和进度。
+            // 详情页已交出播放器，暂停的听视频会话只需要曲目和进度。
             target.clearVideoSurface()
             target.stop()
         }
@@ -2591,10 +2582,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
             isLeavingByNavigation = isLeavingByNavigation,
             stopPlaybackOnExit = stopPlaybackOnExit,
             shouldKeepPlaybackForPipTransition = shouldKeepPlaybackForPipTransition(),
-            keepForAudioNowPlaying = shouldKeepPlaybackForAudioNowPlayingBar(
-                sessionActive = AudioNowPlayingSession.active.value,
-                barEnabled = SettingsManager.getAudioNowPlayingBarEnabledSync(context),
-            ),
         )
     }
 
@@ -2723,43 +2710,10 @@ class MiniPlayerManager private constructor(private val context: Context) :
         isPlaying = false
     }
 
-    internal fun canPrepareAudioNowPlayingForNavigationExit(expectedBvid: String?): Boolean {
-        if (!isActive || player == null) return false
-        if (!shouldHandleNavigationLeaveForBvid(expectedBvid, currentBvid)) return false
-        return shouldActivateAudioBarOnVideoExit(
-            barEnabled = SettingsManager.getAudioNowPlayingBarEnabledSync(context),
-            hasVideoIdentity = !currentBvid.isNullOrBlank() && currentCid > 0L,
-            isLive = isLiveMode,
-            isMiniOrPip = isMiniMode || isSystemPipActive,
-            isNavigatingToVideo = isNavigatingToVideo,
-            // Explicit video-window settings take priority over the audio entry handoff.
-            inAppMiniPlayerEnabled = getCurrentMode().supportsInAppMiniPlayer,
-            stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context),
-        )
-    }
-
-    /** Publish the current resume entry before exit cleanup, including stop-on-exit sessions. */
-    fun prepareAudioNowPlayingForNavigationExit(expectedBvid: String? = null): Boolean {
-        if (!canPrepareAudioNowPlayingForNavigationExit(expectedBvid)) return false
-        PlaylistManager.adoptCurrentPlayback(
-            PlaylistItem(
-                bvid = currentBvid.orEmpty(),
-                cid = currentCid,
-                title = currentTitle,
-                cover = currentCover,
-                owner = currentOwner,
-                duration = duration.coerceAtLeast(0L) / 1000L,
-            )
-        )
-        AudioNowPlayingSession.markListening()
-        return true
-    }
-
     fun markLeavingByNavigation(
         expectedBvid: String? = null,
         forceStop: Boolean = false,
         deferPlaybackStop: Boolean = false,
-        audioNowPlayingPrepared: Boolean = false,
     ) {
         if (!shouldHandleNavigationLeaveForBvid(expectedBvid = expectedBvid, currentBvid = currentBvid)) {
             Logger.d(
@@ -2776,9 +2730,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
         // 返回提交、路由观察及详情销毁都可能到达这里。已停播的同一会话只清理一次。
         // 延后停播仍保有活跃会话，离场收尾可以继续执行。
         if (isLeavingByNavigation && !isActive && !forceStop) return
-        if (!forceStop && !audioNowPlayingPrepared) {
-            prepareAudioNowPlayingForNavigationExit(expectedBvid)
-        }
         isLeavingByNavigation = true
         Logger.d(
             TAG,
@@ -2795,22 +2746,14 @@ class MiniPlayerManager private constructor(private val context: Context) :
         }
         val mode = getCurrentMode()
         val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
-        val keepForAudioNowPlaying = !forceStop &&
-            shouldKeepPlaybackForAudioNowPlayingBar(
-                sessionActive = AudioNowPlayingSession.active.value,
-                barEnabled = SettingsManager.getAudioNowPlayingBarEnabledSync(context),
-            )
         if (
             forceStop ||
             shouldClearPlaybackNotificationOnNavigationExit(
                 mode = mode,
                 stopPlaybackOnExit = stopPlaybackOnExit,
-                keepForAudioNowPlaying = keepForAudioNowPlaying,
             )
         ) {
-            // Keep the paused resume entry when its switch is on. This does not keep the
-            // player alive or override stop-on-exit; force-stop/replacement still clears it.
-            if (forceStop || !keepForAudioNowPlaying) AudioNowPlayingSession.dismiss()
+            AudioNowPlayingSession.dismiss()
             isPlaying = false
             isMiniMode = false
             forcedMiniMode = false
@@ -3135,7 +3078,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
     internal fun beginPageOwnedPlayback(incomingPlayer: ExoPlayer, useManagedQueue: Boolean = true) {
         if (_externalPlayer === incomingPlayer) return
         AudioNowPlayingSession.dismiss()
-        AudioNowPlayingSession.publishBarOverlayVisible(false)
         _externalPlayer?.let { old ->
             old.pause()
             clearExternalPlayerIfMatches(old)
@@ -3203,7 +3145,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
 
     internal fun dismissForTaskRemoval() {
         AudioNowPlayingSession.dismiss()
-        AudioNowPlayingSession.publishBarOverlayVisible(false)
         dismiss(taskRemoved = true)
     }
 

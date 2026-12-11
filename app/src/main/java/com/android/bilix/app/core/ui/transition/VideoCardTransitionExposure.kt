@@ -48,9 +48,8 @@ internal fun shouldRecordVideoCardFloatingBackdrop(
     isVideoDetailDestination: Boolean,
     exposure: VideoCardTransitionExposure,
     hasBottomBarConsumer: Boolean,
-    hasAudioBarConsumer: Boolean,
     hasFloatingConsumer: Boolean,
-): Boolean = hasAudioBarConsumer || hasFloatingConsumer ||
+): Boolean = hasFloatingConsumer ||
     (hasBottomBarConsumer && (!liquidGlassEnabled || !isVideoDetailDestination ||
         exposure != VideoCardTransitionExposure.SettledHidden))
 

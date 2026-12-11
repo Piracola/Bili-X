@@ -69,7 +69,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
@@ -2002,11 +2001,6 @@ internal fun VideoDetailScreenStateHolder(
     )
     // liveReturnMorph / ownership 依赖 player 首帧，见 playerState 定义之后。
 
-    val nowPlayingReturnMotionAllowed by rememberUpdatedState(
-        com.android.bilix.app.core.ui.transition.LocalVideoCardSourceTrackingEnabled.current &&
-            com.android.bilix.app.core.ui.LocalAppThemeConfig.current.uiEntranceAnimationEnabled &&
-            isVisible && !isInPipMode,
-    )
     val handleTopBarAction = remember(
         miniPlayerManager,
         currentBvid,
@@ -2030,11 +2024,9 @@ internal fun VideoDetailScreenStateHolder(
                 return@action
             }
             if (miniPlayerMotion != null && miniPlayerManager != null &&
-                (miniPlayerManager.shouldShowInAppMiniPlayer() ||
-                    (nowPlayingReturnMotionAllowed &&
-                        miniPlayerManager.canPrepareAudioNowPlayingForNavigationExit(currentBvid)))
+                miniPlayerManager.shouldShowInAppMiniPlayer()
             ) {
-                // 由导航统一确认小窗或播放条的落点，取帧前保留当前播放器。
+                // 由导航统一确认小窗的落点，取帧前保留当前播放器。
                 when (action) {
                     VideoDetailTopBarAction.BACK -> latestOnBack()
                     VideoDetailTopBarAction.HOME -> latestOnHomeClick()
@@ -2531,7 +2523,6 @@ internal fun VideoDetailScreenStateHolder(
         entryOwnsMiuixCardTransition,
         isCommittedCardReturn,
         scopedHeroDriver.sourceLayout,
-        scopedHeroDriver.sourceChromeSnapshot?.isNowPlayingBar,
     ) {
         {
             if (!entryOwnsMiuixCardTransition) {
@@ -2544,9 +2535,7 @@ internal fun VideoDetailScreenStateHolder(
                         videoCardDepthBackgroundState.isReturnGestureInProgressProvider() ||
                             videoCardDepthBackgroundState.isGestureRestoreInProgressProvider(),
                     isCommittedCardReturn = isCommittedCardReturn,
-                    sourceLayout = scopedHeroDriver.sourceLayout.takeUnless {
-                        scopedHeroDriver.sourceChromeSnapshot?.isNowPlayingBar == true
-                    },
+                    sourceLayout = scopedHeroDriver.sourceLayout,
                 )
             }
         }
@@ -4118,7 +4107,6 @@ internal fun VideoDetailScreenStateHolder(
                         keepLoadedContentForBackPreview = keepLoadedContentForBackPreview,
                         sourceBounds = largeScreenTransition.sourceBoundsProvider(),
                         sourceLayout = largeScreenTransition.sourceLayout,
-                        isNowPlayingBar = largeScreenTransition.sourceChromeSnapshot?.isNowPlayingBar == true,
                         depthProvider = largeScreenTransition.progressProvider,
                         phaseProvider = videoCardDepthBackgroundState.phaseProvider,
                         gestureProvider = {
@@ -4882,9 +4870,8 @@ internal fun VideoDetailScreenStateHolder(
                         val nativeSnapshotTargetBoundsProvider: (() -> Rect?)? =
                             if (
                                 entryOwnsMiuixCardTransition && miuixLandingState.enabled &&
-                                (miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true ||
-                                    (CardPositionManager.nativeVideoCardBitmapFor(miuixLandingState.sourceChromeSnapshot) != null &&
-                                        miuixLandingState.sourceLayout == VideoCardSourceLayout.COVER_ONLY))
+                                (CardPositionManager.nativeVideoCardBitmapFor(miuixLandingState.sourceChromeSnapshot) != null &&
+                                    miuixLandingState.sourceLayout == VideoCardSourceLayout.COVER_ONLY)
                             ) {
                                 { miuixLandingState.sourceBoundsProvider() }
                             } else {
@@ -4941,8 +4928,6 @@ internal fun VideoDetailScreenStateHolder(
                                 sourceLayout = landingLayoutForMedia?.layout
                                     ?: miuixLandingState.sourceLayout,
                                 detailContentLoading = uiState is VideoPlaybackUiState.Loading,
-                                isNowPlayingBar =
-                                    miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true,
                                 isCommittedCardReturn = isCommittedCardReturn,
                                 preserveNativeViewport = scopedHeroDriver.enabled &&
                                     videoCardDepthBackgroundState.motionTierProvider() !=
@@ -4961,12 +4946,7 @@ internal fun VideoDetailScreenStateHolder(
                                 // Keep every media path at its source endpoint until the entry leaves.
                                 1f
                             } else {
-                                if (miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true) {
-                                    com.android.bilix.app.core.ui.transition
-                                        .resolveNowPlayingBarMediaLayoutHandoff(
-                                            miuixLandingState.progressProvider(),
-                                        )
-                                } else if (nativeSnapshotTargetBoundsProvider != null) {
+                                if (nativeSnapshotTargetBoundsProvider != null) {
                                     com.android.bilix.app.core.ui.transition
                                         .resolveVideoCardReturnSettleFromMorphDepth(
                                             miuixLandingState.progressProvider(),
@@ -4998,16 +4978,6 @@ internal fun VideoDetailScreenStateHolder(
                                 ContentScale.Fit
                             isVerticalVideo -> ContentScale.Crop
                             else -> VideoDetailCoverContentScale
-                        }
-                        val nowPlayingMediaAlphaProvider: () -> Float = {
-                            resolveVideoDetailNowPlayingMediaAlpha(
-                                ownsNowPlayingTransition = entryOwnsMiuixCardTransition &&
-                                    miuixLandingState.enabled &&
-                                    miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true,
-                                isCommittedCardReturn = isCommittedCardReturn,
-                                phase = videoCardDepthBackgroundState.phaseProvider(),
-                                sourceChromeAlpha = flyingSourceChromeAlphaProvider(),
-                            )
                         }
                         val returnMediaFrameProvider: () -> VideoDetailReturnMediaFrame = {
                             val returnGestureInProgress =
@@ -5094,13 +5064,7 @@ internal fun VideoDetailScreenStateHolder(
                                 .drawBehind {
                                     // The compact source is translucent in both plain and glass modes.
                                     // Do not leave the opaque player backing under its return snapshot.
-                                    val backingAlpha = if (
-                                        miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true
-                                    ) {
-                                        nowPlayingMediaAlphaProvider()
-                                    } else {
-                                        1f
-                                    }
+                                    val backingAlpha = 1f
                                     // The media shrinks inside this still detail-sized viewport.
                                     // Keep its backing in the same slot so it cannot darken the
                                     // source title/info band while that band fades in.
@@ -5127,7 +5091,7 @@ internal fun VideoDetailScreenStateHolder(
                                     // cull its fully opaque interior; live frames, crossfades, rounded
                                     // corners and the floating top inset retain the original backing.
                                     val coverAlpha = if (residentCoverImageRequest != null) {
-                                        returnMediaFrameProvider().coverAlpha * nowPlayingMediaAlphaProvider()
+                                        returnMediaFrameProvider().coverAlpha
                                     } else 0f
                                     val opaqueCoverInterior = if (coverAlpha >= 1f) {
                                         val coverTopInsetPx = floatingPlayerTopInsetProvider().roundToPx()
@@ -5212,11 +5176,7 @@ internal fun VideoDetailScreenStateHolder(
                                     inverseScaleXProvider = { returnMediaInverseScaleProvider().scaleX },
                                     inverseScaleYProvider = { returnMediaInverseScaleProvider().scaleY },
                                     clipCornerDp = returnMediaClipCornerDp,
-                                    alphaProvider = {
-                                        val frameAlpha = returnMediaFrameProvider().coverAlpha
-                                        val mediaAlpha = nowPlayingMediaAlphaProvider()
-                                        frameAlpha * mediaAlpha
-                                    },
+                                    alphaProvider = { returnMediaFrameProvider().coverAlpha },
                                     backingColor = Color.Black,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -5245,7 +5205,7 @@ internal fun VideoDetailScreenStateHolder(
                                     .zIndex(0f)
                                     .videoDetailTopOverscrollZoom(topOverscrollZoomState)
                                     .graphicsLayer {
-                                        alpha = returnMediaFrameProvider().playerAlpha * nowPlayingMediaAlphaProvider()
+                                        alpha = returnMediaFrameProvider().playerAlpha
                                     }
                             ) {
                                 CompositionLocalProvider(
@@ -5319,28 +5279,20 @@ internal fun VideoDetailScreenStateHolder(
                                             // A complete capsule snapshot has its own stable aspect
                                             // ratio; never interpolate it from the player rectangle.
                                             handoffProgressProvider = {
-                                                if (miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true) {
-                                                    1f
-                                                } else returnMediaHandoffProgressProvider()
+                                                returnMediaHandoffProgressProvider()
                                             },
                                             inverseScaleXProvider = {
                                                 returnMediaInverseScaleProvider().scaleX
                                             },
                                             inverseScaleYProvider = {
-                                                if (miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true) {
-                                                    returnMediaInverseScaleProvider().scaleX
-                                                } else returnMediaInverseScaleProvider().scaleY
+                                                returnMediaInverseScaleProvider().scaleY
                                             },
                                             nativeSnapshotBoundsProvider =
                                                 nativeSnapshotTargetBoundsProvider,
                                         )
                                         .zIndex(1.5f)
                                         .graphicsLayer {
-                                            val liveHandoff = if (miuixLandingState.sourceChromeSnapshot?.isNowPlayingBar == true) {
-                                                com.android.bilix.app.core.ui.transition
-                                                    .resolveNowPlayingBarLiveHandoff(miuixLandingState.progressProvider())
-                                            } else 0f
-                                            alpha = flyingSourceChromeAlphaProvider() * (1f - liveHandoff)
+                                            alpha = flyingSourceChromeAlphaProvider()
                                         },
                                 )
                             }
@@ -5395,9 +5347,7 @@ internal fun VideoDetailScreenStateHolder(
                                     ) resolveVideoCardDetailChromeAlpha(
                                         entryHeroDriver.progressProvider(),
                                         VideoCardTransitionBackgroundPhase.OPENING, false,
-                                        sourceLayout = scopedHeroDriver.sourceLayout.takeUnless {
-                                            scopedHeroDriver.sourceChromeSnapshot?.isNowPlayingBar == true
-                                        },
+                                        sourceLayout = scopedHeroDriver.sourceLayout,
                                     ) else detailInfoRevealProgress.value.coerceIn(0f, 1f)
                                     clipRect(
                                         left = 0f,
@@ -5974,22 +5924,8 @@ internal fun VideoDetailScreenStateHolder(
         backgroundAlphaProvider = {
             if (wallpaperCardBackingAlpha != null && !isFullscreenMode && !isPipMode) {
                 wallpaperCardBackingAlpha()
-            } else if (!rootCardTransition.enabled || rootCardTransition.sourceChromeSnapshot?.isNowPlayingBar != true) {
-                1f
-            } else if (isCommittedCardReturn &&
-                videoCardDepthBackgroundState.phaseProvider() == VideoCardTransitionBackgroundPhase.IDLE
-            ) {
-                0f
             } else {
-                1f - resolveVideoDetailFlyingSourceChromeAlpha(
-                    morphDepthProgress = rootCardTransition.progressProvider(),
-                    phase = videoCardDepthBackgroundState.phaseProvider(),
-                    isReturnGestureInProgress = videoCardDepthBackgroundState.isReturnGestureInProgressProvider() ||
-                        videoCardDepthBackgroundState.isGestureRestoreInProgressProvider(),
-                    sourceLayout = rootCardTransition.sourceLayout,
-                    isNowPlayingBar = true,
-                    isCommittedCardReturn = isCommittedCardReturn,
-                )
+                1f
             }
         },
         modifier = detailShellModifier.videoInputDiagnostics("detail_root") {

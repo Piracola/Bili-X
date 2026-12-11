@@ -198,9 +198,6 @@ import com.android.bilix.app.feature.video.handoff.PlaybackHandoffPayload
 import com.android.bilix.app.feature.video.handoff.PlaybackHandoffRegistry
 import com.android.bilix.app.feature.video.player.buildPipPlaybackRemoteActions
 import com.android.bilix.app.feature.video.ui.overlay.FullscreenPlayerOverlay
-import com.android.bilix.app.feature.audio.player.AudioNowPlayingSession
-import com.android.bilix.app.feature.audio.screen.resolveAudioNowPlayingVisible
-import com.android.bilix.app.feature.video.player.PlaylistManager
 import com.android.bilix.app.feature.video.ui.overlay.LocalVideoMiniPlayerMotion
 import com.android.bilix.app.feature.video.ui.overlay.MiniPlayerOverlay
 import com.android.bilix.app.feature.video.ui.overlay.VideoMiniPlayerMotion
@@ -563,14 +560,9 @@ internal data class MainActivityPlaybackOverlayState(
 internal fun resolveMainActivityPlaybackOverlayState(
     isInPipMode: Boolean,
     isMiniMode: Boolean,
-    showAudioNowPlaying: Boolean = false
 ): MainActivityPlaybackOverlayState {
-    // The mini player owns the visible video surface whenever it is active.
-    // Guard this here as well as in the bar visibility policy so a one-frame
-    // state lag cannot hide both overlays at once.
-    val showAudioNowPlayingEffective = showAudioNowPlaying && !isMiniMode && !isInPipMode
     return MainActivityPlaybackOverlayState(
-        showMiniPlayerOverlay = !isInPipMode && (isMiniMode || !showAudioNowPlayingEffective),
+        showMiniPlayerOverlay = !isInPipMode,
         // 从首页小窗进入系统 PiP 时，原详情页已销毁，需要独立渲染面承接同一个 Player。
         showDedicatedPipPlayer = isInPipMode && isMiniMode
     )
@@ -2018,22 +2010,6 @@ class MainActivity : AppCompatActivity() {
                     }
                     //  小窗全屏状态
                     var showFullscreen by remember { mutableStateOf(false) }
-                    val audioNowPlayingActive by AudioNowPlayingSession.active.collectAsStateWithLifecycle()
-                    val audioNowPlayingBarEnabled by SettingsManager
-                        .getAudioNowPlayingBarEnabled(context)
-                        .collectAsStateWithLifecycle(initialValue = true)
-                    val audioPlaylist by PlaylistManager.playlist.collectAsStateWithLifecycle()
-                    val audioPlaylistIndex by PlaylistManager.currentIndex.collectAsStateWithLifecycle()
-                    val audioNowPlayingItem = audioPlaylist.getOrNull(audioPlaylistIndex)
-                    val showAudioNowPlaying = resolveAudioNowPlayingVisible(
-                        sessionActive = audioNowPlayingActive,
-                        isOnAudioModeScreen = isInAudioModeRoute,
-                        isInPipMode = isInPipMode,
-                        hasCurrentItem = audioNowPlayingItem != null,
-                        barEnabled = audioNowPlayingBarEnabled,
-                        isInMiniMode = miniPlayerManager.isMiniMode,
-                        isVideoDetailDestination = isInVideoDetail
-                    )
                     if (miniPlayerManager.isMiniMode) {
                         com.android.bilix.app.feature.video.screen.VideoDetailPipParamsEffect(
                             context = this@MainActivity,
@@ -2046,12 +2022,10 @@ class MainActivity : AppCompatActivity() {
                     val playbackOverlayState = remember(
                         isInPipMode,
                         miniPlayerManager.isMiniMode,
-                        showAudioNowPlaying
                     ) {
                         resolveMainActivityPlaybackOverlayState(
                             isInPipMode = isInPipMode,
                             isMiniMode = miniPlayerManager.isMiniMode,
-                            showAudioNowPlaying = showAudioNowPlaying
                         )
                     }
                     if (playbackOverlayState.showDedicatedPipPlayer) {
@@ -2343,7 +2317,7 @@ class MainActivity : AppCompatActivity() {
 
                     BrandSuccessFeedbackHost(
                         bottomContentInset = brandFeedbackBottomInset,
-                        extraBottomClearance = if (showAudioNowPlaying) 64.dp else 0.dp,
+                        extraBottomClearance = 0.dp,
                         enabled = systemSplashExited && !customSplashVisible &&
                             !isPipRenderingActive && !isFullscreenPlayerLocked && appScreenshotRegionBitmap == null
                     )

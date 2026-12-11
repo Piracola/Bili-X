@@ -91,7 +91,6 @@ class SettingsSearchFocusPolicyTest {
         val page = PlaybackSettingsPage.PLAYBACK
         val focusId = SettingsSearchFocusIds.PLAYBACK_MINI_PLAYER
         assertEquals(5, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.mini_player_mode"))
-        assertEquals(6, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.audio_now_playing_bar_delete_button"))
         assertEquals(7, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.music_lyrics_ui_style"))
         assertEquals(8, resolvePlaybackSettingsItemScrollIndex(page, focusId, "playback.audio_mode_auto_pip_enabled"))
         assertEquals(10, resolvePlaybackSettingsItemScrollIndex(page, SettingsSearchFocusIds.PLAYBACK_NETWORK, null))

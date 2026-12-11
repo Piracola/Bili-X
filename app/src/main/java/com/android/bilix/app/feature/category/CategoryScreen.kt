@@ -428,12 +428,7 @@ fun CategoryScreen(
                     .align(Alignment.BottomEnd)
                     .padding(
                         end = 20.dp,
-                        bottom = 20.dp + if (com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible()) {
-                            // 听视频小横条悬浮时统一上浮避让（与首页/稍后再看一致）
-                            com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-                        } else {
-                            0.dp
-                        }
+                        bottom = 20.dp
                     ),
                 backdrop = categoryBackdrop,
             )

@@ -71,7 +71,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -130,9 +129,6 @@ import com.android.bilix.app.core.ui.performance.isLowBlurBudgetForced
 import com.android.bilix.app.core.ui.rememberDecorativeAnimationGate
 import com.android.bilix.app.core.util.HapticType
 import com.android.bilix.app.core.util.rememberHapticFeedback
-import com.android.bilix.app.feature.audio.screen.AUDIO_NOW_PLAYING_PRESENCE_ENTER_SLIDE_DP
-import com.android.bilix.app.feature.audio.screen.resolveAudioNowPlayingBarHeightDp
-import com.android.bilix.app.feature.audio.screen.resolveAudioNowPlayingPresenceAlpha
 import com.android.bilix.app.feature.home.LocalHomeFeedScrollInProgress
 import com.android.bilix.app.feature.home.LocalHomeScrollOffset
 import com.android.bilix.app.feature.home.components.liquid.rememberCombinedBackdrop
@@ -151,11 +147,6 @@ import com.android.bilix.app.core.ui.icons.miuix.extended.Search
 
 internal val VerticalPhoneDockEdgePadding = 8.dp
 internal val VerticalPhoneDockCompactSize = 52.dp
-internal val SideDockPlaybackBottomSpacing = 4.dp
-
-internal data class SideDockSearchAnchor(val centerXInRootPx: Float, val diameterPx: Int)
-
-internal val LocalSideDockSearchAnchor = staticCompositionLocalOf<MutableState<SideDockSearchAnchor?>?> { null }
 
 internal fun resolveVerticalPhoneDockWidth(labelMode: Int): Dp =
     if (shouldShowBottomBarText(normalizeBottomBarLabelMode(labelMode))) 64.dp else 56.dp
@@ -188,9 +179,6 @@ internal fun VerticalPhoneDock(
     isSearchSelected: Boolean,
     interactive: Boolean,
     isTopLevelDestination: Boolean,
-    nowPlayingContent: LinkedDockNowPlayingSlot?,
-    hasIndependentPlayback: Boolean,
-    animateNowPlayingPresence: Boolean,
     collapseLinkedDock: Boolean = false,
     linkedDockPhase: LinkedDockPhase? = null,
     onLinkedDockPhaseChange: ((LinkedDockPhase) -> Unit)? = null,
@@ -205,9 +193,6 @@ internal fun VerticalPhoneDock(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
 ) {
-    val hasAudio = nowPlayingContent != null
-    val hasPlayback = hasAudio || hasIndependentPlayback
-    val searchAnchor = LocalSideDockSearchAnchor.current
     val searchEnabled = homeSettings.isBottomBarSearchEnabled
     val useDirectHomeSearch = currentItem == BottomNavItem.HOME
     val inlineSearch = searchEnabled && homeSettings.bottomBarSearchInsideDock
@@ -220,7 +205,6 @@ internal fun VerticalPhoneDock(
             resolveLinkedDockInitialPhase(
                 currentItem = currentItem,
                 collapseRequested = collapseLinkedDock && mergeOnScroll,
-                hasAudio = hasPlayback,
                 searchMergeEnabled = searchMergeEnabled,
             )
         )
@@ -242,8 +226,8 @@ internal fun VerticalPhoneDock(
     var requestSearchIme by remember { mutableStateOf(false) }
     var phaseBeforeSearch by rememberSaveable { mutableStateOf(LinkedDockPhase.Expanded) }
 
-    LaunchedEffect(hasPlayback, searchMergeEnabled, homeSettings.bottomBarScrollCompactEnabled) {
-        if (hasPlayback || searchMergeEnabled || !homeSettings.bottomBarScrollCompactEnabled) compactNavigation = false
+    LaunchedEffect(searchMergeEnabled, homeSettings.bottomBarScrollCompactEnabled) {
+        if (searchMergeEnabled || !homeSettings.bottomBarScrollCompactEnabled) compactNavigation = false
     }
 
     fun expandDock() {
@@ -254,7 +238,7 @@ internal fun VerticalPhoneDock(
         focusManager.clearFocus()
         keyboard?.hide()
         requestSearchIme = false
-        updatePhase(resolveLinkedDockPhaseOnSearchDismiss(hasPlayback, next, searchMergeEnabled))
+        updatePhase(resolveLinkedDockPhaseOnSearchDismiss(next, searchMergeEnabled))
     }
     LaunchedEffect(phase) {
         if (shouldResetLinkedDockSearchQuery(phase)) {
@@ -262,26 +246,20 @@ internal fun VerticalPhoneDock(
             requestSearchIme = false
         }
     }
-    LaunchedEffect(hasPlayback, searchMergeEnabled, detachedSearch, mergeOnScroll, useDirectHomeSearch, controlledPhase != null) {
+    LaunchedEffect(searchMergeEnabled, detachedSearch, mergeOnScroll, useDirectHomeSearch, controlledPhase != null) {
         val reconciled = when {
             (!detachedSearch || useDirectHomeSearch) && latestPhase == LinkedDockPhase.Search ->
-                resolveLinkedDockPhaseOnSearchDismiss(hasPlayback, phaseBeforeSearch, searchMergeEnabled)
-            !mergeOnScroll && latestPhase == LinkedDockPhase.Playback -> LinkedDockPhase.Expanded
-            else -> resolveLinkedDockPhaseOnAudioChange(latestPhase, hasPlayback, searchMergeEnabled)
+                resolveLinkedDockPhaseOnSearchDismiss(phaseBeforeSearch, searchMergeEnabled)
+            else -> resolveLinkedDockPhaseOnSearchMergeChange(latestPhase, searchMergeEnabled)
         }
         if (reconciled != latestPhase) latestUpdatePhase(reconciled)
-    }
-    val collapseForPlayback = hasPlayback && mergeOnScroll && collapseLinkedDock &&
-        isPagerNavigatingProvider?.invoke() != true
-    LaunchedEffect(collapseForPlayback) {
-        if (collapseForPlayback && latestPhase != LinkedDockPhase.Search) latestUpdatePhase(LinkedDockPhase.Playback)
     }
 
     LocalNavigationBackHandler(
         enabled = interactive && shouldEnableLinkedDockBackHandler(phase, isTopLevelDestination),
     ) { dismissSearch() }
     LocalNavigationBackHandler(enabled = interactive && isTopLevelDestination && expanded) {
-        val restingPhase = resolveLinkedDockRestingPhase(true, hasPlayback, searchMergeEnabled)
+        val restingPhase = resolveLinkedDockRestingPhase(true, searchMergeEnabled)
         if (restingPhase == LinkedDockPhase.Expanded) compactNavigation = true else updatePhase(restingPhase)
     }
 
@@ -297,7 +275,6 @@ internal fun VerticalPhoneDock(
         scroll,
         scrolling,
         scrollThreshold,
-        hasPlayback,
         searchMergeEnabled,
         mergeOnScroll,
         homeSettings.bottomBarScrollCompactEnabled,
@@ -312,7 +289,6 @@ internal fun VerticalPhoneDock(
             val target = if (atTop) LinkedDockPhase.Expanded else resolveLinkedDockScrollPhase(
                 accumulatedPx = accumulated,
                 thresholdPx = scrollThreshold,
-                hasAudio = hasPlayback,
                 searchEnabled = searchMergeEnabled,
                 mergeOnScrollDownEnabled = mergeOnScroll,
             )
@@ -322,7 +298,7 @@ internal fun VerticalPhoneDock(
                 true
             } else {
                 val compact = resolveScrollCompactIntent(accumulated, scrollThreshold)
-                if (!hasPlayback && !searchMergeEnabled && homeSettings.bottomBarScrollCompactEnabled && compact != null) {
+                if (!searchMergeEnabled && homeSettings.bottomBarScrollCompactEnabled && compact != null) {
                     compactNavigation = compact
                     true
                 } else false
@@ -334,10 +310,7 @@ internal fun VerticalPhoneDock(
     val showIcon = shouldShowBottomBarIcon(normalizedLabelMode)
     val showText = shouldShowBottomBarText(normalizedLabelMode)
     val dockWidth = resolveVerticalPhoneDockWidth(labelMode)
-    val compactAudioSize = resolveAudioNowPlayingBarHeightDp(1f, 1f).dp
-    val anchorSize = if (hasAudio) compactAudioSize else VerticalPhoneDockCompactSize
-    val compactAudioWidth = compactAudioSize
-    val openAudioGap = 12.dp
+    val anchorSize = VerticalPhoneDockCompactSize
 
     val onLeft = placement == PhoneDockPlacement.Left
     val edgeAlignment = if (onLeft) AbsoluteAlignment.BottomLeft else AbsoluteAlignment.BottomRight
@@ -486,14 +459,7 @@ internal fun VerticalPhoneDock(
         },
         label = "vertical-dock-collapse",
     )
-    val playbackPresence = rememberLinkedDockPlaybackPresence(
-        content = nowPlayingContent,
-        animatePresence = animateNowPlayingPresence && visualWorkAllowed,
-        reduceMotion = !animate,
-    )
-    val audioPresence = playbackPresence.progress
-    val audioContent = playbackPresence.content
-    val audioCollapseProgress = remember(collapse) {
+    val collapseProgress = remember(collapse) {
         { collapse.value.coerceIn(0f, 1f) }
     }
     val expandSearchField = !useDirectHomeSearch && detachedSearch &&
@@ -506,13 +472,6 @@ internal fun VerticalPhoneDock(
         label = "vertical-dock-search-width",
     )
     val searchFieldProgress = remember(searchWidthProgress) { { searchWidthProgress.value.coerceIn(0f, 1f) } }
-    val layoutStable by remember(collapse, expanded, searchWidthProgress, expandSearchField) {
-        derivedStateOf {
-            collapse.value == (if (expanded) 0f else 1f) &&
-                searchWidthProgress.value == (if (expandSearchField) 1f else 0f)
-        }
-    }
-    val closedAudioGap = 8.dp
     val protectedEdges = verticalPhoneDockProtectedEdges()
     val haptic = rememberHapticFeedback(AppHapticScene.NAVIGATION)
     val expandLabel = stringResource(R.string.vertical_dock_expand)
@@ -532,7 +491,7 @@ internal fun VerticalPhoneDock(
     val shellBloomDp = resolveCompactDockPressBloomDp(dockWidth.value) * DOCK_SHELL_ELASTIC_GAIN
     val shellDeformation = remember(shellBloomDp, collapse) {
         val layer: GraphicsLayerScope.() -> Unit = {
-            val progress = (shellPressProgress.value?.invoke() ?: 0f) * (1f - audioCollapseProgress())
+            val progress = (shellPressProgress.value?.invoke() ?: 0f) * (1f - collapseProgress())
             scaleY = resolveVerticalDockShellStretchScale(size.height, shellBloomDp.dp.toPx(), progress)
         }
         layer
@@ -552,19 +511,16 @@ internal fun VerticalPhoneDock(
                 start = VerticalPhoneDockEdgePadding,
                 top = 8.dp,
                 end = VerticalPhoneDockEdgePadding,
-                bottom = VerticalPhoneDockCompactSize +
-                    if (hasIndependentPlayback) SideDockPlaybackBottomSpacing + 8.dp else 0.dp,
+                bottom = VerticalPhoneDockCompactSize,
             ),
     ) {
         val availableControlsWidth = maxWidth
         val availableControlsHeight = maxHeight
         val searchGap = 8.dp
-        fun currentDockWidth(): Dp = lerp(dockWidth, anchorSize, audioCollapseProgress())
+        fun currentDockWidth(): Dp = lerp(dockWidth, anchorSize, collapseProgress())
             .coerceAtMost(availableControlsWidth)
-        fun dockAndGap(): Dp = currentDockWidth() +
-            lerp(openAudioGap, closedAudioGap, audioCollapseProgress())
         fun searchVisibility(): Float = if (searchEnabled) {
-            resolveLinkedDockDetachedSearchAlpha(audioCollapseProgress(), searchFieldProgress(), inlineSearch)
+            resolveLinkedDockDetachedSearchAlpha(collapseProgress(), searchFieldProgress(), inlineSearch)
         } else 0f
         fun searchDiameter(): Dp = (if (useDirectHomeSearch) anchorSize else currentDockWidth())
             .coerceAtMost(availableControlsHeight)
@@ -572,13 +528,9 @@ internal fun VerticalPhoneDock(
             .coerceAtMost(availableControlsHeight)
         fun searchWidth(): Dp {
             val diameter = searchDiameter()
-            val playbackSpace = if (audioContent != null) compactAudioWidth + searchGap else 0.dp
-            val expandedWidth = (availableControlsWidth - playbackSpace).coerceIn(diameter, maxOf(diameter, 420.dp))
+            val expandedWidth = availableControlsWidth.coerceIn(diameter, maxOf(diameter, 420.dp))
             return lerp(diameter, expandedWidth, searchFieldProgress())
         }
-        fun audioSearchAlignment(): Float = audioCollapseProgress() * searchVisibility()
-        fun audioEdgeOffset(): Dp = lerp(dockAndGap(), searchDiameter() + searchGap, audioSearchAlignment()) +
-            (searchWidth() - searchDiameter()) * searchVisibility()
         val entriesMaxHeight = (availableControlsHeight - if (detachedSearch) dockWidth + searchGap else 0.dp)
             .coerceAtLeast(0.dp)
         val direction = if (onLeft) 1 else -1
@@ -773,66 +725,10 @@ internal fun VerticalPhoneDock(
             }
         }
 
-        if (audioContent != null) {
-            val compactClickAction: (() -> Unit)? = if (shouldExpandPlaybackFromSearch(phase, hasAudio)) {
-                { dismissSearch(LinkedDockPhase.Playback) }
-            } else null
-            Box(
-                modifier = Modifier
-                    .align(edgeAlignment)
-                    .absoluteOffset {
-                        IntOffset(direction * audioEdgeOffset().roundToPx(), 0)
-                    }
-                    .then(dragShift)
-                    .graphicsLayer {
-                        alpha = resolveAudioNowPlayingPresenceAlpha(audioPresence.value)
-                        translationY = if (playbackPresence.entering.value) {
-                            (1f - audioPresence.value) *
-                                AUDIO_NOW_PLAYING_PRESENCE_ENTER_SLIDE_DP.dp.toPx()
-                        } else {
-                            0f
-                        }
-                    }
-                    .then(if (hasAudio) Modifier else Modifier.clearAndSetSemantics {})
-                    .layout { measurable, constraints ->
-                        val progress = audioCollapseProgress()
-                        val available = (availableControlsWidth - audioEdgeOffset()).coerceAtLeast(0.dp)
-                        val alignment = audioSearchAlignment()
-                        val rowBottomInset = (searchReservation() * (1f - alignment)).roundToPx()
-                            .coerceAtMost(constraints.maxHeight)
-                        val controlHeight = lerp(anchorSize, searchDiameter(), alignment).roundToPx()
-                            .coerceAtMost(constraints.maxHeight - rowBottomInset)
-                        val width = lerp(available.coerceAtMost(420.dp), compactAudioWidth, progress)
-                            .coerceAtMost(available).roundToPx()
-                        val height = resolveAudioNowPlayingBarHeightDp(progress, progress).dp.roundToPx()
-                            .coerceAtMost(controlHeight)
-                        val bar = measurable.measure(Constraints.fixed(width, height))
-                        layout(width, controlHeight + rowBottomInset) {
-                            bar.place(0, (controlHeight - height) / 2)
-                        }
-                    },
-            ) {
-                CompositionLocalProvider(LocalVisualWorkAllowed provides (visualWorkAllowed && hasAudio)) {
-                    audioContent(
-                        Modifier.fillMaxSize(),
-                        audioCollapseProgress,
-                        audioCollapseProgress,
-                        compactClickAction,
-                        layoutStable && !audioPresence.isRunning,
-                        interactive && hasAudio,
-                    )
-                }
-            }
-        }
         val showDetachedSearch by remember(searchEnabled, inlineSearch, collapse) {
-            derivedStateOf { searchEnabled && (!inlineSearch || audioCollapseProgress() > 0.08f) }
+            derivedStateOf { searchEnabled && (!inlineSearch || collapseProgress() > 0.08f) }
         }
         if (showDetachedSearch) {
-            if (searchAnchor != null) {
-                DisposableEffect(searchAnchor) {
-                    onDispose { searchAnchor.value = null }
-                }
-            }
             val searchInteractive = interactive && isTopLevelDestination && (!inlineSearch || !expanded)
             val searchElastic = rememberAppElasticPressState(feedbackStrength = APP_SEARCH_ELASTIC_FEEDBACK_STRENGTH)
             val searchGlassMotion = glassBackdrop != null && animate
@@ -852,15 +748,6 @@ internal fun VerticalPhoneDock(
                         val placeable = measurable.measure(Constraints.fixed(width, height))
                         layout(width, height) { placeable.placeRelative(0, 0) }
                     }
-                    .then(
-                        if (searchAnchor != null) Modifier.onGloballyPositioned { coordinates ->
-                            val diameter = coordinates.size.height
-                            val left = coordinates.positionInRoot().x
-                            val centerX = if (onLeft) left + diameter / 2f
-                            else left + coordinates.size.width - diameter / 2f
-                            searchAnchor.value = SideDockSearchAnchor(centerX, diameter)
-                        } else Modifier,
-                    )
                     .graphicsLayer { alpha = searchVisibility() }
                     .appElasticPress(
                         enabled = searchInteractive && !searchExpanded && animate,

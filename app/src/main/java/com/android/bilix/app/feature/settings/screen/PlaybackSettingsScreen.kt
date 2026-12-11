@@ -196,12 +196,6 @@ fun PlaybackSettingsContent(
     val audioFocusEnabled = playbackPreferences.audioFocusEnabled
     val superIslandMediaShareEnabled = playbackPreferences.superIslandMediaShareEnabled
     val audioModeAutoPipEnabled = playbackPreferences.audioModeAutoPipEnabled
-    val audioNowPlayingBarEnabled = playbackPreferences.audioNowPlayingBarEnabled
-    val audioNowPlayingBarDeleteButton by remember(context) {
-        SettingsManager.getAudioNowPlayingBarDeleteButton(context)
-    }.collectAsStateWithLifecycle(initialValue = true)
-    val audioNowPlayingBarImmersiveEnabled = playbackPreferences.audioNowPlayingBarImmersiveEnabled
-    val audioNowPlayingBarOpensAudioMode = playbackPreferences.audioNowPlayingBarOpensAudioMode
     val musicPlayerUiStyle = playbackPreferences.musicPlayerUiStyle
     val musicLyricsUiStyle = playbackPreferences.musicLyricsUiStyle
     val loudnessNormalizationEnabled = playbackPreferences.loudnessNormalizationEnabled
@@ -769,78 +763,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             }
                         },
                         iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.audio_now_playing_bar_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.NOW_PLAYING_BAR),
-                        title = playbackSettingTitle("playback.audio_now_playing_bar_enabled"),
-                        subtitle = if (audioNowPlayingBarEnabled) {
-                            "离开视频页后，底部保留当前视频入口"
-                        } else {
-                            "关闭后返回首页等页面时不显示底部视频入口"
-                        },
-                        checked = audioNowPlayingBarEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setAudioNowPlayingBarEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.audio_now_playing_bar_opens_audio_mode") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_MODE_ENTRY),
-                        title = playbackSettingTitle("playback.audio_now_playing_bar_opens_audio_mode"),
-                        subtitle = if (audioNowPlayingBarOpensAudioMode) {
-                            "点击底部视频入口时跳转到听视频"
-                        } else {
-                            "关闭后点击底部视频入口时跳转到视频详情页（默认）"
-                        },
-                        checked = audioNowPlayingBarOpensAudioMode,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                SettingsManager.setAudioNowPlayingBarOpensAudioMode(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.audio_now_playing_bar_delete_button") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_BAR_DELETE_BUTTON),
-                        title = playbackSettingTitle("playback.audio_now_playing_bar_delete_button"),
-                        subtitle = "在底部播放条右上角显示关闭按钮，点击停止播放并移除",
-                        checked = audioNowPlayingBarDeleteButton,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch { SettingsManager.setAudioNowPlayingBarDeleteButton(context, enabled) }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.audio_now_playing_bar_immersive_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_TITLE_AUTO_HIDE),
-                        title = playbackSettingTitle("playback.audio_now_playing_bar_immersive_enabled"),
-                        subtitle = if (audioNowPlayingBarImmersiveEnabled) {
-                            "播放中 5 秒不操作时收起标题；点底部播放条恢复"
-                        } else {
-                            "关闭后底部播放条标题始终显示"
-                        },
-                        checked = audioNowPlayingBarImmersiveEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setAudioNowPlayingBarImmersiveEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
                     )
                 }
             }
@@ -2378,10 +2300,6 @@ internal enum class PlaybackMiniPlayerGroup(
     NOW_PLAYING_BAR(
         AppPreferenceGroupSegment.MIDDLE,
         "playback.return_home_from_video_chain",
-        "playback.audio_now_playing_bar_enabled",
-        "playback.audio_now_playing_bar_opens_audio_mode",
-        "playback.audio_now_playing_bar_delete_button",
-        "playback.audio_now_playing_bar_immersive_enabled",
     ),
     AUDIO(
         AppPreferenceGroupSegment.MIDDLE,

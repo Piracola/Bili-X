@@ -558,7 +558,7 @@ internal fun shouldSkipVideoCardSharedBoundsMorph(sourceRoute: String?): Boolean
 
 /**
  * cover relay 会让预测返回只剩孤立封面，无法保留真实上一页。
- * 横条卡改用封面尺寸的透明 shell 锚点，因此仍由 shell 保持页面所有权。
+ * 共享容器卡改用封面尺寸的透明 shell 锚点，因此仍由 shell 保持页面所有权。
  */
 internal fun shouldUseVideoCoverRelayTransition(sourceRoute: String?): Boolean {
     @Suppress("UNUSED_PARAMETER")

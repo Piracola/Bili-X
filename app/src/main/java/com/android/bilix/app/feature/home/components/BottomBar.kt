@@ -2216,7 +2216,6 @@ fun FrostedBottomBar(
     currentItem: BottomNavItem = BottomNavItem.HOME,
     onItemClick: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier,
-    nowPlayingContent: LinkedDockNowPlayingSlot? = null,
     hazeState: HazeState? = null,
     isFloating: Boolean = true,
     labelMode: Int = 1,
@@ -2255,11 +2254,9 @@ fun FrostedBottomBar(
     onLinkedDockPhaseChange: ((LinkedDockPhase) -> Unit)? = null,
     isTopLevelDestination: Boolean = true,
     isSearchSelected: Boolean = false,
-    animateNowPlayingPresence: Boolean = true,
     phoneDockPlacement: com.android.bilix.app.core.store.navigation.PhoneDockPlacement =
         com.android.bilix.app.core.store.navigation.PhoneDockPlacement.Horizontal,
     dockInteractive: Boolean = true,
-    hasIndependentSideDockPlayback: Boolean = false,
 ) {
     val foldPosture = com.android.bilix.app.core.util.LocalAppWindowAdaptiveInfo.current.posture
     val forceBottomNavigation = foldPosture == com.android.bilix.app.core.util.AppFoldPosture.Tabletop
@@ -2322,9 +2319,6 @@ fun FrostedBottomBar(
                     isSearchSelected = isSearchSelected,
                     interactive = dockInteractive,
                     isTopLevelDestination = isTopLevelDestination,
-                    nowPlayingContent = nowPlayingContent,
-                    hasIndependentPlayback = hasIndependentSideDockPlayback,
-                    animateNowPlayingPresence = animateNowPlayingPresence,
                     collapseLinkedDock = collapseLinkedDock,
                     linkedDockPhase = linkedDockPhase,
                     onLinkedDockPhaseChange = onLinkedDockPhaseChange,
@@ -2352,7 +2346,6 @@ fun FrostedBottomBar(
                 }
                 MiuixBottomBar(
                     currentItem = currentItem,
-                    nowPlayingContent = nowPlayingContent,
                     onItemClick = resolvedItemClick,
                     modifier = modifier,
                     visibleItems = visibleItems,
@@ -2387,7 +2380,6 @@ fun FrostedBottomBar(
                     onLinkedDockPhaseChange = onLinkedDockPhaseChange,
                     isTopLevelDestination = isTopLevelDestination,
                     isSearchSelected = isSearchSelected,
-                    animateNowPlayingPresence = animateNowPlayingPresence,
                 )
             },
         )
@@ -2399,7 +2391,6 @@ private fun MiuixBottomBar(
     currentItem: BottomNavItem,
     onItemClick: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier,
-    nowPlayingContent: LinkedDockNowPlayingSlot? = null,
     visibleItems: List<BottomNavItem>,
     itemLabels: Map<String, String>,
     onToggleSidebar: (() -> Unit)?,
@@ -2432,7 +2423,6 @@ private fun MiuixBottomBar(
     onLinkedDockPhaseChange: ((LinkedDockPhase) -> Unit)? = null,
     isTopLevelDestination: Boolean = true,
     isSearchSelected: Boolean = false,
-    animateNowPlayingPresence: Boolean = true,
 ) {
     val haptic = rememberHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.NAVIGATION)
     val normalizedLabelMode = normalizeBottomBarLabelMode(labelMode)
@@ -2489,7 +2479,6 @@ private fun MiuixBottomBar(
     if (isFloating) {
         BiliPaiFloatingBottomBar(
             currentItem = currentItem,
-            nowPlayingContent = nowPlayingContent,
             onItemClick = onItemClick,
             modifier = modifier,
             visibleItems = bottomBarVisibleItems,
@@ -2536,7 +2525,6 @@ private fun MiuixBottomBar(
             onLinkedDockPhaseChange = onLinkedDockPhaseChange,
             isTopLevelDestination = isTopLevelDestination,
             isSearchSelected = isSearchSelected,
-            animateNowPlayingPresence = animateNowPlayingPresence,
         )
         return
     }
@@ -3161,7 +3149,6 @@ private fun BiliPaiFloatingBottomBar(
     currentItem: BottomNavItem,
     onItemClick: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier,
-    nowPlayingContent: LinkedDockNowPlayingSlot? = null,
     visibleItems: List<BottomNavItem>,
     itemLabels: Map<String, String> = emptyMap(),
     itemColorIndices: Map<String, Int> = emptyMap(),
@@ -3210,13 +3197,8 @@ private fun BiliPaiFloatingBottomBar(
     isSearchSelected: Boolean = false,
     mergeOnScrollDownEnabled: Boolean = true,
     compactOnScrollEnabled: Boolean = false,
-    animateNowPlayingPresence: Boolean = true,
 ) {
-    var hasHostedNowPlaying by remember { mutableStateOf(nowPlayingContent != null) }
-    SideEffect {
-        if (nowPlayingContent != null) hasHostedNowPlaying = true
-    }
-    if (bottomBarSearchEnabled || nowPlayingContent != null || hasHostedNowPlaying || compactOnScrollEnabled) {
+    if (bottomBarSearchEnabled || compactOnScrollEnabled) {
         val searchInsideDock = bottomBarSearchEnabled && bottomBarSearchInsideDock
         LinkedBottomDock(
             currentItem = currentItem,
@@ -3226,7 +3208,6 @@ private fun BiliPaiFloatingBottomBar(
             mergeOnScrollDownEnabled = mergeOnScrollDownEnabled,
             compactOnScrollEnabled = compactOnScrollEnabled,
             currentLabel = resolveBottomNavItemLabel(currentItem, itemLabels),
-            animateNowPlayingPresence = animateNowPlayingPresence,
             searchEnabled = bottomBarSearchEnabled,
             bottomBarSearchSuggestionEnabled = bottomBarSearchSuggestionEnabled,
             searchInsideDock = searchInsideDock,
@@ -3248,7 +3229,6 @@ private fun BiliPaiFloatingBottomBar(
             hasUiSkinDecoration = uiSkinDecoration != null,
             uiSkinDecoration = uiSkinDecoration,
             visibleItems = visibleItems,
-            nowPlayingContent = nowPlayingContent,
             modifier = modifier,
             navigationContent = { allocatedWidth, onInlineSearchClick ->
                 BiliPaiFloatingBottomBarChrome(

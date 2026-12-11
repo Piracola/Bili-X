@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,8 +57,6 @@ import com.android.bilix.app.navigation.NavigationCardActivity
 import com.android.bilix.app.feature.privacy.authenticatePrivacyAccess
 import com.android.bilix.app.feature.video.player.MiniPlayerManager
 import com.android.bilix.app.feature.video.player.buildPipPlaybackRemoteActions
-import com.android.bilix.app.feature.video.ui.overlay.LocalVideoWindowReturnCapture
-import com.android.bilix.app.feature.video.ui.overlay.VideoMiniPlayerMotion
 import com.android.bilix.app.feature.video.screen.isActivityInMultiWindowOrFloatingMode
 import androidx.window.layout.WindowMetricsCalculator
 // Imports for moved classes
@@ -79,9 +76,6 @@ open class VideoActivity : FragmentActivity() {
     private var playbackWindowActive by mutableStateOf(true)
     private var finishingBvid: String? = null
     private var finishingPlayer: androidx.media3.common.Player? = null
-    private var finishingAudioNowPlayingPrepared = false
-    private var windowReturnCapture: VideoMiniPlayerMotion? = null
-    private var capturingNowPlayingReturn = false
     private var officialReturnMotionEnabled = true
     private var officialReturnBlurEnabled = true
     private var officialCardReturnAtRoot = false
@@ -126,13 +120,11 @@ open class VideoActivity : FragmentActivity() {
     private fun refreshOfficialReturn(
         reason: String,
         preparingToFinish: Boolean = false,
-        appOwnsReturn: Boolean = false,
     ) =
         SystemVideoCardTransition.refreshReturn(
             this, officialReturnMotionEnabled, officialReturnBlurEnabled, reason,
             returnToSource = officialReturnToSource,
             preparingToFinish = preparingToFinish,
-            appOwnsReturn = appOwnsReturn,
         )
 
     internal fun onOpeningVideoChild() {
@@ -315,26 +307,10 @@ open class VideoActivity : FragmentActivity() {
                 ProvideRuntimeVisualGuard(widthSizeClass = windowWidthSizeClass) {
                 com.android.bilix.app.core.ui.blur.ProvideUnifiedBlurIntensity {
                 ProvideAppTextSelectionHost {
-                val frameHostView = androidx.compose.ui.platform.LocalView.current
-                val returnCapture = remember(frameHostView) {
-                    val token = intent.getStringExtra(SystemVideoCardTransition.EXTRA_SESSION)
-                    if (SystemVideoCardTransition.hasNowPlayingReturnHost(token)) {
-                        VideoMiniPlayerMotion(lifecycleScope, frameHostView)
-                    } else {
-                        null
-                    }
-                }
-                DisposableEffect(returnCapture) {
-                    windowReturnCapture = returnCapture
-                    onDispose {
-                        if (windowReturnCapture === returnCapture) windowReturnCapture = null
-                    }
-                }
                 val keyboardShortcutOverrides by com.android.bilix.app.core.store.KeyboardShortcutStore
                     .observe(this@VideoActivity)
                     .collectAsState(initial = com.android.bilix.app.core.store.KeyboardShortcutStore.current)
                 CompositionLocalProvider(
-                    LocalVideoWindowReturnCapture provides returnCapture,
                     LocalContentImageDarkTheme provides themePreference.useDarkTheme,
                     LocalContentImageSettings provides contentImages,
                     com.android.bilix.app.core.ui.blur.LocalProgressiveBlurRenderer provides
@@ -528,64 +504,21 @@ open class VideoActivity : FragmentActivity() {
     }
 
     override fun finish() {
-        if (capturingNowPlayingReturn) return
-        if (!isFinishing && startNowPlayingWindowReturn()) return
         finishPlaybackWindow()
     }
 
-    private fun startNowPlayingWindowReturn(): Boolean {
-        if (!usesOfficialCardReturnAtRoot || !officialReturnToSource || !playbackWindowActive ||
-            !managesPlayback || isInPipMode || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
-            intent.getBooleanExtra("video_parent_is_video", false)
-        ) return false
-        val capture = windowReturnCapture ?: return false
-        val manager = MiniPlayerManager.getInstance(this)
-        val bvid = manager.currentBvid ?: return false
-        if (!manager.canPrepareAudioNowPlayingForNavigationExit(bvid)) return false
-        val player = manager.player ?: return false
-        if (!capture.hasReturnSource(player)) return false
-        val landing = SystemVideoCardTransition.createNowPlayingLanding(this, bvid, manager.currentCid)
-            ?: return false
-
-        capturingNowPlayingReturn = true
-        lifecycleScope.launch {
-            try {
-                val frame = capture.captureWindowReturn(player, landing)
-                val handedOff = frame != null && !isFinishing && playbackWindowActive &&
-                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
-                    manager.player === player && manager.currentBvid == landing.bvid &&
-                    manager.currentCid == landing.cid &&
-                    SystemVideoCardTransition.handOffToNowPlayingBar(this@VideoActivity, frame) {
-                        manager.prepareAudioNowPlayingForNavigationExit(bvid)
-                    }
-                if (!isFinishing && !isDestroyed) finishPlaybackWindow(handedOff)
-            } finally {
-                capturingNowPlayingReturn = false
-            }
-        }
-        return true
-    }
-
-    private fun finishPlaybackWindow(appOwnsReturn: Boolean = false) {
+    private fun finishPlaybackWindow() {
         val preparingToFinish = !isFinishing
         if (preparingToFinish) {
-            refreshOfficialReturn("before_finish", preparingToFinish = true, appOwnsReturn = appOwnsReturn)
-            if (appOwnsReturn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                overrideActivityTransition(android.app.Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)
-            }
+            refreshOfficialReturn("before_finish", preparingToFinish = true)
             if (playbackWindowActive && managesPlayback) {
                 val manager = MiniPlayerManager.getInstance(this)
                 finishingBvid = manager.currentBvid
                 finishingPlayer = manager.player
-                finishingAudioNowPlayingPrepared = appOwnsReturn
             }
         }
         super.finish()
         if (preparingToFinish) {
-            if (appOwnsReturn && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
             SystemVideoCardTransition.afterFinish(this)
         }
     }
@@ -599,8 +532,6 @@ open class VideoActivity : FragmentActivity() {
             com.android.bilix.app.core.ui.transition.VideoCardTransitionDiagnostics.measureWork("playback_exit_cleanup") {
                 if (intent.getBooleanExtra("video_parent_is_video", false)) {
                     manager.markLeavingByNavigation(expectedBvid = bvid, forceStop = true)
-                } else if (finishingAudioNowPlayingPrepared || manager.prepareAudioNowPlayingForNavigationExit(bvid)) {
-                    manager.markLeavingByNavigation(expectedBvid = bvid, audioNowPlayingPrepared = true)
                 } else if (manager.shouldShowInAppMiniPlayer()) {
                     manager.enterMiniMode()
                 } else {
@@ -611,7 +542,6 @@ open class VideoActivity : FragmentActivity() {
         }
         finishingBvid = null
         finishingPlayer = null
-        finishingAudioNowPlayingPrepared = false
         AppRuntimeVisualGuardTracker.discardActiveWindow(runtimeVisualGuardSession)
         runtimeJankStats?.isTrackingEnabled = false
         super.onStop()

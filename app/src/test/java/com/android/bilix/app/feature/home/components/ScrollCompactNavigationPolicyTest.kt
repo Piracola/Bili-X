@@ -16,20 +16,10 @@ class ScrollCompactNavigationPolicyTest {
     }
 
     @Test
-    fun playbackAndItsExitAlwaysKeepOriginalDockOwnership() {
-        for (enabled in listOf(false, true)) {
-            for (hasAudio in listOf(false, true)) {
-                for (retainingAudio in listOf(false, true)) {
-                    assertEquals(enabled && !hasAudio && !retainingAudio,
-                        shouldUseScrollCompactNavigation(enabled, hasAudio, retainingAudio))
-                }
-            }
-        }
-        // Absent -> playing -> exiting -> absent: only the empty endpoints allow compacting.
-        assertTrue(shouldUseScrollCompactNavigation(true, false, false))
-        assertEquals(false, shouldUseScrollCompactNavigation(true, true, false))
-        assertEquals(false, shouldUseScrollCompactNavigation(true, false, true))
-        assertTrue(shouldUseScrollCompactNavigation(true, false, false))
+    fun searchMergeKeepsOriginalDockOwnership() {
+        assertTrue(shouldUseScrollCompactNavigation(enabled = true, searchMergeEnabled = false))
+        assertFalse(shouldUseScrollCompactNavigation(enabled = true, searchMergeEnabled = true))
+        assertFalse(shouldUseScrollCompactNavigation(enabled = false, searchMergeEnabled = false))
     }
 
     @Test

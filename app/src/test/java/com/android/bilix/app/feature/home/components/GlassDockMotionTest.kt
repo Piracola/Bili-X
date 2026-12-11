@@ -9,10 +9,10 @@ class GlassDockMotionTest {
     @Test
     fun linkedDockChoosesOneDirectionForAllGeometryInTheSameTransaction() {
         assertTrue(!linkedDockMotionExpanding(LinkedDockPhase.Expanded, LinkedDockPhase.Compact))
-        assertTrue(!linkedDockMotionExpanding(LinkedDockPhase.Expanded, LinkedDockPhase.Playback))
+        assertTrue(!linkedDockMotionExpanding(LinkedDockPhase.Expanded, LinkedDockPhase.Search))
         assertTrue(linkedDockMotionExpanding(LinkedDockPhase.Compact, LinkedDockPhase.Expanded))
-        assertTrue(linkedDockMotionExpanding(LinkedDockPhase.Playback, LinkedDockPhase.Search))
-        assertTrue(!linkedDockMotionExpanding(LinkedDockPhase.Search, LinkedDockPhase.Playback))
+        assertTrue(linkedDockMotionExpanding(LinkedDockPhase.Compact, LinkedDockPhase.Search))
+        assertTrue(linkedDockMotionExpanding(LinkedDockPhase.Search, LinkedDockPhase.Compact))
     }
 
     @Test

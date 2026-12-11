@@ -114,8 +114,6 @@ internal data class VideoCardSourceChromeSnapshot(
     val infoContainerColor: Color? = null,
     /** 信息区在整卡录制图层中的局部像素矩形；不含悬停、落位反馈或页面景深缩放。 */
     val nativeInfoBounds: Rect? = null,
-    /** Compact playback bar uses an early source-chrome handoff on return. */
-    val isNowPlayingBar: Boolean = false,
     /** The card was drawn over a wallpaper that should show through its landing outline. */
     val hasWallpaperBackdrop: Boolean = false,
 )

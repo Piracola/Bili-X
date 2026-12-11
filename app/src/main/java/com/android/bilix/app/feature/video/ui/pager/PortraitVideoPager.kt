@@ -3951,7 +3951,6 @@ private fun VideoPageItem(
     ) {
     // 系统小窗不合成竖屏流装饰层：标题 / 互动 / 进度条 / 旋转等控件在小窗里无法操作，
     // 缩放后只会变成错误渲染，播放面本身仍在下方正常输出。
-    // 设备接力入口保留在右上角操作栏，不在顶部居中叠加胶囊，避免重复及与挖孔屏冲突。
     if (!isInPipMode && !entryTransitionInProgress) {
         val portraitPlaybackRecovering by remember(
             bvid, snapshotCid, initialProgressPositionMs, exoPlayer, isCurrentPage,

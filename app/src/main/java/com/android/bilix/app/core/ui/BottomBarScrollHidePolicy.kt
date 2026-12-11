@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import com.android.bilix.app.core.store.SettingsManager
@@ -121,19 +120,6 @@ fun rememberStickyBottomBarContentPadding(
     return if (autoHideEnabled) stickyBottomPadding else liveBottomPadding
 }
 
-/** 听视频小横条悬浮在内容上方时，列表/悬浮按钮需要上浮的额外避让高度。 */
-val NowPlayingBarOverlayAvoidancePadding: androidx.compose.ui.unit.Dp =
-    androidx.compose.ui.unit.Dp(76f)
-
-/** 订阅听视频小横条是否悬浮在内容上方（AppNavigation 全局发布）。 */
-@Composable
-fun rememberNowPlayingBarOverlayVisible(): Boolean {
-    return com.android.bilix.app.feature.audio.player.AudioNowPlayingSession
-        .barOverlayVisible
-        .collectAsStateWithLifecycle()
-        .value
-}
-
 /**
  * 列表页共用 nested-scroll：连续累计偏移（搜索胶囊）+ 底栏显隐意图。
  */
@@ -157,7 +143,7 @@ class BottomBarScrollHideConnection(
             liquidGlassEnabled = false,
         )
         if (nextOffset != null) {
-            // 与偏移更新在同一快照周期标记正在滚动，避免 SideEffect 滞后或子网格未监听导致小横条合体丢帧。
+            // 与偏移更新在同一快照周期标记正在滚动，避免 SideEffect 滞后或子网格未监听导致丢帧。
             feedScrollInProgress?.value = true
             chromeScrollOffset.floatValue = nextOffset
         }

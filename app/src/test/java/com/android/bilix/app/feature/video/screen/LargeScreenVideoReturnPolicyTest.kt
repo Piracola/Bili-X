@@ -37,21 +37,6 @@ class LargeScreenVideoReturnPolicyTest {
     }
 
     @Test
-    fun compactBarReachesItsGeometryBeforeTextAndControlsAppear() {
-        val mediaProgress = resolveLargeScreenVideoReturnMediaProgress(
-            hasLandingGeometry = true,
-            phase = VideoCardTransitionBackgroundPhase.RETURNING,
-            isReturning = true,
-            isCommittedReturn = true,
-            depth = 0.18f,
-            sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE,
-            sourceChromeAlpha = 0f,
-            isNowPlayingBar = true,
-        )
-        assertEquals(1f, mediaProgress, 0.0001f)
-    }
-
-    @Test
     fun cancelledReturnRestoresTheDetailViewport() {
         val returning = progress(VideoCardTransitionBackgroundPhase.RETURNING, returning = true, depth = 0f)
         assertTrue(returning > 0f)

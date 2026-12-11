@@ -139,12 +139,6 @@ class VideoDetailReturnCoverPolicyTest {
             VideoCardSourceLayout.STACKED, isCommittedCardReturn = true,
             preserveNativeViewport = true,
         ), .0001f)
-        // Playback bars retain their separate capsule geometry and timing.
-        assertEquals(0f, resolveVideoDetailFlyingSourceChromeAlpha(
-            depth, VideoCardTransitionBackgroundPhase.RETURNING, false,
-            VideoCardSourceLayout.SIDE_BY_SIDE, isNowPlayingBar = true,
-            preserveNativeViewport = true,
-        ), .0001f)
     }
 
     @Test
@@ -209,88 +203,6 @@ class VideoDetailReturnCoverPolicyTest {
                 phase = VideoCardTransitionBackgroundPhase.RETURNING,
                 isReturnGestureInProgress = false,
                 sourceLayout = VideoCardSourceLayout.STACKED,
-            ),
-            0.001f,
-        )
-    }
-
-    @Test
-    fun ordinaryDetailMediaRemainsVisibleThroughoutNavigation() {
-        for (phase in VideoCardTransitionBackgroundPhase.entries) {
-            for (sourceAlpha in listOf(0f, 0.5f, 1f)) {
-                assertEquals(1f, resolveVideoDetailNowPlayingMediaAlpha(
-                    ownsNowPlayingTransition = false,
-                    isCommittedCardReturn = false,
-                    phase = phase,
-                    sourceChromeAlpha = sourceAlpha,
-                ), 0.001f)
-            }
-        }
-    }
-
-    @Test
-    fun nowPlayingOpeningHandsSnapshotOverToVisiblePlayer() {
-        for ((depth, expectedMediaAlpha) in listOf(0f to 0f, 0.1f to 0.5f, 0.7f to 1f, 1f to 1f)) {
-            val sourceAlpha = resolveVideoDetailFlyingSourceChromeAlpha(
-                morphDepthProgress = depth,
-                phase = VideoCardTransitionBackgroundPhase.OPENING,
-                isReturnGestureInProgress = false,
-                sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE,
-                isNowPlayingBar = true,
-            )
-            assertEquals(expectedMediaAlpha, resolveVideoDetailNowPlayingMediaAlpha(
-                ownsNowPlayingTransition = true,
-                isCommittedCardReturn = false,
-                phase = VideoCardTransitionBackgroundPhase.OPENING,
-                sourceChromeAlpha = sourceAlpha,
-            ), 0.001f)
-        }
-    }
-
-    @Test
-    fun completedNowPlayingReturnRemovesDetailMedia() {
-        assertEquals(0f, resolveVideoDetailNowPlayingMediaAlpha(
-            ownsNowPlayingTransition = true,
-            isCommittedCardReturn = true,
-            phase = VideoCardTransitionBackgroundPhase.IDLE,
-            sourceChromeAlpha = 0f,
-        ), 0.001f)
-    }
-
-    @Test
-    fun nowPlayingBarUsesOneSnapshotWindowForOpeningReturnAndGestureRestore() {
-        for ((depth, expected) in listOf(1f to 0f, 0.7f to 0f, 0.1f to 0.5f, 0.02f to 1f, 0f to 1f)) {
-            for (phase in listOf(
-                VideoCardTransitionBackgroundPhase.OPENING,
-                VideoCardTransitionBackgroundPhase.RETURNING,
-                VideoCardTransitionBackgroundPhase.HELD,
-            )) {
-                assertEquals(
-                    expected,
-                    resolveVideoDetailFlyingSourceChromeAlpha(
-                        morphDepthProgress = depth,
-                        phase = phase,
-                        isReturnGestureInProgress = phase == VideoCardTransitionBackgroundPhase.HELD,
-                        sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE,
-                        isNowPlayingBar = true,
-                    ),
-                    0.001f,
-                )
-            }
-        }
-    }
-
-    @Test
-    fun nowPlayingSnapshotDoesNotReappearAfterOwnershipReturnsToRealBar() {
-        assertEquals(
-            0f,
-            resolveVideoDetailFlyingSourceChromeAlpha(
-                morphDepthProgress = 0f,
-                phase = VideoCardTransitionBackgroundPhase.IDLE,
-                isReturnGestureInProgress = false,
-                sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE,
-                isNowPlayingBar = true,
-                isCommittedCardReturn = true,
             ),
             0.001f,
         )

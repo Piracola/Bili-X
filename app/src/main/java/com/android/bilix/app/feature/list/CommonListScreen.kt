@@ -768,12 +768,7 @@ fun CommonListScreen(
         autoHideEnabled = shouldAutoHideBottomBar,
         liveBottomPadding = liveCommonListBottomPadding,
         isBottomBarVisible = isBottomBarVisibleForPadding,
-    ) + if (com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible()) {
-        // 听视频小横条悬浮在内容上方时统一上浮避让（与首页/稍后再看一致）
-        com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-    } else {
-        0.dp
-    }
+    )
     val commonListBottomPadding = bottomOverlayPadding +
         if (isFavoriteBatchMode || isHistoryBatchMode || isFavoriteDetailBatchMode || isFavoriteFolderSelectionMode || isLikedBatchMode) 80.dp else 0.dp
     val activeCommonListScrollState = remember(

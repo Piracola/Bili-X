@@ -179,7 +179,7 @@ class VideoDetailWholeCardReturnUiRegressionTest {
                     bvid = "BVquick", sourceRoute = "home", ownsTransition = true,
                     committedReturn = false, keepLoadedContentForBackPreview = false,
                     sourceBounds = Rect(0f, 0f, 240f, 180f), sourceLayout = VideoCardSourceLayout.STACKED,
-                    isNowPlayingBar = false, depthProvider = { depth.floatValue },
+                    depthProvider = { depth.floatValue },
                     phaseProvider = {
                         if (gesture.value) VideoCardTransitionBackgroundPhase.RETURNING
                         else VideoCardTransitionBackgroundPhase.HELD
@@ -317,7 +317,7 @@ class VideoDetailWholeCardReturnUiRegressionTest {
                         bvid = "BV_A", sourceRoute = "home", ownsTransition = !childVisible.value,
                         committedReturn = false, keepLoadedContentForBackPreview = false,
                         sourceBounds = Rect(0f, 0f, 240f, 180f),
-                        sourceLayout = VideoCardSourceLayout.STACKED, isNowPlayingBar = false,
+                        sourceLayout = VideoCardSourceLayout.STACKED,
                         depthProvider = { 0f },
                         phaseProvider = { VideoCardTransitionBackgroundPhase.RETURNING },
                         gestureProvider = { false },
@@ -329,7 +329,7 @@ class VideoDetailWholeCardReturnUiRegressionTest {
                             bvid = "BV_B", sourceRoute = "video/BV_A", ownsTransition = true,
                             committedReturn = false, keepLoadedContentForBackPreview = false,
                             sourceBounds = Rect(0f, 0f, 240f, 180f),
-                            sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE, isNowPlayingBar = false,
+                            sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE,
                             depthProvider = { 0f },
                             phaseProvider = { VideoCardTransitionBackgroundPhase.RETURNING },
                             gestureProvider = { false },

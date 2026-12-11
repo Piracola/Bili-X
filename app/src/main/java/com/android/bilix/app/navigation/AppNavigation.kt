@@ -65,17 +65,9 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.android.bilix.app.feature.article.ArticleDetailScreen
 import com.android.bilix.app.feature.article.shouldUseArticleNoOpRouteTransition
 import com.android.bilix.app.feature.audio.library.resolveListenVideoPlaybackSelection
-import com.android.bilix.app.feature.audio.player.AudioNowPlayingSession
-import com.android.bilix.app.feature.audio.screen.AudioNowPlayingBar
-import com.android.bilix.app.feature.audio.screen.AudioNowPlayingBarPresenceHost
-import com.android.bilix.app.feature.audio.screen.rememberAudioNowPlayingCover
-import com.android.bilix.app.feature.audio.screen.AudioNowPlayingBarState
 import com.android.bilix.app.feature.audio.screen.ListenVideoRoute
-import com.android.bilix.app.feature.audio.screen.isAudioNowPlayingPlayerDestination
-import com.android.bilix.app.feature.audio.screen.resolveAudioNowPlayingVisible
-import com.android.bilix.app.feature.home.components.LinkedDockNowPlayingSlot
 import com.android.bilix.app.feature.home.components.LinkedDockPhase
-import com.android.bilix.app.feature.home.components.resolveLinkedDockPhaseOnAudioChange
+import com.android.bilix.app.feature.home.components.resolveLinkedDockPhaseOnSearchMergeChange
 import com.android.bilix.app.feature.home.HomeVideoClickRequest
 import com.android.bilix.app.feature.home.HomeVideoClickSource
 import com.android.bilix.app.feature.home.HomeCategory
@@ -139,9 +131,7 @@ import com.android.bilix.app.feature.list.resolveHistoryPlaybackCid
 import com.android.bilix.app.feature.list.resolveHistoryResumePositionMs
 import com.android.bilix.app.feature.video.screen.VideoDetailScreen
 import com.android.bilix.app.feature.video.player.ExternalPlaylistSource
-import com.android.bilix.app.feature.video.SystemNowPlayingReturnHost
 import com.android.bilix.app.feature.video.player.MiniPlayerManager
-import com.android.bilix.app.feature.video.ui.overlay.NowPlayingBarLanding
 import com.android.bilix.app.feature.video.player.PlaylistManager
 import com.android.bilix.app.feature.dynamic.DynamicScreen
 import com.android.bilix.app.feature.dynamic.DynamicScrollRequest
@@ -164,7 +154,6 @@ import com.android.bilix.app.core.ui.adaptive.toAdaptiveFoldPosture
 import com.android.bilix.app.core.ui.adaptive.HingeOcclusionInputShield
 import com.android.bilix.app.core.ui.transition.LocalVideoSharedTransitionSpeedSettings
 import com.android.bilix.app.core.ui.transition.LocalVideoTransitionAdaptiveInfo
-import com.android.bilix.app.core.ui.transition.NowPlayingBarHandoffState
 import com.android.bilix.app.core.ui.transition.VideoTransitionAdaptiveInfo
 import com.android.bilix.app.core.ui.transition.rememberVideoCardTransitionClock
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionVisualTimeline
@@ -740,9 +729,6 @@ fun AppNavigation(
         com.android.bilix.app.core.ui.LocalAppThemeConfig.current.uiEntranceAnimationEnabled
     val miniPlayerMotionEnabled = hostWindowFocused && hostWindowResumed && !isInPipMode &&
         playbackHandoffMotionAllowed
-    val latestSystemNowPlayingReturnAllowed by rememberUpdatedState(
-        playbackHandoffMotionAllowed && appearance.cardTransitionEnabled && !isInPipMode,
-    )
     val sharedVideoCardTransitionEnabled = appearance.cardTransitionEnabled && !systemReduceMotion
     // 保留页面的点击回调也在点击时读取当前方式。
     val systemCardTransitionMethod by rememberUpdatedState(homeSettings.cardTransitionMethod)
@@ -752,7 +738,7 @@ fun AppNavigation(
                 homeSettings.cardTransitionMethod == com.android.bilix.app.core.store.CardTransitionMethod.ANDROID_SHARED
             ),
     )
-    // 听视频小横条与导航树共用同一份共享容器来源，底栏不在 NavDisplay 条目作用域内。
+    // 共享容器来源与导航树共用同一份，底栏不在 NavDisplay 条目作用域内。
     val navigationSharedSources = remember { SettingsSharedContainerSources(allowPartial = true) }
     val settingsSharedLayoutEnabled = !systemReduceMotion &&
         (appNavigationSettings.settingsContainerMorphEnabled || sharedContainerFallbackEnabled)
@@ -1154,8 +1140,8 @@ fun AppNavigation(
             else VerticalPhoneDockSpace(phoneDockPlacement, resolveVerticalPhoneDockWidth(bottomBarLabelMode))
         }
         val usesFloatingDock = isBottomBarFloating || phoneDockPlacement != PhoneDockPlacement.Horizontal
-        // 独立听视频横条按实际内容区定位，随侧栏展开、收起与窗口变化重新测量。
-        // 宽度仅在测量阶段读取，玻璃、MD3 与 Miuix 共用相同的避让边界。
+        // 导航内容区宽度，供分栏视频面板按实际内容宽度计算。
+        // 宽度仅在测量阶段读取，随侧栏展开、收起与窗口变化重新测量。
         var navigationContentWidthPx by remember { mutableIntStateOf(0) }
         var companionVideoDetailKey by remember { mutableStateOf<BiliPaiNavKey.VideoDetail?>(null) }
         var companionPlaybackIdentity by remember { mutableStateOf<Pair<String, Long>?>(null) }
@@ -1395,24 +1381,11 @@ fun AppNavigation(
         fun prepareVideoPlaybackForNavigationExit(
             videoKey: BiliPaiNavKey.VideoDetail,
             targetKey: BiliPaiNavKey?,
-            audioNowPlayingPrepared: Boolean = false,
         ) {
             val manager = miniPlayerManager ?: return
             // Returning to a retained detail is a session replacement, not a mini/audio exit.
             if (targetKey is BiliPaiNavKey.VideoDetail) {
                 manager.markLeavingByNavigation(expectedBvid = videoKey.bvid, forceStop = true)
-                return
-            }
-            if (audioNowPlayingPrepared || manager.prepareAudioNowPlayingForNavigationExit(videoKey.bvid)) {
-                manager.markLeavingByNavigation(
-                    expectedBvid = videoKey.bvid,
-                    audioNowPlayingPrepared = true,
-                    deferPlaybackStop = com.android.bilix.app.feature.video.screen
-                        .shouldDeferPlaybackStopForSharedLiveReturn(
-                            cardTransitionEnabled = cardTransitionEnabled,
-                            hasSourceRoute = !videoKey.sourceRoute.isNullOrBlank(),
-                        ),
-                )
                 return
             }
             if (manager.shouldShowInAppMiniPlayer()) {
@@ -1473,62 +1446,10 @@ fun AppNavigation(
             )
         }
 
-        fun canReturnToNowPlayingBar(
-            videoKey: BiliPaiNavKey.VideoDetail,
-            targetKey: BiliPaiNavKey,
-            hasCardReturnSource: Boolean = true,
-        ): Boolean {
-            if (!cardTransitionEnabled || !miniPlayerMotionEnabled || isPlayerDestinationKey(targetKey) ||
-                (windowConfiguration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
-                    !windowSizeClass.isTablet) ||
-                com.android.bilix.app.feature.audio.screen.hasAudioNowPlayingConflictingBottomBarDestination(
-                    targetKey.toLegacyRoute(),
-                )
-            ) return false
-
-            // 从播放条展开的会话已经有对应的返回源，继续沿用原有的一镜到底。
-            val sourceSession = navigation3ReturnSession.transitionSession
-            if (hasCardReturnSource && sourceSession != null && sourceSession.bvid == videoKey.bvid &&
-                sourceSession.sourceChromeSnapshot?.isNowPlayingBar == true &&
-                sourceSession.refreshedForReturn().hasUsableSourceGeometry
-            ) return false
-            return miniPlayerManager?.canPrepareAudioNowPlayingForNavigationExit(videoKey.bvid) == true
-        }
-
-        fun startNowPlayingBarHandoff(
-            videoKey: BiliPaiNavKey.VideoDetail,
-            targetKey: BiliPaiNavKey?,
-            stillLeavingSource: () -> Boolean,
-            hasCardReturnSource: Boolean = true,
-            onCommit: (audioNowPlayingPrepared: Boolean) -> Unit,
-        ): Boolean {
-            if (targetKey == null || !canReturnToNowPlayingBar(videoKey, targetKey, hasCardReturnSource)) return false
-            val motion = miniPlayerMotion ?: return false
-            val manager = miniPlayerManager ?: return false
-            val player = manager.player ?: return false
-            val landing = NowPlayingBarLanding(videoKey.bvid, manager.currentCid) {
-                navigation3BackStack.lastOrNull() == targetKey && companionVideoDetailKey == null
-            }
-            return motion.tryStart(
-                player = player,
-                nowPlayingLanding = landing,
-                canCommit = {
-                    stillLeavingSource() && manager.player === player &&
-                        manager.currentBvid == landing.bvid && manager.currentCid == landing.cid
-                },
-                onCommit = { hasMotion ->
-                    val prepared = manager.prepareAudioNowPlayingForNavigationExit(videoKey.bvid)
-                    if (hasMotion && !prepared) motion.handoff?.let { motion.finish(it) }
-                    onCommit(prepared)
-                    landing.committed = hasMotion && prepared
-                },
-            )
-        }
 
         fun closeCompanionVideoDetail(
             targetKey: BiliPaiNavKey? = navigation3BackStack.lastOrNull(),
             forceStopPlayback: Boolean = false,
-            audioNowPlayingPrepared: Boolean = false,
         ) {
             val key = currentCompanionVideoKey() ?: return
             if (companionPaneState.mode != CompanionPaneMode.Split) companionPaneState.restoreSplit()
@@ -1547,11 +1468,10 @@ fun AppNavigation(
                     com.android.bilix.app.feature.audio.player.AudioNowPlayingSession.dismiss()
                 }
             } else {
-                prepareVideoPlaybackForNavigationExit(key, targetKey, audioNowPlayingPrepared)
+                prepareVideoPlaybackForNavigationExit(key, targetKey)
             }
         }
         fun returnFromCompanionVideoDetail() {
-            val source = currentCompanionVideoKey() ?: return
             val sourceEntry = companionVideoDetailKey
             val targetKey = navigation3BackStack.lastOrNull()
             val stillLeavingSource = {
@@ -1561,14 +1481,6 @@ fun AppNavigation(
                 targetKey = targetKey,
                 stillLeavingSource = stillLeavingSource,
                 onCommit = { closeCompanionVideoDetail(targetKey) },
-            ) || startNowPlayingBarHandoff(
-                videoKey = source,
-                targetKey = targetKey,
-                stillLeavingSource = stillLeavingSource,
-                hasCardReturnSource = false,
-                onCommit = { prepared ->
-                    closeCompanionVideoDetail(targetKey, audioNowPlayingPrepared = prepared)
-                },
             )
             if (!started) closeCompanionVideoDetail(targetKey)
         }
@@ -1762,28 +1674,6 @@ fun AppNavigation(
         // 导航状态变化不会仅因事件回调换实例就使保留页面失去跳过重组的机会。
         val latestPushNavigation3Key = rememberUpdatedState(::pushNavigation3KeyImpl)
         val latestPushNavigation3WithSource = rememberUpdatedState(::pushNavigation3KeyWithSourceImpl)
-        fun createSystemNowPlayingReturnHost(): SystemNowPlayingReturnHost? {
-            if (hostActivity !is com.android.bilix.app.MainActivity) return null
-            val motion = miniPlayerMotion ?: return null
-            val target = navigation3BackStack.lastOrNull() ?: return null
-            val bottomPage = mainBottomPagerState.selectedPage
-            val targetRoute = if (target == BiliPaiNavKey.MainHost) {
-                visibleBottomBarItems.getOrNull(bottomPage)?.route
-            } else {
-                target.toLegacyRoute()
-            }
-            if (targetRoute == null || isPlayerDestinationKey(target) ||
-                isAudioNowPlayingPlayerDestination(targetRoute) ||
-                com.android.bilix.app.feature.audio.screen.hasAudioNowPlayingConflictingBottomBarDestination(targetRoute) ||
-                (windowConfiguration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
-                    !windowSizeClass.isTablet)
-            ) return null
-            return SystemNowPlayingReturnHost(motion) {
-                latestSystemNowPlayingReturnAllowed && companionVideoDetailKey == null &&
-                    navigation3BackStack.lastOrNull() == target &&
-                    (target != BiliPaiNavKey.MainHost || mainBottomPagerState.selectedPage == bottomPage)
-            }
-        }
 
         /** 直播、番剧等窗口可承接目标：系统一镜到底优先，未启动窗口时保持原窗口内导航。 */
         fun navigateToSystemCardWindowOrPushImpl(
@@ -1865,9 +1755,6 @@ fun AppNavigation(
                     isCurrent = { systemCardTransitionEnabled && isNavigationCurrent() },
                     onReturn = onReturn,
                     profileAvatarEntrance = profileAvatarEntrance,
-                    nowPlayingReturnHost = if (resolvedKey is BiliPaiNavKey.VideoDetail) {
-                        createSystemNowPlayingReturnHost()
-                    } else null,
                 )
                 if (opened) {
                     officialVideoChildActive = true
@@ -2302,7 +2189,6 @@ fun AppNavigation(
                         sourceBackgroundColor = backgroundColor.toArgb(),
                         method = transitionMethod,
                         isCurrent = { systemCardTransitionEnabled && isCurrent() },
-                        nowPlayingReturnHost = createSystemNowPlayingReturnHost(),
                     )
                     if (opened) {
                         officialVideoChildActive = true
@@ -2610,15 +2496,6 @@ fun AppNavigation(
             exposure = videoCardChromeExposure,
             sourceIsBottomBarDestination = sourceIsBottomBarDestination,
         )
-        // 两种横条宿主共用过渡阶段；不依赖底栏是否挂载，也不逐帧读取过渡进度。
-        val pauseNowPlayingArtworkRotation = cardTransitionEnabled && when (videoCardChromeExposure) {
-            VideoCardTransitionExposure.Opening,
-            VideoCardTransitionExposure.BackPreview,
-            VideoCardTransitionExposure.Returning,
-            VideoCardTransitionExposure.Restoring -> true
-            VideoCardTransitionExposure.Idle,
-            VideoCardTransitionExposure.SettledHidden -> false
-        }
         val bottomBarMountRoute = resolveVideoCardTransitionChromeBottomBarRoute(
             isVideoDetailDestination = isVideoDetailDestination,
             activeBottomTabRoute = activeBottomTabRoute,
@@ -2714,44 +2591,16 @@ fun AppNavigation(
         // - 不是故事模式
         // - 且 (模式为始终显示 OR (模式为向下浏览时隐藏 AND 当前状态为可见))
         // - 且 模式不是永久隐藏
-        val audioNowPlayingBarEnabled by remember(context) { SettingsManager.getAudioNowPlayingBarEnabled(context) }
-            .collectAsStateWithLifecycle(initialValue = true)
-        val audioNowPlayingBarOpensAudioMode by remember(context) { SettingsManager.getAudioNowPlayingBarOpensAudioMode(context) }
-            .collectAsStateWithLifecycle(initialValue = false)
-        // 独立条和底栏共用已加载的设置，切换位置时不会短暂恢复删除按钮的默认占位。
-        val audioNowPlayingBarDeleteButton = remember(context) { SettingsManager.getAudioNowPlayingBarDeleteButton(context) }
-            .collectAsStateWithLifecycle(initialValue = true)
-        val audioNowPlayingActive by AudioNowPlayingSession.active.collectAsStateWithLifecycle()
         val audioPlaylist by PlaylistManager.playlist.collectAsStateWithLifecycle()
         val audioPlaylistIndex by PlaylistManager.currentIndex.collectAsStateWithLifecycle()
         val audioNowPlayingItem = audioPlaylist.getOrNull(audioPlaylistIndex)
-        val audioNowPlayingCover = audioNowPlayingItem?.let { rememberAudioNowPlayingCover(it.bvid, it.cover) }
-        val nowPlayingVideoHandoff = remember(miniPlayerMotion) {
-            derivedStateOf { miniPlayerMotion?.handoff?.takeIf { it.nowPlayingLanding?.committed == true } }
-        }.value
-        val nowPlayingLanding = nowPlayingVideoHandoff?.nowPlayingLanding
-        LaunchedEffect(
-            nowPlayingLanding, currentNavigation3Key, companionVideoDetailKey, audioNowPlayingActive,
-            audioNowPlayingItem?.bvid, audioNowPlayingItem?.cid,
-        ) {
-            if (nowPlayingLanding == null || nowPlayingVideoHandoff == null) return@LaunchedEffect
-            val currentAudioItem = PlaylistManager.playlist.value.getOrNull(PlaylistManager.currentIndex.value)
-            if (!nowPlayingLanding.isDestinationCurrent() || !AudioNowPlayingSession.active.value ||
-                currentAudioItem?.bvid != nowPlayingLanding.bvid || currentAudioItem?.cid != nowPlayingLanding.cid
-            ) {
-                miniPlayerMotion?.finish(nowPlayingVideoHandoff)
-            } else {
-                isBottomBarVisible = true
-            }
-        }
         var linkedDockPhase by rememberSaveable { mutableStateOf(LinkedDockPhase.Expanded) }
-        val hasActiveAudioPlayback = audioNowPlayingActive &&
-            audioNowPlayingItem != null && audioNowPlayingBarEnabled
         val linkedSearchMergeEnabled = bottomBarHomeSettings.isBottomBarSearchEnabled &&
             bottomBarHomeSettings.linkedDockMergeOnScrollEnabled
-        LaunchedEffect(hasActiveAudioPlayback, linkedSearchMergeEnabled) {
-            val reconciled = resolveLinkedDockPhaseOnAudioChange(
-                linkedDockPhase, hasActiveAudioPlayback, linkedSearchMergeEnabled,
+        // 受控相位在这里对账：搜索合体关闭后，停在 Compact 的底栏要自己回到展开态。
+        LaunchedEffect(linkedSearchMergeEnabled) {
+            val reconciled = resolveLinkedDockPhaseOnSearchMergeChange(
+                linkedDockPhase, linkedSearchMergeEnabled,
             )
             if (reconciled != linkedDockPhase) {
                 linkedDockPhase = reconciled
@@ -2813,8 +2662,6 @@ fun AppNavigation(
                         bottomBarVisibilityState.currentState ||
                         bottomBarVisibilityState.targetState
                 )
-        val centerAudioBelowSideDock = bottomBarCanMount && verticalDockSpace != null
-        val dockHostsAudioBar = bottomBarCanMount && !centerAudioBelowSideDock
         val bottomBarReservesSpace = bottomBarCanMount &&
             !driveBottomBarByProgress &&
             (bottomBarVisibilityState.currentState || bottomBarVisibilityState.targetState)
@@ -3301,53 +3148,6 @@ fun AppNavigation(
             homeFeedScrollInProgressState.value = false
         }
 
-        val isLandscapeNowPlaying =
-            androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
-                android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val effectiveAudioDockRoute = bottomBarMountRoute ?: currentRoute
-        val isPlayerNowPlayingDestination = !sharedNowPlayingTransitionVisible && (
-            companionVideoDetailVisible ||
-                isAudioNowPlayingPlayerDestination(effectiveAudioDockRoute)
-            )
-        val showAudioNowPlayingInDock = resolveAudioNowPlayingVisible(
-            sessionActive = audioNowPlayingActive,
-            isOnAudioModeScreen = !sharedNowPlayingTransitionVisible &&
-                currentNavigation3Key is BiliPaiNavKey.AudioMode,
-            isInPipMode = isInPipMode,
-            hasCurrentItem = audioNowPlayingItem != null,
-            barEnabled = audioNowPlayingBarEnabled,
-            isInMiniMode = miniPlayerManager?.isMiniMode == true,
-            isLandscape = isLandscapeNowPlaying,
-            isTabletLayout = isTabletLayout,
-            isPlayerDestination = isPlayerNowPlayingDestination
-        )
-        val isReturningSameAudioVideo = navigation3ReturnSession.isReturningFromDetail &&
-            navigation3ReturnSession.transitionSession?.bvid == audioNowPlayingItem?.bvid
-        val isPlayerIndependentDestination = !sharedNowPlayingTransitionVisible && (
-            companionVideoDetailVisible ||
-                isAudioNowPlayingPlayerDestination(currentRoute) || isReturningSameAudioVideo
-            )
-        val isHomeSearchWithSideDock = verticalDockSpace != null &&
-            currentBottomNavItem == BottomNavItem.HOME &&
-            (currentNavigation3Key is BiliPaiNavKey.Search || currentNavigation3Key == BiliPaiNavKey.LiveSearch)
-        val hasOwnBottomBarDestination = !sharedNowPlayingTransitionVisible && (
-            isHomeSearchWithSideDock ||
-                com.android.bilix.app.feature.audio.screen.hasAudioNowPlayingConflictingBottomBarDestination(currentRoute)
-            )
-        val showAudioNowPlayingIndependent = resolveAudioNowPlayingVisible(
-            sessionActive = audioNowPlayingActive,
-            isOnAudioModeScreen = !sharedNowPlayingTransitionVisible &&
-                currentNavigation3Key is BiliPaiNavKey.AudioMode,
-            isInPipMode = isInPipMode,
-            hasCurrentItem = audioNowPlayingItem != null,
-            barEnabled = audioNowPlayingBarEnabled,
-            isInMiniMode = miniPlayerManager?.isMiniMode == true,
-            isVideoDetailDestination = !sharedNowPlayingTransitionVisible && isVideoDetailDestination,
-            isLandscape = isLandscapeNowPlaying,
-            isTabletLayout = isTabletLayout,
-            isPlayerDestination = isPlayerIndependentDestination,
-            hasOwnBottomBar = hasOwnBottomBarDestination,
-        )
 
         // [LayerBackdrop] Create backdrop for bottom bar refraction effect.
         // Capture the wallpaper and navigation content together so transparent wallpaper-aware
@@ -3373,7 +3173,6 @@ fun AppNavigation(
             isVideoDetailDestination = isVideoDetailDestination,
             exposure = videoCardChromeExposure,
             hasBottomBarConsumer = hasBottomBarBackdropConsumer,
-            hasAudioBarConsumer = !dockHostsAudioBar && showAudioNowPlayingIndependent,
             hasFloatingConsumer = floatingBackdropDemand.isRequired,
         )
         // 只有玻璃卡片转场复用导航视口的合成纹理；关闭玻璃后的 MD3、Miuix
@@ -3538,7 +3337,6 @@ fun AppNavigation(
             fun commitVideoDetailExit(
                 videoKey: BiliPaiNavKey.VideoDetail,
                 targetKey: BiliPaiNavKey?,
-                audioNowPlayingPrepared: Boolean = false,
                 popAction: () -> Unit,
             ) {
                 if (miniPlayerMotion?.handoff == null) {
@@ -3548,7 +3346,7 @@ fun AppNavigation(
                 }
                 com.android.bilix.app.core.ui.transition.VideoCardTransitionDiagnostics
                     .measureWork("playback_exit_cleanup") {
-                        prepareVideoPlaybackForNavigationExit(videoKey, targetKey, audioNowPlayingPrepared)
+                        prepareVideoPlaybackForNavigationExit(videoKey, targetKey)
                     }
                 val before = navigation3BackStack.toList()
                 popAction()
@@ -3575,13 +3373,7 @@ fun AppNavigation(
                 videoKey: BiliPaiNavKey.VideoDetail,
                 targetKey: BiliPaiNavKey?,
                 popAction: () -> Unit,
-            ): Boolean = startMiniPlayerExit(videoKey, targetKey, popAction) ||
-                startNowPlayingBarHandoff(
-                    videoKey = videoKey,
-                    targetKey = targetKey,
-                    stillLeavingSource = { navigation3BackStack.lastOrNull() == videoKey },
-                    onCommit = { prepared -> commitVideoDetailExit(videoKey, targetKey, prepared, popAction) },
-                )
+            ): Boolean = startMiniPlayerExit(videoKey, targetKey, popAction)
 
             fun popVideoDetailWithSharedReturnState(
                 videoKey: BiliPaiNavKey.VideoDetail,
@@ -3593,7 +3385,6 @@ fun AppNavigation(
                 }
             }
 
-            var nowPlayingBackPreview by remember(currentNavigation3Key) { mutableStateOf(false) }
 
             fun startVideoMiniPlayerBackGesture(progress: () -> Float): Boolean {
                 if (!miniPlayerMotionEnabled || companionSessionVisible ||
@@ -3626,18 +3417,6 @@ fun AppNavigation(
                 }
             }
 
-            fun prepareNowPlayingBackPreview(): Boolean {
-                if (companionSessionVisible || systemBackAction != AppSystemBackAction.NAVIGATE_UP) return false
-                val source = navigation3BackStack.lastOrNull() as? BiliPaiNavKey.VideoDetail ?: return false
-                val target = navigation3BackStack.getOrNull(navigation3BackStack.lastIndex - 1) ?: return false
-                val player = miniPlayerManager?.player ?: return false
-                if (!canReturnToNowPlayingBar(source, target) ||
-                    miniPlayerMotion?.hasReturnSource(player) != true
-                ) return false
-                // 预测阶段保留页面预览。播放条封面在提交返回后才可测量。
-                nowPlayingBackPreview = true
-                return true
-            }
 
             fun interceptVideoBackForPlaybackHandoff(): Boolean {
                 if (companionSessionVisible || systemBackAction != AppSystemBackAction.NAVIGATE_UP) return false
@@ -3708,7 +3487,7 @@ fun AppNavigation(
                 tuning = liquidGlassRenderConfig.tuning,
             ) {
             val imagePreviewPageMotion = remember { ImagePreviewPageMotion() }
-            // 听视频小横条与导航详情必须处于同一 SharedTransitionLayout 才能共享轮廓。
+            // 共享容器与导航详情必须处于同一 SharedTransitionLayout 才能共享轮廓。
             SettingsSharedTransitionLayout(enabled = settingsSharedLayoutEnabled) {
             Box(modifier = Modifier.fillMaxSize().then(imagePreviewPageMotion.backdropModifier)) {
             // 账号弹层必须在同窗宿主内组合，才能取得玻璃容器和菜单锚点的 presenter。
@@ -6879,7 +6658,7 @@ fun AppNavigation(
                     activeVideoIdentity = companionVideoDetailKey?.let { "${it.bvid}:${it.cid}" },
                 )
                 val playbackOwnsNavigationMotion =
-                    miniPlayerMotion?.ownsNavigationMotion == true || nowPlayingBackPreview
+                    miniPlayerMotion?.ownsNavigationMotion == true
                 val systemWindowCaptureNeeded = remember(hostActivity, homeSettings.cardTransitionMethod, systemCardTransitionEnabled) {
                     systemCardTransitionEnabled &&
                         com.android.bilix.app.feature.video.SystemVideoCardTransition
@@ -6922,10 +6701,9 @@ fun AppNavigation(
                     onInterceptVideoBack = { interceptVideoBackForPlaybackHandoff() },
                     onPrepareVideoCardGesture = { refreshVideoCardReturnGeometry() },
                     onStartMiniPlayerBackGesture = { progress ->
-                        startVideoMiniPlayerBackGesture(progress) || prepareNowPlayingBackPreview()
+                        startVideoMiniPlayerBackGesture(progress)
                     },
                     onCancelVideoCardGesture = {
-                        nowPlayingBackPreview = false
                         val miniPlayerRestoring = miniPlayerMotion?.cancelBackGesture() == true
                         val cancelledRoute = navigation3BackStack.lastOrNull()
                         if (!miniPlayerRestoring && shouldRecoverVideoPlayerAfterBackCancellation(
@@ -7059,55 +6837,15 @@ fun AppNavigation(
             }
             } // End of navigation content row
 
-            // 发布“听视频小横条是否悬浮在内容上方”，供首页/动态等悬浮元素避让
-            androidx.compose.runtime.SideEffect {
-                com.android.bilix.app.feature.audio.player.AudioNowPlayingSession
-                    .publishBarOverlayVisible(
-                        showAudioNowPlayingInDock || showAudioNowPlayingIndependent
-                    )
-            }
-
-            // 主宿主承载多个底栏页，转场来源应使用实际显示横条的页面。
-            val nowPlayingSourceRoute = activeBottomTabRoute ?: ScreenRoutes.Home.route
-            val capsuleOwnsNowPlayingPixels =
-                navigation3ReturnSession.transitionSession?.sourceChromeSnapshot?.isNowPlayingBar == true &&
-                    videoCardChromeExposure in setOf(
-                        VideoCardTransitionExposure.Opening,
-                        VideoCardTransitionExposure.BackPreview,
-                        VideoCardTransitionExposure.Returning,
-                        VideoCardTransitionExposure.Restoring,
-                    )
-            val audioNowPlayingHandoff = when {
-                nowPlayingLanding != null && nowPlayingVideoHandoff != null &&
-                    nowPlayingLanding.bvid == audioNowPlayingItem?.bvid &&
-                    nowPlayingLanding.cid == audioNowPlayingItem?.cid -> NowPlayingBarHandoffState.Landing(
-                        targetBvid = nowPlayingLanding.bvid,
-                        revealProvider = nowPlayingVideoHandoff::nowPlayingBarReveal,
-                    )
-                !sharedNowPlayingTransitionVisible && (
-                    capsuleOwnsNowPlayingPixels ||
-                        (navigation3ReturnSession.isReturningFromDetail && driveBottomBarByProgress)
-                    ) -> NowPlayingBarHandoffState.Returning(
-                    targetBvid = navigation3ReturnSession.transitionSession?.bvid,
-                    isSourceOwner = capsuleOwnsNowPlayingPixels || videoCardSourceChromeVisible,
-                    morphDepthProvider = { videoCardTransitionClock.depthProgress() },
-                )
-                else -> NowPlayingBarHandoffState.Idle
-            }
 
             val bottomBarAlignment = Modifier.align(Alignment.BottomCenter)
-            val sideDockSearchAnchor = remember(phoneDockPlacement) {
-                mutableStateOf<com.android.bilix.app.feature.home.components.SideDockSearchAnchor?>(null)
-            }
-            // 独立小横条可停留在任意二级页，owner 绑定触发时的实际宿主页并在转场期间锁定，
+            // 共享容器 owner 绑定触发时的实际宿主页并在转场期间锁定，
             // 避免硬编码 MainHost 导致非首页二级页过不了共享容器边界校验而丢失动画。
             val nowPlayingContainerOwner = activeSharedNowPlayingOrigin?.owner
                 ?: if (bottomBarCanMount) BiliPaiNavKey.MainHost else (currentNavigation3Key ?: BiliPaiNavKey.MainHost)
             CompositionLocalProvider(
                 LocalNavigationSharedContainerSources provides navigationSharedSources,
                 LocalSettingsContainerOwner provides nowPlayingContainerOwner,
-                com.android.bilix.app.feature.home.components.LocalSideDockSearchAnchor provides
-                    sideDockSearchAnchor.takeIf { centerAudioBelowSideDock && hasActiveAudioPlayback },
             ) {
             if (bottomBarCanMount) {
                 AppNavigationBottomBarDock(
@@ -7125,21 +6863,9 @@ fun AppNavigation(
                     isReturningFromDetail = navigation3ReturnSession.isReturningFromDetail,
                     navMotionSpec = navMotionSpec,
                     finalBottomBarVisible = finalBottomBarVisible,
-                    showAudioNowPlayingInDock = dockHostsAudioBar && showAudioNowPlayingInDock,
-                    hasIndependentSideDockPlayback = centerAudioBelowSideDock && hasActiveAudioPlayback,
-                    audioNowPlayingItem = audioNowPlayingItem,
-                    audioNowPlayingCover = audioNowPlayingCover,
-                    miniPlayerManager = miniPlayerManager,
-                    pauseNowPlayingArtworkRotation = pauseNowPlayingArtworkRotation,
-                    showDeleteButton = audioNowPlayingBarDeleteButton.value,
-                    nowPlayingSourceRoute = nowPlayingSourceRoute,
-                    audioNowPlayingHandoff = audioNowPlayingHandoff,
-                    audioNowPlayingBarOpensAudioMode = audioNowPlayingBarOpensAudioMode,
-                    nowPlayingGlassEnabled = effectiveHomeSettings.androidNativeLiquidGlassEnabled,
                     isBottomBarBlurEnabled = isBottomBarBlurEnabled,
                     mainHazeState = mainHazeState,
                     bottomBarBackdrop = bottomBarBackdrop,
-                    liquidGlassRenderConfig = liquidGlassRenderConfig,
                     isBottomBarFloating = isBottomBarFloating,
                     phoneDockPlacement = phoneDockPlacement,
                     isBookPosture = appWindowAdaptiveInfo.posture == com.android.bilix.app.core.util.AppFoldPosture.Book,
@@ -7168,61 +6894,6 @@ fun AppNavigation(
                     isTopLevelDestination = currentNavigation3Key == BiliPaiNavKey.MainHost,
                     isBottomBarSearchSelected = isBottomBarSearchSelected,
                     canToggleSidebar = windowSizeClass.shouldUseSideNavigation,
-                    onNavigateToSystemCardWindowOrPush = { key, useRecorded ->
-                        navigateToSystemCardWindowOrPush(key, useRecordedCardSource = useRecorded)
-                    },
-                    onNavigateToVideoRoute = { route, sourceRoute, useRecorded ->
-                        navigateToVideoRouteInNavigation3(
-                            route = route,
-                            sourceRoute = sourceRoute,
-                            useRecordedCardSource = useRecorded,
-                        )
-                    },
-                    onPushTarget = { pushNavigation3Target(it) },
-                )
-            }
-            if (!dockHostsAudioBar && audioNowPlayingItem != null && audioNowPlayingCover != null) {
-                AppNavigationIndependentAudioNowPlayingHost(
-                    context = context,
-                    bottomBarAlignment = bottomBarAlignment,
-                    audioNowPlayingItem = audioNowPlayingItem,
-                    audioNowPlayingCover = audioNowPlayingCover,
-                    miniPlayerManager = miniPlayerManager,
-                    currentNavigation3Key = currentNavigation3Key,
-                    inboxConversationVisible = inboxConversationVisible,
-                    showAudioNowPlayingIndependent = showAudioNowPlayingIndependent,
-                    driveBottomBarByProgress = driveBottomBarByProgress,
-                    isReturningSameAudioVideo = isReturningSameAudioVideo,
-                    navigationContentWidthPx = navigationContentWidthPx,
-                    isSidebarAtEnd = isRightSidebar,
-                    isTabletLayout = isTabletLayout,
-                    sideDockPlacement = verticalDockSpace?.placement.takeIf { centerAudioBelowSideDock },
-                    compactSideDockPlayback = centerAudioBelowSideDock &&
-                        bottomBarHomeSettings.linkedDockMergeOnScrollEnabled &&
-                        linkedDockPhase == LinkedDockPhase.Playback,
-                    onExpandSideDockPlayback = { linkedDockPhase = LinkedDockPhase.Expanded },
-                    nowPlayingGlassEnabled = effectiveHomeSettings.androidNativeLiquidGlassEnabled,
-                    bottomBarBackdrop = bottomBarBackdrop,
-                    floatingBackdropDemand = floatingBackdropDemand,
-                    pauseNowPlayingArtworkRotation = pauseNowPlayingArtworkRotation,
-                    showDeleteButton = audioNowPlayingBarDeleteButton.value,
-                    nowPlayingSourceRoute = nowPlayingSourceRoute,
-                    audioNowPlayingHandoff = audioNowPlayingHandoff,
-                    audioNowPlayingBarOpensAudioMode = audioNowPlayingBarOpensAudioMode,
-                    isBottomBarBlurEnabled = isBottomBarBlurEnabled,
-                    mainHazeState = mainHazeState,
-                    liquidGlassRenderConfig = liquidGlassRenderConfig,
-                    onNavigateToSystemCardWindowOrPush = { key, useRecorded ->
-                        navigateToSystemCardWindowOrPush(key, useRecordedCardSource = useRecorded)
-                    },
-                    onNavigateToVideoRoute = { route, sourceRoute, useRecorded ->
-                        navigateToVideoRouteInNavigation3(
-                            route = route,
-                            sourceRoute = sourceRoute,
-                            useRecordedCardSource = useRecorded,
-                        )
-                    },
-                    onPushTarget = { pushNavigation3Target(it) },
                 )
             }
             }
@@ -7232,16 +6903,7 @@ fun AppNavigation(
                 onReturnToRootTab = performSystemBackAction,
             )
 
-            val bulletinBottomInset = if (
-                !dockHostsAudioBar &&
-                audioNowPlayingItem != null &&
-                audioNowPlayingCover != null &&
-                showAudioNowPlayingIndependent
-            ) {
-                bottomBarContentPadding + 64.dp
-            } else {
-                bottomBarContentPadding
-            }
+            val bulletinBottomInset = bottomBarContentPadding
             com.android.bilix.app.core.ui.components.AppFloatingBulletinHost(
                 controller = appBulletinController,
                 bottomInset = bulletinBottomInset,

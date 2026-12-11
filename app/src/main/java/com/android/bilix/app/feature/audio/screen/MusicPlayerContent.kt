@@ -724,16 +724,6 @@ internal fun MusicPlayerContent(
         animationSpec = if (effectiveReduceMotion) snap() else AppMotionTokens.emphasizedSpec(),
         label = "music_palette"
     )
-    androidx.compose.runtime.SideEffect {
-        com.android.bilix.app.feature.audio.player.AudioNowPlayingSession
-            .publishImmersiveBackdropColor(backgroundColor)
-    }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose {
-            com.android.bilix.app.feature.audio.player.AudioNowPlayingSession
-                .publishImmersiveBackdropColor(null)
-        }
-    }
     val glassEnabled = resolveMusicLiquidGlassEnabled(
         sdkInt = Build.VERSION.SDK_INT,
         effectsEnabled = liquidGlassEffectsEnabled,

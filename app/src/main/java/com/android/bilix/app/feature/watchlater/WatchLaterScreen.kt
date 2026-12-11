@@ -1638,15 +1638,7 @@ fun WatchLaterScreen(
         },
         containerColor = AppSurfaceTokens.groupedListContainer()
     ) { padding ->
-        // 听视频小横条悬浮在内容上方时，列表上浮避让（与首页 76dp 预留一致）
-        val nowPlayingBarOverlayVisible = com.android.bilix.app.core.ui
-            .rememberNowPlayingBarOverlayVisible()
-        val bottomOverlayPadding = watchLaterBottomPadding +
-            if (nowPlayingBarOverlayVisible) {
-                com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-            } else {
-                0.dp
-            }
+        val bottomOverlayPadding = watchLaterBottomPadding
         val bottomContentPadding = bottomOverlayPadding + if (isBatchMode) 80.dp else 0.dp
         val pagerDensity = LocalDensity.current
         val activeState = state

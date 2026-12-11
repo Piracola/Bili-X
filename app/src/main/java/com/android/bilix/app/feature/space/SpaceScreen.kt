@@ -1115,12 +1115,6 @@ fun SpaceScreen(
                     }
                 }
 
-            // 听视频小横条悬浮时统一上浮避让（与首页/稍后再看一致）
-            val spaceBackToTopAvoidance = if (com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible()) {
-                com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-            } else {
-                0.dp
-            }
 
             AppLiquidGlassBackToTopButton(
                 visible = rememberBackToTopButtonEnabled() &&
@@ -1135,7 +1129,7 @@ fun SpaceScreen(
                     .align(Alignment.BottomEnd)
                     .padding(
                         end = 24.dp,
-                        bottom = 24.dp + spaceBackToTopAvoidance,
+                        bottom = 24.dp,
                     ),
                 backdrop = spaceChromeBackdrop,
             )
@@ -2287,12 +2281,7 @@ private fun SpaceContent(
                 start = outerPaddingDp,
                 end = outerPaddingDp,
                 top = chromeTopInset,
-                bottom = bottomInset + 24.dp +
-                    if (com.android.bilix.app.core.ui.rememberNowPlayingBarOverlayVisible()) {
-                        com.android.bilix.app.core.ui.NowPlayingBarOverlayAvoidancePadding
-                    } else {
-                        0.dp
-                    }
+                bottom = bottomInset + 24.dp
             ),
             horizontalArrangement = Arrangement.spacedBy(spaceFeedCardLayout.itemSpacingDp.dp),
             verticalItemSpacing = spaceFeedCardLayout.verticalItemSpacingDp.dp

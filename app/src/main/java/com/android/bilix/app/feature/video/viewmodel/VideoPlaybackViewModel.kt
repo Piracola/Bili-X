@@ -3996,7 +3996,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 loadRelatedVideosForRequest(currentSuccess.info.bvid, currentLoadRequestToken)
             }
             Logger.w("VideoReturnTrace", "keep Success UI for ${playbackRequest.bvid}")
-            // 小横条可能缓存了标签请求完成前的详情；快速恢复不会执行完整的后加载计划。
+            // 缓存里可能没有标签请求完成前的详情；快速恢复不会执行完整的后加载计划。
             if (currentSuccess.videoTags.isEmpty()) {
                 loadVideoTags(playbackRequest.bvid)
             }

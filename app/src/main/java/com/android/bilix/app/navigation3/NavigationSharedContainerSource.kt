@@ -69,7 +69,7 @@ internal fun rememberNavigationSharedContainerSource(identity: Any): NavigationS
     val owner = LocalSettingsContainerOwner.current ?: return null
     val color = AppSurfaceTokens.groupedListContainer()
     val source = remember(sources, owner, identity) {
-        // 来源节点（如底部小横条或回收后重建的列表卡片）返回时重新挂载，
+        // 来源节点（如回收后重建的列表卡片）返回时重新挂载，
         // 只复用旧节点已卸载（未附着）的原转场 origin；同页并存多张同 bvid 活跃卡片时各自独立，
         // 避免后布局卡片覆写活跃源卡的坐标与快照层。
         val existing = sources.sources.values.firstOrNull {

@@ -3,8 +3,6 @@ package com.android.bilix.app.feature.video.screen
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionBackgroundPhase
 import com.android.bilix.app.core.ui.transition.resolveVideoDetailMediaLayoutHandoffProgress
-import com.android.bilix.app.core.ui.transition.resolveVideoCardDetailChromeAlpha
-import com.android.bilix.app.core.ui.transition.resolveNowPlayingBarMediaLayoutHandoff
 import kotlin.math.roundToInt
 
 internal fun resolveLargeScreenSidePanelRevealWidthPx(
@@ -25,23 +23,10 @@ internal fun resolveLargeScreenVideoReturnMediaProgress(
     depth: Float,
     sourceLayout: VideoCardSourceLayout,
     sourceChromeAlpha: Float? = null,
-    isNowPlayingBar: Boolean = false,
 ): Float {
     if (!hasLandingGeometry) return 0f
     if (isCommittedReturn && phase == VideoCardTransitionBackgroundPhase.IDLE) return 1f
     // Opening, predictive seek, and returning use the same ordinary-card geometry policy.
-    if (isNowPlayingBar && phase == VideoCardTransitionBackgroundPhase.OPENING) {
-        return sourceChromeAlpha ?: (1f - resolveVideoCardDetailChromeAlpha(
-            morphDepthProgress = depth,
-            phase = phase,
-            isReturnGestureInProgress = false,
-        ))
-    }
-    if (isNowPlayingBar) {
-        return if (isReturning || phase == VideoCardTransitionBackgroundPhase.RETURNING) {
-            resolveNowPlayingBarMediaLayoutHandoff(depth)
-        } else 0f
-    }
     return resolveVideoDetailMediaLayoutHandoffProgress(
         morphDepthProgress = depth,
         phase = phase,

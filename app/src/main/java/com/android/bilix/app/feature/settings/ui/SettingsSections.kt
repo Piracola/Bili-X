@@ -477,7 +477,6 @@ internal fun SettingsRootCategoryContent(
                 }
             }
             SettingsRootCategory.PLAYBACK_QUALITY -> {
-                // 分类入口直跳播放器与画质页，跨设备播放（设备接力）唯一入口位于 PlaybackSettingsScreen。
             }
             SettingsRootCategory.HOME_RECOMMENDATION -> {
                 // 推荐流与动态条目统一在「首页与推荐」页的「推荐与动态」分组渲染,

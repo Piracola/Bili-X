@@ -1085,4 +1085,12 @@ class VideoCardReturnTimelineTest {
         assertFalse(shouldPublishVideoCardReturnLanding(1f))
         assertFalse(shouldPublishVideoCardReturnLanding(Float.NaN))
     }
+
+    @Test
+    fun loadingDetailShellFillRampsOverTheEarlySettleWindow() {
+        assertEquals(0f, resolveSourceShellFillReveal(morphDepthProgress = 1f))
+        assertEquals(0.5f, resolveSourceShellFillReveal(morphDepthProgress = 0.91f), 0.001f)
+        assertEquals(1f, resolveSourceShellFillReveal(morphDepthProgress = 0.82f))
+        assertEquals(1f, resolveSourceShellFillReveal(morphDepthProgress = 0f))
+    }
 }

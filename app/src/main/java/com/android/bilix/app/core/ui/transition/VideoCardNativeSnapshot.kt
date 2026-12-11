@@ -398,9 +398,7 @@ internal fun rememberNativeVideoCardSnapshotController(
     fun startWholeCardReturnCapture(layer: GraphicsLayer) {
         val expectedSourceKey = CardPositionManager.lastClickedVideoSourceKey
         val owner = CardPositionManager.videoCardPixelOwnerFor(expectedSourceKey)
-        if (owner != null &&
-            CardPositionManager.lastClickedVideoSourceChromeSnapshot?.isNowPlayingBar != true
-        ) {
+        if (owner != null) {
             captureScope.launch {
                 captureVideoCardPixelsAfterEntry(
                     phaseProvider = backgroundState.phaseProvider,

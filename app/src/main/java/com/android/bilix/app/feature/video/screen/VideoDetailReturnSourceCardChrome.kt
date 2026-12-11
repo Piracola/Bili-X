@@ -79,7 +79,6 @@ import com.android.bilix.app.core.ui.transition.VideoCardSourceInfoPresentation
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionBackgroundPhase
 import com.android.bilix.app.core.ui.transition.isVideoCardReturnContentYieldActive
-import com.android.bilix.app.core.ui.transition.resolveNowPlayingBarSourceChromeReveal
 import com.android.bilix.app.core.ui.transition.resolveSourceShellFillReveal
 import com.android.bilix.app.core.ui.transition.resolveVideoCardDetailChromeAlpha
 import com.android.bilix.app.core.ui.transition.resolveVideoCardSourceChromeVisualFrame
@@ -197,17 +196,6 @@ internal fun resolveVideoDetailReturnInfoSurfaceSpec(
 }
 
 /** 封面与真实播放器共用的媒体透明度；普通详情保持可见，底部入口与源快照互补交接。 */
-internal fun resolveVideoDetailNowPlayingMediaAlpha(
-    ownsNowPlayingTransition: Boolean,
-    isCommittedCardReturn: Boolean,
-    phase: VideoCardTransitionBackgroundPhase,
-    sourceChromeAlpha: Float,
-): Float {
-    if (!ownsNowPlayingTransition) return 1f
-    if (isCommittedCardReturn && phase == VideoCardTransitionBackgroundPhase.IDLE) return 0f
-    return 1f - sourceChromeAlpha
-}
-
 @Suppress("UNUSED_PARAMETER")
 internal fun resolveVideoDetailFlyingSourceChromeAlpha(
     morphDepthProgress: Float,
@@ -215,7 +203,6 @@ internal fun resolveVideoDetailFlyingSourceChromeAlpha(
     isReturnGestureInProgress: Boolean,
     sourceLayout: VideoCardSourceLayout,
     detailContentLoading: Boolean = false,
-    isNowPlayingBar: Boolean = false,
     /**
      * 卡片返回是否**已提交**（`markReturning` / 用户点返回）。
      *
@@ -235,16 +222,6 @@ internal fun resolveVideoDetailFlyingSourceChromeAlpha(
         phase == VideoCardTransitionBackgroundPhase.IDLE
     ) {
         return 0f
-    }
-    // The complete bar bitmap must use the same narrow window in both directions.
-    // Ordinary opening chrome stays visible until depth 0.72, which stretches the
-    // short capsule into large text before the real player has taken over.
-    if (isNowPlayingBar) return when {
-        phase == VideoCardTransitionBackgroundPhase.OPENING ||
-            isVideoCardReturnContentYieldActive(
-                phase, isReturnGestureInProgress, morphDepthProgress,
-            ) -> resolveNowPlayingBarSourceChromeReveal(morphDepthProgress)
-        else -> 0f
     }
     // Native navigation contracts the shell with this same reversible envelope.
     // Waiting for the late media-cover swap leaves an empty info band; using the
@@ -318,10 +295,6 @@ internal fun BoxScope.VideoDetailReturnSourceCardChrome(
     isCommittedCardReturn: Boolean = false,
 ) {
     val model = resolveVideoDetailReturnSourceCardChromeModel(info, sourceChromeSnapshot) ?: return
-    val isNowPlayingBar = sourceChromeSnapshot?.isNowPlayingBar == true
-    // The complete bar (including buttons and material) is rendered by the media overlay.
-    // Rebuilding an info band here would double-paint it over the frozen native pixels.
-    if (isNowPlayingBar && CardPositionManager.nativeVideoCardBitmapFor(sourceChromeSnapshot) != null) return
 
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
@@ -364,7 +337,7 @@ internal fun BoxScope.VideoDetailReturnSourceCardChrome(
 
     fun horizontalInfoClipLeftPx(localScaleX: Float = 1f): Float {
         if (!horizontalMediaHandoffEnabled ||
-            layout.layout != VideoCardSourceLayout.SIDE_BY_SIDE || isNowPlayingBar
+            layout.layout != VideoCardSourceLayout.SIDE_BY_SIDE
         ) return 0f
         val sourceAlpha = resolveVideoDetailFlyingSourceChromeAlpha(
             morphDepthProgress = morphDepthProgressProvider(),
@@ -428,14 +401,12 @@ internal fun BoxScope.VideoDetailReturnSourceCardChrome(
             isReturnGestureInProgress = isReturnGestureInProgress,
             sourceLayout = layout.layout,
             detailContentLoading = detailContentLoading,
-            isNowPlayingBar = isNowPlayingBar,
             isCommittedCardReturn = isCommittedCardReturn,
             preserveNativeViewport = preserveNativeViewport,
         )
     }
 
-    // 小横条采样导航底栏 backdrop，禁止作为实时 GraphicsLayer 回放到导航内容层内，避免 RenderNode 自采样环。
-    val nativeCardLayer = if (isNowPlayingBar) null else CardPositionManager.nativeVideoCardLayerFor(sourceChromeSnapshot)
+    val nativeCardLayer = CardPositionManager.nativeVideoCardLayerFor(sourceChromeSnapshot)
     if (nativeCardLayer != null) {
         val infoCropXPx = layout.coverOffsetXPx + layout.coverWidthPx
         val infoCropYPx = frozenInfoAnchorYPx
@@ -472,7 +443,6 @@ internal fun BoxScope.VideoDetailReturnSourceCardChrome(
                     isReturnGestureInProgress = isReturnGestureInProgress,
                     sourceLayout = layout.layout,
                     detailContentLoading = detailContentLoading,
-                    isNowPlayingBar = isNowPlayingBar,
                     isCommittedCardReturn = isCommittedCardReturn,
                     preserveNativeViewport = preserveNativeViewport,
                 )
