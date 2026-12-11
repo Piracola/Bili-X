@@ -2,10 +2,8 @@ package com.android.bilix.app.feature.home.components
 
 import com.android.bilix.app.navigation.tabSelectedPage
 import com.android.bilix.app.navigation.tabIndicatorPosition
-import androidx.compose.foundation.text.handwriting.handwritingDetector
 import com.android.bilix.app.core.ui.AppContentColors
 
-import coil3.request.crossfade
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 
@@ -32,8 +30,6 @@ import com.android.bilix.app.core.ui.icons.outlined.CollectionsBookmark
 import com.android.bilix.app.core.ui.icons.outlined.Lightbulb
 import com.android.bilix.app.core.ui.icons.outlined.LiveTv
 import com.android.bilix.app.core.ui.icons.outlined.Person
-import com.android.bilix.app.core.ui.icons.outlined.Search
-import com.android.bilix.app.core.ui.icons.outlined.Settings
 import com.android.bilix.app.core.ui.icons.outlined.SmartToy
 import com.android.bilix.app.core.ui.icons.outlined.SportsEsports
 
@@ -47,7 +43,6 @@ import androidx.compose.foundation.background
 import com.android.bilix.app.core.ui.components.appActionClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -67,7 +62,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -115,7 +109,6 @@ import dev.chrisbanes.haze.HazeState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -795,25 +788,6 @@ internal fun performHomeTopBarTap(
 ) {
     haptic(hapticType)
     onClick()
-}
-
-/**
- * Q弹点击效果
- */
-fun Modifier.premiumClickable(onClick: () -> Unit): Modifier = composed {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scaleState = animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1f,
-        label = "scale"
-    )
-    this
-        .graphicsLayer {
-            val s = scaleState.value
-            scaleX = s
-            scaleY = s
-        }
-        .appActionClickable(interactionSource = interactionSource, indication = null, onClick = onClick)
 }
 
 /**
