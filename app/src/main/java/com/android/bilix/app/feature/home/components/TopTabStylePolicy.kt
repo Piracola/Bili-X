@@ -652,13 +652,6 @@ fun resolveTopTabStyle(
     )
 }
 
-internal fun resolveEffectiveHomeHeaderTabMaterialMode(
-    materialMode: TopTabMaterialMode,
-    interactionBudget: HomeInteractionMotionBudget
-): TopTabMaterialMode {
-    return materialMode
-}
-
 internal fun resolveEffectiveTopTabLiquidGlassEnabled(
     isLiquidGlassEnabled: Boolean,
     interactionBudget: HomeInteractionMotionBudget
@@ -667,9 +660,12 @@ internal fun resolveEffectiveTopTabLiquidGlassEnabled(
 }
 
 /**
- * 分栏底板：2026-12-09 新口径下，液态玻璃 / 磨砂 / 纯色三种材质都画自己的底板。
- * 皮肤插画路径除外——插画本身就是分栏底板，不再叠一层底板。
+ * 分栏排版契约：是否按「有外壳」的方式排版（底板宽度随内容收窄、不做垂直抬升）。
+ *
+ * 2026-12-11：分栏行不再自绘底板——顶栏背景已经是一块覆盖状态栏 + 搜索行 + 分栏行的
+ * 连续衬底，分栏再叠一层底板会在分栏这一行多出一条色带。
+ * 皮肤插画路径下插画本身就是分栏底板，按无外壳契约排版。
  */
-internal fun shouldDrawHomeTopTabDockChrome(
+internal fun shouldUseHomeTopTabDockSurfaceLayout(
     skinIllustratedTabBackground: Boolean
 ): Boolean = !skinIllustratedTabBackground

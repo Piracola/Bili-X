@@ -96,24 +96,6 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `reduced interaction budget keeps liquid glass home header tab material mode`() {
-        assertEquals(
-            TopTabMaterialMode.LIQUID_GLASS,
-            resolveEffectiveHomeHeaderTabMaterialMode(
-                materialMode = TopTabMaterialMode.LIQUID_GLASS,
-                interactionBudget = HomeInteractionMotionBudget.REDUCED
-            )
-        )
-        assertEquals(
-            TopTabMaterialMode.BLUR,
-            resolveEffectiveHomeHeaderTabMaterialMode(
-                materialMode = TopTabMaterialMode.BLUR,
-                interactionBudget = HomeInteractionMotionBudget.REDUCED
-            )
-        )
-    }
-
-    @Test
     fun `top tab liquid glass follows requested state regardless of interaction budget`() {
         assertTrue(
             resolveEffectiveTopTabLiquidGlassEnabled(
@@ -333,11 +315,6 @@ class TopTabStylePolicyTest {
 
     @Test
     fun `top tab dock shell width follows the bottom bar contract`() {
-        assertTrue(
-            shouldHomeTopTabChromeDrawOuterShell(
-                drawOuterChrome = true,
-            )
-        )
         assertEquals(56.dp, FloatingBottomBarDefaultShellHeight)
         assertEquals(52.dp, FloatingBottomBarIndicatorHeight)
         assertEquals(
@@ -500,16 +477,17 @@ class TopTabStylePolicyTest {
 
 
     @Test
-    fun `top tabs draw their own dock except the skin illustration path`() {
-        // 2026-12-09 新口径：分栏独立浮动，三种材质都带自己的底板；
-        // 皮肤插画路径除外——插画本身就是分栏底板。
+    fun `top tabs use the dock surface layout except the skin illustration path`() {
+        // 2026-12-11：分栏行不再自带底板（顶栏背景已经覆盖分栏行），
+        // 这一判断现在只决定分栏按哪种排版契约摆放。
+        // 皮肤插画路径下插画本身就是分栏底板，按无外壳契约排版。
         assertTrue(
-            shouldDrawHomeTopTabDockChrome(
+            shouldUseHomeTopTabDockSurfaceLayout(
                 skinIllustratedTabBackground = false
             )
         )
         assertFalse(
-            shouldDrawHomeTopTabDockChrome(
+            shouldUseHomeTopTabDockSurfaceLayout(
                 skinIllustratedTabBackground = true
             )
         )
