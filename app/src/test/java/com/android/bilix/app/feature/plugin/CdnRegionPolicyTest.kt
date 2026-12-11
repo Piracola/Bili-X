@@ -7,6 +7,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -146,7 +147,14 @@ class CdnRegionPolicyTest {
         )
         assertTrue(result.urls.contains("https://upos-sz-mirrorali.bilivideo.com/upgcxcode/1/2/video.m4s?deadline=1&gen=playurl"))
         assertTrue(result.urls.contains("https://backup.example.com/upgcxcode/1/2/video.m4s?deadline=1"))
-        assertEquals(3, result.urls.size)
+        // 341538841 起不再按 .bilivideo.* 白名单过滤，改为按可移植路径判定，
+        // 所以 backup.example.com 也会被换到区域主机（见生产 CdnRegionPolicy.kt:775-777）。
+        assertTrue(result.urls.contains("https://cn-sh-ct-01-01.bilivideo.com/upgcxcode/1/2/video.m4s?deadline=1"))
+        assertEquals(4, result.urls.size)
+
+        // 路径门槛：不是可移植路径（/upgcxcode/ 或 /v1/resource）的地址不做区域改写
+        // （生产 CdnRegionPolicy.kt:775-777）。
+        assertNull(rewriteBilivideoHost("https://x.bilivideo.com/video.m4s", "cn-sh-ct-01-01.bilivideo.com"))
     }
 
     @Test

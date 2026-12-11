@@ -317,7 +317,9 @@ class HomeScrollCoordinatorTest {
 
         assertEquals(-120f, result.headerOffsetPx)
         assertNull(result.bottomBarVisibilityIntent)
-        assertNull(result.globalScrollOffset)
+        // 非玻璃也累计全局偏移（生产 HomeScrollOffsetPolicy.kt:10-20 的注释：
+        // 底栏动效同样消费这个偏移），方向是 current - delta = 10 - (-80 - 0) = 90。
+        assertEquals(90f, result.globalScrollOffset)
     }
 
     @Test

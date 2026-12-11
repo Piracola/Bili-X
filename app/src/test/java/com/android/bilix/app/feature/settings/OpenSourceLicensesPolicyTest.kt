@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.settings
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OpenSourceLicensesPolicyTest {
@@ -23,7 +24,9 @@ class OpenSourceLicensesPolicyTest {
             // （全仓 0 处 import，骨架屏用的是自研实现），不再随包分发，
             // 因此也不应继续出现在致谢列表里。
             "Cupertino",
-            "Backdrop",
+            // "Backdrop" 已移除：35283629e「refactor(ui): migrate screens to Miuix backdrop」
+            // 把 io.github.kyant0:backdrop 依赖换成 Miuix 自带 layerBackdrop，
+            // 致谢条目随之删除；全仓已无 backdrop 依赖。
             "BBPlayer",
             "DanmakuRenderEngine",
             // "Cling" 已移除：193325e7「refactor: simplify dlna casting stack」删掉了
@@ -35,6 +38,8 @@ class OpenSourceLicensesPolicyTest {
         ).forEach { name ->
             assertTrue(name in names, "$name 应出现在开源致谢列表中")
         }
+        // 已下架的依赖不该再回到致谢列表（删掉 Backdrop 条目时一并锁住）。
+        assertFalse(names.contains("Backdrop"), "Backdrop 依赖已移除，不应再出现在致谢列表中")
     }
 
     @Test

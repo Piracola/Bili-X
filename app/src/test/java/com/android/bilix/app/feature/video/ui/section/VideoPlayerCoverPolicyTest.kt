@@ -495,7 +495,7 @@ class VideoPlayerCoverPolicyTest {
     }
 
     @Test
-    fun horizontalManualStartCover_usesCoverSharedBoundsWithoutViewportFill() {
+    fun horizontalManualStartCover_usesCoverSharedBoundsAndFillsViewport() {
         val spec = resolveVideoPlayerEntryPresentationSpec(
             shouldKeepCoverForManualStart = true,
             forceCoverDuringReturnAnimation = false,
@@ -504,7 +504,9 @@ class VideoPlayerCoverPolicyTest {
         )
 
         assertTrue(spec.coverUsesSharedBounds)
-        assertFalse(spec.fillCoverViewport)
+        // 2fffdaec7 起手动播放一律填满视口（entry 处封面裁剪/图一致），
+        // 「横屏手动播放不填视口」的旧口径已不成立。
+        assertTrue(spec.fillCoverViewport)
         assertTrue(spec.showManualStartPlayButton)
         assertTrue(spec.enableManualStartCoverOverlay)
         assertEquals(VideoPlayerCoverContentScaleMode.Crop, spec.coverContentScaleMode)

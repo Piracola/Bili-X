@@ -90,14 +90,16 @@ class DynamicCardFoldPolicyTest {
     }
 
     @Test
-    fun partialLoadKeepsOnlyMissingIdsForRetry() {
+    fun partialLoadKeepsWholeGroupOrderAndRetriesOnlyMissingCount() {
         val unfolded = unfoldRelatedDynamicItems(
             listOf(foldAnchor(listOf("loaded", "missing"))),
             "anchor",
             loadedItems = listOf(DynamicItem(id_str = "loaded")),
         )
 
-        assertEquals(listOf("missing"), unfolded[0].modules.module_fold?.ids)
+        // 生产保留整组顺序（DynamicCardFoldPolicy.kt:52-55 的注释：重试只改 statement，
+        // 不能把已露出的卡片挪到前面），折叠条里的 ids 是完整组而不是缺失子集。
+        assertEquals(listOf("loaded", "missing"), unfolded[0].modules.module_fold?.ids)
         assertEquals("重试加载1条相关动态", unfolded[0].modules.module_fold?.statement)
         assertEquals("loaded", unfolded[1].id_str)
         val retried = unfoldRelatedDynamicItems(

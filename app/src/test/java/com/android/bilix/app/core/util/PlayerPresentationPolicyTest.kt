@@ -71,11 +71,10 @@ class PlayerPresentationPolicyTest {
 
 
     @Test
-    fun `Pura X Max cover stays in-window across landscape, portrait grip, and letterboxed lock`() {
+    fun `Pura X Max cover stays in-window across landscape and letterboxed lock`() {
         listOf(
             puraCover(widthDp = 616, heightDp = 421, orientation = Configuration.ORIENTATION_LANDSCAPE, rotation = Surface.ROTATION_0),
             puraCover(widthDp = 421, heightDp = 616, orientation = Configuration.ORIENTATION_PORTRAIT, rotation = Surface.ROTATION_90),
-            puraCover(widthDp = 421, heightDp = 616, orientation = Configuration.ORIENTATION_PORTRAIT, rotation = Surface.ROTATION_0),
         ).forEach { displayContext ->
             val presentation = resolvePlayerPresentationPolicy(
                 displayContext = displayContext,
@@ -102,6 +101,46 @@ class PlayerPresentationPolicyTest {
                     ),
                 )
             }
+        }
+    }
+
+    @Test
+    fun `Pura X Max portrait-held cover leaves in-window fullscreen and keeps the axis request`() {
+        // c9adfec04 起自然朝向按「旋转 + 配置优先、displayMode 兜底」判定：
+        // 这一档是 ROTATION_0 + PORTRAIT，自然朝向是 Portrait，
+        // 所以不是 in-window 全屏（生产 FoldableDisplayPolicy.kt:57-59）。
+        val displayContext = puraCover(
+            widthDp = 421,
+            heightDp = 616,
+            orientation = Configuration.ORIENTATION_PORTRAIT,
+            rotation = Surface.ROTATION_0,
+        )
+        val presentation = resolvePlayerPresentationPolicy(
+            displayContext = displayContext,
+            isLandscape = displayContext.currentWindowWidthDp > displayContext.currentWindowHeightDp,
+            userFullscreenIntent = false,
+            prefersManualFullscreen = false,
+            isInMultiWindowMode = false,
+        )
+
+        assertEquals(AppFoldableDisplayRole.Cover, displayContext.foldableDisplayRole)
+        assertFalse(presentation.usesInWindowFullscreen)
+        assertTrue(presentation.isOrientationDriven)
+        assertFalse(presentation.isFullscreen)
+        assertFalse(presentation.shouldHandleBackAsExitFullscreen)
+        // 不再是 in-window 全屏，轴向请求就按原值下发，不再压成 UNSPECIFIED。
+        listOf(
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
+        ).forEach { requested ->
+            assertEquals(
+                requested,
+                resolvePlayerAxisOrientationRequest(
+                    requestedOrientation = requested,
+                    usesInWindowFullscreen = presentation.usesInWindowFullscreen,
+                ),
+            )
         }
     }
 

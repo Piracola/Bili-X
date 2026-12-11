@@ -8,8 +8,10 @@ import org.junit.Test
 
 class CdnStrictCustomModeTest {
     private val originalCandidates = buildPlaybackCdnCandidates(
-        videoUrls = listOf("https://original.bilivideo.com/video.m4s?token=1"),
-        audioUrls = listOf("https://original.bilivideo.com/audio.m4s?token=1")
+        // 341538841 起区域改写只认可移植路径（/upgcxcode/ 或 /v1/resource），
+        // 夹具必须用这类路径，否则区域候选会被全部挡回。
+        videoUrls = listOf("https://original.bilivideo.com/upgcxcode/1/2/video.m4s?token=1"),
+        audioUrls = listOf("https://original.bilivideo.com/upgcxcode/1/2/audio.m4s?token=1")
     )
 
     private val customCandidates = rewritePlaybackCdnCandidatesForCustomRules(

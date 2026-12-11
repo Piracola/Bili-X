@@ -240,10 +240,20 @@ class SponsorBlockPlaybackSessionTest {
     }
 
     @Test
-    fun defaultModeUsesRemoteSegmentsAndRunsLocalDetectionOnlyWhenRemoteIsEmpty() = runTest {
-        storedJson = Json.encodeToString(SponsorBlockConfig(userId = "persistent-user"))
+    fun hybridModeUsesRemoteSegmentsAndRunsLocalDetectionOnlyWhenRemoteIsEmpty() = runTest {
+        // 生产未设 dataSourceModeRaw 时兜底 REMOTE_ONLY（默认值在 SponsorBlockCommunityPolicy.kt:162-164，
+        // 兜底读取在 SponsorBlockPlugin.kt:2118-2119），会话里 localContext 会被清成 null、本地检测整段跳过。
+        // 这里显式写 HYBRID：本用例要守的是「混合模式下远端片段 + 本地检测」的组合行为；
+        // 「新装用户默认该选哪种数据源模式」是产品口径，本批不代答。
+        storedJson = Json.encodeToString(
+            SponsorBlockConfig(
+                userId = "persistent-user",
+                dataSourceModeRaw = SponsorBlockDataSourceMode.HYBRID.name,
+            )
+        )
         mockkObject(LocalSponsorStore, LocalSponsorDetector)
-        coEvery { LocalSponsorStore.filterSuppressed(context, any(), any(), any()) } answers { lastArg() }
+        // MockK 把 suspend 续体放在最后一个参数位，lastArg() 取到的是续体；第 4 个参数才是片段列表。
+        coEvery { LocalSponsorStore.filterSuppressed(context, any(), any(), any()) } answers { arg(3) }
         coEvery { LocalSponsorStore.queryLocalSegments(context, "BV1", 1L, any(), any(), false, false) } returns emptyList()
         val local = segment.copy(UUID = "local", source = SponsorSegmentSource.LOCAL_MANUAL)
         coEvery { LocalSponsorDetector.resolveLocalSegments(context, "BV2", 2L, any()) } returns listOf(local)

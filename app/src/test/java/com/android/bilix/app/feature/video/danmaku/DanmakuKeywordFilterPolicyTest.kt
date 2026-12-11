@@ -241,8 +241,11 @@ class DanmakuKeywordFilterPolicyTest {
             userHash = "hash:abc123"
         )
 
+        // uid: 与 hash: 是两种身份不同的规则：uid:<纯数字> 走 crc32 匹配真实 mid，
+        // hash: 已是 midHash 原样上传（生产 DanmakuKeywordFilterPolicy.kt:390/517-536）。
+        // 所以同 body 的两条规则不去重，期望是三行。
         assertEquals(
-            "剧透\nuid:abc123",
+            "剧透\nuid:abc123\nhash:abc123",
             updated
         )
     }
