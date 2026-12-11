@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.math.abs
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.CoroutineScope
@@ -235,17 +236,36 @@ class DampedDragAnimationTargetTest {
             assertTrue(animation.scaleY > 1.05f)
 
             animation.updateValue(1f)
+            // The glass release waits for the position to land through a snapshot flow.
+            // A JVM unit test cannot drive that flow, so land the position first and
+            // release afterwards: that is the arrangement where the recoil runs.
+            var frame = 90
+            while (abs(animation.value - animation.targetValue) > 0.001f && frame < 330) {
+                testScheduler.runCurrent()
+                clock.sendFrame(frame * 16_000_000L)
+                testScheduler.runCurrent()
+                frame++
+            }
+            assertEquals(1f, animation.value, 0.001f)
+            val recoilStart = animation.scaleX
             animation.release(fromDrag = true)
-            repeat(90) { frame ->
+            var peakScale = recoilStart
+            repeat(90) { step ->
                 testScheduler.runCurrent()
-                clock.sendFrame((frame + 90) * 16_000_000L)
+                clock.sendFrame((frame + step) * 16_000_000L)
                 testScheduler.runCurrent()
+                peakScale = maxOf(peakScale, animation.scaleX)
                 assertTrue(animation.scaleX >= 1f)
                 assertTrue(animation.scaleY >= 1f)
             }
-            assertEquals(1f, animation.value, 0.001f)
+            // The recoil may not bounce above the scale it started from, and it may not
+            // dip below the resting scale either.
+            assertTrue(peakScale <= recoilStart + 0.001f)
             assertEquals(1f, animation.scaleX, 0.001f)
             assertEquals(1f, animation.scaleY, 0.001f)
+            assertEquals(0f, animation.pressProgress, 0.001f)
+            // The recoil may not move the position away from the landed slot.
+            assertEquals(1f, animation.value, 0.001f)
         }
     }
 
