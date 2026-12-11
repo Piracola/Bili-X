@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -177,7 +176,6 @@ fun CommentSearchSheet(
     }
 
     val listState = rememberLazyListState()
-    val avatarPushEnabled = rememberCommentAvatarPushEnabled()
     val glassActive = LocalAppThemeConfig.current.liquidGlassEnabled
     // 玻璃筛选栏在弹层窗口内独立采样，结果行使用实色卡片；不为它们保留导航树录制。
     // 原生路径保留页面背景来源；玻璃筛选控件在弹层窗口内单独采样。
@@ -446,7 +444,6 @@ fun CommentSearchSheet(
                             EntranceGroup {
                                 CommentSearchResultRow(
                                     modifier = if (LocalComponentMotionEnabled.current) Modifier.entrance() else Modifier,
-                                    avatarListState = listState.takeIf { avatarPushEnabled },
                                     entry = entry,
                                     searchQuery = searchQuery,
                                     isUp = entry.reply.member.mid == upMid.toString(),
@@ -507,7 +504,6 @@ private fun CommentSearchResultRow(
     modifier: Modifier = Modifier,
     miuixBackdrop: Backdrop? = null,
     liquidGlassEnabled: Boolean = false,
-    avatarListState: LazyListState? = null,
     onClick: () -> Unit,
     onCopy: () -> Unit,
 ) {
@@ -541,9 +537,6 @@ private fun CommentSearchResultRow(
                 .fillMaxWidth()
                 .padding(12.dp)
         ) {
-            // This opt-in is independent of material style; disabled keeps the
-            // original search-card spacing and avatar size in both native themes.
-            val pushAvatar = avatarListState != null
             Column(modifier = Modifier.fillMaxWidth()) {
                 // 头部：头像 + 用户名 + UP主标签 + 楼中楼标记 + 时间
                 Row(
@@ -555,11 +548,7 @@ private fun CommentSearchResultRow(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f, fill = false)
                     ) {
-                        if (pushAvatar) {
-                            Spacer(modifier = Modifier.size(NAGRAM_CHAT_AVATAR_SIZE_DP.dp))
-                        } else {
-                            CommentSearchAvatar(item, Modifier.size(24.dp))
-                        }
+                        CommentSearchAvatar(item, Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         AppText(
                             text = highlightQuery(item.member.uname, searchQuery, primaryColor),
@@ -625,7 +614,6 @@ private fun CommentSearchResultRow(
 
                 // 评论内容（关键字高亮）
                 AppText(
-                    modifier = Modifier.padding(start = if (pushAvatar) NAGRAM_CHAT_AVATAR_SIZE_DP.dp + 8.dp else 0.dp),
                     text = highlightQuery(item.content.message, searchQuery, primaryColor),
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppContentColors.secondaryText(),
@@ -638,8 +626,7 @@ private fun CommentSearchResultRow(
                 // 底部：点赞数 + 回复数 + IP属地
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = if (pushAvatar) NAGRAM_CHAT_AVATAR_SIZE_DP.dp + 8.dp else 0.dp),
+                        .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -706,22 +693,6 @@ private fun CommentSearchResultRow(
                             .padding(horizontal = 4.dp, vertical = 2.dp)
                     )
                 }
-            }
-            if (pushAvatar && avatarListState != null) {
-                CommentSearchAvatar(
-                    item = item,
-                    modifier = Modifier
-                        .size(NAGRAM_CHAT_AVATAR_SIZE_DP.dp)
-                        .commentAvatarPushOffset(
-                            listState = avatarListState,
-                            itemKey = "${item.rpid}_${entry.isSubReply}",
-                            topInset = 12.dp,
-                            bottomInset = 12.dp,
-                            // Search results are individually clipped cards. Their avatars
-                            // must stay inside their own card rather than meet across cards.
-                            allowNeighborContact = false,
-                        ),
-                )
             }
         }
     }

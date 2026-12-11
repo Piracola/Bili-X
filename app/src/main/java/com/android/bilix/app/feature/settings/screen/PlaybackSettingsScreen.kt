@@ -205,8 +205,6 @@ fun PlaybackSettingsContent(
     val musicPlayerUiStyle = playbackPreferences.musicPlayerUiStyle
     val musicLyricsUiStyle = playbackPreferences.musicLyricsUiStyle
     val loudnessNormalizationEnabled = playbackPreferences.loudnessNormalizationEnabled
-    val audioSpectrumEnabled = playbackPreferences.audioSpectrumEnabled
-    val startupAutoPlayEnabled = playbackPreferences.startupAutoPlayEnabled
     val playbackSpeedOptions by remember(context) { SettingsManager.getPlaybackSpeedOptions(context) }
         .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYBACK_SPEED_OPTIONS)
     val longPressSpeed = playerConfiguration.longPressSpeed
@@ -912,61 +910,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                     }
                 }
                 AppPreferenceDivider()
-                SettingsItemAnchor("playback.audio_spectrum_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_SPECTRUM),
-                        title = playbackSettingTitle("playback.audio_spectrum_enabled"),
-                        subtitle = "听视频时让封面背景光晕随声音变化；无需录音权限",
-                        checked = audioSpectrumEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setAudioSpectrumEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                val bluetoothHeadphoneHiResPolicyEnabled by remember(context) {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
-                }.collectAsStateWithLifecycle(initialValue = false)
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.bluetooth_headphone_hires_policy_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BLUETOOTH_HEADPHONE_HIRES),
-                        title = playbackSettingTitle("playback.bluetooth_headphone_hires_policy_enabled"),
-                        subtitle = "普通视频和后台收听会随输出切换音质。耳机优先尝试 Hi-Res，外放优先常规音轨",
-                        checked = bluetoothHeadphoneHiResPolicyEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.player.PiliPlayerMenuStore
-                                    .setBluetoothHeadphoneHiResPolicyEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
-                    )
-                }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.startup_auto_play_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.STARTUP_RESUME),
-                        title = playbackSettingTitle("playback.startup_auto_play_enabled"),
-                        subtitle = if (startupAutoPlayEnabled) {
-                            "重新打开应用并进入播放器后，继续上次播放"
-                        } else {
-                            "关闭后需要手动恢复播放"
-                        },
-                        checked = startupAutoPlayEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setStartupAutoPlayEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                AppPreferenceDivider()
                 SettingsItemAnchor("playback.music_player_ui_style") {
                     SettingsSingleChoicePreference(
                         icon = rememberSettingsSemanticIcon(SettingsIconRole.DISPLAY_STYLE),
@@ -1047,7 +990,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                     )
                     Column {
                         SettingsSingleChoicePreference(
-                            icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_SPECTRUM),
+                            icon = rememberSettingsSemanticIcon(SettingsIconRole.MUSIC_BACKGROUND_THEME),
                             title = "听视频背景主题色",
                             subtitle = when (musicThemeColorMode) {
                                 com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_COVER ->
@@ -1261,32 +1204,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
             }
 
             //  手势设置
-            }
-
-            if (page == PlaybackSettingsPage.PLAYBACK && com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED) {
-                item(key = "playback_nearby_handoff_title") {
-                    Box(modifier = Modifier.entrance()) {
-                        AppPreferenceSectionTitle("跨设备播放")
-                    }
-                }
-                item(key = "playback_nearby_handoff") {
-                    Box(modifier = Modifier.entrance()) {
-                        val nearbyHandoff = com.android.bilix.app.feature.nearby.LocalNearbyHandoff.current
-                        val copy = com.android.bilix.app.feature.settings.settingsDestinationCopy(
-                            com.android.bilix.app.feature.settings.SettingsSearchTarget.NEARBY_HANDOFF
-                        )
-                        AppPreferenceGroup {
-                            SettingsItemAnchor("playback.nearby_handoff") {
-                                com.android.bilix.app.core.ui.components.AppPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.NEARBY_HANDOFF),
-                                    title = copy.title,
-                                    subtitle = copy.summary,
-                                    onClick = { nearbyHandoff?.openDeviceManager?.invoke() },
-                                )
-                            }
-                        }
-                    }
-                }
             }
 
             if (page == PlaybackSettingsPage.PLAYBACK) {
@@ -1681,8 +1598,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = true)
     val hideInteractiveCommandDanmaku by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDanmakuHideInteractiveCommands(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    // 自动播放下一个
-    val autoPlayEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getAutoPlay(context) }.collectAsStateWithLifecycle(initialValue = true)
     val showDetailRelatedVideos by remember(context) { SettingsManager.getShowDetailRelatedVideos(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val endScreenNextPromptMode by remember(context) {
@@ -1698,7 +1613,6 @@ private fun PlaybackInteractionSettingsSection(
         com.android.bilix.app.core.store.SettingsManager.getSpaceCollectionContinueToUploads(context)
     }.collectAsStateWithLifecycle(initialValue = false)
     val resumePlaybackPromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getResumePlaybackPromptEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
-    val spacePlayedVideoLocatePromptEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getSpacePlayedVideoLocatePromptEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
     val playbackCompletionBehavior by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPlaybackCompletionBehavior(context) }
         .collectAsStateWithLifecycle(initialValue = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC)
     val subtitleFeatureEnabled = isSubtitleFeatureEnabledForUser()
@@ -1733,10 +1647,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = true)
     val commentFraudDetectionEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentFraudDetectionEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val commentAvatarPushEnabled by remember(context) { SettingsManager.getCommentAvatarPushEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val subReplyPreviewLikesEnabled by remember(context) { SettingsManager.getSubReplyPreviewLikesEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
     val commentMemberDecorationsEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentMemberDecorationsEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val commentHideSearchKeywords by remember(context) { SettingsManager.getCommentHideSearchKeywords(context) }
@@ -1838,22 +1748,6 @@ private fun PlaybackInteractionSettingsSection(
             )
         }
         AppPreferenceDivider()
-        SettingsItemAnchor("playback.space_played_video_locate_prompt_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SPACE_PLAYED_VIDEO_LOCATE),
-                title = playbackSettingTitle("playback.space_played_video_locate_prompt_enabled"),
-                subtitle = "显示上次看过的视频与进度，支持一键定位投稿",
-                checked = spacePlayedVideoLocatePromptEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSpacePlayedVideoLocatePromptEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
-        }
-        AppPreferenceDivider()
         SettingsItemAnchor("playback.show_detail_related_videos") {
             AppSwitchPreference(
                 icon = rememberSettingsSemanticIcon(SettingsIconRole.RECOMMEND_RETENTION),
@@ -1937,7 +1831,7 @@ private fun PlaybackInteractionSettingsSection(
             SettingsSingleChoicePreference(
                 icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYBACK_COMPLETION),
                 title = settingItemTitle("playback.playback_completion_behavior"),
-                subtitle = "选择播完后行为；选“自动”时按下方两个续播开关决定是否继续播放",
+                subtitle = "选择播完后行为；选“自动”时按下方“播放列表续播”开关决定是否继续播放",
                 options = playbackOrderOptions,
                 selectedValue = playbackCompletionBehavior,
                 onSelectionChange = { behavior ->
@@ -1946,27 +1840,6 @@ private fun PlaybackInteractionSettingsSection(
                             .setPlaybackCompletionBehavior(context, behavior)
                     }
                 }
-            )
-        }
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.auto_play_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_PLAY_NEXT),
-                title = playbackSettingTitle("playback.auto_play_enabled"),
-                subtitle = if (autoContinueControlsEnabled) {
-                    "“自动”策略下控制当前视频下一 P；非外部列表播放时，也控制视频合集续播"
-                } else {
-                    "仅在“播完后操作”设为“自动”时生效"
-                },
-                checked = autoPlayEnabled,
-                enabled = autoContinueControlsEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setAutoPlay(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
             )
         }
         AppPreferenceDivider()
@@ -2424,32 +2297,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
             )
             }
         AppPreferenceDivider()
-            SettingsItemAnchor("playback.comment_avatar_push_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_AVATAR_PUSH),
-                    title = playbackSettingTitle("playback.comment_avatar_push_enabled"),
-                    subtitle = "滚动长评论时，作者头像吸顶跟随显示；支持评论、回复与搜索结果",
-                    checked = commentAvatarPushEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch { SettingsManager.setCommentAvatarPushEnabled(context, enabled) }
-                    },
-                    iconTint = AppContentColors.secondaryText()
-                )
-            }
-        AppPreferenceDivider()
-            SettingsItemAnchor("playback.sub_reply_preview_likes_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SUB_REPLY_PREVIEW_LIKES),
-                    title = playbackSettingTitle("playback.sub_reply_preview_likes_enabled"),
-                    subtitle = "在楼中楼预览正文末尾显示点赞图标和数量，点击可点赞或取消",
-                    checked = subReplyPreviewLikesEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch { SettingsManager.setSubReplyPreviewLikesEnabled(context, enabled) }
-                    },
-                    iconTint = AppContentColors.secondaryText()
-                )
-            }
-        AppPreferenceDivider()
             SettingsItemAnchor("playback.comment_member_decorations_enabled") {
                 AppSwitchPreference(
                     icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_DECORATION),
@@ -2541,8 +2388,6 @@ internal enum class PlaybackMiniPlayerGroup(
         "playback.loudness_normalization_enabled",
         "playback.sleep_timer_fade_out_enabled",
         "playback.sleep_timer_fade_duration_sec",
-        "playback.audio_spectrum_enabled",
-        "playback.startup_auto_play_enabled",
         "playback.music_player_ui_style",
         "playback.music_lyrics_ui_style",
         "playback.music_theme_color_mode",
@@ -2582,7 +2427,6 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
     PORTRAIT(
         "playback.portrait_player_collapse_mode",
         "playback.video_detail_chrome_scroll_hide_enabled",
-        "playback.pause_on_player_collapse_enabled",
         "playback.portrait_swipe_to_fullscreen_enabled",
         "playback.direct_portrait_story_entry",
         "playback.portrait_only_vertical_recommendations",
@@ -2620,11 +2464,7 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
         "playback.fullscreen_aspect_ratio",
         "playback.fullscreen_gesture_reverse",
     ),
-    AMBIENT_AND_AUTO_FULLSCREEN(
-        "playback.video_ambient_settings.enabled",
-        "playback.video_ambient_settings.strength",
-        "playback.video_ambient_settings.power_saving",
-        "playback.portrait_letterbox_ambient_haze",
+    AUTO_FULLSCREEN(
         "playback.immersive_video_page_status_bar",
         "playback.auto_enter_fullscreen",
         "playback.auto_exit_fullscreen_mode",
@@ -2963,29 +2803,6 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
                     }
                 },
                 iconTint = AppContentColors.secondaryText(),
-            )
-        }
-
-        val pauseOnPlayerCollapseEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getPauseOnPlayerCollapseEnabled(context) }
-            .collectAsStateWithLifecycle(initialValue = true)
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.pause_on_player_collapse_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYER_COLLAPSE_PAUSE),
-                title = playbackSettingTitle("playback.pause_on_player_collapse_enabled"),
-                subtitle = if (pauseOnPlayerCollapseEnabled) {
-                    "浏览推荐并缩小画面时暂停，展开后恢复"
-                } else {
-                    "关闭后缩小播放器时仍继续播放"
-                },
-                checked = pauseOnPlayerCollapseEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setPauseOnPlayerCollapseEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
             )
         }
 
@@ -3524,89 +3341,12 @@ SettingsItemAnchor("playback.fullscreen_aspect_ratio") {
             }
     }
 
-    fullscreenPreferenceGroup(PlaybackFullscreenGroup.AMBIENT_AND_AUTO_FULLSCREEN) {
+    fullscreenPreferenceGroup(PlaybackFullscreenGroup.AUTO_FULLSCREEN) {
         val playerConfiguration = rememberSettingsPlayerConfiguration()
         val autoEnterFullscreen = playerConfiguration.autoEnterFullscreenEnabled
-        val videoAmbientSettings by remember(context) { SettingsManager.getVideoAmbientSettings(context) }
-            .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.feature.video.ambient.AmbientSettings())
         val immersiveVideoPageStatusBar by remember(context) { com.android.bilix.app.core.store.SettingsManager.getHideVideoPageStatusBar(context) }
             .collectAsStateWithLifecycle(initialValue = false)
 
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.video_ambient_settings.enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VIDEO_AMBIENT_LIGHT),
-                title = playbackSettingTitle("playback.video_ambient_settings.enabled"),
-                subtitle = "在横竖屏播放器留白处显示随画面变化的柔和光晕；HDR、Anime4K 和小窗下不启用",
-                checked = videoAmbientSettings.enabled,
-                onCheckedChange = { enabled -> scope.launch { SettingsManager.setVideoAmbientEnabled(context, enabled) } },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
-        val animateAmbientOptions = com.android.bilix.app.core.ui.LocalComponentMotionEnabled.current &&
-            !com.android.bilix.app.core.ui.motion.rememberSystemReduceMotion()
-        androidx.compose.animation.AnimatedVisibility(
-            visible = videoAmbientSettings.enabled,
-            enter = if (animateAmbientOptions) androidx.compose.animation.expandVertically(
-                animationSpec = com.android.bilix.app.core.ui.motion.continuityTween(180),
-            ) else androidx.compose.animation.EnterTransition.None,
-            exit = if (animateAmbientOptions) androidx.compose.animation.shrinkVertically(
-                animationSpec = com.android.bilix.app.core.ui.motion.continuityTween(140),
-            ) else androidx.compose.animation.ExitTransition.None,
-        ) {
-            Column {
-            AppPreferenceDivider()
-SettingsItemAnchor("playback.video_ambient_settings.strength") {
-            SettingsSingleChoicePreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AMBIENT_STRENGTH),
-                title = settingItemTitle("playback.video_ambient_settings.strength"),
-                subtitle = "共用横屏和竖屏留白的光晕亮度，不改变视频画面",
-                options = listOf(
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(0, "柔和"),
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(1, "标准"),
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(2, "强烈"),
-                ),
-                selectedValue = videoAmbientSettings.strength,
-                onSelectionChange = { value -> scope.launch { SettingsManager.setVideoAmbientStrength(context, value) } },
-            )
-}
-            AppPreferenceDivider()
-SettingsItemAnchor("playback.video_ambient_settings.power_saving") {
-            SettingsSingleChoicePreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AMBIENT_POWER_SAVING),
-                title = settingItemTitle("playback.video_ambient_settings.power_saving"),
-                subtitle = "自动调节流畅度；省电模式减少刷新",
-                options = listOf(
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(false, "自动"),
-                    com.android.bilix.app.core.ui.components.AppSegmentOption(true, "省电"),
-                ),
-                selectedValue = videoAmbientSettings.powerSaving,
-                onSelectionChange = { value -> scope.launch { SettingsManager.setVideoAmbientPowerSaving(context, value) } },
-            )
-}
-                AppPreferenceDivider()
-                val portraitLetterboxAmbientHaze = playerConfiguration.portraitLetterboxAmbientHaze
-                SettingsItemAnchor("playback.portrait_letterbox_ambient_haze") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.PORTRAIT_AMBIENT_HAZE),
-                        title = playbackSettingTitle("playback.portrait_letterbox_ambient_haze"),
-                        subtitle = if (portraitLetterboxAmbientHaze) {
-                            "竖屏全屏时，上下留白显示光晕，使用上方的环境光强度"
-                        } else {
-                            "竖屏全屏时，上下留白保持纯黑"
-                        },
-                        checked = portraitLetterboxAmbientHaze,
-                        onCheckedChange = {
-                            scope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setPortraitLetterboxAmbientHaze(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-        }
-        }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.immersive_video_page_status_bar") {
                 AppSwitchPreference(

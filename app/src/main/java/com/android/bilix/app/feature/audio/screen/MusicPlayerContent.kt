@@ -456,7 +456,6 @@ internal fun MusicPlayerContent(
     onLyricsSearch: (String) -> Unit = {},
     onLyricsCandidateSelected: (Int) -> Unit = {},
     onVideoModeClick: (() -> Unit)? = null,
-    onNearbyHandoffClick: (() -> Unit)? = null,
     onCollectionClick: (() -> Unit)? = null,
     onSleepTimerClick: (() -> Unit)? = null,
     sleepTimerValue: String? = null,
@@ -560,9 +559,6 @@ internal fun MusicPlayerContent(
     val musicAudioAmplification by remember(context) {
         com.android.bilix.app.core.store.player.PiliPlayerMenuStore.amplification(context)
     }.collectAsStateWithLifecycle(initialValue = 1f)
-    val musicBluetoothHeadphoneHiResEnabled by remember(context) {
-        com.android.bilix.app.core.store.player.PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = false)
     val musicDeviceProfileKey = remember(audioOutputDevice) { audioOutputDevice.profileStorageKey() }
     val musicAudioEffectPreset = key(audioOutputDevice) {
         remember(context, musicDeviceProfileKey) {
@@ -723,11 +719,6 @@ internal fun MusicPlayerContent(
     } else {
         effectivePlayerPalette.middle
     }
-    val effectiveAccentColor = if (themeColorMode == com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_COVER) {
-        paletteAccent
-    } else {
-        effectivePlayerPalette.accent
-    }
     val backgroundColor by animateColorAsState(
         targetValue = effectiveBaseColor,
         animationSpec = if (effectiveReduceMotion) snap() else AppMotionTokens.emphasizedSpec(),
@@ -750,10 +741,6 @@ internal fun MusicPlayerContent(
         reduceMotion = effectiveReduceMotion
     )
     var coverStyle by remember { mutableStateOf(MusicCoverStyle.APPLE_MUSIC_CARD) }
-    // 封面律动只影响背景绘制，关闭时保留各材质原有组件参数。
-    val storedAudioSpectrumEnabled by remember(context) { SettingsManager.getAudioSpectrumEnabled(context) }
-        .collectAsStateWithLifecycle<Boolean?>(initialValue = null)
-    val audioSpectrumEnabled = storedAudioSpectrumEnabled == true
     val chromeSpec = resolveMusicPlayerChromeSpec(
         glassEnabled = glassEnabled,
         coverStyle = coverStyle
@@ -854,16 +841,9 @@ internal fun MusicPlayerContent(
                         themeColorMode == com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_COVER
                     },
                     palette = effectivePlayerPalette,
-                    glowColor = effectiveAccentColor,
                     fallbackColor = backgroundColor,
                     isPlaying = state.isPlaying,
-                    atmosphereEnabled = audioSpectrumEnabled,
                     reduceMotion = effectiveReduceMotion,
-                    lyricsPageProgress = {
-                        if (layout == MusicPlayerLayout.COMPACT_PAGER) {
-                            (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
-                        } else 0f
-                    },
                 )
             }
         }
@@ -1953,17 +1933,6 @@ internal fun MusicPlayerContent(
                                     SettingsManager.setMusicPlayerUiStyle(context, nextStyle)
                                 }
                             }
-                            add(MusicMoreMenuEntry.COVER_MOTION, currentValue = storedAudioSpectrumEnabled?.playerMenuToggleValue()) {
-                                val nextEnabled = !audioSpectrumEnabled
-                                settingsScope.launch {
-                                    SettingsManager.setAudioSpectrumEnabled(context, nextEnabled)
-                                }
-                                android.widget.Toast.makeText(
-                                    context,
-                                    if (nextEnabled) "已开启封面律动" else "已关闭封面律动",
-                                    android.widget.Toast.LENGTH_SHORT,
-                                ).show()
-                            }
                             add(MusicMoreMenuEntry.LYRICS_STYLE, currentValue = storedLyricsUiStyle?.label) {
                                 val nextStyle = lyricsUiStyle.next()
                                 settingsScope.launch {
@@ -1995,7 +1964,6 @@ internal fun MusicPlayerContent(
                             add(MusicMoreMenuEntry.QUEUE) { showQueue = true }
                             add(MusicMoreMenuEntry.IMPORT_PLAYLIST) { showImportDialog = true }
                             onVideoModeClick?.let { add(MusicMoreMenuEntry.VIDEO_MODE, action = it) }
-                            onNearbyHandoffClick?.let { add(MusicMoreMenuEntry.NEARBY_HANDOFF, action = it) }
                             onCollectionClick?.let { add(MusicMoreMenuEntry.COLLECTION, action = it) }
                             onSpeedClick?.let { add(MusicMoreMenuEntry.SPEED, currentValue = speedValue, action = it) }
                             add(
@@ -2317,12 +2285,6 @@ internal fun MusicPlayerContent(
             },
             spatialAudioBadge = spatialAudioStatus.formatBadge(),
             audioOutputBadge = audioOutputDevice.formatBadge(),
-            bluetoothHeadphoneHiResPolicyEnabled = musicBluetoothHeadphoneHiResEnabled,
-            onBluetoothHeadphoneHiResPolicyEnabledChange = { enabled ->
-                settingsScope.launch {
-                    com.android.bilix.app.core.store.player.PiliPlayerMenuStore.setBluetoothHeadphoneHiResPolicyEnabled(context, enabled)
-                }
-            },
             audioSyncOffsetMs = musicAudioSyncOffsetMs,
             onAudioSyncOffsetMsChange = musicDeviceProfileKey?.let { deviceKey ->
                 { offsetMs ->
@@ -3170,34 +3132,21 @@ private fun MusicArtworkBackground(
     bitmap: ImageBitmap? = null,
     palette: com.android.bilix.app.feature.audio.lyrics.halcyon.PlayerPalette =
         com.android.bilix.app.feature.audio.lyrics.halcyon.PlayerPalette.Default,
-    glowColor: Color,
     isPlaying: Boolean = false,
-    atmosphereEnabled: Boolean = false,
     reduceMotion: Boolean = false,
-    lyricsPageProgress: () -> Float = { 0f },
 ) {
     val coverBitmap = remember(bitmap) { bitmap?.toAndroidBitmapOrNull() }
-    // 所有材质共用封面背景；律动只改变背景光晕和封面色层。
-    MusicAtmosphereHost(
-        enabled = atmosphereEnabled,
+    // 所有材质共用封面背景。
+    com.android.bilix.app.feature.audio.lyrics.halcyon.AppleCoverFlowBackground(
+        coverBitmap = coverBitmap,
+        backgroundColor = palette.middle,
+        fallbackColor = fallbackColor,
+        isDark = !palette.isLight,
         isPlaying = isPlaying,
+        animate = isPlaying && !reduceMotion,
         reduceMotion = reduceMotion,
-        lyricsPageProgress = lyricsPageProgress,
-        glowColor = glowColor,
         modifier = Modifier.fillMaxSize(),
-    ) { audioEnergy ->
-        com.android.bilix.app.feature.audio.lyrics.halcyon.AppleCoverFlowBackground(
-            coverBitmap = coverBitmap,
-            backgroundColor = palette.middle,
-            fallbackColor = fallbackColor,
-            isDark = !palette.isLight,
-            isPlaying = isPlaying,
-            animate = isPlaying && !reduceMotion,
-            reduceMotion = reduceMotion,
-            audioEnergyProvider = audioEnergy,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+    )
 }
 
 private fun ImageBitmap.toAndroidBitmapOrNull(): android.graphics.Bitmap? {

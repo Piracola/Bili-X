@@ -287,8 +287,8 @@
     <string name="tips_03_content">长按视频卡片可快速预览，并直接执行「稍后再看」等常用动作。</string>
     <string name="tips_04_title">4. 搜索不只搜视频</string>
     <string name="tips_04_content">搜索页可切换「视频 / UP主 / 番剧 / 直播」，还能按分区、排序、时长做精确筛选。</string>
-    <string name="tips_05_title">5. 关闭自动连播，结尾更安静</string>
-    <string name="tips_05_content">关闭“自动播放下一个”可停止分 P 或合集连播。收藏夹等列表的连播方式需单独设置。</string>
+    <string name="tips_05_title">5. 连播方式自己定</string>
+    <string name="tips_05_content">分 P 与合集默认不再连播；想连续播放就在「视频播完后」里选“顺序”或“列表循环”，收藏夹等外部队列则由「播放列表续播」单独控制。</string>
     <string name="tips_06_title">6. 自动横竖屏更省手</string>
     <string name="tips_06_content">开启「自动横竖屏切换」后，跟随手机方向自动进出全屏，单手看片更顺。</string>
     <string name="tips_07_title">7. 离开视频页后继续观看</string>
@@ -471,7 +471,6 @@
     <string name="animation_haptic_summary">切换页面或完成操作时轻微振动</string>
     <string name="animation_tap_copy_summary">点按正文文字即可复制</string>
     <string name="animation_reduced_motion_notice">系统已开启「减弱动效」，入场动画已自动关闭。</string>
-    <string name="animation_card_entrance_summary">打开首页时卡片依次淡入</string>
     <string name="animation_card_transition_summary">从来源卡片或按钮连续展开和返回</string>
     <string name="animation_card_removal_dissolve_title">卡片移除粒子消散</string>
     <string name="animation_card_removal_dissolve_summary">适用于首页不感兴趣和稍后再看单条移除。快速档的粒子消散约 0.7 秒，关闭后直接更新列表。</string>
@@ -533,7 +532,6 @@
     <string name="animation_title_haptic">触感反馈</string>
     <string name="animation_title_haptic_texture">触感质感</string>
     <string name="animation_title_tap_copy">点按文字复制</string>
-    <string name="animation_title_card_entrance">首页卡片淡入</string>
     <string name="animation_title_card_transition">一镜到底动画</string>
     <string name="animation_title_live_transition">用当前画面过渡</string>
     <string name="animation_title_transition_blur">转场时模糊背景</string>
@@ -1243,7 +1241,7 @@
     <string name="live_update_cast_action_stop">断开</string>
     <string name="live_update_reserve_action_dismiss">关闭</string>
     <string name="live_update_app_update_title">正在下载应用更新</string>
-    <string name="media_route2_provider_label">Bili X 投屏与设备接力</string>
+    <string name="media_route2_provider_label">Bili X 投屏</string>
     <string name="app_functions_description">通过系统 AI 助手搜索 B 站内容、打开稍后再看、续播听视频与查询今日追番</string>
     <string name="watchlater_bangumi_widget_name">稍后再看与今日追番</string>
     <string name="watchlater_bangumi_widget_description">在桌面或锁屏快速浏览稍后再看与今日番剧更新，点击直达播放</string>

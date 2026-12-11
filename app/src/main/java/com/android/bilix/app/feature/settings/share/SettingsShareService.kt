@@ -134,7 +134,6 @@ class SettingsShareService(
             }
             // 内置配置只应用于全新安装的设置库；同步播放器的影子缓存，避免设置页与首播行为不一致。
             SettingsManager.setClickToPlay(context, SettingsManager.getClickToPlay(context).first())
-            SettingsManager.setAutoPlay(context, SettingsManager.getAutoPlay(context).first())
             SettingsManager.setResumePlaybackPromptEnabled(
                 context, SettingsManager.getResumePlaybackPromptEnabled(context).first()
             )

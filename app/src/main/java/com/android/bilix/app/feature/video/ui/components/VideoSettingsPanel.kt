@@ -348,8 +348,6 @@ internal fun VideoSettingsPanel(
     audioOutputIdentity: String? = null,
     audioSyncOffsetMs: Int = 0,
     onAudioSyncOffsetMsChange: ((Int) -> Unit)? = null,
-    bluetoothHeadphoneHiResPolicyEnabled: Boolean = false,
-    onBluetoothHeadphoneHiResPolicyEnabledChange: ((Boolean) -> Unit)? = null,
     initialOpenAudioDialog: Boolean = false,
     isBackgroundPlaybackEnabled: Boolean = false,
     onBackgroundPlaybackChange: ((Boolean) -> Unit)? = null,
@@ -394,7 +392,6 @@ internal fun VideoSettingsPanel(
     val customSectionIconGap = if (useMiuixNonGlassPresentation) panelSpec.iconGap else 16.dp
     val customInlineTextGap = if (useMiuixNonGlassPresentation) AppSpacingTokens.Small else 8.dp
     val customTitleToOptionsGap = if (useMiuixNonGlassPresentation) AppSpacingTokens.Medium else 12.dp
-    val nearbyHandoff = com.android.bilix.app.feature.nearby.LocalNearbyHandoff.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val codecChoices = remember(availableCodecIds) {
         resolvePiliCodecPreferenceOptions(availableCodecIds)
@@ -479,8 +476,6 @@ internal fun VideoSettingsPanel(
             onAudioEffectPresetChange = onAudioEffectPresetChange,
             spatialAudioBadge = spatialAudioBadge,
             audioOutputBadge = audioOutputBadge,
-            bluetoothHeadphoneHiResPolicyEnabled = bluetoothHeadphoneHiResPolicyEnabled,
-            onBluetoothHeadphoneHiResPolicyEnabledChange = onBluetoothHeadphoneHiResPolicyEnabledChange,
             audioSyncOffsetMs = audioSyncOffsetMs,
             onAudioSyncOffsetMsChange = onAudioSyncOffsetMsChange,
             onDismiss = { showPlayerVolumeDialog = false },
@@ -501,9 +496,6 @@ internal fun VideoSettingsPanel(
         }
         val mainRows = if (page == "main" || page == "editMenu" || page == "playbackSettings") {
             buildMap<FullscreenMoreMenuEntry, @Composable () -> Unit> {
-                nearbyHandoff?.takeIf { com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED }?.let { controller ->
-                    put(NEARBY_HANDOFF) { PlayerSettingsRow(NEARBY_HANDOFF.title) { dismissWithAction(controller.openDevices) } }
-                }
                 onWatchLater?.let { action ->
                     put(WATCH_LATER) { PlayerSettingsRow(WATCH_LATER.title) { dismissWithAction(action) } }
                 }

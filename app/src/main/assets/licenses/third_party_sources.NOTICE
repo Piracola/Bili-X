@@ -68,22 +68,6 @@ app/src/main/java/com/android/bilix/app/feature/profile/ProfileCameraCutout.java
  * revision fb56ea9801e5de68c60f0152b444bbe2a0fda520; GPL-3.0.
  * Telegram and Nagram contributors. */
 
-app/src/main/java/com/android/bilix/app/feature/video/ui/components/NagramChatAvatarPlacement.kt
-/*
- * Derived from Telegram for Android / NextAlone Nagram, ChatActivity.drawChild().
- * Copyright Nikolai Kudashov, 2013-2018.
- * SPDX-License-Identifier: GPL-2.0-or-later
- * Distributed as part of BiliPai under GPLv3.
- *
- * Source revision: fb56ea9801e5de68c60f0152b444bbe2a0fda520
- * https://github.com/NextAlone/Nagram/blob/fb56ea9801e5de68c60f0152b444bbe2a0fda520/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java#L6607
- *
- * Kotlin extraction of the ordinary, non-round-video avatar placement path.
- * Keep the original clamp order: viewport bottom, group top, then cell bottom.
- * Comment records are independent groups; Telegram albums, sender grouping,
- * checkbox swipes and round-video playback are not BiliPai comment models.
- */
-
 app/src/main/java/com/android/bilix/app/core/ui/animation/gl/ParticleRenderer.kt
 /*
  * ThanosEffect rendering core ported from Telegram / NagramX (GPL).

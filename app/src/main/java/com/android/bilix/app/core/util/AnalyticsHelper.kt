@@ -887,6 +887,7 @@ object AnalyticsHelper {
         sharedTransitionReady: Boolean,
         isQuickReturn: Boolean,
         isTabletLayout: Boolean,
+        // 卡片进场动效的运行时有效态（恒开，仅系统「减弱动效」会关掉），不再是用户设置值。
         cardAnimationEnabled: Boolean,
         builtinPluginEnabledCount: Int,
         playerPluginEnabledCount: Int,

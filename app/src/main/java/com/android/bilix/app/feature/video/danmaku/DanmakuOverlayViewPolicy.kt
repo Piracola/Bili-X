@@ -37,7 +37,7 @@ internal fun DanmakuRenderView.configureAsPassiveDanmakuOverlay() {
  * 判定弹幕层是否可以安全挂载到独立的媒体叠加 `SurfaceView`：
  * - 需 Android 11+ 的 `Surface.setFrameRate`，让独立弹幕层能提交 LTPO 帧率提示；
  * - 仅在主视频使用标准 `SurfaceView` 且未启用 Anime4K（其自身已占用 mediaOverlay Z 序）、
- *   未录制液态玻璃 `playerPageBackdrop`、未启用全屏氛围光、未处于 PiP、
+ *   未录制液态玻璃 `playerPageBackdrop`、未处于 PiP、
  *   非 Android 13 Texture 兼容白名单设备时启用。
  */
 internal fun shouldUseIndependentDanmakuSurface(
@@ -47,12 +47,9 @@ internal fun shouldUseIndependentDanmakuSurface(
     isInPipMode: Boolean,
     sdkInt: Int = Build.VERSION.SDK_INT,
     preferCompatibleTextureSurface: Boolean = prefersTextureVideoSurface(),
-    fullscreenAmbientGlowEnabled: Boolean = false,
 ): Boolean {
     if (sdkInt < Build.VERSION_CODES.R) return false
-    if (useTextureVideoSurface || anime4kActive || capturePlayerPage || isInPipMode ||
-        fullscreenAmbientGlowEnabled
-    ) return false
+    if (useTextureVideoSurface || anime4kActive || capturePlayerPage || isInPipMode) return false
     if (preferCompatibleTextureSurface) return false
     return true
 }

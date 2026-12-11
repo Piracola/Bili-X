@@ -9,7 +9,6 @@ internal enum class MusicMoreMenuEntry(
 ) : PlayerMenuEntry {
     COVER_STYLE("cover_style", "切换封面"),
     PLAYER_UI_STYLE("player_ui_style", "听视频界面"),
-    COVER_MOTION("cover_motion", "封面律动"),
     LYRICS_STYLE("lyrics_style", "歌词界面"),
     THEME_COLOR("theme_color", "背景主题色"),
     TITLE_COLLAPSE("title_collapse", "折叠标题"),
@@ -20,7 +19,6 @@ internal enum class MusicMoreMenuEntry(
     QUEUE("queue", "3D 唱片架 / 播放队列"),
     IMPORT_PLAYLIST("import_playlist", "导入歌单"),
     VIDEO_MODE("video_mode", "返回视频"),
-    NEARBY_HANDOFF("nearby_handoff", "设备接力"),
     COLLECTION("collection", "选集 / 合集"),
     SPEED("speed", "播放倍速"),
     AB_LOOP("ab_loop", "A-B 区间循环"),

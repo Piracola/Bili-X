@@ -17,7 +17,6 @@ class HomePerformancePolicyTest {
             topBarLiquidGlassEnabled = true,
             bottomBarLiquidGlassEnabled = false,
             androidNativeLiquidGlassEnabled = true,
-            cardAnimationEnabled = false,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
             normalPreloadAheadCount = 5
@@ -28,7 +27,6 @@ class HomePerformancePolicyTest {
         assertTrue(config.topBarLiquidGlassEnabled)
         assertFalse(config.bottomBarLiquidGlassEnabled)
         assertTrue(config.isAnyLiquidGlassEnabled)
-        assertFalse(config.cardAnimationEnabled)
         assertTrue(config.cardTransitionEnabled)
         assertFalse(config.isDataSaverActive)
         assertEquals(2, config.preloadAheadCount)
@@ -43,7 +41,6 @@ class HomePerformancePolicyTest {
             topBarLiquidGlassEnabled = true,
             bottomBarLiquidGlassEnabled = true,
             androidNativeLiquidGlassEnabled = true,
-            cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = true,
             normalPreloadAheadCount = 5
@@ -62,7 +59,6 @@ class HomePerformancePolicyTest {
             topBarLiquidGlassEnabled = true,
             bottomBarLiquidGlassEnabled = true,
             androidNativeLiquidGlassEnabled = true,
-            cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
             normalPreloadAheadCount = 5
@@ -81,7 +77,6 @@ class HomePerformancePolicyTest {
             bottomBarBlurEnabled = true,
             topBarLiquidGlassEnabled = true,
             bottomBarLiquidGlassEnabled = true,
-            cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
             normalPreloadAheadCount = 5
@@ -148,7 +143,6 @@ class HomePerformancePolicyTest {
             homeSearchLiquidGlassEnabled = true,
             bottomBarLiquidGlassEnabled = true,
             androidNativeLiquidGlassEnabled = false,
-            cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
             normalPreloadAheadCount = 5
@@ -170,7 +164,6 @@ class HomePerformancePolicyTest {
             homeSearchLiquidGlassEnabled = true,
             bottomBarLiquidGlassEnabled = true,
             androidNativeLiquidGlassEnabled = false,
-            cardAnimationEnabled = false,
             cardTransitionEnabled = false,
             isDataSaverActive = false,
         )
@@ -190,7 +183,6 @@ class HomePerformancePolicyTest {
             homeSearchLiquidGlassEnabled = false,
             bottomBarLiquidGlassEnabled = true,
             androidNativeLiquidGlassEnabled = true,
-            cardAnimationEnabled = true,
             cardTransitionEnabled = true,
             isDataSaverActive = false,
             normalPreloadAheadCount = 5

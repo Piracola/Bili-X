@@ -2876,7 +2876,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
             val stopPlaybackOnExit = SettingsManager.getStopPlaybackOnExitSync(context)
             val audioFocusEnabled = SettingsManager.getAudioFocusEnabledSync(context)
 
-            // 封面律动在公共音频入口按需读取开关。
             val renderersFactory = if (SettingsManager.getLoudnessNormalizationEnabledSync(context)) {
                 com.android.bilix.app.core.player.LoudnessAwareRenderersFactory(context)
             } else {
@@ -3917,7 +3916,6 @@ class MiniPlayerManager private constructor(private val context: Context) :
         _player?.removeListener(playerListener)
         _player?.release()
         _player = null
-        // 音频输出入口释放时按会话所有权清理律动，不清空其他仍在播放的会话。
         scope.cancel()
         INSTANCE = null
     }

@@ -90,14 +90,12 @@ internal fun resolveOfflineEpisodeAfterPlayback(
     queue: List<DownloadTask>,
     currentIndex: Int,
     behavior: PlaybackCompletionBehavior,
-    autoPlayEnabled: Boolean,
 ): DownloadTask? {
     if (currentIndex !in queue.indices) return null
     val nextEpisode = queue.getOrNull(currentIndex + 1)
     return when (
         resolvePlaybackEndAction(
             behavior = behavior,
-            autoPlayEnabled = autoPlayEnabled,
             isExternalPlaylist = false,
             externalPlaylistAutoContinueEnabled = false,
             hasNextPage = nextEpisode != null,

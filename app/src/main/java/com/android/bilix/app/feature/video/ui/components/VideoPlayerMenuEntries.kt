@@ -8,12 +8,9 @@ import com.android.bilix.app.core.ui.icons.outlined.Info
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.android.bilix.app.core.store.FullscreenActionCountSettings
 import com.android.bilix.app.core.store.FullscreenTopBarSettings
-import com.android.bilix.app.feature.nearby.NEARBY_HANDOFF_ENABLED
-import com.android.bilix.app.feature.nearby.NEARBY_TITLE
 import com.android.bilix.app.feature.settings.playbackSettingTitle
 
 internal enum class FullscreenMoreMenuEntry(override val id: String, override val title: String) : PlayerMenuEntry {
-    NEARBY_HANDOFF("nearby_handoff", NEARBY_TITLE),
     WATCH_LATER("watch_later", "稍后再看（添加 / 移出）"),
     NOTES("notes", "查看笔记"),
     DOWNLOAD("download", "离线缓存"),
@@ -45,9 +42,7 @@ internal enum class FullscreenMoreMenuEntry(override val id: String, override va
     SPEED("speed", "播放倍速"),
 }
 
-internal val fullscreenMoreMenuEntries = FullscreenMoreMenuEntry.entries.filter {
-    it != FullscreenMoreMenuEntry.NEARBY_HANDOFF || NEARBY_HANDOFF_ENABLED
-}
+internal val fullscreenMoreMenuEntries = FullscreenMoreMenuEntry.entries
 
 internal const val PLAYER_PLAYBACK_SETTINGS_TITLE = "播放设置"
 

@@ -76,18 +76,6 @@ internal val additionalSettingsDirectory = listOf(
     PlaybackSettingItem(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_DYNAMIC, com.android.bilix.app.core.store.ContentDisplaySettings.title(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_DYNAMIC), SettingsRootCategory.HOME_RECOMMENDATION, "home_options", { context -> com.android.bilix.app.core.store.ContentDisplaySettings.observe(context, com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_DYNAMIC).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.HOME_FEED, openCategory = true),
     PlaybackSettingItem(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_REPLY, com.android.bilix.app.core.store.ContentDisplaySettings.title(com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_REPLY), SettingsRootCategory.HOME_RECOMMENDATION, "home_options", { context -> com.android.bilix.app.core.store.ContentDisplaySettings.observe(context, com.android.bilix.app.core.store.ContentDisplaySettings.BLOCK_GOODS_REPLY).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.HOME_FEED, openCategory = true),
     PlaybackSettingItem(HAPTIC_SCENES_SETTING_ID, HAPTIC_SCENES_TITLE, SettingsRootCategory.ANIMATION_HAPTICS, "animation_page", null, target = SettingsSearchTarget.ANIMATION, readState = { if (it.hapticFeedbackEnabled) "按场景控制" else "需先开启触感反馈" }),
-    PlaybackSettingItem(
-        "playback.nearby_handoff",
-        com.android.bilix.app.feature.nearby.NEARBY_TITLE,
-        SettingsRootCategory.PLAYBACK_QUALITY,
-        "playback_nearby_handoff",
-        { context ->
-            com.android.bilix.app.feature.nearby.NearbyHandoffRuntime.getInstance(context).enabled
-                .map { if (it) "已开启" else "已关闭" }
-        },
-        aliases = listOf("接力续播", "跨设备播放", "平板联动", "手机平板", "局域网接力", "多设备"),
-        target = SettingsSearchTarget.NEARBY_HANDOFF,
-    ),
     PlaybackSettingItem("appearance.theme_role_overrides.enabled", "高级配色", SettingsRootCategory.APPEARANCE_THEME, "appearance_theme_color", { context -> com.android.bilix.app.core.store.SettingsManager.getThemeRoleOverrides(context).map { if (it.enabled) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.splash_random_enabled", "随机展示开屏壁纸", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.getSplashRandomEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE),
     PlaybackSettingItem("appearance.splash_icon_animation_enabled", "开屏图标动画", SettingsRootCategory.APPEARANCE_THEME, "appearance_splash_icon", { context -> com.android.bilix.app.core.store.SettingsManager.getSplashIconAnimationEnabled(context).map { if (it) "开启" else "关闭" } }, aliases = listOf("启动动画", "开屏动画", "开屏图标遮罩动画", "图标遮罩动画", "显示开屏图标", "隐藏开屏图标"), target = SettingsSearchTarget.APPEARANCE),
@@ -168,7 +156,6 @@ internal val additionalSettingsDirectory = listOf(
         target = SettingsSearchTarget.ANIMATION,
     ),
     PlaybackSettingItem("animation.global_text_tap_copy_enabled", "点按文字复制", SettingsRootCategory.APPEARANCE_THEME, "appearance_text_size", { context -> com.android.bilix.app.core.store.SettingsManager.getGlobalTextTapCopyEnabled(context).map { if (it) "开启" else "关闭" } }, target = SettingsSearchTarget.APPEARANCE, aliases = listOf("文字复制", "点按正文复制")),
-    PlaybackSettingItem("animation.card_animation_enabled", "首页卡片淡入", SettingsRootCategory.ANIMATION_HAPTICS, "animation_card", null, target = SettingsSearchTarget.ANIMATION, readState = { state -> if (state.cardAnimationEnabled) "开启" else "关闭" }),
     PlaybackSettingItem("animation.card_transition_enabled", "一镜到底动画", SettingsRootCategory.ANIMATION_HAPTICS, "animation_card", null, aliases = listOf("卡片展开动画", "卡片过渡", "系统一镜到底", "金标"), target = SettingsSearchTarget.ANIMATION, readState = { state -> if (state.cardTransitionEnabled) "开启" else "关闭" }),
     PlaybackSettingItem(
         settingId = CARD_TRANSITION_METHOD_SETTING_ID,
@@ -365,8 +352,6 @@ internal val additionalSettingsDirectory = listOf(
     ),
     PlaybackSettingItem("playback.fullscreen_mode", "默认全屏方向", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager .getFullscreenMode(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
     PlaybackSettingItem("playback.fullscreen_aspect_ratio", "固定全屏比例", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager .getFullscreenAspectRatio(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
-    PlaybackSettingItem("playback.video_ambient_settings.strength", "环境光强度", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager.getVideoAmbientSettings(context).map { it.strength }.map { when (it.toString()) { "0" -> "柔和"; "1" -> "标准"; "2" -> "强烈"; else -> it.toString() } } }, target = SettingsSearchTarget.PLAYBACK),
-    PlaybackSettingItem("playback.video_ambient_settings.power_saving", "环境光省电模式", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager.getVideoAmbientSettings(context).map { it.powerSaving }.map { when (it.toString()) { "false" -> "自动"; "true" -> "省电"; else -> it.toString() } } }, target = SettingsSearchTarget.PLAYBACK),
     PlaybackSettingItem("playback.app_screenshot_gesture_mode", "截图触发方式", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager.getAppScreenshotGestureMode(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
     PlaybackSettingItem("playback.app_screenshot_capture_mode", "截图范围", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager.getAppScreenshotCaptureMode(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),
     PlaybackSettingItem("playback.bottom_progress_behavior", "底部进度条展示", SettingsRootCategory.FULLSCREEN_GESTURE, SettingsSearchFocusIds.PLAYBACK_FULLSCREEN, { context -> com.android.bilix.app.core.store.SettingsManager .getBottomProgressBehavior(context).map { it.label } }, target = SettingsSearchTarget.PLAYBACK),

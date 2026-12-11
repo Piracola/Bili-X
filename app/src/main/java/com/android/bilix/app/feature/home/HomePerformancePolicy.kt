@@ -7,7 +7,6 @@ internal data class HomePerformanceConfig(
     val topBarLiquidGlassEnabled: Boolean,
     val homeSearchLiquidGlassEnabled: Boolean,
     val bottomBarLiquidGlassEnabled: Boolean,
-    val cardAnimationEnabled: Boolean,
     val cardTransitionEnabled: Boolean,
     val isDataSaverActive: Boolean,
     val preloadAheadCount: Int
@@ -57,7 +56,6 @@ internal fun resolveHomePerformanceConfig(
     homeSearchLiquidGlassEnabled: Boolean = false,
     bottomBarLiquidGlassEnabled: Boolean,
     androidNativeLiquidGlassEnabled: Boolean = true,
-    cardAnimationEnabled: Boolean,
     cardTransitionEnabled: Boolean,
     isDataSaverActive: Boolean,
     normalPreloadAheadCount: Int = 5
@@ -82,7 +80,6 @@ internal fun resolveHomePerformanceConfig(
         topBarLiquidGlassEnabled = effectiveTopBarLiquidGlass,
         homeSearchLiquidGlassEnabled = effectiveHomeSearchLiquidGlass,
         bottomBarLiquidGlassEnabled = effectiveBottomBarLiquidGlass,
-        cardAnimationEnabled = cardAnimationEnabled,
         cardTransitionEnabled = cardTransitionEnabled,
         isDataSaverActive = effectiveDataSaver,
         preloadAheadCount = effectivePreloadAheadCount

@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.list
 
 import com.android.bilix.app.navigation.tabIndicatorPosition
+import com.android.bilix.app.feature.home.rememberHomeCardAnimationEnabled
 import com.android.bilix.app.feature.home.effectiveGridColumnCountForWindow
 import com.android.bilix.app.feature.home.effectiveGridColumnCountCompact
 import com.android.bilix.app.feature.home.gridColumnPinchEnabled
@@ -338,9 +339,10 @@ fun CommonListScreen(
             widthSizeClass = windowSizeClass.widthSizeClass
         )
     }
+    val cardAnimationEnabled = rememberHomeCardAnimationEnabled()
     val cardMotionTier = resolveEffectiveMotionTier(
         baseTier = deviceUiProfile.motionTier,
-        animationEnabled = homeSettings.cardAnimationEnabled
+        animationEnabled = cardAnimationEnabled
     )
     val favoriteCollectionSharedTransitionEnabled =
         homeSettings.cardTransitionEnabled && LocalSharedTransitionEnabled.current
@@ -1414,7 +1416,7 @@ fun CommonListScreen(
                         spacing = spacing.medium,
                         padding = PaddingValues(top = headerHeightDp, bottom = commonListBottomPadding),
                         scrollUnderHeader = commonListScrollUnderHeader,
-                        cardAnimationEnabled = homeSettings.cardAnimationEnabled,
+                        cardAnimationEnabled = cardAnimationEnabled,
                         cardTransitionEnabled = homeSettings.cardTransitionEnabled,
                         cardMotionTier = cardMotionTier,
                         showOnlineCount = showOnlineCount,
@@ -1632,7 +1634,7 @@ fun CommonListScreen(
                                 spacing = spacing.medium,
                                 padding = PaddingValues(top = headerHeightDp, bottom = commonListBottomPadding),
                                 scrollUnderHeader = commonListScrollUnderHeader,
-                                cardAnimationEnabled = homeSettings.cardAnimationEnabled,
+                                cardAnimationEnabled = cardAnimationEnabled,
                                 cardTransitionEnabled = homeSettings.cardTransitionEnabled,
                                 cardMotionTier = cardMotionTier,
                                 showOnlineCount = showOnlineCount,
@@ -1699,7 +1701,7 @@ fun CommonListScreen(
                             spacing = spacing.medium,
                             padding = PaddingValues(top = headerHeightDp, bottom = commonListBottomPadding),
                             scrollUnderHeader = commonListScrollUnderHeader,
-                            cardAnimationEnabled = homeSettings.cardAnimationEnabled,
+                            cardAnimationEnabled = cardAnimationEnabled,
                             cardTransitionEnabled = homeSettings.cardTransitionEnabled,
                             cardMotionTier = cardMotionTier,
                             showOnlineCount = showOnlineCount,

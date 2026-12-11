@@ -178,43 +178,4 @@ class BluetoothAudioExperiencePolicyTest {
         assertFalse(shouldPauseAmbientNoiseOnRouteTransition(speaker, a2dp))
         assertFalse(shouldPauseAmbientNoiseOnRouteTransition(a2dp, wired))
     }
-
-    @Test
-    fun routeAwareAudioQualityUpgradesOnHeadphoneAndSavesBandwidthOnSpeaker() {
-        val a2dp = AudioOutputDeviceInfo(AudioOutputRouteKind.BLUETOOTH_A2DP, "AirPods Pro")
-        val speaker = AudioOutputDeviceInfo.SPEAKER
-
-        assertEquals(
-            30251,
-            resolveRouteAwareAudioQualityPreference(
-                requestedAudioQuality = -1,
-                outputDevice = a2dp,
-                headphoneHiResPolicyEnabled = true,
-            ),
-        )
-        assertEquals(
-            -1,
-            resolveRouteAwareAudioQualityPreference(
-                requestedAudioQuality = 30251,
-                outputDevice = speaker,
-                headphoneHiResPolicyEnabled = true,
-            ),
-        )
-        assertEquals(
-            -1,
-            resolveRouteAwareAudioQualityPreference(
-                requestedAudioQuality = 30250,
-                outputDevice = speaker,
-                headphoneHiResPolicyEnabled = true,
-            ),
-        )
-        assertEquals(
-            30251,
-            resolveRouteAwareAudioQualityPreference(
-                requestedAudioQuality = 30251,
-                outputDevice = speaker,
-                headphoneHiResPolicyEnabled = false,
-            ),
-        )
-    }
 }

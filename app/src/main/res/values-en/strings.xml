@@ -284,8 +284,8 @@
     <string name="tips_03_content">Long-press a video card to preview it or use actions such as Watch Later.</string>
     <string name="tips_04_title">4. Search for more than videos</string>
     <string name="tips_04_content">Switch between Videos, Creators, Series, and Live on the search page. You can also filter by category, sort order, and duration.</string>
-    <string name="tips_05_title">5. Turn off autoplay for a quieter ending</string>
-    <string name="tips_05_content">Turn off “Play Next Automatically” to stop automatic playback across parts or collections. Playback behavior in lists such as Favorites is configured separately.</string>
+    <string name="tips_05_title">5. Choose how playback continues</string>
+    <string name="tips_05_content">Parts and collections no longer continue automatically. Set the after-playback order to keep playing, and control lists such as Favorites with the playlist auto-continue option.</string>
     <string name="tips_06_title">6. Let the screen rotate for you</string>
     <string name="tips_06_content">Enable “Auto-Rotate” to enter and exit full screen with your phone’s orientation.</string>
     <string name="tips_07_title">7. Keep watching after leaving the video page</string>
@@ -468,7 +468,6 @@
     <string name="animation_haptic_summary">Vibrates lightly when changing pages or completing an action</string>
     <string name="animation_tap_copy_summary">Tap body text to copy it</string>
     <string name="animation_reduced_motion_notice">Reduce Motion is enabled by the system, so entrance animations are turned off.</string>
-    <string name="animation_card_entrance_summary">Fade cards in one at a time when opening Home</string>
     <string name="animation_card_transition_summary">Open and return to the source card or button with a continuous transition.</string>
     <string name="animation_card_removal_dissolve_title">Card removal effect</string>
     <string name="animation_card_removal_dissolve_summary">Applies to Not interested on Home and single-item removal in Watch Later. Fast dissolves in about 0.7 seconds. Off updates the list immediately.</string>
@@ -530,7 +529,6 @@
     <string name="animation_title_haptic">Haptic feedback</string>
     <string name="animation_title_haptic_texture">Haptic texture</string>
     <string name="animation_title_tap_copy">Tap text to copy</string>
-    <string name="animation_title_card_entrance">Home card fade-in</string>
     <string name="animation_title_card_transition">One-take animation</string>
     <string name="animation_title_live_transition">Transition from current frame</string>
     <string name="animation_title_transition_blur">Blur background during transitions</string>
@@ -1241,7 +1239,7 @@
     <string name="live_update_cast_action_stop">Disconnect</string>
     <string name="live_update_reserve_action_dismiss">Dismiss</string>
     <string name="live_update_app_update_title">Downloading app update</string>
-    <string name="media_route2_provider_label">Bili X Cast &amp; Handoff</string>
+    <string name="media_route2_provider_label">Bili X Cast</string>
     <string name="app_functions_description">Search Bilibili, open Watch Later, resume audio playback, and query today\'s anime schedule via system AI</string>
     <string name="watchlater_bangumi_widget_name">Watch Later &amp; Anime</string>
     <string name="watchlater_bangumi_widget_description">Browse your Watch Later queue and today\'s anime updates directly from home or lock screen</string>

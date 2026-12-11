@@ -59,7 +59,6 @@ internal enum class SettingsIconRole(
     AUTO_CLEAR_CACHE(R.drawable.ms_auto_delete_24),
     CACHE_CAPACITY_LIMIT(R.drawable.ms_storage_fill_24, R.drawable.ph_hard_drives_24),
     PLUGINS(R.drawable.ms_extension_24, R.drawable.ph_puzzle_piece_24),
-    NEARBY_HANDOFF(R.drawable.ic_settings_nearby_handoff_24),
     EXPORT_LOGS(R.drawable.ms_article_24, R.drawable.ph_file_text_24),
     OPEN_SOURCE_LICENSES(R.drawable.ms_gavel_24, R.drawable.ph_scales_24),
     OPEN_SOURCE_HOME(R.drawable.ms_open_in_new_24, R.drawable.ph_arrow_square_out_24),
@@ -126,10 +125,8 @@ internal enum class SettingsIconRole(
     BLUETOOTH_MONO_AUDIO(R.drawable.ms_headphones_24, R.drawable.ph_headphones_24),
     BLUETOOTH_SAFE_GAIN(R.drawable.ms_shield_24, R.drawable.ph_shield_24),
     BLUETOOTH_DISCONNECT_REWIND(R.drawable.ms_replay_10_24, R.drawable.ph_arrow_counter_clockwise_24),
-    BLUETOOTH_HEADPHONE_HIRES(R.drawable.ms_audio_file_24, R.drawable.ph_file_audio_24),
     BLUETOOTH_MEDIA_BUTTON(R.drawable.ms_skip_next_24, R.drawable.ph_skip_forward_24),
-    AUDIO_SPECTRUM(R.drawable.ic_settings_cover_pulse_24),
-    STARTUP_RESUME(R.drawable.ms_resume_24, R.drawable.ph_play_pause_24),
+    MUSIC_BACKGROUND_THEME(R.drawable.ic_settings_cover_pulse_24),
     NEXT_VIDEO_HINT(R.drawable.ms_preview_24, R.drawable.ph_eyes_24),
     COMPLETION_KEEPSAKE_PROMPT(R.drawable.ms_auto_awesome_24, R.drawable.ph_sparkle_24),
     VIDEO_CONTENT_NOTICE(R.drawable.ms_report_24, R.drawable.ph_flag_24),
@@ -144,12 +141,9 @@ internal enum class SettingsIconRole(
     COMMENT_IP_LOCATION(R.drawable.ic_settings_comment_ip_location_24),
     COMMENT_GENDER(R.drawable.ms_person_24, R.drawable.ph_user_24),
     COMMENT_EXACT_TIME(R.drawable.ms_calendar_clock_24, R.drawable.ph_calendar_dots_24),
-    COMMENT_AVATAR_PUSH(R.drawable.ic_settings_comment_avatar_push_24),
     COMMENT_SEARCH_KEYWORDS(R.drawable.ms_search_24, R.drawable.ph_magnifying_glass_24),
-    SUB_REPLY_PREVIEW_LIKES(R.drawable.ic_settings_sub_reply_likes_24),
     VERTICAL_RECOMMENDATIONS(R.drawable.ms_view_stream_24, R.drawable.ph_rows_24),
     COMPACT_PLAYER_CONTROLS(R.drawable.ms_collapse_content_24, R.drawable.ph_arrows_in_simple_24),
-    VIDEO_AMBIENT_LIGHT(R.drawable.ms_lightbulb_circle_24, R.drawable.ph_lightbulb_filament_24),
     DRAG_FEEDBACK(R.drawable.ms_drag_pan_24, R.drawable.ph_hand_grabbing_24),
     SKELETON_BREATHING(R.drawable.ic_settings_skeleton_breathing_24),
     PROGRESSIVE_TOP_BLUR(R.drawable.ic_settings_progressive_top_blur_24),
@@ -169,7 +163,6 @@ internal enum class SettingsIconRole(
     ONLINE_COUNT(R.drawable.ms_groups_24, R.drawable.ph_users_24),
     GRID_COLUMNS(R.drawable.ms_grid_view_24, R.drawable.ph_grid_four_24),
     HOME_CARD_WIDTH(R.drawable.ms_width_normal_24, R.drawable.ph_arrows_out_line_horizontal_24),
-    CARD_ENTRANCE_ANIMATION(R.drawable.ms_auto_awesome_motion_24, R.drawable.ph_stack_24),
     CARD_TRANSITION_ANIMATION(R.drawable.ic_settings_card_transition_24),
     CARD_TRANSITION_METHOD(R.drawable.ic_settings_transition_method_24, R.drawable.ic_settings_transition_method_24),
     CARD_REMOVAL_DISSOLVE(R.drawable.ic_settings_card_removal_dissolve_24, R.drawable.ic_settings_card_removal_dissolve_24),
@@ -277,7 +270,6 @@ internal enum class SettingsIconRole(
     SUB_REPLY_THREADED(R.drawable.ms_lan_24, R.drawable.ph_tree_structure_24),
     SUB_REPLY_LOADED_COUNT(R.drawable.ms_numbers_24, R.drawable.ph_hash_24),
     COMMENT_VISIBILITY_CHECK(R.drawable.ms_fact_check_24, R.drawable.ph_list_checks_24),
-    PORTRAIT_AMBIENT_HAZE(R.drawable.ic_settings_portrait_ambient_24),
     BACK_TO_TOP(R.drawable.ms_keyboard_double_arrow_up_24, R.drawable.ph_caret_double_up_24),
     HOME_HEADER_COLLAPSE(R.drawable.ms_compress_24, R.drawable.ph_arrows_in_24),
     PGC_TIMELINE(R.drawable.ms_calendar_month_24, R.drawable.ph_calendar_24),
@@ -286,8 +278,6 @@ internal enum class SettingsIconRole(
     HAPTIC_FEEDBACK(R.drawable.ms_touch_app_fill_24, R.drawable.ph_vibrate_24),
     HAPTIC_TEXTURE(R.drawable.ms_graphic_eq_24, R.drawable.ph_waveform_24),
     REMEMBER_PLAYBACK_SPEED(R.drawable.ms_history_fill_24, R.drawable.ph_clock_countdown_24),
-    SPACE_PLAYED_VIDEO_LOCATE(R.drawable.ms_search_24, R.drawable.ph_file_magnifying_glass_24),
-    PLAYER_COLLAPSE_PAUSE(R.drawable.ms_pause_24, R.drawable.ph_pause_24),
     BOTTOM_BAR_SEARCH(R.drawable.ms_search_fill_24, R.drawable.ph_magnifying_glass_plus_24),
     DATA_SAVER_COVER_QUALITY(R.drawable.ms_wifi_24, R.drawable.ph_wifi_high_24),
     RESILIENT_VIDEO_BUFFER(R.drawable.ic_settings_resilient_buffer_24),
@@ -332,8 +322,6 @@ internal enum class SettingsIconRole(
     CHAPTER_DISPLAY(R.drawable.ic_settings_chapter_display_24),
     BOTTOM_PROGRESS(R.drawable.ic_settings_bottom_progress_24),
     EXIT_PLAYER_MODE(R.drawable.ic_settings_exit_player_mode_24),
-    AMBIENT_STRENGTH(R.drawable.ic_settings_ambient_strength_24),
-    AMBIENT_POWER_SAVING(R.drawable.ic_settings_ambient_power_saving_24),
     EXIT_DIRECTION(R.drawable.ic_settings_exit_direction_24),
     THEME_SWITCH_TRANSITION(R.drawable.ic_settings_theme_switch_transition_24),
     ICON_STYLE(R.drawable.ms_apps_24, R.drawable.ph_squares_four_24),
@@ -479,7 +467,6 @@ internal fun resolveSettingsSearchTargetIconRole(
     SettingsSearchTarget.IMAGE_SAVE_PATH -> SettingsIconRole.IMAGE_SAVE_PATH
     SettingsSearchTarget.CLEAR_CACHE -> SettingsIconRole.CLEAR_CACHE
     SettingsSearchTarget.PLUGINS -> SettingsIconRole.PLUGINS
-    SettingsSearchTarget.NEARBY_HANDOFF -> SettingsIconRole.NEARBY_HANDOFF
     SettingsSearchTarget.EXPORT_LOGS -> SettingsIconRole.EXPORT_LOGS
     SettingsSearchTarget.OPEN_SOURCE_LICENSES -> SettingsIconRole.OPEN_SOURCE_LICENSES
     SettingsSearchTarget.OPEN_SOURCE_HOME -> SettingsIconRole.OPEN_SOURCE_HOME

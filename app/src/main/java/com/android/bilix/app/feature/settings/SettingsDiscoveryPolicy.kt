@@ -31,11 +31,6 @@ enum class PlaybackSceneRecipe(
     val subtitle: String,
     val summaryToast: String,
 ) {
-    BINGE_IMMERSIVE(
-        title = "追番沉浸",
-        subtitle = "自动连播 · 动态环境光",
-        summaryToast = "已应用「追番沉浸」配方",
-    ),
     LATE_NIGHT_PODCAST(
         title = "深夜听播客",
         subtitle = "后台播放 · 响度均衡 · 20s 渐弱",
@@ -43,7 +38,7 @@ enum class PlaybackSceneRecipe(
     ),
     SPEED_RUNNER(
         title = "极速刷片",
-        subtitle = "长按锁倍速 · 双指调速 · 自动连播",
+        subtitle = "长按锁倍速 · 双指调速",
         summaryToast = "已应用「极速刷片」配方",
     ),
 }
@@ -58,14 +53,6 @@ data class SettingsHiddenGem(
 )
 
 internal val SETTINGS_HIDDEN_GEMS: List<SettingsHiddenGem> = listOf(
-    SettingsHiddenGem(
-        id = "gem_ambient",
-        title = "视频动态环境光",
-        description = "画面色彩实时向播放器四周柔光弥散，暗光观影更有影院氛围。",
-        searchQuery = "动态环境光",
-        target = SettingsSearchTarget.PLAYBACK,
-        focusId = SettingsSearchFocusIds.PLAYBACK_FULLSCREEN,
-    ),
     SettingsHiddenGem(
         id = "gem_loudness",
         title = "响度均衡与渐弱淡出",
@@ -137,13 +124,11 @@ internal fun resolvePlaybackCategoryHighlightSubtitle(
     sleepFadeEnabled: Boolean,
     sleepFadeDurationSec: Int,
     loudnessEnabled: Boolean,
-    autoPlayEnabled: Boolean,
     fallbackSubtitle: String,
 ): String {
     val tags = buildList {
         if (sleepFadeEnabled) add("渐弱 ${sleepFadeDurationSec}s")
         if (loudnessEnabled) add("响度均衡")
-        if (autoPlayEnabled) add("自动连播")
     }
     return if (tags.isEmpty()) fallbackSubtitle else tags.joinToString(" · ")
 }
@@ -184,7 +169,6 @@ internal fun collectCustomizedAppearanceSettings(
 }
 
 internal fun collectCustomizedPlaybackSettings(
-    autoPlayEnabled: Boolean,
     bgPlayEnabled: Boolean,
     loudnessEnabled: Boolean,
     sleepFadeEnabled: Boolean,
@@ -192,7 +176,6 @@ internal fun collectCustomizedPlaybackSettings(
     longPressSpeedLockEnabled: Boolean,
     twoFingerVerticalSpeedEnabled: Boolean,
 ): List<CustomizedSettingSummary> = buildList {
-    if (autoPlayEnabled) add(CustomizedSettingSummary("自动连播", "已开启", "已关闭"))
     if (bgPlayEnabled) add(CustomizedSettingSummary("后台播放", "已开启", "已关闭"))
     if (loudnessEnabled) add(CustomizedSettingSummary("响度均衡", "已开启", "已关闭"))
     if (!sleepFadeEnabled) {

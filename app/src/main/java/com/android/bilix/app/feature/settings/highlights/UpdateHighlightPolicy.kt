@@ -513,8 +513,8 @@ internal val updateHighlightCatalog = listOf(
     UpdateHighlight(
         id = "bluetooth_audio_632",
         introducedVersionCode = 632,
-        title = "蓝牙音频与单耳模式",
-        description = "按输出设备记忆音效预设，支持单耳合单声道、安全增益、断连回退淡入续播、音画延迟校准、耳机优先高音质与耳机上下曲按键配置。",
+        title = "蓝牙音频体验",
+        description = "按输出设备记忆音效预设，切换耳机自动防震耳、断连回退淡入续播，并在播放器的音量与音效面板里校准音画延迟。",
         action = UpdateHighlightAction.OPEN_PLAYBACK_SETTINGS,
         actionLabel = "播放设置",
         icon = UpdateHighlightIcon.HEADPHONES,

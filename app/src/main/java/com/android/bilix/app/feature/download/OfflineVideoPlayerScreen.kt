@@ -1004,7 +1004,6 @@ fun OfflineVideoPlayerScreen(
         isPlaying = false
         val endedItem = player.currentMediaItem
         if (endedItem != null && episodeSwitchJob?.isActive != true) {
-            val autoPlay = SettingsManager.getAutoPlaySync(context)
             val behavior = completionBehavior
             episodeSwitchJob = episodeSwitchScope.launch {
                 val nextEpisode = withContext(Dispatchers.IO) {
@@ -1012,7 +1011,7 @@ fun OfflineVideoPlayerScreen(
                     val endedTask = latestTasks[endedItem.mediaId] ?: return@withContext null
                     val queue = resolveOfflineEpisodeQueue(latestTasks.values, endedTask)
                     val target = resolveOfflineEpisodeAfterPlayback(
-                        queue, queue.indexOfFirst { it.id == endedTask.id }, behavior, autoPlay,
+                        queue, queue.indexOfFirst { it.id == endedTask.id }, behavior,
                     ) ?: return@withContext null
                     resolveOfflineDownloadFile(target)?.let { target to it }
                 }

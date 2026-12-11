@@ -37,7 +37,6 @@
       "home_wallpaper_effect_mode": 0,
       "home_video_duration_badges_visible": true,
       "home_duration_style": 0,
-      "card_animation_enabled": false,
       "grid_column_count": 0,
       "grid_column_count_compact": 0,
       "grid_column_customization_enabled": true,
@@ -53,10 +52,8 @@
       "video_info_default_expanded": false,
       "video_detail_chrome_scroll_hide_enabled": false,
       "click_to_play": true,
-      "space_played_video_locate_prompt_enabled": false,
       "stop_playback_on_exit": true,
       "hw_decode": true,
-      "auto_play": false,
       "playback_completion_behavior": 1,
       "default_playback_speed": 1.0,
       "remember_last_playback_speed": false,
@@ -78,7 +75,6 @@
       "exp_double_tap_like": false,
       "swipe_hide_player": false,
       "portrait_player_collapse_mode": 0,
-      "pause_on_player_collapse": true,
       "portrait_swipe_to_fullscreen": false
     },
     "danmaku": {

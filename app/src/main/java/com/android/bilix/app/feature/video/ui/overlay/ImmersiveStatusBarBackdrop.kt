@@ -182,18 +182,3 @@ private fun resolveAmbientFramePlacementInStrip(
         size = androidx.compose.ui.geometry.Size(videoBounds.width, videoBounds.height),
     )
 }
-
-/**
- * 竖屏页横屏视频 letterbox 上下黑边高度（各半）。
- * fillContainer 或无效尺寸时返回 0。
- */
-internal fun resolvePortraitLetterboxBarHeightPx(
-    containerHeightPx: Int,
-    viewportHeightPx: Int,
-    fillContainer: Boolean,
-): Int {
-    if (fillContainer || containerHeightPx <= 0 || viewportHeightPx <= 0) return 0
-    val leftover = (containerHeightPx - viewportHeightPx).coerceAtLeast(0)
-    if (leftover <= 1) return 0
-    return leftover / 2
-}

@@ -2,10 +2,7 @@ package com.android.bilix.app.feature.video.playback.loader
 
 import android.content.Context
 import android.net.NetworkCapabilities
-import com.android.bilix.app.core.player.audio.AudioOutputRouteMonitor
-import com.android.bilix.app.core.player.audio.resolveRouteAwareAudioQualityPreference
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.core.store.player.PiliPlayerMenuStore
 import com.android.bilix.app.core.store.player.PlayerSettingsStore
 import com.android.bilix.app.core.util.NetworkUtils
 import com.android.bilix.app.feature.video.playback.audio.resolveRequestedAudioQuality
@@ -18,7 +15,6 @@ internal data class PlaybackLoadPreferences(
     val storedQuality: Int,
     val autoHighestQuality: Boolean,
     val preferredAudioQuality: Int,
-    val routeAudioQuality: Int,
     val videoCodec: String,
     val secondVideoCodec: String,
     val clickToPlay: Boolean,
@@ -29,7 +25,6 @@ internal data class PlaybackLoadPreferences(
 
 internal suspend fun readPlaybackLoadPreferences(
     context: Context,
-    audioSessionId: Int,
 ): PlaybackLoadPreferences =
     withContext(Dispatchers.IO) {
         val dataSaverMode = SettingsManager.getDataSaverMode(context).first()
@@ -45,7 +40,6 @@ internal suspend fun readPlaybackLoadPreferences(
             ),
             autoHighestQuality = SettingsManager.getAutoHighestQualitySync(context),
             preferredAudioQuality = preferredAudioQuality,
-            routeAudioQuality = resolveAudioQualityForPlaybackLoad(context, preferredAudioQuality, audioSessionId),
             videoCodec = SettingsManager.getVideoCodecSync(context),
             secondVideoCodec = SettingsManager.getVideoSecondCodecSync(context),
             clickToPlay = SettingsManager.getClickToPlaySync(context),
@@ -54,16 +48,3 @@ internal suspend fun readPlaybackLoadPreferences(
             preferredPlaybackSpeed = SettingsManager.getPreferredPlaybackSpeedSync(context),
         )
     }
-
-internal suspend fun resolveAudioQualityForPlaybackLoad(
-    context: Context,
-    preferredAudioQuality: Int,
-    audioSessionId: Int,
-): Int {
-    if (!PiliPlayerMenuStore.bluetoothHeadphoneHiResPolicyEnabled(context).first()) return preferredAudioQuality
-    return resolveRouteAwareAudioQualityPreference(
-        requestedAudioQuality = preferredAudioQuality,
-        outputDevice = AudioOutputRouteMonitor.snapshot(context, audioSessionId),
-        headphoneHiResPolicyEnabled = true,
-    )
-}

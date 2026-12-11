@@ -81,7 +81,7 @@ class SettingsShareViewModelTest {
                 service = FakeSettingsShareService(
                     applyImportResult = Result.success(
                         SettingsShareApplyResult(
-                            appliedKeys = listOf("theme_mode_v2", "auto_play"),
+                            appliedKeys = listOf("theme_mode_v2", "click_to_play"),
                             skippedKeys = listOf("token")
                         )
                     )

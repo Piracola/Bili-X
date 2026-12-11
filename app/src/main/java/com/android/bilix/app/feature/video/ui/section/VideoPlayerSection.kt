@@ -130,7 +130,6 @@ import com.android.bilix.app.feature.video.ambient.AmbientPresentation
 import com.android.bilix.app.feature.video.ambient.AmbientFrameController
 import com.android.bilix.app.feature.video.ambient.LocalAmbientPresentation
 import com.android.bilix.app.feature.video.ambient.LocalAmbientController
-import com.android.bilix.app.feature.video.ambient.PlayerAmbientGlow
 import com.android.bilix.app.feature.video.ambient.BindPlayerAmbient
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -873,9 +872,6 @@ internal fun VideoPlayerSection(
         com.android.bilix.app.core.ui.LocalAppThemeConfig provides themeConfig,
     ) {
         Box(modifier = modifier) {
-            if (!state.isFullscreen && hostedAmbient == null) {
-                PlayerAmbientGlow(ambient, fullscreen = false, modifier = Modifier.matchParentSize())
-            }
             VideoPlayerSectionContent(
                 state = state, actions = actions, onCopyPlaybackReport = copyPlaybackReport,
             )
@@ -4064,8 +4060,6 @@ private fun VideoPlayerSectionContent(
             foreground = hostLifecycleStarted,
             excluded = isInPipMode || isPortraitFullscreen || isAudioOnly ||
                 MiniPlayerManager.getInstance(context).isMiniMode,
-            hdr = requiresHdrSurface,
-            anime4k = shouldUseAnime4kPipeline,
             transitioning = forceCoverDuringReturnAnimation || liveBackPreview ||
                 ambientFlipSettling,
             firstFrameReady = isFirstFrameRendered && hasStartedSmoothReveal,
@@ -4134,9 +4128,6 @@ private fun VideoPlayerSectionContent(
                             videoHeight = playerVideoSize.height,
                         )
                     }
-                }
-                if (isFullscreen && ambientPresentation != null) {
-                    PlayerAmbientGlow(ambientPresentation, fullscreen = true, modifier = Modifier.matchParentSize())
                 }
                 val fillMaxViewport = shouldUseFillMaxPlayerViewport(viewportAspectRatio)
                 val targetResizeMode = viewportAspectRatio.playerResizeMode

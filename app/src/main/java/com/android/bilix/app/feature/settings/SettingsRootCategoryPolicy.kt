@@ -151,7 +151,6 @@ internal fun resolveSettingsRootCategoryForSearchTarget(
 
     SettingsSearchTarget.PLUGINS,
     SettingsSearchTarget.GAMEPAD_CONTROL -> SettingsRootCategory.PLUGINS_EXTENSIONS
-    SettingsSearchTarget.NEARBY_HANDOFF -> SettingsRootCategory.PLAYBACK_QUALITY
 
     SettingsSearchTarget.DIAGNOSTICS,
     SettingsSearchTarget.EXPORT_LOGS,

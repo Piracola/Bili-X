@@ -126,33 +126,6 @@ internal fun clampBluetoothAvSyncOffsetMs(offsetMs: Int): Int =
 internal fun adjustVideoPresentationPositionUs(positionUs: Long, offsetMs: Int): Long =
     positionUs + clampBluetoothAvSyncOffsetMs(offsetMs) * 1_000L
 
-/**
- * 分设备音质路由策略：
- * - 开启后，连接蓝牙/有线耳机且当前为「自动」音质时优先尝试 Hi-Res 无损（无 Hi-Res 时由既有链路回落常规最高音质）；
- * - 切回扬声器外放且当前偏好为 Hi-Res / 杜比全景声时，自动回落「自动」常规音轨以节省流量。
- */
-internal fun resolveRouteAwareAudioQualityPreference(
-    requestedAudioQuality: Int,
-    outputDevice: AudioOutputDeviceInfo,
-    headphoneHiResPolicyEnabled: Boolean,
-    autoQualityId: Int = -1,
-    hiResQualityId: Int = 30251,
-    dolbyQualityIds: Set<Int> = setOf(30250, 30255),
-): Int {
-    if (!headphoneHiResPolicyEnabled || outputDevice.kind == AudioOutputRouteKind.UNKNOWN ||
-        outputDevice.kind == AudioOutputRouteKind.OTHER || outputDevice.isBluetoothSco
-    ) return requestedAudioQuality
-    return if (outputDevice.isHeadphoneLike) {
-        if (requestedAudioQuality == autoQualityId) hiResQualityId else requestedAudioQuality
-    } else {
-        if (requestedAudioQuality == hiResQualityId || requestedAudioQuality in dolbyQualityIds) {
-            autoQualityId
-        } else {
-            requestedAudioQuality
-        }
-    }
-}
-
 internal fun formatBluetoothAvSyncOffsetLabel(offsetMs: Int): String {
     val clamped = clampBluetoothAvSyncOffsetMs(offsetMs)
     return when {

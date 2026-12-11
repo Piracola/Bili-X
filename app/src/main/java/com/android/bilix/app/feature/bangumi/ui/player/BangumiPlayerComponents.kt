@@ -338,11 +338,6 @@ fun BangumiPlayerView(
         height = videoSizeState.second,
         foreground = hostLifecycleStarted,
         excluded = isFullscreen || features.isInPipMode || features.isAudioOnly,
-        hdr = com.android.bilix.app.feature.video.ui.section.requiresHdrSurfaceOutput(
-            currentQualityId = currentQuality,
-            colorTransfer = videoInputFormat?.colorInfo?.colorTransfer ?: 0,
-        ),
-        anime4k = shouldUseAnime4kPipeline,
         transitioning = false,
         firstFrameReady = firstFrameReady,
         statusBar = immersiveStatusBarBackdropEnabled && !isFullscreen,

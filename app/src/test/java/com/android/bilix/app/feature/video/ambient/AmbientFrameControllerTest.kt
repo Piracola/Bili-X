@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AmbientFrameControllerTest {
-    private val policy = AmbientRunPolicy(true, true, true, false, 0)
+    private val policy = AmbientRunPolicy(true, true, false, 0)
 
     @Test fun cancelledPlatformRequestMustCompleteBeforeNextSessionCanCapture() = runTest {
         val complete = CompletableDeferred<Unit>()

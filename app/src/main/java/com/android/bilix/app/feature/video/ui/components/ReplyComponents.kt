@@ -43,7 +43,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,7 +50,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.android.bilix.app.core.ui.components.appCombinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1532,12 +1530,6 @@ fun ReplyItemView(
     // Thread detail reuses this row in every material; defaults keep native main-list behavior.
     containerColor: Color = Color.Unspecified,
     onConversationClick: (() -> Unit)? = null,
-    // A thread root shares its lazy item with the section header; its avatar must stop above it.
-    boundAvatarToItem: Boolean = false,
-    // Independent opt-in for comment lists, in every material style.
-    // Null preserves the native MD3/Miuix layout and all other comment callers.
-    avatarListState: LazyListState? = null,
-    avatarItemKey: Any = item.rpid,
     enableAiFeedback: Boolean = false,
     onAvatarClick: (String) -> Unit
 ) {
@@ -1564,7 +1556,6 @@ fun ReplyItemView(
         hideSubPreview = hideSubPreview,
         lightweightMode = lightweightMode
     )
-    val previewLikesEnabled = com.android.bilix.app.core.ui.LocalSubReplyPreviewLikesEnabled.current
     val preview = rememberReplyPreviewState(item = item, enabled = showSubPreview, upMid = upMid)
     val previewReactions = com.android.bilix.app.feature.video.viewmodel.LocalReplyPreviewReactions.current
     val reaction = previewReactions?.reaction(item, preview.account)
@@ -1918,24 +1909,11 @@ fun ReplyItemView(
         )
     }
 
-    val avatarContentHeightPx = if (boundAvatarToItem && avatarListState != null) {
-        remember(item.rpid) { mutableIntStateOf(0) }
-    } else null
-
     Box(
         modifier = modifier
             .then(preview.visibilityModifier)
             .fillMaxWidth()
-            .then(
-                if (avatarContentHeightPx != null) {
-                    Modifier.onSizeChanged { avatarContentHeightPx.intValue = it.height }
-                } else Modifier
-            )
-            .commentAvatarRowBackground(
-                color = if (containerColor == Color.Unspecified) appearance.panelColor else containerColor,
-                pushEnabled = avatarListState != null,
-                gutterWidth = layoutPolicy.horizontalPaddingDp.dp + NAGRAM_CHAT_AVATAR_SIZE_DP.dp,
-            )
+            .background(if (containerColor == Color.Unspecified) appearance.panelColor else containerColor)
             .then(
                 if (glassActionsAvailable) Modifier
                     .onGloballyPositioned { actionCoordinates[0] = it }
@@ -2004,21 +1982,11 @@ fun ReplyItemView(
                     end = layoutPolicy.horizontalPaddingDp.dp
                 )
         ) {
-            // Avatar push owns avatar placement only. Keep author metadata, badges and
-            // the trailing decoration in the same header slots as the native comment row.
             val headerEndPadding = resolveReplyItemHeaderEndPaddingDp(
                 hasBiliPaiDecoration = biliPaiDecoration != null,
                 policy = layoutPolicy,
             ).dp
-            // Avatar push geometry is explicitly opt-in in every material style.
-            // Disabled retains native avatar dimensions and narrow-window defaults.
-            val pushAvatar = avatarListState != null
-            val avatarSize = if (pushAvatar) NAGRAM_CHAT_AVATAR_SIZE_DP.dp else layoutPolicy.avatarSizeDp.dp
-            val startPadding = if (pushAvatar) {
-                avatarSize + layoutPolicy.avatarContentSpacingDp.dp
-            } else {
-                resolveReplyItemContentStartPaddingDp(maxWidth, layoutPolicy).dp
-            }
+            val startPadding = resolveReplyItemContentStartPaddingDp(maxWidth, layoutPolicy).dp
             Column(modifier = Modifier.fillMaxWidth()) {
                 // User Info Header
                 Row(
@@ -2026,17 +1994,13 @@ fun ReplyItemView(
                         .padding(end = headerEndPadding)
                         .then(authorHeader.modifier),
                 ) {
-                    if (pushAvatar) {
-                        Spacer(modifier = Modifier.size(avatarSize))
-                    } else {
-                        ReplyMemberAvatar(
-                            member = item.member,
-                            placeholderColor = appearance.placeholderColor,
-                            lightweightMode = lightweightMode,
-                            modifier = Modifier.size(layoutPolicy.avatarSizeDp.dp),
-                            onClick = authorHeader.onClick,
-                        )
-                    }
+                    ReplyMemberAvatar(
+                        member = item.member,
+                        placeholderColor = appearance.placeholderColor,
+                        lightweightMode = lightweightMode,
+                        modifier = Modifier.size(layoutPolicy.avatarSizeDp.dp),
+                        onClick = authorHeader.onClick,
+                    )
 
                     Spacer(modifier = Modifier.width(layoutPolicy.avatarContentSpacingDp.dp))
 
@@ -2487,8 +2451,8 @@ fun ReplyItemView(
                                             previewReactions?.react(subReply, preview.account, true, reactionError)
                                         }
                                     }
-                                    val likeSuffix = remember(previewLikesEnabled, subLiked, subLikeCount, likeListener) {
-                                        if (!previewLikesEnabled) null else buildAnnotatedString {
+                                    val likeSuffix = remember(subLiked, subLikeCount, likeListener) {
+                                        buildAnnotatedString {
                                             append("\u00a0")
                                             withLink(LinkAnnotation.Clickable(
                                                 tag = "preview_like_${subReply.rpid}",
@@ -2501,15 +2465,13 @@ fun ReplyItemView(
                                             }
                                         }
                                     }
-                                    val likeInlineContent = if (previewLikesEnabled) {
-                                        mapOf(COMMENT_INLINE_PREVIEW_LIKE_ID to rememberInlinePreviewLikeContent(
-                                            liked = subLiked,
-                                            count = subLikeCount,
-                                            tint = previewLikeColor,
-                                            dividerColor = appearance.dividerColor,
-                                            fontSize = VideoCommentTypographyTokens.subReply,
-                                        ))
-                                    } else emptyMap()
+                                    val likeInlineContent = mapOf(COMMENT_INLINE_PREVIEW_LIKE_ID to rememberInlinePreviewLikeContent(
+                                        liked = subLiked,
+                                        count = subLikeCount,
+                                        tint = previewLikeColor,
+                                        dividerColor = appearance.dividerColor,
+                                        fontSize = VideoCommentTypographyTokens.subReply,
+                                    ))
 
                                     Box(
                                         modifier = Modifier
@@ -2589,22 +2551,6 @@ fun ReplyItemView(
                     }
                 }
             }
-            if (pushAvatar && avatarListState != null) {
-                PushingReplyMemberAvatar(
-                    member = item.member,
-                    placeholderColor = appearance.placeholderColor,
-                    lightweightMode = lightweightMode,
-                    listState = avatarListState,
-                    itemKey = avatarItemKey,
-                    contentHeightPxProvider = if (avatarContentHeightPx == null) null else {
-                        { avatarContentHeightPx.intValue }
-                    },
-                    allowNeighborContact = !boundAvatarToItem,
-                    modifier = Modifier.size(avatarSize),
-                    onClickAtHeader = authorHeader.onClick,
-                    onClick = openAuthor,
-                )
-            }
         }
 
         if (biliPaiDecoration != null) {
@@ -2637,10 +2583,7 @@ fun ReplyItemView(
 
         AppHorizontalDivider(
             modifier = Modifier.padding(
-                start = if (avatarListState != null) {
-                    layoutPolicy.horizontalPaddingDp.dp + NAGRAM_CHAT_AVATAR_SIZE_DP.dp +
-                        layoutPolicy.avatarContentSpacingDp.dp
-                } else layoutPolicy.dividerStartPaddingDp.dp
+                start = layoutPolicy.dividerStartPaddingDp.dp
             ),
             thickness = 0.5.dp,
             color = appearance.dividerColor.copy(alpha = 0.25f)

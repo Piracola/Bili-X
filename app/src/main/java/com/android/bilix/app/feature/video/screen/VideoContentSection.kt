@@ -1718,7 +1718,6 @@ internal fun VideoCommentTab(
     scrollingHeader: (@Composable () -> Unit)? = null,
 ) {
     val commentAppearance = rememberVideoCommentAppearance()
-    val avatarPushEnabled = com.android.bilix.app.feature.video.ui.components.rememberCommentAvatarPushEnabled()
     // 首屏骨架按视口高度铺够槽位：少铺会让列表在数据到达时被撑长、整体跳一下。
     val commentSkeletonSlotCount = resolveVideoCommentSkeletonSlotCount(
         LocalConfiguration.current.screenHeightDp
@@ -1912,7 +1911,6 @@ internal fun VideoCommentTab(
                             isPinned = menuBindings.isPinned,
                             upMid = upMid,
                             emoteMap = emoteMap,
-                            avatarListState = listState.takeIf { avatarPushEnabled },
                             lightweightMode = lightweightCommentRendering,
                             showIdentityDecorations = showIdentityDecorations,
                             onClick = {},

@@ -36,6 +36,7 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import com.android.bilix.app.data.model.response.VideoItem
 import com.android.bilix.app.data.repository.VideoRepository
 import com.android.bilix.app.feature.common.resolveIndexedVideoLazyKey
+import com.android.bilix.app.feature.home.rememberHomeCardAnimationEnabled
 import com.android.bilix.app.feature.home.components.cards.ElegantVideoCard
 import com.android.bilix.app.feature.home.components.cards.StoryVideoCard
 import com.android.bilix.app.feature.home.resolveHomeFeedCardLayout
@@ -217,9 +218,10 @@ fun CategoryScreen(
             widthSizeClass = windowSizeClass.widthSizeClass
         )
     }
+    val cardAnimationEnabled = rememberHomeCardAnimationEnabled()
     val cardMotionTier = resolveEffectiveMotionTier(
         baseTier = deviceUiProfile.motionTier,
-        animationEnabled = homeSettings.cardAnimationEnabled
+        animationEnabled = cardAnimationEnabled
     )
     val contentWidth = if (windowSizeClass.isExpandedScreen) {
         minOf(windowSizeClass.widthDp, 1000.dp)
@@ -343,7 +345,7 @@ fun CategoryScreen(
                                         video = video,
                                         modifier = cardModifier,
                                         index = index,  //  动画索引
-                                        animationEnabled = homeSettings.cardAnimationEnabled,
+                                        animationEnabled = cardAnimationEnabled,
                                         motionTier = cardMotionTier,
                                         transitionEnabled = homeSettings.cardTransitionEnabled,
                                         coverAspectRatio = cardLayout.coverAspectRatio,
@@ -363,7 +365,7 @@ fun CategoryScreen(
                                         video = video,
                                         modifier = cardModifier,
                                         index = index,
-                                        animationEnabled = homeSettings.cardAnimationEnabled,
+                                        animationEnabled = cardAnimationEnabled,
                                         motionTier = cardMotionTier,
                                         transitionEnabled = homeSettings.cardTransitionEnabled,
                                         coverAspectRatio = cardLayout.coverAspectRatio,

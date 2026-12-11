@@ -17,7 +17,6 @@ import com.android.bilix.app.core.ui.icons.outlined.Bolt
 import com.android.bilix.app.core.ui.icons.outlined.DarkMode
 import com.android.bilix.app.core.ui.icons.outlined.Headphones
 import com.android.bilix.app.core.ui.icons.outlined.Lightbulb
-import com.android.bilix.app.core.ui.icons.outlined.Movie
 import com.android.bilix.app.core.ui.icons.outlined.Palette
 import com.android.bilix.app.core.ui.icons.outlined.Restore
 import com.android.bilix.app.core.ui.icons.outlined.Tune
@@ -67,7 +66,6 @@ private fun AppearanceSceneRecipe.semanticIcon(): ImageVector = when (this) {
 }
 
 private fun PlaybackSceneRecipe.semanticIcon(): ImageVector = when (this) {
-    PlaybackSceneRecipe.BINGE_IMMERSIVE -> Icons.Outlined.Movie
     PlaybackSceneRecipe.LATE_NIGHT_PODCAST -> Icons.Outlined.Headphones
     PlaybackSceneRecipe.SPEED_RUNNER -> Icons.Outlined.Bolt
 }
@@ -198,8 +196,6 @@ internal fun PlaybackSceneRecipesSection(
 
     val scope = rememberCoroutineScope()
     val haptics = rememberAppHapticFeedback(AppHapticScene.CONTROLS)
-    val autoPlayEnabled by remember(context) { SettingsManager.getAutoPlay(context) }
-        .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.getAutoPlaySync(context) })
     val bgPlayEnabled by remember(context) { SettingsManager.getBackgroundPlaybackEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.getBackgroundPlaybackEnabledSync(context) })
     val loudnessEnabled by remember(context) { SettingsManager.getLoudnessNormalizationEnabled(context) }
@@ -213,7 +209,6 @@ internal fun PlaybackSceneRecipesSection(
     val twoFingerVerticalSpeedEnabled by remember(context) { SettingsManager.getTwoFingerVerticalSpeedEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val customizedItems = remember(
-        autoPlayEnabled,
         bgPlayEnabled,
         loudnessEnabled,
         sleepFadeEnabled,
@@ -222,7 +217,6 @@ internal fun PlaybackSceneRecipesSection(
         twoFingerVerticalSpeedEnabled,
     ) {
         collectCustomizedPlaybackSettings(
-            autoPlayEnabled = autoPlayEnabled,
             bgPlayEnabled = bgPlayEnabled,
             loudnessEnabled = loudnessEnabled,
             sleepFadeEnabled = sleepFadeEnabled,
@@ -261,10 +255,6 @@ internal fun PlaybackSceneRecipesSection(
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         scope.launch {
                             when (recipe) {
-                                PlaybackSceneRecipe.BINGE_IMMERSIVE -> {
-                                    SettingsManager.setAutoPlay(context, true)
-                                    SettingsManager.setVideoAmbientEnabled(context, true)
-                                }
                                 PlaybackSceneRecipe.LATE_NIGHT_PODCAST -> {
                                     SettingsManager.setStopPlaybackOnExit(context, false)
                                     SettingsManager.setBackgroundPlaybackEnabled(context, true)
@@ -273,7 +263,6 @@ internal fun PlaybackSceneRecipesSection(
                                     SettingsManager.setSleepTimerFadeDurationSec(context, 20)
                                 }
                                 PlaybackSceneRecipe.SPEED_RUNNER -> {
-                                    SettingsManager.setAutoPlay(context, true)
                                     SettingsManager.setLongPressSpeedLockEnabled(context, true)
                                     SettingsManager.setTwoFingerVerticalSpeedEnabled(context, true)
                                 }
@@ -290,11 +279,10 @@ internal fun PlaybackSceneRecipesSection(
             SceneRecipeCard(
                 icon = Icons.Outlined.Restore,
                 title = "恢复默认播放",
-                subtitle = "还原环境光与手势默认值",
+                subtitle = "还原播放与手势默认值",
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     scope.launch {
-                        SettingsManager.setVideoAmbientEnabled(context, false)
                         SettingsManager.setLoudnessNormalizationEnabled(context, false)
                         SettingsManager.setLongPressSpeedLockEnabled(context, false)
                         SettingsManager.setTwoFingerVerticalSpeedEnabled(context, false)

@@ -22,7 +22,6 @@ import com.android.bilix.app.core.ui.components.*
 
 private val SETTINGS_SEARCH_QUICK_TOPICS = listOf(
     "液态玻璃",
-    "动态环境光",
     "响度均衡",
     "长按锁倍速",
     "应用图标",

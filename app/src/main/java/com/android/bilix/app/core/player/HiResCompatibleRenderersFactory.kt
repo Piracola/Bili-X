@@ -1,7 +1,6 @@
 package com.android.bilix.app.core.player
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Handler
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
@@ -17,7 +16,6 @@ import androidx.media3.exoplayer.video.VideoRendererEventListener
 import com.android.bilix.app.core.player.audio.AudioOutputDeviceInfo
 import com.android.bilix.app.core.player.audio.RoutedAudioOutputProvider
 import com.android.bilix.app.core.player.audio.adjustVideoPresentationPositionUs
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 为部分系统 FLAC 解码器预留更大的输入缓冲区，并叠加路由同步与音频后处理链路。
@@ -115,24 +113,13 @@ internal open class HiResCompatibleRenderersFactory(
         eventListener: AudioRendererEventListener,
         out: ArrayList<Renderer>
     ) {
-        // 普通视频、竖屏连播、番剧和迷你条复用同一入口；关闭律动只做原样转发，
-        // 不修改各播放器原有处理器和格式支持，PCM 会话内切换开关无需重建播放器。
-        // 音频缓冲热路径禁止每次拿 SharedPreferences 锁，改为进程内 @Volatile 镜像 + 变更监听同步。
-        ensureAudioSpectrumCacheBound(context.applicationContext)
-        val waveformAudioSink = com.android.bilix.app.core.player.waveform.WaveformAudioSink(
-            delegate = audioSink,
-            enabled = {
-                cachedAudioSpectrumEnabled &&
-                    com.android.bilix.app.core.player.waveform.AudioWaveformSource.isAnalysisRequested()
-            },
-        )
         val firstAudioRendererIndex = out.size
         super.buildAudioRenderers(
             context,
             extensionRendererMode,
             mediaCodecSelector,
             enableDecoderFallback,
-            waveformAudioSink,
+            audioSink,
             eventHandler,
             eventListener,
             out
@@ -142,7 +129,7 @@ internal open class HiResCompatibleRenderersFactory(
             codecAdapterFactory = codecAdapterFactory,
             mediaCodecSelector = mediaCodecSelector,
             enableDecoderFallback = enableDecoderFallback,
-            audioSink = waveformAudioSink,
+            audioSink = audioSink,
             eventHandler = eventHandler,
             eventListener = eventListener,
             firstAudioRendererIndex = firstAudioRendererIndex,
@@ -151,33 +138,11 @@ internal open class HiResCompatibleRenderersFactory(
     }
 
     internal companion object {
-        private const val MINI_PLAYER_PREFS = "mini_player"
-        private const val KEY_AUDIO_SPECTRUM_ENABLED = "audio_spectrum_enabled"
-
-        @Volatile
-        private var cachedAudioSpectrumEnabled: Boolean = false
         @Volatile
         private var cachedAudioSyncOffsets: Map<String, Int> = emptyMap()
-        private val spectrumListenerRegistered = AtomicBoolean(false)
-
 
         fun updateAudioSyncOffsets(offsets: Map<String, Int>) {
             cachedAudioSyncOffsets = offsets
-        }
-
-        // Strong reference required because Android SharedPreferences stores listeners weakly.
-        private val spectrumPreferenceListener =
-            SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
-                if (key == null || key == KEY_AUDIO_SPECTRUM_ENABLED) {
-                    cachedAudioSpectrumEnabled = prefs.getBoolean(KEY_AUDIO_SPECTRUM_ENABLED, false)
-                }
-            }
-
-        private fun ensureAudioSpectrumCacheBound(appContext: Context) {
-            if (!spectrumListenerRegistered.compareAndSet(false, true)) return
-            val prefs = appContext.getSharedPreferences(MINI_PLAYER_PREFS, Context.MODE_PRIVATE)
-            cachedAudioSpectrumEnabled = prefs.getBoolean(KEY_AUDIO_SPECTRUM_ENABLED, false)
-            prefs.registerOnSharedPreferenceChangeListener(spectrumPreferenceListener)
         }
     }
 }

@@ -16,7 +16,6 @@ internal class PlaybackCoordinator(
 
     fun resolvePlaybackEnded(
         behavior: PlaybackCompletionBehavior,
-        autoPlayEnabled: Boolean,
         isExternalPlaylist: Boolean,
         externalPlaylistAutoContinueEnabled: Boolean,
         hasNextPage: Boolean,
@@ -24,7 +23,6 @@ internal class PlaybackCoordinator(
     ): PlaybackEndAction {
         val action = resolvePlaybackEndAction(
             behavior = behavior,
-            autoPlayEnabled = autoPlayEnabled,
             isExternalPlaylist = isExternalPlaylist,
             externalPlaylistAutoContinueEnabled = externalPlaylistAutoContinueEnabled,
             hasNextPage = hasNextPage,

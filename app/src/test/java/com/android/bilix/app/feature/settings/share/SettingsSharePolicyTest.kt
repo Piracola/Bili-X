@@ -21,7 +21,7 @@ class SettingsSharePolicyTest {
                 "app_language_v1" to JsonPrimitive(3),
                 "theme_mode_v2" to JsonPrimitive(2),
                 "dark_theme_style_v1" to JsonPrimitive(1),
-                "auto_play" to JsonPrimitive(true),
+                "click_to_play" to JsonPrimitive(true),
                 "download_path" to JsonPrimitive("/storage/emulated/0/Download/BiliX")
             ),
             definitions = listOf(
@@ -46,7 +46,7 @@ class SettingsSharePolicyTest {
                     section = SettingsShareSection.APPEARANCE
                 ),
                 SettingsShareEntryDefinition(
-                    storageKey = "auto_play",
+                    storageKey = "click_to_play",
                     section = SettingsShareSection.PLAYBACK
                 )
             )
@@ -61,7 +61,7 @@ class SettingsSharePolicyTest {
         assertEquals(JsonPrimitive(3), profile.sections.appearance["app_language_v1"])
         assertEquals(JsonPrimitive(2), profile.sections.appearance["theme_mode_v2"])
         assertEquals(JsonPrimitive(1), profile.sections.appearance["dark_theme_style_v1"])
-        assertEquals(JsonPrimitive(true), profile.sections.playback["auto_play"])
+        assertEquals(JsonPrimitive(true), profile.sections.playback["click_to_play"])
         assertFalse(profile.sections.appearance.containsKey("download_path"))
         assertTrue(profile.sections.gesture.isEmpty())
     }
@@ -123,7 +123,7 @@ class SettingsSharePolicyTest {
                 "liquid_glass_progress" to JsonPrimitive(0.5f),
                 "theme_mode" to JsonPrimitive(2),
             ),
-            playback = mapOf("auto_play" to JsonPrimitive(true)),
+            playback = mapOf("click_to_play" to JsonPrimitive(true)),
             navigation = mapOf("bottom_glass" to JsonPrimitive(true)),
         )
 
@@ -207,7 +207,7 @@ class SettingsSharePolicyTest {
                 sections = SettingsShareSections(
                     // 故意把播放键放进外观分区、导航键放进播放分区：预览按定义表归类，不看包内摆放位置。
                     appearance = mapOf(
-                        "auto_play" to JsonPrimitive(true),
+                        "click_to_play" to JsonPrimitive(true),
                         "z_unknown" to JsonPrimitive(1)
                     ),
                     playback = mapOf(
@@ -227,7 +227,7 @@ class SettingsSharePolicyTest {
                     section = SettingsShareSection.NAVIGATION
                 ),
                 SettingsShareEntryDefinition(
-                    storageKey = "auto_play",
+                    storageKey = "click_to_play",
                     section = SettingsShareSection.PLAYBACK
                 ),
                 SettingsShareEntryDefinition(
