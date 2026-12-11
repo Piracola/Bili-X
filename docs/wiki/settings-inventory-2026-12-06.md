@@ -1097,7 +1097,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | 大图预览质量 | `content_preview_image_quality` | 0（原图） | ContentDisplayPreferences.kt:27 | ContentDisplayPreferencesUi.kt:92 单选；同上拦截器 | 上游带来 | 可选保留 | 仅影响打开大图时的质量 |
 | 深色主题图片压暗 | `content_dark_image_dim_percent` | 0 | ContentDisplayPreferences.kt:28 | ContentDisplayPreferencesUi.kt:103 单选；A/core/ui/components/ContentDisplayLocals.kt:20 读取 | 上游带来 | 可选保留 | 深色观感 |
 | 滚动反馈手感（标准/稳重/灵动） | `scroll_feedback_preset` | STANDARD(0) | ContentDisplayPreferences.kt:29 | ContentDisplayPreferencesUi.kt:162 单选；A/MainActivity.kt:1439 读取 | 上游带来 | 可选保留 | 手感 |
-| 记住播放器临时调整 | `remember_player_adjustments` | true | ContentDisplayPreferences.kt:30 | ContentDisplayPreferencesUi.kt:214 开关；SettingsManager.kt:3666、9756 读取 | 上游带来 | 可选保留 | 倍速/比例/后台播放是否跨视频保留 |
+| 记住播放器临时调整 | `remember_player_adjustments` | true | ContentDisplayPreferences.kt:30 | ContentDisplayPreferencesUi.kt:214 开关；SettingsManager.kt:3666、9756 读取；写入门控 SettingsManager.kt:3302（setLastPlaybackSpeed）、:8773（savePlayerFullscreenAspectRatio） | 上游带来 | 可选保留 | 倍速/比例/后台播放是否跨视频保留 |
 | 播放器旋转灵敏度 | `player_rotation_sensitivity` | 0 | ContentDisplayPreferences.kt:31 | ContentDisplayPreferencesUi.kt:235 单选；A/feature/bangumi/BangumiPlayerScreen.kt:302 读取 | 上游带来 | 可选保留 | 手势灵敏度 |
 | 播放器控件自动隐藏时长 | `player_controls_timeout_seconds` | 0 | ContentDisplayPreferences.kt:32 | ContentDisplayPreferencesUi.kt:179 单选；MainActivity.kt:1433 读取 | 上游带来 | 可选保留 | 覆盖视频、番剧、直播、小窗 |
 | 发布后检查动态可见性 | `dynamic_auto_visibility_check` | false | ContentDisplayPreferences.kt:33 | ContentDisplayPreferencesUi.kt:197 开关；A/feature/dynamic/visibility/DynamicVisibilityCheck.kt:78 读取 | 上游带来 | 可选保留 | 发布 5 秒后检查游客可见性 |
