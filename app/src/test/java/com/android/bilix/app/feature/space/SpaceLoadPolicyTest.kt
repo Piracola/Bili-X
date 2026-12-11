@@ -24,6 +24,7 @@ import com.android.bilix.app.data.model.response.VideoSortOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -828,11 +829,33 @@ class SpaceLoadPolicyTest {
     }
 
     @Test
+    fun `resolveSpaceInitialSeedFromAggregate needs both a name and a face`() {
+        // 身份守卫：name 与 face 必须同时有，只缺一个就建不出种子。
+        assertNull(
+            resolveSpaceInitialSeedFromAggregate(
+                data = SpaceAggregateData(card = SpaceAggregateCard(mid = "42", name = "UP"))
+            )
+        )
+        assertNull(
+            resolveSpaceInitialSeedFromAggregate(
+                data = SpaceAggregateData(card = SpaceAggregateCard(mid = "42", name = "", face = "face"))
+            )
+        )
+        assertNotNull(
+            resolveSpaceInitialSeedFromAggregate(
+                data = SpaceAggregateData(card = SpaceAggregateCard(mid = "42", name = "UP", face = "face"))
+            )
+        )
+    }
+
+    @Test
     fun `resolveSpaceInitialSeedFromAggregate keeps PiliPlus space tag contract`() {
         val seed = resolveSpaceInitialSeedFromAggregate(
             data = SpaceAggregateData(
                 card = SpaceAggregateCard(
                     mid = "42",
+                    name = "UP",
+                    face = "face",
                     spaceTag = listOf(
                         SpaceTagItem(type = "location", title = "IP属地：广东"),
                         SpaceTagItem(type = "real_name", title = "已实名认证"),
@@ -1055,7 +1078,7 @@ class SpaceLoadPolicyTest {
     fun `resolveSpaceInitialSeedFromAggregate detects cheese tab in tab2`() {
         val seed = resolveSpaceInitialSeedFromAggregate(
             data = SpaceAggregateData(
-                card = SpaceAggregateCard(mid = "123", name = "Teacher"),
+                card = SpaceAggregateCard(mid = "123", name = "Teacher", face = "face"),
                 tab2 = listOf(
                     SpaceAggregateTab(title = "主页", param = "home"),
                     SpaceAggregateTab(title = "课堂", param = "cheese")

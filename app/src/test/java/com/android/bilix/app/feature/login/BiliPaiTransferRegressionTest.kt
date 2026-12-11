@@ -5,6 +5,7 @@ import android.content.Context
 import com.android.bilix.app.plugin.sdk.PluginCapability
 import com.android.bilix.app.core.plugin.js.BiliPaiJsPluginManifest
 import com.android.bilix.app.core.plugin.json.JsonPluginManager
+import com.android.bilix.app.testutil.JsonPluginManagerSingletonReset
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import java.security.KeyPairGenerator
@@ -115,6 +116,7 @@ class BiliPaiTransferRegressionTest {
     @Test
     fun jsonRuleImport_updatesLiveRulesAndCachedPreferences_preservingOtherRules() = runTest {
         val context = RuntimeEnvironment.getApplication() as Context
+        JsonPluginManagerSingletonReset.clearInitialized()
         JsonPluginManager.initialize(context)
         val prefs = context.getSharedPreferences("json_plugins", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("enabled_existing", false).commit()
@@ -171,7 +173,12 @@ class BiliPaiTransferRegressionTest {
         )
         val envelope = BiliPaiTransferCrypto.encryptPayload(sender, "sender", request, payload)
         val encodedQrs = BiliPaiTransferCodec.encodeEnvelopeQrs(envelope)
-        assertTrue("Expected GZIP compression to keep chunk count compact, got ${encodedQrs.size}", encodedQrs.size <= 8)
+        // 760 字符/片（a9482b44e 下调以提升扫码识别率）下，350 键压缩后仍是十几片以内；硬上限 128 片。
+        // 压缩若失效会到四十多片（信封与分片各做一次 base64，实算约 47 片），这条阈值能拦住。
+        assertTrue("Expected GZIP compression to keep chunk count compact, got ${encodedQrs.size}", encodedQrs.size <= 12)
+        // 同时守住分片密度本身：本载荷不会触发 1500 字符的升密分支。
+        val maxChunkData = encodedQrs.maxOf { it.substringAfter("&d=").length }
+        assertTrue("Expected 760-char chunk density, got $maxChunkData", maxChunkData <= 760)
         val decrypted = BiliPaiTransferCrypto.decryptPayload(receiver.private, request, envelope)
         assertEquals(payload, decrypted)
     }

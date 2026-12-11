@@ -18,7 +18,12 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], manifest = Config.NONE, application = Application::class)
+@Config(
+    sdk = [35],
+    manifest = Config.NONE,
+    application = Application::class,
+    shadows = [ShadowOsRename::class],
+)
 class LocalSponsorCommunityBackupTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val bvid = "BV1Z4k6zNEY1"

@@ -174,10 +174,24 @@ class ArticleContentBlockParserTest {
                     width = 640,
                     height = 480
                 ),
-                ArticleContentBlock.Paragraph(text = "第二段文字")
+                ArticleContentBlock.Paragraph(
+                    text = "第二段文字",
+                    spans = listOf(ArticleTextSpan(text = "第二段", bold = true), ArticleTextSpan(text = "文字"))
+                )
             ),
             blocks
         )
+    }
+
+    @Test
+    fun `plain html paragraphs decode text entities`() {
+        val blocks = parseArticleContentBlocks(
+            structuredParagraphs = emptyList(),
+            htmlContent = "<p>他说&quot;你好&quot;，标签 &lt;b&gt; 不生效</p>"
+        )
+        val paragraph = blocks.filterIsInstance<ArticleContentBlock.Paragraph>().single()
+        assertEquals("他说\"你好\"，标签 <b> 不生效", paragraph.text)
+        assertEquals(emptyList<ArticleTextSpan>(), paragraph.spans)
     }
 
     @Test

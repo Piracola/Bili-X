@@ -66,6 +66,14 @@ data class ArticleTextSpan(
     val link: String? = null,
 )
 
+/** 全部片段都没有行内样式时不必产出 span，展示侧回落到纯文本即可。 */
+private fun List<ArticleTextSpan>.styledOnlyIfAny(): List<ArticleTextSpan> =
+    if (any { it.fontSizeSp != null || it.colorArgb != null || it.bold || it.italic || it.strikethrough || it.link != null }) {
+        this
+    } else {
+        emptyList()
+    }
+
 private const val ARTICLE_HEADING_FONT_SIZE = 22
 
 internal fun parseArticleContentBlocks(
@@ -271,7 +279,7 @@ private fun extractInlineRich(element: JsonElement?): InlineRichText {
     }
     val text = plain.toString().trim()
     if (text.isBlank()) return emptyInlineRich
-    return InlineRichText(text, spans)
+    return InlineRichText(text, spans.styledOnlyIfAny())
 }
 
 /** "#RRGGBB" / "#AARRGGBB" / rgb(r,g,b) → ARGB Long。 */
@@ -576,7 +584,7 @@ internal fun parseHtmlSpans(raw: String): List<ArticleTextSpan> {
         }
     }
     flush()
-    return spans
+    return spans.styledOnlyIfAny()
 }
 
 /** 关闭标签时只回退到引入对应样式的层级，容忍未闭合标签的混排。 */
@@ -755,14 +763,11 @@ private fun extractHtmlAttribute(tag: String, name: String): String? {
 }
 
 private fun cleanupHtmlText(raw: String): String {
-    return raw
-        .replace(Regex("""(?is)<br\s*/?>"""), "\n")
-        .replace(Regex("""(?is)<[^>]+>"""), "")
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .trim()
+    return decodeHtmlEntities(
+        raw
+            .replace(Regex("""(?is)<br\s*/?>"""), "\n")
+            .replace(Regex("""(?is)<[^>]+>"""), "")
+    ).trim()
 }
 
 private fun normalizeImageUrl(rawUrl: String): String {

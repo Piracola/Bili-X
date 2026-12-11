@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.core.filter.ContentFilterDispatcher
 import com.android.bilix.app.core.filter.contentFiltered
 import com.android.bilix.app.core.store.ContentFilterSnapshot
 import com.android.bilix.app.core.store.TokenManager
@@ -10,6 +11,7 @@ import com.android.bilix.app.data.repository.RepeatedReplyDetector
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.plus
 
 internal class ReplyListProjection(private val foldDetectedReplies: Boolean = false) {
     private val detector = AiReplyDetector()
@@ -70,7 +72,7 @@ internal class ReplyListProjection(private val foldDetectedReplies: Boolean = fa
 
 internal fun StateFlow<CommentUiState>.filteredComments(scope: CoroutineScope): StateFlow<CommentUiState> {
     val replies = ReplyListProjection(foldDetectedReplies = true)
-    return contentFiltered(scope) { state, rules ->
+    return contentFiltered(scope + ContentFilterDispatcher.projection) { state, rules ->
         val content = replies.project(ReplyListProjection.Content(state.replies), rules, state.upMid, state.currentMid)
         state.copy(replies = content.items.toImmutableList())
     }
@@ -78,7 +80,7 @@ internal fun StateFlow<CommentUiState>.filteredComments(scope: CoroutineScope): 
 
 internal fun StateFlow<SubReplyUiState>.filteredSubReplies(scope: CoroutineScope): StateFlow<SubReplyUiState> {
     val replies = ReplyListProjection(foldDetectedReplies = true)
-    return contentFiltered(scope) { state, rules ->
+    return contentFiltered(scope + ContentFilterDispatcher.projection) { state, rules ->
         val content = replies.project(
             ReplyListProjection.Content(state.items, state.baseItems, state.rootReply, state.conversationAnchor),
             rules,

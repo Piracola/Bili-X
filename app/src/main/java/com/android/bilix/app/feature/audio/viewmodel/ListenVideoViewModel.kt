@@ -20,6 +20,7 @@ import com.android.bilix.app.feature.audio.library.mapListenVideoArtists
 import com.android.bilix.app.feature.audio.library.mapListenVideoPlaylists
 import com.android.bilix.app.feature.audio.library.toListenVideoTrackOrNull
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -28,6 +29,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+
+/**
+ * 索引快照在计算调度器上构建。单测换成测试调度器后时序确定，
+ * 不会出现收尾时构建协程还挂在后台线程、等 resetMain 之后才往主线程派发。
+ */
+internal object ListenVideoComputeDispatcher {
+    var dispatcher: CoroutineDispatcher = Dispatchers.Default
+}
 
 @androidx.compose.runtime.Immutable
 internal data class ListenVideoUiState(
@@ -315,7 +324,7 @@ internal class ListenVideoViewModel(
                     }
                 },
                 onResourcesIndexed = { resources ->
-                    val snapshot = withContext(Dispatchers.Default) {
+                    val snapshot = withContext(ListenVideoComputeDispatcher.dispatcher) {
                         val allResources = (previousResources + resources).distinctBy(FavoriteData::listenVideoIndexKey)
                         Triple(
                             allResources,
@@ -330,7 +339,7 @@ internal class ListenVideoViewModel(
                 },
             )
             if (!accountRequests.isCurrent(identity) || _uiState.value.generation != generation) return@launch
-            val snapshot = withContext(Dispatchers.Default) {
+            val snapshot = withContext(ListenVideoComputeDispatcher.dispatcher) {
                 val resources = (indexedResources + result.resources).distinctBy(FavoriteData::listenVideoIndexKey)
                 Triple(
                     resources,
@@ -390,7 +399,7 @@ internal class ListenVideoViewModel(
             val result = request()
             if (!accountRequests.isCurrent(identity) || _uiState.value.generation != generation) return@launch
             val resources = result.getOrNull().orEmpty()
-            val detailSnapshot = withContext(Dispatchers.Default) {
+            val detailSnapshot = withContext(ListenVideoComputeDispatcher.dispatcher) {
                 val mergedResources = (indexedResources + resources).distinctBy(FavoriteData::listenVideoIndexKey)
                 val tracks = resources
                     .mapNotNull(FavoriteData::toListenVideoTrackOrNull)

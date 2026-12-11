@@ -3,12 +3,18 @@ package com.android.bilix.app.core.ui.adaptive
 import android.view.KeyEvent
 import com.android.bilix.app.feature.video.ui.overlay.FullscreenShortcutKey
 import com.android.bilix.app.feature.video.ui.overlay.resolveFullscreenShortcutKey
-import kotlin.test.Test
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+// 该类要真正构造 android.view.KeyEvent 校验自定义按键，必须走 Robolectric 拿真实实现。
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], manifest = Config.NONE)
 class CustomShortcutPolicyTest {
 
     @Test

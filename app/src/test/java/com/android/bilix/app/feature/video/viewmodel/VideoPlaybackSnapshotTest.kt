@@ -1,5 +1,8 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.testutil.relaxedApplication
+import com.android.bilix.app.testutil.releaseMiniPlayerManagerForTest
+
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.android.bilix.app.core.store.SettingsManager
@@ -26,7 +29,7 @@ class VideoPlaybackSnapshotTest {
     fun delayedPartSnapshotsCannotDrivePlaybackAfterAnotherPartIsCommitted() {
         Dispatchers.setMain(StandardTestDispatcher())
         mockkObject(SettingsManager)
-        val application = mockk<Application>(relaxed = true)
+        val application = relaxedApplication()
         every { application.applicationContext } returns application
         every { SettingsManager.getPlaybackCdnPreference(application) } returns flowOf("base_url")
         val owner = VideoPlaybackViewModel(application)
@@ -49,6 +52,8 @@ class VideoPlaybackSnapshotTest {
             assertFalse(owner.isCurrentPlaybackSnapshot(p3))
         } finally {
             owner.viewModelScope.cancel()
+            // VideoPlaybackViewModel 的属性初始化会建起进程级 MiniPlayerManager，其 init 在 Dispatchers.Main 上收真实 DataStore；不释放会在本类收尾后继续派发到 Main。
+            releaseMiniPlayerManagerForTest()
             unmockkObject(SettingsManager)
             Dispatchers.resetMain()
         }

@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.space
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import android.widget.Toast
 import androidx.lifecycle.ViewModelStore
@@ -48,7 +50,7 @@ class SeasonSeriesDetailViewModelTest {
         every { TokenManager.accountIdentity } returns MutableStateFlow(AccountSessionIdentity(101L, 1L))
         every { TokenManager.midCache } returns 101L
         every { NetworkModule.spaceApi } returns mockk(relaxed = true)
-        viewModel = SeasonSeriesDetailViewModel(mockk<Application>(relaxed = true))
+        viewModel = SeasonSeriesDetailViewModel(relaxedApplication())
         store.put("detail", viewModel)
     }
 

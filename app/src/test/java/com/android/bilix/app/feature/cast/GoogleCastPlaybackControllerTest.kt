@@ -11,7 +11,7 @@ class GoogleCastPlaybackControllerTest {
     @Test
     fun `shouldKeepPolling when remote client exists and attempts below max`() {
         assertTrue(
-            GoogleCastPlaybackController.shouldKeepPollingForMediaStatus(
+            shouldKeepPollingForMediaStatus(
                 remoteClientExists = true,
                 missingMediaAttempts = 0,
                 maxAttempts = maxAttempts
@@ -22,7 +22,7 @@ class GoogleCastPlaybackControllerTest {
     @Test
     fun `shouldKeepPolling at last allowed attempt`() {
         assertTrue(
-            GoogleCastPlaybackController.shouldKeepPollingForMediaStatus(
+            shouldKeepPollingForMediaStatus(
                 remoteClientExists = true,
                 missingMediaAttempts = maxAttempts - 1,
                 maxAttempts = maxAttempts
@@ -33,7 +33,7 @@ class GoogleCastPlaybackControllerTest {
     @Test
     fun `shouldStopPolling when attempts reach max`() {
         assertFalse(
-            GoogleCastPlaybackController.shouldKeepPollingForMediaStatus(
+            shouldKeepPollingForMediaStatus(
                 remoteClientExists = true,
                 missingMediaAttempts = maxAttempts,
                 maxAttempts = maxAttempts
@@ -44,7 +44,7 @@ class GoogleCastPlaybackControllerTest {
     @Test
     fun `shouldStopPolling when attempts exceed max`() {
         assertFalse(
-            GoogleCastPlaybackController.shouldKeepPollingForMediaStatus(
+            shouldKeepPollingForMediaStatus(
                 remoteClientExists = true,
                 missingMediaAttempts = maxAttempts + 5,
                 maxAttempts = maxAttempts
@@ -55,7 +55,7 @@ class GoogleCastPlaybackControllerTest {
     @Test
     fun `shouldStopPolling when remote client is null regardless of attempts`() {
         assertFalse(
-            GoogleCastPlaybackController.shouldKeepPollingForMediaStatus(
+            shouldKeepPollingForMediaStatus(
                 remoteClientExists = false,
                 missingMediaAttempts = 0,
                 maxAttempts = maxAttempts
@@ -66,7 +66,7 @@ class GoogleCastPlaybackControllerTest {
     @Test
     fun `shouldStopPolling when remote client is null even with low attempts`() {
         assertFalse(
-            GoogleCastPlaybackController.shouldKeepPollingForMediaStatus(
+            shouldKeepPollingForMediaStatus(
                 remoteClientExists = false,
                 missingMediaAttempts = 5,
                 maxAttempts = maxAttempts

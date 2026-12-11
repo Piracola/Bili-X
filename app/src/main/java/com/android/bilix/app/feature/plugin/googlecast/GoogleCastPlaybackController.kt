@@ -14,6 +14,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+/**
+ * 轮询判定只依赖入参。放在对象外，单测调用它不会触发本对象的静态初始化
+ * （对象初始化里要建 Dispatchers.Main.immediate 的作用域，JVM 单测没有主线程）。
+ */
+internal fun shouldKeepPollingForMediaStatus(
+    remoteClientExists: Boolean,
+    missingMediaAttempts: Int,
+    maxAttempts: Int,
+): Boolean = remoteClientExists && missingMediaAttempts < maxAttempts
+
 internal object GoogleCastPlaybackController {
 
     private const val POLL_INTERVAL_MS = 500L
@@ -27,14 +37,6 @@ internal object GoogleCastPlaybackController {
     private var pollJob: Job? = null
     private var missingMediaAttempts = 0
     private val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main.immediate)
-
-    internal fun shouldKeepPollingForMediaStatus(
-        remoteClientExists: Boolean,
-        missingMediaAttempts: Int,
-        maxAttempts: Int
-    ): Boolean {
-        return remoteClientExists && missingMediaAttempts < maxAttempts
-    }
 
     fun attach(session: CastSession, title: String = "", deviceLabel: String = "") {
         detach()

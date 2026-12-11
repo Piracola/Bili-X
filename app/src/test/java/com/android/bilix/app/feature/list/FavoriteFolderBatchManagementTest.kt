@@ -1,5 +1,7 @@
 package com.android.bilix.app.feature.list
 
+import com.android.bilix.app.testutil.relaxedApplication
+
 import android.app.Application
 import android.widget.Toast
 import androidx.lifecycle.ViewModelStore
@@ -50,7 +52,7 @@ class FavoriteFolderBatchManagementTest {
             Result.success(FavoriteRepository.CollectedFavFoldersPage(emptyList(), 0))
         coEvery { FavoriteRepository.getFavoriteList(mediaId = any(), pn = any(), order = any()) } returns
             Result.success(FavoriteResourceData(info = FavoriteInfo(media_count = 0), medias = emptyList()))
-        viewModel = FavoriteViewModel(mockk<Application>(relaxed = true))
+        viewModel = FavoriteViewModel(relaxedApplication())
         store.put("favorites", viewModel)
     }
 
