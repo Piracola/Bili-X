@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppSegmentOption
 import com.android.bilix.app.core.ui.components.AppText
@@ -155,6 +156,12 @@ fun CommentSortHeader(
     val spec = remember(sortModes.size, liquidGlassEnabled) {
         resolveCommentSortSegmentedControlSpec(sortModes.size, liquidGlassEnabled)
     }
+    // 圆形底色跟随统一设置：玻璃主题用主题表面色，其它主题用扁平着色。
+    val searchButtonBackground = if (liquidGlassEnabled) {
+        AppSurfaceTokens.surfaceContainer().copy(alpha = 0.55f)
+    } else {
+        AppContentColors.secondaryText().copy(alpha = 0.12f)
+    }
     FlowRow(
         modifier = modifier
             .fillMaxWidth()
@@ -186,7 +193,7 @@ fun CommentSortHeader(
                         .size(spec.heightDp.dp)
                         .clip(CircleShape)
                         .background(
-                            color = AppContentColors.secondaryText().copy(alpha = 0.12f),
+                            color = searchButtonBackground,
                             shape = CircleShape,
                         ),
                 ) {
@@ -238,7 +245,7 @@ fun CommentSortFilterBar(
     miuixBackdrop: MiuixBackdrop? = null,
     liquidGlassEffectsEnabled: Boolean = true,
     onSearchClick: (() -> Unit)? = null,
-    /** 收藏进度 0..1，0 = 完全可见；排序与搜索入口随评论列表下滑渐隐。 */
+    /** 收起进度 0..1，0 = 完全可见；排序与搜索入口随评论列表下滑渐隐。 */
     collapseProgress: () -> Float = { 0f },
 ) {
     val sortModes = remember { listOf(CommentSortMode.HOT, CommentSortMode.NEWEST) }
@@ -246,6 +253,12 @@ fun CommentSortFilterBar(
         liquidGlassEffectsEnabled
     val spec = remember(sortModes.size, liquidGlassEnabled) {
         resolveCommentSortSegmentedControlSpec(sortModes.size, liquidGlassEnabled)
+    }
+    // 圆形底色跟随统一设置：玻璃主题用主题表面色，其它主题用扁平着色。
+    val searchButtonBackground = if (liquidGlassEnabled) {
+        AppSurfaceTokens.surfaceContainer().copy(alpha = 0.55f)
+    } else {
+        AppContentColors.secondaryText().copy(alpha = 0.12f)
     }
     Row(
         modifier = modifier.graphicsLayer {
@@ -263,7 +276,7 @@ fun CommentSortFilterBar(
                     .size(spec.heightDp.dp)
                     .clip(CircleShape)
                     .background(
-                        color = AppContentColors.secondaryText().copy(alpha = 0.12f),
+                        color = searchButtonBackground,
                         shape = CircleShape,
                     ),
             ) {
