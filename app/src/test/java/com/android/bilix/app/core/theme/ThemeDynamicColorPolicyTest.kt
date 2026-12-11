@@ -377,7 +377,7 @@ class ThemeDynamicColorPolicyTest {
     }
 
     @Test
-    fun `custom seed dark scheme keeps theme identity via surfaceTint instead of raw primary`() {
+    fun `custom seed dark scheme no longer stamps raw seed into surfaceTint`() {
         val selectedThemeColor = Color(0xFF007AFF)
 
         val scheme = createBiliPaiStyleColorScheme(
@@ -389,9 +389,23 @@ class ThemeDynamicColorPolicyTest {
             colorSpec = ColorSpec.SpecVersion.SPEC_2025,
         )
 
-        // 原始种子色不再强塞进 primary(避免亮色种子产生黑 onPrimary),
-        // 品牌一致性由 surfaceTint 承载,控制色使用 HCT 映射后的可读角色。
-        assertEquals(selectedThemeColor, scheme.surfaceTint)
+        // 生产不再把原始种子色盖进 surfaceTint（Theme.kt:840-842 的注释：tonal elevation 表面
+        // 会把 surfaceTint 混入容器色，未调和的亮种子会把它染成过饱和色），
+        // surfaceTint 保留 materialkolor 原生调和值，控制色用 HCT 映射后的可读角色。
+        assertNotEquals(selectedThemeColor, scheme.surfaceTint)
+        // 生产里 primary 与 surfaceTint 本来就是同一个调和值
+        // （实测同为 0.7137255 / 0.7764706 / 0.93333334），所以「!= primary」不能当分辨条件。
+        // 这里改钉「surfaceTint 仍随种子色派生」：换一个种子必须得到不同的 surfaceTint，
+        // 否则说明它被写死成与种子无关的常量。
+        // 仍然不钉死具体调和值 —— 那会把 materialkolor 版本锁死，上游一升级就假失败。
+        val otherSeedScheme = createBiliPaiStyleColorScheme(
+            seedColor = Color(0xFF34C759),
+            darkTheme = true,
+            amoledDarkTheme = false,
+            paletteStyle = PaletteStyle.TonalSpot,
+            colorSpec = ColorSpec.SpecVersion.SPEC_2025,
+        )
+        assertNotEquals(otherSeedScheme.surfaceTint, scheme.surfaceTint)
         assertTrue(calculateContrastRatio(scheme.onPrimary, scheme.primary) >= 4.5f)
         assertTrue(calculateContrastRatio(scheme.primary, scheme.surface) >= 3f)
     }
