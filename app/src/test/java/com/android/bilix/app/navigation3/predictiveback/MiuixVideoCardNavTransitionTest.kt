@@ -234,18 +234,33 @@ class MiuixVideoCardNavTransitionTest {
         scope.gesture = NavGesture(.999f, NavSwipeEdge.Left, 500f)
         // Manual drag reaches (almost) full landing; the last sliver waits for the driver.
         assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .002f)
-        scope.settle = object : NavSettle {
+        val commitSettle = object : NavSettle {
             override val phase = NavSettlePhase.Commit
             override val releaseVelocity = 0f
-            override val elapsedMillis = 0f
+            // The host advances one settle object every frame; overriding the val as a var
+            // reproduces that without the host runtime (see NavPresentation.kt:32).
+            override var elapsedMillis = 0f
         }
+        scope.settle = commitSettle
         scope.role = NavRole.Outgoing
         // Commit at a fully-dragged release has no remaining distance: no second flight.
         assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .002f)
         scope.relativeDepth = -.9995f
         assertEquals(.0005f, progress.depthOrNull()!!, absoluteTolerance = .002f)
         scope.relativeDepth = -1f
-        assertEquals(0f, progress.depthOrNull())
+        // The commit spring is sampled at settle.elapsedMillis; at 0 it still holds the
+        // release pose, so the card must stay there instead of flying back up. The tight
+        // tolerance tells the spring release pose apart from a driver driven fallback,
+        // which would drop the card onto 0.
+        assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .0005f)
+        // The settle spring owns the depth: a driver far away must not pull the card back.
+        scope.relativeDepth = -.5f
+        assertEquals(.001f, progress.depthOrNull()!!, absoluteTolerance = .0005f)
+        // Advancing the settle clock must carry the card onto the landing target. 300ms is
+        // where the commit spring has converged; the spring lives in an external artifact,
+        // so the sample point comes from the measured curve.
+        commitSettle.elapsedMillis = 300f
+        assertEquals(0f, progress.depthOrNull()!!, absoluteTolerance = .0005f)
     }
 
     @Test
