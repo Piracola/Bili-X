@@ -79,7 +79,7 @@ class DownloadStoragePolicyTest {
         val displayed = resolveDisplayedDownloadLocation(
             defaultManagedPath = "/storage/emulated/0/Android/data/com.android.bilix.app.debug/files/downloads",
             customManagedPath = null,
-            exportTreeUri = "content://com.android.externalstorage.documents/tree/primary%3ADownload%2FBiliPai"
+            exportTreeUri = "content://com.android.externalstorage.documents/tree/primary%3ADownload%2FBiliX"
         )
 
         assertEquals("/storage/emulated/0/Download/BiliX", displayed)
