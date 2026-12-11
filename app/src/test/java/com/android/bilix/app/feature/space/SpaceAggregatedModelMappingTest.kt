@@ -34,7 +34,8 @@ class SpaceAggregatedModelMappingTest {
         val preview = SpaceAggregateArchiveItem(aid = 123L, bvid = "BV1preview", title = "普通视频", goto = "av")
         val reservation = com.android.bilix.app.data.model.response.SpaceReservationItem(sid = 7L, name = "预约")
         val seed = assertNotNull(resolveSpaceInitialSeedFromAggregate(SpaceAggregateData(
-            defaultTab = "charging_video", card = SpaceAggregateCard(mid = "42", name = "UP"),
+            defaultTab = "charging_video",
+            card = SpaceAggregateCard(mid = "42", name = "UP", face = "face"),
             archive = SpaceAggregateArchive(count = 100, item = listOf(preview)), reservations = listOf(reservation), medal = 1,
             tab2 = listOf(SpaceAggregateTab(param = "contribute", items = listOf(
                 SpaceAggregateTabItem(param = "video", title = "视频"),
