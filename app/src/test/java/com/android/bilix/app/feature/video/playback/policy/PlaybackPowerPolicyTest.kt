@@ -13,7 +13,16 @@ class PlaybackPowerPolicyTest {
             C.WAKE_MODE_NETWORK,
             resolvePlaybackWakeMode(
                 miniPlayerMode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
-                stopPlaybackOnExit = false
+            )
+        )
+    }
+
+    @Test
+    fun `combined mini player and pip mode keeps network wake mode`() {
+        assertEquals(
+            C.WAKE_MODE_NETWORK,
+            resolvePlaybackWakeMode(
+                miniPlayerMode = SettingsManager.MiniPlayerMode.IN_APP_AND_SYSTEM_PIP,
             )
         )
     }
@@ -24,25 +33,12 @@ class PlaybackPowerPolicyTest {
             C.WAKE_MODE_LOCAL,
             resolvePlaybackWakeMode(
                 miniPlayerMode = SettingsManager.MiniPlayerMode.OFF,
-                stopPlaybackOnExit = false
             )
         )
         assertEquals(
             C.WAKE_MODE_LOCAL,
             resolvePlaybackWakeMode(
                 miniPlayerMode = SettingsManager.MiniPlayerMode.IN_APP_ONLY,
-                stopPlaybackOnExit = false
-            )
-        )
-    }
-
-    @Test
-    fun `stop on exit disables wake mode retention`() {
-        assertEquals(
-            C.WAKE_MODE_NONE,
-            resolvePlaybackWakeMode(
-                miniPlayerMode = SettingsManager.MiniPlayerMode.SYSTEM_PIP,
-                stopPlaybackOnExit = true
             )
         )
     }

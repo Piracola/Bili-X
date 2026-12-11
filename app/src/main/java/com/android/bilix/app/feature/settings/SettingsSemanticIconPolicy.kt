@@ -175,7 +175,6 @@ internal enum class SettingsIconRole(
     LONG_PRESS_SPEED_LOCK_FEEDBACK(R.drawable.ms_info_24, R.drawable.ph_info_24),
     RESUME_PLAYBACK_PROMPT(R.drawable.ms_restore_24, R.drawable.ph_arrow_u_down_left_24),
     CONTINUE_PART_NOTICE(R.drawable.ic_settings_part_resume_24),
-    STOP_ON_EXIT(R.drawable.ms_stop_circle_24, R.drawable.ph_stop_circle_24),
     BACKGROUND_PLAYBACK(R.drawable.ms_music_note_24, R.drawable.ph_music_note_24),
     PLAYLIST_AUTO_CONTINUE(R.drawable.ms_queue_play_next_24, R.drawable.ph_queue_24),
     SPACE_COLLECTION_CONTINUE_TO_UPLOADS(R.drawable.ms_folder_shared_24, R.drawable.ph_folder_user_24),

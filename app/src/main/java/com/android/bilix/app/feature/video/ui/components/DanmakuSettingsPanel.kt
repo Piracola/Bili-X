@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.store.SettingsManager
+import com.android.bilix.app.core.util.Logger
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -336,6 +337,41 @@ fun DanmakuSettingsPanel(
     val tapInteractionEnabled by remember(settingsContext) {
         SettingsManager.getDanmakuTapInteractionEnabled(settingsContext)
     }.collectAsStateWithLifecycle(initialValue = true)
+    // 「视频内互动提示」以设置库为真值：面板自己读回存储、自己落库。
+    // 宿主参数只在存储首帧还没读到时兜底，之后显示一律以存储为准；
+    // 宿主回调仍会调用，只负责把变更同步给播放器自己的本地状态。
+    val storedHideInteractiveCommands by remember(settingsContext) {
+        SettingsManager.getDanmakuHideInteractiveCommands(settingsContext)
+    }.collectAsStateWithLifecycle<Boolean?>(initialValue = null)
+    var pendingHideInteractiveCommands by remember { mutableStateOf<Boolean?>(null) }
+    val hideInteractiveCommandsEffective = pendingHideInteractiveCommands
+        ?: storedHideInteractiveCommands
+        ?: hideInteractiveCommands
+    // 落库追上后交回存储真值，之后的外部改动（比如设置导入）也能透出来。
+    LaunchedEffect(storedHideInteractiveCommands, pendingHideInteractiveCommands) {
+        if (pendingHideInteractiveCommands != null &&
+            storedHideInteractiveCommands == pendingHideInteractiveCommands
+        ) {
+            pendingHideInteractiveCommands = null
+        }
+    }
+    val onHideInteractiveCommandsToggleChanged: (Boolean) -> Unit = { toggleChecked ->
+        val hideValue = danmakuHideValueForToggle(toggleChecked)
+        pendingHideInteractiveCommands = hideValue
+        // 宿主回调同步发出，播放器的本地状态与面板同一帧更新。
+        onHideInteractiveCommandsChange(hideValue)
+        settingsScopeCoroutine.launch {
+            try {
+                persistDanmakuHideInteractiveCommands(settingsContext, hideValue)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                // 写失败就别把用户的选择钉在显示上，退回存储真值。
+                pendingHideInteractiveCommands = null
+                Logger.e("DanmakuSettingsPanel", "写入「视频内互动提示」失败", error)
+            }
+        }
+    }
     var showBlockManager by remember { mutableStateOf(false) }
     val blockManagerSections = remember(blockRulesRaw) {
         resolveDanmakuBlockManagerSections(blockRulesRaw)
@@ -560,7 +596,11 @@ fun DanmakuSettingsPanel(
                             )
                         }
                         DanmakuSettingsSectionTitle("互动与屏蔽")
-                        DanmakuSettingsToggle("视频内互动提示", !hideInteractiveCommands, { onHideInteractiveCommandsChange(!it) })
+                        DanmakuSettingsToggle(
+                            "视频内互动提示",
+                            danmakuToggleCheckedForHideValue(hideInteractiveCommandsEffective),
+                            onHideInteractiveCommandsToggleChanged,
+                        )
                         DanmakuSettingsToggle("点击弹幕操作", tapInteractionEnabled, { enabled ->
                             settingsScopeCoroutine.launch { SettingsManager.setDanmakuTapInteractionEnabled(settingsContext, enabled) }
                         })
@@ -1099,8 +1139,8 @@ fun DanmakuSettingsPanel(
                             )
                             DanmakuFilterSwitchRow(
                                 label = "视频内互动提示",
-                                checked = !hideInteractiveCommands,
-                                onCheckedChange = { onHideInteractiveCommandsChange(!it) },
+                                checked = danmakuToggleCheckedForHideValue(hideInteractiveCommandsEffective),
+                                onCheckedChange = onHideInteractiveCommandsToggleChanged,
                                 showDivider = true,
                                 colors = panelColors,
                                 fullscreenStyle = isFullscreenStyle

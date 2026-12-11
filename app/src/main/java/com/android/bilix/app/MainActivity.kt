@@ -515,17 +515,6 @@ internal fun resolveMainActivityLinkNavigation(
     }
 }
 
-internal fun shouldForceStopPlaybackOnUserLeaveHint(
-    isInVideoDetail: Boolean,
-    stopPlaybackOnExit: Boolean,
-    shouldTriggerPip: Boolean
-): Boolean {
-    // `onUserLeaveHint()` also fires when the user temporarily switches apps.
-    // "Stop playback when leaving the playback page" should only apply to
-    // explicit in-app navigation, which is handled by dedicated navigation hooks.
-    return false
-}
-
 internal fun shouldRestorePlaybackRouteStateOnResume(
     isPlaybackRouteActive: Boolean
 ): Boolean = isPlaybackRouteActive

@@ -3,7 +3,6 @@ package com.android.bilix.app.core.store
 /** 小窗、音频和画质编辑共用一次存储快照；仅保存真实配置，不作为加载占位。 */
 internal data class PlaybackPreferencesSettings(
     val miniPlayerMode: SettingsManager.MiniPlayerMode,
-    val stopPlaybackOnExit: Boolean,
     val backgroundPlaybackEnabled: Boolean,
     val audioFocusEnabled: Boolean,
     val audioModeAutoPipEnabled: Boolean,
