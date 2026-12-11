@@ -98,12 +98,14 @@ class ProfileLayoutPolicyTest {
             ProfileDockClearanceDp(leftDp = 0f, rightDp = 0f),
             resolveProfileDockClearanceDp(null, 64f, 8f, 12f),
         )
+        // 生产公式是 dockWidthDp + edgePaddingDp + 8f + safeEdgeDp（ProfileLayoutPolicy.kt:119），
+        // 右侧 = 64 + 8 + 8 + 12 = 92、左侧 = 60 + 8 + 8 + 12 = 88。
         assertEquals(
-            ProfileDockClearanceDp(leftDp = 0f, rightDp = 84f),
+            ProfileDockClearanceDp(leftDp = 0f, rightDp = 92f),
             resolveProfileDockClearanceDp(false, 64f, 8f, 12f),
         )
         assertEquals(
-            ProfileDockClearanceDp(leftDp = 80f, rightDp = 0f),
+            ProfileDockClearanceDp(leftDp = 88f, rightDp = 0f),
             resolveProfileDockClearanceDp(true, 60f, 8f, 12f),
         )
     }
