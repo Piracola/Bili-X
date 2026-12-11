@@ -63,6 +63,14 @@ class PlaybackPreferencesSettingsTest {
         ))
         assertEquals(SettingsManager.MiniPlayerMode.OFF, settings.miniPlayerMode)
         assertEquals(SettingsManager.MusicPlayerUiStyle.ALBUM, settings.musicPlayerUiStyle)
+        // 越界值走 MusicLyricsUiStyle.fromValue 的 else 分支，兜底 CLASSIC；
+        // 缺省 ARC 是“没有这个键”的另一条路径，单独由下一个用例覆盖。
+        assertEquals(SettingsManager.MusicLyricsUiStyle.CLASSIC, settings.musicLyricsUiStyle)
+    }
+
+    @Test
+    fun absentLyricsUiStyleUsesArcDefault() {
+        val settings = SettingsManager.mapPlaybackPreferencesSettings(mutablePreferencesOf())
         assertEquals(SettingsManager.MusicLyricsUiStyle.ARC, settings.musicLyricsUiStyle)
     }
 }
