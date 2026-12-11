@@ -9,7 +9,6 @@ import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
 import com.android.bilix.app.core.ui.components.AppButton
 
 import com.android.bilix.app.core.ui.AppChromeSizeTokens
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppSpacingTokens
 
 import com.android.bilix.app.core.ui.icons.Icons

@@ -3,7 +3,6 @@ package com.android.bilix.app.feature.video.screen
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionBackgroundPhase
 import com.android.bilix.app.core.ui.transition.resolveVideoDetailMediaLayoutHandoffProgress
-import com.android.bilix.app.core.ui.transition.resolveVideoCardDetailChromeAlpha
 import kotlin.math.roundToInt
 
 internal fun resolveLargeScreenSidePanelRevealWidthPx(

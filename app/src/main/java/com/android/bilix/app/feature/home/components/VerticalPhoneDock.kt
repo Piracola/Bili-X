@@ -71,7 +71,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -148,7 +147,6 @@ import com.android.bilix.app.core.ui.icons.miuix.extended.Search
 
 internal val VerticalPhoneDockEdgePadding = 8.dp
 internal val VerticalPhoneDockCompactSize = 52.dp
-internal val SideDockPlaybackBottomSpacing = 4.dp
 
 internal fun resolveVerticalPhoneDockWidth(labelMode: Int): Dp =
     if (shouldShowBottomBarText(normalizeBottomBarLabelMode(labelMode))) 64.dp else 56.dp

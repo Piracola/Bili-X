@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import com.android.bilix.app.core.store.SettingsManager
@@ -120,7 +119,6 @@ fun rememberStickyBottomBarContentPadding(
     }
     return if (autoHideEnabled) stickyBottomPadding else liveBottomPadding
 }
-
 
 /**
  * 列表页共用 nested-scroll：连续累计偏移（搜索胶囊）+ 底栏显隐意图。

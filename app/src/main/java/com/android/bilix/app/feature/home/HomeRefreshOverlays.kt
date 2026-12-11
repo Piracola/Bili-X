@@ -18,7 +18,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens

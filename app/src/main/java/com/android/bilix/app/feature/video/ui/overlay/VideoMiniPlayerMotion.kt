@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ui.overlay
 
 import android.content.res.Configuration
-import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.view.Surface
 import android.view.SurfaceView
@@ -50,7 +49,6 @@ import com.android.bilix.app.core.ui.motion.iosMorphTween
 import com.android.bilix.app.feature.video.util.captureVideoAmbientFrame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

@@ -40,7 +40,6 @@ import com.android.bilix.app.feature.video.ui.overlay.InlineVideoStatusBarState
 import com.android.bilix.app.feature.video.ui.overlay.rememberVideoDetailOpeningCoverImage
 import com.android.bilix.app.core.ui.transition.MiuixVideoCardTransitionState
 import com.android.bilix.app.core.ui.transition.VideoCardTransitionBackgroundPhase
-import com.android.bilix.app.core.util.CardPositionManager
 import com.android.bilix.app.core.util.homeCoverDecodePolicy
 import com.android.bilix.app.navigation3.predictiveback.resolveMiuixVideoCardInverseScaleForDepth
 import kotlin.math.abs

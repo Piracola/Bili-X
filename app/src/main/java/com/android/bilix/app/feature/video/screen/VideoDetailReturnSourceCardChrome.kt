@@ -223,9 +223,6 @@ internal fun resolveVideoDetailFlyingSourceChromeAlpha(
     ) {
         return 0f
     }
-    // The complete bar bitmap must use the same narrow window in both directions.
-    // Ordinary opening chrome stays visible until depth 0.72, which stretches the
-    // short capsule into large text before the real player has taken over.
     // Native navigation contracts the shell with this same reversible envelope.
     // Waiting for the late media-cover swap leaves an empty info band; using the
     // legacy opening window also makes a quick reverse switch content timelines.
@@ -446,7 +443,7 @@ internal fun BoxScope.VideoDetailReturnSourceCardChrome(
                     isReturnGestureInProgress = isReturnGestureInProgress,
                     sourceLayout = layout.layout,
                     detailContentLoading = detailContentLoading,
-                            isCommittedCardReturn = isCommittedCardReturn,
+                    isCommittedCardReturn = isCommittedCardReturn,
                     preserveNativeViewport = preserveNativeViewport,
                 )
             }.drawWithContent {
