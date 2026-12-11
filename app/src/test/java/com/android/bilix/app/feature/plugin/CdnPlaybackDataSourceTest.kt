@@ -359,9 +359,12 @@ class CdnPlaybackDataSourceTest {
         } finally {
             trailingGate.countDown()
             source.close()
-            CdnTransferRuntime.configure(false, false)
+            try {
+                awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
+            } finally {
+                CdnTransferRuntime.configure(false, false)
+            }
         }
-        assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
     }
 
     @Test
@@ -392,12 +395,15 @@ class CdnPlaybackDataSourceTest {
             assertContentEquals(bytes, readAll(source))
             assertEquals(0, upstream.opens)
             assertEquals(listOf(akamaiUrl), requestedUrls.distinct())
-            awaitPermitsReturned(16)
+            awaitPermitsReturned(CdnConcurrencyPreset.THREADS_16.maxConnections)
         } finally {
             source.close()
-            CdnTransferRuntime.configure(false, false)
+            try {
+                awaitPermitsReturned(CdnConcurrencyPreset.THREADS_16.maxConnections)
+            } finally {
+                CdnTransferRuntime.configure(false, false)
+            }
         }
-        assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
     }
 
     @Test
@@ -448,13 +454,16 @@ class CdnPlaybackDataSourceTest {
                 requestedRangesByHost.any { (_, range) -> range.startsWith("bytes=40960-") },
                 "Expected hedge rescue starting at partial prefix 40960, saw $requestedRangesByHost"
             )
-            awaitPermitsReturned(8)
+            awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
         } finally {
             stalledReleased.countDown()
             source.close()
-            CdnTransferRuntime.configure(false, false)
+            try {
+                awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
+            } finally {
+                CdnTransferRuntime.configure(false, false)
+            }
         }
-        assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
     }
 
     @Test
@@ -485,12 +494,15 @@ class CdnPlaybackDataSourceTest {
             assertContentEquals(bytes.copyOfRange(200, bytes.size), readAll(source))
             assertEquals(1, upstream.opens)
             assertEquals(200L, upstream.openPosition)
-            awaitPermitsReturned(8)
+            awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
         } finally {
             source.close()
-            CdnTransferRuntime.configure(false, false)
+            try {
+                awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
+            } finally {
+                CdnTransferRuntime.configure(false, false)
+            }
         }
-        assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
     }
 
     @Test
@@ -520,9 +532,12 @@ class CdnPlaybackDataSourceTest {
             assertEquals(0, upstream.opens)
         } finally {
             source.close()
-            CdnTransferRuntime.configure(false, false)
+            try {
+                awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
+            } finally {
+                CdnTransferRuntime.configure(false, false)
+            }
         }
-        assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
     }
 
     @Test
@@ -569,9 +584,12 @@ class CdnPlaybackDataSourceTest {
             assertEquals(0, allowedUpstream.opens)
         } finally {
             allowedSource.close()
-            CdnTransferRuntime.configure(false, false)
+            try {
+                awaitPermitsReturned(CdnConcurrencyPreset.THREADS_8.maxConnections)
+            } finally {
+                CdnTransferRuntime.configure(false, false)
+            }
         }
-        assertEquals(CDN_MAX_CONNECTIONS, CdnTransferRuntime.permits.availablePermits())
     }
 
     /**
@@ -584,7 +602,14 @@ class CdnPlaybackDataSourceTest {
      * 所以这条阈值正好把两类回归分开：取消路径正常时毫秒级归还；取消路径被改坏时
      * 许可只能靠闸门超时归还（>4s），用例会红。
      *
-     * 必须在 configure 之前调用：configure 会把许可池换成全新对象，对着旧池等只会空转到超时。
+     * 必须在 configure 之前调用：本函数在调用时取许可池引用，而 configure 在容量变化时会换上
+     * 全新空池 —— THREADS_8 / THREADS_16 用例在 finally 里 configure(false, false) 之后池容量
+     * 变回 4，那时拿到的是新池，拿它等 8 只会空转到超时并红。
+     *
+     * 期望值是该档位的许可池容量（见 CdnConcurrencyPreset.maxConnections）。对着 configure
+     * 换池之后的新空池断言永远成立 —— 那样的断言检测不到任何东西。要检测「许可泄漏」，
+     * 必须在 configure 换池之前，对着本用例那个池断言它已全部归还。
+     * 换池之前，对着本用例那个池断言它已全部归还。
      */
     private fun awaitPermitsReturned(expected: Int, timeoutMs: Long = 3_000L) {
         val permits = CdnTransferRuntime.permits
