@@ -188,7 +188,6 @@ internal enum class SettingsIconRole(
     SLIDE_VOLUME_BRIGHTNESS(R.drawable.ms_swap_vert_24, R.drawable.ph_arrows_down_up_24),
     PIP_DANMAKU(R.drawable.ms_textsms_24, R.drawable.ph_chat_centered_text_24),
     AUDIO_MODE_PIP(R.drawable.ms_picture_in_picture_24, R.drawable.ph_picture_in_picture_24),
-    SUBTITLE(R.drawable.ms_subtitles_24, R.drawable.ph_subtitles_24),
     COMMENT_DECORATION(R.drawable.ms_mode_comment_24, R.drawable.ph_chat_teardrop_24),
     AI_SUMMARY(R.drawable.ms_smart_toy_24, R.drawable.ph_robot_24),
     VIDEO_DETAIL_BGM(R.drawable.ms_music_note_24, R.drawable.ph_music_note_24),
