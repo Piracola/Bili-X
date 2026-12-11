@@ -33,10 +33,26 @@ internal fun resolveVideoUiWorkPermission(
 internal suspend fun <T> runVisibleVideoUiWork(
     permissions: Flow<VideoUiWorkPermission>,
     work: suspend () -> T,
-): T = permissions.transformLatest { permission ->
-    when (permission) {
-        VideoUiWorkPermission.Visible -> emit(work())
-        VideoUiWorkPermission.Hidden -> Unit
-        VideoUiWorkPermission.Stale -> throw CancellationException("Video UI work belongs to previous media")
+): T {
+    val signal: VideoUiWorkSignal<T> = permissions.transformLatest { permission ->
+        when (permission) {
+            VideoUiWorkPermission.Visible -> emit(VideoUiWorkSignal.Value(work()))
+            VideoUiWorkPermission.Hidden -> Unit
+            // 取消异常不能抛在流里：transformLatest 的子作用域会把它当成子协程取消吞掉，
+            // 外层只会拿到空流（first() 抛 NoSuchElementException），而不是干净的取消。
+            VideoUiWorkPermission.Stale -> emit(VideoUiWorkSignal.Stale)
+        }
+    }.first()
+    return signal.valueOrThrow()
+}
+
+/** 流里的取值：工作结果，或「媒体已切换」的取消信号。 */
+private sealed interface VideoUiWorkSignal<out T> {
+    data class Value<T>(val value: T) : VideoUiWorkSignal<T>
+    data object Stale : VideoUiWorkSignal<Nothing>
+
+    fun valueOrThrow(): T = when (this) {
+        is Value -> value
+        Stale -> throw CancellationException("Video UI work belongs to previous media")
     }
-}.first()
+}
