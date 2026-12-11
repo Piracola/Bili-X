@@ -1,15 +1,35 @@
 package com.android.bilix.app.core.network
 
+import android.app.Application
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
+import java.io.File
 import java.net.Proxy
-import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
+// 生产（ApiClient.kt:3535-3562）只在 appContext 就绪时把磁盘缓存挂到应用私有 cacheDir 下，
+// 未就绪时整段跳过、不会回退到 /tmp，所以这类断言必须先给一个真实 Context。
+// 注意：NetworkModule.okHttpClient 是进程级 by lazy 单例，谁先访问谁就把它定型。
+// 全仓只有本类在 Robolectric 下碰它（另外几处引用 NetworkModule 的测试都是纯 JUnit，
+// 走应用类加载器，与沙箱是两套静态状态），所以「先 init 再访问」是确定的。
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], manifest = Config.NONE, application = Application::class)
 class NetworkClientPolicyTest {
+
+    @Before
+    fun setUp() {
+        NetworkModule.init(RuntimeEnvironment.getApplication())
+    }
 
     @Test
     fun sharedClient_allowsHttpTwoForMultiplexing() {
@@ -21,11 +41,26 @@ class NetworkClientPolicyTest {
 
     @Test
     fun sharedClient_expandsHttpCacheBudget() {
+        // 预算常量本身是 32MB（字面锚点，不引用生产常量本身）。
+        assertEquals(32L * 1024 * 1024, NetworkModule.resolveApiHttpCacheBudgetBytes())
+
         val cache = NetworkModule.okHttpClient.cache
         val expectedBudget = 32L * 1024 * 1024
 
         requireNotNull(cache) { "Expected shared client to expose an HTTP cache" }
         assertEquals(expectedBudget, cache.maxSize())
+        // 缓存目录必须落在应用私有 cacheDir 下，不能回退到系统临时目录根
+        // （生产 resolveHttpCacheDirectory 用 appContext.cacheDir，注释 ApiClient.kt:3535-3537：
+        //  /tmp 在 Android 上不可写，okhttp3.Cache 重建目录会抛异常并阻断清理流程）。
+        // 这里比的是目录层级、不是某个具体实例的 cacheDir 对象：okHttpClient 是进程级 by lazy
+        // 单例，首次解析时用的 application 可能是另一个测试方法的实例（Robolectric 每个方法
+        // 各建一份），比对象会随用例执行顺序时绿时红。
+        assertEquals("okhttp_cache", cache.directory.name)
+        assertEquals("cache", cache.directory.parentFile?.name)
+        assertNotEquals(
+            File(System.getProperty("java.io.tmpdir")).absolutePath,
+            cache.directory.parentFile?.absolutePath,
+        )
     }
 
     @Test
