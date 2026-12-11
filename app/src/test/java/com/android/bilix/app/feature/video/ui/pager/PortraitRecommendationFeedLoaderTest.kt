@@ -27,14 +27,22 @@ class PortraitRecommendationFeedLoaderTest {
                 existingBvids = setOf("BV_CUR", "BV_EXISTING"),
                 existingRecommendations = emptyList(),
                 precedingOwnerMid = 1L,
-                targetBatchSize = 3,
+                // 目标批量要按「候选数」而不是「最终产出数」给：候选里有一条是已在列表里的
+                // BV（会在合并阶段被剔除），所以要先攒够 4 条候选，产出才是 3 条。
+                // 写成 3 会在 home 第一页就攒满，后面的 home 第二页与 related 回退根本走不到。
+                targetBatchSize = 4,
             ),
+            // 夹具标题说明：三条竖屏视频原本都用「Title $bvid」，分词后关键词是
+            // {title, story, vert} / {title, home, vert} / {title, rel, vert}，
+            // 两两重叠恰好 2（title+vert）且时长全 0，会被判成近重复、被去重掉两条。
+            // 真实推荐流里「同标题、同时长、只差一个词」的两条视频本来就该去重，
+            // 所以这里改夹具标题让三条互不相似，不放宽生产去重规则；断言一条未动。
             fetchStoryPage = { _, _, displayId ->
                 storyCalls += displayId
                 when (displayId) {
                     2 -> listOf(
                         video("BV_STORY_LAND", ownerMid = 10L, isVertical = false),
-                        video("BV_STORY_VERT", ownerMid = 11L, isVertical = true),
+                        video("BV_STORY_VERT", ownerMid = 11L, isVertical = true, title = "Story Clip"),
                     )
                     else -> emptyList()
                 }
@@ -44,7 +52,7 @@ class PortraitRecommendationFeedLoaderTest {
                 when (cursor) {
                     0 -> listOf(
                         video("BV_EXISTING", ownerMid = 12L, isVertical = true),
-                        video("BV_HOME_VERT", ownerMid = 13L, isVertical = true),
+                        video("BV_HOME_VERT", ownerMid = 13L, isVertical = true, title = "Home Feed Pick"),
                     )
                     else -> emptyList()
                 }
@@ -53,7 +61,7 @@ class PortraitRecommendationFeedLoaderTest {
                 relatedCalls += 1
                 listOf(
                     video("BV_REL_LAND", ownerMid = 14L, isVertical = false),
-                    video("BV_REL_VERT", ownerMid = 15L, isVertical = true),
+                    video("BV_REL_VERT", ownerMid = 15L, isVertical = true, title = "Related Clip"),
                 )
             },
             filterVertical = { items, enabled, _ ->
@@ -118,10 +126,51 @@ class PortraitRecommendationFeedLoaderTest {
         assertEquals(setOf("BV_S1", "BV_S2"), result.appendItems.map { it.bvid }.toSet())
     }
 
-    private fun video(bvid: String, ownerMid: Long, isVertical: Boolean) = RelatedVideo(
+    @Test
+    fun `fetchPortraitRecommendationAppendBatch drops a candidate whose title matches an accepted one`() = runTest {
+        val result = fetchPortraitRecommendationAppendBatch(
+            request = PortraitRecommendationBatchRequest(
+                currentBvid = "BV_CUR",
+                currentAid = 100L,
+                startingStoryDisplayId = 2,
+                startingHomeFeedCursor = 0,
+                onlyVertical = true,
+                minVerticalRatio = 1.0f,
+                recommendationShuffleSeed = 11,
+                existingBvids = setOf("BV_CUR"),
+                existingRecommendations = emptyList(),
+                precedingOwnerMid = 0L,
+                targetBatchSize = 3,
+            ),
+            fetchStoryPage = { _, _, _ ->
+                listOf(
+                    video("BV_DUP_1", ownerMid = 31L, isVertical = true, title = "Same Title Here"),
+                    video("BV_DUP_2", ownerMid = 32L, isVertical = true, title = "Same Title Here"),
+                )
+            },
+            fetchHomePage = { emptyList() },
+            fetchRelated = { emptyList() },
+            filterVertical = { items, enabled, _ ->
+                if (!enabled) items else items.filter { it.isVertical == true }
+            },
+        )
+
+        // 同标题、同时长、不同作者的两条视频，生产按「标题相同」判成近重复，只保留一条。
+        assertEquals(1, result.appendItems.size)
+        assertTrue(result.appendItems.single().bvid in setOf("BV_DUP_1", "BV_DUP_2"))
+    }
+
+    // 默认标题仍按 bvid 生成；三条竖屏夹具要显式给不同标题，见上方注释：
+    // 标题分词后的关键词重叠 ≥ 2 且时长差 ≤ 30 会被生产判成近重复并去重。
+    private fun video(
+        bvid: String,
+        ownerMid: Long,
+        isVertical: Boolean,
+        title: String = "Title $bvid",
+    ) = RelatedVideo(
         bvid = bvid,
         aid = ownerMid * 10L,
-        title = "Title $bvid",
+        title = title,
         owner = Owner(mid = ownerMid, name = "UP $ownerMid"),
         isVertical = isVertical,
     )
