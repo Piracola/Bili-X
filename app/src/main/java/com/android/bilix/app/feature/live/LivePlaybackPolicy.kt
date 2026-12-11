@@ -255,7 +255,12 @@ internal fun resolveLivePreferredCandidateIndex(candidates: List<LivePlaybackCan
     return if (codecIndex >= 0) codecIndex else formatIndex
 }
 
-/** 自动小窗只接管仍有播放意图的有效直播。 */
+/**
+ * 自动小窗只接管仍有播放意图的有效直播。
+ *
+ * 直播接管由直播自己的偏好决定，与普通视频的小窗模式各自独立；
+ * 离开播放页后是否继续播，对直播来说由这个偏好说了算。
+ */
 internal fun shouldAutoEnterLiveMiniPlayer(
     enabled: Boolean,
     isActive: Boolean,

@@ -18,6 +18,16 @@ class PlaybackPowerPolicyTest {
     }
 
     @Test
+    fun `combined mini player and pip mode keeps network wake mode`() {
+        assertEquals(
+            C.WAKE_MODE_NETWORK,
+            resolvePlaybackWakeMode(
+                miniPlayerMode = SettingsManager.MiniPlayerMode.IN_APP_AND_SYSTEM_PIP,
+            )
+        )
+    }
+
+    @Test
     fun `default foreground playback uses local wake mode`() {
         assertEquals(
             C.WAKE_MODE_LOCAL,

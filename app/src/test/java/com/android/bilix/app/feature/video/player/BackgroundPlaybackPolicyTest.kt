@@ -63,9 +63,9 @@ class BackgroundPlaybackPolicyTest {
         )
     }
 
-    /** 小窗模式 = 关闭就是离开即停：不进小窗、不进画中画。 */
+    /** 小窗模式 = 关闭：不进小窗、不进画中画，播放不接力。 */
     @Test
-    fun miniPlayerModeOffStopsPlaybackOnExit() {
+    fun miniPlayerModeOffKeepsLeavingPageWithoutMiniPlayerOrPip() {
         assertFalse(
             shouldShowInAppMiniPlayerByPolicy(
                 mode = SettingsManager.MiniPlayerMode.OFF,
