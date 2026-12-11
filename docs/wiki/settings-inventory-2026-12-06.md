@@ -48,7 +48,7 @@
 
 各功能域统计见 3.1；档位分布见 3.2。
 
-> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。
+> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。另按 2026-12-11 协调线拍板：§3.2 冗余候选分组概览的 ②③ 两列改用「4.x 表内『档位』与『理由』两列逐行统计、同一条目各只归一次」口径（② 12→11、③ 16→17；各列之和 84 与冗余候选去重总数 62 不变），4.x 各域归类清单未改动。
 
 ### 3.1 各功能域设置项数量与档位分布
 
@@ -67,16 +67,16 @@
 
 | 判据 | 命中条目数 | 代表条目 |
 |---|---|---|
-| ③ 界面暴露但实际无效果（写进去没人读） | 16 | `low_quality_home_cover_in_data_saver`、`portrait_fullscreen_enabled`、`exp_auto_1080p`、`exp_prefetch_video`、卡片玻璃徽标四键、`bottom_bar_item_colors`、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度 |
+| ③ 界面暴露但实际无效果（写进去没人读） | 17 | `low_quality_home_cover_in_data_saver`、`portrait_fullscreen_enabled`、`exp_auto_1080p`、`exp_prefetch_video`、卡片玻璃徽标四键、`bottom_bar_item_colors`、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度 |
 | ⑤ 上游遗留且本项目已有替代实现 | 8 | `theme_color_index`、`dynamic_color`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、旧版推荐流类型 / 时长徽标 / 在线人数 |
 | ④ 与其它设置项重叠或已被新实现取代 | 7 | `theme_color_index`、`dynamic_color` vs `md3_custom_color_hex`、折叠屏动效诊断（与诊断页入口重叠）、`home_header_blur_mode` vs `header_blur_enabled`、热搜 / 搜索发现双开关（§10.1 复核为整批保留）、`home_refresh_tip_visible` vs `refresh_locator_button_visible` |
-| ② 只有一处读取且无界面价值 | 12 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`getDanmakuBlockRules` |
+| ② 只有一处读取且无界面价值 | 11 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`getDanmakuBlockRules` |
 | ① 默认值恒定、没有可调空间 | 3 | `bottom_bar_item_colors`、`long_press_speed_hint_close_enabled`、`seek_fast_enabled` |
 | ⑥ 纯调试 / 诊断用途 | 5 | `diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断、推送 `allow_plaintext` |
 | ⑦ 状态型内部键（不是用户可调项；其中 21 条档位为「冗余候选」、计入去重总数 62，另 12 条档位为状态型内部键、不计入 62） | 33 | `last_auto_cache_clear_at`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*` 等 |
 
-> 同一条目可能命中多条判据（例如 `bottom_bar_item_colors` 同时命中 ①③）。各列之和 84 = ①3 + ②12 + ③16 + ④7 + ⑤8 + ⑥5 + ⑦33；⑦ 列 33 条中 21 条档位含「冗余候选」、计入去重总数 62，另 12 条（4.2 的 5 条、4.3 的 7 条）档位为状态型内部键、不计入 62；条目明细见 4.x 各表「理由」列。
-> ②③ 两列的计数口径是「各域冗余候选按理由归类清单求和」：4.3 的「②/③（8 条）」是一整个合并桶，同一批条目在 ② 和 ③ 各计一次。若改按 4.x 表内「档位」与「理由」两列的标记逐行统计、同一条目各只归一次，则 ② 为 11、③ 为 17。差异来自两处：4.3 那个合并桶整桶各计一次（②③ 各 +1）；4.4 归类表把同时命中两条判据的条目只记进其中一列（`bottom_bar_item_colors` 只记①、`dynamic_page_layout_direction` 只记②，故 ③ 少 2）。①④⑤⑥ 四列两套口径相同（计数域取冗余候选 62 行 + 状态型内部键 12 行 = 74 行；⑦ 在 4.x 物品表内两套口径均为 33）；两套口径都不影响各列之和 84 与冗余候选去重总数 62。
+> 同一条目可能命中多条判据（例如 `bottom_bar_item_colors` 同时命中 ①③）。各列之和 84 = ①3 + ②11 + ③17 + ④7 + ⑤8 + ⑥5 + ⑦33；⑦ 列 33 条中 21 条档位含「冗余候选」、计入去重总数 62，另 12 条（4.2 的 5 条、4.3 的 7 条）档位为状态型内部键、不计入 62；条目明细见 4.x 各表「理由」列。
+> ②③ 两列采用「4.x 表内『档位』与『理由』两列的标记逐行统计、同一条目各只归一次」的口径（计数域取冗余候选 62 行 + 状态型内部键 12 行 = 74 行），② 为 11、③ 为 17；①④⑤⑥ 四列两种口径相同（3 / 7 / 8 / 5 / 33）。若改按「各域冗余候选按理由归类清单求和」，则 ② 为 12、③ 为 16 —— 4.3 的「②/③（8 条）」是一整个合并桶，整桶在 ② 和 ③ 各计一次，且 4.4 归类表把同时命中两条判据的条目只记进其中一列（`bottom_bar_item_colors` 只记①、`dynamic_page_layout_direction` 只记②）。两种口径都不影响各列之和 84 与冗余候选去重总数 62；本轮按逐行统计口径取数，4.x 各域归类清单未改动。
 
 ## 4. 各功能域设置项明细
 
