@@ -154,7 +154,9 @@ class HomeHeroCarouselPolicyTest {
     fun `carousel caps its adaptive content width on large screens`() {
         assertEquals(393f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 393f), 0.001f)
         assertEquals(700f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 700f), 0.001f)
-        assertEquals(760f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 820f), 0.001f)
+        // 840dp 宽屏断点以下不再按 760dp 收窄（超过 760dp 两侧会露出邻卡边条），直接取满容器宽度。
+        // 注意：宽屏断点以下两档返回值相同，这条用例能分辨的是 980dp 上限，断点值本身测不出来。
+        assertEquals(820f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 820f), 0.001f)
         assertEquals(900f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 900f), 0.001f)
         assertEquals(980f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 1200f), 0.001f)
         assertEquals(980f, resolveHomeHeroCarouselWidthDp(containerWidthDp = 1600f), 0.001f)
