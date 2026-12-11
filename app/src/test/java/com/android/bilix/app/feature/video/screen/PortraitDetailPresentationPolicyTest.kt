@@ -222,7 +222,10 @@ class PortraitDetailPresentationPolicyTest {
         )
 
         assertEquals(230f, expanded.heightDp, absoluteTolerance = 0.01f)
-        assertEquals(230f, collapsed.heightDp, absoluteTolerance = 0.01f)
+        // 7ee5c10b5 起矮外屏（<480dp）折叠态改用独立常量
+        // FOLDABLE_COVER_COLLAPSED_PLAYER_HEIGHT_FRACTION = 0.25f（展开态仍是 0.5f），
+        // 所以 460 × 0.25 = 115。
+        assertEquals(115f, collapsed.heightDp, absoluteTolerance = 0.01f)
         assertTrue(expanded.heightDp < 460f)
 
         val portraitWindowExpanded = resolvePortraitInlinePlayerLayoutSpec(
