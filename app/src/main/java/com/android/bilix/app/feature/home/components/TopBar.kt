@@ -783,6 +783,22 @@ internal fun performHomeTopBarTap(
 }
 
 /**
+ * 分栏选中文字颜色：跟随 app 主题色（由「主题颜色来源」设置项决定），与选中横条同色。
+ *
+ * 皮肤插画顶栏有自己的配色，保留皮肤内容色；皮肤色缺失时退回中性色。
+ */
+internal fun resolveHomeTopTabSelectedContentColor(
+    skinPlainStyle: Boolean,
+    skinPlainContentColor: Color?,
+    neutralFallbackColor: Color,
+    themeAccentColor: Color,
+): Color = if (skinPlainStyle) {
+    skinPlainContentColor ?: neutralFallbackColor
+} else {
+    themeAccentColor
+}
+
+/**
  * [HIG] iOS 风格可滑动分类标签栏。
  * - 所有分类水平平铺，支持系统惯性滚动。
  * - 使用轻量胶囊和文字强调，不再绘制顶部液态玻璃指示器。
@@ -2555,7 +2571,14 @@ private fun LightweightTopTabItem(
         iconFamily = iconFamily,
         selected = true
     )
-    val selectedColor = when {
+    val selectedColor = resolveHomeTopTabSelectedContentColor(
+        skinPlainStyle = skinPlainStyle,
+        skinPlainContentColor = skinPlainContentColor,
+        neutralFallbackColor = colorScheme.onSurface,
+        themeAccentColor = AppContentColors.accent(),
+    )
+    // 皮肤贴纸下方的指示条属于皮肤装饰，保持原色，不跟随主题色。
+    val stickerIndicatorColor = when {
         skinPlainStyle -> skinPlainContentColor ?: colorScheme.onSurface
         com.android.bilix.app.core.ui.isMiuixNonGlassEnabled() -> top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackground
         else -> colorScheme.onSurface
@@ -2684,7 +2707,7 @@ private fun LightweightTopTabItem(
                         .width(resolveTopTabSkinStickerIndicatorWidth())
                         .height(AppSpacingTokens.Micro)
                         .clip(AppShapes.container(ContainerLevel.Pill))
-                        .background(selectedColor)
+                        .background(stickerIndicatorColor)
                         .alpha(selectionFraction)
                 )
             }
