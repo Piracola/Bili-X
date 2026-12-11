@@ -1539,19 +1539,6 @@ private fun PlaybackInteractionSettingsSection(
         .collectAsStateWithLifecycle(initialValue = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC)
     val subtitleFeatureEnabled = isSubtitleFeatureEnabledForUser()
     val subtitleAutoPreference = playerConfiguration.subtitleAutoPreference
-    var showSubtitleAppearance by remember { mutableStateOf(false) }
-    val subtitleAppearance by remember(context) {
-        com.android.bilix.app.feature.video.subtitle.SubtitleToolsStore.appearance(context)
-    }.collectAsStateWithLifecycle(initialValue = com.android.bilix.app.feature.video.ui.components.PlayerSubtitleAppearance())
-    if (showSubtitleAppearance) {
-        com.android.bilix.app.feature.video.ui.components.PlayerSubtitleSettingsPanel(
-            appearance = subtitleAppearance,
-            onAppearanceChange = { value -> scope.launch {
-                com.android.bilix.app.feature.video.subtitle.SubtitleToolsStore.setAppearance(context, value)
-            } },
-            onDismiss = { showSubtitleAppearance = false },
-        )
-    }
 
     val videoAiSummaryEntryEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getVideoAiSummaryEntryEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = true)
@@ -1806,15 +1793,6 @@ private fun PlaybackInteractionSettingsSection(
             )
         }
         if (subtitleFeatureEnabled) {
-            AppPreferenceDivider()
-            SettingsItemAnchor("playback.subtitle_appearance") {
-                com.android.bilix.app.core.ui.components.AppPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SUBTITLE),
-                    title = settingItemTitle("playback.subtitle_appearance"),
-                    subtitle = "字号、颜色、描边与独立字体导入",
-                    onClick = { showSubtitleAppearance = true },
-                )
-            }
             AppPreferenceDivider()
 SettingsItemAnchor("playback.subtitle_auto_preference") {
             SettingsSingleChoicePreference(
