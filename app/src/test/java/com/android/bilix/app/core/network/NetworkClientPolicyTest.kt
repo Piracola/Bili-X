@@ -47,7 +47,11 @@ class NetworkClientPolicyTest {
         val cache = NetworkModule.okHttpClient.cache
         val expectedBudget = 32L * 1024 * 1024
 
-        requireNotNull(cache) { "Expected shared client to expose an HTTP cache" }
+        requireNotNull(cache) {
+            // okHttpClient 是进程级 by lazy 单例：首次解析时 appContext 还是空的，
+            // 就不会挂上磁盘缓存（生产 core-data/.../ApiClient.kt:3538-3562）。
+            "Expected shared client to expose an HTTP cache (okHttpClient first resolved without appContext?)"
+        }
         assertEquals(expectedBudget, cache.maxSize())
         // 缓存目录必须落在应用私有 cacheDir 下，不能回退到系统临时目录根
         // （生产 resolveHttpCacheDirectory 用 appContext.cacheDir，注释 ApiClient.kt:3535-3537：

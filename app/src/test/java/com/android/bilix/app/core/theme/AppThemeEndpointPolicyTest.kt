@@ -116,7 +116,8 @@ class AppThemeEndpointPolicyTest {
                     endpoint.material.secondaryContainer,
                 ) >= ACCESSIBLE_TEXT_MIN_CONTRAST
             )
-            // 玻璃开关消费同一份调色板：Material3 的 ColorScheme 与 Miuix 的 Colors
+            // 玻璃开关消费同一份调色板：Material3 的 ColorScheme（依赖版本
+            // material3-android 1.5.0-alpha29）与 Miuix 的 Colors（miuix-ui-android 0.9.5-rc04）
             // 都没覆写 equals/hashCode（整体相等恒不成立），所以按「全部颜色角色」
             // 逐项比：48 个 material 角色 + 53 个 miuix 角色一个不漏；
             // 将来玻璃分支真的分叉时，任意角色不同都会红。
