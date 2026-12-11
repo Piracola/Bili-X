@@ -8678,12 +8678,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             SubtitleAutoPreference.entries.getOrElse(raw) { SubtitleAutoPreference.OFF }
         }
 
-    suspend fun setSubtitleAutoPreference(context: Context, preference: SubtitleAutoPreference) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUBTITLE_AUTO_PREFERENCE] = preference.ordinal
-        }
-    }
-
     fun getChapterDisplayMode(context: Context): Flow<ChapterDisplayMode> =
         context.settingsDataStore.data.map { preferences ->
             ChapterDisplayMode.fromValue(

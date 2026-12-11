@@ -70,7 +70,6 @@ import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.feature.screenshot.AppScreenshotCaptureMode
 import com.android.bilix.app.feature.screenshot.AppScreenshotGestureMode
-import com.android.bilix.app.feature.video.subtitle.isSubtitleFeatureEnabledForUser
 import com.android.bilix.app.feature.plugin.PlaybackCdnPreference
 import com.android.bilix.app.feature.settings.AI_REPLY_FILTER_SETTING_ID
 import com.android.bilix.app.feature.settings.AiReplyFilterPreference
