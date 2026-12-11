@@ -133,10 +133,10 @@ internal val updateHighlightCatalog = listOf(
     UpdateHighlight(
         id = "custom_push_nearby_617",
         introducedVersionCode = 617,
-        title = "自定义推送与跨设备附近接力",
-        description = "支持扫码配置自定义推送、跨设备附近接力续播与设置备份同步。",
+        title = "自定义推送与设置备份同步",
+        description = "支持扫码配置自定义推送与设置备份同步。",
         action = UpdateHighlightAction.OPEN_CUSTOM_PUSH_SETTINGS,
-        badge = "推送接力",
+        badge = "自定义推送",
         actionLabel = "推送设置",
     ),
     UpdateHighlight(
@@ -192,15 +192,6 @@ internal val updateHighlightCatalog = listOf(
         action = UpdateHighlightAction.OPEN_APPEARANCE_SETTINGS,
         badge = "液态玻璃",
         actionLabel = "外观设置",
-    ),
-    UpdateHighlight(
-        id = "nearby_glass_surface_619",
-        introducedVersionCode = 619,
-        title = "附近接力液态玻璃视觉升级",
-        description = "附近设备面板与收发阶段浮层全面接入液态玻璃卡片与胶囊表面，兼顾 MD3 与 Miuix 原生一致性。",
-        action = UpdateHighlightAction.OPEN_CUSTOM_PUSH_SETTINGS,
-        badge = "附近接力",
-        actionLabel = "推送设置",
     ),
     UpdateHighlight(
         id = "story_widget_fixes_619",
