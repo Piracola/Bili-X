@@ -59,11 +59,13 @@ class VideoDetailRouteSheetPolicyTest {
             assertEquals(28f, motion.initialCornerDp)
             assertTrue(motion.settleScaleDelta in 0f..0.002f)
             assertTrue(motion.settleTranslationDp in 0f..2f)
-            assertTrue(motion.enterEasing.transform(0.35f) in 0.85f..0.95f)
-            assertTrue(motion.enterEasing.transform(0.75f) in 0.98f..1.0f)
+            // 卡片专用曲线 CubicBezierEasing(0.24, 0.60, 0.32, 1)：行程集中在中段、尾段更短
+            // （a5b889fc0「refine home preview and card transitions」）。
+            assertTrue(motion.enterEasing.transform(0.35f) in 0.743f..0.745f)
+            assertTrue(motion.enterEasing.transform(0.75f) in 0.977f..0.978f)
             assertTrue(motion.enterEasing === motion.returnEasing)
-            // Continuity：半程已明显超过线性，体现先快后慢
-            assertTrue(motion.enterEasing.transform(0.5f) > 0.7f)
+            // 半程已明显超过线性，体现先快后慢
+            assertTrue(motion.enterEasing.transform(0.5f) > 0.85f)
         }
     }
 

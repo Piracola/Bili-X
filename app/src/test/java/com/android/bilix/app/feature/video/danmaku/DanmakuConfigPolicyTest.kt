@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.danmaku
 
+import android.app.Application
 import com.android.bilix.app.danmaku.parser.resolveBilibiliDanmakuFontScale
 
 import com.android.bilix.app.danmaku.engine.DANMAKU_LAYER_BOTTOM
@@ -9,7 +10,17 @@ import com.android.bilix.app.danmaku.engine.DANMAKU_LAYER_REVERSE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+// resolveRenderConfig 会构造 android.graphics.Typeface；纯 JVM 单测里 android 桩返回 null，
+// 会触发 Kotlin 非空返回检查抛 NPE，所以这个类必须跑在 Robolectric 上（同目录的
+// DanmakuDisplayAreaRegressionTest 是同款写法）。
+// 注意：@Config 相同的 Robolectric 类共用同一个沙箱（classloader 也共用），
+// TokenManager / NetworkModule 这类静态状态在同沙箱的类之间是共享的；本类不碰这些全局单例。
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], manifest = Config.NONE, application = Application::class)
 class DanmakuConfigPolicyTest {
 
     @Test

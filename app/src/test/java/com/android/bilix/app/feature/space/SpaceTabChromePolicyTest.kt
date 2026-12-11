@@ -26,7 +26,11 @@ class SpaceTabChromePolicyTest {
         assertFalse(spec.scrollable)
         assertEquals(40, spec.heightDp)
         assertTrue(spec.indicatorHeightDp < spec.heightDp)
-        assertFalse(spec.liquidGlassEffectsEnabled)
+        // 一级栏改用玻璃 dock（3cd610d54「reuse compact liquid glass on space and search tab rows」）。
+        // 注意：spec.liquidGlassEffectsEnabled 目前生产侧没有读取方（SpaceScreen 只用
+        // selectedIndex / height / indicator / drag / padding，玻璃由主题开关决定），
+        // 这条只作口径记录，不构成对玻璃渲染的保护。
+        assertTrue(spec.liquidGlassEffectsEnabled)
         assertTrue(spec.dragSelectionEnabled)
     }
 

@@ -184,7 +184,8 @@ class OfflineEpisodeQueuePolicyTest {
         episodeSortIndex: Int = 0,
         episodeLabel: String? = null
     ): DownloadTask {
-        val file = File.createTempFile(taskIdSuffix, ".mp4").apply { deleteOnExit() }
+        // JDK 要求临时文件前缀至少 3 个字符，而 taskIdSuffix 在部分用例里只有 2 个字符。
+        val file = File.createTempFile("task_${taskIdSuffix}_", ".mp4").apply { deleteOnExit() }
         return DownloadTask(
             bvid = bvid,
             cid = cid,

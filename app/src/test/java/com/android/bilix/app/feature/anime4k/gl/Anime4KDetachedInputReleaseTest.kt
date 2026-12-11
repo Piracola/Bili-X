@@ -11,14 +11,30 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.io.File
+import java.nio.file.Files
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class Anime4KDetachedInputReleaseTest {
+    // 生产把 cacheDir 直接透传给着色器二进制缓存（GlProgramBinaryCache.kt:84 会读
+    // File(parent, 子目录名) 的 parent.path），mock 出来的 File 假对象 path 为 null 会 NPE，
+    // 所以这里给一个真实临时目录，用完删掉。
+    private lateinit var cacheDir: File
+
+    @BeforeTest
+    fun setUp() {
+        cacheDir = Files.createTempDirectory("anime4k-test-cache").toFile()
+    }
+
     @AfterTest
-    fun tearDown() = unmockkAll()
+    fun tearDown() {
+        cacheDir.deleteRecursively()
+        unmockkAll()
+    }
 
     @Test
     fun skippedGlCleanupStillReleasesNativeInputExactlyOnceWithoutGles() {
@@ -28,6 +44,9 @@ class Anime4KDetachedInputReleaseTest {
         every { GLES20.glDeleteTextures(any(), any<IntArray>(), any()) } just Runs
         val context = mockk<Context>(relaxed = true)
         every { context.applicationContext } returns context
+        // 生产把 cacheDir 直接透传给着色器二进制缓存（GlProgramBinaryCache.kt:84 会读
+        // File(parent, 子目录名) 的 parent.path），mock 出来的 File 假对象 path 为 null 会 NPE。
+        every { context.cacheDir } returns cacheDir
         val notifications = mutableListOf<android.view.Surface?>()
         val renderer = Anime4KPipelineRenderer(
             context, Anime4KConfig(), {}, notifications::add, {}, {},

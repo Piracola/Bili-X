@@ -35,7 +35,21 @@ class SpaceViewModelMainTabStateTest {
         val success = SpaceUiState.Success(userInfo = SpaceUserInfo())
 
         assertEquals(SpaceMainTab.HOME, success.tabShellState.selectedTab)
-        assertEquals(6, success.tabShellState.tabStates.size)
+        // 主 tab 已扩到 8 个（含 CHEESE / SHOP）：a5f58636b 加 CHEESE、e616ca63d 加 SHOP。
+        assertEquals(8, success.tabShellState.tabStates.size)
+        assertEquals(
+            setOf(
+                SpaceMainTab.HOME,
+                SpaceMainTab.DYNAMIC,
+                SpaceMainTab.CONTRIBUTION,
+                SpaceMainTab.FAVORITE,
+                SpaceMainTab.BANGUMI,
+                SpaceMainTab.COLLECTIONS,
+                SpaceMainTab.CHEESE,
+                SpaceMainTab.SHOP,
+            ),
+            success.tabShellState.tabStates.keys,
+        )
     }
 
     @Test

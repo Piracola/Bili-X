@@ -41,6 +41,23 @@ class ZoomableImageScalePolicyTest {
 
     @Test
     fun regularImage_keepsExistingZoomLevels() {
+        // 1000x1000 放进 390x844 竖屏：Fit 后 390x390，纵向填满只要 844/390 = 2.16 倍，
+        // 低于固定的 2.5 倍默认档，所以普通图片保持默认缩放级别。
+        val limits = resolveZoomableImageScaleLimits(
+            imageWidth = 1000,
+            imageHeight = 1000,
+            containerWidth = 390,
+            containerHeight = 844
+        )
+
+        assertEquals(2.5f, limits.doubleTapScale)
+        assertEquals(5f, limits.maxScale)
+    }
+
+    @Test
+    fun landscapeImageInPortraitContainer_scalesUpToFillHeight() {
+        // 1920x1080 放进 390x844 竖屏：Fit 后只有 390x219，纵向填满需要 844/219.375 = 3.85 倍，
+        // 超过固定的 2.5 倍默认档，所以下限被抬到刚好填满视口高度。
         val limits = resolveZoomableImageScaleLimits(
             imageWidth = 1920,
             imageHeight = 1080,
@@ -48,8 +65,8 @@ class ZoomableImageScalePolicyTest {
             containerHeight = 844
         )
 
-        assertEquals(2.5f, limits.doubleTapScale)
-        assertEquals(5f, limits.maxScale)
+        assertEquals(3.8472934f, limits.doubleTapScale, 0.00001f)
+        assertEquals(7.6945868f, limits.maxScale, 0.00001f)
     }
 
     @Test
