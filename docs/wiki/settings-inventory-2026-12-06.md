@@ -48,7 +48,7 @@
 
 各功能域统计见 3.1；档位分布见 3.2。
 
-> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。
+> **同步说明（2026-12-11）**：本节、§3.1、§4.x 正文与附录 A/B 已按设置删改 batch1 合并后的代码现状（`173207f33` + `46cc1d3da`）与 B-22 字幕样式合并（`63617ad15`）重算：正文共整行退役 21 条已删设置项（4.2 一条、4.3 二十条），附录 A 主表退役 16 行、A.2 退役 1 行、A.4 退役 20 个搜索索引 ID、附录 B 退役 4 个 key。另按 2026-12-11 合入 main 的 B-24（`7d0f43990`，合并提交 `975d900c9`）补记：「点击弹幕操作」设置页入口与目录项已下线、入口迁到播放器弹幕面板（存储键保留），附录 A 主表与 A.4 的对应项同步改写。再按 2026-12-11 合入 main 的设置线旧分支（`3c7389d4f`，7 笔删除）重算：正文再整行退役 4 条已删设置项（4.3 四条）、附录 A 主表退役 5 行、A.1 退役 1 行、A.3 补 6 个已删上游键、A.4 退役 5 个搜索索引 ID、附录 B 退役 1 个 key；另补记 B-25「隐藏视频内互动提示」：设置页入口与目录项已下线（`082ee51e7`）、入口迁到播放器弹幕面板（存储键 `danmaku_block_attention_commands` 保留）。另按 2026-12-11 协调线拍板：§3.2 冗余候选分组概览的 ②③ 两列改用「4.x 表内『档位』与『理由』两列逐行统计、同一条目各只归一次」口径（② 12→11、③ 16→17；各列之和 84 与冗余候选去重总数 62 不变），4.x 各域归类清单未改动。
 
 ### 3.1 各功能域设置项数量与档位分布
 
@@ -67,16 +67,16 @@
 
 | 判据 | 命中条目数 | 代表条目 |
 |---|---|---|
-| ③ 界面暴露但实际无效果（写进去没人读） | 16 | `low_quality_home_cover_in_data_saver`、`portrait_fullscreen_enabled`、`exp_auto_1080p`、`exp_prefetch_video`、卡片玻璃徽标四键、`bottom_bar_item_colors`、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度 |
+| ③ 界面暴露但实际无效果（写进去没人读） | 17 | `low_quality_home_cover_in_data_saver`、`portrait_fullscreen_enabled`、`exp_auto_1080p`、`exp_prefetch_video`、卡片玻璃徽标四键、`bottom_bar_item_colors`、WebDAV 备份范围三开关、设置导出「附带设备信息」、关于页头图高度 |
 | ⑤ 上游遗留且本项目已有替代实现 | 8 | `theme_color_index`、`dynamic_color`、`swipe_hide_player`、`auto_exit_fullscreen`、`next_watch_hint_enabled`、旧版推荐流类型 / 时长徽标 / 在线人数 |
 | ④ 与其它设置项重叠或已被新实现取代 | 7 | `theme_color_index`、`dynamic_color` vs `md3_custom_color_hex`、折叠屏动效诊断（与诊断页入口重叠）、`home_header_blur_mode` vs `header_blur_enabled`、热搜 / 搜索发现双开关（§10.1 复核为整批保留）、`home_refresh_tip_visible` vs `refresh_locator_button_visible` |
-| ② 只有一处读取且无界面价值 | 12 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`getDanmakuBlockRules` |
+| ② 只有一处读取且无界面价值 | 11 | `home_bar_hide_type`、`bottom_bar_search_auto_expand_mode`、`bottom_bar_search_layout_mode`、`dynamic_page_layout_direction`、`getDanmakuBlockRules` |
 | ① 默认值恒定、没有可调空间 | 3 | `bottom_bar_item_colors`、`long_press_speed_hint_close_enabled`、`seek_fast_enabled` |
 | ⑥ 纯调试 / 诊断用途 | 5 | `diagnostics_process_memory_overlay`、性能采集开关、折叠屏展开诊断、推送 `allow_plaintext` |
 | ⑦ 状态型内部键（不是用户可调项；其中 21 条档位为「冗余候选」、计入去重总数 62，另 12 条档位为状态型内部键、不计入 62） | 33 | `last_auto_cache_clear_at`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*` 等 |
 
-> 同一条目可能命中多条判据（例如 `bottom_bar_item_colors` 同时命中 ①③）。各列之和 84 = ①3 + ②12 + ③16 + ④7 + ⑤8 + ⑥5 + ⑦33；⑦ 列 33 条中 21 条档位含「冗余候选」、计入去重总数 62，另 12 条（4.2 的 5 条、4.3 的 7 条）档位为状态型内部键、不计入 62；条目明细见 4.x 各表「理由」列。
-> ②③ 两列的计数口径是「各域冗余候选按理由归类清单求和」：4.3 的「②/③（8 条）」是一整个合并桶，同一批条目在 ② 和 ③ 各计一次。若改按 4.x 表内「档位」与「理由」两列的标记逐行统计、同一条目各只归一次，则 ② 为 11、③ 为 17。差异来自两处：4.3 那个合并桶整桶各计一次（②③ 各 +1）；4.4 归类表把同时命中两条判据的条目只记进其中一列（`bottom_bar_item_colors` 只记①、`dynamic_page_layout_direction` 只记②，故 ③ 少 2）。①④⑤⑥ 四列两套口径相同（计数域取冗余候选 62 行 + 状态型内部键 12 行 = 74 行；⑦ 在 4.x 物品表内两套口径均为 33）；两套口径都不影响各列之和 84 与冗余候选去重总数 62。
+> 同一条目可能命中多条判据（例如 `bottom_bar_item_colors` 同时命中 ①③）。各列之和 84 = ①3 + ②11 + ③17 + ④7 + ⑤8 + ⑥5 + ⑦33；⑦ 列 33 条中 21 条档位含「冗余候选」、计入去重总数 62，另 12 条（4.2 的 5 条、4.3 的 7 条）档位为状态型内部键、不计入 62；条目明细见 4.x 各表「理由」列。
+> ②③ 两列采用「4.x 表内『档位』与『理由』两列的标记逐行统计、同一条目各只归一次」的口径（计数域取冗余候选 62 行 + 状态型内部键 12 行 = 74 行），② 为 11、③ 为 17；①④⑤⑥ 四列两种口径相同（3 / 7 / 8 / 5 / 33）。若改按「各域冗余候选按理由归类清单求和」，则 ② 为 12、③ 为 16 —— 4.3 的「②/③（8 条）」是一整个合并桶，整桶在 ② 和 ③ 各计一次，且 4.4 归类表把同时命中两条判据的条目只记进其中一列（`bottom_bar_item_colors` 只记①、`dynamic_page_layout_direction` 只记②）。两种口径都不影响各列之和 84 与冗余候选去重总数 62；本轮按逐行统计口径取数，4.x 各域归类清单未改动。
 
 ## 4. 各功能域设置项明细
 
@@ -550,7 +550,7 @@
 | 智能云屏蔽等级 | `danmaku_weight_filter_level`（无作用域） | 0（coerce 0..11） | `core/store/SettingsManager.kt:5639` | `feature/video/ui/components/DanmakuSettingsPanel.kt:396` | 上游带来 | 可选保留 | 有真实消费 |
 | 全屏弹幕面板宽度 | `danmaku_fullscreen_panel_width_mode`（无作用域） | `THIRD` | `core/store/SettingsManager.kt:5640-5641` | `feature/video/ui/components/DanmakuSettingsPanel.kt`（面板宽度档位，具体行未核） | 上游带来 | 可选保留 | 仅全屏面板布局 |
 | 点击弹幕操作 | `danmaku_tap_interaction_enabled`（无作用域） | true | `core/store/SettingsManager.kt:5635`；getter `:6445` | `feature/video/danmaku/DanmakuManager.kt:1136-1138`；播放器弹幕面板 `feature/video/ui/components/DanmakuSettingsPanel.kt:337/565/1112`（读+写） | 上游带来 | 可选保留 | 设置页入口与目录项已于 2026-12-11 随 7d0f43990 下线，入口迁到播放器弹幕面板（存储键保留）；原目录分类为 `COMMENTS_CONTENT`，但属弹幕行为项，故列入本域 |
-| 隐藏视频内互动提示 | `danmaku_block_attention_commands`（无作用域） | false | `core/store/SettingsManager.kt:5636-5637`；getter `:6453`（`getDanmakuBlockAttentionCommands` 为其别名） | `feature/video/ui/components/DanmakuSettingsPanel.kt:563`（播放器弹幕面板开关）、`:1102`（全屏行）；`feature/video/ui/components/glass/DanmakuSettingsPanel.kt:334/402`；`feature/video/ui/overlay/VideoPlayerOverlay.kt:2842`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1646-1647/1687`；`feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:244` | 上游带来 | 可选保留 | 设置页入口与目录项已随 `3c7389d4f`（`082ee51e7`）下线，入口迁到播放器弹幕面板（存储键保留）；属弹幕行为项，故列入本域 |
+| 隐藏视频内互动提示 | `danmaku_block_attention_commands`（无作用域） | false | `core/store/SettingsManager.kt:5066`（键定义 `danmaku_block_attention_commands`）；读取：SettingsManager.kt:5366 `preferences[KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS] ?: false` → 字段 `hideInteractiveCommands`；写入：`setDanmakuHideInteractiveCommands`（SettingsManager.kt:5865） | `feature/video/ui/components/DanmakuSettingsPanel.kt:563`（播放器弹幕面板开关）、`:1102`（全屏行）；`feature/video/ui/components/glass/DanmakuSettingsPanel.kt:334/402`；`feature/video/ui/overlay/VideoPlayerOverlay.kt:2842`；`feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1646-1647/1687`；`feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:244` | 上游带来 | 可选保留 | 设置页入口与目录项已随 `3c7389d4f`（`082ee51e7`）下线，入口迁到播放器弹幕面板；**存储键仍在代码里**（不是整项删除）；属弹幕行为项，故列入本域 |
 | 发送弹幕颜色 | `danmaku_send_color`（无作用域） | 未核 | `core/store/SettingsManager.kt:5648` | `feature/video/screen/VideoDetailInputOverlayAdapter.kt:103-162`；`feature/video/screen/VideoDetailScreenStateHolder.kt:3864-3870` | 上游带来 | 可选保留 | 发送侧记忆 |
 | 发送弹幕模式 | `danmaku_send_mode`（无作用域） | 未核 | `core/store/SettingsManager.kt:5649` | 同上 | 上游带来 | 可选保留 | 同上 |
 | 发送弹幕字号 | `danmaku_send_font_size`（无作用域） | 未核 | `core/store/SettingsManager.kt:5650` | 同上 | 上游带来 | 可选保留 | 同上 |
@@ -674,22 +674,24 @@
 
 ### 18.3 2026-12-11 随设置线旧分支合入 main 下线的条目
 
-下列条目已随设置线旧分支（7 笔删除，合并提交 `3c7389d4f`）从代码删除，正文对应行已整行退役；存储键与删除提交见附录 A.3。
+下列条目的**设置页入口**已随设置线旧分支（7 笔删除，合并提交 `3c7389d4f`）下线，正文对应行已整行退役；对应的**存储键**也从代码里删掉了，存量设备上残留的旧值不再被读取。入口与键是两件事，下表分列记，别混成「彻底删除」。
 
-| 原条目 | 存储键 | 删除提交 | 原档位 |
-|---|---|---|---|
-| 小窗中隐藏弹幕 | `pip_no_danmaku` | 22ffdeccb | 可选保留 |
-| 记住上次倍速 | `remember_last_playback_speed` | 3808cedf2 | 可选保留 |
-| 隐藏长按倍速提示 | `long_press_speed_hint_hidden` | c207402e7 | 可选保留 |
-| 进度条相对位移拖动 | `progress_relative_drag_enabled` | c096b44a3 | 可选保留 |
+| 原条目 | 存储键 | 设置页入口 | 存储键现状 | 删除提交 | 原档位 |
+|---|---|---|---|---|---|
+| 小窗中隐藏弹幕 | `pip_no_danmaku` | 已下线（入口与目录项一并移除） | 键已从代码删除；存量设备上的旧值不再被读取 | 22ffdeccb | 可选保留 |
+| 记住上次倍速 | `remember_last_playback_speed` | 已下线 | 键已从代码删除（SettingsManager 与 PlayerSettingsStore 两份同名键都没了），存量设备上的旧值不再被读取；同族的 `last_playback_speed` 键**仍在用**：`PlayerSettingsStore` 读 3 处（:69 legacy 回退、:104 reconcile、:146 getLastPlaybackSpeed）、写 :103-104 与 :152，经 `SettingsManager.setLastPlaybackSpeed`（SettingsManager.kt:3301）有 4 处生产写入（OfflineVideoPlayerScreen.kt:884、FullscreenPlayerOverlay.kt:1836、VideoPlayerOverlay.kt:1991 / :2312）——下线的是「记住上次倍速」这个开关，不是这个值键；写入侧另有一处门控：`SettingsManager.setLastPlaybackSpeed` 先查「记住播放器临时调整」（`remember_player_adjustments`，默认开），开关关掉时直接 return、不落盘，读侧与选项 reconcile 路径不门控（仍会读到并修正上次留下的旧值） | 3808cedf2 | 可选保留 |
+| 隐藏长按倍速提示 | `long_press_speed_hint_hidden` | 已下线 | 键已从代码删除；存量设备上的旧值不再被读取 | c207402e7 | 可选保留 |
+| 进度条相对位移拖动 | `progress_relative_drag_enabled` | 已下线 | 键已从代码删除；存量设备上的旧值不再被读取 | c096b44a3 | 可选保留 |
 
 另有一项「图片立体翻页」（`image_preview_3d_page_enabled`，删除提交 `c207402e7`）本就没有正文行，只在附录 A 主表与 A.4 里登记，本轮一并退役。
+
+B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录项已下线（`082ee51e7`），入口迁到播放器弹幕面板，存储键 `danmaku_block_attention_commands` 仍在代码里（`SettingsManager.kt:5066` 键定义、`:5366` 读取、`:5865` 写入）。
 
 ## 小结
 
 **本域总数**：220 条（表 1–13、15–16 共 15 张；原表 14「播放诊断与实验」已整表退役、只剩退役说明；另有 24 条已随代码下线，见 §18）。设置页共 146 个 `SettingsItemAnchor`（**2026-12-06 快照口径，取数方法未能复现，batch1 后未改写此数**），按目录分类统计：`FULLSCREEN_GESTURE` 58、`PLAYBACK_QUALITY` 56、`PLAYER_DIAGNOSTICS` 5、`VIDEO_DECODER` 3（合计 122 个属本域）；`COMMENTS_CONTENT` 24 个属其它域，其中「点击弹幕操作」「隐藏视频内互动提示」2 条弹幕行为项的设置页入口已下线、入口迁到播放器弹幕面板，仍列入本域表 12。其余行来自设置页 2 个无锚点项（手势灵敏度、双击快进或后退）、播放页内嵌面板、直播、音频、字幕与弹幕作用域键，以及无界面 / 遗留 / 状态键。
 
-**按档位统计**：核心必需 31；可选保留 170；冗余候选 14；状态型内部键（⑦）7；待核 2。
+**按档位统计**：核心必需 31；可选保留 166；冗余候选 14；状态型内部键（⑦）7；待核 2。
 
 **冗余候选按理由归类**：
 - ①默认值恒定、缺少写入方（2 条）：`long_press_speed_hint_close_enabled`、`seek_fast_enabled`。
@@ -1453,7 +1455,7 @@
 | `danmaku_allow_colorful` | KEY_DANMAKU_ALLOW_COLORFUL | boolean | - | core/store/SettingsManager.kt:5633 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `danmaku_allow_special` | KEY_DANMAKU_ALLOW_SPECIAL | boolean | - | core/store/SettingsManager.kt:5634 | shareableSettingDefinitions | 0 | （无外部调用） | 上游带来 |
 | `danmaku_tap_interaction_enabled` | KEY_DANMAKU_TAP_INTERACTION_ENABLED | boolean | true | core/store/SettingsManager.kt:5635 | getDanmakuTapInteractionEnabled | 3 | feature/video/ui/components/DanmakuSettingsPanel.kt:337/565/1112 | 上游带来 |
-| `danmaku_block_attention_commands` | KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS | boolean | false | core/store/SettingsManager.kt:5636 | getDanmakuHideInteractiveCommands | 4 | 设置页入口与目录项已下线（`3c7389d4f` / `082ee51e7`）；读点：feature/video/ui/components/DanmakuSettingsPanel.kt:563、:1102（播放器弹幕面板）、feature/video/ui/components/glass/DanmakuSettingsPanel.kt:334/402、feature/video/ui/overlay/VideoPlayerOverlay.kt:2842、feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1646-1647/1687、feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:244；写点：feature/video/ui/section/VideoPlayerDanmakuSettingsCallbacks.kt:241、feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1806、feature/video/ui/pager/PortraitVideoPager.kt:4265、feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:369 | 上游带来 |
+| `danmaku_block_attention_commands` | KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS | boolean | false | core/store/SettingsManager.kt:5066 | `hideInteractiveCommands`（读：SettingsManager.kt:5366；写：`setDanmakuHideInteractiveCommands` :5865） | 4（写点 4 处；读走 SettingsManager 下发的字段） | 设置页入口与目录项已下线（`3c7389d4f` / `082ee51e7`），功能仍在：读点：feature/video/ui/components/DanmakuSettingsPanel.kt:563、:1102（播放器弹幕面板）、feature/video/ui/components/glass/DanmakuSettingsPanel.kt:334/402、feature/video/ui/overlay/VideoPlayerOverlay.kt:2842、feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1646-1647/1687、feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:244；写点：feature/video/ui/section/VideoPlayerDanmakuSettingsCallbacks.kt:241、feature/video/ui/overlay/FullscreenPlayerOverlay.kt:1806、feature/video/ui/pager/PortraitVideoPager.kt:4265、feature/bangumi/ui/player/BangumiPlayerOverlayHost.kt:369 | 上游带来 |
 | `danmaku_smart_occlusion` | KEY_DANMAKU_SMART_OCCLUSION | boolean | false | core/store/SettingsManager.kt:5638 | shared | 0 | （无外部调用） | 上游带来 |
 | `danmaku_weight_filter_level` | KEY_DANMAKU_WEIGHT_FILTER_LEVEL | int | 0 | core/store/SettingsManager.kt:5639 | getDanmakuWeightFilterLevel | 0 | （无外部调用） | 上游带来 |
 | `danmaku_fullscreen_panel_width_mode` | KEY_DANMAKU_FULLSCREEN_PANEL_WIDTH_MODE | int | - | core/store/SettingsManager.kt:5640 | - | 0 | （无外部调用） | 上游带来 |
@@ -2012,9 +2014,9 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
 ## 7. 首次安装默认档案里的失效 key
 
 - `app/src/main/assets/default_settings_profile.json` 共 89 个 key（与附录 B 原文一致），其中 **`video_transition_mode` 在全仓代码里已不存在**（只在档案中出现），属失效条目。
-- 其余 89 个都能对上：`skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
-- 已随代码一起删除并同步从附录 B 原文中移除的 10 个键：2026-12-07 与 2026-12-08 的 6 个（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`），以及 2026-12-11 随 batch1 删除的 4 个（`card_animation_enabled`、`space_played_video_locate_prompt_enabled`、`auto_play`、`pause_on_player_collapse`）；档案与代码现已一致。
-- 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件已在 2026-12-11 随 batch1 同步更新（减 4 个键），后续改动仍需与设置线协调。**
+- 其余 88 个都能对上：`skeleton_breathing_enabled` → `core/store/SkeletonSettingsStore.kt`；`miuix_predictive_back_max_progress_percent` → `core/store/navigation/NavigationSettingsStore.kt`。
+- 已随代码一起删除并同步从附录 B 原文中移除的 11 个键：2026-12-07 与 2026-12-08 的 6 个（`theme_selection_v1`、`top_bar_liquid_glass_enabled`、`home_search_liquid_glass_enabled`、`bottom_bar_liquid_glass_enabled`、`liquid_glass_enabled`、`bg_play`），2026-12-11 随 batch1 删除的 4 个（`card_animation_enabled`、`space_played_video_locate_prompt_enabled`、`auto_play`、`pause_on_player_collapse`），以及 2026-12-11 随设置线旧分支合入 main 删除的 1 个（`remember_last_playback_speed`）；档案与代码现已一致。
+- 含义：后续删 key 时，这个档案必须同步更新，否则首启预设仍会写入不存在的键。**该文件已在 2026-12-11 随 batch1 同步更新（减 4 个键），同日随设置线旧分支合入 main 再减 1 个键（`remember_last_playback_speed`），合计减 5 个键；后续改动仍需与设置线协调。**
 ## 8. 分批删除方案（建议，不含任何执行）
 
 # 分批删除方案（建议，**本轮不执行**）
