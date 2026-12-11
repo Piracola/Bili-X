@@ -609,7 +609,6 @@ class VideoPlayerSectionPolicyTest {
                 isInPipMode = false,
                 danmakuEnabled = true,
                 isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = false,
                 hostLifecycleStarted = false
             )
         )
@@ -618,7 +617,6 @@ class VideoPlayerSectionPolicyTest {
                 isInPipMode = false,
                 danmakuEnabled = true,
                 isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = false,
                 hostLifecycleStarted = true
             )
         )
@@ -1666,7 +1664,6 @@ class VideoPlayerSectionPolicyTest {
                 isLongPressing = true,
                 isPlaybackSurfaceActive = true,
                 hintDismissed = false,
-                hintHidden = false,
             )
         )
         assertFalse(
@@ -1674,7 +1671,6 @@ class VideoPlayerSectionPolicyTest {
                 isLongPressing = true,
                 isPlaybackSurfaceActive = true,
                 hintDismissed = true,
-                hintHidden = false,
             )
         )
         assertFalse(
@@ -1682,15 +1678,6 @@ class VideoPlayerSectionPolicyTest {
                 isLongPressing = true,
                 isPlaybackSurfaceActive = false,
                 hintDismissed = false,
-                hintHidden = false,
-            )
-        )
-        assertFalse(
-            shouldShowLongPressSpeedFeedback(
-                isLongPressing = true,
-                isPlaybackSurfaceActive = true,
-                hintDismissed = false,
-                hintHidden = true,
             )
         )
     }

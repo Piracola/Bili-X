@@ -259,14 +259,19 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
-    fun queryByAttentionDanmaku_hitsPlaybackInteractionEntry() {
+    fun queryByAttentionDanmaku_fallsBackToPlaybackPanelEntry() {
+        // 设置页里的「隐藏视频内互动提示」已移除、开关移入播放器弹幕面板，
+        // 因此该关键词不再指向评论区设置项，落到播放器「播放操作与内容显示」这一条。
         val results = resolveSettingsSearchResults("关注点赞弹幕")
 
         assertTrue(
             results.any {
                 it.target == SettingsSearchTarget.PLAYBACK &&
-                    it.focusId == SettingsSearchFocusIds.PLAYBACK_COMMENTS
+                    it.focusId == SettingsSearchFocusIds.PLAYBACK_INTERACTION
             }
+        )
+        assertTrue(
+            results.none { it.settingId == "playback.hide_interactive_command_danmaku" }
         )
     }
 
@@ -470,9 +475,6 @@ class SettingsSearchPolicyTest {
                 resolveSettingsSearchNavigation(result))
             assertTrue(result.path.contains("播放设置 / 互动与评论"))
         }
-        assertTrue(resolveSettingsSearchResults("隐藏三连").any {
-            it.settingId == "playback.hide_interactive_command_danmaku"
-        })
     }
 
     @Test

@@ -65,13 +65,3 @@ fun normalizeLongPressSpeed(speed: Float): Float {
     val validSpeed = if (speed.isFinite()) speed else DEFAULT_LONG_PRESS_SPEED
     return (validSpeed.coerceIn(LONG_PRESS_SPEED_MIN, LONG_PRESS_SPEED_MAX) * 100f).roundToInt() / 100f
 }
-
-fun resolvePreferredPlaybackSpeed(
-    defaultSpeed: Float,
-    rememberLastSpeed: Boolean,
-    lastSpeed: Float
-): Float {
-    val normalizedDefault = normalizePlaybackSpeed(defaultSpeed)
-    if (!rememberLastSpeed) return normalizedDefault
-    return normalizePlaybackSpeed(lastSpeed)
-}

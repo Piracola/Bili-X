@@ -308,8 +308,7 @@ internal fun shouldShowLongPressSpeedFeedback(
     isLongPressing: Boolean,
     isPlaybackSurfaceActive: Boolean,
     hintDismissed: Boolean,
-    hintHidden: Boolean,
-): Boolean = isLongPressing && isPlaybackSurfaceActive && !hintDismissed && !hintHidden
+): Boolean = isLongPressing && isPlaybackSurfaceActive && !hintDismissed
 
 /**
  * 长按倍速浮层上的关闭（×）按钮。
@@ -527,12 +526,11 @@ internal fun shouldShowDanmakuLayers(
     isInPipMode: Boolean,
     danmakuEnabled: Boolean,
     isPortraitFullscreen: Boolean,
-    pipNoDanmakuEnabled: Boolean,
     hostLifecycleStarted: Boolean
 ): Boolean {
     if (!hostLifecycleStarted) return false
     if (!danmakuEnabled || isPortraitFullscreen) return false
-    if (isInPipMode && pipNoDanmakuEnabled) return false
+    if (isInPipMode) return false
     return true
 }
 

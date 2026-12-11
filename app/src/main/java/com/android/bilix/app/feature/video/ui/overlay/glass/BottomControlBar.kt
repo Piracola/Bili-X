@@ -271,7 +271,6 @@ fun VideoProgressBar(
                         activeSnapLabel = activeSnapLabel,
                         isFineScrubbingActive = isFineScrubbingActive,
                         fineScrubbingAllowed = scrubbingConfig.fineScrubbingEnabled,
-                        relativeDragEnabled = scrubbingConfig.relativeDragEnabled,
                     ),
                 )
 
@@ -321,7 +320,6 @@ fun VideoProgressBar(
                                                 touchY = offset.y,
                                                 containerWidthPx = size.width.toFloat(),
                                                 durationMs = duration,
-                                                relativeDragEnabled = currentScrubbingConfig.relativeDragEnabled,
                                             )
                                             dragInProgress = true
                                             dragTargetPositionMs = startResult.targetPositionMs

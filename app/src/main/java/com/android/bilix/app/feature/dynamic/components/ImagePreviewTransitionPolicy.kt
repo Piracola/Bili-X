@@ -111,14 +111,6 @@ internal data class CommentImagePreviewPageTransform(
     val alpha: Float
 )
 
-internal data class ImagePreviewGalleryPageTransform(
-    val rotationY: Float,
-    val pivotFractionX: Float,
-    val translationXPx: Float,
-    val scale: Float,
-    val alpha: Float
-)
-
 internal data class ImagePreviewOverlayPadding(
     val start: Dp,
     val top: Dp,
@@ -492,10 +484,6 @@ internal fun resolveImagePreviewCounterScaledCornerRadii(
     )
 }
 
-/** 3D 翻页强度随进度在 [0.85, 1] 平滑进入，替代硬阈值开关造成的尾段跳变。 */
-internal fun resolveImagePreviewGallery3DBlend(transitionProgress: Float): Float =
-    ((transitionProgress.coerceIn(0f, 1f) - 0.85f) / 0.15f).coerceIn(0f, 1f)
-
 /** 实况照片在 [0.7, 1] 随进度淡入，替代 0.85 处的整帧弹入。 */
 internal fun resolveImagePreviewLivePhotoAlpha(visualProgress: Float): Float =
     ((visualProgress.coerceIn(0f, 1f) - 0.7f) / 0.3f).coerceIn(0f, 1f)
@@ -571,29 +559,6 @@ internal fun resolveCommentImagePreviewPageTransform(
         translationXPx = -clampedOffset * safeWidth * 0.23f,
         scale = lerpFloat(1f, 0.86f, absOffset),
         alpha = lerpFloat(1f, 0.76f, absOffset)
-    )
-}
-
-/**
- * 普通画廊的可选 3D 翻页。角度和位移比评论面板更轻，减少边缘拉伸与切页时的黑缝。
- */
-internal fun resolveImagePreviewGalleryPageTransform(
-    pageOffsetFraction: Float,
-    containerWidthPx: Float
-): ImagePreviewGalleryPageTransform {
-    val clampedOffset = pageOffsetFraction.coerceIn(-1f, 1f)
-    val absOffset = kotlin.math.abs(clampedOffset)
-    val pivot = when {
-        clampedOffset > 0.001f -> 1f
-        clampedOffset < -0.001f -> 0f
-        else -> 0.5f
-    }
-    return ImagePreviewGalleryPageTransform(
-        rotationY = -clampedOffset * 48f,
-        pivotFractionX = pivot,
-        translationXPx = -clampedOffset * containerWidthPx.coerceAtLeast(1f) * 0.08f,
-        scale = lerpFloat(1f, 0.94f, absOffset),
-        alpha = lerpFloat(1f, 0.84f, absOffset)
     )
 }
 

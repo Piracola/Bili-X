@@ -970,7 +970,6 @@ data class PlayerInteractionSettings(
     val centerSwipeToFullscreenEnabled: Boolean = true,
     val slideVolumeBrightnessEnabled: Boolean = true,
     val setSystemBrightnessEnabled: Boolean = false,
-    val pipNoDanmakuEnabled: Boolean = false,
     val seekForwardSeconds: Int = 10,
     val seekBackwardSeconds: Int = 10,
     val fullscreenSwipeSeekEnabled: Boolean = true,
@@ -997,7 +996,6 @@ data class PlayerInteractionSettings(
      * 不在设置页暴露，避免第二指点 × 打断长按加速。
      */
     val longPressSpeedHintCloseEnabled: Boolean = false,
-    val longPressSpeedHintHidden: Boolean = false,
     val longPressSpeedHintScale: Float = 1.0f,
     val longPressSpeedHintAlpha: Float = 0.5f,
     val subtitleVerticalOffsetFraction: Float = 0.0f,
@@ -1015,7 +1013,6 @@ data class PlayerInteractionSettings(
     val doubleTapJumpAheadEnabled: Boolean = true,
     val progressFineScrubbingEnabled: Boolean = true,
     val progressSnapAndOriginCancelEnabled: Boolean = true,
-    val progressRelativeDragEnabled: Boolean = false,
     val fullscreenSwipeUpMoreEnabled: Boolean = true,
     val endScreenNextCountdownEnabled: Boolean = true,
     val endScreenNextPromptMode: EndScreenNextPromptMode = EndScreenNextPromptMode.BOTTOM_RIGHT_COUNTDOWN,
@@ -1327,7 +1324,6 @@ object SettingsManager {
     private val KEY_GESTURE_SENSITIVITY = floatPreferencesKey("gesture_sensitivity")
     private val KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED = booleanPreferencesKey("slide_volume_brightness_enabled")
     private val KEY_SET_SYSTEM_BRIGHTNESS = booleanPreferencesKey("set_system_brightness")
-    private val KEY_PIP_NO_DANMAKU = booleanPreferencesKey("pip_no_danmaku")
     // 已下线的「同步弹幕设置到账号」历史键，仅用于启动时清理旧持久化数据
     private val KEY_LEGACY_DANMAKU_CLOUD_SYNC_ENABLED = booleanPreferencesKey("danmaku_cloud_sync_enabled")
     private val KEY_SHOW_PLAYER_CAST_BUTTON = booleanPreferencesKey("show_player_cast_button")
@@ -1348,8 +1344,6 @@ object SettingsManager {
     private val KEY_SEEK_BACKWARD_SECONDS = intPreferencesKey("seek_backward_seconds")
     private val KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED =
         booleanPreferencesKey("long_press_speed_hint_close_enabled")
-    private val KEY_LONG_PRESS_SPEED_HINT_HIDDEN =
-        booleanPreferencesKey("long_press_speed_hint_hidden")
     private val KEY_LONG_PRESS_SPEED_LOCK_ENABLED =
         booleanPreferencesKey("long_press_speed_lock_enabled")
     private val KEY_LONG_PRESS_SPEED_LOCK_FEEDBACK_ENABLED =
@@ -1372,9 +1366,8 @@ object SettingsManager {
         floatPreferencesKey("subtitle_portrait_vertical_offset_fraction")
     private val KEY_SUBTITLE_POSITION_LOCKED =
         booleanPreferencesKey("subtitle_position_locked")
-    // 默认播放速度/记忆上次播放速度
+    // 默认播放速度
     private val KEY_DEFAULT_PLAYBACK_SPEED = floatPreferencesKey("default_playback_speed")
-    private val KEY_REMEMBER_LAST_PLAYBACK_SPEED = booleanPreferencesKey("remember_last_playback_speed")
     private val KEY_LAST_PLAYBACK_SPEED = floatPreferencesKey("last_playback_speed")
     private val KEY_THEME_COLOR_INDEX = intPreferencesKey("theme_color_index")
     private val KEY_APP_FONT_SIZE_PRESET = intPreferencesKey("app_font_size_preset")
@@ -1653,8 +1646,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_SUB_REPLY_THREADED_ENABLED = booleanPreferencesKey("sub_reply_threaded_enabled")
     private val KEY_SUB_REPLY_LOADED_COUNT_ENABLED =
         booleanPreferencesKey("sub_reply_loaded_count_enabled")
-    private val KEY_IMAGE_PREVIEW_3D_PAGE_ENABLED =
-        booleanPreferencesKey("image_preview_3d_page_enabled")
     // 离开播放页后停止播放（优先于小窗/画中画模式）
     private val KEY_STOP_PLAYBACK_ON_EXIT = booleanPreferencesKey("stop_playback_on_exit")
     private val KEY_BACKGROUND_PLAYBACK_ENABLED = booleanPreferencesKey("background_playback_enabled")
@@ -1852,7 +1843,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             centerSwipeToFullscreenEnabled = preferences[KEY_CENTER_SWIPE_TO_FULLSCREEN] ?: true,
             slideVolumeBrightnessEnabled = preferences[KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED] ?: true,
             setSystemBrightnessEnabled = preferences[KEY_SET_SYSTEM_BRIGHTNESS] ?: false,
-            pipNoDanmakuEnabled = preferences[KEY_PIP_NO_DANMAKU] ?: false,
             seekForwardSeconds = (preferences[KEY_SEEK_FORWARD_SECONDS] ?: 10).coerceIn(1, 60),
             seekBackwardSeconds = (preferences[KEY_SEEK_BACKWARD_SECONDS] ?: 10).coerceIn(1, 60),
             fullscreenSwipeSeekEnabled = preferences[KEY_FULLSCREEN_SWIPE_SEEK_ENABLED] ?: true,
@@ -1883,7 +1873,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             longPressSpeedLockHintShown = preferences[KEY_LONG_PRESS_SPEED_LOCK_HINT_SHOWN] ?: false,
             longPressSpeedHintCloseEnabled =
                 preferences[KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED] ?: false,
-            longPressSpeedHintHidden = preferences[KEY_LONG_PRESS_SPEED_HINT_HIDDEN] ?: false,
             longPressSpeedHintScale = normalizeLongPressSpeedHintScale(
                 preferences[KEY_LONG_PRESS_SPEED_HINT_SCALE] ?: LONG_PRESS_SPEED_HINT_DEFAULT_SCALE
             ),
@@ -1913,7 +1902,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             doubleTapJumpAheadEnabled = preferences[KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED] ?: true,
             progressFineScrubbingEnabled = preferences[KEY_PROGRESS_FINE_SCRUBBING_ENABLED] ?: true,
             progressSnapAndOriginCancelEnabled = preferences[KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED] ?: true,
-            progressRelativeDragEnabled = preferences[KEY_PROGRESS_RELATIVE_DRAG_ENABLED] ?: false,
             fullscreenSwipeUpMoreEnabled = preferences[KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED] ?: true,
             endScreenNextPromptMode = resolveEndScreenNextPromptMode(
                 storedModeValue = preferences[KEY_END_SCREEN_NEXT_PROMPT_MODE],
@@ -1978,7 +1966,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private const val CACHE_KEY_LONG_PRESS_SPEED_LOCK_HINT_SHOWN = "long_press_speed_lock_hint_shown"
     private const val CACHE_KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED =
         "long_press_speed_hint_close_enabled"
-    private const val CACHE_KEY_LONG_PRESS_SPEED_HINT_HIDDEN = "long_press_speed_hint_hidden"
     private const val CACHE_KEY_LONG_PRESS_SPEED_HINT_SCALE = "long_press_speed_hint_scale"
     private const val CACHE_KEY_LONG_PRESS_SPEED_HINT_ALPHA = "long_press_speed_hint_alpha"
     private const val VIDEO_PAGE_STATUS_BAR_CACHE_PREFS = "video_page_status_bar_cache"
@@ -3007,15 +2994,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getPipNoDanmakuEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PIP_NO_DANMAKU] ?: false }
-
-    suspend fun setPipNoDanmakuEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PIP_NO_DANMAKU] = value
-        }
-    }
-
     // 双击跳转秒数
     fun getDoubleTapSeekEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_DOUBLE_TAP_SEEK_ENABLED] ?: false } // 新用户默认关闭，已保存用户不受影响
@@ -3162,24 +3140,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return context.getSharedPreferences(LONG_PRESS_SPEED_LOCK_CACHE_PREFS, Context.MODE_PRIVATE)
             .getBoolean(CACHE_KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED, false)
     }
-
-    fun getLongPressSpeedHintHidden(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_LONG_PRESS_SPEED_HINT_HIDDEN] ?: false }
-
-    suspend fun setLongPressSpeedHintHidden(context: Context, hidden: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LONG_PRESS_SPEED_HINT_HIDDEN] = hidden
-        }
-        context.getSharedPreferences(LONG_PRESS_SPEED_LOCK_CACHE_PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(CACHE_KEY_LONG_PRESS_SPEED_HINT_HIDDEN, hidden)
-            .apply()
-    }
-
-    fun getLongPressSpeedHintHiddenSync(context: Context): Boolean =
-        context.getSharedPreferences(LONG_PRESS_SPEED_LOCK_CACHE_PREFS, Context.MODE_PRIVATE)
-            .getBoolean(CACHE_KEY_LONG_PRESS_SPEED_HINT_HIDDEN, false)
 
     fun getLongPressSpeedHintScale(context: Context): Flow<Float> = context.settingsDataStore.data
         .map { preferences ->
@@ -3333,13 +3293,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setDefaultPlaybackSpeed(context: Context, speed: Float) {
         PlayerSettingsStore.setDefaultPlaybackSpeed(context, speed)
-    }
-
-    fun getRememberLastPlaybackSpeed(context: Context): Flow<Boolean> =
-        PlayerSettingsStore.getRememberLastPlaybackSpeed(context)
-
-    suspend fun setRememberLastPlaybackSpeed(context: Context, enabled: Boolean) {
-        PlayerSettingsStore.setRememberLastPlaybackSpeed(context, enabled)
     }
 
     fun getLastPlaybackSpeed(context: Context): Flow<Float> =
@@ -5909,19 +5862,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[KEY_DANMAKU_TAP_INTERACTION_ENABLED] = enabled }
     }
 
-    fun getDanmakuHideInteractiveCommands(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS] ?: false }
-            .distinctUntilChanged()
-
     suspend fun setDanmakuHideInteractiveCommands(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS] = value
         }
     }
-
-    fun getDanmakuBlockAttentionCommands(context: Context): Flow<Boolean> =
-        getDanmakuHideInteractiveCommands(context)
 
     fun getDanmakuSmartOcclusion(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map(::readDanmakuSmartOcclusion).distinctUntilChanged()
@@ -6930,7 +6875,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val immersiveVideoPageStatusBar: Boolean = false,
         val progressFineScrubbingEnabled: Boolean = true,
         val progressSnapAndOriginCancelEnabled: Boolean = true,
-        val progressRelativeDragEnabled: Boolean = false,
     )
 
     /** 单次映射横屏/全屏播放控制层全部 UI 开关，避免 VideoPlayerOverlay 挂载十余个独立 DataStore 订阅。 */
@@ -6962,7 +6906,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     immersiveVideoPageStatusBar = preferences[KEY_HIDE_VIDEO_PAGE_STATUS_BAR] ?: false,
                     progressFineScrubbingEnabled = preferences[KEY_PROGRESS_FINE_SCRUBBING_ENABLED] ?: true,
                     progressSnapAndOriginCancelEnabled = preferences[KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED] ?: true,
-                    progressRelativeDragEnabled = preferences[KEY_PROGRESS_RELATIVE_DRAG_ENABLED] ?: false,
                 )
             }
             .distinctUntilChanged()
@@ -6970,13 +6913,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     data class PortraitPlayerSettings(
         val longPressSpeed: Float = DEFAULT_LONG_PRESS_SPEED,
         val longPressSpeedHintCloseEnabled: Boolean = false,
-        val longPressSpeedHintHidden: Boolean = false,
         val longPressSpeedHintScale: Float = LONG_PRESS_SPEED_HINT_DEFAULT_SCALE,
         val longPressSpeedHintAlpha: Float = LONG_PRESS_SPEED_HINT_DEFAULT_ALPHA,
         val doubleTapSeekEnabled: Boolean = false,
         val seekForwardSeconds: Int = 10,
         val seekBackwardSeconds: Int = 10,
-        val pipNoDanmakuEnabled: Boolean = false,
         val subtitleAutoPreference: SubtitleAutoPreference = SubtitleAutoPreference.OFF,
         val portraitHeatmapEnabled: Boolean = false,
     )
@@ -6992,7 +6933,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                             ?: DEFAULT_LONG_PRESS_SPEED
                     ),
                     longPressSpeedHintCloseEnabled = preferences[KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED] ?: false,
-                    longPressSpeedHintHidden = preferences[KEY_LONG_PRESS_SPEED_HINT_HIDDEN] ?: false,
                     longPressSpeedHintScale = normalizeLongPressSpeedHintScale(
                         preferences[KEY_LONG_PRESS_SPEED_HINT_SCALE] ?: LONG_PRESS_SPEED_HINT_DEFAULT_SCALE
                     ),
@@ -7002,7 +6942,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     doubleTapSeekEnabled = preferences[KEY_DOUBLE_TAP_SEEK_ENABLED] ?: false,
                     seekForwardSeconds = preferences[KEY_SEEK_FORWARD_SECONDS] ?: 10,
                     seekBackwardSeconds = preferences[KEY_SEEK_BACKWARD_SECONDS] ?: 10,
-                    pipNoDanmakuEnabled = preferences[KEY_PIP_NO_DANMAKU] ?: false,
                     subtitleAutoPreference = SubtitleAutoPreference.entries.getOrElse(rawSubtitle) {
                         SubtitleAutoPreference.OFF
                     },
@@ -7118,15 +7057,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getImagePreview3dPageEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_IMAGE_PREVIEW_3D_PAGE_ENABLED] ?: false }
-
-    suspend fun setImagePreview3dPageEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_IMAGE_PREVIEW_3D_PAGE_ENABLED] = enabled
-        }
-    }
     
     // 空降助手 (SponsorBlock)
     
@@ -8186,8 +8116,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("progress_fine_scrubbing_enabled")
     private val KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED =
         booleanPreferencesKey("progress_snap_and_origin_cancel_enabled")
-    private val KEY_PROGRESS_RELATIVE_DRAG_ENABLED =
-        booleanPreferencesKey("progress_relative_drag_enabled")
     private val KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED =
         booleanPreferencesKey("fullscreen_swipe_up_more_enabled")
     private val KEY_END_SCREEN_NEXT_COUNTDOWN_ENABLED =
@@ -8622,15 +8550,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setProgressSnapAndOriginCancelEnabled(context: Context, enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED] = enabled
-        }
-    }
-
-    fun getProgressRelativeDragEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PROGRESS_RELATIVE_DRAG_ENABLED] ?: false }
-
-    suspend fun setProgressRelativeDragEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PROGRESS_RELATIVE_DRAG_ENABLED] = enabled
         }
     }
 
@@ -9394,14 +9313,12 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_HW_DECODE, SettingsShareSection.PLAYBACK),
             FloatShareablePreferenceDefinition(KEY_DEFAULT_PLAYBACK_SPEED, SettingsShareSection.PLAYBACK),
             StringShareablePreferenceDefinition(playbackSpeedOptionsPreferenceKey, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(KEY_REMEMBER_LAST_PLAYBACK_SPEED, SettingsShareSection.PLAYBACK),
             IntShareablePreferenceDefinition(KEY_COMMENT_DEFAULT_SORT_MODE, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_FRAUD_DETECTION_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_MEMBER_DECORATIONS_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_IP_LOCATION_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_COMMENT_SEX_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_DETAILED_COMMENT_TIME_ENABLED, SettingsShareSection.PLAYBACK),
-            BooleanShareablePreferenceDefinition(KEY_IMAGE_PREVIEW_3D_PAGE_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_STOP_PLAYBACK_ON_EXIT, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_BACKGROUND_PLAYBACK_ENABLED, SettingsShareSection.PLAYBACK),
             BooleanShareablePreferenceDefinition(KEY_SUPER_ISLAND_MEDIA_SHARE_ENABLED, SettingsShareSection.PLAYBACK),
@@ -9479,7 +9396,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 KEY_LONG_PRESS_SPEED_LOCK_FEEDBACK_ENABLED,
                 SettingsShareSection.GESTURE,
             ),
-            BooleanShareablePreferenceDefinition(KEY_LONG_PRESS_SPEED_HINT_HIDDEN, SettingsShareSection.GESTURE),
             FloatShareablePreferenceDefinition(
                 KEY_SUBTITLE_VERTICAL_OFFSET_FRACTION,
                 SettingsShareSection.GESTURE
@@ -9492,7 +9408,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 KEY_SUBTITLE_POSITION_LOCKED,
                 SettingsShareSection.GESTURE
             ),
-            BooleanShareablePreferenceDefinition(KEY_PIP_NO_DANMAKU, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_DOUBLE_TAP_LIKE, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_SWIPE_HIDE_PLAYER, SettingsShareSection.GESTURE),
             IntShareablePreferenceDefinition(KEY_PORTRAIT_PLAYER_COLLAPSE_MODE, SettingsShareSection.GESTURE),
@@ -9512,7 +9427,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             BooleanShareablePreferenceDefinition(KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_PROGRESS_FINE_SCRUBBING_ENABLED, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED, SettingsShareSection.GESTURE),
-            BooleanShareablePreferenceDefinition(KEY_PROGRESS_RELATIVE_DRAG_ENABLED, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_END_SCREEN_NEXT_COUNTDOWN_ENABLED, SettingsShareSection.GESTURE),
             BooleanShareablePreferenceDefinition(KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED, SettingsShareSection.GESTURE),
@@ -9628,7 +9542,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val skippedKeys = mutableListOf<String>()
         val playbackSpeedKeys = setOf(
             KEY_DEFAULT_PLAYBACK_SPEED.name,
-            KEY_REMEMBER_LAST_PLAYBACK_SPEED.name,
             longPressSpeedPreferenceKey.name,
             playbackSpeedOptionsPreferenceKey.name
         )

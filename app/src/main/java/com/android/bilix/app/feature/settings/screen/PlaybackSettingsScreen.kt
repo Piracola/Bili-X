@@ -203,7 +203,6 @@ fun PlaybackSettingsContent(
         .collectAsStateWithLifecycle(initialValue = DEFAULT_PLAYBACK_SPEED_OPTIONS)
     val longPressSpeed = playerConfiguration.longPressSpeed
     val defaultPlaybackSpeed by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDefaultPlaybackSpeed(context) }.collectAsStateWithLifecycle(initialValue = 1.0f)
-     val longPressSpeedHintHidden = playerConfiguration.longPressSpeedHintHidden
     val longPressSpeedHintScale = playerConfiguration.longPressSpeedHintScale
     val longPressSpeedHintAlpha = playerConfiguration.longPressSpeedHintAlpha
     val videoCodecPreference = playbackPreferences.videoCodecPreference
@@ -449,25 +448,6 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             LongPressSlideSpeedLivePreview(mode = longPressSpeedSlideMode)
                         }
                            AppPreferenceDivider()
-                        SettingsItemAnchor("playback.long_press_speed_hint_hidden") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.LONG_PRESS_SPEED_HINT),
-                                title = playbackSettingTitle("playback.long_press_speed_hint_hidden"),
-                                subtitle = if (longPressSpeedHintHidden) {
-                                    "长按临时加速仍会生效，但不再显示倍速浮层"
-                                } else {
-                                    "长按临时加速时显示当前倍速"
-                                },
-                                checked = longPressSpeedHintHidden,
-                                onCheckedChange = { hidden ->
-                                    scope.launch {
-                                        SettingsManager.setLongPressSpeedHintHidden(context, hidden)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText(),
-                            )
-                        }
-                        AppPreferenceDivider()
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -585,7 +565,7 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                                     }
                                 },
                                 title = "默认播放速度",
-                                subtitle = "新视频使用此倍速；“记住上次倍速”优先",
+                                subtitle = "新视频使用此倍速",
                                 modifier = Modifier.fillMaxWidth()
                             )
                             AppPreferenceDivider()
@@ -1027,11 +1007,8 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
             }
 
             miniPlayerPreferenceGroup(PlaybackMiniPlayerGroup.PICTURE_IN_PICTURE) {
-                val pipNoDanmakuEnabled = playerConfiguration.pipNoDanmakuEnabled
                 val audioModeAutoPipToggleEnabled =
                     SettingsManager.shouldEnableAudioModeAutoPipToggle(miniPlayerMode) && backgroundPlaybackEnabled
-                val pipDanmakuToggleEnabled =
-                    backgroundPlaybackEnabled && miniPlayerMode != SettingsManager.MiniPlayerMode.OFF
 
                 if (modeControlsEnabled && miniPlayerMode.supportsSystemPip && pipPermissionGranted == false) {
                     AppPreferenceDivider()
@@ -1068,34 +1045,8 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                             modifier = Modifier.size(20.dp)
                         )
                     }
+                    AppPreferenceDivider()
                 }
-                AppPreferenceDivider()
-                SettingsItemAnchor("playback.pip_no_danmaku_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.PIP_DANMAKU),
-                        title = playbackSettingTitle("playback.pip_no_danmaku_enabled"),
-                        subtitle = if (!backgroundPlaybackEnabled) {
-                            "需先开启后台播放"
-                        } else if (miniPlayerMode != com.android.bilix.app.core.store.SettingsManager.MiniPlayerMode.OFF) {
-                            if (pipNoDanmakuEnabled) "小窗和画中画中不显示弹幕" else "小窗和画中画中显示弹幕"
-                        } else {
-                            "选择小窗或画中画模式后生效"
-                        },
-                        checked = pipNoDanmakuEnabled,
-                        enabled = pipDanmakuToggleEnabled,
-                        onCheckedChange = {
-                            if (!pipDanmakuToggleEnabled) {
-                                return@AppSwitchPreference
-                            }
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setPipNoDanmakuEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
-                    )
-                }
-                AppPreferenceDivider()
                 SettingsItemAnchor("playback.audio_mode_auto_pip_enabled") {
                     AppSwitchPreference(
                         icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_MODE_PIP),
@@ -1516,8 +1467,6 @@ private fun PlaybackInteractionSettingsSection(
 ) {
     val playerConfiguration = rememberSettingsPlayerConfiguration()
     val scope = rememberCoroutineScope()
-    val hideInteractiveCommandDanmaku by remember(context) { com.android.bilix.app.core.store.SettingsManager.getDanmakuHideInteractiveCommands(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
     val showDetailRelatedVideos by remember(context) { SettingsManager.getShowDetailRelatedVideos(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val endScreenNextPromptMode by remember(context) {
@@ -1567,8 +1516,6 @@ private fun PlaybackInteractionSettingsSection(
     val subReplyThreadedEnabled by remember(context) { SettingsManager.getSubReplyThreadedEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val subReplyLoadedCountEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getSubReplyLoadedCountEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val imagePreview3dPageEnabled by remember(context) { com.android.bilix.app.core.store.SettingsManager.getImagePreview3dPageEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val commentCollapsedReplyPreviewLimit by remember(context) { com.android.bilix.app.core.store.SettingsManager.getCommentCollapsedReplyPreviewLimit(context) }
         .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.SettingsManager
@@ -1837,26 +1784,6 @@ SettingsItemAnchor("playback.subtitle_auto_preference") {
             )
         }
         } else {
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.hide_interactive_command_danmaku") {
-    AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.INTERACTIVE_COMMANDS),
-                title = playbackSettingTitle("playback.hide_interactive_command_danmaku"),
-                subtitle = if (hideInteractiveCommandDanmaku) {
-                    "隐藏画面内的关注、三连、UP 提示和投票"
-                } else {
-                    "互动提示照常显示在画面中"
-                },
-                checked = hideInteractiveCommandDanmaku,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setDanmakuHideInteractiveCommands(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
-}
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_info_default_expanded") {
             AppSwitchPreference(
@@ -2217,32 +2144,6 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
                     iconTint = AppContentColors.secondaryText()
                 )
             }
-        AppPreferenceDivider()
-            SettingsItemAnchor("playback.image_preview3d_page_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.IMAGE_3D_PAGE),
-                title = playbackSettingTitle("playback.image_preview3d_page_enabled"),
-                subtitle = if (imagePreview3dPageEnabled) {
-                    "滑动图片时，使用立体翻页效果"
-                } else {
-                    "普通图片浏览使用平面横滑"
-                },
-                checked = imagePreview3dPageEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setImagePreview3dPageEnabled(context, enabled)
-                    }
-                },
-                titleTrailingContent = {
-                    SettingsFeaturePreviewEntry(
-                        feature = SettingsFeaturePreview.IMAGE_PAGE,
-                        currentEnabled = imagePreview3dPageEnabled,
-                    )
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
-            }
     }
 
     }
@@ -2276,7 +2177,6 @@ internal enum class PlaybackMiniPlayerGroup(
     ),
     PICTURE_IN_PICTURE(
         AppPreferenceGroupSegment.LAST,
-        "playback.pip_no_danmaku_enabled",
         "playback.audio_mode_auto_pip_enabled",
     );
 
@@ -2373,7 +2273,6 @@ internal enum class PlaybackFullscreenGroup(private vararg val settingIds: Strin
         "playback.bottom_progress_behavior",
         "playback.progress_fine_scrubbing_enabled",
         "playback.progress_snap_and_origin_cancel_enabled",
-        "playback.progress_relative_drag_enabled",
     );
 
     val itemKey: String
@@ -3563,8 +3462,6 @@ SettingsItemAnchor("playback.app_screenshot_capture_mode") {
             .collectAsStateWithLifecycle(initialValue = true)
         val progressSnapAndOriginCancelEnabled by remember(context) { SettingsManager.getProgressSnapAndOriginCancelEnabled(context) }
             .collectAsStateWithLifecycle(initialValue = true)
-        val progressRelativeDragEnabled by remember(context) { SettingsManager.getProgressRelativeDragEnabled(context) }
-            .collectAsStateWithLifecycle(initialValue = false)
 
         AppPreferenceDivider()
         SettingsItemAnchor("playback.chapter_display_mode") {
@@ -3633,25 +3530,6 @@ SettingsItemAnchor("playback.bottom_progress_behavior") {
                 onCheckedChange = { enabled ->
                     scope.launch {
                         SettingsManager.setProgressSnapAndOriginCancelEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
-            )
-        }
-        AppPreferenceDivider()
-        SettingsItemAnchor("playback.progress_relative_drag_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESS_RELATIVE_DRAG),
-                title = playbackSettingTitle("playback.progress_relative_drag_enabled"),
-                subtitle = if (progressRelativeDragEnabled) {
-                    "拖动时从当前播放位置按左右位移快进或回退，单手更易操作；点击仍直达落点"
-                } else {
-                    "关闭后拖动进度条直接跳转到手指所在位置"
-                },
-                checked = progressRelativeDragEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setProgressRelativeDragEnabled(context, enabled)
                     }
                 },
                 iconTint = AppContentColors.secondaryText(),

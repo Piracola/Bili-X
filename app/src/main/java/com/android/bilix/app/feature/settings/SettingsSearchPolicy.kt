@@ -233,7 +233,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
         aliases = listOf(
             "记录播放问题",
-            "记住上次倍速",
             "画质切换失败时提示",
             "评论检查记录",
             "点竖屏视频直接全屏",
@@ -254,7 +253,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "倍速列表",
             "长按倍速",
             "长按临时加速",
-            "记忆上次播放速度",
             "续播",
             "续播弹窗",
             "刚刚看过",
@@ -294,9 +292,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
             "评论装扮",
             "个性装扮",
             "评论区个性装扮",
-            "图片3D翻页",
-            "图片翻页动画",
-            "图片平面横滑",
             "播放页隐藏状态栏",
             "隐藏状态栏",
             "状态栏",
@@ -820,7 +815,7 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         title = "播放速度",
         subtitle = "编辑播放器倍速列表、默认速度和长按临时加速",
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-        aliases = listOf("记住上次倍速", "播放速度", "倍速", "倍速列表", "默认播放速度", "长按倍速", "长按临时加速", "记忆上次播放速度"),
+        aliases = listOf("播放速度", "倍速", "倍速列表", "默认播放速度", "长按倍速", "长按临时加速"),
         focusId = SettingsSearchFocusIds.PLAYBACK_SPEED
     ),
     SettingsSearchEntry(
@@ -856,7 +851,7 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         title = "全屏与大屏布局",
         subtitle = "设置进入和退出全屏的方式，以及平板播放页布局",
         section = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-        aliases = listOf("浏览时缩小视频", "图片立体翻页", "状态栏背景模糊", "用模糊画面填充黑边", "精简播放按钮", "显示已加载回复数", "进度条显示弹幕热度", "自动横竖屏 / 全屏方向 / 平板布局", "自动横竖屏", "自动旋转", "全屏方向", "固定全屏比例", "全屏手势反向", "自动进入全屏", "自动退出全屏", "横屏适配", "平板评论区宽度", "评论区宽度", "评论折叠数量", "评论回复预览", "评论预览数量", "楼中楼", "评论楼中楼", "楼中楼已加载数量", "已加载条数", "评论检测", "发评反诈", "评论发送检测", "评论装扮", "个性装扮", "评论区个性装扮", "播放页隐藏状态栏", "隐藏状态栏", "状态栏", "进度条峰值弹幕", "峰值弹幕", "弹幕热度曲线", "紧凑播放器控件", "紧凑布局", "紧凑控件", "隐藏分享", "隐藏顶栏分享", "顶栏分享", "播放器间距", "控件间距", "播放器控件布局"),
+        aliases = listOf("浏览时缩小视频", "状态栏背景模糊", "用模糊画面填充黑边", "精简播放按钮", "显示已加载回复数", "进度条显示弹幕热度", "自动横竖屏 / 全屏方向 / 平板布局", "自动横竖屏", "自动旋转", "全屏方向", "固定全屏比例", "全屏手势反向", "自动进入全屏", "自动退出全屏", "横屏适配", "平板评论区宽度", "评论区宽度", "评论折叠数量", "评论回复预览", "评论预览数量", "楼中楼", "评论楼中楼", "楼中楼已加载数量", "已加载条数", "评论检测", "发评反诈", "评论发送检测", "评论装扮", "个性装扮", "评论区个性装扮", "播放页隐藏状态栏", "隐藏状态栏", "状态栏", "进度条峰值弹幕", "峰值弹幕", "弹幕热度曲线", "紧凑播放器控件", "紧凑布局", "紧凑控件", "隐藏分享", "隐藏顶栏分享", "顶栏分享", "播放器间距", "控件间距", "播放器控件布局"),
         focusId = SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
     ),
     SettingsSearchEntry(
@@ -1042,12 +1037,10 @@ internal fun resolveSettingsSearchResults(
                 "playback.click_to_play_enabled",
                 "playback.external_playlist_auto_continue_enabled" -> listOf("自动播放")
                 "playback.next_watch_hint_enabled" -> listOf("下一集", "相关推荐", "倒计时", "接下来观看", "接下来观看卡片", "片尾提示", "片尾推荐", "即将播放浮卡", "连播倒计时", "片尾即将播放倒计时")
-                "playback.image_preview3d_page_enabled" -> listOf("图片立体翻页3D", "3D翻页")
                 "playback.comment_fraud_detection_enabled" -> listOf("发评反诈", "评论检测", "评论检查")
                 "playback.comment_member_decorations_enabled" -> listOf("评论装扮", "个性装扮")
                 "playback.video_info_default_expanded" -> listOf("简介默认展开")
                 "playback.sub_reply_loaded_count_enabled" -> listOf("楼中楼已加载数量", "已加载条数")
-                "playback.hide_interactive_command_danmaku" -> listOf("关注点赞弹幕", "关注弹幕", "点赞弹幕", "三连弹幕", "三连", "隐藏三连", "三连互动提示", "屏蔽互动提示")
                 else -> emptyList()
             },
             focusId = item.sectionKey,

@@ -1166,8 +1166,6 @@ private fun VideoPlayerSectionContent(
                     .getLongPressSpeedLockHintShownSync(context),
                 longPressSpeedHintCloseEnabled = com.android.bilix.app.core.store.SettingsManager
                     .getLongPressSpeedHintCloseEnabledSync(context),
-                longPressSpeedHintHidden = com.android.bilix.app.core.store.SettingsManager
-                    .getLongPressSpeedHintHiddenSync(context),
                 longPressSpeedHintScale = com.android.bilix.app.core.store.SettingsManager
                     .getLongPressSpeedHintScaleSync(context),
                 longPressSpeedHintAlpha = com.android.bilix.app.core.store.SettingsManager
@@ -1189,7 +1187,6 @@ private fun VideoPlayerSectionContent(
     val centerSwipeToFullscreenEnabled = playerInteractionSettings.centerSwipeToFullscreenEnabled
     val slideVolumeBrightnessEnabled = playerInteractionSettings.slideVolumeBrightnessEnabled
     val setSystemBrightnessEnabled = playerInteractionSettings.setSystemBrightnessEnabled
-    val pipNoDanmakuEnabled = playerInteractionSettings.pipNoDanmakuEnabled
     val seekForwardSeconds = playerInteractionSettings.seekForwardSeconds
     val seekBackwardSeconds = playerInteractionSettings.seekBackwardSeconds
     val fullscreenSwipeSeekEnabled = playerInteractionSettings.fullscreenSwipeSeekEnabled
@@ -1241,7 +1238,6 @@ private fun VideoPlayerSectionContent(
     val longPressSpeedLockFeedbackEnabled = playerInteractionSettings.longPressSpeedLockFeedbackEnabled
     val currentLongPressSpeedLockFeedbackEnabled by rememberUpdatedState(longPressSpeedLockFeedbackEnabled)
     val longPressSpeedHintCloseEnabled = playerInteractionSettings.longPressSpeedHintCloseEnabled
-    val longPressSpeedHintHidden = playerInteractionSettings.longPressSpeedHintHidden
     val twoFingerVerticalSpeedEnabled = playerInteractionSettings.twoFingerVerticalSpeedEnabled
     val twoFingerHorizontalSpeedEnabled = playerInteractionSettings.twoFingerHorizontalSpeedEnabled
     val twoFingerSpeedMode = remember(
@@ -4859,7 +4855,6 @@ private fun VideoPlayerSectionContent(
                 isInPipMode = isInPipMode,
                 danmakuEnabled = danmakuEnabled,
                 isPortraitFullscreen = isPortraitFullscreen,
-                pipNoDanmakuEnabled = pipNoDanmakuEnabled,
                 hostLifecycleStarted = hostLifecycleStarted,
             )
         val hdrPresentation = rememberVideoHdrPresentationEffect(
@@ -4881,7 +4876,7 @@ private fun VideoPlayerSectionContent(
         val keepDanmakuLayer = shouldKeepVideoPlayerDanmakuHost(
             danmakuHostActive = danmakuHostActive,
             isPortraitFullscreen = isPortraitFullscreen
-        ) && danmakuEnabled && !(isInPipMode && pipNoDanmakuEnabled)
+        ) && danmakuEnabled && !isInPipMode
         if (keepDanmakuLayer) {
             // Portrait fullscreen owns a separate pager host. Inline/landscape layers keep
             // video-relative geometry, especially authored advanced/BAS coordinates.
@@ -5380,11 +5375,9 @@ private fun VideoPlayerSectionContent(
             isLongPressing = isLongPressing,
             isPlaybackSurfaceActive = !isInPipMode,
             hintDismissed = longPressSpeedHintDismissed,
-            hintHidden = longPressSpeedHintHidden,
         )
         val manualSpeedHintActive = !longPressHintActive &&
             !isLongPressing &&
-            !longPressSpeedHintHidden &&
             !isInPipMode &&
             longPressSlideSession.manualFeedbackVisible
         PlayerLongPressSpeedHint(

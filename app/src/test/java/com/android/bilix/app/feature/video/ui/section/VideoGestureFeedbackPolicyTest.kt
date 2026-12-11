@@ -303,24 +303,22 @@ class VideoGestureFeedbackPolicyTest {
     }
 
     @Test
-    fun `shouldShowDanmakuLayers respects pip no danmaku setting`() {
-        assertEquals(
-            true,
-            shouldShowDanmakuLayers(
-                isInPipMode = true,
-                danmakuEnabled = true,
-                isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = false,
-                hostLifecycleStarted = true
-            )
-        )
+    fun `shouldShowDanmakuLayers hides layers in pip and when danmaku disabled`() {
         assertEquals(
             false,
             shouldShowDanmakuLayers(
                 isInPipMode = true,
                 danmakuEnabled = true,
                 isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = true,
+                hostLifecycleStarted = true
+            )
+        )
+        assertEquals(
+            true,
+            shouldShowDanmakuLayers(
+                isInPipMode = false,
+                danmakuEnabled = true,
+                isPortraitFullscreen = false,
                 hostLifecycleStarted = true
             )
         )
@@ -330,7 +328,6 @@ class VideoGestureFeedbackPolicyTest {
                 isInPipMode = false,
                 danmakuEnabled = false,
                 isPortraitFullscreen = false,
-                pipNoDanmakuEnabled = false,
                 hostLifecycleStarted = true
             )
         )

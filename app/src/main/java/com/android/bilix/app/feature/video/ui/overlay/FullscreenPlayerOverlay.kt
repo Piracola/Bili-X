@@ -1487,7 +1487,6 @@ private fun FullscreenPlayerOverlayContent(
                             LocalVideoProgressScrubbingConfig provides VideoProgressScrubbingConfig(
                                 fineScrubbingEnabled = playerInteractionSettings.progressFineScrubbingEnabled,
                                 snapAndOriginCancelEnabled = playerInteractionSettings.progressSnapAndOriginCancelEnabled,
-                                relativeDragEnabled = playerInteractionSettings.progressRelativeDragEnabled,
                             )
                         ) {
                         Row(
