@@ -29,7 +29,7 @@
 
 - 「设置项总数」= 各功能域正文表格中的条目数（用户可见设置项 + 独立 store 的设置项）。
 - 「key 总数」= `SettingsManager.kt` 里 `*PreferencesKey(...)` 定义的 key 数，以及其它 store / SharedPreferences 的 key 数。key 数大于设置项数，差额是内部状态键（例如「上次清理时间」「已看过的一次性提示」），已在附录 A.1 单列。
-- **快照口径提示**：附录 A 主表以 2026-12-06 机器抽取的快照为底（B-23 返工新增的 `subtitle_auto_preference_follows_player` 已补入），与当前代码仍不同步 —— 返工分支的 `SettingsManager.kt` 里键字面量比主表多 11 个（其中 `subtitle_display_mode_preference` 是 B-23 新键，其余 10 个是旧账），待下一批补齐，本轮不并入。
+- **快照口径提示**：附录 A 主表以 2026-12-06 机器抽取的快照为底（B-23 返工新增的 `subtitle_auto_preference_follows_player` 已补入），与当前代码仍不同步 —— main 现值（`08d9721c7` 合入后）的 `SettingsManager.kt` 里键字面量比主表多 11 个（其中 `subtitle_display_mode_preference` 是 B-23 新键，其余 10 个是旧账），待下一批补齐，本轮不并入。
 
 ## 3. 总量统计
 
@@ -701,7 +701,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 
 「自动启用字幕」**不算退役，但口径变过两次**：B-23（`96d4cd9ba`）先把设置页入口与搜索索引锚点下线，存储键只作只读回退；随后按用户 2026-12-11 22:08 的答复返工（`ce95c3a35` + `3c3e9ddb5`）恢复该行 —— 档位扩到 6 档、默认值改成「跟随播放器」，新增布尔键 `subtitle_auto_preference_follows_player`（`SettingsManager.kt:8132` 键定义、`:8708` 写入），A.4 的 `playback.subtitle_auto_preference` 锚点随之恢复。返工这一组改动已于 2026-12-12 合入 main（合并提交 `08d9721c7`），本节按 main 现值记录。返工后又补了两处行为与一处文案：
 - **导入老分享文件时按文件意图补写跟随标记**：老版本分享文件只带档位键、不带跟随键，而文件里的档位是文件主人显式选的那一档；本地若还留着「跟随」标记会把导入的档位吃掉，所以导入时在同一事务里按文件意图把跟随键补写成 false（`SettingsManager.kt:9594-9598`）—— 文件意图优先于本地遗留标记。
-- **竖屏手动选过的字幕不被档位与记忆值顶回**：玩家在播放器里手动改过显示模式时，本次会话以手动选择为准，档位和记忆值回流都不再把它顶回去（对齐横屏的手动覆盖语义）；没手动改过才按策略重算。实现是 `resolveSubtitleDisplayModePreservingManualChoice`（`core-data/src/main/java/com/android/bilix/app/core/subtitle/BiliSubtitlePolicy.kt:532-536`），竖屏侧在 `PortraitSubtitleOverlay.kt:225-228` 调用，竖屏字幕初值改在组合期算好（会话键与初值都走 `remember`，见 `:186` 与 `:211`）。
+- **竖屏手动选过的字幕不被档位与记忆值顶回**：玩家在播放器里手动改过显示模式时，本次会话以手动选择为准，档位和记忆值回流都不再把它顶回去（对齐横屏的手动覆盖语义）；没手动改过才按策略重算。实现是 `resolveSubtitleDisplayModePreservingManualChoice`（`core-data/src/main/java/com/android/bilix/app/core/subtitle/BiliSubtitlePolicy.kt:532-536`），竖屏侧在 `PortraitSubtitleOverlay.kt:225-229` 调用，竖屏字幕初值改在组合期算好（会话键与初值都走 `remember`，见 `:186` 与 `:211`）。
 - **档位说明文案**：跟随档的说明改成「跟随你在播放器里最后选的字幕模式，没选过就关闭字幕」（`PlaybackSettingsScreen.kt:1474`、`SettingsDynamicDescriptionIndex.kt:15`）。
 
 B-23 下线时另加的键 `subtitle_display_mode_preference` 在附录 A 主表与正文尚无登记，属另一批（新增键入库）待补，本轮不并入。
