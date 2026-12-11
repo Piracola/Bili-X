@@ -28,7 +28,6 @@
       "card_transition_enabled": false,
       "card_removal_dissolve_enabled": true,
       "card_removal_dissolve_quick": false,
-      "video_transition_mode": "system_preferred",
       "live_surface_card_transition_enabled": false,
       "skeleton_breathing_enabled": false,
       "video_transition_realtime_blur_enabled": false,
