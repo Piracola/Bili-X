@@ -236,10 +236,12 @@ class UpdateHighlightPolicyTest {
     }
 
     @Test
-    fun release626HighlightsExcludePinnedDonateAndUseDistinctSemanticIcons() {
-        val highlights = latestReleaseHighlights(626)
+    fun release629HighlightsExcludePinnedDonateAndUseDistinctSemanticIcons() {
+        // def37e19c「重整更新亮点」把原 626 组改号并入 629，catalog 里已没有 626 组
+        //（版本号从 624 跳到 629），查 626 只会回落到 624 那组。
+        val highlights = latestReleaseHighlights(629)
         assertEquals(5, highlights.size)
-        assertTrue(highlights.all { it.introducedVersionCode == 626 })
+        assertTrue(highlights.all { it.introducedVersionCode == 629 })
         assertTrue(highlights.none { it.action == UpdateHighlightAction.OPEN_DONATE })
         assertEquals("一周年特别纪念版", resolveReleaseEditionLabel("0.10.7"))
         val icons = highlights.map { it.icon }
