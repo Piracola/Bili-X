@@ -257,7 +257,6 @@ internal enum class SettingsIconRole(
     SUB_REPLY_LOADED_COUNT(R.drawable.ms_numbers_24, R.drawable.ph_hash_24),
     COMMENT_VISIBILITY_CHECK(R.drawable.ms_fact_check_24, R.drawable.ph_list_checks_24),
     BACK_TO_TOP(R.drawable.ms_keyboard_double_arrow_up_24, R.drawable.ph_caret_double_up_24),
-    HOME_HEADER_COLLAPSE(R.drawable.ms_compress_24, R.drawable.ph_arrows_in_24),
     PGC_TIMELINE(R.drawable.ms_calendar_month_24, R.drawable.ph_calendar_24),
     AUTO_SKIP_OP_ED(R.drawable.ms_skip_next_24, R.drawable.ph_skip_forward_24),
     BLUR_INTENSITY(R.drawable.ms_flare_24),
