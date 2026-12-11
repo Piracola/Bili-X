@@ -76,7 +76,7 @@
 | ⑦ 状态型内部键（不是用户可调项；其中 21 条档位为「冗余候选」、计入去重总数 62，另 12 条档位为状态型内部键、不计入 62） | 33 | `last_auto_cache_clear_at`、`msg_center`、`up_instance_token`、`plugin_data_*`、`update_highlights_*` 等 |
 
 > 同一条目可能命中多条判据（例如 `bottom_bar_item_colors` 同时命中 ①③）。各列之和 84 = ①3 + ②11 + ③17 + ④7 + ⑤8 + ⑥5 + ⑦33；⑦ 列 33 条中 21 条档位含「冗余候选」、计入去重总数 62，另 12 条（4.2 的 5 条、4.3 的 7 条）档位为状态型内部键、不计入 62；条目明细见 4.x 各表「理由」列。
-> ②③ 两列采用「4.x 表内『档位』与『理由』两列的标记逐行统计、同一条目各只归一次」的口径（计数域取冗余候选 62 行 + 状态型内部键 12 行 = 74 行），② 为 11、③ 为 17；①④⑤⑥ 四列两种口径相同（3 / 7 / 8 / 5 / 33）。若改按「各域冗余候选按理由归类清单求和」，则 ② 为 12、③ 为 16 —— 4.3 的「②/③（8 条）」是一整个合并桶，整桶在 ② 和 ③ 各计一次，且 4.4 归类表把同时命中两条判据的条目只记进其中一列（`bottom_bar_item_colors` 只记①、`dynamic_page_layout_direction` 只记②）。两种口径都不影响各列之和 84 与冗余候选去重总数 62；本轮按逐行统计口径取数，4.x 各域归类清单未改动。
+> ②③ 两列采用「4.x 表内『档位』与『理由』两列的标记逐行统计、同一条目各只归一次」的口径（计数域取冗余候选 62 行 + 状态型内部键 12 行 = 74 行），② 为 11、③ 为 17；①④⑤⑥ 四列两种口径相同（3 / 7 / 8 / 5）；⑦ 一律取 4.x 物品表里的 33（21 条档位含「冗余候选」+ 12 条状态型内部键），不参与归类清单求和。若改按「各域冗余候选按理由归类清单求和」，则 ② 为 12、③ 为 16 —— 4.3 的「②/③（8 条）」是一整个合并桶，整桶在 ② 和 ③ 各计一次，且 4.4 归类表把同时命中两条判据的条目只记进其中一列（`bottom_bar_item_colors` 只记①、`dynamic_page_layout_direction` 只记②）。两种口径都不影响各列之和 84 与冗余候选去重总数 62；本轮按逐行统计口径取数，4.x 各域归类清单未改动。
 
 ## 4. 各功能域设置项明细
 
@@ -1097,7 +1097,7 @@ B-25「隐藏视频内互动提示」**不算退役**：设置页入口与目录
 | 大图预览质量 | `content_preview_image_quality` | 0（原图） | ContentDisplayPreferences.kt:27 | ContentDisplayPreferencesUi.kt:92 单选；同上拦截器 | 上游带来 | 可选保留 | 仅影响打开大图时的质量 |
 | 深色主题图片压暗 | `content_dark_image_dim_percent` | 0 | ContentDisplayPreferences.kt:28 | ContentDisplayPreferencesUi.kt:103 单选；A/core/ui/components/ContentDisplayLocals.kt:20 读取 | 上游带来 | 可选保留 | 深色观感 |
 | 滚动反馈手感（标准/稳重/灵动） | `scroll_feedback_preset` | STANDARD(0) | ContentDisplayPreferences.kt:29 | ContentDisplayPreferencesUi.kt:162 单选；A/MainActivity.kt:1439 读取 | 上游带来 | 可选保留 | 手感 |
-| 记住播放器临时调整 | `remember_player_adjustments` | true | ContentDisplayPreferences.kt:30 | ContentDisplayPreferencesUi.kt:214 开关；SettingsManager.kt:3666、9756 读取 | 上游带来 | 可选保留 | 倍速/比例/后台播放是否跨视频保留 |
+| 记住播放器临时调整 | `remember_player_adjustments` | true | ContentDisplayPreferences.kt:30 | ContentDisplayPreferencesUi.kt:214 开关；SettingsManager.kt:3666、9756 读取；写入门控 SettingsManager.kt:3302（setLastPlaybackSpeed）、:8773（savePlayerFullscreenAspectRatio） | 上游带来 | 可选保留 | 倍速/比例/后台播放是否跨视频保留 |
 | 播放器旋转灵敏度 | `player_rotation_sensitivity` | 0 | ContentDisplayPreferences.kt:31 | ContentDisplayPreferencesUi.kt:235 单选；A/feature/bangumi/BangumiPlayerScreen.kt:302 读取 | 上游带来 | 可选保留 | 手势灵敏度 |
 | 播放器控件自动隐藏时长 | `player_controls_timeout_seconds` | 0 | ContentDisplayPreferences.kt:32 | ContentDisplayPreferencesUi.kt:179 单选；MainActivity.kt:1433 读取 | 上游带来 | 可选保留 | 覆盖视频、番剧、直播、小窗 |
 | 发布后检查动态可见性 | `dynamic_auto_visibility_check` | false | ContentDisplayPreferences.kt:33 | ContentDisplayPreferencesUi.kt:197 开关；A/feature/dynamic/visibility/DynamicVisibilityCheck.kt:78 读取 | 上游带来 | 可选保留 | 发布 5 秒后检查游客可见性 |
