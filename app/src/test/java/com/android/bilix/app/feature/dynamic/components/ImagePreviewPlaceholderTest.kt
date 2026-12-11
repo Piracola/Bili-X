@@ -28,18 +28,22 @@ class ImagePreviewPlaceholderTest {
         try {
             for (saver in listOf(false, true)) {
                 val sourceRequest = ImageRequest.Builder(context).data(source).memoryCacheKey(source).build()
-                    .withBiliImageQuality(dataSaver = saver, listQuality = 60)
+                    .withBiliImageQuality(dataSaver = saver, listQuality = 40)
                 val actualKey = MemoryCache.Key(source, sourceRequest.memoryCacheKeyExtras)
                 val image = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888).asImage()
                 cache[actualKey] = MemoryCache.Value(image)
-                val preview = resolveImagePreviewPlaceholder(context, loader, source, saver, 60)
+                val preview = resolveImagePreviewPlaceholder(context, loader, source, saver, 40)
                 assertEquals(actualKey, preview.cacheKey)
                 assertSame(image, preview.image)
                 val decoded = requireNotNull(preview.image)
                 assertEquals(160, decoded.width)
                 assertEquals(90, decoded.height)
             }
-            assertNull(resolveImagePreviewPlaceholder(context, loader, source, false, 80).image)
+            // 画质档位只有 {0, 40, 70, 90, 100}（core/store/ContentDisplayPreferences.kt:39 的 qualityValues）；
+            // 非法档位会被 normalizeQuality（同文件 :49）归一到 0，再在 withBiliImageQuality
+            // （core/util/BiliImageQualityInterceptor.kt:33-35）回落到 HIGH_QUALITY=100 ——
+            // 原来的 60 与 80 撞成同一档才会命中，这里换成两个不同的合法档 40 与 70。
+            assertNull(resolveImagePreviewPlaceholder(context, loader, source, false, 70).image)
         } finally {
             loader.shutdown()
         }
