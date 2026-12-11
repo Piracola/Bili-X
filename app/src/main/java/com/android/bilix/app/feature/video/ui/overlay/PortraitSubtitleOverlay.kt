@@ -66,6 +66,7 @@ import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleDisplayMode
 import com.android.bilix.app.feature.video.subtitle.normalizeSubtitleVerticalOffsetFraction
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleControlAvailability
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleInitialDisplayMode
+import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayModePreservingManualChoice
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayOptions
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitlePositionPollingIdentity
 import com.android.bilix.app.feature.video.subtitle.resolveSubtitleDisplayTextAt
@@ -195,14 +196,12 @@ fun PortraitSubtitleHost(
         "${pageBvid}_${pageCid}_${success.subtitlePrimaryLanguage}_${success.subtitleSecondaryLanguage}_" +
             "${success.subtitlePrimaryLikelyAi}_${success.subtitleSecondaryLikelyAi}_${subtitleAutoPreference.name}_${subtitleRememberedMode?.name ?: "none"}"
     }
-    // 记忆值是异步读到的，键里带上它：值到位后重新解析一次初始模式，否则竖屏会一直用
-    // 「还没读到记忆值」时算出的初值。
-    var displayModePreference by rememberSaveable(
-        pageBvid,
-        pageCid,
-        subtitleRememberedMode?.name,
-        subtitleAutoPreference.name,
-    ) {
+    // 玩家在竖屏手动选过字幕模式：本次播放内以手动选择为准，
+    // 档位或记忆值回流都不再把它顶回去（与横屏的手动覆盖一致）。
+    var subtitleManuallyChanged by rememberSaveable(pageBvid, pageCid) {
+        mutableStateOf(false)
+    }
+    var displayModePreference by rememberSaveable(pageBvid, pageCid) {
         mutableStateOf(
             resolveSubtitleInitialDisplayMode(
                 rememberedMode = subtitleRememberedMode,
@@ -215,6 +214,26 @@ fun PortraitSubtitleHost(
                 primaryTrackLanguage = success.subtitlePrimaryLanguage,
                 secondaryTrackLanguage = success.subtitleSecondaryLanguage
             )
+        )
+    }
+    // 档位、记忆值、字幕轨道都是异步读到的：会话键变了就重算一次初始模式，
+    // 否则竖屏会一直用「还没读到」时算出的初值；玩家手动改过就不重算。
+    // 会话键与横屏同一口径（轨道语言、AI 标记、档位、记忆值都算在内）。
+    LaunchedEffect(sessionKey, subtitleManuallyChanged) {
+        displayModePreference = resolveSubtitleDisplayModePreservingManualChoice(
+            currentMode = displayModePreference,
+            policyMode = resolveSubtitleInitialDisplayMode(
+                rememberedMode = subtitleRememberedMode,
+                preference = subtitleAutoPreference,
+                hasPrimaryTrack = availability.primarySelectable,
+                hasSecondaryTrack = availability.secondarySelectable,
+                primaryTrackLikelyAi = success.subtitlePrimaryLikelyAi,
+                secondaryTrackLikelyAi = success.subtitleSecondaryLikelyAi,
+                isMuted = isMuted,
+                primaryTrackLanguage = success.subtitlePrimaryLanguage,
+                secondaryTrackLanguage = success.subtitleSecondaryLanguage
+            ),
+            manuallyChanged = subtitleManuallyChanged,
         )
     }
     var largeTextEnabled by rememberSaveable(pageBvid, pageCid) {
@@ -306,17 +325,20 @@ fun PortraitSubtitleHost(
         SubtitleControlCallbacks(
             onDisplayModeChange = { mode ->
                 displayModePreference = mode
+                subtitleManuallyChanged = true
                 // 玩家手动选过的字幕模式要记住，下次进视频按它起字幕。
                 scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, mode) }
             },
             onEnabledChange = { enabled ->
                 val mode = if (enabled) SubtitleDisplayMode.PRIMARY_ONLY else SubtitleDisplayMode.OFF
                 displayModePreference = mode
+                subtitleManuallyChanged = true
                 scope.launch { SettingsManager.setSubtitleDisplayModePreference(context, mode) }
             },
             onTrackSelected = {
                 currentTrackSelected.value(it)
                 displayModePreference = SubtitleDisplayMode.PRIMARY_ONLY
+                subtitleManuallyChanged = true
                 scope.launch {
                     SettingsManager.setSubtitleDisplayModePreference(
                         context,

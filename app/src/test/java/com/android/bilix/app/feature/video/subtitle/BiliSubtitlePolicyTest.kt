@@ -734,6 +734,28 @@ class BiliSubtitlePolicyTest {
     }
 
     @Test
+    fun resolveSubtitleDisplayModePreservingManualChoice_keepsManualChoiceAfterPolicyRecompute() {
+        // 玩家在竖屏手动选过：档位或记忆值回流重算出的策略结果不顶回手动选择。
+        assertEquals(
+            SubtitleDisplayMode.PRIMARY_ONLY,
+            resolveSubtitleDisplayModePreservingManualChoice(
+                currentMode = SubtitleDisplayMode.PRIMARY_ONLY,
+                policyMode = SubtitleDisplayMode.BILINGUAL,
+                manuallyChanged = true
+            )
+        )
+        // 没手动改过：按策略重算的结果走。
+        assertEquals(
+            SubtitleDisplayMode.BILINGUAL,
+            resolveSubtitleDisplayModePreservingManualChoice(
+                currentMode = SubtitleDisplayMode.PRIMARY_ONLY,
+                policyMode = SubtitleDisplayMode.BILINGUAL,
+                manuallyChanged = false
+            )
+        )
+    }
+
+    @Test
     fun resolveSubtitleInitialDisplayMode_explicitStrategyWinsOverRememberedMode() {
         val mode = resolveSubtitleInitialDisplayMode(
             rememberedMode = SubtitleDisplayMode.PRIMARY_ONLY,

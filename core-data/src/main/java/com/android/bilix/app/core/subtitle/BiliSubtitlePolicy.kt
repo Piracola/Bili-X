@@ -522,6 +522,19 @@ fun resolveSubtitleInitialDisplayMode(
     )
 }
 
+/**
+ * 策略重算后怎么取值。
+ *
+ * 玩家在播放器里手动改过显示模式时，本次会话以手动选择为准：
+ * 档位和记忆值回流都不再把它顶回去（对齐横屏的手动覆盖语义）。
+ * 没手动改过时按策略重算的结果走。
+ */
+fun resolveSubtitleDisplayModePreservingManualChoice(
+    currentMode: SubtitleDisplayMode,
+    policyMode: SubtitleDisplayMode,
+    manuallyChanged: Boolean
+): SubtitleDisplayMode = if (manuallyChanged) currentMode else policyMode
+
 fun resolveSubtitlePreferenceSession(
     bvid: String,
     cid: Long,
