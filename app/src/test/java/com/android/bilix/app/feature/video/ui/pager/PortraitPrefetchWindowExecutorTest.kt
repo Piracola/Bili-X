@@ -27,6 +27,9 @@ class PortraitPrefetchWindowExecutorTest {
                 }
             }
         }
+        // StandardTestDispatcher 下任务要等调度才真正启动；不先跑一次，
+        // 下一个窗口取消 BV1#1 时它的协程还没进入 await，finally 不会执行，取消记录就丢了。
+        testScheduler.runCurrent()
         assertEquals(setOf("BV1#1", "BV2#2"), executor.activeKeys)
         assertEquals(listOf("BV1#1", "BV2#2"), launches)
 
