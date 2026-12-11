@@ -59,7 +59,6 @@ class OutputSwitcherRoutePolicyTest {
         )
     }
 
-
     @Test
     fun failureReasonMapsOfflineNetworkAndRejectedErrors() {
         assertEquals(

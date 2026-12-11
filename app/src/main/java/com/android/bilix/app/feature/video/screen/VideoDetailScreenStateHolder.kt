@@ -12,7 +12,6 @@ import com.android.bilix.app.feature.video.ambient.PlayerAmbientLayout
 import coil3.request.crossfade
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import com.android.bilix.app.core.ui.resolveFilledButtonContainerColor
 import com.android.bilix.app.core.ui.resolveFilledButtonContentColor
 import com.android.bilix.app.core.ui.AppChromeSizeTokens

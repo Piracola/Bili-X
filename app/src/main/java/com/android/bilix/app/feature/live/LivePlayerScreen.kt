@@ -55,7 +55,6 @@ import com.android.bilix.app.core.ui.icons.outlined.Block
 import com.android.bilix.app.core.ui.icons.outlined.CardGiftcard
 import com.android.bilix.app.core.ui.icons.outlined.Check
 import com.android.bilix.app.core.ui.icons.outlined.ContentCopy
-import com.android.bilix.app.core.ui.icons.outlined.Devices
 import com.android.bilix.app.core.ui.icons.outlined.Groups
 import com.android.bilix.app.core.ui.icons.outlined.OpenInBrowser
 import com.android.bilix.app.core.ui.icons.outlined.Share
