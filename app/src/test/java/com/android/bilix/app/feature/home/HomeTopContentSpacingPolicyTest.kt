@@ -79,7 +79,7 @@ class HomeTopContentSpacingPolicyTest {
     // 折叠后顶栏到内容的收紧距离已随 uiStyle 分叉一起删除，只保留内边距契约。
     @Test
     fun `compact plain header trims the panel inner padding`() {
-        assertEquals(4.dp, resolveHomeTopPanelInnerPadding(10.dp, compactPlainHeader = true))
+        assertEquals(2.dp, resolveHomeTopPanelInnerPadding(10.dp, compactPlainHeader = true))
         assertEquals(10.dp, resolveHomeTopPanelInnerPadding(10.dp, compactPlainHeader = false))
     }
 
