@@ -67,14 +67,14 @@ class BottomBarIconAndTextSpecTest {
     fun `capsule hugs the icon and label instead of the whole navigation slot`() {
         // 胶囊宽度 = 图标 + 左右各 10dp，明显窄于铺满整槽时的槽宽。
         assertEquals(44.dp, resolveBiliPaiBottomBarCapsuleWidth())
-        // 装扮底栏的图标更大，胶囊同步放宽，图标不会被切到。
-        assertEquals(52.dp, resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration = true))
+        // 装扮底栏有自己的图标/标签规格，胶囊维持铺满槽位的旧形态。
+        assertEquals(null, resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration = true))
         val slotWidth = resolveBiliPaiBottomBarItemSlotWidth(
             dockWidth = 353.dp,
             horizontalPadding = 12.dp,
             itemCount = 5,
         )
-        assertTrue(resolveBiliPaiBottomBarCapsuleWidth() < slotWidth)
+        assertTrue(resolveBiliPaiBottomBarCapsuleWidth()!! < slotWidth)
     }
 
     @Test
@@ -86,6 +86,9 @@ class BottomBarIconAndTextSpecTest {
             1.dp +
             resolveBottomBarIconAndTextLabelLineHeight().value.dp
         assertEquals(capsuleHeight.value, contentHeight.value, 0.01f)
+        // 玻璃路径的捕获层高度就是胶囊高度，内容盒不能再被内边距压缩，
+        // 否则图标顶部会被胶囊圆角裁掉。
+        assertEquals(0.dp, resolveBiliPaiBottomBarContentVerticalPadding())
         // 胶囊仍小于壳高，壳高维持 40dp 不变。
         assertEquals(40.dp, shellHeight)
         assertTrue(capsuleHeight < shellHeight)

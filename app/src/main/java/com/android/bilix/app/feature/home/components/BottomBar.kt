@@ -627,14 +627,24 @@ internal fun resolveBiliPaiBottomBarIndicatorHeight(dockHeight: Dp): Dp {
  * 四周空出一大圈白。收紧到内容宽度后，图标与文字填满胶囊，而不是胶囊套一圈空白。
  * 胶囊高度仍按壳高推导（40dp 壳 → 35dp 胶囊），放大后的图标 + 标签正好填满这 35dp。
  *
- * 装扮底栏有自己的 32dp 图标，胶囊同步放宽，避免图标被胶囊切到。
+ * 装扮底栏有自己的图标（32dp）与标签（12sp）规格，标签可长可短，胶囊维持铺满槽位的旧形态，
+ * 不参与这次收紧（返回 null = 不覆盖胶囊宽度）。
  */
-internal fun resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration: Boolean = false): Dp =
+internal fun resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration: Boolean = false): Dp? =
     if (hasUiSkinDecoration) {
-        resolveBottomBarSkinDockIconSize() + 20.dp
+        null
     } else {
         resolveBottomBarIconAndTextIconSize() + 20.dp
     }
+
+/**
+ * 底栏项的内容垂直内边距。
+ *
+ * 放大后的「图标 + 文字」内容高 35dp，正好等于胶囊高。底栏项本身默认还留 4dp 上下内边距，
+ * 玻璃路径的捕获层高只有胶囊高（35dp），内边距会把内容盒压到 27dp，图标顶部会被胶囊圆角裁掉。
+ * 这里归零：内容由胶囊居中承载，可见行（40dp 壳）与捕获层（35dp）算出的内容位置一致。
+ */
+internal fun resolveBiliPaiBottomBarContentVerticalPadding(): Dp = 0.dp
 
 internal fun resolveBiliPaiBottomBarSearchHeight(searchExpanded: Boolean): Dp {
     return if (searchExpanded) {
@@ -3874,6 +3884,8 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     indicatorIdleSurfaceColorOverride = themedIndicatorContainerColor,
                                     shellHeight = dockHeight,
                                     indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight),
+                                    // 内容垂直内边距归零，避免捕获层内容盒小于 35dp 内容而被胶囊裁角。
+                                    contentVerticalPadding = resolveBiliPaiBottomBarContentVerticalPadding(),
                                     // 胶囊收紧到内容宽度，不再铺满整个导航槽。
                                     indicatorWidth = resolveBiliPaiBottomBarCapsuleWidth(
                                         hasUiSkinDecoration = uiSkinDecoration != null,

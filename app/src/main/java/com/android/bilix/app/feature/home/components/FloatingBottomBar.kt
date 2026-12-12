@@ -279,8 +279,9 @@ fun PlainMiuixFloatingBottomBar(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                // 上下各留 2dp：胶囊高度 = 壳高 - 4dp，装得下放大后的图标 + 文字。
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                // 上下各留 2.5dp：胶囊高度 = 壳高 - 5dp = 35dp，与玻璃路径的胶囊同高，
+                // 正好装下放大后的图标 + 文字（内容高 35dp）。
+                .padding(horizontal = 6.dp, vertical = 2.5.dp),
         ) {
         val itemWidth = maxWidth / safeCount
         val itemWidthPx = with(density) { itemWidth.toPx() }
