@@ -274,4 +274,75 @@ class HomeTopBarMaterialPolicyTest {
         assertEquals(0.dp, metrics.tabsSpacing)
         assertEquals(44.dp + 2.dp + 30.dp + 2.dp, layout.blurHeight)
     }
+
+    /** 收起态画的是同一份材质：收起只改高度，材质层仍按同一档位铺满整块顶栏背景。 */
+    @Test
+    fun `collapsed top chrome keeps the material tier background`() {
+        val preset = resolveHomeTopPresetStyle(resolveAppTopChromePolicy(), labelMode = 2)
+        val inset = resolveHomeTopPanelInnerPadding(preset.unifiedPanelInnerPadding, compactPlainHeader = true)
+        val expanded = resolveHomeTopPinnedChromeLayout(
+            statusBarHeight = 44.dp,
+            visibleSearchHeight = 44.dp,
+            tabRowHeight = 30.dp,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+            renderMode = HomeTopChromeRenderMode.BLUR,
+            alwaysReserveBackground = true,
+            panelVerticalInset = inset,
+        )
+        val collapsed = resolveHomeTopPinnedChromeLayout(
+            statusBarHeight = 44.dp,
+            visibleSearchHeight = 0.dp,
+            tabRowHeight = 30.dp,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+            renderMode = HomeTopChromeRenderMode.BLUR,
+            alwaysReserveBackground = true,
+            panelVerticalInset = inset,
+        )
+
+        // 收起只是把搜索行的高度收掉，衬底仍覆盖状态栏 + 分栏行 + 上下留白。
+        assertEquals(44.dp + 2.dp + 30.dp + 2.dp, collapsed.blurHeight)
+        assertTrue(collapsed.blurHeight < expanded.blurHeight)
+        // 纯色档在收起态同样保留整块背景，不会只剩一条分栏行悬在内容上。
+        val solidCollapsed = resolveHomeTopPinnedChromeLayout(
+            statusBarHeight = 44.dp,
+            visibleSearchHeight = 0.dp,
+            tabRowHeight = 30.dp,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+            renderMode = HomeTopChromeRenderMode.PLAIN,
+            alwaysReserveBackground = true,
+            panelVerticalInset = inset,
+        )
+        assertEquals(collapsed.blurHeight, solidCollapsed.blurHeight)
+    }
+
+    /** 材质档位是顶栏渲染模式的唯一来源：档位定了，磨砂与纯色不再互相覆盖。 */
+    @Test
+    fun `material tier drives the top chrome render mode`() {
+        assertEquals(
+            HomeTopChromeRenderMode.PLAIN,
+            resolveHomeTopBarBackgroundRenderMode(
+                materialMode = resolveHomeTopChromeMaterialMode(
+                    isHeaderBlurEnabled = false,
+                    isBottomBarBlurEnabled = false,
+                    isLiquidGlassEnabled = false,
+                ),
+                isGlassSupported = true,
+                hasBackdrop = true,
+                hasHazeState = true,
+            )
+        )
+        assertEquals(
+            HomeTopChromeRenderMode.BLUR,
+            resolveHomeTopBarBackgroundRenderMode(
+                materialMode = resolveHomeTopChromeMaterialMode(
+                    isHeaderBlurEnabled = true,
+                    isBottomBarBlurEnabled = false,
+                    isLiquidGlassEnabled = false,
+                ),
+                isGlassSupported = true,
+                hasBackdrop = true,
+                hasHazeState = true,
+            )
+        )
+    }
 }

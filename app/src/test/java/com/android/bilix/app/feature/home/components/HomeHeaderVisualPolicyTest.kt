@@ -501,6 +501,20 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
+    fun `material tier is the only entry: every switch off stays plain`() {
+        // 材质档位是顶栏与底栏的唯一决定来源：纯色档就是纯色，渐进模糊不再强拉成磨砂。
+        // 渐进模糊不再是入参：函数签名本身保证它覆盖不了档位。
+        assertEquals(
+            TopTabMaterialMode.PLAIN,
+            resolveHomeTopChromeMaterialMode(
+                isHeaderBlurEnabled = false,
+                isBottomBarBlurEnabled = false,
+                isLiquidGlassEnabled = false
+            )
+        )
+    }
+
+    @Test
     fun `top chrome uses blur when only blur is enabled`() {
         assertEquals(
             TopTabMaterialMode.BLUR,

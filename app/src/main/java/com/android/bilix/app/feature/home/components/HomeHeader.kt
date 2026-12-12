@@ -329,15 +329,20 @@ internal fun resolveHomeTopSearchLiquidGlassEnabled(
     return homeSettings?.androidNativeLiquidGlassEnabled == true
 }
 
+/**
+ * 顶栏材质档位：只由统一材质档位派生出的三个布尔量决定。
+ *
+ * 渐进模糊是磨砂档内部的呈现变体，不再是第二个入口：以前它会把任何档位（含纯色）
+ * 强拉成磨砂，于是顶栏磨砂、底栏纯色。材质档位现在是顶栏与底栏的唯一决定来源。
+ */
 internal fun resolveHomeTopChromeMaterialMode(
     isHeaderBlurEnabled: Boolean,
     isBottomBarBlurEnabled: Boolean,
     isLiquidGlassEnabled: Boolean,
-    isProgressiveTopBlurEnabled: Boolean = false,
 ): TopTabMaterialMode {
     return when {
         isLiquidGlassEnabled -> TopTabMaterialMode.LIQUID_GLASS
-        isProgressiveTopBlurEnabled || isHeaderBlurEnabled || isBottomBarBlurEnabled -> TopTabMaterialMode.BLUR
+        isHeaderBlurEnabled || isBottomBarBlurEnabled -> TopTabMaterialMode.BLUR
         else -> TopTabMaterialMode.PLAIN
     }
 }
@@ -1497,7 +1502,6 @@ internal fun HomeHeader(
         isHeaderBlurEnabled = isHeaderBlurEnabled,
         isBottomBarBlurEnabled = linkedBottomBarAppearance.blurEnabled,
         isLiquidGlassEnabled = topChromeLiquidGlassEnabled,
-        isProgressiveTopBlurEnabled = progressiveTopBlurEnabled,
     )
     val isGlassEnabled = topChromeMaterialMode == TopTabMaterialMode.LIQUID_GLASS
     val isTopChromeBlurEnabled = topChromeMaterialMode != TopTabMaterialMode.PLAIN
@@ -1509,7 +1513,6 @@ internal fun HomeHeader(
         isHeaderBlurEnabled = isHeaderBlurEnabled,
         isBottomBarBlurEnabled = false,
         isLiquidGlassEnabled = searchLiquidGlassEnabled,
-        isProgressiveTopBlurEnabled = false,
     )
     //  读取当前模糊强度以确定背景透明度
     val blurIntensity = currentUnifiedBlurIntensity()

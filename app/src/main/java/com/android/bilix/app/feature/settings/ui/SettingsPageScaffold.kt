@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
@@ -29,6 +31,7 @@ import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.core.util.responsiveContentWidth
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
 import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur
 import com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed
@@ -64,6 +68,7 @@ import com.android.bilix.app.core.ui.AppScaffold
 import com.android.bilix.app.core.ui.AppTopBar
 import com.android.bilix.app.core.ui.AppTopBarStyle
 import com.android.bilix.app.core.ui.AppSurfaceTokens
+import com.android.bilix.app.core.ui.AppChromeSizeTokens
 import com.android.bilix.app.core.ui.AdaptivePlainTooltipBox
 import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 import com.android.bilix.app.core.ui.LocalSetBottomBarVisible
@@ -224,13 +229,23 @@ internal fun SettingsPageScaffold(
     val miuixWallpaperPage = LocalGlobalWallpaperBackdropVisible.current && pageBackgroundModifier == null
     val showsRootMovingWallpaper = LocalGlobalWallpaperBackdropVisible.current && LocalRootOwnsMovingWallpaper.current
     val usesTransparentChrome = pageBackgroundModifier != null || miuixWallpaperPage
-    val headerMaterial = if (hazeState != null) {
+    // 顶栏衬底的磨砂材质：下方滚动内容被模糊，衬底上的文字不会透字。
+    val hazeHeaderSurface: Modifier = if (hazeState != null) {
         Modifier
             .unifiedBlur(hazeState = hazeState, surfaceType = BlurSurfaceType.HEADER)
             .background(if (pageBackgroundModifier == null) {
                 pageContainerColor.copy(alpha = AppSurfaceTokens.FrostedScrimAlpha)
             } else Color.Transparent)
     } else Modifier
+
+    // 设置首页的大标题胶囊与返回键共用同一份材质：形状不同（长圆角 / 圆形），材质完全一致。
+    // 磨砂档沿用顶栏那份 haze 衬底；纯色档用不透明的页面底色（壁纸页回放壁纸本身），
+    // 标题不会直接压在滚动内容上透字。
+    val settingsHomeChromeMaterial: Modifier = when {
+        !titleInGlassChip -> Modifier
+        hazeState != null -> hazeHeaderSurface
+        else -> Modifier.globalWallpaperAwareBackground(pageContainerColor)
+    }
 
     CompositionLocalProvider(
         LocalAppPreferenceIconTreatment provides AppPreferenceIconTreatment.FILLED,
@@ -247,7 +262,7 @@ internal fun SettingsPageScaffold(
             topBar = {
                 BiliPaiImmersiveTopBar(
                     backdrop = backdrop,
-                    modifier = if (nativeLargeTitle) headerMaterial else Modifier,
+                    modifier = if (nativeLargeTitle) hazeHeaderSurface else Modifier,
                     enabled = progressiveBlurEnabled,
                     // 衬底底色始终取页面容器色：显式整页背景与壁纸页也垫同一套磨砂，正文不再从顶栏透出。
                     surfaceColor = pageContainerColor,
@@ -261,7 +276,7 @@ internal fun SettingsPageScaffold(
                             // 胶囊路径下标题自己带材质：顶栏不再垫那条矩形磨砂底。
                             modifier = if (nativeLargeTitle || titleInGlassChip) {
                                 settingsContentWidth
-                            } else headerMaterial,
+                            } else hazeHeaderSurface,
                             navigationIcon = {
                                 // 设置页自行提供导航边距；不修改共用顶栏默认值，玻璃与原生路径共用。
                                 Box(modifier = Modifier.padding(start = navigationStartInset)) {
@@ -269,11 +284,29 @@ internal fun SettingsPageScaffold(
                                         text = backContentDescription,
                                         enabled = true,
                                     ) {
-                                        AppIconButton(onClick = onBack) {
-                                            AppIcon(
-                                                imageVector = rememberSettingsVector(R.drawable.ph_arrow_left_24) { rememberAppBackIcon() },
-                                                contentDescription = backContentDescription,
-                                            )
+                                        // 返回键与大标题胶囊共用同一份材质：返回键是圆形，标题是长圆角。
+                                        // 圆形只画在图标后面：外层 matchParentSize 不参与父级定尺寸，
+                                        // 导航槽宽度与点击区都保持原样。
+                                        Box(contentAlignment = Alignment.Center) {
+                                            if (titleInGlassChip) {
+                                                Box(
+                                                    modifier = Modifier.matchParentSize(),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(AppChromeSizeTokens.TopBarIconVisualSize)
+                                                            .clip(CircleShape)
+                                                            .then(settingsHomeChromeMaterial),
+                                                    )
+                                                }
+                                            }
+                                            AppIconButton(onClick = onBack) {
+                                                AppIcon(
+                                                    imageVector = rememberSettingsVector(R.drawable.ph_arrow_left_24) { rememberAppBackIcon() },
+                                                    contentDescription = backContentDescription,
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -308,8 +341,8 @@ internal fun SettingsPageScaffold(
                                             top = 4.dp,
                                             bottom = 12.dp,
                                         ),
-                                        // 磨砂档沿用顶栏那份衬底材质，只是裁成长圆角并贴住标题。
-                                        surfaceModifier = headerMaterial,
+                                        // 与返回键共用同一份材质，只是裁成长圆角并贴住标题。
+                                        surfaceModifier = settingsHomeChromeMaterial,
                                     )
                                 }
                             }
