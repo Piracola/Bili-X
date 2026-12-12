@@ -31,11 +31,10 @@ class BundledDefaultSettingsProfileTest {
     @Test
     fun bundledProfileUsesARegisteredHomeHeaderCollapseMode() {
         val raw = readProfile().sections.navigation["home_header_collapse_mode"]
-        val value = (raw as? JsonPrimitive)?.int
-        assertEquals(
-            HomeHeaderCollapseMode.BOTH.value,
-            value,
-            "首装默认档案必须写入已登记的收起模式值，否则该模式会被当成未登记值回落",
+        val value = (raw as? JsonPrimitive)?.content?.toIntOrNull()
+        assertTrue(
+            value == HomeHeaderCollapseMode.BOTH.value,
+            "首装默认档案必须写入已登记的收起模式值，实际写入 $value",
         )
     }
 }
