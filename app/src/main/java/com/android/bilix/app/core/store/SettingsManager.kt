@@ -4710,18 +4710,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    /** 顶栏磨砂：跟随统一材质档位。 */
-    fun getHeaderBlurEnabled(context: Context): Flow<Boolean> =
-        getAppChromeMaterialSetting(context)
-            .map { setting -> setting.blurEnabled }
-            .distinctUntilChanged()
-
-    suspend fun setHeaderBlurEnabled(context: Context, value: Boolean) {
-        setAppChromeMaterialSetting(
-            context = context,
-            value = if (value) AppChromeMaterialSetting.BLUR else AppChromeMaterialSetting.SOLID,
-        )
-    }
 
     fun getProgressiveTopBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
@@ -4747,30 +4735,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    suspend fun setTopBarVisualEffects(
-        context: Context,
-        headerBlurEnabled: Boolean,
-        progressiveTopBlurEnabled: Boolean
-    ) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] = progressiveTopBlurEnabled
-            preferences[KEY_APP_CHROME_MATERIAL] =
-                (if (headerBlurEnabled) {
-                    AppChromeMaterialSetting.BLUR
-                } else {
-                    AppChromeMaterialSetting.SOLID
-                }).value
-            removeLegacyChromeMaterialKeys(preferences)
-        }
-    }
-
-    suspend fun setHomeHeaderBlurMode(context: Context, mode: HomeHeaderBlurMode) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_HEADER_BLUR_MODE] = mode.value
-            preferences[KEY_HEADER_BLUR_ENABLED] = mode != HomeHeaderBlurMode.ALWAYS_OFF
-        }
-    }
-    
     // 首页顶栏保存收起范围及仅回顶恢复策略，保留旧模式数值。
     fun getHomeHeaderCollapseMode(context: Context): Flow<HomeHeaderCollapseMode> =
         context.settingsDataStore.data.map { preferences ->
@@ -4824,29 +4788,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         setHomeHeaderCollapseMode(
             context,
             resolveHomeHeaderCollapseModeForTopBarHide(value),
-        )
-    }
-    
-    // 底栏模糊：与顶栏共用同一处材质档位。
-    fun getBottomBarBlurEnabled(context: Context): Flow<Boolean> =
-        getAppChromeMaterialSetting(context)
-            .map { setting -> setting.blurEnabled }
-            .distinctUntilChanged()
-
-    suspend fun setBottomBarBlurEnabled(context: Context, value: Boolean) {
-        setAppChromeMaterialSetting(
-            context = context,
-            value = if (value) AppChromeMaterialSetting.BLUR else AppChromeMaterialSetting.SOLID,
-        )
-    }
-
-    suspend fun setBottomBarVisualEffects(
-        context: Context,
-        blurEnabled: Boolean
-    ) {
-        setAppChromeMaterialSetting(
-            context = context,
-            value = if (blurEnabled) AppChromeMaterialSetting.BLUR else AppChromeMaterialSetting.SOLID,
         )
     }
     
@@ -4959,16 +4900,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .map { setting -> setting.liquidGlassEnabled }
             .distinctUntilChanged()
 
-    suspend fun setAndroidNativeLiquidGlassEnabled(context: Context, value: Boolean) {
-        setAppChromeMaterialSetting(
-            context = context,
-            value = if (value) {
-                AppChromeMaterialSetting.LIQUID_GLASS
-            } else {
-                AppChromeMaterialSetting.SOLID
-            },
-        )
-    }
 
     // 模糊强度 (THIN, THICK, APPLE_DOCK)
     fun getBlurIntensity(context: Context): Flow<BlurIntensity> = context.settingsDataStore.data
