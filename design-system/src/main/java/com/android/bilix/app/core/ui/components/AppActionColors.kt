@@ -11,7 +11,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.ui.isAppInDarkTheme
 
 /** Chrome supplies its foreground, including light controls over media backgrounds. */
 internal val LocalAppActionContentColor = staticCompositionLocalOf { Color.Unspecified }
@@ -84,10 +83,13 @@ fun appControlThumbColor(): Color = if (AppSurfaceTokens.background().luminance(
  *
  * 2026-12-13 用户反馈：开关拨动前后圆钮由白变黑，与主题不一致。
  * 圆钮颜色不再跟随开关状态；轨道与文字颜色保持原样，状态仍由轨道区分。
+ *
+ * 明暗判断取应用自己的表面色：应用支持只走应用内的深色主题，
+ * MaterialTheme 的配色在 Miuix 渲染线下不代表用户选的主题。
  */
 @Composable
 @ReadOnlyComposable
-fun appSwitchThumbColor(): Color = if (isAppInDarkTheme()) {
+fun appSwitchThumbColor(): Color = if (AppSurfaceTokens.background().luminance() < 0.5f) {
     Color.Black
 } else {
     Color.White

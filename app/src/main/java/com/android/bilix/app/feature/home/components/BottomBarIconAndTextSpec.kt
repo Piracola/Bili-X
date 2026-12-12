@@ -46,8 +46,7 @@ internal fun resolveBottomBarIconAndTextContentHeight(): Dp =
         resolveBottomBarIconAndTextLabelFontSize().value.dp
 
 /**
- * 「图标 + 文字」标签的字号：底栏专用的紧凑基准 8sp（原主题 labelSmall 11sp 的 70% 左右），
- * fontScale 超过 1.15 后封顶。
+ * 「图标 + 文字」标签的字号：底栏专用的 11sp 基准，fontScale 超过 1.15 后封顶。
  *
  * 不再跟随主题 labelSmall，也不再复用浮动 dock 的共用函数：那个函数同时服务顶栏分栏与
  * 分区页的标签，压它会把那些入口的字号一起缩小；底栏要的是只压自己这一条。
