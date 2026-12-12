@@ -18,8 +18,9 @@ class HomeTopContentSpacingPolicyTest {
 
     @Test
     fun bottomBarSearchRemovesTheHiddenTopSearchReservation() {
+        // 搜索移到底栏：搜索行不占高度，间距改落在分栏行上方。
         assertEquals(
-            HomeTopSearchRowMetrics(0.dp, 0.dp),
+            HomeTopSearchRowMetrics(0.dp, 6.dp),
             resolveHomeTopSearchRowMetrics(
                 configuredHeight = 48.dp,
                 configuredTabsSpacing = 6.dp,
@@ -163,19 +164,53 @@ class HomeTopContentSpacingPolicyTest {
         )
     }
     @Test
-    fun `tab row hosting avatar and settings keeps the 48dp touch floor`() {
-        assertEquals(48.dp, resolveHomeTopTabRowHeightHostingActions(32.dp, topActionsBesideTabs = true))
-        assertEquals(32.dp, resolveHomeTopTabRowHeightHostingActions(32.dp, topActionsBesideTabs = false))
-        // 更高的分类行不被压缩。
-        assertEquals(64.dp, resolveHomeTopTabRowHeightHostingActions(64.dp, topActionsBesideTabs = true))
-        // 紧凑平面行本身只有 30dp，承载头像/设置时抬到点击区下限。
+    fun `tab row hosting avatar and settings keeps the category row height in the plain row`() {
+        // 默认平面档：承载头像/设置时行高跟随分类行，不再为 48dp 点击区下限让位。
         assertEquals(
-            48.dp,
+            32.dp,
+            resolveHomeTopTabRowHeightHostingActions(
+                32.dp,
+                topActionsBesideTabs = true,
+                compactPlainRow = true,
+            ),
+        )
+        assertEquals(
+            32.dp,
+            resolveHomeTopTabRowHeightHostingActions(32.dp, topActionsBesideTabs = false),
+        )
+        // 更高的分类行不被压缩。
+        assertEquals(
+            64.dp,
+            resolveHomeTopTabRowHeightHostingActions(
+                64.dp,
+                topActionsBesideTabs = true,
+                compactPlainRow = true,
+            ),
+        )
+        // 紧凑平面行是 30dp，承载头像/设置时仍是 30dp，与默认档一致。
+        assertEquals(
+            30.dp,
             resolveHomeTopTabRowHeightHostingActions(
                 resolveHomeTopUnderlineTabRowHeight(labelMode = 2, fontScale = 1f),
                 topActionsBesideTabs = true,
+                compactPlainRow = true,
             ),
         )
+        // 玻璃/胶囊档有自己的 Dock 壳高，仍保留下限。
+        assertEquals(
+            48.dp,
+            resolveHomeTopTabRowHeightHostingActions(
+                36.dp,
+                topActionsBesideTabs = true,
+                compactPlainRow = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `avatar and settings beside tabs keep a compact visual size inside the row`() {
+        // 可见图形塞进 30dp 行高并留 1dp 余量；点击框与行高同尺寸，不越出该行。
+        assertEquals(28.dp, resolveHomeTopEdgeControlBesideTabsVisualSize())
     }
 
     @Test

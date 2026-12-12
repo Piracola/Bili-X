@@ -1500,6 +1500,7 @@ internal fun HomeScreen(
             }
         ),
         topActionsBesideTabs = tabRowHostsTopActions,
+        compactPlainRow = compactPlainHeader,
     )
     val searchCollapseDistanceDp = resolveHomeTopSearchScrollDistance(
         searchBarHeight = searchBarHeightDp,

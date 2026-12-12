@@ -109,6 +109,8 @@ import com.android.bilix.app.feature.home.shouldReserveUnderlineHomeTopTabRowHei
 import com.android.bilix.app.feature.home.resolveHomeTopUnderlineTabRowHeight
 import com.android.bilix.app.feature.home.resolveHomeTopPanelInnerPadding
 import com.android.bilix.app.feature.home.resolveHomeTopTabRowHeightHostingActions
+import com.android.bilix.app.feature.home.resolveHomeTopEdgeControlBesideTabsVisualSize
+import com.android.bilix.app.core.ui.components.AppExactTouchTargets
 import com.android.bilix.app.feature.home.resolveHomeTopEdgeControlVisualGapDp
 import com.android.bilix.app.feature.home.HomeGlassResolvedColors
 import com.android.bilix.app.feature.home.rememberHomeGlassChromeColors
@@ -440,9 +442,16 @@ internal fun resolveHomeTopPinnedChromeLayout(
      * 衬底高度必须按同一口径计算，否则分栏行会探出衬底，滚动后内容被切成两级台阶。
      */
     panelVerticalInset: Dp = AppSpacingTokens.None,
+    /**
+     * 顶栏没有搜索行（搜索移到底栏）：搜索行与分栏行之间的间距改落在分栏行上方。
+     * 与「搜索行被收起」区分开，避免收起动画过程中顶栏高度跳一次。
+     */
+    searchRowAbsent: Boolean = false,
 ): HomeTopPinnedChromeLayout {
     val visibleSearchBlockHeight = if (visibleSearchHeight > AppSpacingTokens.None) {
         searchToTabsSpacing + visibleSearchHeight
+    } else if (searchRowAbsent) {
+        searchToTabsSpacing
     } else {
         AppSpacingTokens.None
     }
@@ -1673,6 +1682,7 @@ internal fun HomeHeader(
     val tabRowHeightDp = resolveHomeTopTabRowHeightHostingActions(
         tabRowHeight = baseTabRowHeightDp,
         topActionsBesideTabs = topActionsBesideTabs,
+        compactPlainRow = compactPlainHeader,
     )
     val searchCollapseDistanceDp = com.android.bilix.app.feature.home.resolveHomeTopSearchScrollDistance(
         searchBarHeight = searchBarHeightDp,
@@ -1945,6 +1955,7 @@ internal fun HomeHeader(
                 searchToTabsSpacing = searchToTabsSpacingProvider(),
                 renderMode = effectiveContinuousSlabRenderMode,
                 panelVerticalInset = panelVerticalInset,
+                searchRowAbsent = searchBarHeightDp <= AppSpacingTokens.None,
             ).tabTop + currentTabHeight + panelVerticalInset
         }
     }
@@ -1982,6 +1993,7 @@ internal fun HomeHeader(
             alwaysReserveBackground = true,
             // 衬底要盖住面板上下留白：分栏行探出衬底就会在滚动后切出两级台阶。
             panelVerticalInset = panelVerticalInset,
+            searchRowAbsent = searchBarHeightDp <= AppSpacingTokens.None,
         ).blurHeight
         // 与共用顶栏衬底同一条判定：能采样 feed、未强制低模糊预算、且系统支持 RenderEffect 才算真磨砂。
         val slabBlurAvailable = shouldUseBiliPaiTopChromeSlabBlur(
@@ -2099,6 +2111,9 @@ internal fun HomeHeader(
         }
 
         if (topActionsBesideTabs) {
+            // 该档行高跟随分类行（30dp）：头像/设置的可见图形压到能塞进行内，
+            // 点击框与行高同尺寸，不越到状态栏或列表内容上。
+            val besideTabsVisualSize = resolveHomeTopEdgeControlBesideTabsVisualSize()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2106,62 +2121,67 @@ internal fun HomeHeader(
                     .padding(horizontal = AppSpacingTokens.Small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HomeTopAvatarButton(
-                    touchSize = resolveHomeTopEdgeControlTouchTarget(),
-                    visualSize = avatarSize,
-                    anchor = avatarAnchor,
-                    returnMotion = avatarMotion,
-                    onClick = openAvatar,
-                ) {
-                    Box(
-                        modifier = Modifier.size(avatarSize)
-                            .clip(CircleShape),
+                // 精确触摸区：这一档的点击框只到行高为止，不被组件库的最小触摸区撑大。
+                AppExactTouchTargets {
+                    HomeTopAvatarButton(
+                        touchSize = tabRowHeightDp,
+                        visualSize = besideTabsVisualSize,
+                        anchor = avatarAnchor,
+                        returnMotion = avatarMotion,
+                        onClick = openAvatar,
                     ) {
-                        HomeTopAvatarContent(
-                            user = user,
-                            shape = CircleShape,
-                            fallbackBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
+                        Box(
+                            modifier = Modifier.size(besideTabsVisualSize)
+                                .clip(CircleShape),
+                        ) {
+                            HomeTopAvatarContent(
+                                user = user,
+                                shape = CircleShape,
+                                fallbackBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+                            )
+                        }
                     }
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     renderTabs()
                 }
-                HomeTopRightActionButton(
-                    nativeMiuix = useNativeTopAction,
-                    onClick = openTopRightAction,
-                    contentDescription = topRightActionContentDescription,
-                    touchSize = resolveHomeTopEdgeControlTouchTarget(),
-                    visualSize = topRightActionSize,
-                    elasticState = topActionElasticState,
-                    transformInBackdrop = topActionGlassActive,
-                    modifier = endActionLandingMotion,
-                    returnMotion = endActionLinkedMotion,
-                    anchor = topRightActionSourceModifier,
-                    overlay = {
-                        if (topRightUnreadBadge != null) {
-                            HomeTopUnreadBadge(
-                                text = topRightUnreadBadge,
-                                layout = topRightUnreadBadgeLayout,
-                                borderColor = AppSurfaceTokens.cardContainer(),
-                                modifier = Modifier.align(Alignment.TopEnd)
-                                    .then(linkedControlMotion(HomeHeaderControl.END_ACTION)),
+                AppExactTouchTargets {
+                    HomeTopRightActionButton(
+                        nativeMiuix = useNativeTopAction,
+                        onClick = openTopRightAction,
+                        contentDescription = topRightActionContentDescription,
+                        touchSize = tabRowHeightDp,
+                        visualSize = besideTabsVisualSize,
+                        elasticState = topActionElasticState,
+                        transformInBackdrop = topActionGlassActive,
+                        modifier = endActionLandingMotion,
+                        returnMotion = endActionLinkedMotion,
+                        anchor = topRightActionSourceModifier,
+                        overlay = {
+                            if (topRightUnreadBadge != null) {
+                                HomeTopUnreadBadge(
+                                    text = topRightUnreadBadge,
+                                    layout = topRightUnreadBadgeLayout,
+                                    borderColor = AppSurfaceTokens.cardContainer(),
+                                    modifier = Modifier.align(Alignment.TopEnd)
+                                        .then(linkedControlMotion(HomeHeaderControl.END_ACTION)),
+                                )
+                            }
+                        },
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(besideTabsVisualSize)
+                                .then(topActionSurfaceModifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AppIcon(
+                                imageVector = topRightActionIcon,
+                                contentDescription = null,
+                                tint = topForegroundColor,
+                                modifier = Modifier.size(resolveHomeTopSettingsIconSize(topChromePolicy)),
                             )
                         }
-                    },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(topRightActionSize)
-                            .then(topActionSurfaceModifier),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AppIcon(
-                            imageVector = topRightActionIcon,
-                            contentDescription = null,
-                            tint = topForegroundColor,
-                            modifier = Modifier.size(resolveHomeTopSettingsIconSize(topChromePolicy)),
-                        )
                     }
                 }
             }

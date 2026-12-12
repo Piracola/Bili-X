@@ -33,7 +33,9 @@ internal fun resolveHomeTopSearchRowMetrics(
     } else if (hideTopTabs) {
         HomeTopSearchRowMetrics(configuredHeight, 0.dp)
     } else {
-        HomeTopSearchRowMetrics(0.dp, 0.dp)
+        // 搜索移到底栏后顶栏没有搜索行，这段间距落在分栏行上方，
+        // 让这一档与默认档一样保留「行与上方 2dp」的观感。
+        HomeTopSearchRowMetrics(0.dp, configuredTabsSpacing)
     }
 }
 
@@ -113,15 +115,29 @@ internal fun resolveHomeTopEdgeControlVisualGapDp(
 ): Dp = (configuredGap - (touchSize - visualSize) / 2f)
     .coerceAtLeast(AppSpacingTokens.None)
 /**
- * 搜索移到底栏后，头像/设置与分类共用同一行；该行至少要容得下 48dp 点击区。
+ * 搜索移到底栏后，头像/设置与分类共用同一行。
+ *
+ * 默认平面档（[compactPlainRow]）不再为 48dp 点击区下限让位（用户 2026-12-12 拍板：
+ * 这一档也要压紧、分栏上提），头像/设置的点击范围改由按钮自身的点击框决定，可以小于 48dp。
+ * 玻璃/胶囊等有自己 Dock 壳高的档位仍保留下限。
  */
 internal fun resolveHomeTopTabRowHeightHostingActions(
     tabRowHeight: Dp,
     topActionsBesideTabs: Boolean,
-): Dp = if (topActionsBesideTabs) {
+    compactPlainRow: Boolean = false,
+): Dp = if (topActionsBesideTabs && !compactPlainRow) {
     maxOf(tabRowHeight, AppSpacingTokens.TripleExtraLarge)
 } else {
     tabRowHeight
 }
+
+/**
+ * 分栏行同时承载头像/设置时，这两个按钮的可见尺寸：塞进 30dp 行高并留 1dp 余量。
+ *
+ * 点击框与行高同尺寸（不越出行）：这一档上方就是状态栏、下方就是列表，
+ * 往哪边多给都会碰到系统下拉手势或列表项的点击区。
+ */
+internal fun resolveHomeTopEdgeControlBesideTabsVisualSize(): Dp =
+    AppSpacingTokens.ExtraLarge + AppSpacingTokens.ExtraSmall
 internal fun resolveHomeTopPanelInnerPadding(configuredPadding: Dp, compactPlainHeader: Boolean): Dp =
     if (compactPlainHeader) 4.dp else configuredPadding
