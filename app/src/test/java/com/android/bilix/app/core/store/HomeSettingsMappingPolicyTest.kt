@@ -374,8 +374,12 @@ class HomeSettingsMappingPolicyTest {
         assertFalse(result.androidNativeLiquidGlassEnabled)
     }
 
+    /**
+     * 旧的顶栏磨砂模式键不再单独决定呈现：顶栏与底栏的磨砂统一由材质档位推导。
+     * 旧配置里的「始终开启磨砂」仍会迁移成磨砂档，磨砂效果保持开启。
+     */
     @Test
-    fun explicitHeaderBlurMode_overridesLegacyBoolean() {
+    fun legacyHeaderBlurMode_isUnifiedIntoChromeMaterialTier() {
         val prefs = mutablePreferencesOf(
             booleanPreferencesKey("header_blur_enabled") to false,
             intPreferencesKey("home_header_blur_mode") to HomeHeaderBlurMode.ALWAYS_ON.value
@@ -383,8 +387,9 @@ class HomeSettingsMappingPolicyTest {
 
         val result = mapHomeSettingsFromPreferences(prefs)
 
-        assertEquals(HomeHeaderBlurMode.ALWAYS_ON, result.headerBlurMode)
+        assertEquals(HomeHeaderBlurMode.FOLLOW_PRESET, result.headerBlurMode)
         assertTrue(result.isHeaderBlurEnabled)
+        assertTrue(result.isBottomBarBlurEnabled)
     }
 
     @Test

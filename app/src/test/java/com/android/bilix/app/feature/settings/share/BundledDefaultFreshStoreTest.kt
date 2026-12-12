@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.android.bilix.app.core.store.ContentDisplayPreferences
@@ -153,7 +154,7 @@ class BundledDefaultFreshStoreTest {
 
         assertTrue(freshInstall)
         val preferences = context.settingsDataStore.data.first()
-        assertEquals(false, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
+        assertEquals(2, preferences[intPreferencesKey("app_chrome_material")])
 
         // 反过来的顺序：档案先落、启动期迁移后跑，迁移不能覆盖档案写下的值。
         NavigationSettingsStore.ensureListenVideoBottomTabMigration(context)
@@ -203,7 +204,7 @@ class BundledDefaultFreshStoreTest {
         assertTrue(applied)
         assertTrue(SettingsShareService.hasBundledDefaultMarker(context))
         val preferences = context.settingsDataStore.data.first()
-        assertEquals(false, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
+        assertEquals(2, preferences[intPreferencesKey("app_chrome_material")])
     }
 
     @Test

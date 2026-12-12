@@ -669,27 +669,6 @@ private val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         focusId = SettingsSearchFocusIds.APPEARANCE_THEME
     ),
     SettingsSearchEntry(
-        settingId = "legacy.039",
-        target = SettingsSearchTarget.ANIMATION,
-        title = "液态玻璃",
-        subtitle = "液态玻璃总开关，开启后底栏、顶栏、播放器与弹窗统一使用液态玻璃效果",
-        section = settingsDestinationCopy(SettingsSearchTarget.ANIMATION).title,
-        aliases = listOf(
-            "安卓液态玻璃",
-            "安卓原生液态玻璃",
-            "全局液态玻璃",
-            "评论区液态玻璃",
-            "Android Native 液态玻璃",
-            "顶部标签栏液态玻璃",
-            "顶部 Dock 液态玻璃",
-            "顶部dock栏液态玻璃",
-            "首页搜索框液态玻璃",
-            "底部导航栏液态玻璃",
-            "底栏液态玻璃",
-        ),
-        focusId = SettingsSearchFocusIds.ANIMATION_VISUAL_EFFECTS
-    ),
-    SettingsSearchEntry(
         settingId = "legacy.040",
         target = SettingsSearchTarget.ANIMATION,
         title = "卡片背景模糊",

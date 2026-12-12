@@ -9625,10 +9625,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         settings: Map<String, JsonElement>
     ): Map<String, JsonElement> {
         if (settings.containsKey(KEY_APP_CHROME_MATERIAL.name)) return settings
+        // 旧文件只要带了材质键就按文件意图换算：三键全关也是明确选择（无特效节能）。
+        if (LEGACY_CHROME_MATERIAL_KEYS.none { it in settings }) return settings
         val legacyLiquidGlass = settings[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name]?.booleanOrNull == true
         val legacyHeaderBlur = settings[KEY_HEADER_BLUR_ENABLED.name]?.booleanOrNull == true
         val legacyBottomBarBlur = settings[KEY_BOTTOM_BAR_BLUR_ENABLED.name]?.booleanOrNull == true
-        if (!legacyLiquidGlass && !legacyHeaderBlur && !legacyBottomBarBlur) return settings
         val material = resolveAppChromeMaterialSetting(
             storedValue = null,
             legacyLiquidGlassEnabled = legacyLiquidGlass,

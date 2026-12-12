@@ -10,7 +10,7 @@ class SettingsItemSearchPolicyTest {
     fun animationKeywordsLeadToSpecificSettings() {
         val entries = mapOf(
             "渐进模糊" to "animation.progressive_top_blur_enabled",
-            "顶栏磨砂" to "animation.header_blur_enabled",
+            "顶栏磨砂" to APP_CHROME_MATERIAL_SETTING_ID,
             "容器形变" to "animation.app_navigation_settings.settings_container_morph_enabled",
             "页面切换动画" to "animation.page_transition_style",
             "返回预览幅度" to "animation.back_preview_progress",
@@ -47,7 +47,7 @@ class SettingsItemSearchPolicyTest {
     @Test
     fun liquidGlassSearchOpensTheIndependentAnimationPage() {
         val result = resolveSettingsSearchResults("液态玻璃").first()
-        assertEquals("appearance.effective_liquid_glass_enabled", result.settingId)
+        assertEquals(APP_CHROME_MATERIAL_SETTING_ID, result.settingId)
         assertEquals("设置 / 动效与反馈 / 液态玻璃与磨砂", result.path)
         assertEquals(BiliPaiNavKey.AnimationSettings, resolveSettingsSearchNavigation(result))
     }
