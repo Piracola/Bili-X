@@ -52,7 +52,7 @@ class HomeTopContentSpacingPolicyTest {
                         HomeTopSearchRowMetrics(48.dp, 6.dp)
                     } else if (hideTabs) {
                         HomeTopSearchRowMetrics(48.dp, 0.dp)
-                    } else HomeTopSearchRowMetrics(0.dp, 0.dp)
+                    } else HomeTopSearchRowMetrics(0.dp, 6.dp)
                     assertEquals(
                         expected,
                         resolveHomeTopSearchRowMetrics(48.dp, 6.dp, bottomSearch, hideTabs, keepSearch),

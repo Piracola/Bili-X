@@ -110,7 +110,6 @@ import com.android.bilix.app.feature.home.resolveHomeTopUnderlineTabRowHeight
 import com.android.bilix.app.feature.home.resolveHomeTopPanelInnerPadding
 import com.android.bilix.app.feature.home.resolveHomeTopTabRowHeightHostingActions
 import com.android.bilix.app.feature.home.resolveHomeTopEdgeControlBesideTabsVisualSize
-import com.android.bilix.app.core.ui.components.AppExactTouchTargets
 import com.android.bilix.app.feature.home.resolveHomeTopEdgeControlVisualGapDp
 import com.android.bilix.app.feature.home.HomeGlassResolvedColors
 import com.android.bilix.app.feature.home.rememberHomeGlassChromeColors
@@ -554,12 +553,17 @@ internal fun resolveHomeTopEdgeButtonShape(
 
 /**
  * 顶部行统一控件的可见尺寸：头像、搜索胶囊、设置按钮共用（32dp），两主题一致。
- * 与下方平面标签行（32dp）保持同一视觉尺度；点击区另由 [resolveHomeTopEdgeControlTouchTarget] 保证。
+ * 与下方平面标签行（30dp）保持同一视觉尺度；点击区另由 [resolveHomeTopEdgeControlTouchTarget] 保证。
  */
 internal fun resolveHomeTopEdgeControlHeight(compact: Boolean = false): Dp =
     AppSpacingTokens.DoubleExtraLarge + if (compact) 0.dp else AppSpacingTokens.ExtraSmall
 
-/** 图标按钮的最小点击边长；可见图形可以更小，但触控范围不低于 48dp。 */
+/**
+ * 图标按钮的最小点击边长；可见图形可以更小，但触控范围不低于 48dp。
+ *
+ * 例外：顶栏没有搜索行、头像/设置与分类共用一行时，该档点击框与 30dp 行高同尺寸
+ * （用户 2026-12-12 拍板接受这一档点击范围小于 48dp）。
+ */
 internal fun resolveHomeTopEdgeControlTouchTarget(): Dp = AppSpacingTokens.TripleExtraLarge
 
 internal fun resolveHomeTopAvatarOuterSize(compact: Boolean = false): Dp =
@@ -1678,7 +1682,7 @@ internal fun HomeHeader(
             labelMode = topTabLabelMode
         )
     }
-    // 该行同时承载头像/设置时，行高不得低于点击区下限。
+    // 该行同时承载头像/设置时：默认平面档跟随分类行高度，其余档位保留下限。
     val tabRowHeightDp = resolveHomeTopTabRowHeightHostingActions(
         tabRowHeight = baseTabRowHeightDp,
         topActionsBesideTabs = topActionsBesideTabs,
@@ -1923,11 +1927,15 @@ internal fun HomeHeader(
     // 布局阶段实时复算的组合间距与 pinned 内容高度：与组合期 scrollLayout /
     // resolveHomeTopPinnedChromeLayout 同式同源，逐帧变化只触发重排，子树不再重组。
     val searchToTabsSpacingProvider: () -> Dp = remember(
-        hideTopTabs, searchToTabsSpacing, revealFractionProvider,
+        hideTopTabs, searchToTabsSpacing, revealFractionProvider, searchBarHeightDp,
     ) {
         {
             if (hideTopTabs) {
                 AppSpacingTokens.None
+            } else if (searchBarHeightDp <= AppSpacingTokens.None) {
+                // 顶栏没有搜索行：这段间距固定落在分栏行上方，不随搜索收起进度缩放，
+                // 否则这一档会按「都收起」默认值把 2dp 间距吃掉，与列表预留差 2dp。
+                searchToTabsSpacing
             } else {
                 searchToTabsSpacing * revealFractionProvider()
             }
@@ -1968,9 +1976,9 @@ internal fun HomeHeader(
         val currentSearchToTabsSpacing = if (searchBarHeightPx > 0f) {
             searchToTabsSpacing * searchRevealFraction
         } else {
-            // 顶栏没有搜索行：这段间距落在分栏行上方，跟随顶栏露出进度缩放，
+            // 顶栏没有搜索行：这段间距固定落在分栏行上方，
             // 与 searchToTabsSpacingProvider 同源，衬底与实际布局才对得上。
-            searchToTabsSpacing * revealFractionProvider()
+            searchToTabsSpacing
         }
 
         val currentTabToSearchSpacing = if (hideTopTabs) {
@@ -2117,9 +2125,13 @@ internal fun HomeHeader(
         }
 
         if (topActionsBesideTabs) {
-            // 该档行高跟随分类行（30dp）：头像/设置的可见图形压到能塞进行内，
-            // 点击框与行高同尺寸，不越到状态栏或列表内容上。
-            val besideTabsVisualSize = resolveHomeTopEdgeControlBesideTabsVisualSize()
+            // 该档行高跟随分类行：默认平面档把可见图形压到 28dp（塞进 30dp 行并留 1dp），
+            // 其余档位沿用原来的可见尺寸；点击框与行高同尺寸，不越到状态栏或列表内容上。
+            val besideTabsVisualSize = if (compactPlainHeader) {
+                resolveHomeTopEdgeControlBesideTabsVisualSize()
+            } else {
+                resolveHomeTopEdgeControlHeight(compact = false)
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2127,67 +2139,62 @@ internal fun HomeHeader(
                     .padding(horizontal = AppSpacingTokens.Small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 精确触摸区：这一档的点击框只到行高为止，不被组件库的最小触摸区撑大。
-                AppExactTouchTargets {
-                    HomeTopAvatarButton(
-                        touchSize = tabRowHeightDp,
-                        visualSize = besideTabsVisualSize,
-                        anchor = avatarAnchor,
-                        returnMotion = avatarMotion,
-                        onClick = openAvatar,
+                HomeTopAvatarButton(
+                    touchSize = tabRowHeightDp,
+                    visualSize = besideTabsVisualSize,
+                    anchor = avatarAnchor,
+                    returnMotion = avatarMotion,
+                    onClick = openAvatar,
+                ) {
+                    Box(
+                        modifier = Modifier.size(besideTabsVisualSize)
+                            .clip(CircleShape),
                     ) {
-                        Box(
-                            modifier = Modifier.size(besideTabsVisualSize)
-                                .clip(CircleShape),
-                        ) {
-                            HomeTopAvatarContent(
-                                user = user,
-                                shape = CircleShape,
-                                fallbackBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-                            )
-                        }
+                        HomeTopAvatarContent(
+                            user = user,
+                            shape = CircleShape,
+                            fallbackBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
                     }
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     renderTabs()
                 }
-                AppExactTouchTargets {
-                    HomeTopRightActionButton(
-                        nativeMiuix = useNativeTopAction,
-                        onClick = openTopRightAction,
-                        contentDescription = topRightActionContentDescription,
-                        touchSize = tabRowHeightDp,
-                        visualSize = besideTabsVisualSize,
-                        elasticState = topActionElasticState,
-                        transformInBackdrop = topActionGlassActive,
-                        modifier = endActionLandingMotion,
-                        returnMotion = endActionLinkedMotion,
-                        anchor = topRightActionSourceModifier,
-                        overlay = {
-                            if (topRightUnreadBadge != null) {
-                                HomeTopUnreadBadge(
-                                    text = topRightUnreadBadge,
-                                    layout = topRightUnreadBadgeLayout,
-                                    borderColor = AppSurfaceTokens.cardContainer(),
-                                    modifier = Modifier.align(Alignment.TopEnd)
-                                        .then(linkedControlMotion(HomeHeaderControl.END_ACTION)),
-                                )
-                            }
-                        },
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(besideTabsVisualSize)
-                                .then(topActionSurfaceModifier),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            AppIcon(
-                                imageVector = topRightActionIcon,
-                                contentDescription = null,
-                                tint = topForegroundColor,
-                                modifier = Modifier.size(resolveHomeTopSettingsIconSize(topChromePolicy)),
+                HomeTopRightActionButton(
+                    nativeMiuix = useNativeTopAction,
+                    onClick = openTopRightAction,
+                    contentDescription = topRightActionContentDescription,
+                    touchSize = tabRowHeightDp,
+                    visualSize = besideTabsVisualSize,
+                    elasticState = topActionElasticState,
+                    transformInBackdrop = topActionGlassActive,
+                    modifier = endActionLandingMotion,
+                    returnMotion = endActionLinkedMotion,
+                    anchor = topRightActionSourceModifier,
+                    overlay = {
+                        if (topRightUnreadBadge != null) {
+                            HomeTopUnreadBadge(
+                                text = topRightUnreadBadge,
+                                layout = topRightUnreadBadgeLayout,
+                                borderColor = AppSurfaceTokens.cardContainer(),
+                                modifier = Modifier.align(Alignment.TopEnd)
+                                    .then(linkedControlMotion(HomeHeaderControl.END_ACTION)),
                             )
                         }
+                    },
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(besideTabsVisualSize)
+                            .then(topActionSurfaceModifier),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(
+                            imageVector = topRightActionIcon,
+                            contentDescription = null,
+                            tint = topForegroundColor,
+                            modifier = Modifier.size(resolveHomeTopSettingsIconSize(topChromePolicy)),
+                        )
                     }
                 }
             }
