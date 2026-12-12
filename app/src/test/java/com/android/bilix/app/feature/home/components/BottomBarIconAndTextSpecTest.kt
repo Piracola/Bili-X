@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.home.components
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
@@ -14,19 +15,25 @@ class BottomBarIconAndTextSpecTest {
     @Test
     fun `docked label uses the compact bottom bar cap`() {
         assertEquals(11.sp, resolveBottomBarIconAndTextLabelFontSize())
-        // fontScale 超过 1.15 后按反比抵消，真正渲染的字号停在 11sp × 1.15。
+        // 物理尺寸有绝对上限 11dp：系统字体放大到 2 倍时，真正渲染的字号仍是 11dp。
         assertEquals(
-            11f * 1.15f / 2f,
+            11f / 2f,
             resolveBottomBarIconAndTextLabelFontSize(fontScale = 2f).value,
+            0.0001f
+        )
+        assertEquals(
+            11f / 3f,
+            resolveBottomBarIconAndTextLabelFontSize(fontScale = 3f).value,
             0.0001f
         )
     }
 
     @Test
     fun `docked label line height uses the same compact cap`() {
-        assertEquals(10.sp, resolveBottomBarIconAndTextLabelLineHeight())
+        // 行盒与字号同值：11sp 基准，物理上限 11dp，大字体下不再变高。
+        assertEquals(11.sp, resolveBottomBarIconAndTextLabelLineHeight())
         assertEquals(
-            10f * 1.15f / 2f,
+            11f / 2f,
             resolveBottomBarIconAndTextLabelLineHeight(fontScale = 2f).value,
             0.0001f
         )
@@ -58,13 +65,13 @@ class BottomBarIconAndTextSpecTest {
 
     @Test
     fun `bottom bar icon follows the compact size`() {
-        assertEquals(26.dp, resolveBottomBarIconAndTextIconSize())
+        assertEquals(25.dp, resolveBottomBarIconAndTextIconSize())
     }
 
     @Test
     fun `capsule hugs the icon and label instead of the whole navigation slot`() {
-        // 胶囊宽度 = 图标 + 左右各 10dp，明显窄于铺满整槽时的槽宽。
-        assertEquals(46.dp, resolveBiliPaiBottomBarCapsuleWidth())
+        // 胶囊宽度保持基线 44dp（24dp 图标 + 左右各 10dp）：图标放大后背景板不跟着长。
+        assertEquals(44.dp, resolveBiliPaiBottomBarCapsuleWidth())
         // 装扮底栏有自己的图标/标签规格，胶囊维持铺满槽位的旧形态。
         assertEquals(null, resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration = true))
         val slotWidth = resolveBiliPaiBottomBarItemSlotWidth(
@@ -76,16 +83,16 @@ class BottomBarIconAndTextSpecTest {
     }
 
     @Test
-    fun `enlarged icon and label still fit the 40dp shell and its capsule`() {
+    fun `enlarged icon and label still fit the 40dp shell`() {
         val shellHeight = resolveBiliPaiBottomBarDockHeight(searchExpanded = false)
-        val capsuleHeight = resolveBiliPaiBottomBarIndicatorHeight(
-            shellHeight,
-            resolveBottomBarIconAndTextContentHeight(),
-        )
-        // 图标 + 图文间距 + 标签字号 = 墨迹高度：胶囊按它留，内容正好填满胶囊而不是溢出。
-        val contentHeight = resolveBottomBarIconAndTextContentHeight()
-        assertEquals(capsuleHeight.value, contentHeight.value, 0.01f)
-        // 图文间距归零：26dp 图标加 10sp 行盒已经占满 37dp 胶囊，再留 1dp 就把文字挤出去。
+        // 胶囊高度只由壳高决定：40dp 壳 → 35dp 胶囊，与基线一致。
+        val capsuleHeight = resolveBiliPaiBottomBarIndicatorHeight(shellHeight)
+        // 布局占位 = 图标 + 图文间距 + 标签行盒：25 + 0 + 11 = 36dp。
+        // 胶囊仍是基线的 35dp：多出的 1dp 是标签行盒下方的字形留白，字形墨迹落在胶囊内。
+        val contentHeight = bottomBarIconAndTextContentHeight()
+        assertEquals(36f, contentHeight.value, 0.01f)
+        assertTrue(contentHeight <= shellHeight)
+        // 图文间距归零：再留 1dp 就把标签挤出胶囊。
         assertEquals(0.dp, resolveBottomBarIconAndTextSpacing())
         // 玻璃路径的捕获层高度就是胶囊高度，内容盒不能再被内边距压缩，
         // 否则图标顶部会被胶囊圆角裁掉。
@@ -93,6 +100,41 @@ class BottomBarIconAndTextSpecTest {
         // 胶囊仍小于壳高，壳高维持 40dp 不变。
         assertEquals(40.dp, shellHeight)
         assertTrue(capsuleHeight < shellHeight)
+    }
+
+    @Test
+    fun `content never outgrows the shell at any font scale`() {
+        // 底栏是固定高度布局：系统字体再大，内容也不能高过 40dp 的外壳。
+        val shellHeight = resolveBiliPaiBottomBarDockHeight(searchExpanded = false)
+        for (fontScale in listOf(0.85f, 1f, 1.15f, 1.5f, 2f, 3f)) {
+            val contentHeight = bottomBarIconAndTextContentHeight(fontScale)
+            assertTrue(
+                contentHeight <= shellHeight,
+                "fontScale=$fontScale 时内容 $contentHeight 超出外壳 $shellHeight",
+            )
+        }
+    }
+
+    @Test
+    fun `label line box is never shorter than the font size`() {
+        // Compose 的 Mode.Tight 在行高小于字体度量时会把字形裁掉，
+        // 所以行高必须不小于字号，否则字会被削顶削底。
+        for (fontScale in listOf(0.85f, 1f, 1.15f, 1.5f, 2f, 3f)) {
+            val fontSize = resolveBottomBarIconAndTextLabelFontSize(fontScale)
+            val lineHeight = resolveBottomBarIconAndTextLabelLineHeight(fontScale)
+            assertTrue(
+                lineHeight.value >= fontSize.value - 0.0001f,
+                "fontScale=$fontScale 时行盒 $lineHeight 小于字号 $fontSize",
+            )
+        }
+    }
+
+    /** 底栏「图标 + 文字」栈的布局占位高度：图标 + 图文间距 + 标签行盒。 */
+    private fun bottomBarIconAndTextContentHeight(fontScale: Float = 1f): Dp {
+        val labelLineHeightDp = resolveBottomBarIconAndTextLabelLineHeight(fontScale).value * fontScale
+        return resolveBottomBarIconAndTextIconSize() +
+            resolveBottomBarIconAndTextSpacing() +
+            labelLineHeightDp.dp
     }
 
     @Test

@@ -611,33 +611,29 @@ internal fun resolveBiliPaiBottomBarDockHeight(
     }
 }
 
-internal fun resolveBiliPaiBottomBarIndicatorHeight(
-    dockHeight: Dp,
-    /** 图文内容高度：胶囊至少要装得下它，否则圆角会切掉图标上沿与文字下沿。 */
-    contentHeight: Dp = 0.dp,
-): Dp {
-    // 照搬 HyperIsland 的静止几何：64dp 壳配 56dp 指示器，也就是指示器 = 壳高 × 56/64，
-    // 静止时上下各留出 4dp（以 64dp 壳计）比例的垂直边距。
+/**
+ * 选中胶囊高度：照搬 HyperIsland 的静止几何，与基线一致。
+ *
+ * 64dp 壳配 56dp 指示器，也就是指示器 = 壳高 × 56/64，静止时上下各留出 4dp（以 64dp 壳计）
+ * 比例的垂直边距：40dp 壳 → 35dp 胶囊，每侧 2.5dp。
+ *
+ * 胶囊高度只由壳高决定：外壳与选中背景板尺寸都不放大，图标与文字要更大就靠内容布局
+ * （行盒）自己收，不靠把背景拉长。
+ */
+internal fun resolveBiliPaiBottomBarIndicatorHeight(dockHeight: Dp): Dp {
     // 原先的 minOf(dockHeight, 56dp) 会让 56dp 壳的指示器与壳同高，静止 inset 变成 0。
     // 按下 bloom 的绝对高度不受影响：resolveMatchedLiquidIndicatorPressedScale 以新基准换算。
     val scaledHeight = resolveMatchedLiquidIndicatorHeightDp(dockHeight.value)
-    // 图文放大后内容比静止比例更高：胶囊按内容留高度，否则圆角会切掉图标上沿与文字下沿。
-    // 胶囊最多留 1dp 外沿：再高就贴住壳边，静止几何就不成立了。
-    val maxIndicatorHeight = (dockHeight - 1.dp).coerceAtLeast(0.dp)
-    return minOf(maxIndicatorHeight, maxOf(scaledHeight, contentHeight.value).coerceAtLeast(1f).dp)
+    return minOf(dockHeight, scaledHeight.coerceAtLeast(1f).dp)
 }
 
 /**
- * 胶囊静止留白：内容比按比例留白更高时，边距让位给内容。
+ * 胶囊静止留白：胶囊高度按壳高 × 56/64 换算后，上下各留一半。
  *
- * 静止留白按壳高 × 4/64 换算（40dp 壳 → 每侧 2.5dp）；
- * 内容更高时胶囊按内容留高，留白相应变小，但胶囊始终不贴住壳的上下沿。
+ * 40dp 壳 → 35dp 胶囊 → 每侧 2.5dp，与基线一致；玻璃路径与原生路径共用这一个值。
  */
-internal fun resolveBiliPaiBottomBarIndicatorRestingInsetDp(
-    dockHeight: Dp,
-    contentHeight: Dp,
-): Float {
-    val indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight, contentHeight)
+internal fun resolveBiliPaiBottomBarIndicatorRestingInsetDp(dockHeight: Dp): Float {
+    val indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight)
     return ((dockHeight.value - indicatorHeight.value) / 2f).coerceAtLeast(0f)
 }
 
@@ -646,7 +642,9 @@ internal fun resolveBiliPaiBottomBarIndicatorRestingInsetDp(
  *
  * 胶囊原本铺满整个导航槽（5 项时槽宽约 66dp），里面只放一个 20dp 图标和 8sp 标签，
  * 四周空出一大圈白。收紧到内容宽度后，图标与文字填满胶囊，而不是胶囊套一圈空白。
- * 胶囊高度按内容留（40dp 壳 → 37dp 胶囊），放大后的图标 + 标签正好填满这 37dp。
+ *
+ * 图标放大到 25dp 后胶囊宽度不跟着长：选中背景板宽度保持基线的 44dp，
+ * 图标左右各留 9.5dp；胶囊高度仍是 35dp（见 resolveBiliPaiBottomBarIndicatorHeight）。
  *
  * 装扮底栏有自己的图标（32dp）与标签（12sp）规格，标签可长可短，胶囊维持铺满槽位的旧形态，
  * 不参与这次收紧（返回 null = 不覆盖胶囊宽度）。
@@ -655,7 +653,7 @@ internal fun resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration: Boolean = 
     if (hasUiSkinDecoration) {
         null
     } else {
-        resolveBottomBarIconAndTextIconSize() + 20.dp
+        44.dp
     }
 
 /**
@@ -3868,17 +3866,8 @@ private fun BiliPaiFloatingBottomBarChrome(
                                 }
                             }
                         }
-                        // 玻璃路径与原生路径共用同一套胶囊几何：外壳高度不动，胶囊按内容留高。
-                        val iconAndTextContentHeight = if (showIcon && showText) {
-                            resolveBottomBarIconAndTextContentHeight(LocalDensity.current.fontScale)
-                        } else {
-                            0.dp
-                        }
+                        // 玻璃路径与原生路径共用同一套胶囊几何：胶囊高度只由壳高决定（基线值）。
                         val plainDockHeight = searchLayoutState.dockHeight.value
-                        val plainIndicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(
-                            plainDockHeight,
-                            iconAndTextContentHeight,
-                        )
                         if (usePlainMiuixFloatingBar) {
                             PlainMiuixFloatingBottomBar(
                                 selectedIndex = selectedIndexForBar,
@@ -3891,8 +3880,8 @@ private fun BiliPaiFloatingBottomBarChrome(
                                 indicatorWidth = resolveBiliPaiBottomBarCapsuleWidth(
                                     hasUiSkinDecoration = uiSkinDecoration != null,
                                 ),
-                                // 胶囊高度与玻璃路径一致：留白按内容高度算，放大的图标文字不会被挤出胶囊。
-                                indicatorVerticalInset = (plainDockHeight - plainIndicatorHeight) / 2f,
+                                // 胶囊高度与玻璃路径一致：留白按胶囊高度算（40dp 壳 → 每侧 2.5dp）。
+                                indicatorVerticalInset = resolveBiliPaiBottomBarIndicatorRestingInsetDp(plainDockHeight).dp,
                                 indicatorContainerColor = themedIndicatorContainerColor
                                     ?: floatingColors.indicatorColor.copy(alpha = 0.14f),
                                 shellOverlay = skinShellOverlay,
@@ -3917,15 +3906,8 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     colors = floatingColors,
                                     indicatorIdleSurfaceColorOverride = themedIndicatorContainerColor,
                                     shellHeight = dockHeight,
-                                    indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(
-                                        dockHeight,
-                                        iconAndTextContentHeight,
-                                    ),
-                                    // 胶囊留白按内容高度算：内容比按比例留白更高时让位给内容。
-                                    indicatorRestingInsetDp = resolveBiliPaiBottomBarIndicatorRestingInsetDp(
-                                        dockHeight,
-                                        iconAndTextContentHeight,
-                                    ),
+                                    // 胶囊高度只由壳高决定：40dp 壳 → 35dp 胶囊，与基线一致。
+                                    indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight),
                                     // 内容垂直内边距归零，避免捕获层内容盒小于胶囊高度而被胶囊裁角。
                                     contentVerticalPadding = resolveBiliPaiBottomBarContentVerticalPadding(),
                                     // 胶囊收紧到内容宽度，不再铺满整个导航槽。

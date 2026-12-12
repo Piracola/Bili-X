@@ -650,8 +650,6 @@ fun FloatingBottomBar(
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     shellHeight: Dp = FloatingBottomBarDefaultShellHeight,
     indicatorHeight: Dp = FloatingBottomBarIndicatorHeight,
-    /** 胶囊静止留白：内容更高时让位给内容，不给就按壳高比例。 */
-    indicatorRestingInsetDp: Float? = null,
     indicatorWidth: Dp? = null,
     indicatorContentWidths: List<Dp>? = null,
     minimumIndicatorWidth: Dp = 0.dp,
@@ -757,7 +755,6 @@ fun FloatingBottomBar(
         geometryMode = geometryMode,
         shellHeightDp = shellHeight.value,
         proportionalReferenceWidthDp = proportionalIndicatorReferenceWidth?.value,
-        restingInsetDp = indicatorRestingInsetDp,
     ).dp
     // Navigation capsules share the shell's rounded contour, inset by the current
     // resting margin. Derive the radius again as the dock changes size.

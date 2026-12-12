@@ -20,38 +20,24 @@ import androidx.compose.ui.unit.dp
  * 图标由 20dp 放大回 24dp：24dp 图标 + 1dp 图文间距 + 10sp 标签行高 = 35dp，
  * 正好等于 40dp 壳内的 35dp 胶囊高度，壳高不动。
  *
- * 2026-12-13：用户要求图文再放大一档，外壳（40dp）不动。
- * 图标由 24dp 放大到 26dp；标签行盒仍按 10sp 走，字号放大到 11sp。
- * 图标 26dp + 图文间距 0dp + 标签墨迹 11sp = 37dp：选中胶囊因此由 35dp 抬到 37dp，
- * 否则胶囊圆角会切掉图标上沿与文字下沿。点击区由整条导航槽承担，未随图标缩小。
+ * 2026-12-13：用户要求图文再放大一档，外壳与选中背景板都不放大。
+ * 图标由 24dp 放大到 25dp；标签字号由 10sp 放大到 11sp，行盒跟着字号一起放大到 11sp。
+ * 图标 25dp + 图文间距 0dp + 行盒 11sp = 36dp 的布局占位，选中胶囊仍是基线的 35dp：
+ * 多出的 1dp 是标签行盒下方的字形留白，字形墨迹落在胶囊内。背景板不动，靠内容布局收，
+ * 不靠把胶囊拉高。图标比 24dp 略大、文字比 10sp 略大。
+ * 点击区由整条导航槽承担，未随图标缩小。
  */
-internal fun resolveBottomBarIconAndTextIconSize(): Dp = 26.dp
+internal fun resolveBottomBarIconAndTextIconSize(): Dp = 25.dp
 
 /**
  * 「图标 + 文字」栈的图文间距：0dp。
  *
- * 26dp 图标加 10sp 标签行盒已经占满 37dp 的选中胶囊，再留 1dp 间距就把文字挤出胶囊。
+ * 25dp 图标加 11sp 标签行盒已经占满 36dp 的内容占位，再留 1dp 间距就把文字挤出胶囊。
  */
 internal fun resolveBottomBarIconAndTextSpacing(): Dp = 0.dp
 
 /**
- * 「图标 + 文字」栈的墨迹高度：图标 + 间距 + 标签字号。
- *
- * 字号比行盒大时字形会探出行盒，所以这里按字号算：选中胶囊按这个高度留，
- * 内容才不会被胶囊圆角切掉。
- *
- * 字号是 sp 值，实际墨迹高度要乘系统字体缩放：fontScale 超过 1.15 后字号被封顶，
- * 墨迹高度仍按封顶后的物理尺寸算（大字体下胶囊才不会切字）。
- */
-internal fun resolveBottomBarIconAndTextContentHeight(fontScale: Float = 1f): Dp {
-    val labelInkHeightDp = resolveBottomBarIconAndTextLabelFontSize(fontScale).value * fontScale
-    return resolveBottomBarIconAndTextIconSize() +
-        resolveBottomBarIconAndTextSpacing() +
-        labelInkHeightDp.dp
-}
-
-/**
- * 「图标 + 文字」标签的字号：底栏专用的 11sp 基准，fontScale 超过 1.15 后封顶。
+ * 「图标 + 文字」标签的字号：底栏专用的 11sp 基准，物理尺寸封顶 11dp。
  *
  * 不再跟随主题 labelSmall，也不再复用浮动 dock 的共用函数：那个函数同时服务顶栏分栏与
  * 分区页的标签，压它会把那些入口的字号一起缩小；底栏要的是只压自己这一条。
@@ -61,7 +47,7 @@ internal fun resolveBottomBarIconAndTextLabelFontSize(
     fontScale: Float = 1f,
 ): TextUnit = resolveBottomBarDockIconAndTextLabelFontSize(fontScale = fontScale)
 
-/** 与 [resolveBottomBarIconAndTextLabelFontSize] 配套的紧凑行高（10sp 基准），同样按 1.15 封顶。 */
+/** 与 [resolveBottomBarIconAndTextLabelFontSize] 配套的紧凑行高（11sp 基准，物理上限 11dp）。 */
 internal fun resolveBottomBarIconAndTextLabelLineHeight(
     fontScale: Float = 1f,
 ): TextUnit = resolveBottomBarDockIconAndTextLabelLineHeight(fontScale = fontScale)
