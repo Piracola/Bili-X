@@ -602,7 +602,12 @@ fun resolveTopTabLabelLineHeightSp(
  */
 internal const val HomeTopTabLabelSizeStepSp = 2f
 
-/** 首页顶栏分栏文字字号：纯文字档 = titleSmall + 2sp；图标档沿用原口径。 */
+/**
+ * 首页顶栏分栏文字字号：纯文字档 = titleSmall + 2sp；图标档沿用原口径。
+ *
+ * 没有主题字阶可用时按视觉调参值（15sp）加同样的 2sp，与主题 titleSmall（14sp）差 1sp；
+ * 生产路径始终带主题字阶，走的是 titleSmall + 2sp。
+ */
 internal fun resolveHomeTopTabLabelTextSizeSp(
     labelMode: Int,
     typography: androidx.compose.material3.Typography? = null,

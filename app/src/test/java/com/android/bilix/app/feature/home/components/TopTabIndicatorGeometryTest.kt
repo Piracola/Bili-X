@@ -338,7 +338,6 @@ class TopTabIndicatorGeometryTest {
                 rowHeightPx = 30f,
                 labelHeightPx = 22f,
                 indicatorHeightPx = 4f,
-                gapPx = 2f,
             ),
             0.01f,
         )
@@ -353,7 +352,6 @@ class TopTabIndicatorGeometryTest {
                 rowHeightPx = rowHeight,
                 labelHeightPx = labelHeight,
                 indicatorHeightPx = 4f,
-                gapPx = 2f,
             )
             val labelBottom = rowHeight / 2f + labelHeight / 2f
             assertTrue(

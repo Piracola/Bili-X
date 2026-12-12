@@ -211,19 +211,21 @@ internal fun resolveMd3TopTabUnderlineCenterOffsetDp(
 /**
  * Vertical position of the underline for a text-only tab row.
  *
- * The row is as tall as the label line box plus its padding, so a fixed row-center offset
- * drifts into the glyphs as the system font grows. Anchoring the underline under the label
- * bottom keeps a constant breathing gap, and clamps to the row bottom when the row is too
- * short to hold both the label and the underline.
+ * The underline top sits on the label line box bottom. A row too short to hold both the
+ * label and the underline clamps the underline to the row bottom. Anchoring on the label
+ * keeps the underline out of the glyphs when the system font grows, which a fixed
+ * row-center offset cannot do.
+ *
+ * Only the compact flat row grows with the system font; rows with a fixed height (the
+ * illustrated skin header) clamp the underline to the row bottom instead.
  */
 internal fun resolveMd3TopTabTextUnderlineTopPx(
     rowHeightPx: Float,
     labelHeightPx: Float,
     indicatorHeightPx: Float,
-    gapPx: Float,
 ): Float {
-    val preferredTop = rowHeightPx / 2f + labelHeightPx / 2f + gapPx
-    return preferredTop.coerceAtMost(rowHeightPx - indicatorHeightPx).coerceAtLeast(0f)
+    val labelBottom = rowHeightPx / 2f + labelHeightPx / 2f
+    return labelBottom.coerceAtMost(rowHeightPx - indicatorHeightPx).coerceAtLeast(0f)
 }
 
 internal fun resolveTopTabDockIndicatorWidthDp(
@@ -2439,7 +2441,6 @@ private fun BoxScope.LightweightTopTabSelectionBar(
         val labelHeightDp = resolveHomeTopTabLabelLineHeightSp(2, MaterialTheme.typography) * density.fontScale
         labelHeightDp.dp.toPx()
     }
-    val textOnlyUnderlineGapPx = with(density) { AppSpacingTokens.Micro.toPx() }
     Box(
         modifier = Modifier.fillMaxSize().drawBehind {
             val contentWidth = if (iconOnlyIndicator) {
@@ -2487,7 +2488,6 @@ private fun BoxScope.LightweightTopTabSelectionBar(
                     rowHeightPx = size.height,
                     labelHeightPx = textOnlyUnderlineLabelHeightPx,
                     indicatorHeightPx = height,
-                    gapPx = textOnlyUnderlineGapPx,
                 )
             } else {
                 size.height / 2f + centerOffset.toPx() - height / 2f
