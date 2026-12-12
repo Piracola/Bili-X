@@ -1449,17 +1449,26 @@ class LivePlayerViewModel : ViewModel() {
                     if (update.saved.isNotEmpty()) applyLiveShieldInfo(update.mergeWith(_shieldInfo.value))
                     val failure = update.firstFailure
                     val feedback = when {
-                        update.saved.isEmpty() -> failure?.message ?: "屏蔽规则设置失败"
+                        update.saved.isEmpty() -> failure?.message ?: shieldRuleText(
+                            R.string.w12_live_block_rules_failed,
+                            "屏蔽规则设置失败",
+                        )
                         failure != null -> shieldRuleText(
                             R.string.w12_live_block_rules_partial,
                             "部分屏蔽规则已更新：%1\$s",
-                            failure.message ?: "屏蔽规则设置失败",
+                            failure.message ?: shieldRuleText(
+                                R.string.w12_live_block_rules_failed,
+                                "屏蔽规则设置失败",
+                            ),
                         )
                         !update.confirmed -> shieldRuleText(
                             R.string.w12_live_block_rules_unconfirmed,
                             "屏蔽规则已提交，暂未确认云端状态",
                         )
-                        else -> "屏蔽规则已更新"
+                        else -> shieldRuleText(
+                            R.string.w12_live_block_rules_updated,
+                            "屏蔽规则已更新",
+                        )
                     }
                     _events.tryEmit(LivePlayerEvent.Toast(feedback))
                 }
