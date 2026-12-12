@@ -1965,7 +1965,13 @@ internal fun HomeHeader(
         val searchRevealFraction = if (searchBarHeightPx > 0f) {
             (scrollLayout.value.searchBarHeightPx / searchBarHeightPx).coerceIn(0f, 1f)
         } else 0f
-        val currentSearchToTabsSpacing = searchToTabsSpacing * searchRevealFraction
+        val currentSearchToTabsSpacing = if (searchBarHeightPx > 0f) {
+            searchToTabsSpacing * searchRevealFraction
+        } else {
+            // 顶栏没有搜索行：这段间距落在分栏行上方，跟随顶栏露出进度缩放，
+            // 与 searchToTabsSpacingProvider 同源，衬底与实际布局才对得上。
+            searchToTabsSpacing * revealFractionProvider()
+        }
 
         val currentTabToSearchSpacing = if (hideTopTabs) {
             AppSpacingTokens.None
