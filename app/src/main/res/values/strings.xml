@@ -793,6 +793,7 @@
     <string name="appearance_chrome_material_liquid_glass">液态玻璃</string>
     <string name="appearance_chrome_material_solid">无特效节能</string>
     <string name="appearance_liquid_glass_unsupported">当前 Android 版本暂不支持液态玻璃效果</string>
+    <string name="appearance_chrome_material_progressive_only_blur">仅磨砂玻璃档生效</string>
     <string name="appearance_icon_style_title">图标样式</string>
     <string name="appearance_icon_style_summary">柔和或鲜明的多色、主题色容器、单色线性；所有设置入口统一切换</string>
     <string name="appearance_settings_icon_glyphs_title">设置图标字形</string>

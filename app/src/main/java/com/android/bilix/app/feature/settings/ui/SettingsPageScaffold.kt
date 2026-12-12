@@ -199,8 +199,9 @@ internal fun SettingsPageScaffold(
         isExpandedScreen -> Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
         else -> Modifier.fillMaxWidth()
     }
+    // 渐进模糊只在磨砂档生效：其它档位不叠加第二种顶栏模糊。
     val progressiveBlurEnabled = shouldUseBiliPaiProgressiveTopBlur(
-        enabled = appThemeConfig.progressiveTopBlurEnabled && !headerBlurEnabled,
+        enabled = appThemeConfig.progressiveTopBlurEnabled && headerBlurEnabled,
         hasBackdrop = true,
     ) && !lowBlurBudget
     // 顶栏与固定搜索框只采样下方列表，二者都留在录制节点之外。

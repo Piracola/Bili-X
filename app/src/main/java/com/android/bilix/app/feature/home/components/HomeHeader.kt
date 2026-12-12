@@ -1916,13 +1916,14 @@ internal fun HomeHeader(
         hasOuterChromeSurface = wrapTopTabDockHasOuterChrome,
         edgeToEdge = integratedCollapsedTopBar
     )
-    // 渐进模糊/纯色渐隐现在只服务皮肤头图的底部羽化；顶栏衬底已改为无条件磨砂。
+    // 渐进模糊与纯色渐变是磨砂档的呈现变体：只在磨砂档生效。
+    // 无特效节能档不画任何模糊，液态玻璃档由玻璃材质接管顶栏。
     val isProgressiveBlurEligible = shouldUseBiliPaiProgressiveTopBlur(
-        enabled = progressiveTopBlurEnabled && !isHeaderBlurEnabled,
+        enabled = progressiveTopBlurEnabled && isHeaderBlurEnabled,
         hasBackdrop = true,
         blurRadiusDp = liquidGlassTuning.progressiveBlurRadius,
     ) && !isLowBlurBudgetForced(forceLowBlurBudget)
-    val isProgressiveFadeActive = progressiveTopFadeEnabled && !isHeaderBlurEnabled
+    val isProgressiveFadeActive = progressiveTopFadeEnabled && isHeaderBlurEnabled
     val topLayoutOrder = homeSettings?.homeTopLayoutOrder ?: HomeTopLayoutOrder.SEARCH_THEN_TABS
     // 布局阶段实时复算的组合间距与 pinned 内容高度：与组合期 scrollLayout /
     // resolveHomeTopPinnedChromeLayout 同式同源，逐帧变化只触发重排，子树不再重组。

@@ -17,6 +17,7 @@ import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.components.AppSingleChoicePresentation
 import com.android.bilix.app.core.ui.resolveAppIconStylePreference
 import com.android.bilix.app.core.ui.blur.BlurIntensity
+import com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass
 import com.android.bilix.app.core.store.home.HomeSettingsStore
 import com.android.bilix.app.core.store.home.dynamicUpListVisiblePreferencesKey
 import com.android.bilix.app.core.store.home.dynamicCommentPreviewVisiblePreferencesKey
@@ -1522,12 +1523,22 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED],
             )
         )
-        return resolveAppChromeMaterialSetting(
+        val material = resolveAppChromeMaterialSetting(
             storedValue = preferences[KEY_APP_CHROME_MATERIAL],
             legacyLiquidGlassEnabled = preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] == true,
             legacyHeaderBlurEnabled = legacyHeaderBlurEnabled,
             legacyBottomBarBlurEnabled = preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] == true,
         )
+        // 机型不支持原生液态玻璃时落到磨砂档：设置里选不进去，
+        // 旧分享文件带进来的档位也不会让不支持的机型硬跑玻璃材质。
+        return if (
+            material == AppChromeMaterialSetting.LIQUID_GLASS &&
+            !shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT)
+        ) {
+            AppChromeMaterialSetting.BLUR
+        } else {
+            material
+        }
     }
 
     /**

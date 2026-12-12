@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.android.bilix.app.core.store.AppChromeMaterialSetting
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
@@ -134,10 +135,18 @@ internal fun AppearanceSceneRecipesSection(
                         scope.launch {
                             when (recipe) {
                                 AppearanceSceneRecipe.FLUID_MIUIX -> {
-                                    SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)
+                                    // 澎湃灵动 Miuix 就是磨砂玻璃档：直接写档位，
+                                    // 不再用「关液态玻璃」顺带把用户的磨砂档降成无特效。
+                                    SettingsManager.setAppChromeMaterialSetting(
+                                        context,
+                                        AppChromeMaterialSetting.BLUR,
+                                    )
                                 }
                                 AppearanceSceneRecipe.LIQUID_GLASS -> {
-                                    SettingsManager.setAndroidNativeLiquidGlassEnabled(context, true)
+                                    SettingsManager.setAppChromeMaterialSetting(
+                                        context,
+                                        AppChromeMaterialSetting.LIQUID_GLASS,
+                                    )
                                     SettingsManager.setDynamicColor(context, true)
                                 }
                                 AppearanceSceneRecipe.MIDNIGHT_AMOLED -> {
@@ -163,7 +172,10 @@ internal fun AppearanceSceneRecipesSection(
                     scope.launch {
                         SettingsManager.setThemeMode(context, AppThemeMode.FOLLOW_SYSTEM)
                         SettingsManager.setDarkThemeStyle(context, DarkThemeStyle.DEFAULT)
-                        SettingsManager.setAndroidNativeLiquidGlassEnabled(context, false)
+                        SettingsManager.setAppChromeMaterialSetting(
+                            context,
+                            AppChromeMaterialSetting.SOLID,
+                        )
                         SettingsManager.setDynamicColor(context, true)
                         Toast.makeText(context, "已恢复默认外观风格", Toast.LENGTH_SHORT).show()
                     }

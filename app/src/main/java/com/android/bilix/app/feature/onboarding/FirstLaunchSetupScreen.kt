@@ -94,6 +94,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.R
+import com.android.bilix.app.core.store.AppChromeMaterialSetting
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.theme.AppUiStyle
 import com.android.bilix.app.core.theme.PureBiliBiliTheme
@@ -250,7 +251,15 @@ fun FirstLaunchSetupScreen(
         scope.launch {
             try {
                 if (shouldPersistLiquidGlassChoice(sdkInt)) {
-                    SettingsManager.setAndroidNativeLiquidGlassEnabled(context, draft.liquidGlassEnabled)
+                    // 首启的两档就是统一材质档：液态玻璃 / 磨砂玻璃（原生材质）。
+                    SettingsManager.setAppChromeMaterialSetting(
+                        context,
+                        if (draft.liquidGlassEnabled) {
+                            AppChromeMaterialSetting.LIQUID_GLASS
+                        } else {
+                            AppChromeMaterialSetting.BLUR
+                        },
+                    )
                 }
                 SettingsManager.setThemeMode(context, draft.themeMode)
                 if (shouldOfferDynamicColorOption(sdkInt) && draft.dynamicColor) {

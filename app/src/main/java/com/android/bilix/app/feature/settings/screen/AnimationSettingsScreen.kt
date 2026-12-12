@@ -56,6 +56,7 @@ import com.android.bilix.app.feature.video.SystemVideoCardTransition
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import android.os.Build
+import android.widget.Toast
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 
@@ -164,6 +165,8 @@ fun AnimationSettingsContent(
     val hapticTexture by remember(context) { SettingsManager.getHapticTexture(context) }
         .collectAsStateWithLifecycle(initialValue = themeConfiguration.hapticTexture)
     val isLiquidGlassAvailable = shouldAllowHomeChromeLiquidGlass(Build.VERSION.SDK_INT)
+    // 渐进模糊与纯色渐变是磨砂档的呈现变体，其它档位不参与材质计算。
+    val progressiveBlurApplicable = state.chromeMaterial == AppChromeMaterialSetting.BLUR
     val uiEntranceAnimationEnabled by remember(context) { SettingsManager.getUiEntranceAnimationEnabled(context) }
         .collectAsStateWithLifecycle(initialValue = themeConfiguration.uiEntranceAnimationEnabled)
     val foldableUnfoldAdaptiveInfo = LocalAppWindowAdaptiveInfo.current
@@ -339,6 +342,15 @@ fun AnimationSettingsContent(
                                 selectedValue = state.chromeMaterial,
                                 onSelectionChange = { material ->
                                     if (material == state.chromeMaterial) return@SettingsSingleChoicePreference
+                                    if (material == AppChromeMaterialSetting.LIQUID_GLASS && !isLiquidGlassAvailable) {
+                                        // 机型不支持原生液态玻璃：这一档选不进去，也不写进存储。
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.appearance_liquid_glass_unsupported),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                        return@SettingsSingleChoicePreference
+                                    }
                                     val controller = themeSwitchTransitionController
                                     if (controller != null) {
                                         controller.runTransition(anchorInWindow = chromeMaterialAnchorCenter) {
@@ -371,9 +383,14 @@ fun AnimationSettingsContent(
                             AppSwitchPreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESSIVE_TOP_BLUR),
                                 title = localizedAnimationSettingTitle("animation.progressive_top_blur_enabled"),
-                                subtitle = stringResource(R.string.animation_progressive_blur_summary),
+                                subtitle = if (progressiveBlurApplicable) {
+                                    stringResource(R.string.animation_progressive_blur_summary)
+                                } else {
+                                    stringResource(R.string.appearance_chrome_material_progressive_only_blur)
+                                },
                                 checked = state.progressiveTopBlurEnabled,
                                 onCheckedChange = { viewModel.toggleProgressiveTopBlur(it) },
+                                enabled = progressiveBlurApplicable,
                                 titleTrailingContent = {
                                     ProgressiveBlurComparisonPreviewEntry()
                                 },
@@ -407,7 +424,7 @@ fun AnimationSettingsContent(
                                     ),
                                 ),
                                 selectedValue = progressiveBlurRenderer,
-                                enabled = state.progressiveTopBlurEnabled,
+                                enabled = progressiveBlurApplicable && state.progressiveTopBlurEnabled,
                                 onSelectionChange = { renderer ->
                                     scope.launch {
                                         com.android.bilix.app.core.store.home.LiquidGlassSettingsStore
@@ -422,9 +439,14 @@ fun AnimationSettingsContent(
                             AppSwitchPreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESSIVE_TOP_FADE),
                                 title = localizedAnimationSettingTitle("animation.progressive_top_fade_enabled"),
-                                subtitle = stringResource(R.string.animation_progressive_fade_summary),
+                                subtitle = if (progressiveBlurApplicable) {
+                                    stringResource(R.string.animation_progressive_fade_summary)
+                                } else {
+                                    stringResource(R.string.appearance_chrome_material_progressive_only_blur)
+                                },
                                 checked = state.progressiveTopFadeEnabled,
                                 onCheckedChange = { viewModel.toggleProgressiveTopFade(it) },
+                                enabled = progressiveBlurApplicable,
                                 iconTint = AppContentColors.secondaryText()
                             )
                         }

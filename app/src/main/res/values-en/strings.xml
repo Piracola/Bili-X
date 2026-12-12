@@ -790,6 +790,7 @@
     <string name="appearance_chrome_material_liquid_glass">Liquid glass</string>
     <string name="appearance_chrome_material_solid">No effects (power saving)</string>
     <string name="appearance_liquid_glass_unsupported">Liquid Glass is not supported on this Android version.</string>
+    <string name="appearance_chrome_material_progressive_only_blur">Only applies to the frosted glass tier</string>
     <string name="appearance_icon_style_title">Icon style</string>
     <string name="appearance_icon_style_summary">Choose soft or vivid color, themed containers, or monochrome line icons across Settings.</string>
     <string name="appearance_settings_icon_glyphs_title">Settings icon glyphs</string>

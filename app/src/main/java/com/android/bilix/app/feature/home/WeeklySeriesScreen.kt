@@ -95,7 +95,7 @@ private fun WeeklySeriesContent(
     ) rememberRecoverableHazeState() else null
     val hazeActive = hazeState?.let { recoverableBlurEnabled(it) } == true
     val progressiveRequested = shouldUseBiliPaiProgressiveTopBlur(
-        enabled = themeConfig.progressiveTopBlurEnabled && !themeConfig.headerBlurEnabled,
+        enabled = themeConfig.progressiveTopBlurEnabled && themeConfig.headerBlurEnabled,
         hasBackdrop = true,
     ) && !lowBlurBudget
     // 顶栏衬底始终采样页面内容；加载与换期期间共用同一个源，且从不录制顶栏自身。
