@@ -68,9 +68,9 @@ internal fun resolveFloatingDockIconAndTextLabelFontSize(
  * 真机看下来图标与文字都偏小，这一轮把图标放回 24dp、字号放回 10sp，行高维持 10sp：
  * 24dp 图标 + 1dp 图文间距 + 10sp 行高 = 35dp，正好填满 40dp 壳内的 35dp 胶囊。
  *
- * 2026-12-13：用户要求图文再放大一档，但外壳与选中胶囊都不放大。
+ * 2026-12-13：用户要求图文再放大一档，外壳不动。
  * 字号由 10sp 放大到 11sp，行高维持 10sp：行盒不跟着长，字形放大后更饱满，
- * 与 26dp 图标合计约 36dp，仍在 40dp 外壳内，胶囊保持 35dp。
+ * 与 26dp 图标合计墨迹 37dp，选中胶囊由 35dp 抬到 37dp 才装得下。
  *
  * 不复用 [resolveFloatingDockIconAndTextLabelFontSize]：那个共用函数同时服务顶栏分栏与
  * 分区页的标签，动它会把那些入口的字号一起改；底栏要的是只动自己这一条。

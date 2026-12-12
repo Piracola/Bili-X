@@ -13,10 +13,10 @@ class BottomBarIconAndTextSpecTest {
 
     @Test
     fun `docked label uses the compact bottom bar cap`() {
-        assertEquals(10.sp, resolveBottomBarIconAndTextLabelFontSize())
-        // fontScale 超过 1.15 后按反比抵消，真正渲染的字号停在 10sp × 1.15。
+        assertEquals(11.sp, resolveBottomBarIconAndTextLabelFontSize())
+        // fontScale 超过 1.15 后按反比抵消，真正渲染的字号停在 11sp × 1.15。
         assertEquals(
-            10f * 1.15f / 2f,
+            11f * 1.15f / 2f,
             resolveBottomBarIconAndTextLabelFontSize(fontScale = 2f).value,
             0.0001f
         )
@@ -33,12 +33,10 @@ class BottomBarIconAndTextSpecTest {
     }
 
     @Test
-    fun `docked label stays off the shared floating dock scale`() {
-        // 底栏压到 70% 后不再与浮动 dock 共用规格一致 —— 共用函数还服务顶栏分栏与分区页。
-        assertTrue(
-            resolveBottomBarIconAndTextLabelFontSize() <
-                resolveFloatingDockIconAndTextLabelFontSize(fontScale = 1f, typography = Typography())
-        )
+    fun `docked label keeps its own compact line height`() {
+        // 底栏用自己的规格，不与浮动 dock 共用字号函数：共用函数还服务顶栏分栏与分区页。
+        // 字号与浮动 dock 一样大，行盒仍然更紧，槽位高度不会跟着字体漂移。
+        assertEquals(11.sp, resolveBottomBarIconAndTextLabelFontSize())
         assertTrue(
             resolveBottomBarIconAndTextLabelLineHeight() <
                 resolveFloatingDockLabelLineHeight(showIcon = true, fontScale = 1f, typography = Typography())
@@ -60,13 +58,13 @@ class BottomBarIconAndTextSpecTest {
 
     @Test
     fun `bottom bar icon follows the compact size`() {
-        assertEquals(24.dp, resolveBottomBarIconAndTextIconSize())
+        assertEquals(26.dp, resolveBottomBarIconAndTextIconSize())
     }
 
     @Test
     fun `capsule hugs the icon and label instead of the whole navigation slot`() {
         // 胶囊宽度 = 图标 + 左右各 10dp，明显窄于铺满整槽时的槽宽。
-        assertEquals(44.dp, resolveBiliPaiBottomBarCapsuleWidth())
+        assertEquals(46.dp, resolveBiliPaiBottomBarCapsuleWidth())
         // 装扮底栏有自己的图标/标签规格，胶囊维持铺满槽位的旧形态。
         assertEquals(null, resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration = true))
         val slotWidth = resolveBiliPaiBottomBarItemSlotWidth(
@@ -80,12 +78,15 @@ class BottomBarIconAndTextSpecTest {
     @Test
     fun `enlarged icon and label still fit the 40dp shell and its capsule`() {
         val shellHeight = resolveBiliPaiBottomBarDockHeight(searchExpanded = false)
-        val capsuleHeight = resolveBiliPaiBottomBarIndicatorHeight(shellHeight)
-        // 图标 + 图文间距(1dp) + 标签行高 = 胶囊高度：内容填满胶囊而不是溢出胶囊。
-        val contentHeight = resolveBottomBarIconAndTextIconSize() +
-            1.dp +
-            resolveBottomBarIconAndTextLabelLineHeight().value.dp
+        val capsuleHeight = resolveBiliPaiBottomBarIndicatorHeight(
+            shellHeight,
+            resolveBottomBarIconAndTextContentHeight(),
+        )
+        // 图标 + 图文间距 + 标签字号 = 墨迹高度：胶囊按它留，内容正好填满胶囊而不是溢出。
+        val contentHeight = resolveBottomBarIconAndTextContentHeight()
         assertEquals(capsuleHeight.value, contentHeight.value, 0.01f)
+        // 图文间距归零：26dp 图标加 10sp 行盒已经占满 37dp 胶囊，再留 1dp 就把文字挤出去。
+        assertEquals(0.dp, resolveBottomBarIconAndTextSpacing())
         // 玻璃路径的捕获层高度就是胶囊高度，内容盒不能再被内边距压缩，
         // 否则图标顶部会被胶囊圆角裁掉。
         assertEquals(0.dp, resolveBiliPaiBottomBarContentVerticalPadding())

@@ -20,12 +20,30 @@ import androidx.compose.ui.unit.dp
  * 图标由 20dp 放大回 24dp：24dp 图标 + 1dp 图文间距 + 10sp 标签行高 = 35dp，
  * 正好等于 40dp 壳内的 35dp 胶囊高度，壳高不动。
  *
- * 2026-12-13：用户要求图文再放大一档，但外壳（40dp）与选中胶囊（35dp）都不放大。
- * 图标由 24dp 放大到 26dp；标签行盒仍按 10sp 走，字号放大到 11sp，
- * 图标 + 标签合计约 36dp，仍在 40dp 外壳内；选中胶囊维持 35dp 不变。
- * 点击区由整条导航槽承担，未随图标缩小。
+ * 2026-12-13：用户要求图文再放大一档，外壳（40dp）不动。
+ * 图标由 24dp 放大到 26dp；标签行盒仍按 10sp 走，字号放大到 11sp。
+ * 图标 26dp + 图文间距 0dp + 标签墨迹 11sp = 37dp：选中胶囊因此由 35dp 抬到 37dp，
+ * 否则胶囊圆角会切掉图标上沿与文字下沿。点击区由整条导航槽承担，未随图标缩小。
  */
 internal fun resolveBottomBarIconAndTextIconSize(): Dp = 26.dp
+
+/**
+ * 「图标 + 文字」栈的图文间距：0dp。
+ *
+ * 26dp 图标加 10sp 标签行盒已经占满 37dp 的选中胶囊，再留 1dp 间距就把文字挤出胶囊。
+ */
+internal fun resolveBottomBarIconAndTextSpacing(): Dp = 0.dp
+
+/**
+ * 「图标 + 文字」栈的墨迹高度：图标 + 间距 + 标签字号。
+ *
+ * 字号比行盒大时字形会探出行盒，所以这里按字号算：选中胶囊按这个高度留，
+ * 内容才不会被胶囊圆角切掉。
+ */
+internal fun resolveBottomBarIconAndTextContentHeight(): Dp =
+    resolveBottomBarIconAndTextIconSize() +
+        resolveBottomBarIconAndTextSpacing() +
+        resolveBottomBarIconAndTextLabelFontSize().value.dp
 
 /**
  * 「图标 + 文字」标签的字号：底栏专用的紧凑基准 8sp（原主题 labelSmall 11sp 的 70% 左右），

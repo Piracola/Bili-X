@@ -226,7 +226,13 @@ internal fun resolveFloatingDockIndicatorHeightDp(
         ?.let { resolveFloatingDockRestIndicatorVerticalInsetDp(it) }
         ?: 0f
     val restingHeightDp = (shellHeightDp ?: requestedHeightDp) - restingInsetDp * 2f
-    val cappedHeightDp = min(requestedHeightDp, restingHeightDp).coerceAtLeast(0f)
+    // 内容比静止比例更高时按内容走：胶囊要装得下图标 + 文字。
+    // 但始终至少留 1dp，指示器不会贴住壳的上下沿。
+    val maxHeightDp = maxOf(
+        restingHeightDp,
+        (shellHeightDp ?: requestedHeightDp) - 1f,
+    )
+    val cappedHeightDp = min(requestedHeightDp, maxHeightDp).coerceAtLeast(0f)
     if (proportionalReferenceWidthDp != null && proportionalReferenceWidthDp > 0f) {
         val widthScale = (tabWidthDp / proportionalReferenceWidthDp).coerceIn(0f, 1f)
         return cappedHeightDp * widthScale

@@ -601,7 +601,10 @@ fun RowScope.FloatingBottomBarItem(
                 // Keep badge pixels outside the item bounds.
                 clip = false
             },
-        verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(
+            resolveBottomBarIconAndTextSpacing(),
+            Alignment.CenterVertically,
+        ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         val columnScope = this

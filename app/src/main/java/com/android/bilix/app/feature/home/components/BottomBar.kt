@@ -611,13 +611,18 @@ internal fun resolveBiliPaiBottomBarDockHeight(
     }
 }
 
-internal fun resolveBiliPaiBottomBarIndicatorHeight(dockHeight: Dp): Dp {
+internal fun resolveBiliPaiBottomBarIndicatorHeight(
+    dockHeight: Dp,
+    /** 图文内容高度：胶囊至少要装得下它，否则圆角会切掉图标上沿与文字下沿。 */
+    contentHeight: Dp = 0.dp,
+): Dp {
     // 照搬 HyperIsland 的静止几何：64dp 壳配 56dp 指示器，也就是指示器 = 壳高 × 56/64，
     // 静止时上下各留出 4dp（以 64dp 壳计）比例的垂直边距。
     // 原先的 minOf(dockHeight, 56dp) 会让 56dp 壳的指示器与壳同高，静止 inset 变成 0。
     // 按下 bloom 的绝对高度不受影响：resolveMatchedLiquidIndicatorPressedScale 以新基准换算。
     val scaledHeight = resolveMatchedLiquidIndicatorHeightDp(dockHeight.value)
-    return minOf(dockHeight, scaledHeight.coerceAtLeast(1f).dp)
+    // 图文放大后内容比静止比例更高：胶囊按内容留高度，否则圆角会切掉图标上沿与文字下沿。
+    return minOf(dockHeight, maxOf(scaledHeight, contentHeight.value).coerceAtLeast(1f).dp)
 }
 
 /**
@@ -625,7 +630,7 @@ internal fun resolveBiliPaiBottomBarIndicatorHeight(dockHeight: Dp): Dp {
  *
  * 胶囊原本铺满整个导航槽（5 项时槽宽约 66dp），里面只放一个 20dp 图标和 8sp 标签，
  * 四周空出一大圈白。收紧到内容宽度后，图标与文字填满胶囊，而不是胶囊套一圈空白。
- * 胶囊高度仍按壳高推导（40dp 壳 → 35dp 胶囊），放大后的图标 + 标签正好填满这 35dp。
+ * 胶囊高度按内容留（40dp 壳 → 37dp 胶囊），放大后的图标 + 标签正好填满这 37dp。
  *
  * 装扮底栏有自己的图标（32dp）与标签（12sp）规格，标签可长可短，胶囊维持铺满槽位的旧形态，
  * 不参与这次收紧（返回 null = 不覆盖胶囊宽度）。
@@ -3883,7 +3888,15 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     colors = floatingColors,
                                     indicatorIdleSurfaceColorOverride = themedIndicatorContainerColor,
                                     shellHeight = dockHeight,
-                                    indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight),
+                                    // 图标 + 文字模式下胶囊要装得下整条图文栈，否则圆角会切掉上下沿。
+                                    indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(
+                                        dockHeight,
+                                        if (showIcon && showText) {
+                                            resolveBottomBarIconAndTextContentHeight()
+                                        } else {
+                                            0.dp
+                                        },
+                                    ),
                                     // 内容垂直内边距归零，避免捕获层内容盒小于 35dp 内容而被胶囊裁角。
                                     contentVerticalPadding = resolveBiliPaiBottomBarContentVerticalPadding(),
                                     // 胶囊收紧到内容宽度，不再铺满整个导航槽。
