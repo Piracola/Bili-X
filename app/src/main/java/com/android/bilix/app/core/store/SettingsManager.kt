@@ -1123,8 +1123,11 @@ private class StringShareablePreferenceDefinition(
     }
 }
 
-internal fun mapHomeSettingsFromPreferences(preferences: Preferences): HomeSettings {
-    return SettingsManager.mapHomeSettingsFromPreferences(preferences)
+internal fun mapHomeSettingsFromPreferences(
+    preferences: Preferences,
+    liquidGlassSupported: Boolean = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+): HomeSettings {
+    return SettingsManager.mapHomeSettingsFromPreferences(preferences, liquidGlassSupported)
 }
 
 internal fun mapAppThemeSettingsFromPreferences(preferences: Preferences): AppThemeSettings {
@@ -1515,7 +1518,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      * 尊重已有的全局液态玻璃选择，其次看旧的顶栏 / 底栏磨砂开关。
      */
     private fun resolveAppChromeMaterialFromPreferences(
-        preferences: Preferences
+        preferences: Preferences,
+        /** 机型是否支持原生液态玻璃；纯 JVM 单测里 SDK_INT 恒为 0，需要显式传入。 */
+        liquidGlassSupported: Boolean = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
     ): AppChromeMaterialSetting {
         val legacyHeaderBlurEnabled = resolveHomeHeaderBlurEnabled(
             resolveHomeHeaderBlurModePreference(
@@ -1530,7 +1535,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             legacyBottomBarBlurEnabled = preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] == true,
             // 机型不支持原生液态玻璃时落到磨砂档：设置里选不进去，
             // 旧分享文件带进来的档位也不会让不支持的机型硬跑玻璃材质。
-            liquidGlassSupported = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+            liquidGlassSupported = liquidGlassSupported,
         )
     }
 
@@ -1715,9 +1720,13 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      *  合并首页相关设置为单一 Flow
      * 避免 HomeScreen 中多个 collectAsState 导致频繁重组
      */
-    internal fun mapHomeSettingsFromPreferences(preferences: Preferences): HomeSettings {
+    internal fun mapHomeSettingsFromPreferences(
+        preferences: Preferences,
+        /** 机型门控由调用方注入：纯映射函数不直接读 Build.VERSION.SDK_INT。 */
+        liquidGlassSupported: Boolean = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+    ): HomeSettings {
         // 顶栏与底栏共用同一处材质档位。
-        val chromeMaterial = resolveAppChromeMaterialFromPreferences(preferences)
+        val chromeMaterial = resolveAppChromeMaterialFromPreferences(preferences, liquidGlassSupported)
         val headerBlurMode = if (chromeMaterial.blurEnabled) {
             HomeHeaderBlurMode.FOLLOW_PRESET
         } else {
@@ -9557,9 +9566,23 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      * 文件里已经有新键时以新键为准；否则按旧键推导（尊重文件里已有的全局液态玻璃选择）。
      */
     private fun resolveShareableMaterialSettings(
-        settings: Map<String, JsonElement>
+        settings: Map<String, JsonElement>,
+        /** 机型是否支持原生液态玻璃：导入时同样降级，导入结果与实际效果一致。 */
+        liquidGlassSupported: Boolean,
     ): Map<String, JsonElement> {
-        if (settings.containsKey(KEY_APP_CHROME_MATERIAL.name)) return settings
+        if (settings.containsKey(KEY_APP_CHROME_MATERIAL.name)) {
+            // 文件里已经带了新键：机型不支持玻璃时按磨砂档落盘，不让导入成功却看不到玻璃。
+            val stored = (settings[KEY_APP_CHROME_MATERIAL.name] as? JsonPrimitive)?.intOrNull
+                ?: return settings
+            val material = resolveAppChromeMaterialSetting(
+                storedValue = stored,
+                legacyLiquidGlassEnabled = false,
+                legacyHeaderBlurEnabled = false,
+                legacyBottomBarBlurEnabled = false,
+                liquidGlassSupported = liquidGlassSupported,
+            )
+            return settings + (KEY_APP_CHROME_MATERIAL.name to JsonPrimitive(material.value))
+        }
         // 旧文件只要带了材质键就按文件意图换算：三键全关也是明确选择（无特效节能）。
         if (LEGACY_CHROME_MATERIAL_KEYS.none { it in settings }) return settings
         val legacyLiquidGlass = settings[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name]?.booleanOrNull == true
@@ -9570,6 +9593,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             legacyLiquidGlassEnabled = legacyLiquidGlass,
             legacyHeaderBlurEnabled = legacyHeaderBlur,
             legacyBottomBarBlurEnabled = legacyBottomBarBlur,
+            liquidGlassSupported = liquidGlassSupported,
         )
         return settings + (KEY_APP_CHROME_MATERIAL.name to JsonPrimitive(material.value))
     }
@@ -9585,7 +9609,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val skippedKeys = mutableListOf<String>()
         // 旧分享文件只带「顶部栏磨砂 / 底栏磨砂 / 液态玻璃」三个键：
         // 导入时换算成统一材质档位，旧键不再写回，避免覆盖新档位。
-        val effectiveSettings = resolveShareableMaterialSettings(settings)
+        val effectiveSettings = resolveShareableMaterialSettings(
+            settings,
+            liquidGlassSupported = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+        )
         val playbackSpeedKeys = setOf(
             KEY_DEFAULT_PLAYBACK_SPEED.name,
             longPressSpeedPreferenceKey.name,

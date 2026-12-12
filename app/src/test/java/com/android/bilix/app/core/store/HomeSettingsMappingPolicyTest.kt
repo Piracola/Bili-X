@@ -105,7 +105,9 @@ class HomeSettingsMappingPolicyTest {
                 booleanPreferencesKey("card_removal_dissolve_enabled") to false,
                 booleanPreferencesKey("android_native_liquid_glass_enabled") to true,
                 booleanPreferencesKey("home_hero_carousel_enabled") to true,
-            )
+            ),
+            // 机型门控由调用方注入：纯 JVM 单测里 SDK_INT 恒为 0，不显式声明就拿不到玻璃档。
+            liquidGlassSupported = true,
         )
 
         assertTrue(result.isBottomBarFloating)
@@ -172,7 +174,7 @@ class HomeSettingsMappingPolicyTest {
             booleanPreferencesKey("crash_tracking_consent_shown") to true
         )
 
-        val result = mapHomeSettingsFromPreferences(prefs)
+        val result = mapHomeSettingsFromPreferences(prefs, liquidGlassSupported = true)
 
         assertEquals(1, result.displayMode)
         assertFalse(result.isBottomBarFloating)
