@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.android.bilix.app.feature.settings.SettingsSearchHistorySection
 import com.android.bilix.app.feature.settings.SettingsSearchQuickTopicsSection
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,9 +47,12 @@ import com.android.bilix.app.feature.settings.SettingsViewModel
 import com.android.bilix.app.feature.settings.resolveSettingsContentBottomPadding
 import com.android.bilix.app.feature.settings.resolveSettingsSearchResults
 import com.android.bilix.app.feature.settings.shouldStartSettingsEntrance
+import com.android.bilix.app.feature.settings.warmSettingsSearchCatalog
 import com.android.bilix.app.feature.settings.ui.SettingsPageScaffold
 import com.android.bilix.app.feature.settings.ui.settingsScrollContentPadding
 import dev.chrisbanes.haze.HazeState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.Backdrop
 
 @Composable
@@ -104,8 +108,13 @@ fun SettingsSearchScreen(
         val searchQuery by remember(searchInput) {
             derivedStateOf { searchInput.text.toString() }
         }
-        val listState = rememberSaveable(searchQuery, saver = LazyListState.Saver) {
+        val listState = rememberSaveable(saver = LazyListState.Saver) {
             LazyListState()
+        }
+        LaunchedEffect(searchQuery) {
+            if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) {
+                listState.scrollToItem(0)
+            }
         }
         val foldableUnfoldEffectSupported = com.android.bilix.app.core.ui.foldable.rememberFoldableUnfoldEffectSupported(
             adaptiveInfo = com.android.bilix.app.core.util.LocalAppWindowAdaptiveInfo.current,
@@ -114,6 +123,14 @@ fun SettingsSearchScreen(
         val initialDeveloperModeEnabled = remember(context) { SettingsManager.isDeveloperModeEnabledSync(context) }
         val developerModeEnabled by remember(context) { SettingsManager.getDeveloperModeEnabled(context) }
             .collectAsStateWithLifecycle(initialValue = initialDeveloperModeEnabled)
+        LaunchedEffect(foldableUnfoldEffectSupported, developerModeEnabled) {
+            withContext(Dispatchers.Default) {
+                warmSettingsSearchCatalog(
+                    includeFoldableUnfoldSettings = foldableUnfoldEffectSupported,
+                    includeDeveloperSettings = developerModeEnabled,
+                )
+            }
+        }
         val searchResults = remember(searchQuery, foldableUnfoldEffectSupported, developerModeEnabled) {
             resolveSettingsSearchResults(
                 query = searchQuery,

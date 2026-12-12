@@ -4,6 +4,7 @@ import com.android.bilix.app.core.performance.PERFORMANCE_CAPTURE_SETTING_ID
 import com.android.bilix.app.core.performance.PERFORMANCE_HISTORY_SETTING_ID
 import com.android.bilix.app.core.performance.PERFORMANCE_PREVIEW_SETTING_ID
 import com.android.bilix.app.core.util.PinyinUtils
+import java.util.Locale
 
 enum class SettingsSearchTarget {
     INTERFACE_THEME,
@@ -1012,27 +1013,120 @@ private val DEVELOPER_MODE_SETTING_IDS = setOf(
     "diagnostics.foldable_unfold_diagnostics",
 )
 
+/** 预热设置搜索目录：提前建好索引，输入时直接查表，避免每个按键重建拼音索引。 */
+internal fun warmSettingsSearchCatalog(
+    includeFoldableUnfoldSettings: Boolean = true,
+    includeDeveloperSettings: Boolean = true,
+    localizedAliasesBySettingId: Map<String, List<String>> = emptyMap(),
+) {
+    settingsSearchCatalog(
+        includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
+        includeDeveloperSettings = includeDeveloperSettings,
+        localizedAliasesBySettingId = localizedAliasesBySettingId,
+    )
+}
+
 internal fun resolveSettingsSearchResults(
     query: String,
     maxResults: Int = 20,
     includeFoldableUnfoldSettings: Boolean = true,
     includeDeveloperSettings: Boolean = true,
+    localizedAliasesBySettingId: Map<String, List<String>> = emptyMap(),
 ): List<SettingsSearchResult> {
     val normalizedQuery = normalizeSettingsSearchText(query)
     if (normalizedQuery.isBlank() || maxResults <= 0) return emptyList()
+    return settingsSearchCatalog(
+        includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
+        includeDeveloperSettings = includeDeveloperSettings,
+        localizedAliasesBySettingId = localizedAliasesBySettingId,
+    )
+        .mapNotNull { document -> scorePreparedSettingsSearch(document, normalizedQuery)?.let { it to document } }
+        .sortedWith(compareByDescending<Pair<SettingsMatch, PreparedSettingsSearchDocument>> { it.first.tier }
+            .thenByDescending { it.first.coverage }
+            .thenBy { it.second.settingId })
+        .distinctBy { it.second.settingId }
+        .take(maxResults)
+        .map { it.second.result }
+}
+
+private data class SettingsSearchCatalogKey(
+    val localeTag: String,
+    val includeFoldableUnfoldSettings: Boolean,
+    val includeDeveloperSettings: Boolean,
+    val aliasesFingerprint: Int,
+)
+
+private val settingsSearchCatalogLock = Any()
+private var settingsSearchCatalogKey: SettingsSearchCatalogKey? = null
+private var settingsSearchCatalogDocuments: List<PreparedSettingsSearchDocument> = emptyList()
+
+/** 目录缓存：键（语言、折叠屏开关、开发者模式、别名）没变就直接复用，变了才重建。 */
+private fun settingsSearchCatalog(
+    includeFoldableUnfoldSettings: Boolean,
+    includeDeveloperSettings: Boolean,
+    localizedAliasesBySettingId: Map<String, List<String>>,
+): List<PreparedSettingsSearchDocument> {
+    val key = SettingsSearchCatalogKey(
+        localeTag = settingsSearchLocaleTag(),
+        includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
+        includeDeveloperSettings = includeDeveloperSettings,
+        aliasesFingerprint = settingsSearchAliasesFingerprint(localizedAliasesBySettingId),
+    )
+    synchronized(settingsSearchCatalogLock) {
+        if (settingsSearchCatalogKey == key && settingsSearchCatalogDocuments.isNotEmpty()) {
+            return settingsSearchCatalogDocuments
+        }
+        val built = buildSettingsSearchCatalog(
+            includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
+            includeDeveloperSettings = includeDeveloperSettings,
+            localizedAliasesBySettingId = localizedAliasesBySettingId,
+        )
+        settingsSearchCatalogKey = key
+        settingsSearchCatalogDocuments = built
+        return built
+    }
+}
+
+/** 设置文案目前全是内置中文，locale 只作为缓存键的一部分：将来接入多语言时语言一变就重建目录。 */
+private fun settingsSearchLocaleTag(): String = Locale.getDefault().toLanguageTag()
+
+private fun settingsSearchAliasesFingerprint(aliases: Map<String, List<String>>): Int {
+    var hash = aliases.size
+    for ((id, terms) in aliases) {
+        hash = 31 * hash + id.hashCode()
+        hash = 31 * hash + terms.size
+        for (term in terms) hash = 31 * hash + term.hashCode()
+    }
+    return hash
+}
+
+private fun buildSettingsSearchCatalog(
+    includeFoldableUnfoldSettings: Boolean,
+    includeDeveloperSettings: Boolean,
+    localizedAliasesBySettingId: Map<String, List<String>>,
+): List<PreparedSettingsSearchDocument> {
+    val legacyIndex = SETTINGS_SEARCH_INDEX
+    val legacyByTitle = LinkedHashMap<String, SettingsSearchEntry>(legacyIndex.size)
+    legacyIndex.forEach { entry ->
+        if (!legacyByTitle.containsKey(entry.title)) legacyByTitle[entry.title] = entry
+    }
     val concreteEntries = settingsItemDirectory
         .filter { item ->
             (includeFoldableUnfoldSettings || item.settingId !in FOLDABLE_UNFOLD_SETTING_IDS) &&
                 (includeDeveloperSettings || item.settingId !in DEVELOPER_MODE_SETTING_IDS)
         }
         .map { item ->
-        val legacy = SETTINGS_SEARCH_INDEX.firstOrNull { it.title == item.title }
+        val legacy = legacyByTitle[item.title]
         SettingsSearchEntry(
             target = item.target,
             title = item.title,
             subtitle = settingSearchDescription(item.settingId).ifBlank { legacy?.subtitle.orEmpty() },
             section = item.page.title,
-            aliases = legacy?.aliases.orEmpty() + item.aliases + when (item.settingId) {
+            aliases = legacy?.aliases.orEmpty() +
+                item.aliases +
+                localizedAliasesBySettingId[item.settingId].orEmpty() +
+                legacy?.settingId?.let { localizedAliasesBySettingId[it].orEmpty() }.orEmpty() +
+                when (item.settingId) {
                 "playback.click_to_play_enabled",
                 "playback.external_playlist_auto_continue_enabled" -> listOf("自动播放")
                 "playback.next_watch_hint_enabled" -> listOf("下一集", "相关推荐", "倒计时", "接下来观看", "接下来观看卡片", "片尾提示", "片尾推荐", "即将播放浮卡", "连播倒计时", "片尾即将播放倒计时")
@@ -1050,22 +1144,18 @@ internal fun resolveSettingsSearchResults(
     }
     val concreteTitles = concreteEntries.map { it.title }.toSet()
     val assignedTerms = concreteEntries.flatMap { it.aliases + it.title }.map(::normalizeSettingsSearchText).toSet()
-    val legacyEntries = SETTINGS_SEARCH_INDEX
+    val legacyEntries = legacyIndex
         .filterNot { it.title in concreteTitles }
         .filterNot { !includeDeveloperSettings && it.settingId in DEVELOPER_MODE_SETTING_IDS }
         .map { entry ->
-            entry.copy(aliases = entry.aliases.filterNot { normalizeSettingsSearchText(it) in assignedTerms })
+            entry.copy(
+                aliases = entry.aliases.filterNot { normalizeSettingsSearchText(it) in assignedTerms } +
+                    localizedAliasesBySettingId[entry.settingId].orEmpty(),
+            )
         }
-    return (concreteEntries + legacyEntries)
-        .mapNotNull { entry -> scoreSettingsSearchMatch(entry, normalizedQuery)?.let { it to entry } }
-        .sortedWith(compareByDescending<Pair<SettingsMatch, SettingsSearchEntry>> { it.first.tier }
-            .thenByDescending { it.first.coverage }
-            .thenBy { it.second.settingId })
-        .distinctBy { it.second.settingId }
-        .take(maxResults)
-        .map { (_, entry) ->
+    return (concreteEntries + legacyEntries).map { entry ->
             val category = entry.page ?: resolveSettingsRootCategoryForSearchTarget(entry.target)
-            SettingsSearchResult(
+            val result = SettingsSearchResult(
                 target = entry.target,
                 title = entry.title,
                 subtitle = entry.subtitle,
@@ -1091,33 +1181,83 @@ internal fun resolveSettingsSearchResults(
                 } else listOfNotNull("设置", category?.title, entry.section.takeIf { it != category?.title && it != "设置" }).joinToString(" / "),
                 page = entry.page,
             )
-        }
+            val indexedAliases = entry.aliases.map(::indexSettingsSearchTerm)
+            PreparedSettingsSearchDocument(
+                result = result,
+                settingId = entry.settingId,
+                title = indexSettingsSearchTerm(entry.title),
+                aliases = indexedAliases,
+                normalizedAliases = indexedAliases.map { it.normalized }.filter(String::isNotBlank),
+                subtitleNormalized = normalizeSettingsSearchText(entry.subtitle),
+                sectionNormalized = normalizeSettingsSearchText(entry.section),
+            )
+    }
+}
+
+/** 预计算的检索词：归一化文本、去空格小写、全拼、首字母，输入时直接比对，不再重复查拼音表。 */
+private data class IndexedSearchTerm(
+    val normalized: String,
+    val spaceStrippedLower: String,
+    val pinyinFull: String,
+    val pinyinInitials: String,
+)
+
+private data class PreparedSettingsSearchDocument(
+    val result: SettingsSearchResult,
+    val settingId: String,
+    val title: IndexedSearchTerm,
+    val aliases: List<IndexedSearchTerm>,
+    val normalizedAliases: List<String>,
+    val subtitleNormalized: String,
+    val sectionNormalized: String,
+)
+
+private fun indexSettingsSearchTerm(value: String): IndexedSearchTerm {
+    val stripped = value.replace(" ", "")
+    val (full, initials) = PinyinUtils.pinyinIndex(stripped)
+    return IndexedSearchTerm(
+        normalized = normalizeSettingsSearchText(value),
+        spaceStrippedLower = stripped.lowercase(),
+        pinyinFull = full.lowercase(),
+        pinyinInitials = initials.lowercase(),
+    )
 }
 
 private data class SettingsMatch(val tier: Int, val coverage: Int)
 
-private fun scoreSettingsSearchMatch(entry: SettingsSearchEntry, query: String): SettingsMatch? {
-    val title = normalizeSettingsSearchText(entry.title)
-    val aliases = entry.aliases.map(::normalizeSettingsSearchText).filter(String::isNotBlank)
+private fun scorePreparedSettingsSearch(
+    document: PreparedSettingsSearchDocument,
+    query: String,
+): SettingsMatch? {
+    val title = document.title.normalized
+    val aliases = document.normalizedAliases
     if (title == query) return SettingsMatch(7, query.length)
     if (query in aliases) return SettingsMatch(6, query.length)
-    val fullTerms = (aliases + title).filter { it.length >= 2 && query.contains(it) }
-    if (fullTerms.isNotEmpty()) return SettingsMatch(5, fullTerms.maxOf(String::length))
+    var coveredLength = if (title.length >= 2 && query.contains(title)) title.length else 0
+    for (alias in aliases) {
+        if (alias.length >= 2 && alias.length > coveredLength && query.contains(alias)) coveredLength = alias.length
+    }
+    if (coveredLength > 0) return SettingsMatch(5, coveredLength)
     if (title.startsWith(query) || aliases.any { it.startsWith(query) }) return SettingsMatch(4, query.length)
     if (title.contains(query) || aliases.any { it.contains(query) }) return SettingsMatch(3, query.length)
-    if (matchesSettingsSearchPinyin(entry.title, query) || entry.aliases.any { matchesSettingsSearchPinyin(it, query) }) {
+    if (pinyinTermMatches(document.title, query) || document.aliases.any { pinyinTermMatches(it, query) }) {
         return SettingsMatch(2, query.length)
     }
-    if (normalizeSettingsSearchText(entry.subtitle).contains(query) ||
-        normalizeSettingsSearchText(entry.section).contains(query)) return SettingsMatch(1, query.length)
+    if (document.subtitleNormalized.contains(query) || document.sectionNormalized.contains(query)) {
+        return SettingsMatch(1, query.length)
+    }
     return null
 }
 
-private fun normalizeSettingsSearchText(value: String): String =
-    value.trim().lowercase().replace(Regex("[\\s/&+\\-_:：·()（）]+"), "")
+private fun pinyinTermMatches(term: IndexedSearchTerm, query: String): Boolean =
+    term.spaceStrippedLower.contains(query) ||
+        term.pinyinFull.contains(query) ||
+        term.pinyinInitials.contains(query)
 
-private fun matchesSettingsSearchPinyin(value: String, query: String): Boolean =
-    PinyinUtils.matches(text = value.replace(" ", ""), query = query)
+private val settingsSearchNormalizeRegex = Regex("[\\s/&+\\-_:：·()（）]+")
+
+private fun normalizeSettingsSearchText(value: String): String =
+    value.trim().lowercase().replace(settingsSearchNormalizeRegex, "")
 
 /** Show the matching state description instead of every alternate toggle state. */
 internal fun resolveSettingsSearchDescriptionSnippet(description: String, query: String): String {
