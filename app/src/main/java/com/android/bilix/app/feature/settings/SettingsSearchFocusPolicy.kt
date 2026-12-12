@@ -53,6 +53,8 @@ internal fun resolveSettingsItemScrollKey(settingId: String?): String? =
 internal const val HOME_LIST_CARD_ITEMS = "home_list_card_items"
 internal const val HOME_LIST_REFRESH_ITEMS = "home_list_refresh_items"
 internal const val ANIMATION_GLASS_HEADER = "animation_glass_header"
+/** 顶栏与底栏共用的界面材质档位入口。 */
+internal const val APP_CHROME_MATERIAL_SETTING_ID = "appearance.app_chrome_material"
 internal const val ANIMATION_GLASS_SURFACES = "animation_glass_surfaces"
 
 internal val homeSettingsScrollItemKeys = listOf(
@@ -95,11 +97,10 @@ internal fun resolveSettingsSectionFocusIndex(
             else -> sectionKey
         }
         "animation_glass" -> when (settingId) {
-            "animation.header_blur_enabled",
+            APP_CHROME_MATERIAL_SETTING_ID -> "animation_glass"
             "animation.progressive_top_blur_enabled",
             PROGRESSIVE_BLUR_RENDERER_SETTING_ID,
             "animation.progressive_top_fade_enabled" -> ANIMATION_GLASS_HEADER
-            "animation.bottom_bar_blur_enabled",
             "appearance.home_card_frosted_glass_enabled",
             "animation.video_transition_realtime_blur_enabled",
             "animation.blur_intensity" -> ANIMATION_GLASS_SURFACES

@@ -109,11 +109,27 @@ class HomeSettingsMappingPolicyTest {
         )
 
         assertTrue(result.isBottomBarFloating)
-        assertTrue(result.isHeaderBlurEnabled)
+        // 顶栏与底栏的磨砂并到同一处材质档位：旧的全局液态玻璃选择优先。
+        assertFalse(result.isHeaderBlurEnabled)
+        assertFalse(result.isBottomBarBlurEnabled)
         assertTrue(result.cardTransitionEnabled)
         assertEquals(CardRemovalDissolveMode.OFF, result.cardRemovalDissolveMode)
         assertTrue(result.androidNativeLiquidGlassEnabled)
         assertTrue(result.homeHeroCarouselEnabled)
+    }
+
+    @Test
+    fun legacyHeaderBlurMapsToSharedBlurMaterial() {
+        val result = mapHomeSettingsFromPreferences(
+            mutablePreferencesOf(
+                booleanPreferencesKey("header_blur_enabled") to true,
+            )
+        )
+
+        assertTrue(result.isHeaderBlurEnabled)
+        assertTrue(result.isBottomBarBlurEnabled)
+        assertEquals(HomeHeaderBlurMode.FOLLOW_PRESET, result.headerBlurMode)
+        assertFalse(result.androidNativeLiquidGlassEnabled)
     }
 
     @Test

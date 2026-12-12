@@ -1506,9 +1506,40 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         booleanPreferencesKey("android_native_liquid_glass_enabled")
     /** 液态玻璃总开关的唯一下落点：键缺失时默认平面；首页映射、设置页读取、主题层共用。 */
     private const val DEFAULT_LIQUID_GLASS_MASTER_ENABLED = false
+    /** 全局界面材质档位：顶栏、底栏与它们的折叠 / 展开态共用这一处选择。 */
+    private val KEY_APP_CHROME_MATERIAL = intPreferencesKey("app_chrome_material")
 
-    private fun resolveLiquidGlassMasterEnabled(preferences: Preferences): Boolean =
-        preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] ?: DEFAULT_LIQUID_GLASS_MASTER_ENABLED
+    /**
+     * 读取统一材质档位。新键优先；还没有新键时按旧配置推导：
+     * 尊重已有的全局液态玻璃选择，其次看旧的顶栏 / 底栏磨砂开关。
+     */
+    private fun resolveAppChromeMaterialFromPreferences(
+        preferences: Preferences
+    ): AppChromeMaterialSetting {
+        val legacyHeaderBlurEnabled = resolveHomeHeaderBlurEnabled(
+            resolveHomeHeaderBlurModePreference(
+                rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
+                legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED],
+            )
+        )
+        return resolveAppChromeMaterialSetting(
+            storedValue = preferences[KEY_APP_CHROME_MATERIAL],
+            legacyLiquidGlassEnabled = preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] == true,
+            legacyHeaderBlurEnabled = legacyHeaderBlurEnabled,
+            legacyBottomBarBlurEnabled = preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] == true,
+        )
+    }
+
+    /**
+     * 旧材质键已经没有独立含义：新档位写好后清掉，
+     * 免得别的路径再把旧值读出来覆盖统一材质。
+     */
+    private fun removeLegacyChromeMaterialKeys(preferences: MutablePreferences) {
+        preferences.remove(KEY_HEADER_BLUR_ENABLED)
+        preferences.remove(KEY_HOME_HEADER_BLUR_MODE)
+        preferences.remove(KEY_BOTTOM_BAR_BLUR_ENABLED)
+        preferences.remove(KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED)
+    }
     
     // 模糊强度 (ULTRA_THIN, THIN, THICK)
     private val KEY_BLUR_INTENSITY = stringPreferencesKey("blur_intensity")
@@ -1681,10 +1712,13 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      * 避免 HomeScreen 中多个 collectAsState 导致频繁重组
      */
     internal fun mapHomeSettingsFromPreferences(preferences: Preferences): HomeSettings {
-        val headerBlurMode = resolveHomeHeaderBlurModePreference(
-            rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
-            legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED]
-        )
+        // 顶栏与底栏共用同一处材质档位。
+        val chromeMaterial = resolveAppChromeMaterialFromPreferences(preferences)
+        val headerBlurMode = if (chromeMaterial.blurEnabled) {
+            HomeHeaderBlurMode.FOLLOW_PRESET
+        } else {
+            HomeHeaderBlurMode.ALWAYS_OFF
+        }
         val headerCollapseMode = preferences[KEY_HOME_HEADER_COLLAPSE_MODE]
             ?.let(HomeHeaderCollapseMode::fromValue)
             ?: HomeHeaderCollapseMode.fromLegacyBoolean(
@@ -1707,9 +1741,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             homeTopLayoutOrder = HomeTopLayoutOrder.fromValue(
                 preferences[KEY_HOME_TOP_LAYOUT_ORDER] ?: HomeTopLayoutOrder.SEARCH_THEN_TABS.value
             ),
-            isHeaderBlurEnabled = headerBlurMode != HomeHeaderBlurMode.ALWAYS_OFF,
+            isHeaderBlurEnabled = chromeMaterial.blurEnabled,
             headerBlurMode = headerBlurMode,
-            isBottomBarBlurEnabled = preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] ?: false,
+            isBottomBarBlurEnabled = chromeMaterial.blurEnabled,
             // 分区液态玻璃键已删除，三个 HomeSettings 字段恒走默认平面。
             isTopBarLiquidGlassEnabled = false,
             isHomeSearchLiquidGlassEnabled = false,
@@ -1728,7 +1762,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE]
                     ?: BottomBarSearchLayoutMode.FULL_DOCK.value
             ),
-            androidNativeLiquidGlassEnabled = resolveLiquidGlassMasterEnabled(preferences),
+            androidNativeLiquidGlassEnabled = chromeMaterial.liquidGlassEnabled,
             homeHeaderCollapseMode = headerCollapseMode,
             homeBarHideType = HomeBarHideType.fromValue(
                 preferences[KEY_HOME_BAR_HIDE_TYPE] ?: HomeBarHideType.SYNC.value
@@ -4647,29 +4681,35 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // 搜索框模糊效果
-    fun getHeaderBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            val mode = resolveHomeHeaderBlurModePreference(
-                rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
-                legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED]
-            )
-            mode != HomeHeaderBlurMode.ALWAYS_OFF
+    /**
+     * 全局界面材质档位。顶栏、底栏与折叠 / 展开态都读这一处。
+     */
+    fun getAppChromeMaterialSetting(context: Context): Flow<AppChromeMaterialSetting> =
+        context.settingsDataStore.data
+            .map { preferences -> resolveAppChromeMaterialFromPreferences(preferences) }
+            .distinctUntilChanged()
+
+    suspend fun setAppChromeMaterialSetting(
+        context: Context,
+        value: AppChromeMaterialSetting
+    ) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[KEY_APP_CHROME_MATERIAL] = value.value
+            removeLegacyChromeMaterialKeys(preferences)
         }
-        .distinctUntilChanged()
+    }
+
+    /** 顶栏磨砂：跟随统一材质档位。 */
+    fun getHeaderBlurEnabled(context: Context): Flow<Boolean> =
+        getAppChromeMaterialSetting(context)
+            .map { setting -> setting.blurEnabled }
+            .distinctUntilChanged()
 
     suspend fun setHeaderBlurEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HEADER_BLUR_ENABLED] = value
-            preferences[KEY_HOME_HEADER_BLUR_MODE] = if (value) {
-                HomeHeaderBlurMode.FOLLOW_PRESET.value
-            } else {
-                HomeHeaderBlurMode.ALWAYS_OFF.value
-            }
-            if (value) {
-                preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] = false
-            }
-        }
+        setAppChromeMaterialSetting(
+            context = context,
+            value = if (value) AppChromeMaterialSetting.BLUR else AppChromeMaterialSetting.SOLID,
+        )
     }
 
     fun getProgressiveTopBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -4681,10 +4721,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setProgressiveTopBlurEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] = value
-            if (value) {
-                preferences[KEY_HEADER_BLUR_ENABLED] = false
-                preferences[KEY_HOME_HEADER_BLUR_MODE] = HomeHeaderBlurMode.ALWAYS_OFF.value
-            }
         }
     }
 
@@ -4706,13 +4742,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         progressiveTopBlurEnabled: Boolean
     ) {
         context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HEADER_BLUR_ENABLED] = headerBlurEnabled
             preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] = progressiveTopBlurEnabled
-            preferences[KEY_HOME_HEADER_BLUR_MODE] = if (headerBlurEnabled) {
-                HomeHeaderBlurMode.FOLLOW_PRESET.value
-            } else {
-                HomeHeaderBlurMode.ALWAYS_OFF.value
-            }
+            preferences[KEY_APP_CHROME_MATERIAL] =
+                (if (headerBlurEnabled) {
+                    AppChromeMaterialSetting.BLUR
+                } else {
+                    AppChromeMaterialSetting.SOLID
+                }).value
+            removeLegacyChromeMaterialKeys(preferences)
         }
     }
 
@@ -4779,22 +4816,27 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
     
-    // 底栏模糊效果
-    fun getBottomBarBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] ?: false }
-        .distinctUntilChanged()
+    // 底栏模糊：与顶栏共用同一处材质档位。
+    fun getBottomBarBlurEnabled(context: Context): Flow<Boolean> =
+        getAppChromeMaterialSetting(context)
+            .map { setting -> setting.blurEnabled }
+            .distinctUntilChanged()
 
     suspend fun setBottomBarBlurEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] = value }
+        setAppChromeMaterialSetting(
+            context = context,
+            value = if (value) AppChromeMaterialSetting.BLUR else AppChromeMaterialSetting.SOLID,
+        )
     }
 
     suspend fun setBottomBarVisualEffects(
         context: Context,
         blurEnabled: Boolean
     ) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] = blurEnabled
-        }
+        setAppChromeMaterialSetting(
+            context = context,
+            value = if (blurEnabled) AppChromeMaterialSetting.BLUR else AppChromeMaterialSetting.SOLID,
+        )
     }
     
     private fun Preferences.usesSideDockSearchDefaults(): Boolean =
@@ -4900,20 +4942,21 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
+    /** 液态玻璃：全局材质档位里的一档，顶栏与底栏同时生效。 */
     fun getAndroidNativeLiquidGlassEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> resolveLiquidGlassMasterEnabled(preferences) }
+        getAppChromeMaterialSetting(context)
+            .map { setting -> setting.liquidGlassEnabled }
             .distinctUntilChanged()
 
     suspend fun setAndroidNativeLiquidGlassEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED] = value
-            if (value) {
-                preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] = false
-                preferences[KEY_HEADER_BLUR_ENABLED] = false
-                preferences[KEY_HOME_HEADER_BLUR_MODE] = HomeHeaderBlurMode.ALWAYS_OFF.value
-            }
-        }
+        setAppChromeMaterialSetting(
+            context = context,
+            value = if (value) {
+                AppChromeMaterialSetting.LIQUID_GLASS
+            } else {
+                AppChromeMaterialSetting.SOLID
+            },
+        )
     }
 
     // 模糊强度 (THIN, THICK, APPLE_DOCK)
@@ -6128,6 +6171,13 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 preferences[KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED] = true
                 preferences[KEY_HOME_VISUAL_DEFAULTS_VERSION] = HOME_VISUAL_DEFAULTS_VERSION
             }
+            // 材质并轨：还没有新档位时按旧开关推导，之后清掉旧键，
+            // 旧值不能再被别的路径读出来覆盖统一材质。
+            if (!preferences.contains(KEY_APP_CHROME_MATERIAL)) {
+                preferences[KEY_APP_CHROME_MATERIAL] =
+                    resolveAppChromeMaterialFromPreferences(preferences).value
+            }
+            removeLegacyChromeMaterialKeys(preferences)
         }
     }
 
@@ -6846,11 +6896,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getAppThemeConfig(context: Context): Flow<com.android.bilix.app.core.ui.AppThemeConfig> =
         context.settingsDataStore.data
             .map { preferences ->
-                val liquidGlassMasterEnabled = resolveLiquidGlassMasterEnabled(preferences)
-                val headerBlurMode = resolveHomeHeaderBlurModePreference(
-                    rawMode = preferences[KEY_HOME_HEADER_BLUR_MODE],
-                    legacyEnabled = preferences[KEY_HEADER_BLUR_ENABLED],
-                )
+                // 顶栏与底栏共用同一处材质档位；旧键只作为迁移来源，不再单独生效。
+                val chromeMaterial = resolveAppChromeMaterialFromPreferences(preferences)
                 val blurIntensity = when (preferences[KEY_BLUR_INTENSITY]) {
                     "THICK" -> BlurIntensity.THICK
                     "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK
@@ -6858,8 +6905,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 }
                 com.android.bilix.app.core.ui.AppThemeConfig(
                     blurIntensity = blurIntensity,
-                    headerBlurEnabled = headerBlurMode != HomeHeaderBlurMode.ALWAYS_OFF,
-                    bottomBarBlurEnabled = preferences[KEY_BOTTOM_BAR_BLUR_ENABLED] ?: false,
+                    headerBlurEnabled = chromeMaterial.blurEnabled,
+                    bottomBarBlurEnabled = chromeMaterial.blurEnabled,
                     progressiveTopBlurEnabled = preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] ?: false,
                     progressiveTopFadeEnabled = preferences[KEY_PROGRESSIVE_TOP_FADE_ENABLED] ?: true,
                     hapticFeedbackEnabled = preferences[KEY_HAPTIC_FEEDBACK_ENABLED] ?: true,
@@ -6872,7 +6919,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                     globalDragFeedbackEnabled = preferences[KEY_GLOBAL_DRAG_FEEDBACK_ENABLED] ?: true,
                     runtimeVisualGuardEnabled = preferences[KEY_RUNTIME_VISUAL_GUARD_ENABLED] ?: true,
                     nativeMiuixPopupsEnabled = true,
-                    liquidGlassEnabled = liquidGlassMasterEnabled,
+                    liquidGlassEnabled = chromeMaterial.liquidGlassEnabled,
                     focusViewingHideStatsEnabled = preferences[KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED] ?: false,
                 ).also { lastAppThemeConfig = it }
             }
@@ -9245,13 +9292,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             StringShareablePreferenceDefinition(KEY_TOP_TAB_ORDER, SettingsShareSection.APPEARANCE),
             StringShareablePreferenceDefinition(KEY_TOP_TAB_VISIBLE_TABS, SettingsShareSection.APPEARANCE),
             StringShareablePreferenceDefinition(KEY_DYNAMIC_TAB_VISIBLE_TABS, SettingsShareSection.APPEARANCE),
-            BooleanShareablePreferenceDefinition(KEY_HEADER_BLUR_ENABLED, SettingsShareSection.APPEARANCE),
-            BooleanShareablePreferenceDefinition(KEY_BOTTOM_BAR_BLUR_ENABLED, SettingsShareSection.APPEARANCE),
+            IntShareablePreferenceDefinition(KEY_APP_CHROME_MATERIAL, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE, SettingsShareSection.APPEARANCE),
-            BooleanShareablePreferenceDefinition(
-                KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED,
-                SettingsShareSection.APPEARANCE
-            ),
             StringShareablePreferenceDefinition(KEY_BLUR_INTENSITY, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_DISPLAY_MODE, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(KEY_GRID_COLUMN_COUNT, SettingsShareSection.APPEARANCE),
@@ -9567,6 +9609,35 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
+    /** 旧材质键名：导入旧分享文件时换算成统一档位，不再单独写回。 */
+    private val LEGACY_CHROME_MATERIAL_KEYS = setOf(
+        KEY_HEADER_BLUR_ENABLED.name,
+        KEY_BOTTOM_BAR_BLUR_ENABLED.name,
+        KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name,
+    )
+
+    /**
+     * 旧分享文件里的三个材质键换算成统一材质档位。
+     *
+     * 文件里已经有新键时以新键为准；否则按旧键推导（尊重文件里已有的全局液态玻璃选择）。
+     */
+    private fun resolveShareableMaterialSettings(
+        settings: Map<String, JsonElement>
+    ): Map<String, JsonElement> {
+        if (settings.containsKey(KEY_APP_CHROME_MATERIAL.name)) return settings
+        val legacyLiquidGlass = settings[KEY_ANDROID_NATIVE_LIQUID_GLASS_ENABLED.name]?.booleanOrNull == true
+        val legacyHeaderBlur = settings[KEY_HEADER_BLUR_ENABLED.name]?.booleanOrNull == true
+        val legacyBottomBarBlur = settings[KEY_BOTTOM_BAR_BLUR_ENABLED.name]?.booleanOrNull == true
+        if (!legacyLiquidGlass && !legacyHeaderBlur && !legacyBottomBarBlur) return settings
+        val material = resolveAppChromeMaterialSetting(
+            storedValue = null,
+            legacyLiquidGlassEnabled = legacyLiquidGlass,
+            legacyHeaderBlurEnabled = legacyHeaderBlur,
+            legacyBottomBarBlurEnabled = legacyBottomBarBlur,
+        )
+        return settings + (KEY_APP_CHROME_MATERIAL.name to JsonPrimitive(material.value))
+    }
+
     suspend fun applyShareableSettingsSnapshot(
         context: Context,
         settings: Map<String, JsonElement>,
@@ -9576,6 +9647,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val definitionsByKey = shareableSettingDefinitions.associateBy { it.entryDefinition.storageKey }
         val appliedKeys = mutableListOf<String>()
         val skippedKeys = mutableListOf<String>()
+        // 旧分享文件只带「顶部栏磨砂 / 底栏磨砂 / 液态玻璃」三个键：
+        // 导入时换算成统一材质档位，旧键不再写回，避免覆盖新档位。
+        val effectiveSettings = resolveShareableMaterialSettings(settings)
         val playbackSpeedKeys = setOf(
             KEY_DEFAULT_PLAYBACK_SPEED.name,
             longPressSpeedPreferenceKey.name,
@@ -9585,10 +9659,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
         val updated = context.settingsDataStore.edit { preferences ->
             if (applyOnlyIf != null && !applyOnlyIf(preferences)) return@edit
-            settings.forEach { (key, value) ->
+            effectiveSettings.forEach { (key, value) ->
                 val definition = definitionsByKey[key]
                 when {
-                    definition == null -> skippedKeys += key
+                    definition == null -> if (key !in LEGACY_CHROME_MATERIAL_KEYS) skippedKeys += key
                     definition.write(preferences, value) -> {
                         appliedKeys += key
                         if (key in playbackSpeedKeys) playbackSpeedChanged = true

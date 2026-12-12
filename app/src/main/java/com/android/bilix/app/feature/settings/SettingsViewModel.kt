@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.android.bilix.app.core.store.AppChromeMaterialSetting
 import com.android.bilix.app.core.store.DEFAULT_APP_ICON_KEY
 import com.android.bilix.app.core.store.AppIconAppearance
 import com.android.bilix.app.core.store.SettingsManager
@@ -88,6 +89,8 @@ data class SettingsUiState(
     val blurIntensity: BlurIntensity = BlurIntensity.THIN,  //  模糊强度
     val displayMode: Int = 0,
     val cardTransitionEnabled: Boolean = false,    //  卡片过渡动画（默认关闭）
+    /** 顶栏与底栏共用的界面材质档位。 */
+    val chromeMaterial: AppChromeMaterialSetting = AppChromeMaterialSetting.SOLID,
 
     val cacheSize: String = "计算中…",
     val cacheBreakdown: CacheUtils.CacheBreakdown? = null,  //  详细缓存统计
@@ -169,7 +172,8 @@ data class ExtraSettings(
     val tabletUseSidebar: Boolean,
     val isHeaderCollapseEnabled: Boolean,
     val gridColumnCount: Int,
-    val homeFeedCardWidthPreset: HomeFeedCardWidthPreset
+    val homeFeedCardWidthPreset: HomeFeedCardWidthPreset,
+    val chromeMaterial: AppChromeMaterialSetting = AppChromeMaterialSetting.SOLID
 )
 
 private data class BlurSettings(
@@ -177,7 +181,8 @@ private data class BlurSettings(
     val progressiveTopBlur: Boolean,
     val progressiveTopFade: Boolean,
     val bottomBarBlur: Boolean,
-    val blurIntensity: BlurIntensity
+    val blurIntensity: BlurIntensity,
+    val material: AppChromeMaterialSetting
 )
 
 
@@ -233,7 +238,8 @@ private data class BaseSettings(
     val tabletUseSidebar: Boolean,
     val isHeaderCollapseEnabled: Boolean,
     val gridColumnCount: Int,
-    val homeFeedCardWidthPreset: HomeFeedCardWidthPreset
+    val homeFeedCardWidthPreset: HomeFeedCardWidthPreset,
+    val chromeMaterial: AppChromeMaterialSetting = AppChromeMaterialSetting.SOLID
 )
 
 private fun <T> Flow<T>.asAnyFlow(): Flow<Any?> = map { it }
@@ -487,14 +493,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
     
     // 第 3 步：合并模糊设置 (5个)
+    // 顶栏与底栏的磨砂都从同一处材质档位派生；渐进模糊只决定磨砂档的呈现方式。
     private val blurSettingsFlow = combine(
-        SettingsManager.getHeaderBlurEnabled(context),
+        SettingsManager.getAppChromeMaterialSetting(context),
         SettingsManager.getProgressiveTopBlurEnabled(context),
         SettingsManager.getProgressiveTopFadeEnabled(context),
-        SettingsManager.getBottomBarBlurEnabled(context),
         SettingsManager.getBlurIntensity(context)  //  添加模糊强度
-    ) { headerBlur, progressiveTopBlur, progressiveTopFade, bottomBarBlur, blurIntensity ->
-        BlurSettings(headerBlur, progressiveTopBlur, progressiveTopFade, bottomBarBlur, blurIntensity)
+    ) { material, progressiveTopBlur, progressiveTopFade, blurIntensity ->
+        BlurSettings(
+            headerBlur = material.blurEnabled,
+            progressiveTopBlur = progressiveTopBlur,
+            progressiveTopFade = progressiveTopFade,
+            bottomBarBlur = material.blurEnabled,
+            blurIntensity = blurIntensity,
+            material = material,
+        )
     }
     
     // 第 4 步：合并 UI 和 模糊设置
@@ -504,7 +517,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             progressiveTopBlurEnabled = blur.progressiveTopBlur,
             progressiveTopFadeEnabled = blur.progressiveTopFade,
             bottomBarBlurEnabled = blur.bottomBarBlur,
-            blurIntensity = blur.blurIntensity
+            blurIntensity = blur.blurIntensity,
+            chromeMaterial = blur.material
         )
     }
     
@@ -570,7 +584,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             tabletUseSidebar = extra.tabletUseSidebar,
             isHeaderCollapseEnabled = extra.isHeaderCollapseEnabled,
             gridColumnCount = extra.gridColumnCount,
-            homeFeedCardWidthPreset = extra.homeFeedCardWidthPreset
+            homeFeedCardWidthPreset = extra.homeFeedCardWidthPreset,
+            chromeMaterial = extra.chromeMaterial
         )
 
     }
@@ -628,6 +643,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             isHeaderCollapseEnabled = settings.isHeaderCollapseEnabled,
             gridColumnCount = settings.gridColumnCount,
             homeFeedCardWidthPreset = settings.homeFeedCardWidthPreset,
+            chromeMaterial = settings.chromeMaterial,
 
             cacheSize = cache.first,
             cacheBreakdown = cache.second,  //  详细缓存统计
@@ -852,30 +868,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     
 
 
-    fun toggleHeaderBlur(value: Boolean) {
-        viewModelScope.launch {
-            val resolved = resolveTopBarBlurToggleState(
-                enableHeaderBlur = value,
-                currentProgressiveTopBlurEnabled = state.value.progressiveTopBlurEnabled
-            )
-            SettingsManager.setTopBarVisualEffects(
-                context = context,
-                headerBlurEnabled = resolved.headerBlurEnabled,
-                progressiveTopBlurEnabled = resolved.progressiveTopBlurEnabled
-            )
-        }
-    }
+    /**
+     * 顶栏渐进模糊只决定磨砂档的呈现方式，不再改写统一材质档位。
+     */
     fun toggleProgressiveTopBlur(value: Boolean) {
         viewModelScope.launch {
             val resolved = resolveProgressiveTopBlurToggleState(
-                enableProgressiveTopBlur = value,
-                currentHeaderBlurEnabled = state.value.headerBlurEnabled
+                enableProgressiveTopBlur = value
             )
-            SettingsManager.setTopBarVisualEffects(
-                context = context,
-                headerBlurEnabled = resolved.headerBlurEnabled,
-                progressiveTopBlurEnabled = resolved.progressiveTopBlurEnabled
-            )
+            SettingsManager.setProgressiveTopBlurEnabled(context, resolved.progressiveTopBlurEnabled)
         }
     }
     fun toggleProgressiveTopFade(value: Boolean) {
@@ -884,15 +885,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
     fun toggleHeaderCollapse(value: Boolean) { viewModelScope.launch { SettingsManager.setHeaderCollapseEnabled(context, value) } }
-    fun toggleBottomBarBlur(value: Boolean) {
-        viewModelScope.launch {
-            val resolved = resolveBottomBarBlurToggleState(enableBottomBarBlur = value)
-            SettingsManager.setBottomBarVisualEffects(
-                context = context,
-                blurEnabled = resolved.bottomBarBlurEnabled,
-            )
-        }
-    }
     fun setBlurIntensity(intensity: BlurIntensity) { viewModelScope.launch { SettingsManager.setBlurIntensity(context, intensity) } }  //  模糊强度设置
     
     // 卡片过渡动画开关
@@ -971,10 +963,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun toggleAndroidNativeLiquidGlass(enabled: Boolean) {
+    /**
+     * 顶栏与底栏共用一处材质档位：磨砂玻璃 / 液态玻璃 / 无特效节能。
+     */
+    fun setAppChromeMaterial(material: AppChromeMaterialSetting) {
         viewModelScope.launch {
-            SettingsManager.setAndroidNativeLiquidGlassEnabled(context, enabled)
-            com.android.bilix.app.core.util.AnalyticsHelper.logSettingChange("liquid_glass", enabled.toString())
+            SettingsManager.setAppChromeMaterialSetting(context, material)
+            com.android.bilix.app.core.util.AnalyticsHelper.logSettingChange(
+                "chrome_material",
+                material.name
+            )
         }
     }
 

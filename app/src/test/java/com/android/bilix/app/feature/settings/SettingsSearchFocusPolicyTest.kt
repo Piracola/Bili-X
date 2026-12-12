@@ -38,7 +38,12 @@ class SettingsSearchFocusPolicyTest {
         )
         assertEquals(
             3,
-            resolveSettingsSectionFocusIndex(keys, "animation.bottom_bar_blur_enabled", "animation_glass"),
+            resolveSettingsSectionFocusIndex(keys, "animation.blur_intensity", "animation_glass"),
+        )
+        // 顶栏与底栏共用的材质档位入口落在玻璃分组的第一段。
+        assertEquals(
+            1,
+            resolveSettingsSectionFocusIndex(keys, APP_CHROME_MATERIAL_SETTING_ID, "animation_glass"),
         )
     }
 

@@ -33,6 +33,7 @@ import com.android.bilix.app.R
 import com.android.bilix.app.core.theme.*
 import com.android.bilix.app.core.ui.blur.BlurIntensity
 import com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass
+import com.android.bilix.app.core.store.AppChromeMaterialSetting
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.store.CardRemovalDissolveMode
 import com.android.bilix.app.core.store.CardTransitionMethod
@@ -73,10 +74,8 @@ private fun localizedAnimationSettingTitle(settingId: String): String {
             "animation.app_navigation_settings.miuix_transition_blur_enabled" -> R.string.animation_title_back_blur
             "animation.full_screen_swipe_back_enabled" -> R.string.animation_title_fullscreen_swipe_back
             "animation.skeleton_breathing_enabled" -> R.string.animation_title_skeleton
-            "animation.header_blur_enabled" -> R.string.animation_title_header_blur
             "animation.progressive_top_blur_enabled" -> R.string.animation_title_progressive_blur
             "animation.progressive_top_fade_enabled" -> R.string.animation_title_progressive_fade
-            "animation.bottom_bar_blur_enabled" -> R.string.animation_title_bottom_blur
         else -> return settingItemTitle(settingId)
     }
     return stringResource(titleResId)
@@ -301,36 +300,54 @@ fun AnimationSettingsContent(
             // 标题负责页面入场，预览和模糊分段随滚动直接显示。
             item(key = "animation_glass", contentType = "settings_preference_group") {
                 val themeSwitchTransitionController = com.android.bilix.app.core.theme.LocalThemeSwitchTransitionController.current
-                var liquidGlassSwitchAnchorCenter by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
+                var chromeMaterialAnchorCenter by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
                 AppPreferenceGroup(segment = AppPreferenceGroupSegment.FIRST) {
-                    // 液态玻璃总开关唯一入口：独立于 Material 3 / Miuix 底层风格。
-                    SettingsItemAnchor("appearance.effective_liquid_glass_enabled") {
+                    // 顶栏与底栏共用一处材质档位：磨砂玻璃 / 液态玻璃 / 无特效节能。
+                    SettingsItemAnchor(APP_CHROME_MATERIAL_SETTING_ID) {
                         Box(
                             modifier = Modifier.onGloballyPositioned { coordinates ->
-                                liquidGlassSwitchAnchorCenter = coordinates.boundsInWindow().center
+                                chromeMaterialAnchorCenter = coordinates.boundsInWindow().center
                             }
                         ) {
-                            AppSwitchPreference(
+                            SettingsSingleChoicePreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.ANDROID_LIQUID_GLASS),
-                                title = settingItemTitle("appearance.effective_liquid_glass_enabled"),
+                                title = settingItemTitle(APP_CHROME_MATERIAL_SETTING_ID, context),
                                 subtitle = if (isLiquidGlassAvailable) {
-                                    context.getString(R.string.appearance_liquid_glass_summary)
+                                    context.getString(R.string.appearance_chrome_material_summary)
                                 } else {
-                                    context.getString(R.string.appearance_liquid_glass_unsupported)
+                                    context.getString(R.string.appearance_chrome_material_summary_unsupported)
                                 },
-                                checked = state.androidNativeLiquidGlassEnabled,
-                                onCheckedChange = { enabled ->
-                                    if (enabled == state.androidNativeLiquidGlassEnabled) return@AppSwitchPreference
+                                options = listOf(
+                                    AppSegmentOption(
+                                        value = AppChromeMaterialSetting.BLUR,
+                                        label = stringResource(R.string.appearance_chrome_material_blur),
+                                    ),
+                                    AppSegmentOption(
+                                        value = AppChromeMaterialSetting.LIQUID_GLASS,
+                                        label = stringResource(R.string.appearance_chrome_material_liquid_glass),
+                                        description = if (isLiquidGlassAvailable) {
+                                            null
+                                        } else {
+                                            stringResource(R.string.appearance_liquid_glass_unsupported)
+                                        },
+                                    ),
+                                    AppSegmentOption(
+                                        value = AppChromeMaterialSetting.SOLID,
+                                        label = stringResource(R.string.appearance_chrome_material_solid),
+                                    ),
+                                ),
+                                selectedValue = state.chromeMaterial,
+                                onSelectionChange = { material ->
+                                    if (material == state.chromeMaterial) return@SettingsSingleChoicePreference
                                     val controller = themeSwitchTransitionController
                                     if (controller != null) {
-                                        controller.runTransition(anchorInWindow = liquidGlassSwitchAnchorCenter) {
-                                            viewModel.toggleAndroidNativeLiquidGlass(enabled)
+                                        controller.runTransition(anchorInWindow = chromeMaterialAnchorCenter) {
+                                            viewModel.setAppChromeMaterial(material)
                                         }
                                     } else {
-                                        viewModel.toggleAndroidNativeLiquidGlass(enabled)
+                                        viewModel.setAppChromeMaterial(material)
                                     }
                                 },
-                                enabled = isLiquidGlassAvailable,
                                 iconTint = AppContentColors.secondaryText()
                             )
                         }
@@ -349,18 +366,7 @@ fun AnimationSettingsContent(
                         savedRenderer
                     }
                     AppPreferenceGroup(segment = AppPreferenceGroupSegment.MIDDLE) {
-                        // 磨砂效果 (始终显示)
-                        SettingsItemAnchor("animation.header_blur_enabled") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.TOP_BAR_BLUR),
-                                title = localizedAnimationSettingTitle("animation.header_blur_enabled"),
-                                subtitle = stringResource(R.string.animation_header_blur_summary),
-                                checked = state.headerBlurEnabled,
-                                onCheckedChange = { viewModel.toggleHeaderBlur(it) },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                        }
-                        AppPreferenceDivider()
+                        // 渐进模糊只决定磨砂档的呈现方式，不再单独改写材质档位。
                         SettingsItemAnchor("animation.progressive_top_blur_enabled") {
                             AppSwitchPreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESSIVE_TOP_BLUR),
@@ -429,18 +435,7 @@ fun AnimationSettingsContent(
                         .collectAsStateWithLifecycle(initialValue = false)
                     val homeCardFrostedGlassEnabled = homeConfiguration.homeCardFrostedGlassEnabled
                     AppPreferenceGroup(segment = AppPreferenceGroupSegment.LAST) {
-                        SettingsItemAnchor("animation.bottom_bar_blur_enabled") {
-                            AppSwitchPreference(
-                                icon = rememberSettingsSemanticIcon(SettingsIconRole.BOTTOM_BAR_BLUR),
-                                title = localizedAnimationSettingTitle("animation.bottom_bar_blur_enabled"),
-                                subtitle = stringResource(R.string.animation_bottom_blur_summary),
-                                checked = state.bottomBarBlurEnabled,
-                                onCheckedChange = { viewModel.toggleBottomBarBlur(it) },
-                                iconTint = AppContentColors.secondaryText()
-                            )
-                        }
                         // 页面与卡片材质模糊共用此分组。
-                        AppPreferenceDivider()
                         SettingsItemAnchor("appearance.home_card_frosted_glass_enabled") {
                             AppSwitchPreference(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_INFO_GLASS),
@@ -473,7 +468,7 @@ fun AnimationSettingsContent(
                         }
 
                         // 模糊强度（仅在任意模糊开启时显示）
-                        if (state.headerBlurEnabled || state.progressiveTopBlurEnabled || state.bottomBarBlurEnabled) {
+                        if (state.chromeMaterial.blurEnabled || state.progressiveTopBlurEnabled) {
                             AppPreferenceDivider()
                             SettingsItemAnchor("animation.blur_intensity") {
                                 BlurIntensitySelector(

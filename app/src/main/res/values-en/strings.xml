@@ -515,10 +515,8 @@
     <string name="animation_home_motion_summary">This only affects Home cards. Settings page animations are controlled separately.</string>
     <string name="animation_glass_section_title">Liquid Glass and blur</string>
     <string name="animation_skeleton_summary">A soft highlight sweeps across loading placeholders; turn off for static placeholders</string>
-    <string name="animation_header_blur_summary">Blur content behind the top bar, without refraction or lighting</string>
     <string name="animation_progressive_blur_summary">Gradually adjust top bar blur while scrolling (Android 13+)</string>
     <string name="animation_progressive_fade_summary">Use a solid color fade from the status bar to the top bar; more power efficient than blur</string>
-    <string name="animation_bottom_blur_summary">Blur content behind the bottom bar, without refraction or lighting</string>
     <string name="animation_performance_hint">If you notice dropped frames or higher battery use, turn off some animations or glass effects.</string>
     <string name="animation_title_ui_entrance">Page entrance fade</string>
     <string name="animation_title_foldable_unfold">Foldable hinge frosted unfold</string>
@@ -536,10 +534,8 @@
     <string name="animation_title_fullscreen_swipe_back">Swipe back from anywhere</string>
     <string name="animation_title_video_speed">Video transition speed</string>
     <string name="animation_title_skeleton">Loading placeholder animation</string>
-    <string name="animation_title_header_blur">Top bar blur</string>
     <string name="animation_title_progressive_blur">Progressive top bar blur</string>
     <string name="animation_title_progressive_fade">Progressive top bar fade</string>
-    <string name="animation_title_bottom_blur">Bottom bar blur</string>
     <string name="preview_title_top_blur">Progressive top bar blur</string>
     <string name="preview_title_long_press">Temporary speed boost</string>
     <string name="preview_title_card_entrance">Home card fade-in</string>
@@ -787,7 +783,12 @@
     <string name="appearance_section_interface_effects">Interface and effects</string>
     <string name="appearance_refresh_rate_title">Screen refresh rate: %1$s</string>
     <string name="appearance_refresh_rate_summary">Fixing the refresh rate prevents LTPO screens from adjusting automatically and may use more battery.</string>
-    <string name="appearance_liquid_glass_summary">Master switch for liquid glass. When enabled, the dock, top bar, player and popups all use liquid glass.</string>
+    <string name="appearance_chrome_material_title">Interface material</string>
+    <string name="appearance_chrome_material_summary">The top bar and bottom bar share one material tier, in both collapsed and expanded states</string>
+    <string name="appearance_chrome_material_summary_unsupported">Liquid Glass is not supported on this Android version. Choose frosted glass or no effects.</string>
+    <string name="appearance_chrome_material_blur">Frosted glass</string>
+    <string name="appearance_chrome_material_liquid_glass">Liquid glass</string>
+    <string name="appearance_chrome_material_solid">No effects (power saving)</string>
     <string name="appearance_liquid_glass_unsupported">Liquid Glass is not supported on this Android version.</string>
     <string name="appearance_icon_style_title">Icon style</string>
     <string name="appearance_icon_style_summary">Choose soft or vivid color, themed containers, or monochrome line icons across Settings.</string>

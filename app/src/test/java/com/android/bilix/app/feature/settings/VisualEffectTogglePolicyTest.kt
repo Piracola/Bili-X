@@ -9,18 +9,9 @@ import kotlin.test.assertTrue
 class VisualEffectTogglePolicyTest {
 
     @Test
-    fun `top bar blur no longer coordinates with top liquid glass`() {
-        val result = resolveTopBarBlurToggleState(
-            enableHeaderBlur = true
-        )
-
-        assertTrue(result.headerBlurEnabled)
-    }
-
-    @Test
-    fun `bottom bar blur toggles alone after the liquid glass switch is removed`() {
-        assertTrue(resolveBottomBarBlurToggleState(enableBottomBarBlur = true).bottomBarBlurEnabled)
-        assertFalse(resolveBottomBarBlurToggleState(enableBottomBarBlur = false).bottomBarBlurEnabled)
+    fun `progressive top blur no longer rewrites the shared material tier`() {
+        assertTrue(resolveProgressiveTopBlurToggleState(enableProgressiveTopBlur = true).progressiveTopBlurEnabled)
+        assertFalse(resolveProgressiveTopBlurToggleState(enableProgressiveTopBlur = false).progressiveTopBlurEnabled)
     }
 
     @Test

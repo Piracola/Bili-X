@@ -518,10 +518,8 @@
     <string name="animation_home_motion_summary">此项只调整首页卡片，设置页动画独立控制。</string>
     <string name="animation_glass_section_title">液态玻璃与磨砂</string>
     <string name="animation_skeleton_summary">加载时，柔和光带扫过占位卡片；关闭后显示静态占位</string>
-    <string name="animation_header_blur_summary">模糊顶栏背后的内容，不含折射和光效</string>
     <string name="animation_progressive_blur_summary">顶栏模糊随滚动渐变（需 Android 13+）</string>
     <string name="animation_progressive_fade_summary">状态栏到顶栏用纯色渐变过渡，比模糊更省电</string>
-    <string name="animation_bottom_blur_summary">模糊底栏背后的内容，不含折射和光效</string>
     <string name="animation_performance_hint">如果出现掉帧或耗电增加，可关闭部分动画或玻璃效果。</string>
     <string name="animation_title_ui_entrance">打开页面时淡入</string>
     <string name="animation_title_foldable_unfold">折叠屏铰链磨砂动效</string>
@@ -539,10 +537,8 @@
     <string name="animation_title_fullscreen_swipe_back">页面内右滑返回</string>
     <string name="animation_title_video_speed">视频转场速度</string>
     <string name="animation_title_skeleton">加载占位动画</string>
-    <string name="animation_title_header_blur">顶部栏磨砂</string>
     <string name="animation_title_progressive_blur">顶栏渐进模糊</string>
     <string name="animation_title_progressive_fade">顶栏纯色渐变</string>
-    <string name="animation_title_bottom_blur">底栏磨砂</string>
     <string name="preview_title_top_blur">顶栏渐进模糊</string>
     <string name="preview_title_long_press">长按临时加速</string>
     <string name="preview_title_card_entrance">首页卡片淡入</string>
@@ -790,7 +786,12 @@
     <string name="appearance_section_interface_effects">界面与效果</string>
     <string name="appearance_refresh_rate_title">屏幕刷新率：%1$s</string>
     <string name="appearance_refresh_rate_summary">锁定高刷更跟手，但会关闭屏幕自动降频；日常建议保持自动以省电</string>
-    <string name="appearance_liquid_glass_summary">液态玻璃总开关；开启后底栏、顶栏、播放器与弹窗统一使用液态玻璃效果</string>
+    <string name="appearance_chrome_material_title">界面材质</string>
+    <string name="appearance_chrome_material_summary">顶栏与底栏共用同一档材质，折叠与展开时保持一致</string>
+    <string name="appearance_chrome_material_summary_unsupported">当前 Android 版本暂不支持液态玻璃，可选磨砂玻璃或无特效节能</string>
+    <string name="appearance_chrome_material_blur">磨砂玻璃</string>
+    <string name="appearance_chrome_material_liquid_glass">液态玻璃</string>
+    <string name="appearance_chrome_material_solid">无特效节能</string>
     <string name="appearance_liquid_glass_unsupported">当前 Android 版本暂不支持液态玻璃效果</string>
     <string name="appearance_icon_style_title">图标样式</string>
     <string name="appearance_icon_style_summary">柔和或鲜明的多色、主题色容器、单色线性；所有设置入口统一切换</string>

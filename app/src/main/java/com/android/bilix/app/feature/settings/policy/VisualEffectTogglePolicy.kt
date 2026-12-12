@@ -1,35 +1,16 @@
 package com.android.bilix.app.feature.settings
 
-internal data class TopBarVisualEffectState(
-    val headerBlurEnabled: Boolean,
+/**
+ * 顶栏渐进模糊只决定磨砂档的呈现方式。
+ *
+ * 旧版这里还会顺手改写顶栏磨砂开关，两者互相覆盖；
+ * 顶栏与底栏的材质已经并到同一处档位，渐进模糊不再改写它。
+ */
+internal data class ProgressiveTopBlurToggleState(
     val progressiveTopBlurEnabled: Boolean
 )
 
-internal data class BottomBarVisualEffectState(
-    val bottomBarBlurEnabled: Boolean
-)
-
-internal fun resolveTopBarBlurToggleState(
-    enableHeaderBlur: Boolean,
-    currentProgressiveTopBlurEnabled: Boolean = false
-): TopBarVisualEffectState {
-    return TopBarVisualEffectState(
-        headerBlurEnabled = enableHeaderBlur,
-        progressiveTopBlurEnabled = if (enableHeaderBlur) false else currentProgressiveTopBlurEnabled
-    )
-}
-
 internal fun resolveProgressiveTopBlurToggleState(
-    enableProgressiveTopBlur: Boolean,
-    currentHeaderBlurEnabled: Boolean = false
-): TopBarVisualEffectState {
-    return TopBarVisualEffectState(
-        headerBlurEnabled = if (enableProgressiveTopBlur) false else currentHeaderBlurEnabled,
-        progressiveTopBlurEnabled = enableProgressiveTopBlur
-    )
-}
-
-internal fun resolveBottomBarBlurToggleState(
-    enableBottomBarBlur: Boolean
-): BottomBarVisualEffectState =
-    BottomBarVisualEffectState(bottomBarBlurEnabled = enableBottomBarBlur)
+    enableProgressiveTopBlur: Boolean
+): ProgressiveTopBlurToggleState =
+    ProgressiveTopBlurToggleState(progressiveTopBlurEnabled = enableProgressiveTopBlur)

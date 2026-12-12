@@ -54,6 +54,11 @@ class HomeVisualDefaultsMigrationTest {
         }
         assertEquals(4, preferences[intPreferencesKey("home_visual_defaults_version")])
         assertEquals(true, preferences[booleanPreferencesKey("navigation_icon_cross_scale_enabled")])
+        // 材质并轨：旧键清空，空库推导出无特效节能并落盘。
+        assertEquals(
+            AppChromeMaterialSetting.SOLID.value,
+            preferences[intPreferencesKey("app_chrome_material")]
+        )
     }
 
     /**
@@ -85,13 +90,18 @@ class HomeVisualDefaultsMigrationTest {
         assertEquals(false, preferences[booleanPreferencesKey("top_bar_liquid_glass_enabled")])
         assertEquals(false, preferences[booleanPreferencesKey("home_search_liquid_glass_enabled")])
 
-        assertEquals(false, preferences[booleanPreferencesKey("header_blur_enabled")])
+        // 旧材质键已并入统一档位：迁移后清空，档位按旧的全局液态玻璃选择落盘。
+        assertNull(preferences[booleanPreferencesKey("header_blur_enabled")])
+        assertNull(preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
+        assertEquals(
+            AppChromeMaterialSetting.LIQUID_GLASS.value,
+            preferences[intPreferencesKey("app_chrome_material")]
+        )
         assertEquals(
             "PROFILE,HOME,DYNAMIC,HISTORY,LISTEN_VIDEO",
             preferences[stringPreferencesKey("bottom_bar_order")],
         )
         assertEquals("HOME,DYNAMIC", preferences[stringPreferencesKey("bottom_bar_visible_tabs")])
-        assertEquals(true, preferences[booleanPreferencesKey("android_native_liquid_glass_enabled")])
     }
 
     @Test
