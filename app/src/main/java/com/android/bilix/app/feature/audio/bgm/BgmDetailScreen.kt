@@ -421,20 +421,17 @@ private fun BgmVideos(detail: BgmDetailData, videos: List<BgmRecommendVideo>, on
                 ((contentWidth + spacing) / (160.dp.roundToPx() + spacing)).coerceAtLeast(1)
             }
             val alignRows = columns > 1 && !LocalFullVideoCardContentVisible.current
-            val videoKeys = remember(videos) {
-                com.android.bilix.app.feature.list.resolveCommonListRenderKeys(videos.map { "${it.bvid}:${it.cid}" })
-            }
-            val alignedRows = remember(alignRows, videos.size, columns) {
-                if (alignRows) {
-                    com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(videos.size, columns)
-                } else emptyList()
-            }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 contentPadding = PaddingValues(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                val videoKeys = com.android.bilix.app.feature.list.resolveCommonListRenderKeys(videos.map { "${it.bvid}:${it.cid}" })
+                val alignedRows = if (alignRows) {
+                    com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(videos.size, columns)
+                } else emptyList()
                 val renderVideo: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                     val video = videos[index]
                     Column(modifier = cardModifier) {

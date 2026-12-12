@@ -177,14 +177,6 @@ private fun WeeklySeriesContent(
                 nativeMiuix = com.android.bilix.app.core.ui.isMiuixNonGlassEnabled(),
             )
             val alignRows = gridColumns > 1 && !homeSettings.showFullVideoCardContent
-            val videoKeys = remember(state.videos) {
-                com.android.bilix.app.feature.list.resolveCommonListRenderKeys(state.videos.map { video ->
-                    "${video.bvid.ifBlank { video.id.toString() }}:${video.cid}"
-                })
-            }
-            val alignedRows = remember(alignRows, state.videos.size, gridColumns) {
-                if (alignRows) resolveHomeFeedAlignedRows(state.videos.size, gridColumns) else emptyList()
-            }
             when {
                 state.loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { AppCircularProgressIndicator() }
                 state.error != null -> Column(
@@ -210,6 +202,11 @@ private fun WeeklySeriesContent(
                         .width(contentWidth)
                         .fillMaxHeight(),
                 ) {
+                    // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                    val videoKeys = com.android.bilix.app.feature.list.resolveCommonListRenderKeys(state.videos.map { video ->
+                        "${video.bvid.ifBlank { video.id.toString() }}:${video.cid}"
+                    })
+                    val alignedRows = if (alignRows) resolveHomeFeedAlignedRows(state.videos.size, gridColumns) else emptyList()
                     if (state.label.isNotBlank() || state.subject.isNotBlank()) {
                         item(key = "weekly_description", contentType = "weekly_description", span = { GridItemSpan(maxLineSpan) }) {
                             AppText(

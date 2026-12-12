@@ -428,14 +428,6 @@ private fun PluginContent(
     val flattenedItems = remember(activeItems) { flattenMediaItems(activeItems) }
     val showPosters = isGridLayout && !inDetailView
     val columns = if (showPosters) gridColumns.coerceAtLeast(1) else 1
-    val posterKeys = remember(showPosters, flattenedItems) {
-        if (showPosters) flattenedItems.mapIndexed { index, item -> "js_grid_${index}_${item.id}" } else emptyList()
-    }
-    val posterRows = remember(showPosters, flattenedItems.size, columns) {
-        if (showPosters) {
-            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(flattenedItems.size, columns)
-        } else emptyList()
-    }
     AppLazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(columns),
         modifier = modifier.homeFeedPinchZoom(
@@ -544,6 +536,9 @@ private fun PluginContent(
             }
         }
         if (showPosters) {
+            // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+            val posterKeys = flattenedItems.mapIndexed { index, item -> "js_grid_${index}_${item.id}" }
+            val posterRows = com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(flattenedItems.size, columns)
             posterRows.forEach { row ->
                 item(key = "js_poster_row_${posterKeys[row.first]}", contentType = "js_poster_row", span = StaggeredGridItemSpan.FullLine) {
                     com.android.bilix.app.feature.home.HomeAlignedVideoRow(

@@ -1637,11 +1637,6 @@ private fun SpaceContent(
         }
     }
     val shopPage = shopResult?.getOrNull()
-    val shopProductKeys = remember(shopPage?.products) {
-        com.android.bilix.app.feature.list.resolveCommonListRenderKeys(shopPage?.products.orEmpty().map { product ->
-            product.url.ifBlank { "${product.title}:${product.cover}" }
-        })
-    }
     val hasCheeseContent = state.hasCheeseTab || state.cheeseItems.isNotEmpty()
     val displayedMainTabs = remember(state.mainTabs, showMemberShop, selectedMainTab, hasCheeseContent) {
         resolveSpaceDisplayedMainTabs(
@@ -3597,6 +3592,12 @@ private fun SpaceContent(
                         }
                     }
                 } else {
+                    // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                    val shopProductKeys = com.android.bilix.app.feature.list.resolveCommonListRenderKeys(
+                        page.products.map { product ->
+                            product.url.ifBlank { "${product.title}:${product.cover}" }
+                        },
+                    )
                     items(
                         count = page.products.size,
                         key = { index -> "shop_product_${shopProductKeys[index]}" },

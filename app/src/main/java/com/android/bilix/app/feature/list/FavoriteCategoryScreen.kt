@@ -793,15 +793,9 @@ private fun FavoriteCategoryGrid(
     onWebClick: (String, String) -> Unit,
     onCheeseClick: ((Long) -> Unit)? = null,
 ) {
-    val itemKeys = remember(items) { items.map { "${it.section}_${it.id}" } }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val columns = resolveFavoriteCategoryColumnCount(state.section, maxWidth.value)
         val alignRows = columns > 1 && !com.android.bilix.app.core.ui.LocalFullVideoCardContentVisible.current
-        val alignedRows = remember(alignRows, items.size, columns) {
-            if (alignRows) {
-                com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(items.size, columns)
-            } else emptyList()
-        }
         LazyVerticalStaggeredGrid(
             state = gridState,
             columns = StaggeredGridCells.Fixed(columns),
@@ -814,6 +808,11 @@ private fun FavoriteCategoryGrid(
             horizontalArrangement = Arrangement.spacedBy(AppSpacingTokens.Medium),
             verticalItemSpacing = AppSpacingTokens.Medium,
         ) {
+            // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+            val itemKeys = items.map { "${it.section}_${it.id}" }
+            val alignedRows = if (alignRows) {
+                com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(items.size, columns)
+            } else emptyList()
             val renderCard: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                 val item = items[index]
                 if (

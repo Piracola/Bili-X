@@ -1671,11 +1671,6 @@ fun WatchLaterScreen(
                 val displayedItems = remember(state.items, state.sortOrder) {
         applyWatchLaterDisplaySort(state.items, state.sortOrder)
     }
-                val renderKeys = remember(displayedItems) {
-                    resolveCommonListRenderKeys(displayedItems.map { item ->
-                        "watch_later_video_${item.bvid.ifBlank { "id_${item.id}" }}"
-                    })
-                }
                 CompositionLocalProvider(
                     LocalVisualWorkAllowed provides (parentVisualWorkAllowed && pageActive && !filterPagerState.isScrollInProgress),
                     LocalPageImageLoadingAllowed provides (parentImageLoadingAllowed && isCurrentPage &&
@@ -1760,11 +1755,6 @@ fun WatchLaterScreen(
                                     val columns = pinchListColumns
                                     val showFullCardContent = com.android.bilix.app.core.ui.LocalFullVideoCardContentVisible.current
                                     val alignRows = columns > 1 && !showFullCardContent
-                                    val alignedRows = remember(alignRows, displayedItems.size, columns) {
-                                        if (alignRows) {
-                                            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(displayedItems.size, columns)
-                                        } else emptyList()
-                                    }
                                     AppLazyVerticalStaggeredGrid(
                                         state = gridState,
                                         columns = StaggeredGridCells.Fixed(columns),
@@ -1787,6 +1777,13 @@ fun WatchLaterScreen(
                                                 onGestureEnd = onPinchColumnsEnd,
                                             ),
                                     ) {
+                                        // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                                        val renderKeys = resolveCommonListRenderKeys(displayedItems.map { item ->
+                                            "watch_later_video_${item.bvid.ifBlank { "id_${item.id}" }}"
+                                        })
+                                        val alignedRows = if (alignRows) {
+                                            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(displayedItems.size, columns)
+                                        } else emptyList()
                                         val renderCard: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                                             val item = displayedItems[index]
                                             Box(modifier = cardModifier) {

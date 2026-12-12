@@ -1083,6 +1083,8 @@ internal fun HomeCategoryPageContent(
             }
 
             if (visibleGridVideos.isNotEmpty()) {
+                // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                val videoGridKeys = resolveHomeCategoryVideoGridKeys(visibleGridVideos)
                 val dividerIndex = alignedDividerIndex
                 fun addCards(startIndex: Int, endExclusive: Int) {
                     items(

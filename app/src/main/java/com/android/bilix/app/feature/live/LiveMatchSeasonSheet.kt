@@ -133,14 +133,13 @@ private fun LiveMatchSeasonContent(
                     val standing = active?.point
                     val groups = remember(standing) { standing?.let(::liveMatchStandingGroups).orEmpty() }
                     val bracket = active?.knockout?.groups.orEmpty()
-                    val bracketKeys = remember(bracket) {
-                        com.android.bilix.app.feature.list.resolveCommonListRenderKeys(bracket.map { node ->
+                    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                        val bracketKeys = com.android.bilix.app.feature.list.resolveCommonListRenderKeys(bracket.map { node ->
                             val contestId = node.contestId.takeIf { it > 0 } ?: node.contest?.id
                             contestId?.takeIf { it > 0 }?.let { "contest:$it" }
                                 ?: "pair:${node.stage}:${node.homeId}:${node.awayId}:${node.homeName}:${node.awayName}"
                         })
-                    }
-                    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         active?.series?.description?.takeIf { it.isNotBlank() }?.let { description -> item { AppText(description) } }
 
                         if (bracket.any { it.children.isNotEmpty() }) {

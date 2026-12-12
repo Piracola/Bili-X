@@ -312,19 +312,6 @@ fun CategoryScreen(
                 ) {
                     // 视频网格
                     val alignRows = gridColumns > 1 && !homeSettings.showFullVideoCardContent
-                    val videoKeys = remember(videos) {
-                        videos.mapIndexed { index, video ->
-                            resolveIndexedVideoLazyKey(
-                                namespace = "category_video", index = index, bvid = video.bvid,
-                                id = video.id, aid = video.aid, cid = video.cid,
-                            )
-                        }
-                    }
-                    val alignedRows = remember(alignRows, videos.size, gridColumns) {
-                        if (alignRows) {
-                            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(videos.size, gridColumns)
-                        } else emptyList()
-                    }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(gridColumns),
                         state = gridState,
@@ -335,6 +322,16 @@ fun CategoryScreen(
                             .fillMaxSize()
                             .responsiveContentWidth(maxWidth = 1000.dp)
                     ) {
+                        // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                        val videoKeys = videos.mapIndexed { index, video ->
+                            resolveIndexedVideoLazyKey(
+                                namespace = "category_video", index = index, bvid = video.bvid,
+                                id = video.id, aid = video.aid, cid = video.cid,
+                            )
+                        }
+                        val alignedRows = if (alignRows) {
+                            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(videos.size, gridColumns)
+                        } else emptyList()
                         val renderCard: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
                             val video = videos[index]
                             // 根据首页设置选择卡片样式（与 HomeScreen 一致）

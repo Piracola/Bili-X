@@ -74,16 +74,6 @@ private fun LiveMatchGradeContent(
     val teams = remember(state.data) {
         state.data?.let { data -> data.teams.ifEmpty { listOfNotNull(data.home, data.away) } }.orEmpty()
     }
-    val teamKeys = remember(teams) {
-        com.android.bilix.app.feature.list.resolveCommonListRenderKeys(teams.map { it.name })
-    }
-    val playerKeys = remember(teams) {
-        teams.map { team ->
-            com.android.bilix.app.feature.list.resolveCommonListRenderKeys(team.players.map { player ->
-                player.gradeId.ifBlank { player.playerId.takeIf { it > 0L }?.toString() ?: player.nickname }
-            })
-        }
-    }
     AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { AppText("选手评分 · 第 ${state.game} 局") },
@@ -105,6 +95,13 @@ private fun LiveMatchGradeContent(
                     }
                     teams.all { it.players.isEmpty() } -> AppText("该场比赛暂未提供本局选手评分。", color = AppContentColors.secondaryText())
                     else -> LazyColumn(Modifier.heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                        val teamKeys = com.android.bilix.app.feature.list.resolveCommonListRenderKeys(teams.map { it.name })
+                        val playerKeys = teams.map { team ->
+                            com.android.bilix.app.feature.list.resolveCommonListRenderKeys(team.players.map { player ->
+                                player.gradeId.ifBlank { player.playerId.takeIf { it > 0L }?.toString() ?: player.nickname }
+                            })
+                        }
                         teams.forEachIndexed { index, team ->
                             val teamKey = teamKeys[index]
                             item(key = "team:$teamKey", contentType = "team_header") {

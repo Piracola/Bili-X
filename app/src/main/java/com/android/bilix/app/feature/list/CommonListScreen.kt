@@ -3418,6 +3418,9 @@ internal fun CommonListContent(
                         onSelectionChange = { onFavoriteDragSelectionChange?.invoke(it) },
                     )
             ) LazyVerticalStaggeredGrid@{
+                // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                val renderKeys = resolveCommonListRenderKeys(filteredItems.map(resolveHistoryItemKey))
+                val alignedRows = resolveCommonListAlignedRows(filteredItems, renderKeys, columns)
                 // 首屏骨架直接铺在内容网格里：与真实卡片共用同一个 gridState 与同一种
                 // contentPadding / 列数，数据到达时是 item 原地替换，网格本身不重建。
                 // （显式标签：LazyVerticalStaggeredGrid 是 AppLazyVerticalStaggeredGrid 的导入别名，避免隐式
