@@ -51,7 +51,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.DpSize
-import com.android.bilix.app.core.theme.calculateContrastRatio
 import com.android.bilix.app.core.theme.opaqueCompositeOver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -420,13 +419,9 @@ internal fun AppLiquidSwitch(
     val active = colorResource(R.color.liquid_switch_active)
     val inactive = colorResource(R.color.liquid_value_inactive)
     val background = AppSurfaceTokens.background()
-    // 仅液态开关按实际开启轨道选择圆钮前景，避免混用原生主题的 onPrimary。
     val activeTrackColor = opaqueCompositeOver(active, background)
-    val activeThumbColor = if (
-        calculateContrastRatio(Color.Black, activeTrackColor) >=
-        calculateContrastRatio(Color.White, activeTrackColor)
-    ) Color.Black else Color.White
-    val switchThumbColor = if (checked) activeThumbColor else appControlThumbColor()
+    // 圆钮按明暗主题固定：浅色主题常白、深色主题常黑，不再随开关状态由白变黑。
+    val switchThumbColor = appSwitchThumbColor()
     val switchBackdrop = remember(track, background, motion) {
         LiquidValueBackdrop(track, background, { motion.press.value }, compressTrack = true)
     }
