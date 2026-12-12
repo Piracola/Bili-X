@@ -1170,8 +1170,9 @@ class HomeHeaderVisualPolicyTest {
             resolveHomeTopSettingsButtonSize(resolveAppTopChromePolicy()),
         )
         // 折叠后只剩一套界面风格，紧凑路径的可见尺寸与面板内边距不再分叉。
+        // 面板内边距按 2dp 收紧：分栏行上下的可见空白各少一半。
         assertEquals(
-            4.dp,
+            2.dp,
             resolveHomeTopUnifiedPanelInnerPadding(
                 chromePolicy = resolveAppTopChromePolicy(),
                 compactPlainHeader = true,
