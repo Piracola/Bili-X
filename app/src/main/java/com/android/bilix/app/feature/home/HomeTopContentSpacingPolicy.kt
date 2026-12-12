@@ -10,7 +10,7 @@ import com.android.bilix.app.feature.home.components.resolveMd3TopTabVisualSpec
 import com.android.bilix.app.feature.home.components.resolveTopTabIconTextSpacingDp
 import com.android.bilix.app.feature.home.components.shouldShowTopTabIcon
 import com.android.bilix.app.feature.home.components.shouldShowTopTabText
-import com.android.bilix.app.feature.home.components.resolveTopTabLabelLineHeightSp
+import com.android.bilix.app.feature.home.components.resolveHomeTopTabLabelLineHeightSp
 
 internal data class HomeTopSearchRowMetrics(
     val height: Dp,
@@ -52,7 +52,7 @@ internal fun resolveHomeTopSearchScrollDistance(
 /**
  * 平面分类行是否由下划线轻量渲染器绘制，并按可见行高预留。
  *
- * 该渲染器的可见行高（纯文字 32dp）低于底栏 Dock 壳高；只有这一条路径需要按可见行高
+ * 该渲染器的可见行高（纯文字 30dp）低于底栏 Dock 壳高；只有这一条路径需要按可见行高
  * 预留，玻璃 Dock、悬浮底栏与插画顶栏仍沿用各自的 Dock 壳高。平面顶栏要求搜索入口
  * 不是液态玻璃或皮肤胶囊，因为收紧会用自绘胶囊替换原生 Miuix 搜索框。
  */
@@ -86,14 +86,20 @@ internal fun resolveHomeTopUnderlineTabRowHeight(
         labelMode = labelMode,
     ).rowHeight
     if (!shouldShowTopTabText(labelMode)) return visualHeight
-    val labelHeight = (resolveTopTabLabelLineHeightSp(labelMode, typography) * fontScale.coerceAtLeast(1f)).dp
+    val labelHeight = (resolveHomeTopTabLabelLineHeightSp(labelMode, typography) * fontScale.coerceAtLeast(1f)).dp
     val contentHeight = if (shouldShowTopTabIcon(labelMode)) {
         labelHeight + resolveHomeTopDockIconSizeDp(labelMode, liquidGlassEnabled = false).dp +
             resolveTopTabIconTextSpacingDp(labelMode).dp + 2.dp
     } else {
         labelHeight + AppSpacingTokens.ExtraSmall * 2
     }
-    return maxOf(visualHeight, contentHeight)
+    // 纯文字档：行高直接由「文字行盒 + 上下各 4dp」决定（用户 2026-12-12：分栏往上提、文字放大）。
+    // 图文档继续沿用渲染器的 48dp 行高，不动其它档位。
+    return if (shouldShowTopTabIcon(labelMode)) {
+        maxOf(visualHeight, contentHeight)
+    } else {
+        contentHeight
+    }
 }
 
 /**

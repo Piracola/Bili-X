@@ -1,7 +1,7 @@
 package com.android.bilix.app.feature.home
 
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.feature.home.components.resolveTopTabLabelLineHeightSp
+import com.android.bilix.app.feature.home.components.resolveHomeTopTabLabelLineHeightSp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -84,7 +84,8 @@ class HomeTopContentSpacingPolicyTest {
 
     @Test
     fun `plain underline tab row reserves the rendered label height`() {
-        assertEquals(32.dp, resolveHomeTopUnderlineTabRowHeight(labelMode = 2, fontScale = 1f))
+        // 纯文字档：16sp 文字行盒 22dp + 上下各 4dp = 30dp（用户 2026-12-12：分栏往上提、文字放大）。
+        assertEquals(30.dp, resolveHomeTopUnderlineTabRowHeight(labelMode = 2, fontScale = 1f))
         assertEquals(32.dp, resolveHomeTopUnderlineTabRowHeight(labelMode = 1, fontScale = 1f))
         // 图文模式仍沿用 48dp 行高。
         assertEquals(48.dp, resolveHomeTopUnderlineTabRowHeight(labelMode = 0, fontScale = 1f))
@@ -167,7 +168,7 @@ class HomeTopContentSpacingPolicyTest {
         assertEquals(32.dp, resolveHomeTopTabRowHeightHostingActions(32.dp, topActionsBesideTabs = false))
         // 更高的分类行不被压缩。
         assertEquals(64.dp, resolveHomeTopTabRowHeightHostingActions(64.dp, topActionsBesideTabs = true))
-        // 紧凑平面行本身只有 32dp，承载头像/设置时抬到点击区下限。
+        // 紧凑平面行本身只有 30dp，承载头像/设置时抬到点击区下限。
         assertEquals(
             48.dp,
             resolveHomeTopTabRowHeightHostingActions(
@@ -181,7 +182,7 @@ class HomeTopContentSpacingPolicyTest {
     fun `plain underline tab row never clips the label at a large font scale`() {
         for (labelMode in listOf(0, 2)) {
             for (fontScale in listOf(1f, 1.3f, 2f)) {
-                val labelHeight = (resolveTopTabLabelLineHeightSp(labelMode) * fontScale).dp
+                val labelHeight = (resolveHomeTopTabLabelLineHeightSp(labelMode) * fontScale).dp
                 assertTrue(
                     resolveHomeTopUnderlineTabRowHeight(labelMode, fontScale) >= labelHeight,
                     "labelMode=$labelMode fontScale=$fontScale",

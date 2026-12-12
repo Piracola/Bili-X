@@ -683,7 +683,12 @@ enum class HomeHeaderCollapseMode(
     SEARCH_ONLY(0, "仅搜索", "浏览下方内容时只收起搜索框", true, false),
     TABS_ONLY(1, "仅标签", "浏览下方内容时只收起分类栏", false, true),
     BOTH(2, "都收起", "浏览下方内容时，搜索框和分类栏都收起", true, true),
-    OFF(3, "始终显示", "搜索框和分类栏始终显示", false, false),
+    /**
+     * 「始终显示」原来存 3。那个值是验收期间被工具写进设备的旧口径，用户从未选过它；
+     * 新版把「始终显示」改存 5，旧值 3 不再对应任何选项，按默认「都收起」回落，
+     * 首页搜索行因此恢复上滑自动收起。
+     */
+    OFF(5, "始终显示", "搜索框和分类栏始终显示", false, false),
     SHOW_AT_TOP_ONLY(4, "仅回顶显示", "浏览下方内容时收起搜索框和分类栏，仅回到列表顶部时恢复", true, true);
 
     val hasAnyCollapse: Boolean
@@ -693,6 +698,7 @@ enum class HomeHeaderCollapseMode(
         get() = collapseSearch
 
     companion object {
+        /** 未登记的值（含已作废的旧「始终显示」值 3）一律回落到默认「都收起」。 */
         fun fromValue(value: Int): HomeHeaderCollapseMode =
             entries.find { it.value == value } ?: BOTH
 

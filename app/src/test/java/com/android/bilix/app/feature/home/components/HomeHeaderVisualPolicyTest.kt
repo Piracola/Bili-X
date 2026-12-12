@@ -370,14 +370,14 @@ class HomeHeaderVisualPolicyTest {
     @Test
     fun `home header collapse distance includes search spacing before pinned tabs`() {
         assertEquals(
-            57.dp, // 48 search + 4 searchToTabs + 5 collapseExtra（2B 迁移：iOS 输入并入 MIUIX）
+            55.dp, // 48 search + 2 searchToTabs + 5 collapseExtra（2B 迁移：iOS 输入并入 MIUIX）
             resolveHomeTopSearchCollapseDistance(
                 searchBarHeight = 48.dp,
                 uiPreset = UiPreset.IOS
             )
         )
         assertEquals(
-            61.dp, // 52 search + 4 searchToTabs + 5 collapseExtra
+            59.dp, // 52 search + 2 searchToTabs + 5 collapseExtra
             resolveHomeTopSearchCollapseDistance(
                 searchBarHeight = 52.dp,
                 uiPreset = UiPreset.MD3

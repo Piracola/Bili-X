@@ -146,7 +146,7 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 6.dp,
-                    searchToTabs = 4.dp,
+                    searchToTabs = 2.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 0.dp,
                     continuousSlabOverlap = 0.dp
@@ -202,7 +202,7 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 7.dp,
-                    searchToTabs = 4.dp,
+                    searchToTabs = 2.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 20.dp
@@ -256,7 +256,7 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 8.dp,
-                    searchToTabs = 4.dp,
+                    searchToTabs = 2.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 0.dp
@@ -592,6 +592,47 @@ fun resolveTopTabLabelLineHeightSp(
             maxOf(tuning.tabTextLineHeightSp, textSize)
         }
     }
+}
+
+/**
+ * 首页顶栏纯文字分栏的字号比主题 titleSmall 大一档。
+ *
+ * 用户口径（2026-12-12）：分栏文字再稍微放大一点。字号跟着主题字阶走，
+ * 主题「字体大小」档位变化时同步放大，不写死绝对值。
+ */
+internal const val HomeTopTabLabelSizeStepSp = 2f
+
+/** 首页顶栏分栏文字字号：纯文字档 = titleSmall + 2sp；图标档沿用原口径。 */
+internal fun resolveHomeTopTabLabelTextSizeSp(
+    labelMode: Int,
+    typography: androidx.compose.material3.Typography? = null,
+): Float {
+    if (normalizeTopTabLabelMode(labelMode) != 2) {
+        return resolveTopTabLabelTextSizeSp(labelMode, typography)
+    }
+    val style = typography?.titleSmall
+    return if (style != null && style.fontSize.isSp) {
+        style.fontSize.value + HomeTopTabLabelSizeStepSp
+    } else {
+        resolveTopTabLabelTextSizeSp(labelMode, null) + HomeTopTabLabelSizeStepSp
+    }
+}
+
+/** 首页顶栏分栏文字行高：与 [resolveHomeTopTabLabelTextSizeSp] 同源，行高不小于字号。 */
+internal fun resolveHomeTopTabLabelLineHeightSp(
+    labelMode: Int,
+    typography: androidx.compose.material3.Typography? = null,
+): Float {
+    if (normalizeTopTabLabelMode(labelMode) != 2) {
+        return resolveTopTabLabelLineHeightSp(labelMode, typography)
+    }
+    val style = typography?.titleSmall
+    val lineHeight = if (style != null && style.lineHeight.isSp) {
+        style.lineHeight.value + HomeTopTabLabelSizeStepSp
+    } else {
+        resolveTopTabLabelLineHeightSp(labelMode, null) + HomeTopTabLabelSizeStepSp
+    }
+    return maxOf(lineHeight, resolveHomeTopTabLabelTextSizeSp(labelMode, typography))
 }
 
 fun resolveTopTabContentMinHeightDp(labelMode: Int = 2): Float {

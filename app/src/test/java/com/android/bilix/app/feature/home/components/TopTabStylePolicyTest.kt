@@ -16,6 +16,25 @@ import org.junit.Test
 
 class TopTabStylePolicyTest {
 
+    @Test
+    fun `home top tab label is one step larger than the theme title small`() {
+        val typography = androidx.compose.material3.Typography()
+        // 主题 titleSmall = 14sp / 20sp；首页顶栏纯文字分栏放大一档 → 16sp / 22sp。
+        assertEquals(16f, resolveHomeTopTabLabelTextSizeSp(2, typography), 0.001f)
+        assertEquals(22f, resolveHomeTopTabLabelLineHeightSp(2, typography), 0.001f)
+        // 图文档沿用原口径，不跟着放大。
+        assertEquals(
+            resolveTopTabLabelTextSizeSp(0, typography),
+            resolveHomeTopTabLabelTextSizeSp(0, typography),
+            0.001f,
+        )
+        assertEquals(
+            resolveTopTabLabelLineHeightSp(0, typography),
+            resolveHomeTopTabLabelLineHeightSp(0, typography),
+            0.001f,
+        )
+    }
+
     // 折叠后顶栏只剩 Miuix 一条路径，官方 MD3 悬浮工具栏已删除。
     @Test
     fun `official miuix home top tabs are used only without liquid glass`() {

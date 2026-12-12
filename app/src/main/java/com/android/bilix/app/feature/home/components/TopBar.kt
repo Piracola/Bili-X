@@ -203,7 +203,8 @@ internal fun resolveMd3TopTabUnderlineCenterOffsetDp(
     return when {
         showIcon && showText -> 26f
         showIcon -> 13f
-        else -> 14f
+        // 纯文字档：行高收到 30dp、文字放大到 16sp 后，横条贴着行底仍留 2dp 呼吸。
+        else -> 13f
     }
 }
 
@@ -1247,7 +1248,7 @@ private fun LightweightHomeTopTabs(
                 0.dp
             }
             val labelStyle = TextStyle(
-                fontSize = resolveTopTabLabelTextSizeSp(normalizedLabelMode, fixedTabTypography).sp,
+                fontSize = resolveHomeTopTabLabelTextSizeSp(normalizedLabelMode, fixedTabTypography).sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = md3LabelLineHeight,
             )
@@ -2694,8 +2695,8 @@ private fun LightweightTopTabItem(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = resolveTopTabLabelTextSizeSp(labelMode, typography = tabTypography).sp,
-                    lineHeight = resolveTopTabLabelLineHeightSp(labelMode, typography = tabTypography).sp,
+                    fontSize = resolveHomeTopTabLabelTextSizeSp(labelMode, typography = tabTypography).sp,
+                    lineHeight = resolveHomeTopTabLabelLineHeightSp(labelMode, typography = tabTypography).sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     color = contentColor
                 )

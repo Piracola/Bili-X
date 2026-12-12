@@ -34,6 +34,17 @@ class HomeSettingsMappingPolicyTest {
     }
 
     @Test
+    fun retiredAlwaysVisibleModeValueFallsBackToTheDefault() {
+        // 旧「始终显示」值 3 已作废：设备上的陈旧值按默认「都收起」回落，首页搜索行恢复上滑自动收起。
+        assertEquals(HomeHeaderCollapseMode.BOTH, HomeHeaderCollapseMode.fromValue(3))
+        assertEquals(
+            HomeHeaderCollapseMode.OFF,
+            HomeHeaderCollapseMode.fromValue(HomeHeaderCollapseMode.OFF.value),
+        )
+        assertEquals(HomeHeaderCollapseMode.BOTH, HomeHeaderCollapseMode.fromValue(99))
+    }
+
+    @Test
     fun emptyPreferences_useExpectedRuntimeDefaults() {
         val prefs = mutablePreferencesOf()
 
