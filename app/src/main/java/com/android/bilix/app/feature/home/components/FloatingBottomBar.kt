@@ -236,6 +236,8 @@ fun PlainMiuixFloatingBottomBar(
     modifier: Modifier = Modifier,
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     indicatorContainerColor: Color = colors.indicatorColor.copy(alpha = 0.14f),
+    /** 选中胶囊宽度；不传时沿用「铺满整槽 + 两侧各溢出 3dp」的旧形态。 */
+    indicatorWidth: Dp? = null,
     shellOverlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -277,10 +279,20 @@ fun PlainMiuixFloatingBottomBar(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 6.dp, vertical = 3.dp),
+                // 上下各留 2dp：胶囊高度 = 壳高 - 4dp，装得下放大后的图标 + 文字。
+                .padding(horizontal = 6.dp, vertical = 2.dp),
         ) {
         val itemWidth = maxWidth / safeCount
         val itemWidthPx = with(density) { itemWidth.toPx() }
+        // 收紧后的胶囊按槽位居中；不传宽度时保留「铺满整槽 + 两侧各溢出 3dp」的旧形态。
+        val capsuleWidth = indicatorWidth?.coerceAtMost(itemWidth)
+            ?: (itemWidth + indicatorHorizontalOverflow * 2)
+        val capsuleWidthPx = with(density) { capsuleWidth.toPx() }
+        val indicatorOffsetPx = if (indicatorWidth != null) {
+            (itemWidthPx - capsuleWidthPx) / 2f
+        } else {
+            -indicatorHorizontalOverflowPx
+        }
         val dragAnimation = remember(animationScope, safeCount, itemWidthPx, isLtr) {
             DampedDragAnimation(
                 animationScope = animationScope,
@@ -325,7 +337,7 @@ fun PlainMiuixFloatingBottomBar(
         }
         val indicatorVisualModifier = Modifier.graphicsLayer {
             val direction = if (isLtr) 1f else -1f
-            translationX = (itemWidthPx * dragAnimation.value - indicatorHorizontalOverflowPx) * direction
+            translationX = (itemWidthPx * dragAnimation.value + indicatorOffsetPx) * direction
             val velocityStretch = (abs(dragAnimation.velocity) / 8f * 0.18f).coerceIn(0f, 0.18f)
             scaleX = dragAnimation.scaleX * (1f + velocityStretch)
             scaleY = dragAnimation.scaleY
@@ -336,7 +348,7 @@ fun PlainMiuixFloatingBottomBar(
         }
         Box(
             modifier = indicatorVisualModifier
-                .width(itemWidth + indicatorHorizontalOverflow * 2)
+                .width(capsuleWidth)
                 .fillMaxHeight()
                 .clip(shape)
                 .background(indicatorContainerColor, shape),

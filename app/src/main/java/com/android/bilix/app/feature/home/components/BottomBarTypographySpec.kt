@@ -61,15 +61,19 @@ internal fun resolveFloatingDockIconAndTextLabelFontSize(
 )
 
 /**
- * 底栏「图标 + 文字」标签的紧凑字号：按用户要求把整条底栏压到原高度 70% 左右，
- * 取 8sp 基准（原主题 labelSmall 11sp 的 70% 左右），同样按 1.15 封顶系统大字号。
+ * 底栏「图标 + 文字」标签的字号：2026-12-12 用户看真机后要求放大，取 10sp 基准，
+ * 同样按 1.15 封顶系统大字号。
+ *
+ * 2026-12-11 那轮曾按「压到原高度 70%」收到 8sp；那次把图标压到 20dp 才勉强塞进 40dp 壳，
+ * 真机看下来图标与文字都偏小，这一轮把图标放回 24dp、字号放回 10sp，行高维持 10sp：
+ * 24dp 图标 + 1dp 图文间距 + 10sp 行高 = 35dp，正好填满 40dp 壳内的 35dp 胶囊。
  *
  * 不复用 [resolveFloatingDockIconAndTextLabelFontSize]：那个共用函数同时服务顶栏分栏与
- * 分区页的标签，压它会把那些入口的字号一起缩小；底栏要的是只压自己这一条。
+ * 分区页的标签，动它会把那些入口的字号一起改；底栏要的是只动自己这一条。
  */
 internal fun resolveBottomBarDockIconAndTextLabelFontSize(
     fontScale: Float = 1f,
-): TextUnit = dockLabelSp(baseSp = 8f, fontScale = fontScale)
+): TextUnit = dockLabelSp(baseSp = 10f, fontScale = fontScale)
 
 /** 与 [resolveBottomBarDockIconAndTextLabelFontSize] 配套的紧凑行高（10sp 基准）。 */
 internal fun resolveBottomBarDockIconAndTextLabelLineHeight(

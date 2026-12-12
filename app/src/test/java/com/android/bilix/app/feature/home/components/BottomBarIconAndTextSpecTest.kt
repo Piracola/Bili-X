@@ -13,10 +13,10 @@ class BottomBarIconAndTextSpecTest {
 
     @Test
     fun `docked label uses the compact bottom bar cap`() {
-        assertEquals(8.sp, resolveBottomBarIconAndTextLabelFontSize())
-        // fontScale 超过 1.15 后按反比抵消，真正渲染的字号停在 8sp × 1.15。
+        assertEquals(10.sp, resolveBottomBarIconAndTextLabelFontSize())
+        // fontScale 超过 1.15 后按反比抵消，真正渲染的字号停在 10sp × 1.15。
         assertEquals(
-            8f * 1.15f / 2f,
+            10f * 1.15f / 2f,
             resolveBottomBarIconAndTextLabelFontSize(fontScale = 2f).value,
             0.0001f
         )
@@ -60,7 +60,35 @@ class BottomBarIconAndTextSpecTest {
 
     @Test
     fun `bottom bar icon follows the compact size`() {
-        assertEquals(20.dp, resolveBottomBarIconAndTextIconSize())
+        assertEquals(24.dp, resolveBottomBarIconAndTextIconSize())
+    }
+
+    @Test
+    fun `capsule hugs the icon and label instead of the whole navigation slot`() {
+        // 胶囊宽度 = 图标 + 左右各 10dp，明显窄于铺满整槽时的槽宽。
+        assertEquals(44.dp, resolveBiliPaiBottomBarCapsuleWidth())
+        // 装扮底栏的图标更大，胶囊同步放宽，图标不会被切到。
+        assertEquals(52.dp, resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration = true))
+        val slotWidth = resolveBiliPaiBottomBarItemSlotWidth(
+            dockWidth = 353.dp,
+            horizontalPadding = 12.dp,
+            itemCount = 5,
+        )
+        assertTrue(resolveBiliPaiBottomBarCapsuleWidth() < slotWidth)
+    }
+
+    @Test
+    fun `enlarged icon and label still fit the 40dp shell and its capsule`() {
+        val shellHeight = resolveBiliPaiBottomBarDockHeight(searchExpanded = false)
+        val capsuleHeight = resolveBiliPaiBottomBarIndicatorHeight(shellHeight)
+        // 图标 + 图文间距(1dp) + 标签行高 = 胶囊高度：内容填满胶囊而不是溢出胶囊。
+        val contentHeight = resolveBottomBarIconAndTextIconSize() +
+            1.dp +
+            resolveBottomBarIconAndTextLabelLineHeight().value.dp
+        assertEquals(capsuleHeight.value, contentHeight.value, 0.01f)
+        // 胶囊仍小于壳高，壳高维持 40dp 不变。
+        assertEquals(40.dp, shellHeight)
+        assertTrue(capsuleHeight < shellHeight)
     }
 
     @Test

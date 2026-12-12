@@ -620,6 +620,22 @@ internal fun resolveBiliPaiBottomBarIndicatorHeight(dockHeight: Dp): Dp {
     return minOf(dockHeight, scaledHeight.coerceAtLeast(1f).dp)
 }
 
+/**
+ * 选中胶囊宽度：图标宽度 + 左右各 10dp 内边距。
+ *
+ * 胶囊原本铺满整个导航槽（5 项时槽宽约 66dp），里面只放一个 20dp 图标和 8sp 标签，
+ * 四周空出一大圈白。收紧到内容宽度后，图标与文字填满胶囊，而不是胶囊套一圈空白。
+ * 胶囊高度仍按壳高推导（40dp 壳 → 35dp 胶囊），放大后的图标 + 标签正好填满这 35dp。
+ *
+ * 装扮底栏有自己的 32dp 图标，胶囊同步放宽，避免图标被胶囊切到。
+ */
+internal fun resolveBiliPaiBottomBarCapsuleWidth(hasUiSkinDecoration: Boolean = false): Dp =
+    if (hasUiSkinDecoration) {
+        resolveBottomBarSkinDockIconSize() + 20.dp
+    } else {
+        resolveBottomBarIconAndTextIconSize() + 20.dp
+    }
+
 internal fun resolveBiliPaiBottomBarSearchHeight(searchExpanded: Boolean): Dp {
     return if (searchExpanded) {
         AppChromeSizeTokens.MinimumTouchTarget
@@ -3829,6 +3845,10 @@ private fun BiliPaiFloatingBottomBarChrome(
                                 tabsCount = totalItems,
                                 modifier = dockModifier,
                                 colors = floatingColors,
+                                // 胶囊收紧到内容宽度，不再铺满整个导航槽。
+                                indicatorWidth = resolveBiliPaiBottomBarCapsuleWidth(
+                                    hasUiSkinDecoration = uiSkinDecoration != null,
+                                ),
                                 indicatorContainerColor = themedIndicatorContainerColor
                                     ?: floatingColors.indicatorColor.copy(alpha = 0.14f),
                                 shellOverlay = skinShellOverlay,
@@ -3854,6 +3874,10 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     indicatorIdleSurfaceColorOverride = themedIndicatorContainerColor,
                                     shellHeight = dockHeight,
                                     indicatorHeight = resolveBiliPaiBottomBarIndicatorHeight(dockHeight),
+                                    // 胶囊收紧到内容宽度，不再铺满整个导航槽。
+                                    indicatorWidth = resolveBiliPaiBottomBarCapsuleWidth(
+                                        hasUiSkinDecoration = uiSkinDecoration != null,
+                                    ),
                                     minimumIndicatorWidth = searchLayoutState.minimumIndicatorWidth,
                                     // Derive the inset capsule from the current dock height;
                                     // reserving search width must not independently flatten it.
