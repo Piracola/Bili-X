@@ -222,12 +222,15 @@ internal fun BiliPaiImmersiveTopBar(
     /**
      * 是否在整条顶栏上画衬底。标题自带玻璃胶囊时关掉：
      * 否则胶囊下面又会垫回一整块矩形磨砂底。
+     * 关掉衬底时渐进模糊带也一并关掉，否则胶囊后面仍是一整条矩形模糊带。
      */
     drawSurface: Boolean = true,
     content: @androidx.compose.runtime.Composable () -> Unit,
 ) {
     val lowBlurBudget = isLowBlurBudgetForced()
-    val active = shouldUseBiliPaiProgressiveTopBlur(enabled, backdrop != null) && !lowBlurBudget
+    // 衬底关掉时渐进模糊带跟着关：胶囊自带材质，不需要再叠一条整宽模糊带。
+    val active = drawSurface &&
+        shouldUseBiliPaiProgressiveTopBlur(enabled, backdrop != null) && !lowBlurBudget
     val slabBlurAvailable = shouldUseBiliPaiTopChromeSlabBlur(
         hasBackdrop = backdrop != null,
         lowBlurBudget = lowBlurBudget,

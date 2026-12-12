@@ -195,6 +195,10 @@ internal fun SettingsPageScaffold(
             WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)
         )
     } else Modifier
+    // 大标题胶囊不在顶栏的安全区容器里：自己避开刘海与导航条。
+    val titleChipSafeArea = Modifier.windowInsetsPadding(
+        WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)
+    )
     val nativeTitleWidth = if (isExpandedScreen) {
         Modifier.responsiveContentWidth(maxWidth = contentMaxWidth)
     } else Modifier.fillMaxWidth()
@@ -293,12 +297,22 @@ internal fun SettingsPageScaffold(
                         // 大标题固定在顶栏里：滚动时不跟着内容跑，长标题也不会和任何文字叠在一起。
                         Column {
                             topBarContent()
-                            SettingsGlassTitleChip(
-                                title = title,
-                                modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 12.dp),
-                                // 磨砂档沿用顶栏那份衬底材质，只是裁成长圆角并贴住标题。
-                                surfaceModifier = headerMaterial,
-                            )
+                            // 胶囊与列表共用宽度：平板上标题不再贴屏幕最左边，与列表左缘对齐。
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.TopCenter,
+                            ) {
+                                Box(modifier = Modifier.then(settingsContentWidth)) {
+                                    SettingsGlassTitleChip(
+                                        title = title,
+                                        modifier = Modifier
+                                            .then(titleChipSafeArea)
+                                            .padding(start = 16.dp, top = 4.dp, bottom = 12.dp),
+                                        // 磨砂档沿用顶栏那份衬底材质，只是裁成长圆角并贴住标题。
+                                        surfaceModifier = headerMaterial,
+                                    )
+                                }
+                            }
                         }
                     } else {
                         topBarContent()
