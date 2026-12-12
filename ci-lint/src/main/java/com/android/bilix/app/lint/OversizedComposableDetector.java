@@ -23,7 +23,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.kotlin.psi.KtAnnotationEntry;
 import org.jetbrains.kotlin.psi.KtExpression;
 import org.jetbrains.kotlin.psi.KtNamedFunction;
-import org.jetbrains.uast.UAnnotation;
 import org.jetbrains.uast.UElement;
 import org.jetbrains.uast.UMethod;
 
@@ -70,7 +69,7 @@ public final class OversizedComposableDetector extends Detector implements Sourc
                 if (!(source instanceof KtNamedFunction ktFunction)) {
                     return;
                 }
-                if (!isComposable(node, ktFunction)) {
+                if (!isComposable(context, node, ktFunction)) {
                     return;
                 }
                 KtExpression body = ktFunction.getBodyExpression();
@@ -120,14 +119,12 @@ public final class OversizedComposableDetector extends Detector implements Sourc
     }
 
     /**
-     * 注解用解析后的限定名判定，别名导入（import X as Y）时短名会变，照短名判定会漏检。
+     * 注解用 evaluator 解析后的类型判定，别名导入（import X as Y）时短名会变，
+     * 只看短名会漏检；短名判定留作解析不到时的兜底。
      */
-    private static boolean isComposable(UMethod method, KtNamedFunction fn) {
-        for (UAnnotation annotation : method.getUastAnnotations()) {
-            String qualifiedName = annotation.getQualifiedName();
-            if (qualifiedName != null && qualifiedName.endsWith(".Composable")) {
-                return true;
-            }
+    private static boolean isComposable(JavaContext context, UMethod method, KtNamedFunction fn) {
+        if (context.getEvaluator().findAnnotation(method, "androidx.compose.runtime.Composable") != null) {
+            return true;
         }
         for (KtAnnotationEntry entry : fn.getAnnotationEntries()) {
             var shortName = entry.getShortName();
