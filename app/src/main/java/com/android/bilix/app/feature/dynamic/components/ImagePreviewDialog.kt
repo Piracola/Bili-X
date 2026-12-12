@@ -7,7 +7,7 @@ import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 
 import coil3.request.crossfade
-import com.android.bilix.app.core.ui.AppAlertDialog
+import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 
@@ -50,10 +50,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 //  Material Icons
 import androidx.compose.material3.*
+import com.android.bilix.app.core.ui.components.AppDropdownMenu
+import com.android.bilix.app.core.ui.components.AppDropdownMenuItem
 import com.android.bilix.app.core.ui.components.AppFilledIconButton
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.components.AppIconButtonDefaults
-import com.android.bilix.app.core.ui.components.AppTextButton
+import com.android.bilix.app.core.ui.components.appGlassMenuSource
+import com.android.bilix.app.core.ui.components.rememberAppGlassMenuSource
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,10 +118,18 @@ import com.android.bilix.app.core.ui.rememberAppRefreshIcon
 import com.android.bilix.app.core.ui.rememberAppChevronDownIcon
 import com.android.bilix.app.core.ui.rememberAppChevronUpIcon
 import com.android.bilix.app.core.ui.rememberAppClearIcon
+import com.android.bilix.app.core.ui.rememberAppCollectionIcon
 import com.android.bilix.app.core.ui.rememberAppDownloadIcon
+import com.android.bilix.app.core.ui.rememberAppLinkIcon
+import com.android.bilix.app.core.ui.rememberAppPhotoIcon
+import com.android.bilix.app.core.ui.rememberAppPlayIcon
+import com.android.bilix.app.core.ui.rememberAppQualityIcon
 import com.android.bilix.app.core.ui.rememberAppVisibilityOffIcon
 import com.android.bilix.app.core.ui.rememberAppVisibilityOnIcon
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
+import com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass
+import com.android.bilix.app.core.ui.popup.AppGlassPopupHost
+import com.android.bilix.app.feature.home.components.LocalLiquidGlassRenderConfig
 import com.android.bilix.app.core.ui.motion.emphasizedEnterTween
 import com.android.bilix.app.core.ui.motion.emphasizedExitTween
 import com.android.bilix.app.core.ui.motion.interactiveSnapSpring
@@ -429,30 +440,37 @@ internal fun ImagePreviewOverlayHost(
                             window.setDimAmount(0f)
                         }
                 }
-                ImagePreviewOverlayContent(
-                    images = request.images,
-                    publicContent = request.publicContent,
-                    livePhotoVideos = request.livePhotoVideos,
-                    initialIndex = request.initialIndex,
-                    sourceRect = request.sourceRect,
-                    sourceRects = request.sourceRects,
-                    sourceKey = request.sourceKey,
-                    requestToken = request.token,
-                    sourceCornerRadiusDp = request.sourceCornerRadiusDp,
-                    textContent = request.textContent,
-                    defaultTextVisible = request.defaultTextVisible,
-                    onImageLongPress = request.onImageLongPress,
-                    pageMotion = request.sourcePageMotion ?: pageMotion,
-                    dismissRequestCount = dismissRequestCount,
-                    onPageSelected = request.onPageSelected,
-                    onDismiss = {
-                        ImagePreviewOverlayController.dismiss(request.token)
-                        request.onDismiss()
-                    },
-                    modifier = modifier
-                        .fillMaxSize()
-                        .zIndex(100f)
-                )
+                // 预览窗内自带同窗玻璃宿主：实况胶囊的下拉菜单复用统一玻璃菜单链，
+                // 由宿主在预览外层渲染并实时模糊背后的画面。
+                AppGlassPopupHost(
+                    glassAvailable = shouldAllowHomeChromeLiquidGlass(Build.VERSION.SDK_INT),
+                    tuning = LocalLiquidGlassRenderConfig.current.tuning,
+                ) {
+                    ImagePreviewOverlayContent(
+                        images = request.images,
+                        publicContent = request.publicContent,
+                        livePhotoVideos = request.livePhotoVideos,
+                        initialIndex = request.initialIndex,
+                        sourceRect = request.sourceRect,
+                        sourceRects = request.sourceRects,
+                        sourceKey = request.sourceKey,
+                        requestToken = request.token,
+                        sourceCornerRadiusDp = request.sourceCornerRadiusDp,
+                        textContent = request.textContent,
+                        defaultTextVisible = request.defaultTextVisible,
+                        onImageLongPress = request.onImageLongPress,
+                        pageMotion = request.sourcePageMotion ?: pageMotion,
+                        dismissRequestCount = dismissRequestCount,
+                        onPageSelected = request.onPageSelected,
+                        onDismiss = {
+                            ImagePreviewOverlayController.dismiss(request.token)
+                            request.onDismiss()
+                        },
+                        modifier = modifier
+                            .fillMaxSize()
+                            .zIndex(100f)
+                    )
+                }
             }
         }
     }
@@ -1037,12 +1055,23 @@ private fun ImagePreviewOverlayContent(
             val latestTriggerDismiss by rememberUpdatedState<() -> Unit>({ triggerDismiss() })
 
             LaunchedEffect(dismissRequestCount) {
-                if (dismissRequestCount > 0) triggerDismiss()
+                // 返回键优先级：先收长按操作菜单，再收实况胶囊菜单，最后才关闭图片预览。
+                if (dismissRequestCount > 0) {
+                    if (showOrdinaryImageActions) {
+                        showOrdinaryImageActions = false
+                    } else if (showLivePhotoMenu) {
+                        showLivePhotoMenu = false
+                    } else {
+                        triggerDismiss()
+                    }
+                }
             }
 
             NavigationBackHandler(
                 state = backEventState,
-                isBackEnabled = !isDismissing && !isPreparingDismiss,
+                // 菜单展开时让出返回事件：弹层自己先消费，落到本窗口时按上面的顺序收菜单。
+                isBackEnabled = !isDismissing && !isPreparingDismiss &&
+                    !showOrdinaryImageActions && !showLivePhotoMenu,
                 onBackCancelled = {
                     if (!isDismissing) {
                         scope.launch {
@@ -1115,7 +1144,11 @@ private fun ImagePreviewOverlayContent(
                     }
                     .pointerInput(Unit) {
                         detectTapGestures(
-                            onTap = { latestTriggerDismiss() }
+                            onTap = {
+                                // 菜单展开时不把点击透传给关闭手势。
+                                if (showOrdinaryImageActions || showLivePhotoMenu) return@detectTapGestures
+                                latestTriggerDismiss()
+                            }
                         )
                     }
             )
@@ -1278,6 +1311,8 @@ private fun ImagePreviewOverlayContent(
                             .pointerInput(images.size, useCommentPreviewChrome) {
                                 // 阻止点击穿透到关闭手势；多图时点按切换底部缩略图与顶栏显隐。
                                 detectTapGestures {
+                                    // 菜单展开时点按不切换 chrome，也不关闭预览。
+                                    if (showOrdinaryImageActions || showLivePhotoMenu) return@detectTapGestures
                                     if (images.size > 1) {
                                         chromeOverlayVisible = !chromeOverlayVisible
                                     } else if (!useCommentPreviewChrome) {
@@ -1370,7 +1405,9 @@ private fun ImagePreviewOverlayContent(
                             imageLoader = gifImageLoader,  //  使用 GIF 加载器
                             modifier = Modifier.fillMaxSize(),
                             resetZoomTrigger = if (page == pagerState.currentPage) zoomResetTrigger else 0,
-                            gesturesEnabled = !isDismissing && !isPreparingDismiss,
+                            // 菜单展开时禁用缩放与拖拽，避免手势穿透到被菜单遮住的画面。
+                            gesturesEnabled = !isDismissing && !isPreparingDismiss &&
+                                !showOrdinaryImageActions && !showLivePhotoMenu,
                             displayRectTrackingEnabled = page == pagerState.currentPage && !isDismissing,
                             onZoomChange = {
                                 if (page == pagerState.currentPage) activeZoomScale = it
@@ -2136,19 +2173,10 @@ private fun ImagePreviewOverlayContent(
                     }
                 }
 
-                // 若展开了实况菜单，点击背景空白区域收起菜单
-                if (showLivePhotoMenu) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .pointerInput(Unit) {
-                                detectTapGestures(onTap = { showLivePhotoMenu = false })
-                            }
-                    )
-                }
-
-                // 左上角实况照片控制胶囊与下拉菜单（对齐系统实况相册交互）
+                // 左上角实况照片控制胶囊（对齐系统实况相册交互）。
+                // 下拉菜单走统一玻璃下拉链，由同窗玻璃宿主在预览外层渲染，不再塞在胶囊内部。
                 if (!currentLiveVideoUrl.isNullOrBlank() && !useCommentPreviewChrome) {
+                    val livePhotoMenuSource = rememberAppGlassMenuSource()
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -2157,103 +2185,82 @@ private fun ImagePreviewOverlayContent(
                                 top = overlayPadding.top
                             )
                     ) {
-                        Column {
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(MediaContrastPalette.Scrim.copy(alpha = 0.65f))
-                                    .appActionClickable { showLivePhotoMenu = !showLivePhotoMenu }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                LivePhotoIcon(
-                                    enabled = isLivePhotoEnabled,
-                                    tint = Color.White.copy(alpha = if (isLivePhotoEnabled) 1f else 0.8f),
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MediaContrastPalette.Scrim.copy(alpha = 0.65f))
+                                // 记录锚点边界，玻璃下拉菜单按胶囊真实位置展开。
+                                .appGlassMenuSource(
+                                    source = livePhotoMenuSource,
+                                    onOpen = null,
+                                    trackAnchorWhenDisabled = true,
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                AppText(
-                                    text = if (isLivePhotoEnabled) "实况" else "实况已关",
-                                    color = Color.White,
-                                    fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                AppIcon(
-                                    imageVector = if (showLivePhotoMenu) rememberAppChevronUpIcon() else rememberAppChevronDownIcon(),
-                                    contentDescription = "实况菜单",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-
-                            if (showLivePhotoMenu) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(MediaContrastPalette.Scrim.copy(alpha = 0.88f))
-                                        .padding(vertical = 4.dp)
-                                        .width(IntrinsicSize.Max)
-                                ) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .appActionClickable {
-                                                    isLivePhotoEnabled = !isLivePhotoEnabled
-                                                    if (isLivePhotoEnabled) {
-                                                        isLivePhotoPlaying = true
-                                                    }
-                                                    showLivePhotoMenu = false
-                                                }
-                                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            LivePhotoIcon(enabled = !isLivePhotoEnabled)
-                                            Spacer(modifier = Modifier.width(10.dp))
-                                            AppText(
-                                                text = if (isLivePhotoEnabled) "关闭实况" else "开启实况",
-                                                color = Color.White,
-                                                fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                                            )
-                                        }
-
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(0.5.dp)
-                                                .background(Color.White.copy(alpha = 0.15f))
-                                        )
-
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .appActionClickable {
-                                                    isLivePhotoEnabled = true
-                                                    isLivePhotoPlaying = true
-                                                    livePhotoPlayer?.seekTo(0)
-                                                    livePhotoPlayer?.play()
-                                                    showLivePhotoMenu = false
-                                                }
-                                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            AppIcon(
-                                                imageVector = rememberAppRefreshIcon(),
-                                                contentDescription = null,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(10.dp))
-                                            AppText(
-                                                text = "重新播放",
-                                                color = Color.White,
-                                                fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                                            )
-                                        }
+                                .appActionClickable { showLivePhotoMenu = !showLivePhotoMenu }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LivePhotoIcon(
+                                enabled = isLivePhotoEnabled,
+                                tint = Color.White.copy(alpha = if (isLivePhotoEnabled) 1f else 0.8f),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            AppText(
+                                text = if (isLivePhotoEnabled) "实况" else "实况已关",
+                                color = Color.White,
+                                fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            AppIcon(
+                                imageVector = if (showLivePhotoMenu) rememberAppChevronUpIcon() else rememberAppChevronDownIcon(),
+                                contentDescription = "实况菜单",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        AppDropdownMenu(
+                            expanded = showLivePhotoMenu,
+                            onDismissRequest = { showLivePhotoMenu = false },
+                            glassSource = livePhotoMenuSource,
+                        ) {
+                            AppDropdownMenuItem(
+                                text = {
+                                    AppText(
+                                        text = if (isLivePhotoEnabled) "关闭实况" else "开启实况",
+                                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                                    )
+                                },
+                                leadingIcon = {
+                                    LivePhotoIcon(
+                                        enabled = !isLivePhotoEnabled,
+                                        tint = AppContentColors.primaryText(),
+                                    )
+                                },
+                                onClick = {
+                                    isLivePhotoEnabled = !isLivePhotoEnabled
+                                    if (isLivePhotoEnabled) {
+                                        isLivePhotoPlaying = true
                                     }
-                                }
-                            }
+                                    showLivePhotoMenu = false
+                                },
+                            )
+                            AppDropdownMenuItem(
+                                text = { AppText(text = "重新播放") },
+                                leadingIcon = {
+                                    AppIcon(
+                                        imageVector = rememberAppRefreshIcon(),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
+                                onClick = {
+                                    isLivePhotoEnabled = true
+                                    isLivePhotoPlaying = true
+                                    livePhotoPlayer?.seekTo(0)
+                                    livePhotoPlayer?.play()
+                                    showLivePhotoMenu = false
+                                },
+                            )
                         }
                     }
                 }
@@ -2288,91 +2295,134 @@ private fun ImagePreviewOverlayContent(
             }
     }
 
-    if (showOrdinaryImageActions) {
-        AppAlertDialog(
-            onDismissRequest = { showOrdinaryImageActions = false },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    ImagePreviewActionButton(
-                        label = "查看原图",
-                        onClick = {
-                            showOrdinaryImageActions = false
-                            originalQualityPages = originalQualityPages + pagerState.currentPage
-                        }
-                    )
-                    ImagePreviewActionButton(
-                        label = "分享",
-                        onClick = {
-                            showOrdinaryImageActions = false
-                            requestShareCurrentImage(currentImageUrl)
-                        }
-                    )
-                    ImagePreviewActionButton(
-                        label = "复制链接",
-                        onClick = {
-                            showOrdinaryImageActions = false
-                            val clipboard = context.getSystemService(ClipboardManager::class.java)
-                            clipboard?.setPrimaryClip(ClipData.newPlainText("图片链接", currentImageUrl))
-                        }
-                    )
-                    ImagePreviewActionButton(
-                        label = "保存图片",
-                        onClick = {
-                            showOrdinaryImageActions = false
-                            requestSaveCurrentImage(currentImageUrl)
-                        }
-                    )
-                    if (!currentLiveVideoUrl.isNullOrBlank()) {
-                        ImagePreviewActionButton(
-                            label = "保存实况照片 (Motion Photo)",
-                            onClick = {
-                                showOrdinaryImageActions = false
-                                requestSaveMotionPhoto(currentImageUrl, currentLiveVideoUrl)
-                            }
-                        )
-                        ImagePreviewActionButton(
-                            label = "保存实况视频 (MP4)",
-                            onClick = {
-                                showOrdinaryImageActions = false
-                                requestSaveLivePhotoVideo(currentLiveVideoUrl)
-                            }
-                        )
-                    }
-                    if (images.size > 1) {
-                        ImagePreviewActionButton(
-                            label = "保存全部图片",
-                            onClick = {
-                                showOrdinaryImageActions = false
-                                requestSaveAllImages()
-                            }
-                        )
-                    }
-                }
-            },
-            confirmButton = {}
-        )
+    ImagePreviewActionSheet(
+        visible = showOrdinaryImageActions,
+        hasLivePhoto = !currentLiveVideoUrl.isNullOrBlank(),
+        hasMultipleImages = images.size > 1,
+        onDismiss = { showOrdinaryImageActions = false },
+        onViewOriginal = {
+            showOrdinaryImageActions = false
+            originalQualityPages = originalQualityPages + pagerState.currentPage
+        },
+        onShare = {
+            showOrdinaryImageActions = false
+            requestShareCurrentImage(currentImageUrl)
+        },
+        onCopyLink = {
+            showOrdinaryImageActions = false
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(ClipData.newPlainText("图片链接", currentImageUrl))
+        },
+        onSaveImage = {
+            showOrdinaryImageActions = false
+            requestSaveCurrentImage(currentImageUrl)
+        },
+        onSaveMotionPhoto = {
+            showOrdinaryImageActions = false
+            currentLiveVideoUrl?.let { requestSaveMotionPhoto(currentImageUrl, it) }
+        },
+        onSaveLiveVideo = {
+            showOrdinaryImageActions = false
+            currentLiveVideoUrl?.let { requestSaveLivePhotoVideo(it) }
+        },
+        onSaveAllImages = {
+            showOrdinaryImageActions = false
+            requestSaveAllImages()
+        },
+    )
+}
+
+private data class ImagePreviewSheetActionItem(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+)
+
+/** 长按图片后的操作菜单：走统一 AppModalBottomSheet，玻璃背景与回弹动画由弹层自身提供。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ImagePreviewActionSheet(
+    visible: Boolean,
+    hasLivePhoto: Boolean,
+    hasMultipleImages: Boolean,
+    onDismiss: () -> Unit,
+    onViewOriginal: () -> Unit,
+    onShare: () -> Unit,
+    onCopyLink: () -> Unit,
+    onSaveImage: () -> Unit,
+    onSaveMotionPhoto: () -> Unit,
+    onSaveLiveVideo: () -> Unit,
+    onSaveAllImages: () -> Unit,
+) {
+    val qualityIcon = rememberAppQualityIcon()
+    val shareIcon = rememberAppShareIcon()
+    val linkIcon = rememberAppLinkIcon()
+    val downloadIcon = rememberAppDownloadIcon()
+    val photoIcon = rememberAppPhotoIcon()
+    val playIcon = rememberAppPlayIcon()
+    val collectionIcon = rememberAppCollectionIcon()
+
+    val items = buildList<ImagePreviewSheetActionItem> {
+        add(ImagePreviewSheetActionItem("查看原图", qualityIcon, onViewOriginal))
+        add(ImagePreviewSheetActionItem("分享", shareIcon, onShare))
+        add(ImagePreviewSheetActionItem("复制链接", linkIcon, onCopyLink))
+        add(ImagePreviewSheetActionItem("保存图片", downloadIcon, onSaveImage))
+        if (hasLivePhoto) {
+            add(ImagePreviewSheetActionItem("保存实况照片 (Motion Photo)", photoIcon, onSaveMotionPhoto))
+            add(ImagePreviewSheetActionItem("保存实况视频 (MP4)", playIcon, onSaveLiveVideo))
+        }
+        if (hasMultipleImages) {
+            add(ImagePreviewSheetActionItem("保存全部图片", collectionIcon, onSaveAllImages))
+        }
+    }
+
+    AppModalBottomSheet(
+        visible = visible,
+        onDismissRequest = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = AppSpacingTokens.Small),
+        ) {
+            items.forEach { item ->
+                ImagePreviewActionSheetRow(
+                    label = item.label,
+                    icon = item.icon,
+                    onClick = item.onClick,
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ImagePreviewActionButton(
+private fun ImagePreviewActionSheetRow(
     label: String,
-    onClick: () -> Unit
+    icon: ImageVector,
+    onClick: () -> Unit,
 ) {
-    AppTextButton(
-        onClick = onClick,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = AppChromeSizeTokens.MinimumTouchTarget),
-        contentPadding = PaddingValues(horizontal = AppSpacingTokens.Medium),
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = AppContentColors.primaryText()
-        )
+            .heightIn(min = AppChromeSizeTokens.MinimumTouchTarget)
+            .appActionClickable(onClick = onClick)
+            .padding(horizontal = AppSpacingTokens.Large, vertical = AppSpacingTokens.Medium),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        AppIcon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AppContentColors.primaryText().copy(alpha = 0.86f),
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(AppSpacingTokens.Medium))
         AppText(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth()
+            color = AppContentColors.primaryText(),
+            modifier = Modifier.weight(1f),
         )
     }
 }
