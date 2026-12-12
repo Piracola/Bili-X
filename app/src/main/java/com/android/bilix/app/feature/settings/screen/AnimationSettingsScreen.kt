@@ -390,7 +390,6 @@ fun AnimationSettingsContent(
                                 },
                                 checked = state.progressiveTopBlurEnabled,
                                 onCheckedChange = { viewModel.toggleProgressiveTopBlur(it) },
-                                enabled = progressiveBlurApplicable,
                                 titleTrailingContent = {
                                     ProgressiveBlurComparisonPreviewEntry()
                                 },
@@ -424,7 +423,7 @@ fun AnimationSettingsContent(
                                     ),
                                 ),
                                 selectedValue = progressiveBlurRenderer,
-                                enabled = progressiveBlurApplicable && state.progressiveTopBlurEnabled,
+                                enabled = state.progressiveTopBlurEnabled,
                                 onSelectionChange = { renderer ->
                                     scope.launch {
                                         com.android.bilix.app.core.store.home.LiquidGlassSettingsStore
@@ -446,7 +445,6 @@ fun AnimationSettingsContent(
                                 },
                                 checked = state.progressiveTopFadeEnabled,
                                 onCheckedChange = { viewModel.toggleProgressiveTopFade(it) },
-                                enabled = progressiveBlurApplicable,
                                 iconTint = AppContentColors.secondaryText()
                             )
                         }
@@ -490,7 +488,7 @@ fun AnimationSettingsContent(
                         }
 
                         // 模糊强度（仅在任意模糊开启时显示）
-                        if (state.chromeMaterial.blurEnabled || state.progressiveTopBlurEnabled) {
+                        if (state.chromeMaterial.blurEnabled) {
                             AppPreferenceDivider()
                             SettingsItemAnchor("animation.blur_intensity") {
                                 BlurIntensitySelector(
