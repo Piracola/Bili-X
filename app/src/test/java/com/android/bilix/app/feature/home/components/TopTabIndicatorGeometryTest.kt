@@ -355,8 +355,8 @@ class TopTabIndicatorGeometryTest {
             )
             val labelBottom = rowHeight / 2f + labelHeight / 2f
             assertTrue(
-                top >= labelBottom - 0.01f,
                 "underline overlaps the label at font scale $fontScale",
+                top >= labelBottom - 0.01f,
             )
         }
     }
