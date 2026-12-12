@@ -2080,14 +2080,17 @@ private fun LiveRoomScreen(
 
     if (showBlockDialog) {
         val shieldInfo by viewModel.shieldInfo.collectAsStateWithLifecycle()
+        val updatingRules by viewModel.isUpdatingShieldRules.collectAsStateWithLifecycle()
         LiveDmBlockSheet(
             shieldInfo = shieldInfo,
             isLoggedIn = com.android.bilix.app.core.store.TokenManager.midCache != null,
+            isUpdatingRules = updatingRules,
             onAddKeyword = { keyword -> viewModel.addShieldKeyword(keyword) },
             onAddUser = viewModel::shieldUser,
             onDeleteKeyword = { keyword -> viewModel.deleteShieldKeyword(keyword) },
             onUnblockUser = { user -> viewModel.unshieldUser(user.uid) },
-            onSetRule = { type, level -> viewModel.setSilentRule(type, level) },
+            onSetRule = viewModel::setSilentRule,
+            onSetGlobalEnabled = viewModel::setGlobalShieldEnabled,
             onDismiss = { showBlockDialog = false }
         )
     }

@@ -1244,4 +1244,6 @@
     <string name="watchlater_bangumi_widget_loading">Loading list…</string>
     <string name="playback_http3_notice">HTTP/3 is active</string>
     <string name="about_honeycomb_show_developer_details">Show developer details</string>
+    <string name="w12_live_block_rules_partial">Some blocking rules were updated: %1$s</string>
+    <string name="w12_live_block_rules_unconfirmed">Blocking rules submitted. Cloud settings are not confirmed yet.</string>
 </resources>
