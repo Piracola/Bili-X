@@ -2021,7 +2021,7 @@ animation.app_navigation_settings.miuix_transition_blur_enabled, animation.app_n
     "navigation": {
       "bottom_bar_order": "HOME,DYNAMIC,HISTORY,LISTEN_VIDEO,PROFILE",
       "bottom_bar_visible_tabs": "HOME,DYNAMIC,HISTORY,LISTEN_VIDEO,PROFILE",
-      "home_header_collapse_mode": 3,
+      "home_header_collapse_mode": 2,
       "header_collapse_enabled": false
     }
   },

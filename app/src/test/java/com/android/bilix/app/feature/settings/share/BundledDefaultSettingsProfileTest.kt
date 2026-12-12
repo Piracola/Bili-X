@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.settings.share
 
+import com.android.bilix.app.core.store.HomeHeaderCollapseMode
 import com.android.bilix.app.core.store.SettingsManager
 import java.io.File
 import kotlinx.serialization.json.Json
@@ -25,5 +26,16 @@ class BundledDefaultSettingsProfileTest {
             definitions = SettingsManager.getShareableSettingsEntryDefinitions(),
         )
         assertTrue(preview.skippedKeys.isEmpty(), "Unrecognized defaults: ${preview.skippedKeys}")
+    }
+
+    @Test
+    fun bundledProfileUsesARegisteredHomeHeaderCollapseMode() {
+        val raw = readProfile().sections.navigation["home_header_collapse_mode"]
+        val value = (raw as? JsonPrimitive)?.int
+        assertEquals(
+            HomeHeaderCollapseMode.BOTH.value,
+            value,
+            "首装默认档案必须写入已登记的收起模式值，否则该模式会被当成未登记值回落",
+        )
     }
 }

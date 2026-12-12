@@ -189,12 +189,13 @@ internal fun resolveTopTabIndicatorShape(
  * relative to the center of the tab row container.
  *
  * Tab content (icons and text) is vertically centered inside the container.
- * - Text-only tabs: Text line-height is ~20sp centered, meaning the text bottom
- *   is ~10dp below the container center. An offset of +14dp places the underline directly below the text.
  * - Icon-and-text tabs: Total height is ~42dp centered, placing the text bottom ~21dp below center.
  *   An offset of +26dp places the underline directly below the text.
  * - Icon-only tabs: Icon is ~18-24dp centered, placing the icon bottom ~9-12dp below center.
  *   An offset of +13dp places the underline directly below the icon.
+ * - Text-only tabs: no longer use a row-center offset, because the row grows with the system font
+ *   and a fixed offset would push the underline into the glyphs. The underline follows the text
+ *   bottom instead, see [resolveMd3TopTabTextUnderlineTopPx].
  */
 internal fun resolveMd3TopTabUnderlineCenterOffsetDp(
     showIcon: Boolean,
@@ -203,9 +204,26 @@ internal fun resolveMd3TopTabUnderlineCenterOffsetDp(
     return when {
         showIcon && showText -> 26f
         showIcon -> 13f
-        // 纯文字档：行高收到 30dp、文字放大到 16sp 后，横条贴着行底仍留 2dp 呼吸。
-        else -> 13f
+        else -> 0f
     }
+}
+
+/**
+ * Vertical position of the underline for a text-only tab row.
+ *
+ * The row is as tall as the label line box plus its padding, so a fixed row-center offset
+ * drifts into the glyphs as the system font grows. Anchoring the underline under the label
+ * bottom keeps a constant breathing gap, and clamps to the row bottom when the row is too
+ * short to hold both the label and the underline.
+ */
+internal fun resolveMd3TopTabTextUnderlineTopPx(
+    rowHeightPx: Float,
+    labelHeightPx: Float,
+    indicatorHeightPx: Float,
+    gapPx: Float,
+): Float {
+    val preferredTop = rowHeightPx / 2f + labelHeightPx / 2f + gapPx
+    return preferredTop.coerceAtMost(rowHeightPx - indicatorHeightPx).coerceAtLeast(0f)
 }
 
 internal fun resolveTopTabDockIndicatorWidthDp(
@@ -2416,6 +2434,12 @@ private fun BoxScope.LightweightTopTabSelectionBar(
     val iconOnlyIndicator = showIcon && !showText
     // Keep both geometry and animation reads inside draw; label layout is stationary.
     val centerOffset = resolveMd3TopTabUnderlineCenterOffsetDp(showIcon = showIcon, showText = showText).dp
+    val textOnlyUnderlineLabelHeightPx = with(density) {
+        // 纯文字档的标签模式是 2（无图标只有文字）；行盒高按系统字号缩放后换算成像素。
+        val labelHeightDp = resolveHomeTopTabLabelLineHeightSp(2, MaterialTheme.typography) * density.fontScale
+        labelHeightDp.dp.toPx()
+    }
+    val textOnlyUnderlineGapPx = with(density) { AppSpacingTokens.Micro.toPx() }
     Box(
         modifier = Modifier.fillMaxSize().drawBehind {
             val contentWidth = if (iconOnlyIndicator) {
@@ -2457,6 +2481,13 @@ private fun BoxScope.LightweightTopTabSelectionBar(
                     rowHeightPx = size.height,
                     contentHeightPx = contentHeight.toPx(),
                     indicatorHeightPx = height,
+                )
+            } else if (showText && !showIcon) {
+                resolveMd3TopTabTextUnderlineTopPx(
+                    rowHeightPx = size.height,
+                    labelHeightPx = textOnlyUnderlineLabelHeightPx,
+                    indicatorHeightPx = height,
+                    gapPx = textOnlyUnderlineGapPx,
                 )
             } else {
                 size.height / 2f + centerOffset.toPx() - height / 2f

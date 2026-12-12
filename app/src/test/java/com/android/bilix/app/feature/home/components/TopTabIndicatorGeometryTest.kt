@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TopTabIndicatorGeometryTest {
@@ -311,11 +312,6 @@ class TopTabIndicatorGeometryTest {
     @Test
     fun `md3 top tab underline centers directly below label content`() {
         assertEquals(
-            14f,
-            resolveMd3TopTabUnderlineCenterOffsetDp(showIcon = false, showText = true),
-            0.01f
-        )
-        assertEquals(
             26f,
             resolveMd3TopTabUnderlineCenterOffsetDp(showIcon = true, showText = true),
             0.01f
@@ -325,5 +321,45 @@ class TopTabIndicatorGeometryTest {
             resolveMd3TopTabUnderlineCenterOffsetDp(showIcon = true, showText = false),
             0.01f
         )
+        // 纯文字档不再用行中心偏移，横条改按文字底边定位。
+        assertEquals(
+            0f,
+            resolveMd3TopTabUnderlineCenterOffsetDp(showIcon = false, showText = true),
+            0.01f
+        )
+    }
+
+    @Test
+    fun `text only top tab underline follows the label bottom`() {
+        // 30dp 行高、22dp 文字行盒：文字底落在 26dp，横条贴行底从 26dp 起。
+        assertEquals(
+            26f,
+            resolveMd3TopTabTextUnderlineTopPx(
+                rowHeightPx = 30f,
+                labelHeightPx = 22f,
+                indicatorHeightPx = 4f,
+                gapPx = 2f,
+            ),
+            0.01f,
+        )
+    }
+
+    @Test
+    fun `text only top tab underline never covers the label at a large font scale`() {
+        listOf(1f, 1.3f, 1.5f, 2f).forEach { fontScale ->
+            val labelHeight = 22f * fontScale
+            val rowHeight = labelHeight + 8f
+            val top = resolveMd3TopTabTextUnderlineTopPx(
+                rowHeightPx = rowHeight,
+                labelHeightPx = labelHeight,
+                indicatorHeightPx = 4f,
+                gapPx = 2f,
+            )
+            val labelBottom = rowHeight / 2f + labelHeight / 2f
+            assertTrue(
+                top >= labelBottom - 0.01f,
+                "underline overlaps the label at font scale $fontScale",
+            )
+        }
     }
 }
