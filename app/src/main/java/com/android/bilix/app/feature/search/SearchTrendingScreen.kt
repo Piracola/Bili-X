@@ -39,7 +39,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,9 +60,6 @@ fun SearchTrendingScreen(
     viewModel: SearchTrendingViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val keywordKeys = remember(state.items) {
-        com.android.bilix.app.feature.list.resolveCommonListRenderKeys(state.items.map { it.keyword })
-    }
     val pullRefreshState = rememberPullToRefreshState()
 
     AppScaffold(
@@ -129,6 +125,8 @@ fun SearchTrendingScreen(
                     modifier = Modifier.fillMaxSize().responsiveContentWidth(),
                     contentPadding = PaddingValues(top = paddingValues.calculateTopPadding(), bottom = paddingValues.calculateBottomPadding() + 24.dp)
                 ) {
+                    // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                    val keywordKeys = com.android.bilix.app.feature.list.resolveCommonListRenderKeys(state.items.map { it.keyword })
                     item(key = "trending_header", contentType = "trending_header") {
                         SearchTrendingHero()
                     }

@@ -476,21 +476,6 @@ internal fun SearchResultPageContent(
                     )
                     .then(if (searchHazeEnabled) Modifier.hazeSourceCompat(state = hazeState) else Modifier)
             val showFullCardContent = com.android.bilix.app.core.ui.LocalFullVideoCardContentVisible.current
-            val searchVideoKeys = remember(pageResultState.searchResults, targetSearchType) {
-                pageResultState.searchResults.mapIndexed { index, video ->
-                    resolveSearchResultLazyItemKey(targetSearchType, index, video.bvid, video.id)
-                }
-            }
-            val alignedSearchRows = remember(showFullCardContent, searchVideoKeys, effectiveSearchGridColumns) {
-                if (showFullCardContent || effectiveSearchGridColumns == 1) emptyList() else {
-                    com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(
-                        searchVideoKeys.size, effectiveSearchGridColumns,
-                    ).map { row ->
-                        val rowKey = row.joinToString(prefix = "search_video_row_", separator = "_") { searchVideoKeys[it] }
-                        rowKey to row
-                    }
-                }
-            }
             LazyVerticalStaggeredGrid(
                 columns = StaggeredGridCells.Fixed(effectiveSearchGridColumns),
                 state = activePageGridState,
@@ -499,6 +484,18 @@ internal fun SearchResultPageContent(
                 verticalItemSpacing = searchGridCardLayout.verticalItemSpacingDp.dp,
                 modifier = videoGridModifier
     ) {
+            // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+            val searchVideoKeys = pageResultState.searchResults.mapIndexed { index, video ->
+                resolveSearchResultLazyItemKey(targetSearchType, index, video.bvid, video.id)
+            }
+            val alignedSearchRows = if (showFullCardContent || effectiveSearchGridColumns == 1) emptyList() else {
+                com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(
+                    searchVideoKeys.size, effectiveSearchGridColumns,
+                ).map { row ->
+                    val rowKey = row.joinToString(prefix = "search_video_row_", separator = "_") { searchVideoKeys[it] }
+                    rowKey to row
+                }
+            }
             if (targetSearchType == SearchType.ALL) {
                 pageResultState.matchResults.firstOrNull()?.let { featuredMatch ->
                     item(key = "all_match_${featuredMatch.id}", contentType = "search_match", span = StaggeredGridItemSpan.FullLine) {

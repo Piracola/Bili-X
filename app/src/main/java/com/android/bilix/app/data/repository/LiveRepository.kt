@@ -1418,7 +1418,7 @@ object LiveRepository {
     suspend fun setLiveSilentRule(
         type: String,
         level: Int
-    ): Result<Boolean> = withContext(Dispatchers.IO) {
+    ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val csrf = com.android.bilix.app.core.store.TokenManager.csrfCache ?: ""
             if (csrf.isBlank()) return@withContext Result.failure(Exception("请先登录"))
@@ -1428,7 +1428,8 @@ object LiveRepository {
                 csrf = csrf,
                 csrfToken = csrf
             )
-            if (resp.code == 0) Result.success(true) else Result.failure(Exception(resp.message.ifBlank { "屏蔽规则设置失败" }))
+            if (resp.int("code", default = -1) == 0) Result.success(Unit)
+            else Result.failure(Exception(resp.string("message").ifBlank { "屏蔽规则设置失败" }))
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Result.failure(e)

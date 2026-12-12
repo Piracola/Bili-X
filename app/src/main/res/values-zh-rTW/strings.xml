@@ -242,4 +242,8 @@
     <string name="ai_reply_filter_open_thread">疑似 AI 掛機回覆 · 查看對話</string>
     <string name="playback_http3_notice">HTTP/3 已生效</string>
     <string name="settings_download_folder_permission_failed">無法儲存匯出資料夾的授權，請選擇可寫入的資料夾</string>
+    <string name="w12_live_block_rules_updated">封鎖規則已更新</string>
+    <string name="w12_live_block_rules_failed">封鎖規則設定失敗</string>
+    <string name="w12_live_block_rules_partial">部分封鎖規則已更新：%1$s</string>
+    <string name="w12_live_block_rules_unconfirmed">封鎖規則已送出，尚未確認雲端狀態</string>
 </resources>

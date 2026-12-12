@@ -775,7 +775,6 @@ fun DownloadListScreen(
             val columns = resolveVideoListColumns(listLayout.singleColumn, maxWidth.value)
             val alignRows = columns > 1 && !com.android.bilix.app.core.ui.LocalFullVideoCardContentVisible.current
             val playbackMotionGroup = rememberNavigationControlMotionGroup()
-            val entryKeys = remember(displayEntries) { displayEntries.map { it.key } }
             val allVisibleSelected = visibleCompletedTaskIds.isNotEmpty() &&
                 visibleCompletedTaskIds.all { it in selectedCompletedIds }
             val resumeTask = recentResumeTask?.takeIf { it.id in completedTaskIds }
@@ -794,6 +793,8 @@ fun DownloadListScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                val entryKeys = displayEntries.map { it.key }
                 if (selectionMode) {
                     item(
                         key = "batch_management",

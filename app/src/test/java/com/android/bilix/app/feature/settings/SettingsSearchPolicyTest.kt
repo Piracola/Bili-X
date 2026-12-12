@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.settings
 
+import com.android.bilix.app.core.util.PinyinUtils
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -553,6 +554,45 @@ class SettingsSearchPolicyTest {
                 "Expected '$query' to match playback.completion_keepsake_prompt_enabled, got $results",
             )
         }
+    }
+
+    @Test
+    fun warmCatalog_keepsSearchResultsIdentical() {
+        val queries = listOf("缓存", "外观", "waiguan", "底栏", "md3")
+        val beforeWarmup = queries.map { resolveSettingsSearchResults(it, Int.MAX_VALUE) }
+
+        warmSettingsSearchCatalog()
+
+        val afterWarmup = queries.map { resolveSettingsSearchResults(it, Int.MAX_VALUE) }
+        assertEquals(beforeWarmup, afterWarmup)
+    }
+
+    @Test
+    fun warmCatalog_developerEntriesFollowDeveloperModeFlag() {
+        warmSettingsSearchCatalog(includeDeveloperSettings = true)
+        val withDeveloper = resolveSettingsSearchResults(
+            query = "折叠屏动效诊断",
+            maxResults = Int.MAX_VALUE,
+            includeDeveloperSettings = true,
+        )
+
+        warmSettingsSearchCatalog(includeDeveloperSettings = false)
+        val withoutDeveloper = resolveSettingsSearchResults(
+            query = "折叠屏动效诊断",
+            maxResults = Int.MAX_VALUE,
+            includeDeveloperSettings = false,
+        )
+
+        assertTrue(withDeveloper.any { it.settingId == "diagnostics.foldable_unfold_diagnostics" })
+        assertTrue(withoutDeveloper.none { it.settingId == "diagnostics.foldable_unfold_diagnostics" })
+    }
+
+    @Test
+    fun pinyinIndex_exposesFullPinyinAndInitials() {
+        val (full, initials) = PinyinUtils.pinyinIndex("外观")
+
+        assertEquals("waiguan", full)
+        assertEquals("wg", initials)
     }
 
 }

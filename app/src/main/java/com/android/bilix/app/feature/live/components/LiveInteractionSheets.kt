@@ -72,6 +72,7 @@ import com.android.bilix.app.data.repository.LiveEmoticonPackage
 import com.android.bilix.app.data.repository.LiveReportReason
 import com.android.bilix.app.data.repository.LiveShieldInfo
 import com.android.bilix.app.data.repository.LiveShieldUser
+import com.android.bilix.app.feature.live.LiveShieldRule
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.AppSurfaceTokens
@@ -220,14 +221,16 @@ private fun LiveEmoticonGridCell(
 }
 
 @Composable
-fun LiveDmBlockSheet(
+internal fun LiveDmBlockSheet(
     shieldInfo: LiveShieldInfo?,
     isLoggedIn: Boolean,
+    isUpdatingRules: Boolean,
     onAddKeyword: (String) -> Unit,
     onAddUser: (Long) -> Unit,
     onDeleteKeyword: (String) -> Unit,
     onUnblockUser: (LiveShieldUser) -> Unit,
-    onSetRule: (String, Int) -> Unit,
+    onSetRule: (LiveShieldRule, Int) -> Unit,
+    onSetGlobalEnabled: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var showAdd by remember { mutableStateOf(false) }
@@ -259,7 +262,7 @@ fun LiveDmBlockSheet(
                     val rules: @Composable () -> Unit = {
                         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp)) {
                             if (!isLoggedIn) AppText("登录后可同步屏蔽设置", color = AppContentColors.secondaryText())
-                            LiveRuleSection(shieldInfo, isLoggedIn, onSetRule)
+                            LiveRuleSection(shieldInfo, isLoggedIn && !isUpdatingRules, onSetRule, onSetGlobalEnabled)
                         }
                     }
                     val lists: @Composable () -> Unit = {
@@ -342,7 +345,8 @@ fun LiveDmBlockSheet(
 private fun LiveRuleSection(
     shieldInfo: LiveShieldInfo?,
     enabled: Boolean,
-    onSetRule: (String, Int) -> Unit
+    onSetRule: (LiveShieldRule, Int) -> Unit,
+    onSetGlobalEnabled: (Boolean) -> Unit,
 ) {
     var level by remember(shieldInfo?.level) { androidx.compose.runtime.mutableFloatStateOf((shieldInfo?.level ?: 0).toFloat()) }
     val active = (shieldInfo?.level ?: 0) > 0 || (shieldInfo?.rank ?: 0) > 0 || (shieldInfo?.verify ?: 0) > 0
@@ -353,10 +357,7 @@ private fun LiveRuleSection(
             com.android.bilix.app.core.ui.components.AppSwitch(
                 checked = active,
                 enabled = enabled,
-                onCheckedChange = { on ->
-                    if (on) { onSetRule("rank", 1); onSetRule("verify", 1) }
-                    else { onSetRule("level", 0); onSetRule("rank", 0); onSetRule("verify", 0) }
-                },
+                onCheckedChange = onSetGlobalEnabled,
             )
         }
         AppText("用户等级：${level.toInt()} 以下")
@@ -366,20 +367,20 @@ private fun LiveRuleSection(
             valueRange = 0f..60f,
             steps = 59,
             enabled = enabled,
-            onValueChangeFinished = { if (level.toInt() != shieldInfo?.level) onSetRule("level", level.toInt()) },
+            onValueChangeFinished = { if (level.toInt() != shieldInfo?.level) onSetRule(LiveShieldRule.LEVEL, level.toInt()) },
             modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppSpacingTokens.Small)) {
             AppFilterChip(
                 selected = (shieldInfo?.rank ?: 0) > 0,
                 enabled = enabled,
-                onClick = { onSetRule("rank", if ((shieldInfo?.rank ?: 0) > 0) 0 else 1) },
+                onClick = { onSetRule(LiveShieldRule.RANK, if ((shieldInfo?.rank ?: 0) > 0) 0 else 1) },
                 label = { AppText("非正式会员") },
             )
             AppFilterChip(
                 selected = (shieldInfo?.verify ?: 0) > 0,
                 enabled = enabled,
-                onClick = { onSetRule("verify", if ((shieldInfo?.verify ?: 0) > 0) 0 else 1) },
+                onClick = { onSetRule(LiveShieldRule.VERIFY, if ((shieldInfo?.verify ?: 0) > 0) 0 else 1) },
                 label = { AppText("未绑定手机用户") },
             )
         }

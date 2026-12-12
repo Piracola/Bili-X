@@ -1246,4 +1246,8 @@
     <string name="watchlater_bangumi_widget_loading">正在读取列表…</string>
     <string name="playback_http3_notice">HTTP/3 已生效</string>
     <string name="about_honeycomb_show_developer_details">显示开发者资料</string>
+    <string name="w12_live_block_rules_updated">屏蔽规则已更新</string>
+    <string name="w12_live_block_rules_failed">屏蔽规则设置失败</string>
+    <string name="w12_live_block_rules_partial">部分屏蔽规则已更新：%1$s</string>
+    <string name="w12_live_block_rules_unconfirmed">屏蔽规则已提交，暂未确认云端状态</string>
 </resources>

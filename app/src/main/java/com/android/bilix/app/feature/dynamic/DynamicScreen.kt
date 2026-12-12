@@ -1851,6 +1851,8 @@ internal fun DynamicList(
         verticalItemSpacing = resolveDynamicTimelineVerticalSpacing(),
         modifier = Modifier.fillMaxSize()
     ) {
+        // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+        val dynamicGridKeys = filteredItems.map { "dynamic_${dynamicFeedItemKey(it)}" }
         if (isSelectedUserTabActive) {
             item(
                 key = "dynamic_selected_user_header",
