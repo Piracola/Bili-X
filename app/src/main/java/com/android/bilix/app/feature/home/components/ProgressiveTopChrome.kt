@@ -219,6 +219,11 @@ internal fun BiliPaiImmersiveTopBar(
     extendBelowBounds: Boolean = false,
     progressiveCompositeEnabled: Boolean = true,
     iconSurfaceColor: Color = Color.Transparent,
+    /**
+     * 是否在整条顶栏上画衬底。标题自带玻璃胶囊时关掉：
+     * 否则胶囊下面又会垫回一整块矩形磨砂底。
+     */
+    drawSurface: Boolean = true,
     content: @androidx.compose.runtime.Composable () -> Unit,
 ) {
     val lowBlurBudget = isLowBlurBudgetForced()
@@ -252,13 +257,19 @@ internal fun BiliPaiImmersiveTopBar(
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
             .then(
-                if (slabBlurAvailable) {
+                if (drawSurface && slabBlurAvailable) {
                     Modifier.biliPaiTopChromeBlur(requireNotNull(backdrop))
                 } else {
                     Modifier
                 }
             )
-            .background(resolveTopChromeSlabSurfaceColor(surfaceColor, slabBlurAvailable))
+            .then(
+                if (drawSurface) {
+                    Modifier.background(resolveTopChromeSlabSurfaceColor(surfaceColor, slabBlurAvailable))
+                } else {
+                    Modifier
+                }
+            )
             .then(modifier),
     ) {
         // 渐进模糊与壁纸保护共用相同绘制边界：先绘制模糊，再叠加渐隐，不增加第二个测量层。
@@ -291,7 +302,7 @@ internal fun BiliPaiImmersiveTopBar(
         }
         // 衬底始终在位：顶栏内容不再自绘底色。衬底能采样页面内容时图标表面色原样透传
         // （全透明即纯玻璃采样）；衬底退成不透明时按底色合成，图标 dock 与实色顶栏一致。
-        val iconBackground = if (slabBlurAvailable) {
+        val iconBackground = if (slabBlurAvailable || !drawSurface) {
             iconSurfaceColor
         } else {
             iconSurfaceColor.compositeOver(surfaceColor)

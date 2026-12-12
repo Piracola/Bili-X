@@ -155,6 +155,10 @@ internal fun SettingsPageScaffold(
     topBarBlurEnabled: Boolean? = null,
     externalContentHandlesTopPadding: Boolean = false,
     topBarStyle: AppTopBarStyle = AppTopBarStyle.CENTERED,
+    /**
+     * 大标题改用长圆角玻璃胶囊底：标题自己带材质，顶栏不再垫整块矩形磨砂底。
+     */
+    titleInGlassChip: Boolean = false,
     // 显式整页背景可延伸到系统栏；未提供时保留 MD3 / Miuix 原生及玻璃默认底色。
     pageBackgroundModifier: Modifier? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -246,41 +250,59 @@ internal fun SettingsPageScaffold(
                     enabled = progressiveBlurEnabled,
                     // 衬底底色始终取页面容器色：显式整页背景与壁纸页也垫同一套磨砂，正文不再从顶栏透出。
                     surfaceColor = pageContainerColor,
+                    // 标题自带玻璃胶囊时不再画整条顶栏衬底，否则胶囊下面又垫回矩形磨砂底。
+                    drawSurface = !titleInGlassChip,
                 ) {
-                    AppTopBar(
-                        title = title,
-                        // 大屏标题和列表共用宽度，模糊与渐隐仍覆盖整个顶栏。
-                        modifier = if (nativeLargeTitle) {
-                            settingsContentWidth
-                        } else headerMaterial,
-                        navigationIcon = {
-                            // 设置页自行提供导航边距；不修改共用顶栏默认值，玻璃与原生路径共用。
-                            Box(modifier = Modifier.padding(start = navigationStartInset)) {
-                                AdaptivePlainTooltipBox(
-                                    text = backContentDescription,
-                                    enabled = true,
-                                ) {
-                                    AppIconButton(onClick = onBack) {
-                                        AppIcon(
-                                            imageVector = rememberSettingsVector(R.drawable.ph_arrow_left_24) { rememberAppBackIcon() },
-                                            contentDescription = backContentDescription,
-                                        )
+                    val topBarContent: @Composable () -> Unit = {
+                        AppTopBar(
+                            title = if (titleInGlassChip) "" else title,
+                            // 大屏标题和列表共用宽度，模糊与渐隐仍覆盖整个顶栏。
+                            modifier = if (nativeLargeTitle) {
+                                settingsContentWidth
+                            } else headerMaterial,
+                            navigationIcon = {
+                                // 设置页自行提供导航边距；不修改共用顶栏默认值，玻璃与原生路径共用。
+                                Box(modifier = Modifier.padding(start = navigationStartInset)) {
+                                    AdaptivePlainTooltipBox(
+                                        text = backContentDescription,
+                                        enabled = true,
+                                    ) {
+                                        AppIconButton(onClick = onBack) {
+                                            AppIcon(
+                                                imageVector = rememberSettingsVector(R.drawable.ph_arrow_left_24) { rememberAppBackIcon() },
+                                                contentDescription = backContentDescription,
+                                            )
+                                        }
                                     }
                                 }
-                            }
-                        },
-                        actions = actions,
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            // 衬底由共用顶栏绘制，顶栏自身不再自绘底色。
-                            containerColor = Color.Transparent,
-                            scrolledContainerColor = Color.Transparent,
-                            titleContentColor = AppContentColors.primaryText(),
-                            navigationIconContentColor = AppContentColors.primaryText(),
-                            actionIconContentColor = AppContentColors.primaryText(),
-                        ),
-                        style = topBarStyle,
-                        collapseBehavior = collapseBehavior,
-                    )
+                            },
+                            actions = actions,
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                // 衬底由共用顶栏绘制，顶栏自身不再自绘底色。
+                                containerColor = Color.Transparent,
+                                scrolledContainerColor = Color.Transparent,
+                                titleContentColor = AppContentColors.primaryText(),
+                                navigationIconContentColor = AppContentColors.primaryText(),
+                                actionIconContentColor = AppContentColors.primaryText(),
+                            ),
+                            style = if (titleInGlassChip) AppTopBarStyle.SMALL else topBarStyle,
+                            collapseBehavior = collapseBehavior,
+                        )
+                    }
+                    if (titleInGlassChip) {
+                        // 大标题固定在顶栏里：滚动时不跟着内容跑，长标题也不会和任何文字叠在一起。
+                        Column {
+                            topBarContent()
+                            SettingsGlassTitleChip(
+                                title = title,
+                                modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 12.dp),
+                                // 磨砂档沿用顶栏那份衬底材质，只是裁成长圆角并贴住标题。
+                                surfaceModifier = headerMaterial,
+                            )
+                        }
+                    } else {
+                        topBarContent()
+                    }
                 }
             },
             containerColor = if (usesTransparentChrome || showsRootMovingWallpaper) Color.Transparent else pageContainerColor,

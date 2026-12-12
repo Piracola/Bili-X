@@ -1241,10 +1241,11 @@ private fun MobileSettingsNavLayout(
             glassSearchHeader = if (pinGlassSearch) {
                 { backdrop -> SettingsHomeSearchEntry(onClick = onSearchOpen, contentBackdrop = backdrop) }
             } else null,
+            // Miuix 非玻璃档的大标题改用长圆角玻璃胶囊：顶栏走小标题，标题自己带材质。
             topBarStyle = when {
                 destination == SettingsNavDestination.Home &&
                     com.android.bilix.app.core.ui.isMiuixNonGlassEnabled() -> {
-                    com.android.bilix.app.core.ui.AppTopBarStyle.LARGE
+                    com.android.bilix.app.core.ui.AppTopBarStyle.SMALL
                 }
                 destination == SettingsNavDestination.Home -> {
                     com.android.bilix.app.core.ui.AppTopBarStyle.SMALL
@@ -1253,6 +1254,8 @@ private fun MobileSettingsNavLayout(
                     com.android.bilix.app.core.ui.AppTopBarStyle.CENTERED
                 }
             },
+            titleInGlassChip = destination == SettingsNavDestination.Home &&
+                com.android.bilix.app.core.ui.isMiuixNonGlassEnabled(),
         ) {
             if (rootEntranceEnabled) {
                 EntranceGroup(startWhen = rootEntranceStartWhen) {
