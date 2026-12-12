@@ -143,4 +143,5 @@ internal fun Modifier.navigationBlurBlend(
             }
         }
     // 内层缓存正文绘制指令；外层动画重录的是它的引用，内容自身失效仍正常更新。
-}.graphicsLayer()
+    }.graphicsLayer()
+}
