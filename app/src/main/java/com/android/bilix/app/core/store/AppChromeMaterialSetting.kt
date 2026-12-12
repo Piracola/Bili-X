@@ -48,9 +48,18 @@ internal fun resolveAppChromeMaterialSetting(
     legacyLiquidGlassEnabled: Boolean,
     legacyHeaderBlurEnabled: Boolean,
     legacyBottomBarBlurEnabled: Boolean,
+    /** 机型是否支持原生液态玻璃；不支持时落到磨砂档，避免硬跑玻璃材质。 */
+    liquidGlassSupported: Boolean = true,
 ): AppChromeMaterialSetting {
-    if (storedValue != null) return AppChromeMaterialSetting.fromValue(storedValue)
-    if (legacyLiquidGlassEnabled) return AppChromeMaterialSetting.LIQUID_GLASS
-    if (legacyHeaderBlurEnabled || legacyBottomBarBlurEnabled) return AppChromeMaterialSetting.BLUR
-    return AppChromeMaterialSetting.SOLID
+    val material = when {
+        storedValue != null -> AppChromeMaterialSetting.fromValue(storedValue)
+        legacyLiquidGlassEnabled -> AppChromeMaterialSetting.LIQUID_GLASS
+        legacyHeaderBlurEnabled || legacyBottomBarBlurEnabled -> AppChromeMaterialSetting.BLUR
+        else -> AppChromeMaterialSetting.SOLID
+    }
+    return if (material == AppChromeMaterialSetting.LIQUID_GLASS && !liquidGlassSupported) {
+        AppChromeMaterialSetting.BLUR
+    } else {
+        material
+    }
 }

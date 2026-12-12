@@ -89,6 +89,31 @@ class AppChromeMaterialSettingTest {
         assertEquals(AppChromeMaterial.SOLID, solid.chromeMaterial)
     }
 
+    /** 机型不支持原生液态玻璃时落到磨砂档：不硬跑玻璃材质，也不改用户存下的档位。 */
+    @Test
+    fun unsupportedDeviceFallsBackToTheBlurTier() {
+        assertEquals(
+            AppChromeMaterialSetting.BLUR,
+            resolveAppChromeMaterialSetting(
+                storedValue = AppChromeMaterialSetting.LIQUID_GLASS.value,
+                legacyLiquidGlassEnabled = false,
+                legacyHeaderBlurEnabled = false,
+                legacyBottomBarBlurEnabled = false,
+                liquidGlassSupported = false,
+            )
+        )
+        assertEquals(
+            AppChromeMaterialSetting.LIQUID_GLASS,
+            resolveAppChromeMaterialSetting(
+                storedValue = AppChromeMaterialSetting.LIQUID_GLASS.value,
+                legacyLiquidGlassEnabled = false,
+                legacyHeaderBlurEnabled = false,
+                legacyBottomBarBlurEnabled = false,
+                liquidGlassSupported = true,
+            )
+        )
+    }
+
     @Test
     fun unknownStoredValueFallsBackToPlainTier() {
         assertEquals(
