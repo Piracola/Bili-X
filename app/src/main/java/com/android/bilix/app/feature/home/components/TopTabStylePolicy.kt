@@ -251,12 +251,14 @@ internal fun resolveHomeTopPresetStyle(
                 ),
                 panel = HomeTopPanelStyle(
                     useUnified = true,
-                    innerPadding = 4.dp,
+                    // 面板上下留白收到 2dp：顶栏整块更紧，分栏行不再浮在空白里。
+                    innerPadding = 2.dp,
                     reservedContentBottomGap = 0.dp
                 ),
                 spacing = HomeTopSpacingStyle(
                     edgeControlGap = 8.dp,
-                    searchToTabs = 2.dp,
+                    // 搜索行与分栏行之间不再留空档。
+                    searchToTabs = 0.dp,
                     tabsToContent = 6.dp,
                     searchCollapseExtra = 5.dp,
                     continuousSlabOverlap = 0.dp

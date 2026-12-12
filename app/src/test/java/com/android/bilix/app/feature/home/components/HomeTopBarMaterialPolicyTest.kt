@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.resolveAppTopChromePolicy
 import com.android.bilix.app.feature.home.resolveEffectiveHomeTopChromeHeight
 import com.android.bilix.app.feature.home.resolveHomeTopPanelInnerPadding
+import com.android.bilix.app.feature.home.resolveHomeTopSearchRowMetrics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -186,5 +187,91 @@ class HomeTopBarMaterialPolicyTest {
 
         // 两侧必须读同一个留白值：衬底与列表预留一旦分叉就会切出台阶。
         assertEquals(44.dp + reserved, layout.blurHeight)
+    }
+
+    /** 顶栏留白收紧后的固定口径：分栏行上下各 2dp，搜索行与分栏行之间不留空档。 */
+    @Test
+    fun `home top panel padding is tightened`() {
+        val preset = resolveHomeTopPresetStyle(resolveAppTopChromePolicy(), labelMode = 2)
+
+        assertEquals(0.dp, preset.searchToTabsSpacing)
+        assertEquals(2.dp, preset.unifiedPanelInnerPadding)
+        assertEquals(
+            2.dp,
+            resolveHomeTopPanelInnerPadding(preset.unifiedPanelInnerPadding, compactPlainHeader = true)
+        )
+    }
+
+    /** 展开态：衬底高度与列表预留必须一致，否则滚动后分栏行切出台阶。 */
+    @Test
+    fun `expanded top chrome height matches the list reservation`() {
+        val preset = resolveHomeTopPresetStyle(resolveAppTopChromePolicy(), labelMode = 2)
+        val inset = resolveHomeTopPanelInnerPadding(preset.unifiedPanelInnerPadding, compactPlainHeader = true)
+        val layout = resolveHomeTopPinnedChromeLayout(
+            statusBarHeight = 44.dp,
+            visibleSearchHeight = 44.dp,
+            tabRowHeight = 30.dp,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+            renderMode = HomeTopChromeRenderMode.BLUR,
+            alwaysReserveBackground = true,
+            panelVerticalInset = inset,
+        )
+        val reserved = resolveEffectiveHomeTopChromeHeight(
+            hideTopTabs = false,
+            useUnifiedPanel = preset.useUnifiedPanel,
+            searchBarHeight = 44.dp,
+            tabRowHeight = 30.dp,
+            unifiedPanelInnerPadding = inset,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+        )
+
+        assertEquals(44.dp + reserved, layout.blurHeight)
+        // 状态栏 + 面板留白 + 搜索行 + 分栏行 + 面板留白。
+        assertEquals(44.dp + 2.dp + 44.dp + 30.dp + 2.dp, layout.blurHeight)
+    }
+
+    /** 收起态：搜索行收起后只剩分栏行与上下留白，占位与材质层同口径。 */
+    @Test
+    fun `collapsed top chrome height keeps the same padding contract`() {
+        val preset = resolveHomeTopPresetStyle(resolveAppTopChromePolicy(), labelMode = 2)
+        val inset = resolveHomeTopPanelInnerPadding(preset.unifiedPanelInnerPadding, compactPlainHeader = true)
+        val layout = resolveHomeTopPinnedChromeLayout(
+            statusBarHeight = 44.dp,
+            visibleSearchHeight = 0.dp,
+            tabRowHeight = 30.dp,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+            renderMode = HomeTopChromeRenderMode.BLUR,
+            alwaysReserveBackground = true,
+            panelVerticalInset = inset,
+        )
+
+        assertEquals(44.dp + 2.dp + 30.dp + 2.dp, layout.blurHeight)
+    }
+
+    /** 搜索移到底栏：顶栏没有搜索行，间距落在分栏行上方，衬底与预留仍同口径。 */
+    @Test
+    fun `search moved to bottom bar keeps the chrome height in sync`() {
+        val preset = resolveHomeTopPresetStyle(resolveAppTopChromePolicy(), labelMode = 2)
+        val inset = resolveHomeTopPanelInnerPadding(preset.unifiedPanelInnerPadding, compactPlainHeader = true)
+        val layout = resolveHomeTopPinnedChromeLayout(
+            statusBarHeight = 44.dp,
+            visibleSearchHeight = 0.dp,
+            tabRowHeight = 30.dp,
+            searchToTabsSpacing = preset.searchToTabsSpacing,
+            renderMode = HomeTopChromeRenderMode.BLUR,
+            alwaysReserveBackground = true,
+            panelVerticalInset = inset,
+            searchRowAbsent = true,
+        )
+        val metrics = resolveHomeTopSearchRowMetrics(
+            configuredHeight = 44.dp,
+            configuredTabsSpacing = preset.searchToTabsSpacing,
+            bottomBarSearchEnabled = true,
+            hideTopTabs = false,
+        )
+
+        assertEquals(0.dp, metrics.height)
+        assertEquals(0.dp, metrics.tabsSpacing)
+        assertEquals(44.dp + 2.dp + 30.dp + 2.dp, layout.blurHeight)
     }
 }

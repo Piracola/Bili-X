@@ -34,7 +34,7 @@ internal fun resolveHomeTopSearchRowMetrics(
         HomeTopSearchRowMetrics(configuredHeight, 0.dp)
     } else {
         // 搜索移到底栏后顶栏没有搜索行，这段间距落在分栏行上方，
-        // 让这一档与默认档一样保留「行与上方 2dp」的观感。
+        // 与默认档共用同一份间距值，不额外加空白。
         HomeTopSearchRowMetrics(0.dp, configuredTabsSpacing)
     }
 }
@@ -140,4 +140,5 @@ internal fun resolveHomeTopTabRowHeightHostingActions(
 internal fun resolveHomeTopEdgeControlBesideTabsVisualSize(): Dp =
     AppSpacingTokens.ExtraLarge + AppSpacingTokens.ExtraSmall
 internal fun resolveHomeTopPanelInnerPadding(configuredPadding: Dp, compactPlainHeader: Boolean): Dp =
-    if (compactPlainHeader) 4.dp else configuredPadding
+    // 紧凑平面顶栏按 2dp 收紧：分栏行上下的可见空白各少一半。
+    if (compactPlainHeader) 2.dp else configuredPadding
