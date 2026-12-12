@@ -36,6 +36,7 @@ internal fun settingItemTitle(settingId: String, context: Context): String = whe
     "animation.card_transition_enabled" -> context.getString(com.android.bilix.app.R.string.animation_title_card_transition)
     CARD_TRANSITION_METHOD_SETTING_ID -> context.getString(R.string.animation_card_transition_method_title)
     SETTINGS_ICON_GLYPHS_SETTING_ID -> context.getString(com.android.bilix.app.R.string.appearance_settings_icon_glyphs_title)
+    APP_CHROME_MATERIAL_SETTING_ID -> context.getString(R.string.appearance_chrome_material_title)
     PROGRESSIVE_BLUR_RENDERER_SETTING_ID -> context.getString(com.android.bilix.app.R.string.animation_progressive_renderer_title)
     GRID_CUSTOMIZATION_SETTING_ID -> context.getString(com.android.bilix.app.R.string.home_settings_grid_customization_title)
     GRID_SHARE_SETTING_ID -> context.getString(com.android.bilix.app.R.string.home_settings_grid_share_title)

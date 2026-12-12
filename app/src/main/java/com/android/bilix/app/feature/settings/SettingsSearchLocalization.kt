@@ -2,6 +2,15 @@ package com.android.bilix.app.feature.settings
 
 import androidx.annotation.StringRes
 import com.android.bilix.app.R
+import com.android.bilix.app.core.store.AppChromeMaterialSetting
+
+/** 统一材质档位的名称：设置搜索结果显示当前档位时用，档位名跟界面文案一起翻译。 */
+@StringRes
+internal fun appChromeMaterialLabelResource(material: AppChromeMaterialSetting): Int = when (material) {
+    AppChromeMaterialSetting.BLUR -> R.string.appearance_chrome_material_blur
+    AppChromeMaterialSetting.LIQUID_GLASS -> R.string.appearance_chrome_material_liquid_glass
+    AppChromeMaterialSetting.SOLID -> R.string.appearance_chrome_material_solid
+}
 
 @StringRes
 internal fun settingsSearchResultTitleResource(settingId: String): Int? = when (settingId) {

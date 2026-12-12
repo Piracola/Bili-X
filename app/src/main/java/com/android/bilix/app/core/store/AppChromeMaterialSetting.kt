@@ -31,14 +31,6 @@ enum class AppChromeMaterialSetting(val value: Int) {
     val liquidGlassEnabled: Boolean
         get() = this == LIQUID_GLASS
 
-    /** 设置搜索里显示的档位名称。 */
-    val label: String
-        get() = when (this) {
-            BLUR -> "磨砂玻璃"
-            LIQUID_GLASS -> "液态玻璃"
-            SOLID -> "无特效节能"
-        }
-
     companion object {
         fun fromValue(value: Int?): AppChromeMaterialSetting =
             entries.firstOrNull { it.value == value } ?: SOLID
