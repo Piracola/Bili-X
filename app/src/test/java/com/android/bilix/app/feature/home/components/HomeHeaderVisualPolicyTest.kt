@@ -501,7 +501,7 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `material tier is the only entry: every switch off stays plain`() {
+    fun `material tier is the only entry and every switch off stays plain`() {
         // 材质档位是顶栏与底栏的唯一决定来源：纯色档就是纯色，渐进模糊不再强拉成磨砂。
         // 渐进模糊不再是入参：函数签名本身保证它覆盖不了档位。
         assertEquals(
