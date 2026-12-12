@@ -190,20 +190,17 @@ internal fun SettingsPageScaffold(
     }
     val isExpandedScreen = LocalWindowSizeClass.current.isExpandedScreen
     val contentMaxWidth = 760.dp
-    val horizontalSafeArea = if (nativeLargeTitle) {
+    // 胶囊标题与原生大标题一样要避开刘海与导航条：两者的内容列宽度一致。
+    val horizontalSafeArea = if (nativeLargeTitle || titleInGlassChip) {
         Modifier.windowInsetsPadding(
             WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)
         )
     } else Modifier
-    // 大标题胶囊不在顶栏的安全区容器里：自己避开刘海与导航条。
-    val titleChipSafeArea = Modifier.windowInsetsPadding(
-        WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)
-    )
     val nativeTitleWidth = if (isExpandedScreen) {
         Modifier.responsiveContentWidth(maxWidth = contentMaxWidth)
     } else Modifier.fillMaxWidth()
     val settingsContentWidth = when {
-        nativeLargeTitle -> horizontalSafeArea.then(nativeTitleWidth)
+        nativeLargeTitle || titleInGlassChip -> horizontalSafeArea.then(nativeTitleWidth)
         isExpandedScreen -> Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
         else -> Modifier.fillMaxWidth()
     }
@@ -261,7 +258,8 @@ internal fun SettingsPageScaffold(
                         AppTopBar(
                             title = if (titleInGlassChip) "" else title,
                             // 大屏标题和列表共用宽度，模糊与渐隐仍覆盖整个顶栏。
-                            modifier = if (nativeLargeTitle) {
+                            // 胶囊路径下标题自己带材质：顶栏不再垫那条矩形磨砂底。
+                            modifier = if (nativeLargeTitle || titleInGlassChip) {
                                 settingsContentWidth
                             } else headerMaterial,
                             navigationIcon = {
@@ -305,9 +303,11 @@ internal fun SettingsPageScaffold(
                                 Box(modifier = Modifier.then(settingsContentWidth)) {
                                     SettingsGlassTitleChip(
                                         title = title,
-                                        modifier = Modifier
-                                            .then(titleChipSafeArea)
-                                            .padding(start = 16.dp, top = 4.dp, bottom = 12.dp),
+                                        modifier = Modifier.padding(
+                                            start = 16.dp,
+                                            top = 4.dp,
+                                            bottom = 12.dp,
+                                        ),
                                         // 磨砂档沿用顶栏那份衬底材质，只是裁成长圆角并贴住标题。
                                         surfaceModifier = headerMaterial,
                                     )
