@@ -133,8 +133,6 @@ internal fun AppearanceSceneRecipesSection(
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         scope.launch {
-                            // 配方提示按实际落地的档位给：机型不支持玻璃时不让「已应用液态玻璃」与效果对不上。
-                            var appliedToast: String? = null
                             when (recipe) {
                                 AppearanceSceneRecipe.FLUID_MIUIX -> {
                                     // 澎湃灵动 Miuix 就是磨砂玻璃档：直接写档位，
@@ -145,22 +143,12 @@ internal fun AppearanceSceneRecipesSection(
                                     )
                                 }
                                 AppearanceSceneRecipe.LIQUID_GLASS -> {
-                                    // 机型不支持原生液态玻璃时落到磨砂档。
-                                    val glassSupported = com.android.bilix.app.core.ui.blur.shouldAllowHomeChromeLiquidGlass(
-                                        android.os.Build.VERSION.SDK_INT,
-                                    )
+                                    // 配方卡本身只在 Android 13+ 出现，机型不支持时根本点不到。
                                     SettingsManager.setAppChromeMaterialSetting(
                                         context,
-                                        if (glassSupported) {
-                                            AppChromeMaterialSetting.LIQUID_GLASS
-                                        } else {
-                                            AppChromeMaterialSetting.BLUR
-                                        },
+                                        AppChromeMaterialSetting.LIQUID_GLASS,
                                     )
                                     SettingsManager.setDynamicColor(context, true)
-                                    if (!glassSupported) {
-                                        appliedToast = "当前机型不支持原生液态玻璃，已改为磨砂玻璃档"
-                                    }
                                 }
                                 AppearanceSceneRecipe.MIDNIGHT_AMOLED -> {
                                     SettingsManager.setThemeMode(context, AppThemeMode.DARK)
@@ -171,11 +159,7 @@ internal fun AppearanceSceneRecipesSection(
                                 category = "appearance",
                                 recipeId = recipe.name.lowercase(),
                             )
-                            Toast.makeText(
-                                context,
-                                appliedToast ?: recipe.summaryToast,
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast.makeText(context, recipe.summaryToast, Toast.LENGTH_SHORT).show()
                         }
                     },
                 )
