@@ -972,9 +972,10 @@ internal fun HomeScreen(
     val homeLiquidGlassTuning = resolveLiquidGlassTuning()
     val isLiquidGlassEnabled = homePerformanceConfig.isAnyLiquidGlassEnabled
     val appThemeConfig = com.android.bilix.app.core.ui.LocalAppThemeConfig.current
-    // 渐进模糊只是磨砂档的呈现变体，不能让无特效节能档凭空多出模糊。
+    // 渐进模糊只是磨砂档的呈现变体：它不再单独决定要不要开模糊或采背景，
+    // 磨砂档由顶栏磨砂本身负责，其它档位不出现模糊。
     val homeChromeBlurEnabled = isLiquidGlassEnabled || isHeaderBlurEnabled ||
-        isBottomBarBlurEnabled || (appThemeConfig.progressiveTopBlurEnabled && isHeaderBlurEnabled)
+        isBottomBarBlurEnabled
     // 2026-12-09 新口径：顶栏背景材质跟随全局三质感。磨砂/液态玻璃档才需要 feed 背景源，
     // 纯色档是实心顶栏，不需要录制背景。
     val linkedTopBlur = remember(effectiveHomeSettings, topChromePolicy.tabPresentation) {
@@ -986,7 +987,7 @@ internal fun HomeScreen(
     // 顶栏的液态玻璃判定与 HomeHeader 用同一个入口，避免玻璃档拿不到背景源。
     val topBarLiquidGlassEnabled = resolveHomeTopChromeLiquidGlassEnabled(effectiveHomeSettings)
     val topBarBackdropNeeded = topBarLiquidGlassEnabled || isHeaderBlurEnabled ||
-        linkedTopBlur || (appThemeConfig.progressiveTopBlurEnabled && isHeaderBlurEnabled)
+        linkedTopBlur
     val shouldCaptureHomeChromeBackdrop = topBarBackdropNeeded
     val isDataSaverActive = homePerformanceConfig.isDataSaverActive
     val preloadAheadCount = homePerformanceConfig.preloadAheadCount
