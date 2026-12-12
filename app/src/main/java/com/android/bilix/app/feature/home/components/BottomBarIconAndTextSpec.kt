@@ -39,11 +39,16 @@ internal fun resolveBottomBarIconAndTextSpacing(): Dp = 0.dp
  *
  * 字号比行盒大时字形会探出行盒，所以这里按字号算：选中胶囊按这个高度留，
  * 内容才不会被胶囊圆角切掉。
+ *
+ * 字号是 sp 值，实际墨迹高度要乘系统字体缩放：fontScale 超过 1.15 后字号被封顶，
+ * 墨迹高度仍按封顶后的物理尺寸算（大字体下胶囊才不会切字）。
  */
-internal fun resolveBottomBarIconAndTextContentHeight(): Dp =
-    resolveBottomBarIconAndTextIconSize() +
+internal fun resolveBottomBarIconAndTextContentHeight(fontScale: Float = 1f): Dp {
+    val labelInkHeightDp = resolveBottomBarIconAndTextLabelFontSize(fontScale).value * fontScale
+    return resolveBottomBarIconAndTextIconSize() +
         resolveBottomBarIconAndTextSpacing() +
-        resolveBottomBarIconAndTextLabelFontSize().value.dp
+        labelInkHeightDp.dp
+}
 
 /**
  * 「图标 + 文字」标签的字号：底栏专用的 11sp 基准，fontScale 超过 1.15 后封顶。

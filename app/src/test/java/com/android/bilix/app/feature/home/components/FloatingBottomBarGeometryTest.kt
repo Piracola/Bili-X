@@ -88,8 +88,7 @@ class FloatingBottomBarGeometryTest {
             val bottomHeight = resolveFloatingDockIndicatorHeightDp(
                 requestedHeight, 80f, FloatingBottomBarGeometryMode.Dock, shellHeight,
             )
-            // 紧凑 dock 复用底栏的高度：底栏按内容留高度（40dp 壳 → 37dp 胶囊）。
-            assertEquals(requestedHeight, compactHeight, 0.001f)
+            assertEquals(shellHeight * 56f / 64f, compactHeight, 0.001f)
             assertEquals(bottomHeight, compactHeight, 0.001f)
             assertEquals(
                 resolveFloatingDockIndicatorGeometry(shellHeight, bottomHeight, FloatingBottomBarGeometryMode.Dock),

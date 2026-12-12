@@ -204,6 +204,10 @@ internal fun resolveFloatingDockIndicatorHeightDp(
     geometryMode: FloatingBottomBarGeometryMode = FloatingBottomBarGeometryMode.Dock,
     shellHeightDp: Float? = null,
     proportionalReferenceWidthDp: Float? = null,
+    /**
+     * 静止留白：调用方按内容需要更紧的边距时传入，不给就按壳高比例。
+     */
+    restingInsetDp: Float? = null,
 ): Float {
     if (requestedHeightDp <= 0f) return 0f
     if (tabWidthDp <= 0f) return requestedHeightDp
@@ -222,17 +226,11 @@ internal fun resolveFloatingDockIndicatorHeightDp(
     // The bottom dock retains its reference height and slot-aspect policy.
     // Dock 模式同样留出静止垂直边距，按 HyperIsland 的 64/56 比例（壳高 × 4/64）。
     // 兜底：调用方即使把高度传满壳高，指示器也不会贴住上下边缘。
-    val restingInsetDp = shellHeightDp
-        ?.let { resolveFloatingDockRestIndicatorVerticalInsetDp(it) }
+    val insetDp = restingInsetDp
+        ?: shellHeightDp?.let { resolveFloatingDockRestIndicatorVerticalInsetDp(it) }
         ?: 0f
-    val restingHeightDp = (shellHeightDp ?: requestedHeightDp) - restingInsetDp * 2f
-    // 内容比静止比例更高时按内容走：胶囊要装得下图标 + 文字。
-    // 但始终至少留 1dp，指示器不会贴住壳的上下沿。
-    val maxHeightDp = maxOf(
-        restingHeightDp,
-        (shellHeightDp ?: requestedHeightDp) - 1f,
-    )
-    val cappedHeightDp = min(requestedHeightDp, maxHeightDp).coerceAtLeast(0f)
+    val restingHeightDp = (shellHeightDp ?: requestedHeightDp) - insetDp * 2f
+    val cappedHeightDp = min(requestedHeightDp, restingHeightDp).coerceAtLeast(0f)
     if (proportionalReferenceWidthDp != null && proportionalReferenceWidthDp > 0f) {
         val widthScale = (tabWidthDp / proportionalReferenceWidthDp).coerceIn(0f, 1f)
         return cappedHeightDp * widthScale

@@ -238,6 +238,8 @@ fun PlainMiuixFloatingBottomBar(
     indicatorContainerColor: Color = colors.indicatorColor.copy(alpha = 0.14f),
     /** 选中胶囊宽度；不传时沿用「铺满整槽 + 两侧各溢出 3dp」的旧形态。 */
     indicatorWidth: Dp? = null,
+    /** 胶囊距壳上下沿的留白；由调用方按内容高度算，不传时沿用 2.5dp。 */
+    indicatorVerticalInset: Dp = 2.5.dp,
     shellOverlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -279,9 +281,9 @@ fun PlainMiuixFloatingBottomBar(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                // 上下各留 2.5dp：胶囊高度 = 壳高 - 5dp = 35dp，与玻璃路径的胶囊同高，
-                // 正好装下放大后的图标 + 文字（内容高 35dp）。
-                .padding(horizontal = 6.dp, vertical = 2.5.dp),
+                // 胶囊高度 = 壳高 - 上下留白：留白由调用方按图标 + 文字的墨迹高度算，
+                // 与玻璃路径共用同一套几何，原生路径不会把放大的图标文字挤出胶囊。
+                .padding(horizontal = 6.dp, vertical = indicatorVerticalInset),
         ) {
         val itemWidth = maxWidth / safeCount
         val itemWidthPx = with(density) { itemWidth.toPx() }
@@ -648,6 +650,8 @@ fun FloatingBottomBar(
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     shellHeight: Dp = FloatingBottomBarDefaultShellHeight,
     indicatorHeight: Dp = FloatingBottomBarIndicatorHeight,
+    /** 胶囊静止留白：内容更高时让位给内容，不给就按壳高比例。 */
+    indicatorRestingInsetDp: Float? = null,
     indicatorWidth: Dp? = null,
     indicatorContentWidths: List<Dp>? = null,
     minimumIndicatorWidth: Dp = 0.dp,
@@ -753,6 +757,7 @@ fun FloatingBottomBar(
         geometryMode = geometryMode,
         shellHeightDp = shellHeight.value,
         proportionalReferenceWidthDp = proportionalIndicatorReferenceWidth?.value,
+        restingInsetDp = indicatorRestingInsetDp,
     ).dp
     // Navigation capsules share the shell's rounded contour, inset by the current
     // resting margin. Derive the radius again as the dock changes size.
