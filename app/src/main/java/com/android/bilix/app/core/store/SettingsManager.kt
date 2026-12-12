@@ -9603,6 +9603,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         settings: Map<String, JsonElement>,
         /** 传入时只有它对当前存储返回 true 才写入，用于把资格判断和写入放进同一个事务。 */
         applyOnlyIf: ((Preferences) -> Boolean)? = null,
+        /** 机型是否支持原生液态玻璃：导入时按机型降级再落盘，单测可显式传入。 */
+        liquidGlassSupported: Boolean = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
     ): SettingsShareApplyResult {
         val definitionsByKey = shareableSettingDefinitions.associateBy { it.entryDefinition.storageKey }
         val appliedKeys = mutableListOf<String>()
@@ -9611,7 +9613,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         // 导入时换算成统一材质档位，旧键不再写回，避免覆盖新档位。
         val effectiveSettings = resolveShareableMaterialSettings(
             settings,
-            liquidGlassSupported = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+            liquidGlassSupported = liquidGlassSupported,
         )
         val playbackSpeedKeys = setOf(
             KEY_DEFAULT_PLAYBACK_SPEED.name,

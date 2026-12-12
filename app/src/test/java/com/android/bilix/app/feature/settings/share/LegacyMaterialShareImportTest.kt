@@ -107,6 +107,36 @@ class LegacyMaterialShareImportTest {
         assertEquals(0, preferences[intPreferencesKey("app_chrome_material")])
     }
 
+    @Test
+    fun fileWithGlassTierOnSupportedDevice_keepsGlassTier() = runTest {
+        val context = testContext()
+        context.settingsDataStore.edit { it.clear() }
+
+        SettingsManager.applyShareableSettingsSnapshot(
+            context = context,
+            settings = mapOf("app_chrome_material" to JsonPrimitive(1)),
+        )
+
+        val preferences = context.settingsDataStore.data.first()
+        assertEquals(1, preferences[intPreferencesKey("app_chrome_material")])
+    }
+
+    @Test
+    fun fileWithGlassTierOnUnsupportedDevice_fallsBackToBlurTier() = runTest {
+        val context = testContext()
+        context.settingsDataStore.edit { it.clear() }
+
+        SettingsManager.applyShareableSettingsSnapshot(
+            context = context,
+            settings = mapOf("app_chrome_material" to JsonPrimitive(1)),
+            // 机型不支持原生液态玻璃：导入时按磨砂档落盘，导入结果与实际效果一致。
+            liquidGlassSupported = false,
+        )
+
+        val preferences = context.settingsDataStore.data.first()
+        assertEquals(0, preferences[intPreferencesKey("app_chrome_material")])
+    }
+
     companion object {
         private val testFilesDir: File by lazy { Files.createTempDirectory("legacy-material-share").toFile() }
 
