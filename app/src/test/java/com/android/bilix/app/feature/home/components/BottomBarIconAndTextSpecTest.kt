@@ -109,8 +109,8 @@ class BottomBarIconAndTextSpecTest {
         for (fontScale in listOf(0.85f, 1f, 1.15f, 1.5f, 2f, 3f)) {
             val contentHeight = bottomBarIconAndTextContentHeight(fontScale)
             assertTrue(
-                contentHeight <= shellHeight,
                 "fontScale=$fontScale 时内容 $contentHeight 超出外壳 $shellHeight",
+                contentHeight <= shellHeight,
             )
         }
     }
@@ -123,8 +123,8 @@ class BottomBarIconAndTextSpecTest {
             val fontSize = resolveBottomBarIconAndTextLabelFontSize(fontScale)
             val lineHeight = resolveBottomBarIconAndTextLabelLineHeight(fontScale)
             assertTrue(
-                lineHeight.value >= fontSize.value - 0.0001f,
                 "fontScale=$fontScale 时行盒 $lineHeight 小于字号 $fontSize",
+                lineHeight.value >= fontSize.value - 0.0001f,
             )
         }
     }
