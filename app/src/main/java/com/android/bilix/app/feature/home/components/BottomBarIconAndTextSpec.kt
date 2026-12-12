@@ -15,8 +15,12 @@ import androidx.compose.ui.unit.dp
  *
  * 2026-12-11：按用户要求把整条底栏压到原高度 70% 左右，图标由 28dp 收到 20dp，
  * 让描边图标与同步收小的标签保持视觉重量对齐。
+ *
+ * 2026-12-12：用户看真机后要求把图标与文字放大、同时收紧选中胶囊。
+ * 图标由 20dp 放大回 24dp：24dp 图标 + 1dp 图文间距 + 10sp 标签行高 = 35dp，
+ * 正好等于 40dp 壳内的 35dp 胶囊高度，壳高不动。
  */
-internal fun resolveBottomBarIconAndTextIconSize(): Dp = 20.dp
+internal fun resolveBottomBarIconAndTextIconSize(): Dp = 24.dp
 
 /**
  * 「图标 + 文字」标签的字号：底栏专用的紧凑基准 8sp（原主题 labelSmall 11sp 的 70% 左右），
