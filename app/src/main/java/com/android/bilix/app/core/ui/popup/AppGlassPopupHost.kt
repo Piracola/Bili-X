@@ -214,6 +214,7 @@ internal class PopupMorphState {
         private set
     var settledTargetRect: Rect? = null
         private set
+    private var hasSettledBounds by mutableStateOf(false)
     var settledProgress by mutableFloatStateOf(1f)
         private set
     var settledGeneration by mutableIntStateOf(0)
@@ -233,6 +234,7 @@ internal class PopupMorphState {
         val currentVisual = settledRenderedRect() ?: previous
         settledFromRect = currentVisual
         settledTargetRect = next
+        hasSettledBounds = true
         settledProgress = 0f
         card = next
         settledGeneration++
@@ -244,6 +246,7 @@ internal class PopupMorphState {
         if (settledProgress >= 1f) {
             settledFromRect = null
             settledTargetRect = null
+            hasSettledBounds = false
         }
         return true
     }
@@ -252,6 +255,7 @@ internal class PopupMorphState {
         settledProgress = 1f
         settledFromRect = null
         settledTargetRect = null
+        hasSettledBounds = false
     }
 
     fun settledRenderedRect(): Rect? {
@@ -259,13 +263,6 @@ internal class PopupMorphState {
         val target = settledTargetRect ?: return null
         if (settledProgress >= 1f) return target
         return lerpPopupRect(from, target, settledProgress)
-    }
-
-    fun envelopeCard(): Rect {
-        val from = settledFromRect
-        val target = settledTargetRect
-        if (settledProgress >= 1f || from == null || target == null || card.isEmpty) return card
-        return popupUnionBounds(card, popupUnionBounds(from, target))
     }
 
     private class FrameCache(
@@ -276,6 +273,49 @@ internal class PopupMorphState {
     )
 
     private var frameCache: FrameCache? = null
+
+    private class SurfaceBoundsCache(
+        val card: Rect,
+        val anchor: Rect,
+        val settledFrom: Rect?,
+        val settledTarget: Rect?,
+        val hasSettledBounds: Boolean,
+        val density: Float,
+        val result: Rect,
+    )
+
+    private var surfaceBoundsCache: SurfaceBoundsCache? = null
+
+    /** 各绘制层共用同一展示的光学布局边界；动画进度不改变边界输入。 */
+    fun surfaceBounds(density: Float): Rect {
+        val currentCard = card
+        val currentAnchor = anchor
+        val settledFrom = settledFromRect
+        val settledTarget = settledTargetRect
+        val currentHasSettledBounds = hasSettledBounds
+        surfaceBoundsCache?.let { cached ->
+            if (cached.card == currentCard && cached.anchor == currentAnchor &&
+                cached.settledFrom == settledFrom && cached.settledTarget == settledTarget &&
+                cached.hasSettledBounds == currentHasSettledBounds && cached.density == density
+            ) return cached.result
+        }
+        val envelope = if (
+            currentCard.isEmpty || !currentHasSettledBounds || settledFrom == null || settledTarget == null
+        ) {
+            currentCard
+        } else popupUnionBounds(currentCard, popupUnionBounds(settledFrom, settledTarget))
+        return glassPopupSurfaceBounds(envelope, currentAnchor, density).also { bounds ->
+            surfaceBoundsCache = SurfaceBoundsCache(
+                card = currentCard,
+                anchor = currentAnchor,
+                settledFrom = settledFrom,
+                settledTarget = settledTarget,
+                hasSettledBounds = currentHasSettledBounds,
+                density = density,
+                result = bounds,
+            )
+        }
+    }
 
     /** 各绘制层共享当前结果；依赖仍在读取阶段观察，不从 draw 回写组合状态。 */
     fun frame(radius: Float, density: Float): AppGlassPopupFrame {
@@ -1148,9 +1188,8 @@ private fun GraphicsLayerScope.applyPopupContentFrame(morph: PopupMorphState, ra
 
 private fun Modifier.popupSurfaceEnvelope(morph: PopupMorphState, density: Float): Modifier = layout { measurable, constraints ->
     val card = morph.card
-    val envelope = morph.envelopeCard()
     val bounds = if (card.isEmpty) Rect(Offset.Zero, Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()))
-        else glassPopupSurfaceBounds(envelope, morph.anchor, density)
+        else morph.surfaceBounds(density)
     val child = measurable.measure(Constraints.fixed(
         kotlin.math.ceil(bounds.width).toInt().coerceAtLeast(1),
         kotlin.math.ceil(bounds.height).toInt().coerceAtLeast(1),
@@ -1225,9 +1264,8 @@ private fun AppGlassChoicePopupCard(
     val densityScale = density.density
     val outlineCache = remember { PopupSurfaceOutlineCache() }
     val lensCache = remember { PopupSurfaceLensCache() }
-    // 源控件与正文独立缓存；半径变化仍逐帧更新，不量化动画或更改采样边界。
-    val sourceBlurCache = remember(request) { BlurRenderEffectCache() }
-    val contentBlurCache = remember(request) { BlurRenderEffectCache() }
+    // 源控件与正文共用本次展示的量化半径缓存，不跨窗口保存绘制状态。
+    val popupBlurCache = remember(request) { BlurRenderEffectCache() }
     val ownScrollState = remember(request) { androidx.compose.foundation.ScrollState(0) }
     val scrollState = request.menu?.scrollState ?: ownScrollState
     val wholeItemViewport = remember(request) { WholeMenuItemViewport() }
@@ -1348,7 +1386,7 @@ private fun AppGlassChoicePopupCard(
                 saturation = if (interactivePanel) 1f else if (isDark) 1.75f else 2f)
             if (shouldDrawLens && !morph.card.isEmpty) popupSurfaceLens(
                 frame = frame,
-                origin = glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft,
+                origin = morph.surfaceBounds(densityScale).topLeft,
                 height = refractionHeightPx,
                 amount = lensAmount,
                 cache = lensCache,
@@ -1368,7 +1406,7 @@ private fun AppGlassChoicePopupCard(
     val onDrawRim = remember(morph, cornerRadiusPx, isDark, densityScale, sourceSnapshotAvailable, rimStroke) {
         val block: DrawScope.() -> Unit = {
             val frame = morph.frame(cornerRadiusPx, densityScale)
-            val origin = glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft
+            val origin = morph.surfaceBounds(densityScale).topLeft
             val outline = outlineCache.outline(frame, origin, densityScale)
             val ownership = popupMaterialOwnership(frame, sourceSnapshotAvailable())
             drawOutline(outline, (if (isDark) Color.White else Color.Black)
@@ -1548,7 +1586,7 @@ private fun AppGlassChoicePopupCard(
                         popupMaterialOwnership(frame, sourceSnapshotAvailable())
                     clip = false
                     shape = PopupSurfaceShape(outlineCache.outline(frame,
-                        glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft, densityScale))
+                        morph.surfaceBounds(densityScale).topLeft, densityScale))
                     shadowElevation = 12.dp.toPx()
                     ambientShadowColor = Color.Black.copy(alpha = if (isDark) 0.28f else 0.14f)
                     spotShadowColor = ambientShadowColor
@@ -1561,7 +1599,7 @@ private fun AppGlassChoicePopupCard(
                         clip = true
                         shape = PopupSurfaceShape(outlineCache.outline(
                             morph.frame(cornerRadiusPx, densityScale),
-                            glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft,
+                            morph.surfaceBounds(densityScale).topLeft,
                             densityScale,
                         ))
                     }
@@ -1569,7 +1607,7 @@ private fun AppGlassChoicePopupCard(
                     .drawBackdrop(
                         backdrop = backdrop,
                         shape = { PopupSurfaceShape(outlineCache.outline(morph.frame(cornerRadiusPx, densityScale),
-                            glassPopupSurfaceBounds(morph.envelopeCard(), morph.anchor, densityScale).topLeft, densityScale)) },
+                            morph.surfaceBounds(densityScale).topLeft, densityScale)) },
                         effects = effects,
                         onDrawFront = onDrawRim,
                         layerBlock = materialLayer,
@@ -1595,7 +1633,7 @@ private fun AppGlassChoicePopupCard(
                         translationX = target.left - morph.card.left
                         translationY = target.top - morph.card.top
                         alpha = frame.sourceAlpha
-                        renderEffect = if (!lowBlurBudget && frame.sourceBlur > 0.1f) sourceBlurCache.resolve(frame.sourceBlur) else null
+                        renderEffect = if (!lowBlurBudget && frame.sourceBlur > 0.1f) popupBlurCache.resolve(frame.sourceBlur) else null
                     }
                 },
             ) { if (!sourceLayer.isReleased && sourceSnapshotAvailable()) drawLayer(sourceLayer) }
@@ -1609,7 +1647,7 @@ private fun AppGlassChoicePopupCard(
                     val frame = morph.frame(cornerRadiusPx, densityScale)
                     shape = PopupFrameShape(frame, morph.card, true)
                     renderEffect = if (!lowBlurBudget && frame.contentBlur > 0.1f) {
-                        contentBlurCache.resolve(frame.contentBlur)
+                        popupBlurCache.resolve(frame.contentBlur)
                     } else null
                 },
         ) {

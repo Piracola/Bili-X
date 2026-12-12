@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -21,6 +22,34 @@ class PopupMorphFrameTest {
         beginOpen(true)
         this.card = this@PopupMorphFrameTest.card
         this.anchor = this@PopupMorphFrameTest.anchor
+    }
+
+    @Test
+    fun surfaceBoundsStayStableAcrossFramesAndCoverSettledRetargeting() {
+        val state = state()
+        val first = state.surfaceBounds(3f)
+        assertEquals(glassPopupSurfaceBounds(card, anchor, 3f), first)
+        state.advanceTo(0.1f)
+        assertSame(first, state.surfaceBounds(3f))
+
+        val movedAnchor = anchor.translate(Offset(180f, 0f))
+        state.anchor = movedAnchor
+        val moved = state.surfaceBounds(3f)
+        assertEquals(glassPopupSurfaceBounds(card, movedAnchor, 3f), moved)
+        assertNotSame(first, moved)
+
+        state.advanceTo(state.openDuration)
+        val next = card.translate(Offset(60f, 80f))
+        state.updateCardBounds(next, animateSettled = true)
+        val moving = state.surfaceBounds(3f)
+        assertEquals(glassPopupSurfaceBounds(popupUnionBounds(card, next), movedAnchor, 3f), moving)
+        state.updateSettledProgress(0.5f, state.settledGeneration)
+        assertSame(moving, state.surfaceBounds(3f))
+        state.updateSettledProgress(1f, state.settledGeneration)
+        val settled = state.surfaceBounds(3f)
+        assertEquals(glassPopupSurfaceBounds(next, movedAnchor, 3f), settled)
+        assertNotSame(moving, settled)
+        assertEquals(glassPopupSurfaceBounds(next, movedAnchor, 2f), state.surfaceBounds(2f))
     }
 
     @Test
