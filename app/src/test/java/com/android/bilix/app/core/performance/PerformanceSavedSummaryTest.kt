@@ -24,7 +24,7 @@ class PerformanceSavedSummaryTest {
             .put("navigationRanking", JSONArray().put(navigation)))
         val text = savedPerformanceSummary(report)!!
         assertTrue(text.contains("≥100ms 长帧：1"))
-        assertTrue(text.contains("设置 → 外观设置"))
+        assertTrue(text.contains("设置 → 界面外观"))
         assertTrue(text.contains("边界完整"))
         assertTrue(text.contains("134.8ms"))
         assertEquals(0L, ui.getLong("jankyFrames"))

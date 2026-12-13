@@ -25,7 +25,7 @@ class PerformanceNavigationInsightsTest {
         assertEquals(4, first.record.ui.percentileUpperBoundMs(.95))
         assertEquals(1L, first.summaryRow().longFrames100Ms)
         val text = formatPerformanceNavigationSummary(ranked.map { it.summaryRow() })
-        assertTrue(text.contains("设置 → 外观设置"))
+        assertTrue(text.contains("设置 → 界面外观"))
         assertTrue(text.contains("≥100ms 长帧：1"))
         assertTrue(text.contains("边界不完整"))
     }
