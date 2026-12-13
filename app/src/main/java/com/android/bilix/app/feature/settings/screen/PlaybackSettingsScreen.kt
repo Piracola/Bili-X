@@ -1477,45 +1477,35 @@ private fun PlaybackInteractionSettingsSection(
 
             if (playbackControls) {
         SettingsItemAnchor("playback.click_to_play_enabled") {
-            AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_PLAY_ON_OPEN),
-                title = playbackSettingTitle("playback.click_to_play_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.click_to_play_enabled",
+                icon = SettingsIconRole.AUTO_PLAY_ON_OPEN,
                 subtitle = if (clickToPlayEnabled) {
                     "进入视频详情页时自动开始播放；不影响已开始的连续播放"
-
-
-        } else {
+                } else {
                     "进入视频详情页需手动播放；开始播放后仍可按播完策略连续播放"
                 },
                 checked = clickToPlayEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setClickToPlay(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setClickToPlay,
             )
         }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.resume_playback_prompt_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.RESUME_PLAYBACK_PROMPT),
-                title = playbackSettingTitle("playback.resume_playback_prompt_enabled"),
-                subtitle = if (resumePlaybackPromptEnabled) {
-                    "检测到历史进度时仅提醒一次"
-                } else {
-                    "关闭后不再弹出“继续播放”提示"
-                },
-                checked = resumePlaybackPromptEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setResumePlaybackPromptEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.resume_playback_prompt_enabled",
+                    icon = SettingsIconRole.RESUME_PLAYBACK_PROMPT,
+                    subtitle = if (resumePlaybackPromptEnabled) {
+                        "检测到历史进度时仅提醒一次"
+                    } else {
+                        "关闭后不再弹出“继续播放”提示"
+                    },
+                    checked = resumePlaybackPromptEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setResumePlaybackPromptEnabled,
+                )
             }
         AppPreferenceDivider()
         val showContinuePartNotice = com.android.bilix.app.core.store.SettingsManager
@@ -1525,22 +1515,18 @@ private fun PlaybackInteractionSettingsSection(
                     .getShowContinuePartNoticeSync(context)
             ).value
         SettingsItemAnchor("playback.show_continue_part_notice") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.CONTINUE_PART_NOTICE),
-                title = playbackSettingTitle("playback.show_continue_part_notice"),
+            PlaybackSwitch(
+                settingId = "playback.show_continue_part_notice",
+                icon = SettingsIconRole.CONTINUE_PART_NOTICE,
                 subtitle = if (showContinuePartNotice) {
                     "显示“上次看到第 N P”，点击跳转；仅在上次观看的是其他分P时出现"
                 } else {
                     "关闭后不再展示分P继续播放提示"
                 },
                 checked = showContinuePartNotice,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setShowContinuePartNotice(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setShowContinuePartNotice,
             )
         }
         AppPreferenceDivider()
@@ -1640,43 +1626,35 @@ private fun PlaybackInteractionSettingsSection(
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.external_playlist_auto_continue_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYLIST_AUTO_CONTINUE),
-                title = playbackSettingTitle("playback.external_playlist_auto_continue_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.external_playlist_auto_continue_enabled",
+                icon = SettingsIconRole.PLAYLIST_AUTO_CONTINUE,
                 subtitle = if (autoContinueControlsEnabled) {
                     "“自动”策略下，当前视频最后一 P 播完后，控制稍后再看、收藏夹等队列是否播放下一视频"
                 } else {
                     "仅在“播完后操作”设为“自动”时生效"
                 },
                 checked = externalPlaylistAutoContinueEnabled,
+                context = context,
+                scope = scope,
+                write = SettingsManager::setExternalPlaylistAutoContinue,
                 enabled = autoContinueControlsEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setExternalPlaylistAutoContinue(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.space_collection_continue_to_uploads_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SPACE_COLLECTION_CONTINUE_TO_UPLOADS),
-                title = playbackSettingTitle("playback.space_collection_continue_to_uploads_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.space_collection_continue_to_uploads_enabled",
+                icon = SettingsIconRole.SPACE_COLLECTION_CONTINUE_TO_UPLOADS,
                 subtitle = if (spaceCollectionContinueToUploadsEnabled) {
                     "从 UP 主主页进入合集时，播完当前合集后继续播放该 UP 主的其他投稿"
                 } else {
                     "从 UP 主主页进入合集时，播完当前合集即停止，不自动跳到其他投稿"
                 },
                 checked = spaceCollectionContinueToUploadsEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSpaceCollectionContinueToUploads(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setSpaceCollectionContinueToUploads,
             )
         }
         if (subtitleFeatureEnabled) {
@@ -1728,111 +1706,91 @@ private fun PlaybackInteractionSettingsSection(
         } else {
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_info_default_expanded") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VIDEO_DESCRIPTION),
-                title = playbackSettingTitle("playback.video_info_default_expanded"),
+            PlaybackSwitch(
+                settingId = "playback.video_info_default_expanded",
+                icon = SettingsIconRole.VIDEO_DESCRIPTION,
                 subtitle = if (videoInfoDefaultExpanded) {
                     "进入视频页时默认展开标题、简介和标签"
                 } else {
                     "进入视频页时默认收起简介，点击标题区域后展开"
                 },
                 checked = videoInfoDefaultExpanded,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setVideoInfoDefaultExpanded(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setVideoInfoDefaultExpanded,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_argue_msg_shown") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VIDEO_CONTENT_NOTICE),
-                title = playbackSettingTitle("playback.video_argue_msg_shown"),
+            PlaybackSwitch(
+                settingId = "playback.video_argue_msg_shown",
+                icon = SettingsIconRole.VIDEO_CONTENT_NOTICE,
                 subtitle = if (videoArgueMsgShown) {
                     "显示视频警告、争议信息及禁止转载声明"
                 } else {
                     "视频页不显示警告与争议提示"
                 },
                 checked = videoArgueMsgShown,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setVideoArgueMsgShown(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setVideoArgueMsgShown,
             )
         }
         AppPreferenceDivider()
 
         SettingsItemAnchor("playback.comment_ip_location_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_IP_LOCATION),
-                title = playbackSettingTitle("playback.comment_ip_location_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.comment_ip_location_enabled",
+                icon = SettingsIconRole.COMMENT_IP_LOCATION,
                 subtitle = "在评论时间旁显示 IP 归属地，部分评论没有属地数据",
                 checked = commentIpLocationEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setCommentIpLocationEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
+                context = context,
+                scope = scope,
+                write = SettingsManager::setCommentIpLocationEnabled,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.comment_sex_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_GENDER),
-                title = playbackSettingTitle("playback.comment_sex_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.comment_sex_enabled",
+                icon = SettingsIconRole.COMMENT_GENDER,
                 subtitle = if (commentSexEnabled) {
                     "在评论和 UP 主页的 IP 归属地后显示；未公开性别的用户不显示"
                 } else {
                     "关闭后评论和 UP 主页不显示性别"
                 },
                 checked = commentSexEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setCommentSexEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
+                context = context,
+                scope = scope,
+                write = SettingsManager::setCommentSexEnabled,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.detailed_comment_time_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_EXACT_TIME),
-                title = playbackSettingTitle("playback.detailed_comment_time_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.detailed_comment_time_enabled",
+                icon = SettingsIconRole.COMMENT_EXACT_TIME,
                 subtitle = "显示年月日和时分秒；关闭后显示“多久前”",
                 checked = detailedCommentTimeEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setDetailedCommentTimeEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
+                context = context,
+                scope = scope,
+                write = SettingsManager::setDetailedCommentTimeEnabled,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.show_video_detail_comment_count") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.INTERACTION_COMMENT),
-                title = playbackSettingTitle("playback.show_video_detail_comment_count"),
+            PlaybackSwitch(
+                settingId = "playback.show_video_detail_comment_count",
+                icon = SettingsIconRole.INTERACTION_COMMENT,
                 subtitle = if (showVideoDetailCommentCount) {
                     "在视频详情页“评论”标签旁显示视频评论总数"
                 } else {
                     "关闭后只显示“评论”"
                 },
                 checked = showVideoDetailCommentCount,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setShowVideoDetailCommentCount(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
+                context = context,
+                scope = scope,
+                write = SettingsManager::setShowVideoDetailCommentCount,
             )
         }
         AppPreferenceDivider()
@@ -1857,62 +1815,50 @@ SettingsItemAnchor("playback.video_tag_size_preset") {
 }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_detail_bgm_visible") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VIDEO_DETAIL_BGM),
-                title = playbackSettingTitle("playback.video_detail_bgm_visible"),
+            PlaybackSwitch(
+                settingId = "playback.video_detail_bgm_visible",
+                icon = SettingsIconRole.VIDEO_DETAIL_BGM,
                 subtitle = if (videoDetailBgmVisible) {
                     "视频包含背景音乐时，在详情页显示 BGM 条目与音乐标签"
                 } else {
                     "关闭后隐藏详情页的 BGM 条目与音乐标签"
                 },
                 checked = videoDetailBgmVisible,
-                onCheckedChange = { visible ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setVideoDetailBgmVisible(context, visible)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setVideoDetailBgmVisible,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_ai_summary_entry_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.AI_SUMMARY),
-                title = playbackSettingTitle("playback.video_ai_summary_entry_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.video_ai_summary_entry_enabled",
+                icon = SettingsIconRole.AI_SUMMARY,
                 subtitle = if (videoAiSummaryEntryEnabled) {
                     "视频简介区展示 AI 总结按钮，点按后展开内容"
                 } else {
                     "关闭后隐藏视频简介区的 AI 总结入口"
                 },
                 checked = videoAiSummaryEntryEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setVideoAiSummaryEntryEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setVideoAiSummaryEntryEnabled,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.video_note_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VIDEO_NOTE),
-                title = playbackSettingTitle("playback.video_note_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.video_note_enabled",
+                icon = SettingsIconRole.VIDEO_NOTE,
                 subtitle = if (videoNoteEnabled) {
                     "视频简介区展示笔记入口，并加载私有笔记和公开笔记"
                 } else {
                     "隐藏笔记入口，也不加载笔记"
                 },
                 checked = videoNoteEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setVideoNoteEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setVideoNoteEnabled,
             )
         }
 
@@ -2021,69 +1967,54 @@ SettingsItemAnchor("playback.comment_collapsed_reply_preview_limit") {
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.sub_reply_loaded_count_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SUB_REPLY_LOADED_COUNT),
-                title = playbackSettingTitle("playback.sub_reply_loaded_count_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.sub_reply_loaded_count_enabled",
+                icon = SettingsIconRole.SUB_REPLY_LOADED_COUNT,
                 subtitle = "在回复总数后显示当前已加载的条数",
                 checked = subReplyLoadedCountEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSubReplyLoadedCountEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setSubReplyLoadedCountEnabled,
             )
         }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.comment_fraud_detection_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_VISIBILITY_CHECK),
-                title = playbackSettingTitle("playback.comment_fraud_detection_enabled"),
-                subtitle = "评论发送成功 8 秒后自动检查可见性",
-                checked = commentFraudDetectionEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setCommentFraudDetectionEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.comment_fraud_detection_enabled",
+                    icon = SettingsIconRole.COMMENT_VISIBILITY_CHECK,
+                    subtitle = "评论发送成功 8 秒后自动检查可见性",
+                    checked = commentFraudDetectionEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setCommentFraudDetectionEnabled,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.comment_member_decorations_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_DECORATION),
-                title = playbackSettingTitle("playback.comment_member_decorations_enabled"),
-                subtitle = "显示粉丝牌、铭牌和装扮卡片；关闭后评论区更清爽",
-                checked = commentMemberDecorationsEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setCommentMemberDecorationsEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.comment_member_decorations_enabled",
+                    icon = SettingsIconRole.COMMENT_DECORATION,
+                    subtitle = "显示粉丝牌、铭牌和装扮卡片；关闭后评论区更清爽",
+                    checked = commentMemberDecorationsEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setCommentMemberDecorationsEnabled,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.comment_hide_search_keywords") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.COMMENT_SEARCH_KEYWORDS),
-                    title = playbackSettingTitle("playback.comment_hide_search_keywords"),
+                PlaybackSwitch(
+                    settingId = "playback.comment_hide_search_keywords",
+                    icon = SettingsIconRole.COMMENT_SEARCH_KEYWORDS,
                     subtitle = if (commentHideSearchKeywords) {
                         "已隐藏评论中的蓝色搜索词与放大镜图标，还原为普通文本"
                     } else {
                         "关闭后显示蓝色搜索词，点击可直接跳转到站内搜索"
                     },
                     checked = commentHideSearchKeywords,
-                    onCheckedChange = { enabled ->
-                        scope.launch {
-                            SettingsManager.setCommentHideSearchKeywords(context, enabled)
-                        }
-                    },
-                    iconTint = AppContentColors.secondaryText()
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setCommentHideSearchKeywords,
                 )
             }
     }
