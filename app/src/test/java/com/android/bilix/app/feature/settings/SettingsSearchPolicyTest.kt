@@ -17,7 +17,7 @@ class SettingsSearchPolicyTest {
             assertEquals(SettingsRootCategory.HOME_RECOMMENDATION, result.page)
             assertEquals("home_options", result.focusId)
             assertEquals(
-                com.android.bilix.app.navigation3.BiliPaiNavKey.SettingsCategory(SettingsRootCategory.HOME_RECOMMENDATION),
+                com.android.bilix.app.navigation3.BiliPaiNavKey.HomeSettings,
                 resolveSettingsSearchNavigation(result),
             )
         }
@@ -39,10 +39,11 @@ class SettingsSearchPolicyTest {
 
     @Test
     fun personalizationSwitchRemainsSearchable() {
-        assertEquals(
-            SettingsSearchTarget.PRIVACY_PERMISSION,
-            resolveSettingsSearchResults("个性化搜索推荐").firstOrNull()?.target
-        )
+        val result = resolveSettingsSearchResults("个性化搜索推荐").first()
+        assertEquals("privacy.search_suggestions_enabled", result.settingId)
+        assertEquals(SettingsSearchTarget.BOTTOM_BAR, result.target)
+        assertEquals("navigation_search_display", result.focusId)
+        assertEquals(com.android.bilix.app.navigation3.BiliPaiNavKey.BottomBarSettings, resolveSettingsSearchNavigation(result))
     }
 
     @Test
@@ -103,12 +104,14 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
-    fun separateCardEffectsSearchIntoHomeSettings() {
+    fun cardEffectsOpenThePageThatOwnsEachControl() {
         val glass = resolveSettingsSearchResults("卡片毛玻璃")
         val tint = resolveSettingsSearchResults("卡片动态取色")
 
-        assertEquals(SettingsSearchTarget.HOME_FEED, glass.firstOrNull()?.target)
-        assertEquals(SettingsSearchTarget.HOME_FEED, tint.firstOrNull()?.target)
+        assertEquals("appearance.home_card_frosted_glass_enabled", glass.first().settingId)
+        assertEquals(SettingsSearchTarget.ANIMATION, glass.first().target)
+        assertEquals("appearance.home_card_dynamic_tint_enabled", tint.first().settingId)
+        assertEquals(SettingsSearchTarget.HOME_FEED, tint.first().target)
     }
 
     @Test
@@ -147,7 +150,8 @@ class SettingsSearchPolicyTest {
     fun queryByMd3Alias_hitsAppearanceEntry() {
         val results = resolveSettingsSearchResults("md3")
 
-        assertTrue(results.any { it.target == SettingsSearchTarget.APPEARANCE })
+        val appearance = results.first { it.target == SettingsSearchTarget.INTERFACE_THEME }
+        assertEquals(com.android.bilix.app.navigation3.BiliPaiNavKey.AppearanceSettings, resolveSettingsSearchNavigation(appearance))
     }
 
     @Test
@@ -232,17 +236,17 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
-    fun queryByRemovedBackPreview_noLongerHitsSettingsEntry() {
-        val results = resolveSettingsSearchResults("预测性返回")
-
-        assertTrue(results.none { it.target == SettingsSearchTarget.ANIMATION })
+    fun predictiveBackOpensTheAnimationControl() {
+        val result = resolveSettingsSearchResults("预测性返回").first { it.settingId == "animation.predictive_back_enabled" }
+        assertEquals(SettingsSearchTarget.ANIMATION, result.target)
+        assertEquals("animation_card", result.focusId)
     }
 
     @Test
-    fun queryByRemovedBackPreviewAlias_noLongerHitsSettingsEntry() {
-        val results = resolveSettingsSearchResults("预测性返回预览")
-
-        assertTrue(results.none { it.target == SettingsSearchTarget.ANIMATION })
+    fun predictiveBackPreviewAliasOpensTheAnimationControl() {
+        val result = resolveSettingsSearchResults("预测性返回预览").first { it.settingId == "animation.predictive_back_enabled" }
+        assertEquals(SettingsSearchTarget.ANIMATION, result.target)
+        assertEquals(com.android.bilix.app.navigation3.BiliPaiNavKey.AnimationSettings, resolveSettingsSearchNavigation(result))
     }
 
     @Test
@@ -368,37 +372,40 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
-    fun queryByCommentFraudDetection_hitsPlaybackFullscreenEntry() {
+    fun queryByCommentFraudDetection_hitsPlaybackCommentsEntry() {
         val results = resolveSettingsSearchResults("发评反诈")
 
         assertTrue(
             results.any {
-                it.target == SettingsSearchTarget.PLAYBACK &&
-                    it.focusId == SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
+                it.settingId == "playback.comment_fraud_detection_enabled" &&
+                    it.target == SettingsSearchTarget.PLAYBACK &&
+                    it.focusId == SettingsSearchFocusIds.PLAYBACK_COMMENTS
             }
         )
     }
 
     @Test
-    fun queryByCommentDecorations_hitsPlaybackFullscreenEntry() {
+    fun queryByCommentDecorations_hitsPlaybackCommentsEntry() {
         val results = resolveSettingsSearchResults("个性装扮")
 
         assertTrue(
             results.any {
-                it.target == SettingsSearchTarget.PLAYBACK &&
-                    it.focusId == SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
+                it.settingId == "playback.comment_member_decorations_enabled" &&
+                    it.target == SettingsSearchTarget.PLAYBACK &&
+                    it.focusId == SettingsSearchFocusIds.PLAYBACK_COMMENTS
             }
         )
     }
 
     @Test
-    fun queryByCommentCollapsedPreviewLimit_hitsPlaybackFullscreenEntry() {
+    fun queryByCommentCollapsedPreviewLimit_hitsPlaybackCommentsEntry() {
         val results = resolveSettingsSearchResults("评论折叠数量")
 
         assertTrue(
             results.any {
-                it.target == SettingsSearchTarget.PLAYBACK &&
-                    it.focusId == SettingsSearchFocusIds.PLAYBACK_FULLSCREEN
+                it.settingId == "playback.comment_collapsed_reply_preview_limit" &&
+                    it.target == SettingsSearchTarget.PLAYBACK &&
+                    it.focusId == SettingsSearchFocusIds.PLAYBACK_COMMENTS
             }
         )
     }
@@ -467,7 +474,20 @@ class SettingsSearchPolicyTest {
     @Test
     fun allRestoredCommentSettingsHaveConcreteSearchDestinations() {
         val restored = settingsItemDirectory.filter { it.page == SettingsRootCategory.COMMENTS_CONTENT }
-        assertEquals(17, restored.size)
+        val expected = setOf(
+            "playback.video_info_default_expanded", "playback.video_argue_msg_shown",
+            "playback.comment_ip_location_enabled", "playback.comment_sex_enabled",
+            "playback.detailed_comment_time_enabled", "playback.show_video_detail_comment_count",
+            "playback.video_ai_summary_entry_enabled", "playback.video_detail_bgm_visible",
+            "playback.video_note_enabled", "playback.video_note_default_collapsed",
+            "playback.double_tap_like", "playback.favorite_quick_save_default_folder",
+            "content.hide_ai_replies", "playback.sub_reply_threaded_enabled",
+            "playback.sub_reply_loaded_count_enabled", "playback.comment_fraud_detection_enabled",
+            "playback.comment_member_decorations_enabled", "playback.comment_hide_search_keywords",
+            "playback.video_tag_size_preset", "playback.comment_collapsed_reply_preview_limit",
+        )
+        assertEquals(expected.size, restored.size)
+        assertEquals(expected, restored.map { it.settingId }.toSet())
         restored.forEach { item ->
             val result = resolveSettingsSearchResults(item.title)
                 .first { it.settingId == item.settingId }
