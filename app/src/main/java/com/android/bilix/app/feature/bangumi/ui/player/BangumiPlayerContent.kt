@@ -82,9 +82,8 @@ import com.android.bilix.app.feature.video.ui.components.CommentFraudFeedbackHos
 import com.android.bilix.app.feature.video.screen.VideoContentTabBar
 import com.android.bilix.app.feature.video.ui.components.SubReplySheet
 import com.android.bilix.app.feature.video.ui.components.commentThreadNavigationBlur
-import com.android.bilix.app.feature.video.ui.components.CommentInputDialog
+import com.android.bilix.app.feature.video.ui.components.CommentDraftDialog
 import com.android.bilix.app.feature.video.viewmodel.VideoCommentViewModel
-import com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey
 import androidx.compose.ui.geometry.Rect
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewPageMotion
@@ -1201,45 +1200,14 @@ fun BangumiPlayerContent(
 
     commentPreview.Host(useSourceKey = true)
 
-    val composerSessionId = commentState.composerDrafts.sessionId
-    val composerReplyRpid = commentState.replyTarget?.rpid
-    val composerDraft = commentState.composerDrafts.drafts[commentComposerDraftKey(composerReplyRpid)]
-    val composerKey = remember(currentEpisode.id, currentEpisode.aid, isCourse, composerReplyRpid, composerSessionId) {
-        "bangumi:${if (isCourse) currentEpisode.id else currentEpisode.aid}:${if (isCourse) 33 else 1}:$composerReplyRpid:$composerSessionId"
-    }
-    CommentInputDialog(
-        visible = commentInputVisible,
-        draftKey = composerKey,
-        onDismiss = {
-            if (commentViewModel.commentState.value.composerDrafts.sessionId == composerSessionId) {
-                commentInputVisible = false
-                commentViewModel.cancelReply()
-            }
-        },
-        onSend = { message, imageUris, syncToDynamic ->
-            val latest = commentViewModel.commentState.value
-            if (commentInputVisible && latest.composerDrafts.sessionId == composerSessionId &&
-                latest.composerDrafts.completedSessionId != composerSessionId &&
-                latest.replyTarget?.rpid == composerReplyRpid && !latest.isSending
-            ) {
-                commentViewModel.updateCommentDraft(
-                    composerSessionId, composerReplyRpid, message, imageUris, syncToDynamic
-                )
-                commentViewModel.sendComment(message, imageUris, syncToDynamic)
-            }
-        },
-        isSending = commentState.isSending,
-        replyToName = commentState.replyTarget?.member?.uname,
-        inputHint = if (commentState.replyTarget == null) commentState.rootInputHint else commentState.childInputHint,
-        canInputComment = commentState.canInputComment,
-        initialText = composerDraft?.text.orEmpty(),
-        initialImageUris = composerDraft?.imageUris.orEmpty(),
-        initialSyncToDynamic = composerDraft?.syncToDynamic ?: false,
-        onDraftChange = { text, images, sync ->
-            commentViewModel.updateCommentDraft(composerSessionId, composerReplyRpid, text, images, sync)
-        },
-        currentVideoPositionMsProvider = currentVideoPositionMsProvider,
+    CommentDraftDialog(
+        commentViewModel = commentViewModel,
+        commentState = commentState,
+        subjectKey = "bangumi:${if (isCourse) currentEpisode.id else currentEpisode.aid}:${if (isCourse) 33 else 1}",
+        isVisible = { commentInputVisible },
+        hide = { commentInputVisible = false },
         emotePackages = emotePackages,
+        currentVideoPositionMsProvider = currentVideoPositionMsProvider,
     )
     }
 }

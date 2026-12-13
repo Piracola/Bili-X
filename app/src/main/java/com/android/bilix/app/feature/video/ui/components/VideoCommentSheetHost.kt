@@ -972,46 +972,63 @@ fun VideoCommentSheetHost(
     }
 
     if (useBuiltInComposer) {
-        val composerSessionId = commentState.composerDrafts.sessionId
-        val composerReplyRpid = commentState.replyTarget?.rpid
-        val composerDraft = commentState.composerDrafts.drafts[commentComposerDraftKey(composerReplyRpid)]
-        val composerKey = remember(aid, commentType, composerReplyRpid, composerSessionId) {
-            "sheet:$aid:$commentType:$composerReplyRpid:$composerSessionId"
-        }
-        CommentInputDialog(
-            visible = showBuiltInComposer,
-            draftKey = composerKey,
-            onDismiss = {
-                if (commentViewModel.commentState.value.composerDrafts.sessionId == composerSessionId) {
-                    showBuiltInComposer = false
-                    commentViewModel.cancelReply()
-                }
-            },
-            onSend = { text, images, sync ->
-                val latest = commentViewModel.commentState.value
-                if (showBuiltInComposer &&
-                    latest.composerDrafts.sessionId == composerSessionId &&
-                    latest.composerDrafts.completedSessionId != composerSessionId &&
-                    latest.replyTarget?.rpid == composerReplyRpid &&
-                    !latest.isSending
-                ) {
-                    commentViewModel.updateCommentDraft(composerSessionId, composerReplyRpid, text, images, sync)
-                    commentViewModel.sendComment(text, images, sync)
-                }
-            },
-            isSending = commentState.isSending,
-            replyToName = commentState.replyTarget?.member?.uname,
-            inputHint = if (commentState.replyTarget == null) commentState.rootInputHint else commentState.childInputHint,
-            canInputComment = commentState.canInputComment,
+        CommentDraftDialog(
+            commentViewModel = commentViewModel,
+            commentState = commentState,
+            subjectKey = "sheet:$aid:$commentType",
+            isVisible = { showBuiltInComposer },
+            hide = { showBuiltInComposer = false },
             emotePackages = builtInEmotePackages,
-            initialText = composerDraft?.text.orEmpty(),
-            initialImageUris = composerDraft?.imageUris.orEmpty(),
-            initialSyncToDynamic = composerDraft?.syncToDynamic ?: false,
-            onDraftChange = { text, images, sync ->
-                commentViewModel.updateCommentDraft(composerSessionId, composerReplyRpid, text, images, sync)
-            },
         )
     }
+}
+
+@Composable
+internal fun CommentDraftDialog(
+    commentViewModel: VideoCommentViewModel,
+    commentState: com.android.bilix.app.feature.video.viewmodel.CommentUiState,
+    subjectKey: String,
+    isVisible: () -> Boolean,
+    hide: () -> Unit,
+    emotePackages: List<EmotePackage>,
+    currentVideoPositionMsProvider: () -> Long = { 0L },
+) {
+    val session = commentState.composerDrafts.sessionId
+    val replyId = commentState.replyTarget?.rpid
+    val draft = commentState.composerDrafts.drafts[commentComposerDraftKey(replyId)]
+    val draftKey = remember(subjectKey, replyId, session) { "$subjectKey:$replyId:$session" }
+    CommentInputDialog(
+        visible = isVisible(),
+        draftKey = draftKey,
+        onDismiss = {
+            if (commentViewModel.commentState.value.composerDrafts.sessionId == session) {
+                hide()
+                commentViewModel.cancelReply()
+            }
+        },
+        onSend = { text, images, sync ->
+            val latest = commentViewModel.commentState.value
+            if (isVisible() && latest.composerDrafts.sessionId == session &&
+                latest.composerDrafts.completedSessionId != session &&
+                latest.replyTarget?.rpid == replyId && !latest.isSending
+            ) {
+                commentViewModel.updateCommentDraft(session, replyId, text, images, sync)
+                commentViewModel.sendComment(text, images, sync)
+            }
+        },
+        isSending = commentState.isSending,
+        replyToName = commentState.replyTarget?.member?.uname,
+        inputHint = if (commentState.replyTarget == null) commentState.rootInputHint else commentState.childInputHint,
+        canInputComment = commentState.canInputComment,
+        emotePackages = emotePackages,
+        initialText = draft?.text.orEmpty(),
+        initialImageUris = draft?.imageUris.orEmpty(),
+        initialSyncToDynamic = draft?.syncToDynamic ?: false,
+        onDraftChange = { text, images, sync ->
+            commentViewModel.updateCommentDraft(session, replyId, text, images, sync)
+        },
+        currentVideoPositionMsProvider = currentVideoPositionMsProvider,
+    )
 }
 
 @Composable

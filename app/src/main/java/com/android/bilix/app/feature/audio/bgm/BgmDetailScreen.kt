@@ -128,40 +128,13 @@ internal fun BgmDetailScreen(
             onLinkClick = onLinkClick, modifier = modifier,
         )
     }
-    val composerSessionId = comments.composerDrafts.sessionId
-    val composerReplyRpid = comments.replyTarget?.rpid
-    val composerDraft = comments.composerDrafts.drafts[commentComposerDraftKey(composerReplyRpid)]
-    val composerKey = remember(info?.oid, info?.pageType, composerReplyRpid, composerSessionId) {
-        "bgm:${info?.oid}:${info?.let(::resolveBgmCommentType)}:$composerReplyRpid:$composerSessionId"
-    }
-    CommentInputDialog(
-        visible = composer,
-        draftKey = composerKey,
-        onDismiss = {
-            if (commentViewModel.commentState.value.composerDrafts.sessionId == composerSessionId) {
-                composer = false
-                commentViewModel.cancelReply()
-            }
-        },
-        onSend = { text, images, sync ->
-            val latest = commentViewModel.commentState.value
-            if (composer && latest.composerDrafts.sessionId == composerSessionId &&
-                latest.composerDrafts.completedSessionId != composerSessionId &&
-                latest.replyTarget?.rpid == composerReplyRpid && !latest.isSending
-            ) {
-                commentViewModel.updateCommentDraft(composerSessionId, composerReplyRpid, text, images, sync)
-                commentViewModel.sendComment(text, images, sync)
-            }
-        },
-        isSending = comments.isSending, replyToName = comments.replyTarget?.member?.uname,
-        inputHint = if (comments.replyTarget == null) comments.rootInputHint else comments.childInputHint,
-        canInputComment = comments.canInputComment, emotePackages = emotePackages,
-        initialText = composerDraft?.text.orEmpty(),
-        initialImageUris = composerDraft?.imageUris.orEmpty(),
-        initialSyncToDynamic = composerDraft?.syncToDynamic ?: false,
-        onDraftChange = { text, images, sync ->
-            commentViewModel.updateCommentDraft(composerSessionId, composerReplyRpid, text, images, sync)
-        },
+    CommentDraftDialog(
+        commentViewModel = commentViewModel,
+        commentState = comments,
+        subjectKey = "bgm:${info?.oid}:${info?.let(::resolveBgmCommentType)}",
+        isVisible = { composer },
+        hide = { composer = false },
+        emotePackages = emotePackages,
     )
 }
 
