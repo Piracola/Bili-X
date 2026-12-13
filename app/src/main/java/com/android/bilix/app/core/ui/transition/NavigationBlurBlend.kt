@@ -17,8 +17,11 @@ import kotlin.math.round
 
 private const val QUANTIZED_NAVIGATION_BLUR_MAX_DP_DARK = 18f
 private const val QUANTIZED_NAVIGATION_BLUR_MAX_DP_LIGHT = 16f
-private const val QUANTIZED_NAVIGATION_BLUR_QUANTUM_DP = 2f
-private const val QUANTIZED_NAVIGATION_BLUR_MAX_PX = 72f
+
+internal enum class NavigationBlurProfile(val stepDp: Float, val minDensity: Float, val maxRadiusPx: Float) {
+    Default(2f, 1f, 72f),
+    SharedContainer(4f, 0f, Float.MAX_VALUE),
+}
 
 internal data class NavigationBlurBlendFrame(
     val radiusPx: Float,
@@ -39,25 +42,34 @@ internal fun resolveQuantizedNavigationBlurBlendFrame(
     sdkInt: Int = Build.VERSION.SDK_INT,
     contentScale: Float = 1f,
     scrimAlpha: Float = 0f,
+    profile: NavigationBlurProfile = NavigationBlurProfile.Default,
 ): NavigationBlurBlendFrame {
     val clampedProgress = if (progress.isFinite()) progress.coerceIn(0f, 1f) else 0f
-    val safeDensity = if (density.isFinite()) density.coerceAtLeast(1f) else 1f
+    val safeDensity = if (density.isFinite()) density.coerceAtLeast(profile.minDensity) else 1f
     val maxBlurRadiusDp = if (isLightBackground) {
         QUANTIZED_NAVIGATION_BLUR_MAX_DP_LIGHT
     } else {
         QUANTIZED_NAVIGATION_BLUR_MAX_DP_DARK
     }
-    val maxBlurRadiusPx = (maxBlurRadiusDp * safeDensity).coerceAtMost(QUANTIZED_NAVIGATION_BLUR_MAX_PX)
-    val blurQuantumPx = (QUANTIZED_NAVIGATION_BLUR_QUANTUM_DP * safeDensity).coerceAtLeast(4f)
+    val maxBlurRadiusPx = (maxBlurRadiusDp * safeDensity).coerceAtMost(profile.maxRadiusPx)
+    val blurQuantumPx = (profile.stepDp * safeDensity).coerceAtLeast(4f)
     val rawRadiusPx = maxBlurRadiusPx * clampedProgress
-    val (radiusPx, blurAlpha) = when {
-        rawRadiusPx <= 0.01f -> 0f to 0f
-        rawRadiusPx < blurQuantumPx ->
-            blurQuantumPx to (rawRadiusPx / blurQuantumPx).coerceIn(0f, 1f)
+    // 两条转场路径共用量化规则，逐帧只传原始浮点值。
+    val radiusPx: Float
+    val blurAlpha: Float
+    when {
+        rawRadiusPx <= 0.01f -> {
+            radiusPx = 0f
+            blurAlpha = 0f
+        }
+        rawRadiusPx < blurQuantumPx -> {
+            radiusPx = blurQuantumPx
+            blurAlpha = rawRadiusPx / blurQuantumPx
+        }
         else -> {
-            val quantized = (round(rawRadiusPx / blurQuantumPx) * blurQuantumPx)
+            radiusPx = (round(rawRadiusPx / blurQuantumPx) * blurQuantumPx)
                 .coerceIn(blurQuantumPx, maxBlurRadiusPx)
-            quantized to 1f
+            blurAlpha = 1f
         }
     }
     return resolveNavigationBlurBlendFrame(

@@ -74,4 +74,25 @@ class NavigationBlurBlendTest {
         assertEquals(0f, reduced.alpha)
         assertEquals(0f, reduced.radiusPx)
     }
+
+    @Test
+    fun sharedContainerKeepsItsWiderStepAndFullDensityRange() {
+        fun frame(progress: Float, density: Float) = resolveQuantizedNavigationBlurBlendFrame(
+            progress = progress,
+            density = density,
+            profile = NavigationBlurProfile.SharedContainer,
+            sdkInt = 35,
+        )
+
+        assertEquals(0f, frame(0f, 3f).radiusPx)
+        val tail = frame(0.1f, 3f)
+        assertEquals(12f, tail.radiusPx)
+        assertEquals(0.45f, tail.alpha, 0.0001f)
+        val mid = frame(0.8f, 3f)
+        assertEquals(48f, mid.radiusPx)
+        assertEquals(1f, mid.alpha)
+        assertEquals(12f, frame(1f, 0.75f).radiusPx)
+        assertEquals(80f, frame(1f, 5f).radiusPx)
+        assertEquals(0f, frame(Float.NaN, 3f).alpha)
+    }
 }

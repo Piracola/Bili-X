@@ -71,7 +71,8 @@ import androidx.compose.ui.unit.toSize
 import com.android.bilix.app.BuildConfig
 import com.android.bilix.app.core.ui.adaptive.MotionTier
 import com.android.bilix.app.core.ui.transition.navigationBlurBlend
-import com.android.bilix.app.core.ui.transition.resolveNavigationBlurBlendFrame
+import com.android.bilix.app.core.ui.transition.NavigationBlurProfile
+import com.android.bilix.app.core.ui.transition.resolveQuantizedNavigationBlurBlendFrame
 import com.android.bilix.app.feature.settings.LocalSettingsContainerSharedScope
 import com.android.bilix.app.feature.settings.SettingsSharedContainerOrigin
 import kotlinx.coroutines.flow.collect
@@ -85,7 +86,6 @@ import kotlin.math.abs
 
 private const val SETTINGS_SHARED_DRAW_TAG = "SettingsSharedDraw"
 private const val SHARED_CONTAINER_BACKGROUND_ZOOM = 0.10f
-private const val SHARED_CONTAINER_BLUR_QUANTUM_DP = 4f
 private const val SHARED_CONTAINER_FULLY_OPEN = 0.999f
 
 /** 导航层保留手势和背景模糊，条目与页面的边界由 Compose 共享转场绘制。 */
@@ -141,24 +141,9 @@ internal class SettingsSharedContainerTransition(
             val tier = blurMotionTier()
             val lightBackground = pageColor().luminance() > 0.5f
             val density = scope.density.density
-            val maxBlurRadiusPx = (if (lightBackground) 16f else 18f) * density
             val blurProgress = if (realtimeBlurEnabled && tier != MotionTier.Reduced) {
                 resolveSettingsContainerBlurProgress(covered)
             } else 0f
-            val rawRadiusPx = maxBlurRadiusPx * blurProgress
-            val blurQuantumPx = (SHARED_CONTAINER_BLUR_QUANTUM_DP * density).coerceAtLeast(4f)
-            // 超过最小步长后直接用 alpha=1f 绘制真半径模糊，避免下层清晰文字透过半透明模糊层；
-            // 步长按屏幕密度对齐为 4dp，避免高分屏上频繁切换大半径 RenderEffect。
-            val (radiusPx, blurAlpha) = when {
-                rawRadiusPx <= 0.01f -> 0f to 0f
-                rawRadiusPx < blurQuantumPx ->
-                    blurQuantumPx to (rawRadiusPx / blurQuantumPx).coerceIn(0f, 1f)
-                else -> {
-                    val quantized = (kotlin.math.round(rawRadiusPx / blurQuantumPx) *
-                        blurQuantumPx).coerceIn(blurQuantumPx, maxBlurRadiusPx)
-                    quantized to 1f
-                }
-            }
             val contentScale = if (tier != MotionTier.Reduced) {
                 1f + SHARED_CONTAINER_BACKGROUND_ZOOM * covered
             } else 1f
@@ -167,11 +152,12 @@ internal class SettingsSharedContainerTransition(
                 navigationControlFallback -> if (lightBackground) 0.22f else 0.42f
                 else -> if (lightBackground) 0.18f else 0.34f
             }
-            resolveNavigationBlurBlendFrame(
-                progress = blurAlpha,
+            resolveQuantizedNavigationBlurBlendFrame(
+                progress = blurProgress,
+                density = density,
+                profile = NavigationBlurProfile.SharedContainer,
                 motionTier = tier,
                 isLightBackground = lightBackground,
-                maxBlurRadiusPx = radiusPx,
                 contentScale = contentScale,
                 scrimAlpha = maxScrimAlpha * covered,
             )
