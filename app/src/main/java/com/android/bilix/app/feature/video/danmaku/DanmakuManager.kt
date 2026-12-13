@@ -2523,6 +2523,7 @@ class DanmakuManager private constructor(
             val ordered = activeSegmentIndices.mapNotNull(parsedSegments::get)
             val special = result.parsed
             val standardChanged = specialDanmaku.standardList != special.standardList
+            val externalSnapshot = bpxExternalDanmakuList
             val currentHotIndex = hotDanmakuIndex
             val rebuild = withContext(Dispatchers.Default) {
                 val advanced = assembleDanmakuTimeline(
@@ -2538,8 +2539,8 @@ class DanmakuManager private constructor(
                         expectedCid = expectedCid,
                         expectedGeneration = expectedGeneration,
                         sourceStandardOverride = assembleDanmakuTimeline(
-                            ordered, special.standardList,
-                            select = ParsedDanmaku::standardList, time = DanmakuItem::showAtTime,
+                            ordered, special.standardList, externalSnapshot,
+                            ParsedDanmaku::standardList, DanmakuItem::showAtTime,
                         ),
                         sourceAdvancedOverride = advanced,
                         sourceBasOverride = bas
