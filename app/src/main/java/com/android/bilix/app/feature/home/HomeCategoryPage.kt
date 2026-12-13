@@ -1157,10 +1157,9 @@ internal fun HomeCategoryPageContent(
         }
         }
         if (oldContentLocatorVisible && oldContentGridItemIndex != null) {
-            LastPositionPill(
+            HomeCategoryLastPositionPill(
                 refreshKey = oldContentLocatorRefreshKey,
-                backdrop = refreshPillBackdropSource?.takeIf { it.isReady }?.backdrop,
-                // 内容可见性与后台任务门控分开，任务暂停不销毁按钮或重放入场。
+                refreshPillBackdropSource = refreshPillBackdropSource,
                 visible = pageOnScreen,
                 onDismiss = onOldContentLocatorDismiss,
                 onClick = {
@@ -1181,6 +1180,25 @@ internal fun HomeCategoryPageContent(
             )
         }
     }
+}
+
+@Composable
+private fun HomeCategoryLastPositionPill(
+    refreshKey: Long,
+    refreshPillBackdropSource: ChromeBackdropSource?,
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LastPositionPill(
+        refreshKey = refreshKey,
+        backdrop = refreshPillBackdropSource?.takeIf { it.isReady }?.backdrop,
+        visible = visible,
+        onDismiss = onDismiss,
+        onClick = onClick,
+        modifier = modifier,
+    )
 }
 
 @Composable
