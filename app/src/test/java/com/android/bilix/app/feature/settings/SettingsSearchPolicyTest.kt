@@ -150,6 +150,7 @@ class SettingsSearchPolicyTest {
     fun queryByMd3Alias_hitsAppearanceEntry() {
         val results = resolveSettingsSearchResults("md3")
 
+        assertTrue(results.any { it.target == SettingsSearchTarget.APPEARANCE })
         val appearance = results.first { it.target == SettingsSearchTarget.INTERFACE_THEME }
         assertEquals(com.android.bilix.app.navigation3.BiliPaiNavKey.AppearanceSettings, resolveSettingsSearchNavigation(appearance))
     }
@@ -231,8 +232,11 @@ class SettingsSearchPolicyTest {
     @Test
     fun queryByPinyin_hitsChineseAlias() {
         val results = resolveSettingsSearchResults("waiguan")
-
-        assertTrue(results.any { it.target == SettingsSearchTarget.APPEARANCE })
+        val appearance = results.first { it.target == SettingsSearchTarget.INTERFACE_THEME }
+        assertEquals(
+            com.android.bilix.app.navigation3.BiliPaiNavKey.AppearanceSettings,
+            resolveSettingsSearchNavigation(appearance),
+        )
     }
 
     @Test
