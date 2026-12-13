@@ -121,6 +121,7 @@ class CommentDetailReplyVisibilityTest {
     @Test
     fun `reopening a root waits for its previous reaction before writing again`() = runTest(dispatcher) {
         val pending = CompletableDeferred<Result<Unit>>()
+        val secondCall = CompletableDeferred<Result<Unit>>()
         val requests = mutableListOf<String>()
         coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } coAnswers {
             requests.add("like")
@@ -128,7 +129,7 @@ class CommentDetailReplyVisibilityTest {
         }
         coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } coAnswers {
             requests.add("hate")
-            Result.success(Unit)
+            secondCall.await()
         }
         model.likeComment(first.rpid)
         model.close()
@@ -140,8 +141,14 @@ class CommentDetailReplyVisibilityTest {
         runCurrent()
         assertEquals(listOf("like", "hate"), requests)
         assertTrue(first.rpid in model.hatedComments.value)
+        model.likeComment(first.rpid)
+        runCurrent()
+        assertEquals(listOf("like", "hate"), requests)
+        secondCall.complete(Result.success(Unit))
+        runCurrent()
+        assertEquals(listOf("like", "hate", "like"), requests)
+        assertTrue(first.rpid in model.likedComments.value)
     }
-
 
     @Test
     fun `old detail cannot restore a reaction after reopening the same root`() = runTest(dispatcher) {

@@ -120,7 +120,12 @@ class CommentDetailViewModel : ViewModel() {
     private var currentTargetReplyId: Long = 0L
     private var subReplyLoadJob: Job? = null
     private var threadSession = 0L
-    private val reactionLocks = mutableMapOf<Pair<AccountSessionIdentity, Long>, Mutex>()
+    private class ReactionQueue {
+        val lock = Mutex()
+        var pending = 0
+    }
+
+    private val reactionQueues = mutableMapOf<Pair<AccountSessionIdentity, Long>, ReactionQueue>()
     private var pagingSession: ForwardPagingSession<SubReplyPageRequest, SubReplyPageChunk>? = null
     private var dialogPagingSession: CommentPagingSession? = null
     private var dialogLoadJob: Job? = null
@@ -611,15 +616,16 @@ class CommentDetailViewModel : ViewModel() {
         val account = currentAccount
         if (account != accountIdentity.value) return
         val key = account to rpid
-        val lock = reactionLocks.getOrPut(key) { Mutex() }
+        val queue = reactionQueues.getOrPut(key) { ReactionQueue() }
+        queue.pending++
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                lock.withLock {
+                queue.lock.withLock {
                     if (session != threadSession || accountIdentity.value != account) return@withLock
                     sendReaction(rpid, positive, session)
                 }
             } finally {
-                if (!lock.isLocked && reactionLocks[key] === lock) reactionLocks.remove(key)
+                if (--queue.pending == 0) reactionQueues.remove(key)
             }
         }
     }
