@@ -174,11 +174,11 @@ class SettingsNavHierarchyPolicyTest {
         )
         assertEquals(SettingsRootCategory.PLAYBACK_QUALITY, category)
         assertEquals(
-            SettingsRootCategory.PRIVACY_PERMISSION,
+            SettingsRootCategory.MESSAGE_NOTIFICATION,
             resolveSettingsRootCategoryForRoute("message_notification_settings"),
         )
         assertEquals(
-            SettingsRootCategory.PRIVACY_PERMISSION,
+            SettingsRootCategory.MESSAGE_NOTIFICATION,
             resolveSettingsRootCategoryForNavKey(BiliPaiNavKey.MessageNotificationSettings),
         )
     }
@@ -236,7 +236,14 @@ class SettingsNavHierarchyPolicyTest {
             BiliPaiNavKey.HomeSettings,
             resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.HOME_RECOMMENDATION),
         )
-        assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.NAVIGATION_INTERACTION))
+        assertEquals(
+            BiliPaiNavKey.BottomBarSettings,
+            resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.NAVIGATION_INTERACTION),
+        )
+        assertEquals(
+            BiliPaiNavKey.MessageNotificationSettings,
+            resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.MESSAGE_NOTIFICATION),
+        )
         assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.PRIVACY_PERMISSION))
         assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.STORAGE_BACKUP))
         assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.SYSTEM_ABOUT))
