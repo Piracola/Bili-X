@@ -105,6 +105,31 @@ class DynamicCommentSendViewModelTest {
     }
 
     @Test
+    fun `dislike restores the previous like across previews and blocks overlapping actions`() = runTest(dispatcher) {
+        val pending = CompletableDeferred<Result<Unit>>()
+        val child = ReplyItem(rpid = 20L, root = 10L, action = 1, like = 9)
+        coEvery {
+            CommentRepository.getMobileSortedSubCommentsForSubject(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns Result.success(threadPage(listOf(child), ""))
+        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } coAnswers { pending.await() }
+        withViewModel { owner ->
+            owner.openCommentSheet(subject)
+            runCurrent()
+            owner.openSubReply(owner.commentUiState.value.comments.single())
+            runCurrent()
+            owner.hateComment(child.rpid)
+            owner.likeComment(child.rpid)
+            runCurrent()
+            assertThreadReaction(owner, child.rpid, action = 2, like = 8)
+            coVerify(exactly = 1) { CommentRepository.hateCommentForSubject(3000L, 11, child.rpid, true) }
+            coVerify(exactly = 0) { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) }
+            pending.complete(Result.failure(IllegalStateException("offline")))
+            runCurrent()
+            assertThreadReaction(owner, child.rpid, action = 1, like = 9)
+        }
+    }
+
+    @Test
     fun `comments appear before exact count and late count preserves a sent reply`() = runTest(dispatcher) {
         val count = CompletableDeferred<Result<Int>>()
         coEvery { CommentRepository.getCommentCountForSubject(3000L, 11) } coAnswers { count.await() }
@@ -1014,9 +1039,19 @@ class DynamicCommentSendViewModelTest {
     }
 
     @Test
-    fun `failed like from an old subject cannot roll back a new subject with the same reply id`() = runTest(dispatcher) {
+    fun `failed like from an old subject cannot roll back a new subject with the same reply id`() =
+        checkLateReaction(positive = true)
+
+    @Test
+    fun `failed dislike from an old subject cannot roll back a new subject with the same reply id`() =
+        checkLateReaction(positive = false)
+
+    private fun checkLateReaction(positive: Boolean) = runTest(dispatcher) {
         val pending = CompletableDeferred<Result<Unit>>()
         coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } coAnswers {
+            withContext(NonCancellable) { pending.await() }
+        }
+        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } coAnswers {
             withContext(NonCancellable) { pending.await() }
         }
         coEvery {
@@ -1030,7 +1065,7 @@ class DynamicCommentSendViewModelTest {
         withViewModel { owner ->
             owner.openCommentSheet(subject)
             runCurrent()
-            owner.likeComment(20L)
+            if (positive) owner.likeComment(20L) else owner.hateComment(20L)
             runCurrent()
             owner.openCommentSheet(otherSubject)
             runCurrent()

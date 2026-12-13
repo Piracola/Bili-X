@@ -135,31 +135,4 @@ internal fun applyDynamicCommentHate(
     )
 }
 
-
-internal fun applyDynamicCommentHateInList(
-    comments: List<ReplyItem>,
-    rpid: Long,
-    toHated: Boolean,
-): List<ReplyItem> {
-    if (rpid <= 0L) return comments
-    return comments.map { reply ->
-        val updated = if (reply.rpid == rpid) {
-            applyDynamicCommentHate(reply, toHated)
-        } else {
-            reply
-        }
-        val nested = updated.replies
-        if (nested.isNullOrEmpty()) updated
-        else updated.copy(replies = applyDynamicCommentHateInList(nested, rpid, toHated))
-    }
-}
-
-internal fun replaceDynamicCommentInList(
-    comments: List<ReplyItem>,
-    replacement: ReplyItem,
-): List<ReplyItem> = comments.map { reply ->
-    if (reply.rpid == replacement.rpid) replacement
-    else reply.copy(replies = reply.replies?.let { replaceDynamicCommentInList(it, replacement) })
-}
-
 private fun formatDynamicCommentCount(count: Int): String = FormatUtils.formatStat(count.toLong())

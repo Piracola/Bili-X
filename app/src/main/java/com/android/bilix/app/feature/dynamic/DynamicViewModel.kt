@@ -1284,7 +1284,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     private var commentSubjectSession = 0L
     private var remoteSubReplies: List<ReplyItem> = emptyList()
     private var remoteMainReplies: List<ReplyItem> = emptyList()
-    private val pendingCommentLikes = mutableSetOf<Pair<Long, Long>>()
+    private val pendingCommentReactions = mutableSetOf<Pair<Long, Long>>()
     private val _commentFraudEvent = MutableSharedFlow<CommentDetailFraudResult>(extraBufferCapacity = 1)
     val commentFraudEvent = _commentFraudEvent.asSharedFlow()
     private var commentFraudCheckJob: Job? = null
@@ -2525,7 +2525,13 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun likeComment(rpid: Long, onResult: (Boolean, String) -> Unit = { _, _ -> }) {
+    fun likeComment(rpid: Long, onResult: (Boolean, String) -> Unit = { _, _ -> }) =
+        reactToComment(rpid, positive = true, onResult = onResult)
+
+    fun hateComment(rpid: Long, onResult: (Boolean, String) -> Unit = { _, _ -> }) =
+        reactToComment(rpid, positive = false, onResult = onResult)
+
+    private fun reactToComment(rpid: Long, positive: Boolean, onResult: (Boolean, String) -> Unit) {
         if (rpid <= 0L || activeAccountIdentity != TokenManager.accountIdentity.value) return
         val thread = _subReplyState.value
         val current = (if (thread.visible) {
@@ -2545,21 +2551,20 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         val subjectSession = commentSubjectSession
         val accountIdentity = activeAccountIdentity
         val requestKey = subjectSession to rpid
-        if (!pendingCommentLikes.add(requestKey)) {
+        if (!pendingCommentReactions.add(requestKey)) {
             onResult(false, "操作进行中，请稍候")
             return
         }
-        val toLiked = !isDynamicCommentLiked(current)
-        val updated = applyDynamicCommentLike(current, toLiked)
+        val enable = if (positive) !isDynamicCommentLiked(current) else !isDynamicCommentHated(current)
+        val updated = if (positive) applyDynamicCommentLike(current, enable) else applyDynamicCommentHate(current, enable)
         updateCurrentCommentReaction(rpid, updated.action, updated.like)
         launchAccount {
             try {
-                val result = CommentRepository.likeCommentForSubject(
-                    oid = target.oid,
-                    type = target.type,
-                    rpid = rpid,
-                    like = toLiked,
-                )
+                val result = if (positive) {
+                    CommentRepository.likeCommentForSubject(target.oid, target.type, rpid, enable)
+                } else {
+                    CommentRepository.hateCommentForSubject(target.oid, target.type, rpid, enable)
+                }
                 if (accountIdentity != activeAccountIdentity || accountIdentity != TokenManager.accountIdentity.value ||
                     !shouldApplyDynamicSentComment(
                         dynamicId, target, subjectSession, _selectedDynamic.value?.id_str,
@@ -2567,64 +2572,23 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
                     )
                 ) return@launchAccount
                 result.fold(
-                    onSuccess = { onResult(true, if (toLiked) "已点赞" else "已取消") },
+                    onSuccess = {
+                        val message = if (positive) {
+                            if (enable) "已点赞" else "已取消"
+                        } else {
+                            if (enable) "点踩成功" else "已取消点踩"
+                        }
+                        onResult(true, message)
+                    },
                     onFailure = { error ->
-                        // Restore the exact reaction, including a previous dislike or a clamped zero count.
+                        if (error is CancellationException) throw error
                         updateCurrentCommentReaction(rpid, current.action, current.like)
-                        onResult(false, error.message ?: "操作失败")
+                        onResult(false, error.message ?: if (positive) "操作失败" else "点踩失败")
                     },
                 )
             } finally {
-                pendingCommentLikes.remove(requestKey)
+                pendingCommentReactions.remove(requestKey)
             }
-        }
-    }
-
-    fun hateComment(rpid: Long, onResult: (Boolean, String) -> Unit = { _, _ -> }) {
-        if (rpid <= 0L) return
-        val current = _commentUiState.value.pinnedReply?.let { findDynamicComment(it, rpid) }
-            ?: _commentUiState.value.comments.firstNotNullOfOrNull { reply ->
-                findDynamicComment(reply, rpid)
-            } ?: _subReplyState.value.items.firstOrNull { it.rpid == rpid }
-            ?: _subReplyState.value.rootReply?.takeIf { it.rpid == rpid }
-            ?: return
-        val target = _selectedCommentTarget.value
-        if (target == null) {
-            onResult(false, "无法确定评论参数")
-            return
-        }
-        val toHated = !isDynamicCommentHated(current)
-        updateCurrentComments { applyDynamicCommentHateInList(it, rpid, toHated) }
-        _subReplyState.update { subState ->
-            subState.copy(
-                rootReply = subState.rootReply?.let { root ->
-                    if (root.rpid == rpid) applyDynamicCommentHate(root, toHated) else root
-                },
-                items = applyDynamicCommentHateInList(subState.items, rpid, toHated).toImmutableList(),
-            )
-        }
-        launchAccount {
-            CommentRepository.hateCommentForSubject(
-                oid = target.oid,
-                type = target.type,
-                rpid = rpid,
-                hate = toHated,
-            ).fold(
-                onSuccess = { onResult(true, if (toHated) "点踩成功" else "已取消点踩") },
-                onFailure = { error ->
-                    if (error is CancellationException) throw error
-                    updateCurrentComments { replaceDynamicCommentInList(it, current) }
-                    _subReplyState.update { rollback ->
-                        rollback.copy(
-                            rootReply = rollback.rootReply?.let { root ->
-                                if (root.rpid == rpid) current else root
-                            },
-                            items = replaceDynamicCommentInList(rollback.items, current).toImmutableList(),
-                        )
-                    }
-                    onResult(false, error.message ?: "点踩失败")
-                },
-            )
         }
     }
 
