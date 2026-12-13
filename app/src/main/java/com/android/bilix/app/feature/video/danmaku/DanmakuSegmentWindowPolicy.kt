@@ -1,6 +1,15 @@
 package com.android.bilix.app.feature.video.danmaku
 
+import com.android.bilix.app.danmaku.engine.DanmakuItem
 import com.android.bilix.app.danmaku.parser.ParsedDanmaku
+
+internal fun standardDanmakuTimeline(
+    segments: List<ParsedDanmaku>,
+    special: ParsedDanmaku,
+    external: List<DanmakuItem>,
+) = assembleDanmakuTimeline(
+    segments, special.standardList, external, ParsedDanmaku::standardList, DanmakuItem::showAtTime,
+)
 
 /** Preserve the original segment, special and external order for equal timestamps. */
 internal inline fun <T> assembleDanmakuTimeline(
@@ -18,11 +27,14 @@ internal inline fun <T> assembleDanmakuTimeline(
     }
     for (item in special) result.add(item)
     for (item in external) result.add(item)
+    var previous = time(result.first())
     for (i in 1 until result.size) {
-        if (time(result[i - 1]) > time(result[i])) {
+        val current = time(result[i])
+        if (previous > current) {
             result.sortWith { a, b -> time(a).compareTo(time(b)) }
             break
         }
+        previous = current
     }
     return result
 }

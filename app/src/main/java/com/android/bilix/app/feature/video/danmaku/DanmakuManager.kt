@@ -2267,10 +2267,7 @@ class DanmakuManager private constructor(
             val specialSnapshot = specialDanmaku
             val externalSnapshot = bpxExternalDanmakuList
             val rebuild = withContext(Dispatchers.Default) {
-                val windowStandard = assembleDanmakuTimeline(
-                    orderedSegments, specialSnapshot.standardList, externalSnapshot,
-                    ParsedDanmaku::standardList, DanmakuItem::showAtTime,
-                )
+                val windowStandard = standardDanmakuTimeline(orderedSegments, specialSnapshot, externalSnapshot)
                 val windowAdvanced = assembleDanmakuTimeline(
                     orderedSegments, specialSnapshot.advancedList,
                     select = ParsedDanmaku::advancedList, time = AdvancedDanmakuData::startTimeMs,
@@ -2538,10 +2535,7 @@ class DanmakuManager private constructor(
                     buildDanmakuCacheFromSource(
                         expectedCid = expectedCid,
                         expectedGeneration = expectedGeneration,
-                        sourceStandardOverride = assembleDanmakuTimeline(
-                            ordered, special.standardList, externalSnapshot,
-                            ParsedDanmaku::standardList, DanmakuItem::showAtTime,
-                        ),
+                        sourceStandardOverride = standardDanmakuTimeline(ordered, special, externalSnapshot),
                         sourceAdvancedOverride = advanced,
                         sourceBasOverride = bas
                     )

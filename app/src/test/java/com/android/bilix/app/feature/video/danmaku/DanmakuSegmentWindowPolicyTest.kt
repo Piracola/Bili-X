@@ -20,12 +20,12 @@ class DanmakuSegmentWindowPolicyTest {
         val second = listOf(item(3, 20), item(4, Long.MAX_VALUE))
         val special = listOf(item(5, 20), item(6, Long.MIN_VALUE))
         val external = listOf(item(7, 20))
-        val result = assembleDanmakuTimeline(
-            listOf(ParsedDanmaku(first, emptyList()), ParsedDanmaku(second, emptyList())),
-            special, external, ParsedDanmaku::standardList, DanmakuItem::showAtTime,
-        )
+        val segments = listOf(ParsedDanmaku(first, emptyList()), ParsedDanmaku(second, emptyList()))
+        val result = standardDanmakuTimeline(segments, ParsedDanmaku(special, emptyList()), external)
         assertEquals(listOf(6L, 2L, 3L, 5L, 7L, 1L, 4L), result.map { it.danmakuId })
         assertEquals(listOf(1L, 2L), first.map { it.danmakuId })
+        val refreshed = standardDanmakuTimeline(segments, ParsedDanmaku(emptyList(), emptyList()), external)
+        assertEquals(listOf(2L, 3L, 7L, 1L, 4L), refreshed.map { it.danmakuId })
     }
 
     @Test
@@ -38,7 +38,7 @@ class DanmakuSegmentWindowPolicyTest {
             time = { reads++; it.showAtTime },
         )
         assertEquals(source, result)
-        assertEquals(2 * (source.size - 1), reads)
+        assertEquals(source.size, reads)
         source.clear()
         assertEquals(64, result.size)
     }
