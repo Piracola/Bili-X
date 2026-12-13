@@ -2362,21 +2362,18 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
                 }.collectAsStateWithLifecycle(initialValue = true)
                 AppPreferenceDivider()
                 SettingsItemAnchor("playback.double_tap_jump_ahead_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.DOUBLE_TAP_JUMP_AHEAD),
-                        title = playbackSettingTitle("playback.double_tap_jump_ahead_enabled"),
+                    PlaybackSwitch(
+                        settingId = "playback.double_tap_jump_ahead_enabled",
+                        icon = SettingsIconRole.DOUBLE_TAP_JUMP_AHEAD,
                         subtitle = if (doubleTapJumpAheadEnabled) {
                             "双击快进时若前方有高能峰值或下一章节，浮出快捷空降按钮"
                         } else {
                             "关闭后双击快进不再弹出高能空降建议"
                         },
                         checked = doubleTapJumpAheadEnabled,
-                        onCheckedChange = { enabled ->
-                            scope.launch {
-                                SettingsManager.setDoubleTapJumpAheadEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText(),
+                        context = context,
+                        scope = scope,
+                        write = SettingsManager::setDoubleTapJumpAheadEnabled,
                     )
                 }
             }
@@ -2385,21 +2382,18 @@ private fun LazyListScope.playbackFullscreenGestureSettings(
             }.collectAsStateWithLifecycle(initialValue = true)
             AppPreferenceDivider()
             SettingsItemAnchor("playback.two_finger_chapter_skip_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.TWO_FINGER_CHAPTER_SKIP),
-                    title = playbackSettingTitle("playback.two_finger_chapter_skip_enabled"),
+                PlaybackSwitch(
+                    settingId = "playback.two_finger_chapter_skip_enabled",
+                    icon = SettingsIconRole.TWO_FINGER_CHAPTER_SKIP,
                     subtitle = if (twoFingerChapterSkipEnabled) {
                         "有章节标记时，双指双击右侧跳下一章、左侧回上一章"
                     } else {
                         "关闭后双指双击不再切换章节"
                     },
                     checked = twoFingerChapterSkipEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch {
-                            SettingsManager.setTwoFingerChapterSkipEnabled(context, enabled)
-                        }
-                    },
-                    iconTint = AppContentColors.secondaryText(),
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setTwoFingerChapterSkipEnabled,
                 )
             }
         }
@@ -2435,85 +2429,69 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.portrait_swipe_to_fullscreen_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.PORTRAIT_SWIPE_FULLSCREEN),
-                title = playbackSettingTitle("playback.portrait_swipe_to_fullscreen_enabled"),
-                subtitle = if (portraitSwipeToFullscreenEnabled) {
-                    "开启后在竖屏下向上滑动可快速进入全屏"
-                } else {
-                    "关闭后竖屏上滑不再触发进入全屏"
-                },
-                checked = portraitSwipeToFullscreenEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setPortraitSwipeToFullscreenEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.portrait_swipe_to_fullscreen_enabled",
+                    icon = SettingsIconRole.PORTRAIT_SWIPE_FULLSCREEN,
+                    subtitle = if (portraitSwipeToFullscreenEnabled) {
+                        "开启后在竖屏下向上滑动可快速进入全屏"
+                    } else {
+                        "关闭后竖屏上滑不再触发进入全屏"
+                    },
+                    checked = portraitSwipeToFullscreenEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setPortraitSwipeToFullscreenEnabled,
+                )
             }
 
         AppPreferenceDivider()
         SettingsItemAnchor("playback.direct_portrait_story_entry") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PORTRAIT_STORY_ENTRY),
-                title = playbackSettingTitle("playback.direct_portrait_story_entry"),
+            PlaybackSwitch(
+                settingId = "playback.direct_portrait_story_entry",
+                icon = SettingsIconRole.PORTRAIT_STORY_ENTRY,
                 subtitle = if (directPortraitStoryEntry) {
                     "点开竖屏视频即全屏播放，可上下滑动切换"
                 } else {
                     "先进入视频页，再点“竖屏”进入刷视频"
                 },
                 checked = directPortraitStoryEntry,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setAutoPortraitFullscreen(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setAutoPortraitFullscreen,
             )
         }
 
         AppPreferenceDivider()
         SettingsItemAnchor("playback.portrait_only_vertical_recommendations") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.VERTICAL_RECOMMENDATIONS),
-                title = playbackSettingTitle("playback.portrait_only_vertical_recommendations"),
+            PlaybackSwitch(
+                settingId = "playback.portrait_only_vertical_recommendations",
+                icon = SettingsIconRole.VERTICAL_RECOMMENDATIONS,
                 subtitle = if (portraitOnlyVerticalRecommendations) {
                     "仅推荐竖屏画面的视频"
                 } else {
                     "同时推荐横屏和竖屏视频"
                 },
                 checked = portraitOnlyVerticalRecommendations,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setPortraitOnlyVerticalRecommendations(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setPortraitOnlyVerticalRecommendations,
             )
         }
 
         AppPreferenceDivider()
         SettingsItemAnchor("playback.launch_to_portrait_feed_on_startup") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.STARTUP_PORTRAIT_FEED),
-                title = playbackSettingTitle("playback.launch_to_portrait_feed_on_startup"),
+            PlaybackSwitch(
+                settingId = "playback.launch_to_portrait_feed_on_startup",
+                icon = SettingsIconRole.STARTUP_PORTRAIT_FEED,
                 subtitle = if (launchToPortraitFeedOnStartup) {
                     "打开应用即进入刷视频，不受上方开关影响"
                 } else {
                     "关闭后仍从首页进入应用"
                 },
                 checked = launchToPortraitFeedOnStartup,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setLaunchToPortraitFeedOnStartup(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setLaunchToPortraitFeedOnStartup,
             )
         }
         val portraitSwipeDownMinimizeEnabled by remember(context) {
@@ -2548,44 +2526,36 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.center_swipe_to_fullscreen_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.CENTER_SWIPE_FULLSCREEN),
-                title = playbackSettingTitle("playback.center_swipe_to_fullscreen_enabled"),
-                subtitle = if (centerSwipeToFullscreenEnabled) {
-                    "在画面中部上下滑动，进入或退出全屏"
-                } else {
-                    "关闭后：中部纵向滑动不再触发全屏切换"
-                },
-                checked = centerSwipeToFullscreenEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setCenterSwipeToFullscreenEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.center_swipe_to_fullscreen_enabled",
+                    icon = SettingsIconRole.CENTER_SWIPE_FULLSCREEN,
+                    subtitle = if (centerSwipeToFullscreenEnabled) {
+                        "在画面中部上下滑动，进入或退出全屏"
+                    } else {
+                        "关闭后：中部纵向滑动不再触发全屏切换"
+                    },
+                    checked = centerSwipeToFullscreenEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setCenterSwipeToFullscreenEnabled,
+                )
             }
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.slide_volume_brightness_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.SLIDE_VOLUME_BRIGHTNESS),
-                title = playbackSettingTitle("playback.slide_volume_brightness_enabled"),
-                subtitle = if (slideVolumeBrightnessEnabled) {
-                    "左侧上下滑调亮度，右侧上下滑调音量"
-                } else {
-                    "关闭后仅保留中部全屏手势和左右拖动进度"
-                },
-                checked = slideVolumeBrightnessEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setSlideVolumeBrightnessEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.slide_volume_brightness_enabled",
+                    icon = SettingsIconRole.SLIDE_VOLUME_BRIGHTNESS,
+                    subtitle = if (slideVolumeBrightnessEnabled) {
+                        "左侧上下滑调亮度，右侧上下滑调音量"
+                    } else {
+                        "关闭后仅保留中部全屏手势和左右拖动进度"
+                    },
+                    checked = slideVolumeBrightnessEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setSlideVolumeBrightnessEnabled,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.set_system_brightness_enabled") {
@@ -2706,19 +2676,15 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.auto_rotate_enabled") {
-                AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.FULLSCREEN_ORIENTATION),
-                title = playbackSettingTitle("playback.auto_rotate_enabled"),
-                subtitle = autoRotateSubtitle,
-                checked = autoRotateEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setAutoRotateEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.auto_rotate_enabled",
+                    icon = SettingsIconRole.FULLSCREEN_ORIENTATION,
+                    subtitle = autoRotateSubtitle,
+                    checked = autoRotateEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setAutoRotateEnabled,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.landscape_hold_enabled") {
@@ -2738,19 +2704,15 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.horizontal_adaptation_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.HORIZONTAL_ADAPTATION),
-                title = playbackSettingTitle("playback.horizontal_adaptation_enabled"),
-                subtitle = horizontalAdaptationSubtitle,
-                checked = horizontalAdaptationEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setHorizontalAdaptationEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.horizontal_adaptation_enabled",
+                    icon = SettingsIconRole.HORIZONTAL_ADAPTATION,
+                    subtitle = horizontalAdaptationSubtitle,
+                    checked = horizontalAdaptationEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setHorizontalAdaptationEnabled,
+                )
             }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.landscape_back_shows_comments") {
@@ -2776,17 +2738,14 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
 
         AppPreferenceDivider()
         SettingsItemAnchor("playback.player_control_visibility.show_cast_button") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.CAST_BUTTON),
-                title = playbackSettingTitle("playback.player_control_visibility.show_cast_button"),
+            PlaybackSwitch(
+                settingId = "playback.player_control_visibility.show_cast_button",
+                icon = SettingsIconRole.CAST_BUTTON,
                 subtitle = "同时控制半屏、横屏全屏和竖屏全屏的投屏入口",
                 checked = playerControlVisibility.showCastButton,
-                onCheckedChange = {
-                    scope.launch {
-                        SettingsManager.setShowPlayerCastButton(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setShowPlayerCastButton,
             )
         }
         AppPreferenceDivider()
@@ -2799,32 +2758,26 @@ SettingsItemAnchor("playback.portrait_player_collapse_mode") {
         com.android.bilix.app.feature.settings.PlayerControlsTimeoutPreference()
         AppPreferenceDivider()
         SettingsItemAnchor("playback.player_control_visibility.show_follow_button") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.FOLLOW_BUTTON),
-                title = playbackSettingTitle("playback.player_control_visibility.show_follow_button"),
+            PlaybackSwitch(
+                settingId = "playback.player_control_visibility.show_follow_button",
+                icon = SettingsIconRole.FOLLOW_BUTTON,
                 subtitle = "关闭后保留 UP 主头像、名称和主页入口",
                 checked = playerControlVisibility.showFollowButton,
-                onCheckedChange = {
-                    scope.launch {
-                        SettingsManager.setShowVideoFollowButton(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setShowVideoFollowButton,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.player_control_visibility.compact_player_chrome") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.COMPACT_PLAYER_CONTROLS),
-                title = playbackSettingTitle("playback.player_control_visibility.compact_player_chrome"),
+            PlaybackSwitch(
+                settingId = "playback.player_control_visibility.compact_player_chrome",
+                icon = SettingsIconRole.COMPACT_PLAYER_CONTROLS,
                 subtitle = "减少按钮间距和遮罩；分享移至“更多”",
                 checked = playerControlVisibility.compactPlayerChrome,
-                onCheckedChange = {
-                    scope.launch {
-                        SettingsManager.setCompactPlayerChrome(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setCompactPlayerChrome,
             )
         }
     }
@@ -2952,19 +2905,15 @@ SettingsItemAnchor("playback.fullscreen_aspect_ratio") {
 }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.fullscreen_gesture_reverse") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.FULLSCREEN_GESTURE_REVERSE),
-                title = playbackSettingTitle("playback.fullscreen_gesture_reverse"),
-                subtitle = "默认上滑进全屏、下滑退全屏；开启后方向反转",
-                checked = fullscreenGestureReverse,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setFullscreenGestureReverse(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.fullscreen_gesture_reverse",
+                    icon = SettingsIconRole.FULLSCREEN_GESTURE_REVERSE,
+                    subtitle = "默认上滑进全屏、下滑退全屏；开启后方向反转",
+                    checked = fullscreenGestureReverse,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setFullscreenGestureReverse,
+                )
             }
     }
 
@@ -2976,39 +2925,31 @@ SettingsItemAnchor("playback.fullscreen_aspect_ratio") {
 
         AppPreferenceDivider()
             SettingsItemAnchor("playback.immersive_video_page_status_bar") {
-                AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.IMMERSIVE_STATUS_BAR),
-                title = playbackSettingTitle("playback.immersive_video_page_status_bar"),
-                subtitle = if (immersiveVideoPageStatusBar) {
-                    "状态栏背景随画面模糊，保留系统图标和手势条"
-                } else {
-                    "状态栏使用黑色背景，保留系统图标和手势条"
-                },
-                checked = immersiveVideoPageStatusBar,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setHideVideoPageStatusBar(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.immersive_video_page_status_bar",
+                    icon = SettingsIconRole.IMMERSIVE_STATUS_BAR,
+                    subtitle = if (immersiveVideoPageStatusBar) {
+                        "状态栏背景随画面模糊，保留系统图标和手势条"
+                    } else {
+                        "状态栏使用黑色背景，保留系统图标和手势条"
+                    },
+                    checked = immersiveVideoPageStatusBar,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setHideVideoPageStatusBar,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.auto_enter_fullscreen") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_ENTER_FULLSCREEN),
-                title = playbackSettingTitle("playback.auto_enter_fullscreen"),
-                subtitle = "视频开始播放后自动切到全屏",
-                checked = autoEnterFullscreen,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setAutoEnterFullscreen(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.auto_enter_fullscreen",
+                    icon = SettingsIconRole.AUTO_ENTER_FULLSCREEN,
+                    subtitle = "视频开始播放后自动切到全屏",
+                    checked = autoEnterFullscreen,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setAutoEnterFullscreen,
+                )
             }
         AppPreferenceDivider()
         val autoExitFullscreenMode = playerConfiguration.autoExitFullscreenMode
@@ -3100,50 +3041,39 @@ SettingsItemAnchor("playback.fullscreen_aspect_ratio") {
         }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.show_fullscreen_lock_button") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.FULLSCREEN_LOCK),
-                title = playbackSettingTitle("playback.show_fullscreen_lock_button"),
-                subtitle = "显示锁定按钮，避免误触",
-                checked = showFullscreenLockButton,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setShowFullscreenLockButton(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.show_fullscreen_lock_button",
+                    icon = SettingsIconRole.FULLSCREEN_LOCK,
+                    subtitle = "显示锁定按钮，避免误触",
+                    checked = showFullscreenLockButton,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setShowFullscreenLockButton,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.show_fullscreen_screenshot_button") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.FULLSCREEN_SCREENSHOT),
-                title = playbackSettingTitle("playback.show_fullscreen_screenshot_button"),
-                subtitle = "显示截图按钮，保存视频画面",
-                checked = showFullscreenScreenshotButton,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setShowFullscreenScreenshotButton(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.show_fullscreen_screenshot_button",
+                    icon = SettingsIconRole.FULLSCREEN_SCREENSHOT,
+                    subtitle = "显示截图按钮，保存视频画面",
+                    checked = showFullscreenScreenshotButton,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setShowFullscreenScreenshotButton,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.app_gesture_screenshot_enabled") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.CLEAN_SCREENSHOT),
-                title = playbackSettingTitle("playback.app_gesture_screenshot_enabled"),
-                subtitle = "用手势保存当前应用画面为 PNG 图片",
-                checked = appGestureScreenshotEnabled,
-                onCheckedChange = {
-                    scope.launch {
-                        SettingsManager.setAppGestureScreenshotEnabled(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.app_gesture_screenshot_enabled",
+                    icon = SettingsIconRole.CLEAN_SCREENSHOT,
+                    subtitle = "用手势保存当前应用画面为 PNG 图片",
+                    checked = appGestureScreenshotEnabled,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setAppGestureScreenshotEnabled,
+                )
             }
         AppPreferenceDivider()
 SettingsItemAnchor("playback.app_screenshot_gesture_mode") {
@@ -3187,37 +3117,31 @@ SettingsItemAnchor("playback.app_screenshot_capture_mode") {
 }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.app_screenshot_watermark_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_SCREENSHOT_WATERMARK),
-                title = playbackSettingTitle("playback.app_screenshot_watermark_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.app_screenshot_watermark_enabled",
+                icon = SettingsIconRole.APP_SCREENSHOT_WATERMARK,
                 subtitle = if (appGestureScreenshotEnabled) {
                     "开启后，应用内手势截图或区域截图保存时将在顶部拼接 Bili X 品牌水印条"
                 } else {
                     "开启“应用内截图”后生效"
                 },
                 checked = appScreenshotWatermarkEnabled,
+                context = context,
+                scope = scope,
+                write = SettingsManager::setAppScreenshotWatermarkEnabled,
                 enabled = appGestureScreenshotEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setAppScreenshotWatermarkEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.global_screenshot_share_overlay_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.SETTINGS_SHARE),
-                title = playbackSettingTitle("playback.global_screenshot_share_overlay_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.global_screenshot_share_overlay_enabled",
+                icon = SettingsIconRole.SETTINGS_SHARE,
                 subtitle = "系统截屏后弹出快捷浮层，一键生成带顶部 Bili X 水印的分享图（Android 14+）",
                 checked = globalScreenshotShareOverlayEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setGlobalScreenshotShareOverlayEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
+                context = context,
+                scope = scope,
+                write = SettingsManager::setGlobalScreenshotShareOverlayEnabled,
             )
         }
     }
@@ -3243,35 +3167,27 @@ SettingsItemAnchor("playback.app_screenshot_capture_mode") {
         }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.show_fullscreen_battery_level") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.BATTERY_STATUS),
-                title = playbackSettingTitle("playback.show_fullscreen_battery_level"),
-                subtitle = "在横屏左上角展示电池图标和电量百分比",
-                checked = showFullscreenBatteryLevel,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setShowFullscreenBatteryLevel(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.show_fullscreen_battery_level",
+                    icon = SettingsIconRole.BATTERY_STATUS,
+                    subtitle = "在横屏左上角展示电池图标和电量百分比",
+                    checked = showFullscreenBatteryLevel,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setShowFullscreenBatteryLevel,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.show_fullscreen_time") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.TIME_STATUS),
-                title = playbackSettingTitle("playback.show_fullscreen_time"),
-                subtitle = "在横屏左上角单独展示当前时间",
-                checked = showFullscreenTime,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setShowFullscreenTime(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.show_fullscreen_time",
+                    icon = SettingsIconRole.TIME_STATUS,
+                    subtitle = "在横屏左上角单独展示当前时间",
+                    checked = showFullscreenTime,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setShowFullscreenTime,
+                )
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.fullscreen_action_counts") {
@@ -3279,23 +3195,19 @@ SettingsItemAnchor("playback.app_screenshot_capture_mode") {
             }
         AppPreferenceDivider()
             SettingsItemAnchor("playback.show_fullscreen_action_items") {
-                AppSwitchPreference(
-                    icon = rememberSettingsSemanticIcon(SettingsIconRole.PLAYER_ACTIONS),
-                title = playbackSettingTitle("playback.show_fullscreen_action_items"),
-                subtitle = if (showFullscreenActionItems) {
-                    "横屏顶部显示点赞/投币/分享等快捷操作"
-                } else {
-                    "关闭后隐藏横屏顶部互动按钮，保留返回与更多入口"
-                },
-                checked = showFullscreenActionItems,
-                onCheckedChange = {
-                    scope.launch {
-                        com.android.bilix.app.core.store.SettingsManager
-                            .setShowFullscreenActionItems(context, it)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText()
-            )
+                PlaybackSwitch(
+                    settingId = "playback.show_fullscreen_action_items",
+                    icon = SettingsIconRole.PLAYER_ACTIONS,
+                    subtitle = if (showFullscreenActionItems) {
+                        "横屏顶部显示点赞/投币/分享等快捷操作"
+                    } else {
+                        "关闭后隐藏横屏顶部互动按钮，保留返回与更多入口"
+                    },
+                    checked = showFullscreenActionItems,
+                    context = context,
+                    scope = scope,
+                    write = SettingsManager::setShowFullscreenActionItems,
+                )
             }
     }
 
@@ -3345,40 +3257,34 @@ SettingsItemAnchor("playback.bottom_progress_behavior") {
 }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.progress_fine_scrubbing_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESS_FINE_SCRUBBING),
-                title = playbackSettingTitle("playback.progress_fine_scrubbing_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.progress_fine_scrubbing_enabled",
+                icon = SettingsIconRole.PROGRESS_FINE_SCRUBBING,
                 subtitle = if (progressFineScrubbingEnabled) {
                     "拖动进度条时上滑展开连续缩略图胶片带并进入精细时间轴"
                 } else {
                     "关闭后仅保留原有单帧预览气泡"
                 },
                 checked = progressFineScrubbingEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setProgressFineScrubbingEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
+                context = context,
+                scope = scope,
+                write = SettingsManager::setProgressFineScrubbingEnabled,
             )
         }
         AppPreferenceDivider()
         SettingsItemAnchor("playback.progress_snap_and_origin_cancel_enabled") {
-            AppSwitchPreference(
-                icon = rememberSettingsSemanticIcon(SettingsIconRole.PROGRESS_SNAP_CANCEL),
-                title = playbackSettingTitle("playback.progress_snap_and_origin_cancel_enabled"),
+            PlaybackSwitch(
+                settingId = "playback.progress_snap_and_origin_cancel_enabled",
+                icon = SettingsIconRole.PROGRESS_SNAP_CANCEL,
                 subtitle = if (progressSnapAndOriginCancelEnabled) {
                     "经过章节或高能峰值时轻振磁吸，拖回起点附近松手取消跳转"
                 } else {
                     "关闭后保持原有线性拖动"
                 },
                 checked = progressSnapAndOriginCancelEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        SettingsManager.setProgressSnapAndOriginCancelEnabled(context, enabled)
-                    }
-                },
-                iconTint = AppContentColors.secondaryText(),
+                context = context,
+                scope = scope,
+                write = SettingsManager::setProgressSnapAndOriginCancelEnabled,
             )
         }
     }
