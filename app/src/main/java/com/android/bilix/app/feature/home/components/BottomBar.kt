@@ -4104,7 +4104,7 @@ private fun BiliPaiFloatingBottomBarChrome(
 }
 
 @Composable
-private fun BiliPaiFloatingBottomBarSidebarItem(
+private fun RowScope.BiliPaiFloatingBottomBarSidebarItem(
     onClick: () -> Unit,
     itemIndex: Int,
     iconCrossScaleEnabled: Boolean,
