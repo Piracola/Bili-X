@@ -437,70 +437,27 @@ internal fun resolveTopTabContentScale(
 
 internal fun resolveMd3TopTabVisualSpec(
     isFloatingStyle: Boolean,
-    presentation: AppTopTabPresentation = AppTopTabPresentation.TONAL_CAPSULE,
+    @Suppress("UNUSED_PARAMETER") presentation: AppTopTabPresentation = AppTopTabPresentation.TONAL_CAPSULE,
     labelMode: Int = 2
 ): Md3TopTabVisualSpec {
-    val normalizedLabelMode = normalizeTopTabLabelMode(labelMode)
-    val showIconAndText = normalizedLabelMode == 0
-    if (presentation == AppTopTabPresentation.TONAL_CAPSULE) {
-        return if (isFloatingStyle) {
-            Md3TopTabVisualSpec(
-                rowHeight = if (showIconAndText) 52.dp else 36.dp,
-                selectedCapsuleHeight = 30.dp,
-                selectedCapsuleCornerRadius = 9.dp,
-                selectedCapsuleTonalElevation = 0.dp,
-                selectedCapsuleShadowElevation = 0.dp,
-                itemHorizontalPadding = 10.dp,
-                iconSize = 18.dp,
-                labelTextSize = 15.sp,
-                labelLineHeight = 20.sp,
-                iconLabelSpacing = if (showIconAndText) 6.dp else 0.dp
-            )
-        } else {
-            Md3TopTabVisualSpec(
-                rowHeight = if (showIconAndText) 48.dp else 32.dp,
-                selectedCapsuleHeight = 30.dp,
-                selectedCapsuleCornerRadius = 9.dp,
-                selectedCapsuleTonalElevation = 0.dp,
-                selectedCapsuleShadowElevation = 0.dp,
-                itemHorizontalPadding = 10.dp,
-                iconSize = 18.dp,
-                labelTextSize = 15.sp,
-                labelLineHeight = 20.sp,
-                iconLabelSpacing = if (showIconAndText) 6.dp else 0.dp
-            )
-        }
+    val showIconAndText = normalizeTopTabLabelMode(labelMode) == 0
+    val rowHeight = when {
+        showIconAndText -> resolveHomeTopDockShellHeight(isFloatingStyle)
+        isFloatingStyle -> 36.dp
+        else -> 32.dp
     }
-
-    // MATERIAL_UNDERLINE on the home dock shares the compact liquid track with TONAL/Miuix.
-    // Row heights track the shrunken top dock shell (52/48) so labels never clip.
-    return if (isFloatingStyle) {
-        Md3TopTabVisualSpec(
-            rowHeight = if (showIconAndText) 52.dp else 36.dp,
-            selectedCapsuleHeight = CompactTopTabIndicatorHeightDp.dp,
-            selectedCapsuleCornerRadius = CompactTopTabIndicatorCornerDp.dp,
-            selectedCapsuleTonalElevation = 0.dp,
-            selectedCapsuleShadowElevation = 0.dp,
-            itemHorizontalPadding = 10.dp,
-            iconSize = 18.dp,
-            labelTextSize = 15.sp,
-            labelLineHeight = 20.sp,
-            iconLabelSpacing = if (showIconAndText) 6.dp else 0.dp
-        )
-    } else {
-        Md3TopTabVisualSpec(
-            rowHeight = if (showIconAndText) 48.dp else 32.dp,
-            selectedCapsuleHeight = CompactTopTabIndicatorHeightDp.dp,
-            selectedCapsuleCornerRadius = CompactTopTabIndicatorCornerDp.dp,
-            selectedCapsuleTonalElevation = 0.dp,
-            selectedCapsuleShadowElevation = 0.dp,
-            itemHorizontalPadding = 10.dp,
-            iconSize = 18.dp,
-            labelTextSize = 15.sp,
-            labelLineHeight = 20.sp,
-            iconLabelSpacing = if (showIconAndText) 6.dp else 0.dp
-        )
-    }
+    return Md3TopTabVisualSpec(
+        rowHeight = rowHeight,
+        selectedCapsuleHeight = CompactTopTabIndicatorHeightDp.dp,
+        selectedCapsuleCornerRadius = CompactTopTabIndicatorCornerDp.dp,
+        selectedCapsuleTonalElevation = 0.dp,
+        selectedCapsuleShadowElevation = 0.dp,
+        itemHorizontalPadding = 10.dp,
+        iconSize = 18.dp,
+        labelTextSize = 15.sp,
+        labelLineHeight = 20.sp,
+        iconLabelSpacing = if (showIconAndText) 6.dp else 0.dp
+    )
 }
 
 internal fun resolveMd3TopTabSelectedContainerColor(

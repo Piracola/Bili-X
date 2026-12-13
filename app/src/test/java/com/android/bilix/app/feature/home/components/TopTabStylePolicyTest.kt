@@ -186,23 +186,22 @@ class TopTabStylePolicyTest {
 
         assertEquals(AppTopTabPresentation.MATERIAL_UNDERLINE, iconAndText.presentation)
         assertEquals(48.dp, iconAndText.tabRowHeightDocked)
-        assertEquals(48.dp, iconAndText.tabRowHeightFloating)
+        assertEquals(52.dp, iconAndText.tabRowHeightFloating)
         assertEquals(30.dp, iconAndText.md3VisualSpec.selectedCapsuleHeight)
-        assertEquals(44.dp, iconAndText.actionButtonSizeDocked)
+        assertEquals(42.dp, iconAndText.actionButtonSizeDocked)
     }
 
     @Test
-    fun `miuix top panel reserves extra content gap below category tabs`() {
+    fun `unified top panel leaves category spacing to the feed`() {
         val ios = topStyle(UiPreset.IOS, AndroidNativeVariant.MATERIAL3)
         val material3 = topStyle(UiPreset.MD3, AndroidNativeVariant.MATERIAL3)
         val miuix = topStyle(UiPreset.MD3, AndroidNativeVariant.MIUIX)
 
-        // 2B 迁移：iOS 输入并入 MIUIX 预留 12dp 内容底部间隙。
-        assertEquals(12.dp, ios.reservedContentBottomGap)
+        assertEquals(0.dp, ios.reservedContentBottomGap)
         assertEquals(0.dp, material3.reservedContentBottomGap)
-        assertEquals(12.dp, miuix.reservedContentBottomGap)
+        assertEquals(0.dp, miuix.reservedContentBottomGap)
         assertEquals(
-            12.dp,
+            0.dp,
             resolveHomeTopReservedContentBottomGap(
                 uiPreset = UiPreset.MD3,
                 androidNativeVariant = AndroidNativeVariant.MIUIX
@@ -335,7 +334,7 @@ class TopTabStylePolicyTest {
     @Test
     fun `top tab dock shell width follows the bottom bar contract`() {
         assertEquals(56.dp, FloatingBottomBarDefaultShellHeight)
-        assertEquals(52.dp, FloatingBottomBarIndicatorHeight)
+        assertEquals(56.dp, FloatingBottomBarIndicatorHeight)
         assertEquals(
             resolveBiliPaiFloatingBottomBarWidth(
                 containerWidth = 360.dp,
@@ -486,7 +485,7 @@ class TopTabStylePolicyTest {
             presentation = AppTopTabPresentation.TONAL_CAPSULE
         )
 
-        assertEquals(36.dp, spec.rowHeight)
+        assertEquals(32.dp, spec.rowHeight)
         assertEquals(30.dp, spec.selectedCapsuleHeight)
         assertEquals(9.dp, spec.selectedCapsuleCornerRadius)
         assertEquals(10.dp, spec.itemHorizontalPadding)
