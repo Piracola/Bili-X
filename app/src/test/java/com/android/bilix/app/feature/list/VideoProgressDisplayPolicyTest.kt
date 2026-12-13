@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.list
 
+import com.android.bilix.app.data.model.resolveVideoDisplayProgressState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

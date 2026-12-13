@@ -309,7 +309,7 @@ import com.android.bilix.app.feature.dynamic.components.rememberImagePreviewSour
 import com.android.bilix.app.feature.dynamic.components.prepareImagePreviewSourceTransition
 import com.android.bilix.app.feature.dynamic.components.resolveImagePreviewPlaceholderCacheKey
 import com.android.bilix.app.feature.dynamic.components.RepostDialog
-import com.android.bilix.app.feature.list.VideoProgressDisplayState
+import com.android.bilix.app.data.model.VideoProgressDisplayState
 import com.android.bilix.app.core.player.PlaybackProgressManager
 import com.android.bilix.app.core.ui.blur.hazeSourceCompat
 import com.android.bilix.app.feature.video.ui.feedback.followActionAnchor

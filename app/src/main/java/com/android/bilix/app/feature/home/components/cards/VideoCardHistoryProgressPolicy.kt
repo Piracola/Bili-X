@@ -1,8 +1,8 @@
 package com.android.bilix.app.feature.home.components.cards
 
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.feature.list.VideoProgressDisplayState
-import com.android.bilix.app.feature.list.resolveVideoDisplayProgressState
+import com.android.bilix.app.data.model.VideoProgressDisplayState
+import com.android.bilix.app.data.model.resolveVideoDisplayProgressState
 
 internal fun resolveVideoCardHistoryProgressState(
     viewAt: Long,

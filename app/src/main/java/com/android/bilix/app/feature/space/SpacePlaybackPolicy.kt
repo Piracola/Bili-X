@@ -4,8 +4,8 @@ import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.HistoryBusiness
 import com.android.bilix.app.data.model.response.HistoryData
 import com.android.bilix.app.data.model.response.SpaceVideoItem
-import com.android.bilix.app.feature.list.VideoProgressDisplayState
-import com.android.bilix.app.feature.list.resolveVideoDisplayProgressState
+import com.android.bilix.app.data.model.VideoProgressDisplayState
+import com.android.bilix.app.data.model.resolveVideoDisplayProgressState
 import com.android.bilix.app.feature.video.player.PlaylistItem
 
 data class SpaceExternalPlaylist(
