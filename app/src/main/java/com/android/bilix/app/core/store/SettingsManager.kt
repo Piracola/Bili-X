@@ -3105,23 +3105,17 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getSlideVolumeBrightnessEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED] ?: true }
+    fun getSlideVolumeBrightnessEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED, default = true)
 
-    suspend fun setSlideVolumeBrightnessEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED] = value
-        }
-    }
+    suspend fun setSlideVolumeBrightnessEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_SLIDE_VOLUME_BRIGHTNESS_ENABLED, value)
 
-    fun getSetSystemBrightnessEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SET_SYSTEM_BRIGHTNESS] ?: false }
+    fun getSetSystemBrightnessEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SET_SYSTEM_BRIGHTNESS, default = false)
 
-    suspend fun setSetSystemBrightnessEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SET_SYSTEM_BRIGHTNESS] = value
-        }
-    }
+    suspend fun setSetSystemBrightnessEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_SET_SYSTEM_BRIGHTNESS, value)
 
     // 双击跳转秒数
     fun getDoubleTapSeekEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -3519,14 +3513,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getPinchToChangeGridColumnsEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PINCH_TO_CHANGE_GRID_COLUMNS_ENABLED] ?: true }
+    fun getPinchToChangeGridColumnsEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PINCH_TO_CHANGE_GRID_COLUMNS_ENABLED, default = true)
 
-    suspend fun setPinchToChangeGridColumnsEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PINCH_TO_CHANGE_GRID_COLUMNS_ENABLED] = enabled
-        }
-    }
+    suspend fun setPinchToChangeGridColumnsEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_PINCH_TO_CHANGE_GRID_COLUMNS_ENABLED, enabled)
 
     fun getHomeFeedCardWidthPreset(context: Context): Flow<HomeFeedCardWidthPreset> =
         context.settingsDataStore.data
@@ -3657,8 +3648,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getLiveSuperChatFlashEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_LIVE_SUPER_CHAT_FLASH_ENABLED] ?: true }
+        context.booleanSetting(KEY_LIVE_SUPER_CHAT_FLASH_ENABLED, default = true)
 
     fun getLiveAutoMiniPlayerEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_LIVE_AUTO_MINI_PLAYER_ENABLED] ?: true }
@@ -3668,14 +3658,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getLiveDanmakuEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_LIVE_DANMAKU_ENABLED] ?: true }
+        context.booleanSetting(KEY_LIVE_DANMAKU_ENABLED, default = true)
 
-    suspend fun setLiveDanmakuEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIVE_DANMAKU_ENABLED] = value
-        }
-    }
+    suspend fun setLiveDanmakuEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LIVE_DANMAKU_ENABLED, value)
 
     fun getLiveAutoWearMedal(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_LIVE_AUTO_WEAR_MEDAL] ?: false }
@@ -3684,11 +3670,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[KEY_LIVE_AUTO_WEAR_MEDAL] = enabled }
     }
 
-    suspend fun setLiveSuperChatFlashEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIVE_SUPER_CHAT_FLASH_ENABLED] = value
-        }
-    }
+    suspend fun setLiveSuperChatFlashEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LIVE_SUPER_CHAT_FLASH_ENABLED, value)
 
     fun getLiveSuperChatPersistent(context: Context): Flow<Boolean> =
         context.settingsDataStore.data.map { preferences ->
@@ -3738,14 +3721,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getVideoTransitionRealtimeBlurEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED] ?: false }
+        context.booleanSetting(KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED, default = false)
 
-    suspend fun setVideoTransitionRealtimeBlurEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED] = value
-        }
-    }
+    suspend fun setVideoTransitionRealtimeBlurEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED, value)
 
     // 界面入场动画 master 开关(全 App 统一入场动效)
     fun getGlobalDragFeedbackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -3878,14 +3857,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] = value }
     }
 
-    fun getLowQualityHomeCoverInDataSaver(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER] ?: false }
+    fun getLowQualityHomeCoverInDataSaver(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER, default = false)
 
-    suspend fun setLowQualityHomeCoverInDataSaver(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER] = value
-        }
-    }
+    suspend fun setLowQualityHomeCoverInDataSaver(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER, value)
 
     suspend fun setHomeCoverGlassBadgesVisible(context: Context, value: Boolean) {
         setHomeCardBadgeEffectMode(
@@ -4010,17 +3986,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getHomeUpBadgesVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HOME_UP_BADGES_VISIBLE] ?: false }
+    fun getHomeUpBadgesVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HOME_UP_BADGES_VISIBLE, default = false)
 
-    suspend fun setHomeUpBadgesVisible(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_UP_BADGES_VISIBLE] = value
-        }
-    }
+    suspend fun setHomeUpBadgesVisible(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_UP_BADGES_VISIBLE, value)
 
-    fun getHomeRefreshTipVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HOME_REFRESH_TIP_VISIBLE] ?: true }
+    fun getHomeRefreshTipVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HOME_REFRESH_TIP_VISIBLE, default = true)
 
     fun getRefreshLocatorButtonVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_REFRESH_LOCATOR_BUTTON_VISIBLE] ?: true }
@@ -4042,50 +4015,35 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getHomeRefreshUndoVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HOME_REFRESH_UNDO_VISIBLE] ?: true }
+    fun getHomeRefreshUndoVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HOME_REFRESH_UNDO_VISIBLE, default = true)
 
-    suspend fun setHomeRefreshUndoVisible(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_REFRESH_UNDO_VISIBLE] = value
-        }
-    }
+    suspend fun setHomeRefreshUndoVisible(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_REFRESH_UNDO_VISIBLE, value)
 
-    suspend fun setHomeRefreshTipVisible(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_REFRESH_TIP_VISIBLE] = value
-        }
-    }
+    suspend fun setHomeRefreshTipVisible(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_REFRESH_TIP_VISIBLE, value)
 
-    fun getHomeUpAvatarsVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HOME_UP_AVATARS_VISIBLE] ?: false }
+    fun getHomeUpAvatarsVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HOME_UP_AVATARS_VISIBLE, default = false)
 
-    suspend fun setHomeUpAvatarsVisible(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_UP_AVATARS_VISIBLE] = value
-        }
-    }
+    suspend fun setHomeUpAvatarsVisible(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_UP_AVATARS_VISIBLE, value)
 
-    fun getHomePublishTimeVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HOME_PUBLISH_TIME_VISIBLE] ?: true }
+    fun getHomePublishTimeVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HOME_PUBLISH_TIME_VISIBLE, default = true)
 
-    suspend fun setHomePublishTimeVisible(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_PUBLISH_TIME_VISIBLE] = value
-        }
-    }
+    suspend fun setHomePublishTimeVisible(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_PUBLISH_TIME_VISIBLE, value)
 
-    fun getFullVideoCardContentVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_FULL_VIDEO_CARD_CONTENT_VISIBLE] ?: false }
+    fun getFullVideoCardContentVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_FULL_VIDEO_CARD_CONTENT_VISIBLE, default = false)
 
-    suspend fun setFullVideoCardContentVisible(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_FULL_VIDEO_CARD_CONTENT_VISIBLE] = value
-        }
-    }
+    suspend fun setFullVideoCardContentVisible(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_FULL_VIDEO_CARD_CONTENT_VISIBLE, value)
 
-    fun getVideoCardLongPressActionEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_VIDEO_CARD_LONG_PRESS_ACTION_ENABLED] ?: false }
+    fun getVideoCardLongPressActionEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_VIDEO_CARD_LONG_PRESS_ACTION_ENABLED, default = false)
 
     fun getVideoCardOpenUpSpace(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_VIDEO_CARD_OPEN_UP_SPACE] ?: true }
@@ -4097,11 +4055,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    suspend fun setVideoCardLongPressActionEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_CARD_LONG_PRESS_ACTION_ENABLED] = value
-        }
-    }
+    suspend fun setVideoCardLongPressActionEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_VIDEO_CARD_LONG_PRESS_ACTION_ENABLED, value)
 
     @Volatile
     private var lastHomeCardDynamicTintEnabled: Boolean = false
@@ -4894,14 +4849,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getListScopedSearchEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_LIST_SCOPED_SEARCH_ENABLED] ?: false }
+    fun getListScopedSearchEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_LIST_SCOPED_SEARCH_ENABLED, default = false)
 
-    suspend fun setListScopedSearchEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIST_SCOPED_SEARCH_ENABLED] = value
-        }
-    }
+    suspend fun setListScopedSearchEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LIST_SCOPED_SEARCH_ENABLED, value)
 
     fun getBottomBarSearchAutoExpandMode(context: Context): Flow<BottomBarSearchAutoExpandMode> =
         context.settingsDataStore.data
