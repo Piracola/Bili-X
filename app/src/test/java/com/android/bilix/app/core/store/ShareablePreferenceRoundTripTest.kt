@@ -25,7 +25,7 @@ class ShareablePreferenceRoundTripTest {
             "theme_light_primary_text" to JsonPrimitive("#2468AC"),
         )
         val initial = SettingsManager.applyShareableSettingsSnapshot(context, expected)
-        assertEquals(expected.keys.toList(), initial.appliedKeys)
+        assertEquals(expected.keys.sorted(), initial.appliedKeys)
         assertEquals(emptyList<String>(), initial.skippedKeys)
         val invalid = linkedMapOf(
             "show_fullscreen_time" to JsonPrimitive("invalid"),
@@ -35,7 +35,7 @@ class ShareablePreferenceRoundTripTest {
         )
         val result = SettingsManager.applyShareableSettingsSnapshot(context, invalid)
         assertEquals(emptyList<String>(), result.appliedKeys)
-        assertEquals(invalid.keys.toList(), result.skippedKeys)
+        assertEquals(invalid.keys.sorted(), result.skippedKeys)
         val exported = SettingsManager.exportShareableSettingsSnapshot(context)
         assertEquals(expected, exported.filterKeys { it in expected })
         assertEquals(false, "unrecognized_key" in exported)
