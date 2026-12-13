@@ -4,6 +4,28 @@ import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.ReplyItem
 
+internal fun List<ReplyItem>.withReaction(rpid: Long, action: Int, like: Int): List<ReplyItem> {
+    var changed: MutableList<ReplyItem>? = null
+    forEachIndexed { index, item ->
+        val updated = item.withReaction(rpid, action, like)
+        if (updated !== item) {
+            val result = changed ?: toMutableList().also { changed = it }
+            result[index] = updated
+        }
+    }
+    return changed ?: this
+}
+
+internal fun ReplyItem.withReaction(rpid: Long, action: Int, like: Int): ReplyItem {
+    val nested = replies?.withReaction(rpid, action, like)
+    return when {
+        this.rpid == rpid && (this.action != action || this.like != like) ->
+            copy(action = action, like = like, replies = nested)
+        nested !== replies -> copy(replies = nested)
+        else -> this
+    }
+}
+
 /** Subject-scoped send results. Main previews and detail pagination deliberately use different orders. */
 internal class SentCommentReplyStore {
     private data class Preview(val replies: List<ReplyItem>, val count: Int, val rcount: Int)
@@ -79,15 +101,12 @@ internal class SentCommentReplyStore {
 
     /** Keep locally sent copies in sync when a consumer changes a reply's reaction. */
     fun updateReaction(rpid: Long, action: Int, like: Int) {
-        fun update(reply: ReplyItem): ReplyItem {
-            val updated = if (reply.rpid == rpid) reply.copy(action = action, like = like) else reply
-            val nested = updated.replies
-            return if (nested.isNullOrEmpty()) updated
-            else updated.copy(replies = nested.map(::update))
+        roots.replaceAll { _, reply -> reply.withReaction(rpid, action, like) }
+        knownRoots.replaceAll { _, reply -> reply.withReaction(rpid, action, like) }
+        previews.replaceAll { _, preview ->
+            val replies = preview.replies.withReaction(rpid, action, like)
+            if (replies === preview.replies) preview else preview.copy(replies = replies)
         }
-        roots.replaceAll { _, reply -> update(reply) }
-        knownRoots.replaceAll { _, reply -> update(reply) }
-        previews.replaceAll { _, preview -> preview.copy(replies = preview.replies.map(::update)) }
     }
 
     fun removeRoot(rpid: Long) {

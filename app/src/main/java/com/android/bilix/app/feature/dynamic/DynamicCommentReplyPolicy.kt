@@ -108,19 +108,6 @@ internal fun resolveDynamicThreadReactionIds(state: SubReplyUiState, action: Int
     state.items.forEach { if (it.action == action) add(it.rpid) }
 }
 
-internal fun updateDynamicCommentReaction(
-    reply: ReplyItem,
-    rpid: Long,
-    action: Int,
-    like: Int,
-): ReplyItem {
-    val updated = if (reply.rpid == rpid) reply.copy(action = action, like = like) else reply
-    val nested = updated.replies
-    return if (nested.isNullOrEmpty()) updated else updated.copy(
-        replies = nested.map { updateDynamicCommentReaction(it, rpid, action, like) }
-    )
-}
-
 internal fun applyDynamicCommentLike(
     reply: ReplyItem,
     toLiked: Boolean

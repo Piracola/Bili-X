@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.dynamic
 
 import com.android.bilix.app.data.model.response.ReplyItem
 import com.android.bilix.app.feature.comment.SentCommentReplyStore
+import com.android.bilix.app.feature.comment.withReaction
 import com.android.bilix.app.feature.video.viewmodel.withSentSubReply
 import com.android.bilix.app.feature.video.viewmodel.SubReplyUiState
 import kotlinx.collections.immutable.toImmutableList
@@ -133,9 +134,14 @@ class DynamicCommentReplyPolicyTest {
         )
 
         val child = applyDynamicCommentLike(comments[0].replies.orEmpty().first(), toLiked = true)
-        val liked = comments.map { updateDynamicCommentReaction(it, child.rpid, child.action, child.like) }
+        val liked = comments.withReaction(child.rpid, child.action, child.like)
         val sibling = applyDynamicCommentLike(liked[1], toLiked = false)
-        val unliked = liked.map { updateDynamicCommentReaction(it, sibling.rpid, sibling.action, sibling.like) }
+        val unliked = liked.withReaction(sibling.rpid, sibling.action, sibling.like)
+
+        assertTrue(comments[1] === liked[1])
+        assertTrue(liked[0] === unliked[0])
+        assertTrue(unliked === unliked.withReaction(999L, 1, 1))
+        assertTrue(liked === liked.withReaction(child.rpid, child.action, child.like))
 
         assertEquals(1, liked[0].replies?.first()?.action)
         assertEquals(2, liked[0].replies?.first()?.like)

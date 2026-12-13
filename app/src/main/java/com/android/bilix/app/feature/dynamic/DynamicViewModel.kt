@@ -60,6 +60,7 @@ import com.android.bilix.app.feature.dynamic.components.buildDynamicVisibilityOb
 import com.android.bilix.app.feature.dynamic.components.resolveDynamicVisibilityAction
 import com.android.bilix.app.feature.dynamic.notification.LiveReserveReminderScheduler
 import com.android.bilix.app.feature.comment.SentCommentReplyStore
+import com.android.bilix.app.feature.comment.withReaction
 import com.android.bilix.app.feature.comment.SentCommentReplyStores
 import com.android.bilix.app.feature.video.ui.components.resolveReplyMemberMid
 import com.android.bilix.app.feature.video.viewmodel.mergeSentSubReplies
@@ -2510,16 +2511,16 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
 
     private fun updateCurrentCommentReaction(rpid: Long, action: Int, like: Int) {
-        fun update(reply: ReplyItem) = updateDynamicCommentReaction(reply, rpid, action, like)
-        remoteMainReplies = remoteMainReplies.map(::update)
-        remoteSubReplies = remoteSubReplies.map(::update)
+        fun update(items: List<ReplyItem>) = items.withReaction(rpid, action, like)
+        remoteMainReplies = update(remoteMainReplies)
+        remoteSubReplies = update(remoteSubReplies)
         sentCommentReplies.updateReaction(rpid, action, like)
-        updateCurrentComments { replies -> replies.map(::update) }
+        updateCurrentComments(::update)
         _subReplyState.update { state ->
             state.copy(
-                rootReply = state.rootReply?.let(::update),
-                items = state.items.map(::update).toImmutableList(),
-                baseItems = state.baseItems.map(::update).toImmutableList(),
+                rootReply = state.rootReply?.withReaction(rpid, action, like),
+                items = update(state.items).toImmutableList(),
+                baseItems = update(state.baseItems).toImmutableList(),
             )
         }
     }
