@@ -1127,27 +1127,7 @@ internal fun HomeCategoryPageContent(
         // 错误提示允许随文字和字体自然增高，保留完整信息与重试入口。
         val loadMoreError = categoryState.loadMoreError
         item(key = "load_more_status", fullLine = true) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = AppSpacingTokens.ExtraLarge + AppSpacingTokens.Large * 2),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (loadMoreError != null) {
-                    ListLoadError(
-                        message = "加载更多失败：$loadMoreError",
-                        onRetry = onRetryLoadMore,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(AppSpacingTokens.Medium),
-                    )
-                } else if (categoryState.isLoading) {
-                    AdaptiveLoadingIndicator(
-                        size = AppSpacingTokens.ExtraLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-            }
+            HomeLoadMoreStatus(loadMoreError, categoryState.isLoading, onRetryLoadMore)
         }
 
         // Spacer
@@ -1157,9 +1137,10 @@ internal fun HomeCategoryPageContent(
         }
         }
         if (oldContentLocatorVisible && oldContentGridItemIndex != null) {
-            HomeCategoryLastPositionPill(
+            LastPositionPill(
                 refreshKey = oldContentLocatorRefreshKey,
-                refreshPillBackdropSource = refreshPillBackdropSource,
+                backdrop = refreshPillBackdropSource?.takeIf { it.isReady }?.backdrop,
+                // 内容可见性与后台任务门控分开，任务暂停不销毁按钮或重放入场。
                 visible = pageOnScreen,
                 onDismiss = onOldContentLocatorDismiss,
                 onClick = {
@@ -1183,22 +1164,28 @@ internal fun HomeCategoryPageContent(
 }
 
 @Composable
-private fun HomeCategoryLastPositionPill(
-    refreshKey: Long,
-    refreshPillBackdropSource: ChromeBackdropSource?,
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LastPositionPill(
-        refreshKey = refreshKey,
-        backdrop = refreshPillBackdropSource?.takeIf { it.isReady }?.backdrop,
-        visible = visible,
-        onDismiss = onDismiss,
-        onClick = onClick,
-        modifier = modifier,
-    )
+private fun HomeLoadMoreStatus(loadMoreError: String?, loading: Boolean, onRetryLoadMore: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = AppSpacingTokens.ExtraLarge + AppSpacingTokens.Large * 2),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (loadMoreError != null) {
+            ListLoadError(
+                message = "加载更多失败：$loadMoreError",
+                onRetry = onRetryLoadMore,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(AppSpacingTokens.Medium),
+            )
+        } else if (loading) {
+            AdaptiveLoadingIndicator(
+                size = AppSpacingTokens.ExtraLarge,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
 }
 
 @Composable

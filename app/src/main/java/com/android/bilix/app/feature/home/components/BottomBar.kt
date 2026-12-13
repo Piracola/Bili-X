@@ -3447,7 +3447,6 @@ private fun BiliPaiFloatingBottomBarChrome(
         isSearchSelected && hasInlineSearch -> inlineSearchIndex
         else -> visibleItems.indexOf(currentItem).coerceAtLeast(0)
     }
-    val isValidSelection = (isSearchSelected && hasInlineSearch) || (currentItem in visibleItems)
     val selection = rememberFloatingBottomBarSelectionColors(
         glassEnabled = effectiveGlassEnabled,
         iconStyle = iconStyle,
@@ -3589,7 +3588,7 @@ private fun BiliPaiFloatingBottomBarChrome(
         activeContentColor = selectedColor
     )
 
-    fun handleBottomBarItemClick(index: Int, item: BottomNavItem) {
+    fun handleBottomBarItemClick(item: BottomNavItem) {
         val searchOverride = resolveBottomBarSearchExpansionOverrideOnNavItemClick(
             currentItem = currentItem,
             clickedItem = item,
@@ -3702,13 +3701,12 @@ private fun BiliPaiFloatingBottomBarChrome(
             }
             val compactHomeIconSize = resolveBiliPaiExpandedHomeIconSize()
             val compactHomeIconScale = resolveBiliPaiExpandedHomeIconScale()
-            val selectedIndexForBar = if (isValidSelection) selectedIndex else selectedIndex
             // Keep the selection provider stable. BiliPai derives a plain Int from currentItem,
-            // so passing `{ selectedIndexForBar }` would replace the
+            // so passing `{ selectedIndex }` would replace the
             // lambda/state identity on every tab change while FloatingBottomBar's long-lived
             // snapshotFlow still observes the previous state. Keep stable providers at this
             // integration boundary and let their State values follow recomposition instead.
-            val selectedIndexForBarState = rememberUpdatedState(selectedIndexForBar)
+            val selectedIndexForBarState = rememberUpdatedState(selectedIndex)
             val handleSelectedState = rememberUpdatedState<(Int) -> Unit>(
                 newValue = { index -> handleSelected(index) }
             )
@@ -3770,7 +3768,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                         val dockContent: @Composable RowScope.() -> Unit = {
                             visibleItems.forEachIndexed { index, item ->
                                 val label = resolveBottomNavItemLabel(item, itemLabels)
-                                val routeSelected = !isSearchSelected && index == selectedIndexForBar
+                                val routeSelected = !isSearchSelected && index == selectedIndex
                                 // 矢量图标允许在液态玻璃隐藏捕获层提前渲染选中态以配合透镜滑入染色；
                                 // 装扮插画 PNG 前后造型迥异（如角色头与皇冠），必须严格绑定真实选中项，防止滑动/折射时串图跳变。
                                 val vectorSelected = routeSelected ||
@@ -3789,7 +3787,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                                     }
                                 )
                                 FloatingBottomBarItem(
-                                    onClick = { handleBottomBarItemClick(index, item) },
+                                    onClick = { handleBottomBarItemClick(item) },
                                     selected = routeSelected,
                                     itemIndex = index,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled && skinIconPath == null,
@@ -3812,17 +3810,28 @@ private fun BiliPaiFloatingBottomBarChrome(
                             }
 
                             if (hasSidebarToggle) {
-                                BiliPaiFloatingBottomBarSidebarItem(
+                                val sidebarLabel = stringResource(R.string.sidebar_toggle)
+                                FloatingBottomBarItem(
                                     onClick = ::handleBottomBarSidebarClick,
+                                    selected = false,
                                     itemIndex = sidebarToggleIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
-                                    showIcon = showIcon,
-                                    showText = showText,
-                                    iconStyle = iconStyle,
-                                    labelScrimColor = skinContentColors.labelScrimColor,
-                                    labelScrimAlpha = skinContentColors.labelScrimAlpha,
-                                    hasSkinArtwork = !uiSkinDecoration?.bottomTrimImagePath.isNullOrBlank(),
-                                )
+                                ) {
+                                    FloatingBottomBarTabVisual(
+                                        item = null,
+                                        label = sidebarLabel,
+                                        selected = LocalFloatingBottomBarActiveContent.current,
+                                        showIcon = showIcon,
+                                        showText = showText,
+                                        iconStyle = iconStyle,
+                                        skinIconPath = null,
+                                        dynamicUnreadCount = 0,
+                                        labelScrimColor = skinContentColors.labelScrimColor,
+                                        labelScrimAlpha = skinContentColors.labelScrimAlpha,
+                                        hasSkinArtwork = !uiSkinDecoration?.bottomTrimImagePath.isNullOrBlank(),
+                                        reminderBadgeText = null
+                                    )
+                                }
                             }
 
                             if (hasInlineSearch && onInlineSearchClick != null) {
@@ -3856,10 +3865,10 @@ private fun BiliPaiFloatingBottomBarChrome(
                             }
                         }
                         // 玻璃路径与原生路径共用同一套胶囊几何：胶囊高度只由壳高决定（基线值）。
-                        val plainDockHeight = searchLayoutState.dockHeight.value
                         if (usePlainMiuixFloatingBar) {
+                            val plainDockHeight = searchLayoutState.dockHeight.value
                             PlainMiuixFloatingBottomBar(
-                                selectedIndex = selectedIndexForBar,
+                                selectedIndex = selectedIndex,
                                 onSelected = floatingOnSelected,
                                 onReselected = floatingOnReselected,
                                 tabsCount = totalItems,
@@ -3937,22 +3946,7 @@ private fun BiliPaiFloatingBottomBarChrome(
                                             },
                                             indication = null
                                         ) {
-                                            val searchOverride =
-                                                resolveBottomBarSearchExpansionOverrideOnNavItemClick(
-                                                    currentItem = currentItem,
-                                                    clickedItem = BottomNavItem.HOME,
-                                                    bottomBarSearchEnabled = searchEnabled,
-                                                    effectiveSearchExpanded = effectiveSearchExpanded
-                                                )
-                                            if (searchOverride != null) {
-                                                haptic(HapticType.LIGHT)
-                                                searchExpansionOverride = searchOverride
-                                            } else {
-                                                performMaterialBottomBarTap(
-                                                    haptic = haptic,
-                                                    onClick = { onItemClick(BottomNavItem.HOME) }
-                                                )
-                                            }
+                                            handleBottomBarItemClick(BottomNavItem.HOME)
                                         }
                                     } else {
                                         Modifier
@@ -4100,41 +4094,6 @@ private fun BiliPaiFloatingBottomBarChrome(
                 chromeContent(maxWidth)
             }
         }
-    }
-}
-
-@Composable
-private fun RowScope.BiliPaiFloatingBottomBarSidebarItem(
-    onClick: () -> Unit,
-    itemIndex: Int,
-    iconCrossScaleEnabled: Boolean,
-    showIcon: Boolean,
-    showText: Boolean,
-    iconStyle: SharedFloatingBottomBarIconStyle,
-    labelScrimColor: Color,
-    labelScrimAlpha: Float,
-    hasSkinArtwork: Boolean,
-) {
-    FloatingBottomBarItem(
-        onClick = onClick,
-        selected = false,
-        itemIndex = itemIndex,
-        iconCrossScaleEnabled = iconCrossScaleEnabled,
-    ) {
-        FloatingBottomBarTabVisual(
-            item = null,
-            label = stringResource(R.string.sidebar_toggle),
-            selected = LocalFloatingBottomBarActiveContent.current,
-            showIcon = showIcon,
-            showText = showText,
-            iconStyle = iconStyle,
-            skinIconPath = null,
-            dynamicUnreadCount = 0,
-            labelScrimColor = labelScrimColor,
-            labelScrimAlpha = labelScrimAlpha,
-            hasSkinArtwork = hasSkinArtwork,
-            reminderBadgeText = null,
-        )
     }
 }
 

@@ -2107,36 +2107,34 @@ private fun LiveRoomScreen(
     }
 
 
-    LivePlayerOverlayDialogs(
-        showPlayerInfo = showPlayerInfoDialog,
-        roomId = bilibiliRoomId,
-        roomTitle = liveRoomTitle,
-        currentQuality = currentQualityDesc,
-        videoFit = videoAspectRatio.displayName,
-        isAudioOnly = successState?.isAudioOnly ?: false,
-        isPlaying = isPlaying,
-        playUrl = successState?.playUrl.orEmpty(),
-        onPlayerInfoDismiss = { showPlayerInfoDialog = false },
-        showShutdownTimer = showShutdownTimerDialog,
-        activeTargetMillis = shutdownAtMillis,
-        selectedMinutes = shutdownMinutes,
-        exitApp = shutdownExitsApp,
-        onExitAppChange = { shutdownExitsApp = it },
-        onSetMinutes = { minutes ->
-            shutdownMinutes = minutes.takeIf { it > 0 }
-            shutdownAtMillis = shutdownMinutes?.let { SystemClock.elapsedRealtime() + it * 60_000L }
-            showShutdownTimerDialog = false
-            val message = if (minutes == 0) {
-                "已取消定时关闭"
-            } else if (shutdownExitsApp) {
-                "${minutes}分钟后退出应用"
-            } else {
-                "${minutes}分钟后暂停直播"
-            }
-            showLiveFeedback(message)
-        },
-        onShutdownTimerDismiss = { showShutdownTimerDialog = false },
-    )
+    if (showPlayerInfoDialog) {
+        LivePlayerInfoDialog(
+            roomId = bilibiliRoomId,
+            roomTitle = liveRoomTitle,
+            currentQuality = currentQualityDesc,
+            videoFit = videoAspectRatio.displayName,
+            isAudioOnly = successState?.isAudioOnly ?: false,
+            isPlaying = isPlaying,
+            playUrl = successState?.playUrl.orEmpty(),
+            onDismiss = { showPlayerInfoDialog = false }
+        )
+    }
+
+    if (showShutdownTimerDialog) {
+        LiveShutdownTimerDialog(
+            activeTargetMillis = shutdownAtMillis,
+            selectedMinutes = shutdownMinutes,
+            exitApp = shutdownExitsApp,
+            onExitAppChange = { shutdownExitsApp = it },
+            onSetMinutes = { minutes ->
+                shutdownMinutes = minutes.takeIf { it > 0 }
+                shutdownAtMillis = shutdownMinutes?.let { SystemClock.elapsedRealtime() + it * 60_000L }
+                showShutdownTimerDialog = false
+                showLiveFeedback(shutdownTimerMessage(minutes, shutdownExitsApp))
+            },
+            onDismiss = { showShutdownTimerDialog = false }
+        )
+    }
 
     if (showContributionRankSheet) {
         LiveContributionRankSheet(
@@ -2252,49 +2250,6 @@ private fun LiveRoomScreen(
                 .padding(bottom = 16.dp),
         )
     }
-    }
-}
-
-@Composable
-private fun LivePlayerOverlayDialogs(
-    showPlayerInfo: Boolean,
-    roomId: Long,
-    roomTitle: String,
-    currentQuality: String,
-    videoFit: String,
-    isAudioOnly: Boolean,
-    isPlaying: Boolean,
-    playUrl: String,
-    onPlayerInfoDismiss: () -> Unit,
-    showShutdownTimer: Boolean,
-    activeTargetMillis: Long?,
-    selectedMinutes: Int?,
-    exitApp: Boolean,
-    onExitAppChange: (Boolean) -> Unit,
-    onSetMinutes: (Int) -> Unit,
-    onShutdownTimerDismiss: () -> Unit,
-) {
-    if (showPlayerInfo) {
-        LivePlayerInfoDialog(
-            roomId = roomId,
-            roomTitle = roomTitle,
-            currentQuality = currentQuality,
-            videoFit = videoFit,
-            isAudioOnly = isAudioOnly,
-            isPlaying = isPlaying,
-            playUrl = playUrl,
-            onDismiss = onPlayerInfoDismiss,
-        )
-    }
-    if (showShutdownTimer) {
-        LiveShutdownTimerDialog(
-            activeTargetMillis = activeTargetMillis,
-            selectedMinutes = selectedMinutes,
-            exitApp = exitApp,
-            onExitAppChange = onExitAppChange,
-            onSetMinutes = onSetMinutes,
-            onDismiss = onShutdownTimerDismiss,
-        )
     }
 }
 
@@ -2865,6 +2820,12 @@ private fun LiveInfoLine(
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+private fun shutdownTimerMessage(minutes: Int, exitApp: Boolean): String = when {
+    minutes == 0 -> "已取消定时关闭"
+    exitApp -> "${minutes}分钟后退出应用"
+    else -> "${minutes}分钟后暂停直播"
 }
 
 @OptIn(ExperimentalLayoutApi::class)

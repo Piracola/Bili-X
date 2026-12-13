@@ -147,9 +147,6 @@ fun AppearanceSettingsScreen(
         AppearanceSettingsContentMode.APPEARANCE -> stringResource(SettingsRootCategory.APPEARANCE_THEME.titleResource())
         AppearanceSettingsContentMode.HOME -> context.getString(R.string.appearance_home_and_dynamic_title)
     }
-    val restartDialogTitle = stringResource(R.string.app_language_restart_dialog_title)
-    val restartDialogMessage = stringResource(R.string.app_language_restart_dialog_message)
-    val restartDialogConfirm = stringResource(R.string.app_language_restart_dialog_confirm)
     val bottomContentPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     // 设置导航栏透明，确保底部手势栏沉浸式效果
@@ -198,8 +195,8 @@ fun AppearanceSettingsScreen(
     pendingLanguageRestart?.let { pendingLanguage ->
         AppAlertDialog(
             onDismissRequest = { pendingLanguageRestart = null },
-            title = { AppText(restartDialogTitle) },
-            text = { AppText(restartDialogMessage) },
+            title = { AppText(stringResource(R.string.app_language_restart_dialog_title)) },
+            text = { AppText(stringResource(R.string.app_language_restart_dialog_message)) },
             confirmButton = {
                 AppTextButton(
                     onClick = {
@@ -213,7 +210,7 @@ fun AppearanceSettingsScreen(
                         }
                     }
                 ) {
-                    AppText(restartDialogConfirm)
+                    AppText(stringResource(R.string.app_language_restart_dialog_confirm))
                 }
             },
             dismissButton = {
@@ -234,6 +231,32 @@ fun HomeSettingsScreen(
         viewModel = viewModel,
         onBack = onBack,
         contentMode = AppearanceSettingsContentMode.HOME,
+    )
+}
+
+@Composable
+private fun AppearanceLanguagePreference(language: AppLanguage, onChange: (AppLanguage) -> Unit) {
+    val selectedLabel = stringResource(
+        when (language) {
+            AppLanguage.FOLLOW_SYSTEM -> R.string.app_language_follow_system
+            AppLanguage.SIMPLIFIED_CHINESE -> R.string.app_language_simplified_chinese
+            AppLanguage.TRADITIONAL_CHINESE_TAIWAN -> R.string.app_language_traditional_chinese
+            AppLanguage.ENGLISH -> R.string.app_language_english
+        }
+    )
+    SettingsSingleChoicePreference(
+        icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_LANGUAGE),
+        iconTint = AppContentColors.secondaryText(),
+        title = "${stringResource(R.string.appearance_app_language_title)}：$selectedLabel",
+        subtitle = stringResource(R.string.appearance_app_language_subtitle),
+        options = resolveAppLanguageSegmentOptions(
+            followSystemLabel = stringResource(R.string.app_language_follow_system_short),
+            simplifiedChineseLabel = stringResource(R.string.app_language_simplified_chinese_short),
+            traditionalChineseLabel = stringResource(R.string.app_language_traditional_chinese_short),
+            englishLabel = stringResource(R.string.app_language_english_short),
+        ),
+        selectedValue = language,
+        onSelectionChange = onChange,
     )
 }
 
@@ -431,43 +454,6 @@ private fun AppearanceSettingsContent(
             DarkThemeStyle.AMOLED -> darkThemeStyleAmoledLabel
         }
     }
-    val appLanguageTitle = stringResource(R.string.appearance_app_language_title)
-    val appLanguageSubtitle = stringResource(R.string.appearance_app_language_subtitle)
-    val appLanguageFollowSystemLabel = stringResource(R.string.app_language_follow_system)
-    val appLanguageSimplifiedLabel = stringResource(R.string.app_language_simplified_chinese)
-    val appLanguageTraditionalLabel = stringResource(R.string.app_language_traditional_chinese)
-    val appLanguageEnglishLabel = stringResource(R.string.app_language_english)
-    val appLanguageFollowSystemShortLabel = stringResource(R.string.app_language_follow_system_short)
-    val appLanguageSimplifiedShortLabel = stringResource(R.string.app_language_simplified_chinese_short)
-    val appLanguageTraditionalShortLabel = stringResource(R.string.app_language_traditional_chinese_short)
-    val appLanguageEnglishShortLabel = stringResource(R.string.app_language_english_short)
-    val appLanguageOptions = remember(
-        appLanguageFollowSystemShortLabel,
-        appLanguageSimplifiedShortLabel,
-        appLanguageTraditionalShortLabel,
-        appLanguageEnglishShortLabel
-    ) {
-        resolveAppLanguageSegmentOptions(
-            followSystemLabel = appLanguageFollowSystemShortLabel,
-            simplifiedChineseLabel = appLanguageSimplifiedShortLabel,
-            traditionalChineseLabel = appLanguageTraditionalShortLabel,
-            englishLabel = appLanguageEnglishShortLabel
-        )
-    }
-    val selectedAppLanguageLabel = remember(
-        themeConfiguration.appLanguage,
-        appLanguageFollowSystemLabel,
-        appLanguageSimplifiedLabel,
-        appLanguageTraditionalLabel,
-        appLanguageEnglishLabel
-    ) {
-        when (themeConfiguration.appLanguage) {
-            AppLanguage.FOLLOW_SYSTEM -> appLanguageFollowSystemLabel
-            AppLanguage.SIMPLIFIED_CHINESE -> appLanguageSimplifiedLabel
-            AppLanguage.TRADITIONAL_CHINESE_TAIWAN -> appLanguageTraditionalLabel
-            AppLanguage.ENGLISH -> appLanguageEnglishLabel
-        }
-    }
     val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val contentBottomPadding = resolveAppearanceBottomPadding(
         navigationBarsBottom = navigationBarBottomPadding,
@@ -507,7 +493,7 @@ private fun AppearanceSettingsContent(
     val homeWallpaperIsStatic = isHome && com.android.bilix.app.core.ui.wallpaper.rememberIsStaticWallpaper(resolvedHomeWallpaperUri)
     val homeWallpaperEffectMode = homeConfiguration.homeWallpaperEffectMode
     val homeWallpaperEffectScope = homeConfiguration.homeWallpaperEffectScope
-    val homeWallpaperEffectOptions = remember {
+    val homeWallpaperEffectOptions = if (!isHome) emptyList() else remember(context) {
         listOf(
             AppSegmentOption(HomeWallpaperEffectMode.OFF, context.getString(R.string.appearance_wallpaper_effect_off)),
             AppSegmentOption(HomeWallpaperEffectMode.SOFT_BLUR, context.getString(R.string.appearance_wallpaper_effect_soft)),
@@ -515,7 +501,7 @@ private fun AppearanceSettingsContent(
             AppSegmentOption(HomeWallpaperEffectMode.ORIGINAL, context.getString(R.string.appearance_wallpaper_effect_original))
         )
     }
-    val homeWallpaperEffectScopeOptions = remember {
+    val homeWallpaperEffectScopeOptions = if (!isHome) emptyList() else remember(context) {
         listOf(
             AppSegmentOption(HomeWallpaperEffectScope.HOME_ONLY, context.getString(R.string.appearance_wallpaper_scope_home)),
             AppSegmentOption(HomeWallpaperEffectScope.GLOBAL, context.getString(R.string.appearance_wallpaper_scope_global))
@@ -523,7 +509,7 @@ private fun AppearanceSettingsContent(
     }
     val showPgcTimeline = homeConfiguration.showPgcTimeline
     val commonListHeaderCollapseMode = homeConfiguration.commonListHeaderCollapseMode
-    val commonListHeaderCollapseOptions = remember {
+    val commonListHeaderCollapseOptions = if (!isHome) emptyList() else remember(context) {
         listOf(
             AppSegmentOption(CommonListHeaderCollapseMode.ALWAYS_VISIBLE, context.getString(R.string.appearance_header_always)),
             AppSegmentOption(CommonListHeaderCollapseMode.SHOW_ON_REVERSE_SCROLL, context.getString(R.string.appearance_header_reverse_scroll)),
@@ -1702,17 +1688,7 @@ private fun AppearanceSettingsContent(
         item(key = "appearance_language") {
             Box(modifier = Modifier.entrance()) {
                 AppPreferenceGroup {
-                    SettingsSingleChoicePreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_LANGUAGE),
-                        iconTint = AppContentColors.secondaryText(),
-                        title = "${appLanguageTitle}：$selectedAppLanguageLabel",
-                        subtitle = appLanguageSubtitle,
-                        options = appLanguageOptions,
-                        selectedValue = themeConfiguration.appLanguage,
-                        onSelectionChange = { language ->
-                            onAppLanguageChange(language)
-                        }
-                    )
+                    AppearanceLanguagePreference(themeConfiguration.appLanguage, onAppLanguageChange)
                 }
             }
         }
