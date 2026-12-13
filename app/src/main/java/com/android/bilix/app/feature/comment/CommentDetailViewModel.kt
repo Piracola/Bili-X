@@ -116,6 +116,7 @@ class CommentDetailViewModel : ViewModel() {
     private var currentTargetReplyId: Long = 0L
     private var subReplyLoadJob: Job? = null
     private var threadSession = 0L
+    private val pendingReactions = mutableSetOf<Pair<Long, Long>>()
     private var pagingSession: ForwardPagingSession<SubReplyPageRequest, SubReplyPageChunk>? = null
     private var dialogPagingSession: CommentPagingSession? = null
     private var dialogLoadJob: Job? = null
@@ -597,42 +598,42 @@ class CommentDetailViewModel : ViewModel() {
         }
     }
 
-    fun likeComment(rpid: Long) {
-        val isCurrentlyLiked = _likedComments.value.contains(rpid)
-        val oid = currentOid
-        val type = currentType
-        _likedComments.update {
-            if (isCurrentlyLiked) it.toPersistentSet().remove(rpid) else it.toPersistentSet().add(rpid)
-        }
-        if (!isCurrentlyLiked) {
-            _hatedComments.update { it.toPersistentSet().remove(rpid) }
-        }
-        viewModelScope.launch {
-            CommentRepository.likeCommentForSubject(oid, type, rpid, !isCurrentlyLiked).onFailure { error ->
-                if (error is kotlinx.coroutines.CancellationException) throw error
-                _likedComments.update {
-                    if (isCurrentlyLiked) it.toPersistentSet().add(rpid) else it.toPersistentSet().remove(rpid)
-                }
-            }
-        }
-    }
+    fun likeComment(rpid: Long) = reactToComment(rpid, positive = true)
 
-    fun hateComment(rpid: Long) {
-        val isCurrentlyHated = _hatedComments.value.contains(rpid)
+    fun hateComment(rpid: Long) = reactToComment(rpid, positive = false)
+
+    private fun reactToComment(rpid: Long, positive: Boolean) {
+        val session = threadSession
+        val account = currentAccount
+        val operation = session to rpid
+        if (account != accountIdentity.value || !pendingReactions.add(operation)) return
         val oid = currentOid
         val type = currentType
-        _hatedComments.update {
-            if (isCurrentlyHated) it.toPersistentSet().remove(rpid) else it.toPersistentSet().add(rpid)
+        val selected = if (positive) _likedComments else _hatedComments
+        val opposite = if (positive) _hatedComments else _likedComments
+        val enable = rpid !in selected.value
+        val restoreOpposite = rpid in opposite.value
+
+        fun apply(enabled: Boolean, other: Boolean) {
+            selected.update { if (enabled) it.toPersistentSet().add(rpid) else it.toPersistentSet().remove(rpid) }
+            opposite.update { if (other) it.toPersistentSet().add(rpid) else it.toPersistentSet().remove(rpid) }
         }
-        if (!isCurrentlyHated) {
-            _likedComments.update { it.toPersistentSet().remove(rpid) }
-        }
+        apply(enable, false)
         viewModelScope.launch {
-            CommentRepository.hateCommentForSubject(oid, type, rpid, !isCurrentlyHated).onFailure { error ->
-                if (error is kotlinx.coroutines.CancellationException) throw error
-                _hatedComments.update {
-                    if (isCurrentlyHated) it.toPersistentSet().add(rpid) else it.toPersistentSet().remove(rpid)
+            try {
+                val result = if (positive) {
+                    CommentRepository.likeCommentForSubject(oid, type, rpid, enable)
+                } else {
+                    CommentRepository.hateCommentForSubject(oid, type, rpid, enable)
                 }
+                result.onFailure { error ->
+                    if (error is kotlinx.coroutines.CancellationException) throw error
+                    if (threadSession == session && accountIdentity.value == account) {
+                        apply(!enable, restoreOpposite)
+                    }
+                }
+            } finally {
+                pendingReactions.remove(operation)
             }
         }
     }

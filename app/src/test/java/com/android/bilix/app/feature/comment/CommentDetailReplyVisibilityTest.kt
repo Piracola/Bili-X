@@ -83,6 +83,40 @@ class CommentDetailReplyVisibilityTest {
     }
 
     @Test
+    fun `failed dislike restores previous like without reverting another reply`() = runTest(dispatcher) {
+        coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } returns Result.success(Unit)
+        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } returns
+            Result.failure(IllegalStateException("offline"))
+        model.likeComment(first.rpid)
+        runCurrent()
+        model.hateComment(first.rpid)
+        model.likeComment(second.rpid)
+        assertEquals(setOf(first.rpid), model.hatedComments.value)
+        assertEquals(setOf(second.rpid), model.likedComments.value)
+        runCurrent()
+        assertEquals(emptySet<Long>(), model.hatedComments.value)
+        assertEquals(setOf(first.rpid, second.rpid), model.likedComments.value)
+    }
+
+    @Test
+    fun `old detail cannot restore a reaction after reopening the same root`() = runTest(dispatcher) {
+        val pending = CompletableDeferred<Result<Unit>>()
+        coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } returns Result.success(Unit)
+        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } coAnswers { pending.await() }
+        model.likeComment(first.rpid)
+        runCurrent()
+        model.hateComment(first.rpid)
+        runCurrent()
+        model.close()
+        model.loadInitial(1001L, root.rpid)
+        runCurrent()
+        pending.complete(Result.failure(IllegalStateException("offline")))
+        runCurrent()
+        assertTrue(model.likedComments.value.isEmpty())
+        assertTrue(model.hatedComments.value.isEmpty())
+    }
+
+    @Test
     fun `target without readable root remains visible and can refresh into the complete thread`() = runTest(dispatcher) {
         val target = first.copy(rpid = 91L, root = 90L, oid = 1001L, parent = 92L, dialog = 92L)
         var complete = false
