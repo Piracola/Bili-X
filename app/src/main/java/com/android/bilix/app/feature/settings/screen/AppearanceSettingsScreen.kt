@@ -78,6 +78,10 @@ import com.android.bilix.app.core.store.HomeCardBackgroundMode
 import com.android.bilix.app.feature.settings.homeCardBackgroundModeLabel
 import com.android.bilix.app.feature.profile.ALPINE_PAGE_WALLPAPER_URI
 import com.android.bilix.app.core.store.SettingsManager
+import com.android.bilix.app.core.store.AppThemeSettings
+import com.android.bilix.app.core.store.DEFAULT_APP_ICON_KEY
+import com.android.bilix.app.core.store.HomeSettings
+import com.android.bilix.app.core.store.home.HomeWallpaperSelection
 import com.android.bilix.app.core.store.SettingsIconGlyphs
 import com.android.bilix.app.core.store.ThemeModeRoleOverrides
 import com.android.bilix.app.core.store.ThemeRoleOverrides
@@ -130,7 +134,7 @@ fun AppearanceSettingsScreen(
     contentMode: AppearanceSettingsContentMode = AppearanceSettingsContentMode.APPEARANCE,
 ) {
     val context = LocalContext.current
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val themeConfiguration = rememberSettingsThemeConfiguration()
     val homeConfiguration = rememberSettingsHomeConfiguration()
     val effectiveLiquidGlassEnabled = resolveHomeChromeLiquidGlassEnabled(
         userEnabled = homeConfiguration.androidNativeLiquidGlassEnabled,
@@ -176,13 +180,14 @@ fun AppearanceSettingsScreen(
     ) {
         CompositionLocalProvider(LocalSettingsLiquidGlassEnabled provides effectiveLiquidGlassEnabled) {
             AppearanceSettingsContent(
-                state = state,
+                themeConfiguration = themeConfiguration,
+                homeConfiguration = homeConfiguration,
                 onNavigateToIconSettings = onNavigateToIconSettings,
                 contentMode = contentMode,
                 viewModel = viewModel,
                 context = context,
                 onAppLanguageChange = { language ->
-                    if (shouldPromptAppRestartForLanguageChange(state.appLanguage, language)) {
+                    if (shouldPromptAppRestartForLanguageChange(themeConfiguration.appLanguage, language)) {
                         pendingLanguageRestart = language
                     }
                 },
@@ -233,17 +238,52 @@ fun HomeSettingsScreen(
 }
 
 @Composable
-fun AppearanceSettingsContent(
+private fun AppearanceIconPreference(appIcon: String, onClick: () -> Unit) {
+    val context = LocalContext.current
+    AppPreference(
+        icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_ICON),
+        title = context.getString(R.string.appearance_app_icon_title),
+        value = when (appIcon) {
+            "Blue Snow Maid", "蓝雪女仆", "icon_blue_snow_maid" -> context.getString(R.string.appearance_icon_blue_snow_maid)
+            "Blue Snow Maid Front", "蓝雪女仆·正面", "icon_blue_snow_maid_front" -> context.getString(R.string.appearance_icon_blue_snow_maid_front)
+            // 🎀 二次元少女系列
+            "BiliPai", "Bili X", "icon_bilipai" -> "Bili X"
+            "BiliPai Pink", "Bili X Pink", "icon_bilipai_pink" -> context.getString(R.string.appearance_icon_bilipai_pink)
+            "BiliPai White", "Bili X White", "icon_bilipai_white" -> context.getString(R.string.appearance_icon_bilipai_white)
+            "icon_bilipai_theme" -> context.getString(R.string.icon_bilipai_theme)
+            "BiliPai Monet", "Bili X Monet", "icon_bilipai_monet" -> "Bili X Monet"
+            "Yuki" -> context.getString(R.string.appearance_icon_yuki)
+            "Anime", "icon_anime" -> context.getString(R.string.appearance_icon_anime)
+            "Headphone" -> context.getString(R.string.appearance_icon_headphone)
+            // 经典系列
+            "3D", "icon_3d" -> context.getString(R.string.appearance_icon_3d)
+            "Flat", "icon_flat" -> context.getString(R.string.appearance_icon_flat)
+            "Telegram Blue", "icon_telegram_blue" -> context.getString(R.string.appearance_icon_telegram_blue)
+            "Dark", "icon_telegram_dark" -> context.getString(R.string.appearance_icon_telegram_dark)
+            else -> context.getString(R.string.appearance_icon_blue_snow_maid)
+        },
+        onClick = onClick,
+        iconTint = AppContentColors.secondaryText()
+    )
+}
+
+@Composable
+private fun AppearanceSettingsContent(
     modifier: Modifier = Modifier,
-    state: SettingsUiState,
+    themeConfiguration: AppThemeSettings,
+    homeConfiguration: HomeSettings,
     onNavigateToIconSettings: () -> Unit,
     contentMode: AppearanceSettingsContentMode,
     viewModel: SettingsViewModel,
     context: android.content.Context,
     onAppLanguageChange: (AppLanguage) -> Unit,
 ) {
-    val homeConfiguration = rememberSettingsHomeConfiguration()
-    val themeConfiguration = rememberSettingsThemeConfiguration()
+    val isHome = contentMode == AppearanceSettingsContentMode.HOME
+    // 列表项回收时保留订阅，只在对应行读取最新值。
+    val fontName = if (isHome) null else remember(context) { SettingsManager.getAppFontDisplayName(context) }
+        .collectAsStateWithLifecycle(initialValue = "")
+    val iconKey = if (isHome) null else remember(context) { SettingsManager.getAppIcon(context) }
+        .collectAsStateWithLifecycle(initialValue = DEFAULT_APP_ICON_KEY)
     val activity = context as? android.app.Activity
     val supportedDisplayModes = remember(activity) {
         activity?.supportedAppDisplayModes().orEmpty()
@@ -317,7 +357,7 @@ fun AppearanceSettingsContent(
     }
     SettingsSectionFocusEffect(
         listState = listState,
-        target = if (contentMode == AppearanceSettingsContentMode.HOME) SettingsSearchTarget.HOME_FEED else SettingsSearchTarget.APPEARANCE,
+        target = if (isHome) SettingsSearchTarget.HOME_FEED else SettingsSearchTarget.APPEARANCE,
         sectionKeys = sectionKeys,
         legacyKeys = mapOf(
             SettingsSearchFocusIds.APPEARANCE_THEME to "appearance_display_mode_title",
@@ -355,12 +395,12 @@ fun AppearanceSettingsContent(
         )
     }
     val selectedThemeModeLabel = remember(
-        state.themeMode,
+        themeConfiguration.themeMode,
         themeModeFollowSystemLabel,
         themeModeLightLabel,
         themeModeDarkLabel
     ) {
-        when (state.themeMode) {
+        when (themeConfiguration.themeMode) {
             AppThemeMode.FOLLOW_SYSTEM -> themeModeFollowSystemLabel
             AppThemeMode.LIGHT -> themeModeLightLabel
             AppThemeMode.DARK -> themeModeDarkLabel
@@ -382,11 +422,11 @@ fun AppearanceSettingsContent(
         )
     }
     val selectedDarkThemeStyleLabel = remember(
-        state.darkThemeStyle,
+        themeConfiguration.darkThemeStyle,
         darkThemeStyleDefaultLabel,
         darkThemeStyleAmoledLabel
     ) {
-        when (state.darkThemeStyle) {
+        when (themeConfiguration.darkThemeStyle) {
             DarkThemeStyle.DEFAULT -> darkThemeStyleDefaultLabel
             DarkThemeStyle.AMOLED -> darkThemeStyleAmoledLabel
         }
@@ -415,13 +455,13 @@ fun AppearanceSettingsContent(
         )
     }
     val selectedAppLanguageLabel = remember(
-        state.appLanguage,
+        themeConfiguration.appLanguage,
         appLanguageFollowSystemLabel,
         appLanguageSimplifiedLabel,
         appLanguageTraditionalLabel,
         appLanguageEnglishLabel
     ) {
-        when (state.appLanguage) {
+        when (themeConfiguration.appLanguage) {
             AppLanguage.FOLLOW_SYSTEM -> appLanguageFollowSystemLabel
             AppLanguage.SIMPLIFIED_CHINESE -> appLanguageSimplifiedLabel
             AppLanguage.TRADITIONAL_CHINESE_TAIWAN -> appLanguageTraditionalLabel
@@ -433,8 +473,8 @@ fun AppearanceSettingsContent(
         navigationBarsBottom = navigationBarBottomPadding,
         expandableSectionEnabled = true
     )
-    val showCardOnlineCount by remember(context) { SettingsManager.getShowCardOnlineCount(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
+    val showCardOnlineCount = isHome && remember(context) { SettingsManager.getShowCardOnlineCount(context) }
+        .collectAsStateWithLifecycle(initialValue = false).value
     val videoStatsOnCoverPreference = homeConfiguration.videoStatsOnCoverPreference
     val recommendGridColumns = resolveHomeFeedGridColumns(
         contentWidthDp = windowSizeClass.widthDp.value.toInt(),
@@ -445,14 +485,17 @@ fun AppearanceSettingsContent(
     )
     val compactVideoStatsOnCover = videoStatsOnCoverPreference ?: (!showCardOnlineCount &&
         usesCompactRecommendGrid(recommendGridColumns, windowSizeClass.widthSizeClass, homeConfiguration.displayMode))
-    val backToTopButtonEnabled by remember(context) { BackToTopSettingsStore.isEnabled(context) }
-        .collectAsStateWithLifecycle(initialValue = DEFAULT_BACK_TO_TOP_BUTTON_ENABLED)
-    val backToTopCustomOffset by remember(context) {
-        BackToTopSettingsStore.getCustomOffsetDp(context)
-    }.collectAsStateWithLifecycle(initialValue = BackToTopSettingsStore.getCachedOffsetDp())
-    val hasCustomBackToTopOffset = backToTopCustomOffset.first != 0f || backToTopCustomOffset.second != 0f
-    val homeWallpaperSelection by remember(context) { SettingsManager.getHomeWallpaperSelection(context) }
-        .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.home.HomeWallpaperSelection())
+    val backToTopButtonEnabled = isHome && remember(context) { BackToTopSettingsStore.isEnabled(context) }
+        .collectAsStateWithLifecycle(initialValue = DEFAULT_BACK_TO_TOP_BUTTON_ENABLED).value
+    val hasCustomBackToTopOffset = if (isHome) {
+        val offset by remember(context) { BackToTopSettingsStore.getCustomOffsetDp(context) }
+            .collectAsStateWithLifecycle(initialValue = BackToTopSettingsStore.getCachedOffsetDp())
+        offset.first != 0f || offset.second != 0f
+    } else false
+    val homeWallpaperSelection = if (isHome) {
+        remember(context) { SettingsManager.getHomeWallpaperSelection(context) }
+            .collectAsStateWithLifecycle(initialValue = HomeWallpaperSelection()).value
+    } else remember { HomeWallpaperSelection() }
     val dedicatedHomeWallpaperUri = homeWallpaperSelection.uri
     val wallpaperPreviewIsTablet = com.android.bilix.app.core.util.LocalWindowSizeClass.current.isTablet
     val splashWallpaperFallbackUri by remember(context) { SettingsManager.getSplashWallpaperUri(context) }
@@ -461,7 +504,7 @@ fun AppearanceSettingsContent(
         dedicatedHomeWallpaperUri.ifBlank { splashWallpaperFallbackUri }.trim()
     }
     val homeWallpaperFollowsSplash = dedicatedHomeWallpaperUri.isBlank() && splashWallpaperFallbackUri.isNotBlank()
-    val homeWallpaperIsStatic = com.android.bilix.app.core.ui.wallpaper.rememberIsStaticWallpaper(resolvedHomeWallpaperUri)
+    val homeWallpaperIsStatic = isHome && com.android.bilix.app.core.ui.wallpaper.rememberIsStaticWallpaper(resolvedHomeWallpaperUri)
     val homeWallpaperEffectMode = homeConfiguration.homeWallpaperEffectMode
     val homeWallpaperEffectScope = homeConfiguration.homeWallpaperEffectScope
     val homeWallpaperEffectOptions = remember {
@@ -507,21 +550,15 @@ fun AppearanceSettingsContent(
     val homeHeroCarouselAutoplayEnabled = homeConfiguration.homeHeroCarouselAutoplayEnabled
     val storedThemeRoleOverrides = themeConfiguration.themeRoleOverrides
     val baseThemeRoleOverrides = LocalBaseThemeRoleOverrides.current
-    val themeRoleOverrides = remember(storedThemeRoleOverrides, baseThemeRoleOverrides, state.md3CustomColorHex) {
+    val themeRoleOverrides = remember(storedThemeRoleOverrides, baseThemeRoleOverrides, themeConfiguration.md3CustomColorHex) {
         if (storedThemeRoleOverrides.enabled) {
             com.android.bilix.app.core.theme.enableThemeRoleOverrides(
-                storedThemeRoleOverrides, baseThemeRoleOverrides, state.md3CustomColorHex,
+                storedThemeRoleOverrides, baseThemeRoleOverrides, themeConfiguration.md3CustomColorHex,
             )
         } else storedThemeRoleOverrides
     }
-    val showOnlineCount = if (contentMode == AppearanceSettingsContentMode.HOME) {
-        remember(context) { SettingsManager.getShowCardOnlineCount(context) }
-            .collectAsStateWithLifecycle(initialValue = false).value
-    } else {
-        false
-    }
-    val showProfileEditButton by remember(context) { SettingsManager.getShowProfileEditButton(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
+    val showProfileEditButton = isHome && remember(context) { SettingsManager.getShowProfileEditButton(context) }
+        .collectAsStateWithLifecycle(initialValue = false).value
     val effectiveLiquidGlassEnabled = resolveHomeChromeLiquidGlassEnabled(
         userEnabled = homeConfiguration.androidNativeLiquidGlassEnabled,
         sdkInt = Build.VERSION.SDK_INT,
@@ -529,26 +566,26 @@ fun AppearanceSettingsContent(
     val wallpaperPreviewOverrides = themeConfiguration.wallpaperPaletteOverrides
     val palettePreviewConfiguration = ThemePreviewConfiguration(
         uiStyle = LocalAppUiStyle.current,
-        source = state.md3ColorSource,
+        source = themeConfiguration.md3ColorSource,
         liquidGlassEnabled = effectiveLiquidGlassEnabled,
-        amoledDarkTheme = state.darkThemeStyle == DarkThemeStyle.AMOLED,
+        amoledDarkTheme = themeConfiguration.darkThemeStyle == DarkThemeStyle.AMOLED,
         roleOverrides = themeRoleOverrides,
         wallpaperOverrides = wallpaperPreviewOverrides,
         wallpaperSchemes = com.android.bilix.app.core.theme.LocalThemeWallpaperPreviewSchemes.current,
     )
-    val showThemeColorPicker = shouldShowMd3CustomColorControls(state.md3ColorSource)
+    val showThemeColorPicker = shouldShowMd3CustomColorControls(themeConfiguration.md3ColorSource)
     var showMd3ColorPickerDialog by rememberSaveable { mutableStateOf(false) }
     var roleColorTarget by remember { mutableStateOf<ThemeRoleColorTarget?>(null) }
     val md3ColorSourceOptions = remember { resolveMd3ColorSourceOptions() }
     val selectedMd3ColorSourceLabel = md3ColorSourceOptions
-        .firstOrNull { it.value == state.md3ColorSource }
-        ?.label ?: state.md3ColorSource.label
-    val selectedCustomThemeColor = remember(state.md3CustomColorHex) {
-        parseMd3CustomColorHex(state.md3CustomColorHex)
+        .firstOrNull { it.value == themeConfiguration.md3ColorSource }
+        ?.label ?: themeConfiguration.md3ColorSource.label
+    val selectedCustomThemeColor = remember(themeConfiguration.md3CustomColorHex) {
+        parseMd3CustomColorHex(themeConfiguration.md3CustomColorHex)
     }
-    val displayedThemeColors = if (state.seedPaletteStyle.enabled) SeedPresetColors else ThemeColors
-    val displayedThemeColorNames = if (state.seedPaletteStyle.enabled) SeedPresetColorNames else ThemeColorNames
-    val selectedThemeColorName = remember(selectedCustomThemeColor, state.seedPaletteStyle) {
+    val displayedThemeColors = if (themeConfiguration.seedPaletteStyle.enabled) SeedPresetColors else ThemeColors
+    val displayedThemeColorNames = if (themeConfiguration.seedPaletteStyle.enabled) SeedPresetColorNames else ThemeColorNames
+    val selectedThemeColorName = remember(selectedCustomThemeColor, themeConfiguration.seedPaletteStyle) {
         val selectedIndex = displayedThemeColors.indexOf(selectedCustomThemeColor)
         displayedThemeColorNames.getOrNull(selectedIndex) ?: context.getString(R.string.appearance_custom_theme_color_title)
     }
@@ -557,31 +594,31 @@ fun AppearanceSettingsContent(
         if (!showThemeColorPicker) themeColorPaletteExpanded = false
     }
     val colorStyleOptions = remember { resolveColorStyleOptions() }
-    val colorSpecOptions = remember(state.colorStyle, state.seedPaletteStyle) {
-        resolveColorSpecOptions(state.colorStyle, state.seedPaletteStyle)
+    val colorSpecOptions = remember(themeConfiguration.colorStyle, themeConfiguration.seedPaletteStyle) {
+        resolveColorSpecOptions(themeConfiguration.colorStyle, themeConfiguration.seedPaletteStyle)
     }
-    val effectiveColorSpec = resolveSelectedColorSpec(state.colorSpec, state.colorStyle, state.seedPaletteStyle)
+    val effectiveColorSpec = resolveSelectedColorSpec(themeConfiguration.colorSpec, themeConfiguration.colorStyle, themeConfiguration.seedPaletteStyle)
     val colorContrastOptions = remember { resolveColorContrastOptions() }
     // 主题模式 / 深色主题风格选项示意图的种子与预览方案：与色板小样共用同一来源和
     // 配置推导，输入变化时一次性重算，后面嵌套的色板预览也复用这份种子。
     val themePreviewCompatibilitySeed = com.android.bilix.app.core.theme.LocalWallpaperColorCompatibility.current.seed
     val themePreviewSeed = remember(
-        state.md3ColorSource, state.md3CustomColorHex, state.themeColorIndex,
+        themeConfiguration.md3ColorSource, themeConfiguration.md3CustomColorHex, themeConfiguration.themeColorIndex,
         MaterialTheme.colorScheme.primary, themePreviewCompatibilitySeed,
     ) {
         resolveMd3ThemeSeedColor(
-            state.md3ColorSource, state.md3CustomColorHex, state.themeColorIndex,
-            wallpaperSeed = if (state.md3ColorSource == Md3ColorSource.WALLPAPER_RETONED) {
+            themeConfiguration.md3ColorSource, themeConfiguration.md3CustomColorHex, themeConfiguration.themeColorIndex,
+            wallpaperSeed = if (themeConfiguration.md3ColorSource == Md3ColorSource.WALLPAPER_RETONED) {
                 themePreviewCompatibilitySeed ?: com.android.bilix.app.core.theme.readSystemWallpaperSeed(context)
             } else null,
         )
     }
     val themeOptionPreviewPalettes = rememberThemeOptionPreviewPalettes(
         seed = themePreviewSeed,
-        paletteStyle = state.colorStyle,
+        paletteStyle = themeConfiguration.colorStyle,
         colorSpec = effectiveColorSpec,
-        colorContrast = state.colorContrast,
-        seedPaletteStyle = state.seedPaletteStyle,
+        colorContrast = themeConfiguration.colorContrast,
+        seedPaletteStyle = themeConfiguration.seedPaletteStyle,
         configuration = palettePreviewConfiguration,
     )
     val fontPickerLauncher = rememberLauncherForActivityResult(
@@ -672,7 +709,7 @@ fun AppearanceSettingsContent(
                                 title = context.getString(R.string.appearance_icon_style_title),
                                 subtitle = context.getString(R.string.appearance_icon_style_summary),
                                 options = appIconStyleOptions,
-                                selectedValue = state.appIconStyle,
+                                selectedValue = themeConfiguration.appIconStyle,
                                 optionLeading = { style ->
                                     SettingsOptionPreviewThumb(SettingsOptionPreview.IconChip(mode = when (style) {
                                         AppIconStyle.AUTO -> 0
@@ -773,7 +810,7 @@ fun AppearanceSettingsContent(
                                     palettes = themeOptionPreviewPalettes,
                                 )
                             },
-                            selectedValue = state.themeMode,
+                            selectedValue = themeConfiguration.themeMode,
                             onSelectionChange = { mode ->
                                 viewModel.setThemeMode(mode)
                             }
@@ -782,13 +819,13 @@ fun AppearanceSettingsContent(
                         AppPreferenceDivider()
                         SettingsItemAnchor("appearance.dark_theme_schedule") {
                             DarkThemeSchedulePreference(
-                                schedule = state.darkThemeSchedule,
+                                schedule = themeConfiguration.darkThemeSchedule,
                                 onChange = viewModel::setDarkThemeSchedule,
                             )
                         }
 
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = state.themeMode != AppThemeMode.LIGHT || state.darkThemeSchedule.enabled,
+                            visible = themeConfiguration.themeMode != AppThemeMode.LIGHT || themeConfiguration.darkThemeSchedule.enabled,
                             enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
                             exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
                         ) {
@@ -810,7 +847,7 @@ fun AppearanceSettingsContent(
                                             palettes = themeOptionPreviewPalettes,
                                         )
                                     },
-                                    selectedValue = state.darkThemeStyle,
+                                    selectedValue = themeConfiguration.darkThemeStyle,
                                     onSelectionChange = { style ->
                                         viewModel.setDarkThemeStyle(style)
                                     }
@@ -830,18 +867,18 @@ fun AppearanceSettingsContent(
                                     context.getString(R.string.appearance_md3_color_source_fallback_summary)
                                 },
                                 options = md3ColorSourceOptions,
-                                selectedValue = state.md3ColorSource,
+                                selectedValue = themeConfiguration.md3ColorSource,
                                 onSelectionChange = viewModel::setMd3ColorSource
                             )
                         }
 
                         AnimatedVisibility(
-                            visible = state.md3ColorSource != Md3ColorSource.CUSTOM,
+                            visible = themeConfiguration.md3ColorSource != Md3ColorSource.CUSTOM,
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut()
                         ) {
                             Column(modifier = Modifier.padding(top = 12.dp)) {
-                                if (state.md3ColorSource == Md3ColorSource.WALLPAPER_RETONED) {
+                                if (themeConfiguration.md3ColorSource == Md3ColorSource.WALLPAPER_RETONED) {
                                     WallpaperPaletteEditor(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp))
                                 } else {
                                     DynamicColorPreview()
@@ -854,18 +891,18 @@ fun AppearanceSettingsContent(
                         AppPreference(
                             icon = rememberSettingsSemanticIcon(SettingsIconRole.CUSTOM_MD3_COLOR),
                             title = context.getString(R.string.appearance_custom_theme_color_title),
-                            subtitle = if (state.md3ColorSource == Md3ColorSource.CUSTOM) {
+                            subtitle = if (themeConfiguration.md3ColorSource == Md3ColorSource.CUSTOM) {
                                 context.getString(R.string.appearance_custom_theme_color_summary)
                             } else {
                                 context.getString(R.string.appearance_custom_theme_color_following_summary)
                             },
-                            value = state.md3CustomColorHex,
+                            value = themeConfiguration.md3CustomColorHex,
                             onClick = { showMd3ColorPickerDialog = true },
                             iconTint = AppContentColors.accent()
                         )
 
                         AnimatedVisibility(
-                            visible = showThemeColorPicker && !state.seedPaletteStyle.enabled,
+                            visible = showThemeColorPicker && !themeConfiguration.seedPaletteStyle.enabled,
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut()
                         ) {
@@ -885,7 +922,7 @@ fun AppearanceSettingsContent(
                                                         com.android.bilix.app.core.theme.enableThemeRoleOverrides(
                                                             current = themeRoleOverrides,
                                                             base = baseThemeRoleOverrides,
-                                                            customColorHex = state.md3CustomColorHex,
+                                                            customColorHex = themeConfiguration.md3CustomColorHex,
                                                         )
                                                     } else {
                                                         themeRoleOverrides.copy(enabled = false)
@@ -930,9 +967,9 @@ fun AppearanceSettingsContent(
                                         onColorClick = { roleColorTarget = it },
                                         configuration = palettePreviewConfiguration,
                                         seed = selectedCustomThemeColor,
-                                        paletteStyle = state.colorStyle,
-                                        colorSpec = state.colorSpec,
-                                        colorContrast = state.colorContrast,
+                                        paletteStyle = themeConfiguration.colorStyle,
+                                        colorSpec = themeConfiguration.colorSpec,
+                                        colorContrast = themeConfiguration.colorContrast,
                                         onRepair = { dark ->
                                             scope.launch {
                                                 SettingsManager.setThemeRoleOverrides(context, if (dark) {
@@ -948,7 +985,7 @@ fun AppearanceSettingsContent(
                         }
 
                         AnimatedVisibility(
-                            visible = shouldShowMd3PaletteStyleControls(state.md3ColorSource),
+                            visible = shouldShowMd3PaletteStyleControls(themeConfiguration.md3ColorSource),
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut()
                         ) {
@@ -984,18 +1021,18 @@ fun AppearanceSettingsContent(
                                 val seedPreviewSwatches = rememberSeedStyleSwatches(
                                     seedColor = seedPreviewColor,
                                     isDark = resolveColorSchemeIsDark(MaterialTheme.colorScheme),
-                                    colorSpec = state.colorSpec,
+                                    colorSpec = themeConfiguration.colorSpec,
                                     configuration = palettePreviewConfiguration,
-                                    paletteStyle = state.colorStyle,
-                                    colorContrast = state.colorContrast,
+                                    paletteStyle = themeConfiguration.colorStyle,
+                                    colorContrast = themeConfiguration.colorContrast,
                                 )
                                 val seedOptions = remember { resolveSeedPaletteStyleOptions() }
                                 AppPreferenceDivider()
                                 ThemePresetChoiceSetting(
                                     icon = rememberSettingsSemanticIcon(SettingsIconRole.SEED_PALETTE),
                                     title = context.getString(R.string.appearance_theme_palette_title),
-                                    subtitle = context.getString(R.string.appearance_seed_palette_current, state.seedPaletteStyle.label, resolveSeedPaletteStyleDescription(state.seedPaletteStyle)),
-                                    selectedValue = state.seedPaletteStyle,
+                                    subtitle = context.getString(R.string.appearance_seed_palette_current, themeConfiguration.seedPaletteStyle.label, resolveSeedPaletteStyleDescription(themeConfiguration.seedPaletteStyle)),
+                                    selectedValue = themeConfiguration.seedPaletteStyle,
                                     options = seedOptions,
                                     optionLeading = { style ->
                                         seedPreviewSwatches[style]?.let { ThemeStyleSwatch(it) }
@@ -1004,16 +1041,16 @@ fun AppearanceSettingsContent(
                                     iconTint = AppContentColors.secondaryText(),
                                 )
 
-                                if (!state.seedPaletteStyle.enabled) {
+                                if (!themeConfiguration.seedPaletteStyle.enabled) {
                                     // 风格小样：用当前生效的种子色与色彩标准，预演每种风格的实际配色。
                                     val stylePreviewSeed = seedPreviewColor
                                     val stylePreviewSwatches = rememberThemeStylePaletteSwatches(
                                         seedColor = stylePreviewSeed,
                                         isDark = resolveColorSchemeIsDark(MaterialTheme.colorScheme),
                                         paletteStyles = colorStyleOptions.map { it.value },
-                                        colorSpec = state.colorSpec,
-                                        colorContrast = state.colorContrast,
-                                        seedPaletteStyle = state.seedPaletteStyle,
+                                        colorSpec = themeConfiguration.colorSpec,
+                                        colorContrast = themeConfiguration.colorContrast,
+                                        seedPaletteStyle = themeConfiguration.seedPaletteStyle,
                                         configuration = palettePreviewConfiguration,
                                     )
                                     val styleSwatchByStyle = remember(stylePreviewSwatches) {
@@ -1024,8 +1061,8 @@ fun AppearanceSettingsContent(
                                     ThemePresetChoiceSetting(
                                         icon = rememberSettingsSemanticIcon(SettingsIconRole.COLOR_STYLE),
                                         title = context.getString(R.string.appearance_color_style_title),
-                                        subtitle = resolveColorStyleSubtitle(state.colorStyle),
-                                        selectedValue = state.colorStyle,
+                                        subtitle = resolveColorStyleSubtitle(themeConfiguration.colorStyle),
+                                        selectedValue = themeConfiguration.colorStyle,
                                         options = colorStyleOptions,
                                         optionLeading = { style ->
                                             val swatch = styleSwatchByStyle[style]
@@ -1038,12 +1075,12 @@ fun AppearanceSettingsContent(
                                     )
 
                                 }
-                                if (shouldShowColorSpecControl(state.seedPaletteStyle)) {
+                                if (shouldShowColorSpecControl(themeConfiguration.seedPaletteStyle)) {
                                     AppPreferenceDivider()
                                     ThemePresetChoiceSetting(
                                         icon = rememberSettingsSemanticIcon(SettingsIconRole.COLOR_SPEC),
                                         title = context.getString(R.string.appearance_color_spec_title),
-                                        subtitle = resolveSelectedColorSpecSubtitle(state.colorSpec, state.colorStyle, state.seedPaletteStyle),
+                                        subtitle = resolveSelectedColorSpecSubtitle(themeConfiguration.colorSpec, themeConfiguration.colorStyle, themeConfiguration.seedPaletteStyle),
                                         selectedValue = effectiveColorSpec,
                                         options = colorSpecOptions,
                                         onSelectionChange = viewModel::setThemeColorSpec,
@@ -1051,13 +1088,13 @@ fun AppearanceSettingsContent(
                                     )
 
                                 }
-                                if (!state.seedPaletteStyle.enabled) {
+                                if (!themeConfiguration.seedPaletteStyle.enabled) {
                                     AppPreferenceDivider()
                                     ThemePresetChoiceSetting(
                                         icon = rememberSettingsVector(R.drawable.ph_sun_dim_24, R.drawable.ms_brightness_medium_24),
                                         title = context.getString(R.string.appearance_color_contrast_title),
-                                        subtitle = resolveColorContrastSubtitle(state.colorContrast),
-                                        selectedValue = state.colorContrast,
+                                        subtitle = resolveColorContrastSubtitle(themeConfiguration.colorContrast),
+                                        selectedValue = themeConfiguration.colorContrast,
                                         options = colorContrastOptions,
                                         onSelectionChange = viewModel::setThemeColorContrast,
                                         iconTint = AppContentColors.secondaryText()
@@ -1065,10 +1102,10 @@ fun AppearanceSettingsContent(
                                 }
                                 ThemePaletteContrastSummary(
                                     seed = seedPreviewColor,
-                                    style = state.colorStyle,
-                                    spec = state.colorSpec,
-                                    contrast = state.colorContrast,
-                                    seedStyle = state.seedPaletteStyle,
+                                    style = themeConfiguration.colorStyle,
+                                    spec = themeConfiguration.colorSpec,
+                                    contrast = themeConfiguration.colorContrast,
+                                    seedStyle = themeConfiguration.seedPaletteStyle,
                                     configuration = palettePreviewConfiguration,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -1089,9 +1126,9 @@ fun AppearanceSettingsContent(
                                     icon = rememberSettingsSemanticIcon(SettingsIconRole.THEME_COLOR_PICKER),
                                     title = context.getString(R.string.appearance_theme_color_title, selectedThemeColorName),
                                     subtitle = if (themeColorPaletteExpanded) {
-                                        context.getString(R.string.appearance_theme_color_palette_collapse, state.md3CustomColorHex)
+                                        context.getString(R.string.appearance_theme_color_palette_collapse, themeConfiguration.md3CustomColorHex)
                                     } else {
-                                        context.getString(R.string.appearance_theme_color_palette_expand, state.md3CustomColorHex)
+                                        context.getString(R.string.appearance_theme_color_palette_expand, themeConfiguration.md3CustomColorHex)
                                     },
                                     value = context.getString(if (themeColorPaletteExpanded) R.string.appearance_collapse else R.string.appearance_expand),
                                     onClick = { themeColorPaletteExpanded = !themeColorPaletteExpanded },
@@ -1112,10 +1149,10 @@ fun AppearanceSettingsContent(
                                 val presetSwatches = rememberThemePresetPaletteSwatches(
                                     seedColors = displayedThemeColors,
                                     isDark = palettePreviewIsDark,
-                                    paletteStyle = state.colorStyle,
+                                    paletteStyle = themeConfiguration.colorStyle,
                                     colorSpec = effectiveColorSpec,
-                                    colorContrast = state.colorContrast,
-                                    seedPaletteStyle = state.seedPaletteStyle,
+                                    colorContrast = themeConfiguration.colorContrast,
+                                    seedPaletteStyle = themeConfiguration.seedPaletteStyle,
                                     configuration = palettePreviewConfiguration.copy(
                                         source = Md3ColorSource.CUSTOM, syncControlAccentToSeed = true,
                                     ),
@@ -1169,11 +1206,11 @@ fun AppearanceSettingsContent(
                                                             }
                                                             .clip(AppShapes.container(ContainerLevel.Card))
                                                             .background(
-                                                                if (state.seedPaletteStyle.enabled) swatch.inverseOnSurface
+                                                                if (themeConfiguration.seedPaletteStyle.enabled) swatch.inverseOnSurface
                                                                 else AppSurfaceTokens.cardContainer()
                                                             )
                                                             .clickable {
-                                                                if (state.seedPaletteStyle.enabled) {
+                                                                if (themeConfiguration.seedPaletteStyle.enabled) {
                                                                     viewModel.applyMd3CustomColor(formatMd3CustomColorHex(color))
                                                                 } else {
                                                                     viewModel.setThemeColorIndex(index)
@@ -1224,7 +1261,7 @@ fun AppearanceSettingsContent(
                                                                     modifier = Modifier
                                                                         .size(23.dp)
                                                                         .background(
-                                                                            if (state.seedPaletteStyle.enabled) swatch.surfaceContainer
+                                                                            if (themeConfiguration.seedPaletteStyle.enabled) swatch.surfaceContainer
                                                                             else AppSurfaceTokens.surfaceContainerHighest(),
                                                                             CircleShape
                                                                         ),
@@ -1306,7 +1343,7 @@ fun AppearanceSettingsContent(
                                     AppFontSizePreset.EXTRA_LARGE -> R.string.appearance_font_size_extra_large
                                     AppFontSizePreset.EXTRA_EXTRA_LARGE -> R.string.appearance_font_size_extra_extra_large
                                 })) },
-                                selectedValue = state.appFontSizePreset,
+                                selectedValue = themeConfiguration.appFontSizePreset,
                                 optionLeading = { value -> SettingsOptionPreviewThumb(SettingsOptionPreview.Typography(scale = value.multiplier)) },
                                 onSelectionChange = { preset ->
                                     viewModel.setAppFontSizePreset(preset)
@@ -1325,7 +1362,7 @@ fun AppearanceSettingsContent(
                                     AppFontWeightPreset.SEMI_BOLD -> R.string.appearance_font_weight_semibold
                                     AppFontWeightPreset.BOLD -> R.string.appearance_font_weight_bold
                                 })) },
-                                selectedValue = state.appFontWeightPreset,
+                                selectedValue = themeConfiguration.appFontWeightPreset,
                                 optionLeading = { value -> SettingsOptionPreviewThumb(SettingsOptionPreview.Typography(weight = value.fontWeight)) },
                                 onSelectionChange = { preset ->
                                     viewModel.setAppFontWeightPreset(preset)
@@ -1333,16 +1370,17 @@ fun AppearanceSettingsContent(
                             )
                         }
 
+                        val appFontDisplayName = fontName?.value.orEmpty()
                         AppPreferenceDivider()
-	                        AppPreference(
-	                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FONT_FILE),
+                        AppPreference(
+                            icon = rememberSettingsSemanticIcon(SettingsIconRole.FONT_FILE),
                             title = context.getString(R.string.appearance_font_file_title),
-                            subtitle = if (state.appFontDisplayName.isBlank()) {
+                            subtitle = if (appFontDisplayName.isBlank()) {
                                 context.getString(R.string.appearance_font_file_import_summary)
                             } else {
-                                context.getString(R.string.appearance_font_file_current_summary, state.appFontDisplayName)
+                                context.getString(R.string.appearance_font_file_current_summary, appFontDisplayName)
                             },
-                            value = context.getString(if (state.appFontDisplayName.isBlank()) R.string.appearance_font_default_value else R.string.appearance_font_change_value),
+                            value = context.getString(if (appFontDisplayName.isBlank()) R.string.appearance_font_default_value else R.string.appearance_font_change_value),
                             onClick = {
                                 fontPickerLauncher.launch(arrayOf("*/*"))
                             },
@@ -1350,7 +1388,7 @@ fun AppearanceSettingsContent(
                         )
 
                         AnimatedVisibility(
-                            visible = state.appFontFileName.isNotBlank(),
+                            visible = themeConfiguration.appFontFileName.isNotBlank(),
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut()
                         ) {
@@ -1361,7 +1399,7 @@ fun AppearanceSettingsContent(
                                     title = context.getString(R.string.appearance_font_reset_title),
                                     subtitle = context.getString(R.string.appearance_font_reset_summary),
                                     onClick = {
-                                        deleteStoredAppFont(context, state.appFontFileName)
+                                        deleteStoredAppFont(context, themeConfiguration.appFontFileName)
                                         viewModel.clearAppFontFile()
                                         Toast.makeText(context, context.getString(R.string.appearance_font_reset_toast), Toast.LENGTH_SHORT).show()
                                     },
@@ -1384,7 +1422,7 @@ fun AppearanceSettingsContent(
                                     AppUiScalePreset.COMFORTABLE -> R.string.appearance_ui_scale_comfortable
                                     AppUiScalePreset.LARGE -> R.string.appearance_ui_scale_large
                                 })) },
-                                selectedValue = state.appUiScalePreset,
+                                selectedValue = themeConfiguration.appUiScalePreset,
                                 optionLeading = { value -> SettingsOptionPreviewThumb(SettingsOptionPreview.Density(value.densityMultiplier)) },
                                 onSelectionChange = { preset ->
                                     viewModel.setAppUiScalePreset(preset)
@@ -1401,9 +1439,9 @@ fun AppearanceSettingsContent(
                                 context = context,
                                 systemDensityDpi = displayMetricsSnapshot.systemDensityDpi,
                                 systemSmallestWidthDp = displayMetricsSnapshot.systemSmallestWidthDp,
-                                currentOverridePercent = state.appDpiOverridePercent,
+                                currentOverridePercent = themeConfiguration.appDpiOverridePercent,
                             ),
-                            checked = state.appDpiOverridePercent > 0,
+                            checked = themeConfiguration.appDpiOverridePercent > 0,
                             onCheckedChange = { enabled ->
                                 viewModel.setAppDpiOverridePercent(
                                     if (enabled) DEFAULT_APP_DPI_OVERRIDE_PERCENT else 0
@@ -1413,17 +1451,17 @@ fun AppearanceSettingsContent(
                         )
 
                         AnimatedVisibility(
-                            visible = state.appDpiOverridePercent > 0,
+                            visible = themeConfiguration.appDpiOverridePercent > 0,
                             enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
                             exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
                         ) {
                             Column(modifier = Modifier.padding(top = 16.dp)) {
                                 SettingsSingleChoicePreference(
                                     icon = rememberSettingsSemanticIcon(SettingsIconRole.DISPLAY_SCALE_LARGE),
-                                    title = context.getString(R.string.appearance_display_scale_title_percent, resolveDisplayedAppDpiPercent(state.appDpiOverridePercent)),
+                                    title = context.getString(R.string.appearance_display_scale_title_percent, resolveDisplayedAppDpiPercent(themeConfiguration.appDpiOverridePercent)),
                                     subtitle = context.getString(R.string.appearance_display_scale_summary),
                                     options = resolveAppDpiOverrideSegmentOptions(),
-                                    selectedValue = resolveDisplayedAppDpiPercent(state.appDpiOverridePercent),
+                                    selectedValue = resolveDisplayedAppDpiPercent(themeConfiguration.appDpiOverridePercent),
                                     onSelectionChange = { percent ->
                                         viewModel.setAppDpiOverridePercent(percent)
                                     }
@@ -1465,32 +1503,7 @@ fun AppearanceSettingsContent(
                         resolveSplashRandomPoolPreviewState(poolUris = splashRandomPoolUris)
                     }
 
-                    // 图标设置
-                    AppPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_ICON),
-                        title = context.getString(R.string.appearance_app_icon_title),
-                        value = when(state.appIcon) {
-                            "Blue Snow Maid", "蓝雪女仆", "icon_blue_snow_maid" -> context.getString(R.string.appearance_icon_blue_snow_maid)
-                            "Blue Snow Maid Front", "蓝雪女仆·正面", "icon_blue_snow_maid_front" -> context.getString(R.string.appearance_icon_blue_snow_maid_front)
-                            // 🎀 二次元少女系列
-                            "BiliPai", "Bili X", "icon_bilipai" -> "Bili X"
-                            "BiliPai Pink", "Bili X Pink", "icon_bilipai_pink" -> context.getString(R.string.appearance_icon_bilipai_pink)
-                            "BiliPai White", "Bili X White", "icon_bilipai_white" -> context.getString(R.string.appearance_icon_bilipai_white)
-                            "icon_bilipai_theme" -> context.getString(R.string.icon_bilipai_theme)
-                            "BiliPai Monet", "Bili X Monet", "icon_bilipai_monet" -> "Bili X Monet"
-                            "Yuki" -> context.getString(R.string.appearance_icon_yuki)
-                            "Anime", "icon_anime" -> context.getString(R.string.appearance_icon_anime)
-                            "Headphone" -> context.getString(R.string.appearance_icon_headphone)
-                            // 经典系列
-                            "3D", "icon_3d" -> context.getString(R.string.appearance_icon_3d)
-                            "Flat", "icon_flat" -> context.getString(R.string.appearance_icon_flat)
-                            "Telegram Blue", "icon_telegram_blue" -> context.getString(R.string.appearance_icon_telegram_blue)
-                            "Dark", "icon_telegram_dark" -> context.getString(R.string.appearance_icon_telegram_dark)
-                            else -> context.getString(R.string.appearance_icon_blue_snow_maid)
-                        },
-                        onClick = onNavigateToIconSettings,
-                        iconTint = AppContentColors.secondaryText()
-                    )
+                    AppearanceIconPreference(iconKey?.value ?: DEFAULT_APP_ICON_KEY, onNavigateToIconSettings)
 
                     AppPreferenceDivider()
 
@@ -1694,7 +1707,7 @@ fun AppearanceSettingsContent(
                         title = "${appLanguageTitle}：$selectedAppLanguageLabel",
                         subtitle = appLanguageSubtitle,
                         options = appLanguageOptions,
-                        selectedValue = state.appLanguage,
+                        selectedValue = themeConfiguration.appLanguage,
                         onSelectionChange = { language ->
                             onAppLanguageChange(language)
                         }
@@ -1704,7 +1717,7 @@ fun AppearanceSettingsContent(
         }
         }
 
-        if (contentMode == AppearanceSettingsContentMode.HOME) {
+        if (isHome) {
             //  首页与列表
             item(key = "home_list_title") {
                 Box(modifier = Modifier.entrance()) {
@@ -1714,7 +1727,7 @@ fun AppearanceSettingsContent(
             // 标题负责页面入场，滚动到卡片中段时直接显示。
             item(key = "home_list", contentType = "settings_preference_group") {
                 AppPreferenceGroup(segment = AppPreferenceGroupSegment.FIRST) {
-                    val displayMode = state.displayMode
+                    val displayMode = homeConfiguration.displayMode
                     val currentDisplayMode = DisplayMode.entries
                         .firstOrNull { it.value == displayMode }
                     SettingsSingleChoicePreference(
@@ -1829,7 +1842,7 @@ fun AppearanceSettingsContent(
                             onSelectionChange = { count -> scope.launch { SettingsManager.setGridColumnCount(context, count) } },
                         )
                     }
-                    if (isTablet && state.displayMode == 0) {
+                    if (isTablet && homeConfiguration.displayMode == 0) {
                         AppPreferenceDivider(modifier = Modifier.padding(start = 16.dp))
                         SettingsItemAnchor("appearance.home_feed_card_width_preset") {
                             SettingsSingleChoicePreference(
@@ -1849,7 +1862,7 @@ fun AppearanceSettingsContent(
                                         HomeFeedCardWidthPreset.ULTRA_WIDE -> R.string.home_settings_card_width_ultra_wide
                                     }))
                                 },
-                                selectedValue = state.homeFeedCardWidthPreset,
+                                selectedValue = homeConfiguration.homeFeedCardWidthPreset,
                                 onSelectionChange = viewModel::setHomeFeedCardWidthPreset,
                             )
                         }
@@ -2100,12 +2113,12 @@ fun AppearanceSettingsContent(
                         AppSwitchPreference(
                             icon = rememberSettingsSemanticIcon(SettingsIconRole.HOME_ONLINE_COUNT),
                             title = settingItemTitle("appearance.show_online_count"),
-                            subtitle = if (showOnlineCount) {
+                            subtitle = if (showCardOnlineCount) {
                                 context.getString(R.string.appearance_home_online_on)
                             } else {
                                 context.getString(R.string.appearance_home_online_off)
                             },
-                            checked = showOnlineCount,
+                            checked = showCardOnlineCount,
                             onCheckedChange = {
                                 scope.launch {
                                     SettingsManager.setShowCardOnlineCount(context, it)
@@ -2516,7 +2529,7 @@ fun AppearanceSettingsContent(
                 }
             }
         }
-        if (contentMode == AppearanceSettingsContentMode.HOME) {
+        if (isHome) {
             item(key = "home_options") {
                 Column {
                     AppPreferenceSectionTitle(context.getString(R.string.appearance_recommend_dynamic_section))
@@ -2530,11 +2543,11 @@ fun AppearanceSettingsContent(
 
     if (showMd3ColorPickerDialog) {
         ThemeCustomColorPickerDialog(
-            initialHex = state.md3CustomColorHex,
-            paletteStyle = state.colorStyle,
-            colorSpec = state.colorSpec,
-            colorContrast = state.colorContrast,
-            seedPaletteStyle = state.seedPaletteStyle,
+            initialHex = themeConfiguration.md3CustomColorHex,
+            paletteStyle = themeConfiguration.colorStyle,
+            colorSpec = themeConfiguration.colorSpec,
+            colorContrast = themeConfiguration.colorContrast,
+            seedPaletteStyle = themeConfiguration.seedPaletteStyle,
             previewConfiguration = palettePreviewConfiguration,
             themeSeed = selectedCustomThemeColor,
             onDismiss = { showMd3ColorPickerDialog = false },
@@ -2549,10 +2562,10 @@ fun AppearanceSettingsContent(
         ThemeCustomColorPickerDialog(
             initialHex = target.read(themeRoleOverrides),
             roleTarget = target,
-            paletteStyle = state.colorStyle,
-            colorSpec = state.colorSpec,
-            colorContrast = state.colorContrast,
-            seedPaletteStyle = state.seedPaletteStyle,
+            paletteStyle = themeConfiguration.colorStyle,
+            colorSpec = themeConfiguration.colorSpec,
+            colorContrast = themeConfiguration.colorContrast,
+            seedPaletteStyle = themeConfiguration.seedPaletteStyle,
             previewConfiguration = palettePreviewConfiguration,
             themeSeed = selectedCustomThemeColor,
             onDismiss = { roleColorTarget = null },
