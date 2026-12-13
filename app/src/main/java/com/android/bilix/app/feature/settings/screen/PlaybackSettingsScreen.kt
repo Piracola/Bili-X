@@ -86,6 +86,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
 
+@Composable
+private fun PlaybackSwitch(
+    settingId: String,
+    icon: SettingsIconRole,
+    subtitle: String,
+    checked: Boolean,
+    context: Context,
+    scope: CoroutineScope,
+    write: suspend (Context, Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    AppSwitchPreference(
+        icon = rememberSettingsSemanticIcon(icon),
+        title = playbackSettingTitle(settingId),
+        subtitle = subtitle,
+        checked = checked,
+        enabled = enabled,
+        onCheckedChange = { value -> scope.launch { write(context, value) } },
+    )
+}
+
 /**
  *  播放设置二级页面
  * iOS 风格设计
@@ -606,62 +627,50 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                     }
                 }
                 SettingsItemAnchor("playback.background_playback_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.BACKGROUND_PLAYBACK),
-                        title = playbackSettingTitle("playback.background_playback_enabled"),
+                    PlaybackSwitch(
+                        settingId = "playback.background_playback_enabled",
+                        icon = SettingsIconRole.BACKGROUND_PLAYBACK,
                         subtitle = if (backgroundPlaybackEnabled) {
                             "离开应用或锁屏后继续播放"
                         } else {
                             "关闭后离开应用或锁屏时停止播放"
                         },
                         checked = backgroundPlaybackEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setBackgroundPlaybackEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
+                        context = context,
+                        scope = settingsScope,
+                        write = SettingsManager::setBackgroundPlaybackEnabled,
                     )
                 }
                 AppPreferenceDivider()
                 SettingsItemAnchor("playback.audio_focus_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.AUDIO_FOCUS),
-                        title = playbackSettingTitle("playback.audio_focus_enabled"),
+                    PlaybackSwitch(
+                        settingId = "playback.audio_focus_enabled",
+                        icon = SettingsIconRole.AUDIO_FOCUS,
                         subtitle = if (audioFocusEnabled) {
                             "播放视频时会请求其他音乐或视频应用暂停"
                         } else {
                             "关闭后可能与其他应用同时发声"
                         },
                         checked = audioFocusEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setAudioFocusEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
+                        context = context,
+                        scope = settingsScope,
+                        write = SettingsManager::setAudioFocusEnabled,
                     )
                 }
                 AppPreferenceDivider()
                 SettingsItemAnchor("playback.super_island_media_share_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.SETTINGS_SHARE),
-                        title = playbackSettingTitle("playback.super_island_media_share_enabled"),
+                    PlaybackSwitch(
+                        settingId = "playback.super_island_media_share_enabled",
+                        icon = SettingsIconRole.SETTINGS_SHARE,
                         subtitle = if (superIslandMediaShareEnabled) {
                             "在小米 HyperOS 3+ 设备后台或小窗播放时，支持直接从超级岛拖出分享链接"
                         } else {
                             "关闭后不再向媒体通知写入小米超级岛拖拽分享参数"
                         },
                         checked = superIslandMediaShareEnabled,
-                        onCheckedChange = { enabled ->
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setSuperIslandMediaShareEnabled(context, enabled)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
+                        context = context,
+                        scope = settingsScope,
+                        write = SettingsManager::setSuperIslandMediaShareEnabled,
                     )
                 }
                 AppPreferenceDivider()
@@ -699,22 +708,18 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
             miniPlayerPreferenceGroup(PlaybackMiniPlayerGroup.AUDIO) {
                 AppPreferenceDivider()
                 SettingsItemAnchor("playback.loudness_normalization_enabled") {
-                    AppSwitchPreference(
-                        icon = rememberSettingsSemanticIcon(SettingsIconRole.LOUDNESS_NORMALIZATION),
-                        title = playbackSettingTitle("playback.loudness_normalization_enabled"),
+                    PlaybackSwitch(
+                        settingId = "playback.loudness_normalization_enabled",
+                        icon = SettingsIconRole.LOUDNESS_NORMALIZATION,
                         subtitle = if (loudnessNormalizationEnabled) {
                             "自动拉平不同曲目间的响度差异；切换后重新开始播放生效"
                         } else {
                             "关闭后保留各视频原始响度"
                         },
                         checked = loudnessNormalizationEnabled,
-                        onCheckedChange = {
-                            settingsScope.launch {
-                                com.android.bilix.app.core.store.SettingsManager
-                                    .setLoudnessNormalizationEnabled(context, it)
-                            }
-                        },
-                        iconTint = AppContentColors.secondaryText()
+                        context = context,
+                        scope = settingsScope,
+                        write = SettingsManager::setLoudnessNormalizationEnabled,
                     )
                 }
                 AppPreferenceDivider()
@@ -1151,45 +1156,37 @@ SettingsItemAnchor("playback.video_second_codec_preference") {
                         AppPreferenceDivider()
 
                                 SettingsItemAnchor("playback.directed_traffic_enabled") {
-                                    AppSwitchPreference(
-                                        icon = rememberSettingsSemanticIcon(SettingsIconRole.DIRECTED_TRAFFIC),
-                                title = playbackSettingTitle("playback.directed_traffic_enabled"),
-                                subtitle = if (directedTrafficEnabled) {
-                                    "移动网络下尝试使用套餐内定向流量（实验性）"
-                                } else {
-                                    "若套餐含 B 站定向流量，建议开启"
-                                },
-                                checked = directedTrafficEnabled,
-                                onCheckedChange = {
-                                    scope.launch {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setBiliDirectedTrafficEnabled(context, it)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
+                                    PlaybackSwitch(
+                                        settingId = "playback.directed_traffic_enabled",
+                                        icon = SettingsIconRole.DIRECTED_TRAFFIC,
+                                        subtitle = if (directedTrafficEnabled) {
+                                            "移动网络下尝试使用套餐内定向流量（实验性）"
+                                        } else {
+                                            "若套餐含 B 站定向流量，建议开启"
+                                        },
+                                        checked = directedTrafficEnabled,
+                                        context = context,
+                                        scope = scope,
+                                        write = SettingsManager::setBiliDirectedTrafficEnabled,
+                                    )
                                 }
 
                         AppPreferenceDivider()
 
                             SettingsItemAnchor("playback.auto_highest_quality_enabled") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_HIGHEST_QUALITY),
-                                title = playbackSettingTitle("playback.auto_highest_quality_enabled"),
-                                subtitle = if (autoHighestQualityEnabled) {
-                                    "自动选择账号和设备支持的最高画质"
-                                } else {
-                                    "关闭后按下方的无线网络和移动网络默认画质播放"
-                                },
-                                checked = autoHighestQualityEnabled,
-                                onCheckedChange = {
-                                    scope.launch {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setAutoHighestQuality(context, it)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
+                                PlaybackSwitch(
+                                    settingId = "playback.auto_highest_quality_enabled",
+                                    icon = SettingsIconRole.AUTO_HIGHEST_QUALITY,
+                                    subtitle = if (autoHighestQualityEnabled) {
+                                        "自动选择账号和设备支持的最高画质"
+                                    } else {
+                                        "关闭后按下方的无线网络和移动网络默认画质播放"
+                                    },
+                                    checked = autoHighestQualityEnabled,
+                                    context = context,
+                                    scope = scope,
+                                    write = SettingsManager::setAutoHighestQuality,
+                                )
                             }
 
                         AppPreferenceDivider()
@@ -1342,23 +1339,19 @@ SettingsItemAnchor("playback.data_saver_mode") {
                         AppPreferenceDivider()
 
                             SettingsItemAnchor("playback.home_settings.low_quality_home_cover_in_data_saver") {
-                                AppSwitchPreference(
-                                    icon = rememberSettingsSemanticIcon(SettingsIconRole.DATA_SAVER_COVER_QUALITY),
-                                title = playbackSettingTitle("playback.home_settings.low_quality_home_cover_in_data_saver"),
-                                subtitle = if (homeSettings.lowQualityHomeCoverInDataSaver) {
-                                    "省流量时进一步降低首页封面分辨率"
-                                } else {
-                                    "保留高清尺寸，图片压缩质量仍遵循省流量模式"
-                                },
-                                checked = homeSettings.lowQualityHomeCoverInDataSaver,
-                                onCheckedChange = { enabled ->
-                                    scope.launch {
-                                        com.android.bilix.app.core.store.SettingsManager
-                                            .setLowQualityHomeCoverInDataSaver(context, enabled)
-                                    }
-                                },
-                                iconTint = AppContentColors.secondaryText()
-                            )
+                                PlaybackSwitch(
+                                    settingId = "playback.home_settings.low_quality_home_cover_in_data_saver",
+                                    icon = SettingsIconRole.DATA_SAVER_COVER_QUALITY,
+                                    subtitle = if (homeSettings.lowQualityHomeCoverInDataSaver) {
+                                        "省流量时进一步降低首页封面分辨率"
+                                    } else {
+                                        "保留高清尺寸，图片压缩质量仍遵循省流量模式"
+                                    },
+                                    checked = homeSettings.lowQualityHomeCoverInDataSaver,
+                                    context = context,
+                                    scope = scope,
+                                    write = SettingsManager::setLowQualityHomeCoverInDataSaver,
+                                )
                             }
                     }
                 }
