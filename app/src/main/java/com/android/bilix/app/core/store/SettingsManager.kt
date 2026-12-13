@@ -2240,12 +2240,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     @Volatile
     private var playbackCompletionBehaviorMemoryCache: Int? = null
 
-    fun getShowDetailRelatedVideos(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_DETAIL_RELATED_VIDEOS] ?: true }
+    fun getShowDetailRelatedVideos(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_DETAIL_RELATED_VIDEOS, default = true)
 
-    suspend fun setShowDetailRelatedVideos(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_SHOW_DETAIL_RELATED_VIDEOS] = enabled }
-    }
+    suspend fun setShowDetailRelatedVideos(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_DETAIL_RELATED_VIDEOS, enabled)
 
     fun getEndScreenNextPromptMode(context: Context): Flow<EndScreenNextPromptMode> =
         context.settingsDataStore.data
@@ -3288,15 +3287,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getSubtitlePositionLocked(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_SUBTITLE_POSITION_LOCKED] ?: true
-        }
+        context.booleanSetting(KEY_SUBTITLE_POSITION_LOCKED, default = true)
 
-    suspend fun setSubtitlePositionLocked(context: Context, locked: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUBTITLE_POSITION_LOCKED] = locked
-        }
-    }
+    suspend fun setSubtitlePositionLocked(context: Context, locked: Boolean) =
+        context.writeBooleanSetting(KEY_SUBTITLE_POSITION_LOCKED, locked)
 
     fun getTwoFingerVerticalSpeedEnabled(context: Context): Flow<Boolean> =
         context.settingsDataStore.data
@@ -3515,34 +3509,23 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getHomeHeroCarouselEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_HOME_HERO_CAROUSEL_ENABLED] ?: false
-        }
+        context.booleanSetting(KEY_HOME_HERO_CAROUSEL_ENABLED, default = false)
 
-    suspend fun setHomeHeroCarouselEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_HERO_CAROUSEL_ENABLED] = value
-        }
-    }
+    suspend fun setHomeHeroCarouselEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_HERO_CAROUSEL_ENABLED, value)
 
     fun getHomeHeroCarouselAutoplayEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_HOME_HERO_CAROUSEL_AUTOPLAY_ENABLED] ?: false
-        }
+        context.booleanSetting(KEY_HOME_HERO_CAROUSEL_AUTOPLAY_ENABLED, default = false)
 
-    suspend fun setHomeHeroCarouselAutoplayEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_HERO_CAROUSEL_AUTOPLAY_ENABLED] = value
-        }
-    }
+    suspend fun setHomeHeroCarouselAutoplayEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HOME_HERO_CAROUSEL_AUTOPLAY_ENABLED, value)
 
     // 卡片展开过渡默认关闭，已保存的用户选择保持优先。
-    fun getCardTransitionEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_CARD_TRANSITION_ENABLED] ?: false }
+    fun getCardTransitionEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_CARD_TRANSITION_ENABLED, default = false)
 
-    suspend fun setCardTransitionEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_CARD_TRANSITION_ENABLED] = value }
-    }
+    suspend fun setCardTransitionEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_CARD_TRANSITION_ENABLED, value)
 
     fun getCardTransitionMethod(context: Context): Flow<CardTransitionMethod> = context.settingsDataStore.data
         .map { CardTransitionMethod.fromStorageValue(it[KEY_CARD_TRANSITION_METHOD]) }
@@ -3624,15 +3607,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.writeBooleanSetting(KEY_LIVE_SUPER_CHAT_FLASH_ENABLED, value)
 
     fun getLiveSuperChatPersistent(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_LIVE_SUPER_CHAT_PERSISTENT] ?: false
-        }
+        context.booleanSetting(KEY_LIVE_SUPER_CHAT_PERSISTENT, default = false)
 
-    suspend fun setLiveSuperChatPersistent(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIVE_SUPER_CHAT_PERSISTENT] = value
-        }
-    }
+    suspend fun setLiveSuperChatPersistent(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LIVE_SUPER_CHAT_PERSISTENT, value)
 
     fun getLiveSuperChatMaxWidthDp(context: Context): Flow<Int> =
         context.settingsDataStore.data.map { preferences ->
@@ -3660,15 +3638,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getLiveKeyboardControlsEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_LIVE_KEYBOARD_CONTROLS_ENABLED] ?: true
-        }
+        context.booleanSetting(KEY_LIVE_KEYBOARD_CONTROLS_ENABLED, default = true)
 
-    suspend fun setLiveKeyboardControlsEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIVE_KEYBOARD_CONTROLS_ENABLED] = value
-        }
-    }
+    suspend fun setLiveKeyboardControlsEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LIVE_KEYBOARD_CONTROLS_ENABLED, value)
 
     fun getVideoTransitionRealtimeBlurEnabled(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_VIDEO_TRANSITION_REALTIME_BLUR_ENABLED, default = false)
@@ -4300,23 +4273,17 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     // 底部栏样式
-    fun getBottomBarFloating(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_BOTTOM_BAR_FLOATING] ?: false }
+    fun getBottomBarFloating(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_BOTTOM_BAR_FLOATING, default = false)
 
-    suspend fun setBottomBarFloating(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_BOTTOM_BAR_FLOATING] = value }
-    }
+    suspend fun setBottomBarFloating(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_BOTTOM_BAR_FLOATING, value)
 
     fun getNavigationIconCrossScaleEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED] ?: false
-        }
+        context.booleanSetting(KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED, default = false)
 
-    suspend fun setNavigationIconCrossScaleEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED] = value
-        }
-    }
+    suspend fun setNavigationIconCrossScaleEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_NAVIGATION_ICON_CROSS_SCALE_ENABLED, value)
 
     private val searchLandingSectionKeys = listOf(
         booleanPreferencesKey("search_hot_control_visible"),
@@ -4331,12 +4298,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { it[searchLandingSectionKeys[index]] = visible }
     }
 
-    fun getSearchHotSectionEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SEARCH_HOT_SECTION_ENABLED] ?: true }
+    fun getSearchHotSectionEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SEARCH_HOT_SECTION_ENABLED, default = true)
 
-    suspend fun setSearchHotSectionEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_SEARCH_HOT_SECTION_ENABLED] = value }
-    }
+    suspend fun setSearchHotSectionEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_SEARCH_HOT_SECTION_ENABLED, value)
 
     internal fun resolveSearchDiscoverSectionEnabled(preferences: Preferences): Boolean =
         preferences[KEY_SEARCH_DISCOVER_SECTION_ENABLED] ?: true
@@ -4404,12 +4370,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getTopTabLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_TOP_TAB_LABEL_MODE] ?: TopTabLabelMode.TEXT_ONLY }
 
-    fun getPartitionSideRailOnRight(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PARTITION_SIDE_RAIL_ON_RIGHT] ?: false }
+    fun getPartitionSideRailOnRight(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PARTITION_SIDE_RAIL_ON_RIGHT, default = false)
 
-    suspend fun setPartitionSideRailOnRight(context: Context, onRight: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_PARTITION_SIDE_RAIL_ON_RIGHT] = onRight }
-    }
+    suspend fun setPartitionSideRailOnRight(context: Context, onRight: Boolean) =
+        context.writeBooleanSetting(KEY_PARTITION_SIDE_RAIL_ON_RIGHT, onRight)
 
     suspend fun setTopTabLabelMode(context: Context, value: Int) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_TOP_TAB_LABEL_MODE] = value }
@@ -4729,15 +4694,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getShowPgcTimeline(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_SHOW_PGC_TIMELINE] ?: true
-        }
+        context.booleanSetting(KEY_SHOW_PGC_TIMELINE, default = true)
 
-    suspend fun setShowPgcTimeline(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_PGC_TIMELINE] = value
-        }
-    }
+    suspend fun setShowPgcTimeline(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_PGC_TIMELINE, value)
 
     fun getHomeBarHideType(context: Context): Flow<HomeBarHideType> =
         context.settingsDataStore.data.map { preferences ->
@@ -4838,16 +4798,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getLinkedDockMergeOnScrollEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences ->
-                preferences[KEY_LINKED_DOCK_MERGE_ON_SCROLL_ENABLED] ?: true
-            }
+        context.booleanSetting(KEY_LINKED_DOCK_MERGE_ON_SCROLL_ENABLED, default = true)
 
-    suspend fun setLinkedDockMergeOnScrollEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LINKED_DOCK_MERGE_ON_SCROLL_ENABLED] = value
-        }
-    }
+    suspend fun setLinkedDockMergeOnScrollEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LINKED_DOCK_MERGE_ON_SCROLL_ENABLED, value)
 
     fun getBottomBarSearchLayoutMode(context: Context): Flow<BottomBarSearchLayoutMode> =
         context.settingsDataStore.data
