@@ -1979,14 +1979,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             hiResLongPressCompatHintShown = preferences[KEY_HI_RES_LONG_PRESS_COMPAT_HINT_SHOWN] ?: false,
             directPortraitStoryEntry = preferences[KEY_AUTO_PORTRAIT_FULLSCREEN] ?: false,
             launchToPortraitFeedOnStartup = preferences[KEY_LAUNCH_TO_PORTRAIT_FEED_ON_STARTUP] ?: false,
-            longPressSpeedSlideAdjustEnabled = LongPressSpeedSlideMode.fromStorageValue(
-                raw = preferences[KEY_LONG_PRESS_SPEED_SLIDE_MODE],
-                legacyEnabled = preferences[KEY_LONG_PRESS_SPEED_SLIDE_ADJUST_ENABLED] ?: true,
-            ) != LongPressSpeedSlideMode.OFF,
-            longPressSpeedSlideMode = LongPressSpeedSlideMode.fromStorageValue(
-                raw = preferences[KEY_LONG_PRESS_SPEED_SLIDE_MODE],
-                legacyEnabled = preferences[KEY_LONG_PRESS_SPEED_SLIDE_ADJUST_ENABLED] ?: true,
-            ),
+            longPressSpeedSlideAdjustEnabled = preferences.storedSlideMode() != LongPressSpeedSlideMode.OFF,
+            longPressSpeedSlideMode = preferences.storedSlideMode(),
             doubleTapJumpAheadEnabled = preferences[KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED] ?: true,
             progressFineScrubbingEnabled = preferences[KEY_PROGRESS_FINE_SCRUBBING_ENABLED] ?: true,
             progressSnapAndOriginCancelEnabled = preferences[KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED] ?: true,
@@ -8543,13 +8537,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
+    private fun Preferences.storedSlideMode(): LongPressSpeedSlideMode =
+        LongPressSpeedSlideMode.fromStorageValue(
+            raw = this[KEY_LONG_PRESS_SPEED_SLIDE_MODE],
+            legacyEnabled = this[KEY_LONG_PRESS_SPEED_SLIDE_ADJUST_ENABLED] ?: true,
+        )
+
     fun getLongPressSpeedSlideMode(context: Context): Flow<LongPressSpeedSlideMode> = context.settingsDataStore.data
-        .map { preferences ->
-            LongPressSpeedSlideMode.fromStorageValue(
-                raw = preferences[KEY_LONG_PRESS_SPEED_SLIDE_MODE],
-                legacyEnabled = preferences[KEY_LONG_PRESS_SPEED_SLIDE_ADJUST_ENABLED] ?: true,
-            )
-        }
+        .map { it.storedSlideMode() }
         .distinctUntilChanged()
 
     suspend fun setLongPressSpeedSlideMode(context: Context, mode: LongPressSpeedSlideMode) {
