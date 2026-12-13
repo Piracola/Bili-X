@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.data.repository.resolveCommentPageResolution
 import com.android.bilix.app.data.model.response.ReplyCursor
 import com.android.bilix.app.data.model.response.ReplyData
 import com.android.bilix.app.data.model.response.ReplyItem
