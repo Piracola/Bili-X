@@ -1311,6 +1311,13 @@ internal fun encodeCollectionSortPreferences(
 }
 
 object SettingsManager {
+    private fun Context.booleanSetting(key: Preferences.Key<Boolean>, default: Boolean): Flow<Boolean> =
+        settingsDataStore.data.map { preferences -> preferences[key] ?: default }
+
+    private suspend fun Context.writeBooleanSetting(key: Preferences.Key<Boolean>, value: Boolean) {
+        settingsDataStore.edit { preferences -> preferences[key] = value }
+    }
+
     const val DEFAULT_AUTO_CACHE_CLEAR_THRESHOLD_GB = 5
     enum class AutoCacheClearInterval(val days: Int, val label: String) {
         NEVER(0, "从不"),
@@ -8256,14 +8263,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     // 固定秒数滑动调进度（默认开启）
-    fun getFullscreenSwipeSeekEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_FULLSCREEN_SWIPE_SEEK_ENABLED] ?: true }
+    fun getFullscreenSwipeSeekEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_FULLSCREEN_SWIPE_SEEK_ENABLED, default = true)
 
-    suspend fun setFullscreenSwipeSeekEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_FULLSCREEN_SWIPE_SEEK_ENABLED] = enabled
-        }
-    }
+    suspend fun setFullscreenSwipeSeekEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_FULLSCREEN_SWIPE_SEEK_ENABLED, enabled)
 
     fun getSwipeSeekSeconds(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { (it[KEY_SWIPE_SEEK_SECONDS] ?: 30).coerceIn(1, 300) }
@@ -8276,14 +8280,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return context.isLargeScreenOrFoldableConfiguration()
     }
 
-    fun getFullscreenGestureReverse(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_FULLSCREEN_GESTURE_REVERSE] ?: false }
+    fun getFullscreenGestureReverse(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_FULLSCREEN_GESTURE_REVERSE, default = false)
 
-    suspend fun setFullscreenGestureReverse(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_FULLSCREEN_GESTURE_REVERSE] = enabled
-        }
-    }
+    suspend fun setFullscreenGestureReverse(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_FULLSCREEN_GESTURE_REVERSE, enabled)
 
     fun getHideVideoPageStatusBar(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HIDE_VIDEO_PAGE_STATUS_BAR] ?: false }
@@ -8403,14 +8404,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getAutoEnterFullscreen(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUTO_ENTER_FULLSCREEN] ?: false }
+    fun getAutoEnterFullscreen(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_AUTO_ENTER_FULLSCREEN, default = false)
 
-    suspend fun setAutoEnterFullscreen(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_AUTO_ENTER_FULLSCREEN] = enabled
-        }
-    }
+    suspend fun setAutoEnterFullscreen(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_AUTO_ENTER_FULLSCREEN, enabled)
 
     fun getAutoExitFullscreen(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
@@ -8435,32 +8433,23 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getShowFullscreenLockButton(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_FULLSCREEN_LOCK_BUTTON] ?: true }
+    fun getShowFullscreenLockButton(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_FULLSCREEN_LOCK_BUTTON, default = true)
 
-    suspend fun setShowFullscreenLockButton(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_FULLSCREEN_LOCK_BUTTON] = enabled
-        }
-    }
+    suspend fun setShowFullscreenLockButton(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_FULLSCREEN_LOCK_BUTTON, enabled)
 
-    fun getShowFullscreenScreenshotButton(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_FULLSCREEN_SCREENSHOT_BUTTON] ?: true }
+    fun getShowFullscreenScreenshotButton(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_FULLSCREEN_SCREENSHOT_BUTTON, default = true)
 
-    suspend fun setShowFullscreenScreenshotButton(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_FULLSCREEN_SCREENSHOT_BUTTON] = enabled
-        }
-    }
+    suspend fun setShowFullscreenScreenshotButton(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_FULLSCREEN_SCREENSHOT_BUTTON, enabled)
 
-    fun getAppGestureScreenshotEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_APP_GESTURE_SCREENSHOT_ENABLED] ?: false }
+    fun getAppGestureScreenshotEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_APP_GESTURE_SCREENSHOT_ENABLED, default = false)
 
-    suspend fun setAppGestureScreenshotEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_APP_GESTURE_SCREENSHOT_ENABLED] = enabled
-        }
-    }
+    suspend fun setAppGestureScreenshotEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_APP_GESTURE_SCREENSHOT_ENABLED, enabled)
 
     fun getAppScreenshotGestureMode(context: Context): Flow<AppScreenshotGestureMode> =
         context.settingsDataStore.data.map { preferences ->
@@ -8491,51 +8480,34 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getAppScreenshotWatermarkEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_APP_SCREENSHOT_WATERMARK_ENABLED] ?: false }
+        context.booleanSetting(KEY_APP_SCREENSHOT_WATERMARK_ENABLED, default = false)
 
-    suspend fun setAppScreenshotWatermarkEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_APP_SCREENSHOT_WATERMARK_ENABLED] = enabled
-        }
-    }
+    suspend fun setAppScreenshotWatermarkEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_APP_SCREENSHOT_WATERMARK_ENABLED, enabled)
 
     fun getGlobalScreenshotShareOverlayEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_GLOBAL_SCREENSHOT_SHARE_OVERLAY_ENABLED] ?: true }
+        context.booleanSetting(KEY_GLOBAL_SCREENSHOT_SHARE_OVERLAY_ENABLED, default = true)
 
-    suspend fun setGlobalScreenshotShareOverlayEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_GLOBAL_SCREENSHOT_SHARE_OVERLAY_ENABLED] = enabled
-        }
-    }
+    suspend fun setGlobalScreenshotShareOverlayEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_GLOBAL_SCREENSHOT_SHARE_OVERLAY_ENABLED, enabled)
 
-    fun getShowFullscreenBatteryLevel(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_FULLSCREEN_BATTERY_LEVEL] ?: true }
+    fun getShowFullscreenBatteryLevel(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_FULLSCREEN_BATTERY_LEVEL, default = true)
 
-    suspend fun setShowFullscreenBatteryLevel(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_FULLSCREEN_BATTERY_LEVEL] = enabled
-        }
-    }
+    suspend fun setShowFullscreenBatteryLevel(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_FULLSCREEN_BATTERY_LEVEL, enabled)
 
-    fun getShowFullscreenTime(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_FULLSCREEN_TIME] ?: true }
+    fun getShowFullscreenTime(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_FULLSCREEN_TIME, default = true)
 
-    suspend fun setShowFullscreenTime(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_FULLSCREEN_TIME] = enabled
-        }
-    }
+    suspend fun setShowFullscreenTime(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_FULLSCREEN_TIME, enabled)
 
-    fun getShowFullscreenActionItems(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_FULLSCREEN_ACTION_ITEMS] ?: true }
+    fun getShowFullscreenActionItems(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_FULLSCREEN_ACTION_ITEMS, default = true)
 
-    suspend fun setShowFullscreenActionItems(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_FULLSCREEN_ACTION_ITEMS] = enabled
-        }
-    }
+    suspend fun setShowFullscreenActionItems(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_FULLSCREEN_ACTION_ITEMS, enabled)
 
     private fun Preferences.storedSlideMode(): LongPressSpeedSlideMode =
         LongPressSpeedSlideMode.fromStorageValue(
@@ -8574,73 +8546,52 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDoubleTapJumpAheadEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED] ?: true }
+    fun getDoubleTapJumpAheadEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED, default = true)
 
-    suspend fun setDoubleTapJumpAheadEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED] = enabled
-        }
-    }
+    suspend fun setDoubleTapJumpAheadEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_DOUBLE_TAP_JUMP_AHEAD_ENABLED, enabled)
 
-    fun getProgressFineScrubbingEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PROGRESS_FINE_SCRUBBING_ENABLED] ?: true }
+    fun getProgressFineScrubbingEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PROGRESS_FINE_SCRUBBING_ENABLED, default = true)
 
-    suspend fun setProgressFineScrubbingEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PROGRESS_FINE_SCRUBBING_ENABLED] = enabled
-        }
-    }
+    suspend fun setProgressFineScrubbingEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_PROGRESS_FINE_SCRUBBING_ENABLED, enabled)
 
-    fun getProgressSnapAndOriginCancelEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED] ?: true }
+    fun getProgressSnapAndOriginCancelEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED, default = true)
 
-    suspend fun setProgressSnapAndOriginCancelEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED] = enabled
-        }
-    }
+    suspend fun setProgressSnapAndOriginCancelEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_PROGRESS_SNAP_AND_ORIGIN_CANCEL_ENABLED, enabled)
 
-    fun getFullscreenSwipeUpMoreEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED] ?: true }
+    fun getFullscreenSwipeUpMoreEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED, default = true)
 
-    suspend fun setFullscreenSwipeUpMoreEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED] = enabled
-        }
-    }
+    suspend fun setFullscreenSwipeUpMoreEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED, enabled)
 
     fun getEndScreenNextCountdownEnabled(context: Context): Flow<Boolean> =
         getEndScreenNextPromptMode(context)
             .map(::shouldShowBottomRightEndScreenCountdown)
             .distinctUntilChanged()
 
-    fun getPinchZoomSnapAndBadgeEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED] ?: true }
+    fun getPinchZoomSnapAndBadgeEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED, default = true)
 
-    suspend fun setPinchZoomSnapAndBadgeEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED] = enabled
-        }
-    }
+    suspend fun setPinchZoomSnapAndBadgeEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED, enabled)
 
-    fun getTwoFingerChapterSkipEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_TWO_FINGER_CHAPTER_SKIP_ENABLED] ?: true }
+    fun getTwoFingerChapterSkipEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_TWO_FINGER_CHAPTER_SKIP_ENABLED, default = true)
 
-    suspend fun setTwoFingerChapterSkipEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_TWO_FINGER_CHAPTER_SKIP_ENABLED] = enabled
-        }
-    }
+    suspend fun setTwoFingerChapterSkipEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_TWO_FINGER_CHAPTER_SKIP_ENABLED, enabled)
 
-    fun getPortraitSwipeDownMinimizeEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PORTRAIT_SWIPE_DOWN_MINIMIZE_ENABLED] ?: true }
+    fun getPortraitSwipeDownMinimizeEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PORTRAIT_SWIPE_DOWN_MINIMIZE_ENABLED, default = true)
 
-    suspend fun setPortraitSwipeDownMinimizeEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PORTRAIT_SWIPE_DOWN_MINIMIZE_ENABLED] = enabled
-        }
-    }
+    suspend fun setPortraitSwipeDownMinimizeEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_PORTRAIT_SWIPE_DOWN_MINIMIZE_ENABLED, enabled)
 
     // Legacy value seeds card visibility until either independent switch is edited.
     fun getShowCardOnlineCount(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -8655,14 +8606,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getShowOnlineCount(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SHOW_ONLINE_COUNT] ?: false }
 
-    fun getShowVideoDetailCommentCount(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_VIDEO_DETAIL_COMMENT_COUNT] ?: true }
+    fun getShowVideoDetailCommentCount(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_VIDEO_DETAIL_COMMENT_COUNT, default = true)
 
-    suspend fun setShowVideoDetailCommentCount(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_VIDEO_DETAIL_COMMENT_COUNT] = enabled
-        }
-    }
+    suspend fun setShowVideoDetailCommentCount(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_VIDEO_DETAIL_COMMENT_COUNT, enabled)
 
     suspend fun setShowOnlineCount(context: Context, enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
@@ -8682,14 +8630,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean("show_online_count", false)
     }
 
-    fun getShowProfileEditButton(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SHOW_PROFILE_EDIT_BUTTON] ?: true }
+    fun getShowProfileEditButton(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SHOW_PROFILE_EDIT_BUTTON, default = true)
 
-    suspend fun setShowProfileEditButton(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SHOW_PROFILE_EDIT_BUTTON] = enabled
-        }
-    }
+    suspend fun setShowProfileEditButton(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SHOW_PROFILE_EDIT_BUTTON, enabled)
 
     fun getCommentCollapsedReplyPreviewLimit(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences ->
