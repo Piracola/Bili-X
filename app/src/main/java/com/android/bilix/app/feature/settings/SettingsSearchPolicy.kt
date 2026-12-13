@@ -1032,7 +1032,7 @@ private data class SettingsSearchCatalogKey(
     val localeTag: String,
     val includeFoldableUnfoldSettings: Boolean,
     val includeDeveloperSettings: Boolean,
-    val aliasesFingerprint: Int,
+    val aliases: Map<String, List<String>>,
 )
 
 private val settingsSearchCatalogLock = Any()
@@ -1049,18 +1049,20 @@ private fun settingsSearchCatalog(
         localeTag = settingsSearchLocaleTag(),
         includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
         includeDeveloperSettings = includeDeveloperSettings,
-        aliasesFingerprint = settingsSearchAliasesFingerprint(localizedAliasesBySettingId),
+        aliases = localizedAliasesBySettingId,
     )
     synchronized(settingsSearchCatalogLock) {
         if (settingsSearchCatalogKey == key && settingsSearchCatalogDocuments.isNotEmpty()) {
             return settingsSearchCatalogDocuments
         }
+        val snapshot = if (localizedAliasesBySettingId.isEmpty()) emptyMap() else
+            localizedAliasesBySettingId.mapValues { (_, terms) -> terms.toList() }
         val built = buildSettingsSearchCatalog(
             includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
             includeDeveloperSettings = includeDeveloperSettings,
-            localizedAliasesBySettingId = localizedAliasesBySettingId,
+            localizedAliasesBySettingId = snapshot,
         )
-        settingsSearchCatalogKey = key
+        settingsSearchCatalogKey = key.copy(aliases = snapshot)
         settingsSearchCatalogDocuments = built
         return built
     }
@@ -1068,16 +1070,6 @@ private fun settingsSearchCatalog(
 
 /** 设置文案目前全是内置中文，locale 只作为缓存键的一部分：将来接入多语言时语言一变就重建目录。 */
 private fun settingsSearchLocaleTag(): String = Locale.getDefault().toLanguageTag()
-
-private fun settingsSearchAliasesFingerprint(aliases: Map<String, List<String>>): Int {
-    var hash = aliases.size
-    for ((id, terms) in aliases) {
-        hash = 31 * hash + id.hashCode()
-        hash = 31 * hash + terms.size
-        for (term in terms) hash = 31 * hash + term.hashCode()
-    }
-    return hash
-}
 
 private fun buildSettingsSearchCatalog(
     includeFoldableUnfoldSettings: Boolean,

@@ -577,6 +577,23 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
+    fun catalogRefreshesAfterAnInPlaceAliasChangeWithEqualHash() {
+        val id = "playback.comment_member_decorations_enabled"
+        val first = "AaUniqueAlias"
+        val second = "BBUniqueAlias"
+        assertEquals(first.hashCode(), second.hashCode())
+        val terms = mutableListOf(first)
+        val aliases = mapOf(id to terms)
+        fun hits(query: String) = resolveSettingsSearchResults(
+            query, Int.MAX_VALUE, localizedAliasesBySettingId = aliases
+        ).any { it.settingId == id }
+        assertTrue(hits(first))
+        terms[0] = second
+        assertTrue(hits(second))
+        assertTrue(!hits(first))
+    }
+
+    @Test
     fun warmCatalog_keepsSearchResultsIdentical() {
         val queries = listOf("缓存", "外观", "waiguan", "底栏", "md3")
         val beforeWarmup = queries.map { resolveSettingsSearchResults(it, Int.MAX_VALUE) }
