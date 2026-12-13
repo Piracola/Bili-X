@@ -1,9 +1,45 @@
 package com.bytedance.danmaku.render.engine.render
 
+import android.graphics.Canvas
+import com.bytedance.danmaku.render.engine.control.DanmakuConfig
+import com.bytedance.danmaku.render.engine.data.DanmakuData
+import com.bytedance.danmaku.render.engine.render.draw.DrawItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DrawOrderPolicyTest {
+    private class Drawing(order: Int?, layer: Int, time: Long) : DrawItem<DanmakuData>() {
+        init {
+            if (order != null) data = object : DanmakuData() { init { drawOrder = order } }
+            layerZIndex = layer
+            showTime = time
+        }
+
+        override fun getDrawType() = 0
+        override fun onBindData(data: DanmakuData) {}
+        override fun onMeasure(config: DanmakuConfig) {}
+        override fun onDraw(canvas: Canvas, config: DanmakuConfig) {}
+    }
+
+    @Test
+    fun frameOrderMatchesStableNullableSelectorsAtNumericExtremes() {
+        val items = mutableListOf(
+            Drawing(Int.MAX_VALUE, 0, 0),
+            Drawing(1, Int.MAX_VALUE, 0),
+            Drawing(1, 0, Long.MAX_VALUE),
+            Drawing(1, 0, 1),
+            Drawing(1, 0, 1),
+            Drawing(1, 0, Long.MIN_VALUE),
+            Drawing(1, Int.MIN_VALUE, 0),
+            Drawing(Int.MIN_VALUE, 0, 0),
+            Drawing(null, 2, 0),
+            Drawing(null, 1, 0),
+        )
+        val expected = items.sortedWith(compareBy({ it.data?.drawOrder }, { it.layerZIndex }, { it.showTime }))
+        sortOnlyIfOutOfOrder(items, frameDrawOrder)
+        assertEquals(expected, items)
+    }
+
     private data class Item(val order: Int?, val layer: Int, var time: Long, val id: String)
     private val comparator = compareBy<Item>({ it.order }, { it.layer }, { it.time })
 

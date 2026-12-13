@@ -47,11 +47,6 @@ class RenderEngine(private val mController: DanmakuController) : ITouchDelegate 
     private var mHeight = 0
     private val mDrawItems = ArrayList<DrawItem<DanmakuData>>()
     private val mIncomingData = ArrayList<DanmakuData>()
-    private val mDrawOrderComparator = compareBy<DrawItem<DanmakuData>>(
-        { it.data?.drawOrder },
-        { it.layerZIndex },
-        { it.showTime }
-    )
 
     private var onDrawingDanmakuCount = 0
 
@@ -137,7 +132,7 @@ class RenderEngine(private val mController: DanmakuController) : ITouchDelegate 
             mDrawItems.addAll(it.getPreDrawItems())
         }
 
-        sortOnlyIfOutOfOrder(mDrawItems, mDrawOrderComparator)
+        sortOnlyIfOutOfOrder(mDrawItems, frameDrawOrder)
 
         var hasVisibleDanmaku = false
         var activeMaskItem: MaskDrawItem? = null
