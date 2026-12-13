@@ -131,7 +131,7 @@ internal fun <T : Any> CommentMessageList(
 
                     if (uiState.hasMore || uiState.isLoadingMore) {
                         item(key = "${keyPrefix}_load_more") {
-                            LaunchedEffect(uiState.cursor?.id, uiState.loadMoreError) {
+                            LaunchedEffect(uiState.cursor, uiState.loadMoreError) {
                                 if (uiState.loadMoreError == null) feed.loadMore()
                             }
                             uiState.loadMoreError?.let { AppText(it) }
