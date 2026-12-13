@@ -32,7 +32,12 @@ internal fun popupRoundRectDistance(x: Float, y: Float, rect: Rect, radius: Floa
     val r = radius.coerceIn(0f, rect.minDimension / 2f)
     val dx = abs(x - rect.center.x) - rect.width / 2f + r
     val dy = abs(y - rect.center.y) - rect.height / 2f + r
-    return sqrt(max(dx, 0f) * max(dx, 0f) + max(dy, 0f) * max(dy, 0f)) + min(max(dx, dy), 0f) - r
+    // 只有两个轴都超出圆角中心的点需要欧氏距离。
+    return when {
+        dx <= 0f -> max(dx, dy) - r
+        dy <= 0f -> dx - r
+        else -> sqrt(dx * dx + dy * dy) - r
+    }
 }
 
 internal fun popupSurfaceDistance(x: Float, y: Float, frame: AppGlassPopupFrame): Float {
@@ -124,6 +129,9 @@ internal class PopupSurfaceOutlineCache {
             val tr = field[y * stride + x + 1]
             val bl = field[(y + 1) * stride + x]
             val br = field[(y + 1) * stride + x + 1]
+            // 同号网格没有交点，保留混合网格原有的插值与鞍点判定。
+            val inside = tl < 0f
+            if ((tr < 0f) == inside && (bl < 0f) == inside && (br < 0f) == inside) continue
             var count = 0
             val left = bounds.left + x * dx
             val top = bounds.top + y * dy
@@ -186,7 +194,7 @@ internal fun BackdropEffectScope.popupSurfaceLens(
     padding = max(padding, amount)
     val sf = downscaleFactor
     val main = frame.rect.translate(-origin)
-    val source = (frame.sourceRect ?: frame.rect).translate(-origin)
+    val source = frame.sourceRect?.translate(-origin) ?: main
     val effectCache = cache.forScale(sf)
     effectCache[0] = -padding / sf
     effectCache[1] = -padding / sf

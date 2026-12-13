@@ -183,6 +183,24 @@ class AppGlassPopupMotionTest {
     }
 
     @Test
+    fun roundedDistanceMatchesReferenceInsideAlongEdgesAndAtCorners() {
+        val rect = Rect(-42f, 19f, 186f, 103f)
+        for (radius in listOf(0f, 12.25f, 42f, 96f)) {
+            val r = radius.coerceIn(0f, rect.minDimension / 2f)
+            for (x in listOf(-81f, -42f, 0f, 72f, 185.5f, 222f)) {
+                for (y in listOf(-4f, 19f, 35.75f, 61f, 103f, 117f)) {
+                    val dx = kotlin.math.abs(x - rect.center.x) - rect.width / 2f + r
+                    val dy = kotlin.math.abs(y - rect.center.y) - rect.height / 2f + r
+                    val u = maxOf(dx, 0f)
+                    val v = maxOf(dy, 0f)
+                    val expected = kotlin.math.sqrt(u * u + v * v) + minOf(maxOf(dx, dy), 0f) - r
+                    assertEquals(expected, popupRoundRectDistance(x, y, rect, radius), 0.0001f)
+                }
+            }
+        }
+    }
+
+    @Test
     fun unionConnectsNearbySurfacesWithoutFillingADistantGap() {
         val frame = AppGlassPopupFrame(Rect(0f, 0f, 60f, 60f), 30f, 1f, 1f, 0f,
             sourceRect = Rect(70f, 0f, 130f, 60f), surfaceBlend = 28f)
