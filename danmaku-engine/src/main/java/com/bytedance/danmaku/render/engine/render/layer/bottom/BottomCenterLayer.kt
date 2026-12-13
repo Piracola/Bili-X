@@ -38,7 +38,7 @@ class BottomCenterLayer : LineRenderLayer<BottomCenterLine>(
     }
 
     override fun place(playTime: Long, item: DrawItem<DanmakuData>): Boolean =
-        lines.maxByOrNull { it.getCurrentItemShowDuration() }?.addItem(playTime, item) == true
+        lines.asReversed().maxByOrNull { it.getCurrentItemShowDuration() }?.addItem(playTime, item) == true
 
     override fun onConfigChanged(type: Int) {
         when (type) {

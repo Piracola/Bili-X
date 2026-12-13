@@ -74,8 +74,8 @@ class DanmakuLineRenderTest {
         engine.addItems(0, listOf(
             Entry("top", LAYER_TYPE_TOP_CENTER),
             Entry("top-inner", LAYER_TYPE_TOP_CENTER),
-            Entry("bottom-inner", LAYER_TYPE_BOTTOM_CENTER),
             Entry("bottom", LAYER_TYPE_BOTTOM_CENTER),
+            Entry("bottom-inner", LAYER_TYPE_BOTTOM_CENTER),
         ))
         val all = listOf("top" to 10f, "top-inner" to 35f, "bottom-inner" to 545f, "bottom" to 570f)
         assertEquals(all, frame())
