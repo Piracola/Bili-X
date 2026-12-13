@@ -26,7 +26,8 @@ import com.android.bilix.app.data.model.response.ReplyControl
 import com.android.bilix.app.data.model.response.ReplyData
 import com.android.bilix.app.data.model.response.CommentMainListContinuation
 import com.android.bilix.app.data.model.response.ReplyItem
-import com.android.bilix.app.data.model.response.ReplyPage
+import com.android.bilix.app.data.repository.resolveSubReplyLoadedTotalCount
+import com.android.bilix.app.data.repository.resolveSubReplyRemoteTotalCount
 import com.android.bilix.app.data.model.response.ReplyPicture
 import com.android.bilix.app.data.model.response.ReplyVoteCard
 import com.android.bilix.app.data.repository.CommentGrpcRepository
@@ -65,8 +66,6 @@ enum class CommentSortMode(val apiMode: Int, val label: String) {
         fun fromApiMode(mode: Int): CommentSortMode = entries.find { it.apiMode == mode } ?: HOT
     }
 }
-
-private const val SUB_REPLY_PAGE_SIZE = 20
 
 data class CommentSubjectKey(
     val oid: Long,
@@ -183,32 +182,6 @@ data class SubReplyUiState(
             ?: 0L
 }
 
-// 楼中楼计数与末页判定规则已下沉 core-data；原包入口保留为同签名委托。
-internal fun resolveSubReplyRemoteTotalCount(
-    data: ReplyData,
-    rootReply: ReplyItem? = null
-): Int = com.android.bilix.app.data.repository.resolveSubReplyRemoteTotalCount(data, rootReply)
-
-internal fun resolveSubReplyLoadedTotalCount(
-    rootReply: ReplyItem?,
-    loadedReplyCount: Int,
-    remoteReplyCount: Int,
-    previousTotalCount: Int = 0
-): Int = com.android.bilix.app.data.repository.resolveSubReplyLoadedTotalCount(
-    rootReply, loadedReplyCount, remoteReplyCount, previousTotalCount
-)
-
-internal fun resolveSubReplyPageEnd(
-    cursorIsEnd: Boolean,
-    fetchedReplyCount: Int,
-    loadedReplyCount: Int,
-    remoteReplyCount: Int,
-    requestedPage: Int = 1,
-    pageSize: Int = SUB_REPLY_PAGE_SIZE,
-    restPage: ReplyPage = ReplyPage()
-): Boolean = com.android.bilix.app.data.repository.resolveSubReplyPageEnd(
-    cursorIsEnd, fetchedReplyCount, loadedReplyCount, remoteReplyCount, requestedPage, pageSize, restPage
-)
 
 internal fun resolveRoutedCommentRootReply(
     loadedReplies: List<ReplyItem>,

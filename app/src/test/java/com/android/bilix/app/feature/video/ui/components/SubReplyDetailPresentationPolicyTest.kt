@@ -6,8 +6,8 @@ import com.android.bilix.app.data.model.response.ReplyData
 import com.android.bilix.app.data.model.response.ReplyItem
 import com.android.bilix.app.data.model.response.ReplyMember
 import com.android.bilix.app.data.model.response.ReplyPage
-import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyLoadedTotalCount
-import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyRemoteTotalCount
+import com.android.bilix.app.data.repository.resolveSubReplyLoadedTotalCount
+import com.android.bilix.app.data.repository.resolveSubReplyRemoteTotalCount
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

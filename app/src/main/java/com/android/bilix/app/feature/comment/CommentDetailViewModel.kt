@@ -24,8 +24,8 @@ import com.android.bilix.app.feature.video.viewmodel.SubReplyPageRequest
 import com.android.bilix.app.feature.video.viewmodel.SubReplyUiState
 import com.android.bilix.app.feature.video.viewmodel.resetForSort
 import com.android.bilix.app.feature.video.viewmodel.resolveRoutedCommentRootReply
-import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyLoadedTotalCount
-import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyRemoteTotalCount
+import com.android.bilix.app.data.repository.resolveSubReplyLoadedTotalCount
+import com.android.bilix.app.data.repository.resolveSubReplyRemoteTotalCount
 import com.android.bilix.app.feature.video.viewmodel.resolveSentSubReply
 import com.android.bilix.app.feature.video.viewmodel.withSentSubReply
 import com.android.bilix.app.feature.video.viewmodel.shouldApplySentSubReplyResult

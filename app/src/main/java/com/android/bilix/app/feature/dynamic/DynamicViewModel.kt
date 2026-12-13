@@ -69,11 +69,11 @@ import com.android.bilix.app.feature.video.viewmodel.CommentComposerDraftState
 import com.android.bilix.app.feature.comment.CommentMentionSearch
 import com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey
 import com.android.bilix.app.feature.video.viewmodel.resolveRoutedCommentRootReply
-import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyLoadedTotalCount
-import com.android.bilix.app.feature.video.viewmodel.isSortedSubReplyPageEnd
+import com.android.bilix.app.data.repository.resolveSubReplyLoadedTotalCount
+import com.android.bilix.app.data.repository.isSortedSubReplyPageEnd
 import com.android.bilix.app.feature.video.viewmodel.SubReplySortMode
 import com.android.bilix.app.feature.video.viewmodel.resetForSort
-import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyRemoteTotalCount
+import com.android.bilix.app.data.repository.resolveSubReplyRemoteTotalCount
 import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
 import com.android.bilix.app.feature.video.viewmodel.SubReplyPageRequest
 import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyNextRequest

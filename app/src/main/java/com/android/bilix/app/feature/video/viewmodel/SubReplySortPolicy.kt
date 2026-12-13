@@ -4,7 +4,6 @@ import com.android.bilix.app.data.model.response.ReplyItem
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
-// 排序档位与楼中楼末页判定已下沉 core-data；原包入口保留，手机各调用方不感知迁移。
 typealias SubReplySortMode = com.android.bilix.app.data.repository.SubReplySortMode
 
 internal fun SubReplyUiState.resetForSort(mode: SubReplySortMode): SubReplyUiState = copy(
@@ -24,9 +23,6 @@ internal fun SubReplyUiState.resetForSort(mode: SubReplySortMode): SubReplyUiSta
     error = null,
     retryRequest = null,
 )
-
-internal fun isSortedSubReplyPageEnd(cursorIsEnd: Boolean, nextOffset: String?): Boolean =
-    com.android.bilix.app.data.repository.isSortedSubReplyPageEnd(cursorIsEnd, nextOffset)
 
 /** No readable floor: only the recovered target (and its dialog) is available. */
 internal val SubReplyUiState.hasUnavailableFloor: Boolean

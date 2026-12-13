@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.data.repository.isSortedSubReplyPageEnd
 import com.android.bilix.app.data.model.response.ReplyItem
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
