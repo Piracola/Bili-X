@@ -95,52 +95,35 @@ class SystemNoticeViewModel : ViewModel() {
         loadInitial()
     }
 
-    fun loadInitial() {
+    fun loadInitial() = reload(refreshing = false)
+
+    fun refresh() = reload(refreshing = true)
+
+    private fun reload(refreshing: Boolean) {
         listJob?.cancel()
         moreJob?.cancel()
         val version = ++requestVersion
         listJob = accountRequests.launch {
-            _uiState.update { it.copy(isLoading = true, isLoadingMore = false, error = null, loadMoreError = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = !refreshing || it.isLoading,
+                    isRefreshing = refreshing,
+                    isLoadingMore = false,
+                    error = null,
+                    loadMoreError = null,
+                )
+            }
             MessageRepository.getSystemNotices().fold(
                 onSuccess = { items ->
-                    if (version != requestVersion) return@fold
+                    if (version != requestVersion || !accountRequests.isCurrent()) return@fold
                     items.firstOrNull()?.cursor?.takeIf { it > 0 }?.let {
                         MessageRepository.updateSystemNoticeCursor(it)
+                        if (version != requestVersion || !accountRequests.isCurrent()) return@fold
                     }
                     val immutableItems = items.toImmutableList()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            items = immutableItems,
-                            cursor = immutableItems.lastOrNull()?.cursor,
-                            hasMore = immutableItems.isNotEmpty()
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    if (error is CancellationException) throw error
-                    if (version != requestVersion) return@fold
-                    _uiState.update { it.copy(isLoading = false, error = error.message ?: "加载失败") }
-                }
-            )
-        }
-    }
-
-    fun refresh() {
-        listJob?.cancel()
-        moreJob?.cancel()
-        val version = ++requestVersion
-        listJob = accountRequests.launch {
-            _uiState.update { it.copy(isRefreshing = true, isLoadingMore = false, error = null, loadMoreError = null) }
-            MessageRepository.getSystemNotices().fold(
-                onSuccess = { items ->
-                    if (version != requestVersion) return@fold
-                    items.firstOrNull()?.cursor?.takeIf { it > 0 }?.let {
-                        MessageRepository.updateSystemNoticeCursor(it)
-                    }
-                    val immutableItems = items.toImmutableList()
-                    _uiState.update {
-                        it.copy(
                             isRefreshing = false,
                             items = immutableItems,
                             cursor = immutableItems.lastOrNull()?.cursor,
@@ -150,8 +133,14 @@ class SystemNoticeViewModel : ViewModel() {
                 },
                 onFailure = { error ->
                     if (error is CancellationException) throw error
-                    if (version != requestVersion) return@fold
-                    _uiState.update { it.copy(isRefreshing = false, error = error.message ?: "刷新失败") }
+                    if (version != requestVersion || !accountRequests.isCurrent()) return@fold
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            error = error.message ?: if (refreshing) "刷新失败" else "加载失败",
+                        )
+                    }
                 }
             )
         }

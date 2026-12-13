@@ -108,50 +108,32 @@ class LikeMeViewModel : ViewModel() {
         loadInitial()
     }
 
-    fun loadInitial() {
+    fun loadInitial() = reload(refreshing = false)
+
+    fun refresh() = reload(refreshing = true)
+
+    private fun reload(refreshing: Boolean) {
         listJob?.cancel()
         moreJob?.cancel()
         val version = ++requestVersion
         listJob = accountRequests.launch {
-            _uiState.update { it.copy(isLoading = true, isLoadingMore = false, error = null, loadMoreError = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = !refreshing || it.isLoading,
+                    isRefreshing = refreshing,
+                    isLoadingMore = false,
+                    error = null,
+                    loadMoreError = null,
+                )
+            }
             MessageRepository.getLikeFeed().fold(
                 onSuccess = { data ->
-                    if (version != requestVersion) return@fold
+                    if (version != requestVersion || !accountRequests.isCurrent()) return@fold
                     val latest = data.latest?.items.orEmpty().toImmutableList()
                     val total = data.total?.items.orEmpty().toImmutableList()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            latestItems = latest,
-                            totalItems = total,
-                            cursor = data.total?.cursor?.id,
-                            cursorTime = data.total?.cursor?.time,
-                            hasMore = data.total?.cursor?.isEnd != true && total.isNotEmpty()
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    if (error is CancellationException) throw error
-                    if (version != requestVersion) return@fold
-                    _uiState.update { it.copy(isLoading = false, error = error.message ?: "加载失败") }
-                }
-            )
-        }
-    }
-
-    fun refresh() {
-        listJob?.cancel()
-        moreJob?.cancel()
-        val version = ++requestVersion
-        listJob = accountRequests.launch {
-            _uiState.update { it.copy(isRefreshing = true, isLoadingMore = false, error = null, loadMoreError = null) }
-            MessageRepository.getLikeFeed().fold(
-                onSuccess = { data ->
-                    if (version != requestVersion) return@fold
-                    val latest = data.latest?.items.orEmpty().toImmutableList()
-                    val total = data.total?.items.orEmpty().toImmutableList()
-                    _uiState.update {
-                        it.copy(
                             isRefreshing = false,
                             latestItems = latest,
                             totalItems = total,
@@ -163,8 +145,14 @@ class LikeMeViewModel : ViewModel() {
                 },
                 onFailure = { error ->
                     if (error is CancellationException) throw error
-                    if (version != requestVersion) return@fold
-                    _uiState.update { it.copy(isRefreshing = false, error = error.message ?: "刷新失败") }
+                    if (version != requestVersion || !accountRequests.isCurrent()) return@fold
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            error = error.message ?: if (refreshing) "刷新失败" else "加载失败",
+                        )
+                    }
                 }
             )
         }

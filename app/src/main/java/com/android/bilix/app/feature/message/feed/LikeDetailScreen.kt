@@ -57,7 +57,12 @@ internal class LikeDetailViewModel : ViewModel() {
     }
     fun refresh() { job?.cancel(); fetch(refresh = true) }
     fun retry() { if (state.value.errorOnMore) more() else refresh() }
-    fun more() { if (!state.value.loadingMore && !state.value.loading && state.value.hasMore) fetch(refresh = false) }
+    fun more() {
+        val current = state.value
+        if (!current.loadingMore && !current.loading && !current.refreshing && current.hasMore) {
+            fetch(refresh = false)
+        }
+    }
     private fun fetch(refresh: Boolean) {
         val version = if (refresh) ++generation else generation
         val nextPage = if (refresh) 1 else page + 1
