@@ -87,6 +87,7 @@ import com.android.bilix.app.core.ui.components.AppLazyRow as LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import com.android.bilix.app.core.ui.components.AppLazyVerticalStaggeredGrid as LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -3338,65 +3339,7 @@ private fun SpaceContent(
                     }
                 }
 
-                if (state.createdFavoriteFolders.isNotEmpty()) {
-                    item(contentType = "space_section_header", span = StaggeredGridItemSpan.FullLine) {
-                        SpaceSectionHeader(
-                            title = "创建的收藏夹",
-                            count = state.createdFavoriteFolders.size,
-                            actionLabel = null
-                        )
-                    }
-                    items(
-                        items = state.createdFavoriteFolders,
-                        key = { "created_favorite_${it.id}" },
-                        contentType = { "space_favorite_folder" },
-                        span = { StaggeredGridItemSpan.FullLine }
-                    ) { folder ->
-                        SpaceFavoriteFolderRow(
-                            folder = folder,
-                            modifier = boundedListModifier,
-                            onClick = {
-                                onViewAllClick(
-                                    "favorite",
-                                    folder.id,
-                                    state.userInfo.mid,
-                                    folder.title,
-                                    state.userInfo.name
-                                )
-                            }
-                        )
-                    }
-                }
-
-                if (state.collectedFavoriteFolders.isNotEmpty()) {
-                    item(contentType = "space_section_header", span = StaggeredGridItemSpan.FullLine) {
-                        SpaceSectionHeader(
-                            title = "收藏的合集",
-                            count = state.collectedFavoriteFolders.size,
-                            actionLabel = null
-                        )
-                    }
-                    items(
-                        items = state.collectedFavoriteFolders,
-                        key = { "collected_favorite_${it.id}" },
-                        contentType = { "space_favorite_folder" },
-                        span = { StaggeredGridItemSpan.FullLine }
-                    ) { folder ->
-                        SpaceFavoriteFolderRow(
-                            folder = folder,
-                            modifier = boundedListModifier,
-                            onClick = {
-                                onViewAllClick(
-                                    "favorite",
-                                    folder.id,
-                                    state.userInfo.mid,
-                                    folder.title,
-                                    state.userInfo.name
-                                )
-                            }
-                        )
-                    }
-                }
+                favoriteFolderSections(state, boundedListModifier, onViewAllClick, keyPrefix = "")
             }
 
             SpaceMainTab.BANGUMI -> {
@@ -3520,65 +3463,7 @@ private fun SpaceContent(
                     }
                 }
 
-                if (state.createdFavoriteFolders.isNotEmpty()) {
-                    item(contentType = "space_section_header", span = StaggeredGridItemSpan.FullLine) {
-                        SpaceSectionHeader(
-                            title = "创建的收藏夹",
-                            count = state.createdFavoriteFolders.size,
-                            actionLabel = null
-                        )
-                    }
-                    items(
-                        items = state.createdFavoriteFolders,
-                        key = { "collection_created_favorite_${it.id}" },
-                        contentType = { "space_favorite_folder" },
-                        span = { StaggeredGridItemSpan.FullLine }
-                    ) { folder ->
-                        SpaceFavoriteFolderRow(
-                            folder = folder,
-                            modifier = boundedListModifier,
-                            onClick = {
-                                onViewAllClick(
-                                    "favorite",
-                                    folder.id,
-                                    state.userInfo.mid,
-                                    folder.title,
-                                    state.userInfo.name
-                                )
-                            }
-                        )
-                    }
-                }
-
-                if (state.collectedFavoriteFolders.isNotEmpty()) {
-                    item(contentType = "space_section_header", span = StaggeredGridItemSpan.FullLine) {
-                        SpaceSectionHeader(
-                            title = "收藏的合集",
-                            count = state.collectedFavoriteFolders.size,
-                            actionLabel = null
-                        )
-                    }
-                    items(
-                        items = state.collectedFavoriteFolders,
-                        key = { "collection_collected_favorite_${it.id}" },
-                        contentType = { "space_favorite_folder" },
-                        span = { StaggeredGridItemSpan.FullLine }
-                    ) { folder ->
-                        SpaceFavoriteFolderRow(
-                            folder = folder,
-                            modifier = boundedListModifier,
-                            onClick = {
-                                onViewAllClick(
-                                    "favorite",
-                                    folder.id,
-                                    state.userInfo.mid,
-                                    folder.title,
-                                    state.userInfo.name
-                                )
-                            }
-                        )
-                    }
-                }
+                favoriteFolderSections(state, boundedListModifier, onViewAllClick, keyPrefix = "collection_")
             }
 
             SpaceMainTab.SHOP -> {
@@ -4793,6 +4678,43 @@ private fun SpaceSupporterAvatarStack(avatarUrls: List<String>) {
             }
         }
     }
+}
+
+private fun LazyStaggeredGridScope.favoriteFolderSections(
+    state: SpaceUiState.Success,
+    modifier: Modifier,
+    onViewAllClick: (String, Long, Long, String, String) -> Unit,
+    keyPrefix: String,
+) {
+    fun section(title: String, key: String, folders: List<FavFolder>) {
+        if (folders.isEmpty()) return
+        item(contentType = "space_section_header", span = StaggeredGridItemSpan.FullLine) {
+            SpaceSectionHeader(title = title, count = folders.size, actionLabel = null)
+        }
+        items(
+            items = folders,
+            key = { "$keyPrefix$key${it.id}" },
+            contentType = { "space_favorite_folder" },
+            span = { StaggeredGridItemSpan.FullLine }
+        ) { folder ->
+            SpaceFavoriteFolderRow(
+                folder = folder,
+                modifier = modifier,
+                onClick = {
+                    onViewAllClick(
+                        "favorite",
+                        folder.id,
+                        state.userInfo.mid,
+                        folder.title,
+                        state.userInfo.name
+                    )
+                }
+            )
+        }
+    }
+
+    section("创建的收藏夹", "created_favorite_", state.createdFavoriteFolders)
+    section("收藏的合集", "collected_favorite_", state.collectedFavoriteFolders)
 }
 
 @Composable
