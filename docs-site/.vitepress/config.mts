@@ -1,4 +1,23 @@
 import { defineConfig } from 'vitepress'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+
+const site = fileURLToPath(new URL('../', import.meta.url))
+const examples = join(site, '../plugins/bpx-cookbook')
+const samples = Object.fromEntries(readdirSync(examples)
+  .filter(name => /\.bpx\.(js|json)$/.test(name))
+  .sort()
+  .map(name => [name, readFileSync(join(examples, name), 'utf8').trim()]))
+
+const declarations = readFileSync(join(site, '../plugins/tools/bpx.d.ts'), 'utf8')
+writeFileSync(join(site, 'public/llms-full.txt'), [
+  '# Bili X BPX v1',
+  'Scripts use BiliPai APIs. Return structured data for native rendering.',
+  '```ts\n' + declarations + '```',
+  ...Object.entries(samples).map(([name, source]) =>
+    '## ' + name + '\n\n```' + name.split('.').pop() + '\n' + source + '\n```')
+].join('\n\n') + '\n')
 
 const rawBase = process.env.VITEPRESS_BASE ?? '/Bili-X/'
 const normalizedBase = rawBase.startsWith('/') ? rawBase : `/${rawBase}`
@@ -6,6 +25,7 @@ const base = normalizedBase.endsWith('/') ? normalizedBase : `${normalizedBase}/
 
 export default defineConfig({
   base,
+  vite: { define: { __BPX_SAMPLES__: JSON.stringify(samples) } },
   lang: 'zh-CN',
   title: 'Bili X 扩展工坊 (Beta)',
   description: 'Beta 公开测试 · 一句话用 AI 造扩展 · 浏览器本地体检 · 手机扫码即装的三材质原生扩展生态',

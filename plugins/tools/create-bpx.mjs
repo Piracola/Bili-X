@@ -39,48 +39,7 @@ if (fs.existsSync(outDir)) {
 }
 fs.mkdirSync(outDir, { recursive: true })
 
-const dts = `// BiliPai Extension 2.0 (.bpx v1) 本地类型定义
-declare namespace BiliPai {
-  const http: {
-    get(url: string, headers?: Record<string, string>): Promise<{ status: number; body: string; headers: Record<string, string> }>;
-    post(url: string, body: string, headers?: Record<string, string>): Promise<{ status: number; body: string; headers: Record<string, string> }>;
-    streamSse(
-      url: string,
-      init: { method?: 'GET' | 'POST'; headers?: Record<string, string>; body?: string },
-      onEvent: (ev: { event?: string; data: string }) => void | Promise<void>
-    ): Promise<void>;
-  };
-  const ws: {
-    connect(url: string, options?: { headers?: Record<string, string> }): Promise<{
-      send(payload: string): void;
-      onMessage(cb: (payload: string) => void): void;
-      close(): void;
-    }>;
-  };
-  const html: {
-    parse(markup: string): {
-      text: string;
-      html: string;
-      attr(name: string): string | null;
-      select(selector: string): any[];
-      selectOne(selector: string): any | null;
-    };
-  };
-  const crypto: {
-    md5(text: string): string;
-    sha256(text: string): string;
-    hmacSha256(key: string, msg: string): string;
-    base64Encode(text: string): string;
-    base64Decode(b64: string): string;
-  };
-  const storage: {
-    get(key: string): Promise<string | null>;
-    set(key: string, value: string): Promise<void>;
-    remove(key: string): Promise<void>;
-  };
-  function log(level: 'info' | 'warn' | 'error', message: string): void;
-}
-`
+const dts = fs.readFileSync(new URL('./bpx.d.ts', import.meta.url), 'utf8')
 
 const isDeclarative = slot === 'feed.pipe' || slot === 'theme.skin'
 const mainFileName = isDeclarative ? `${shortName}.bpx.json` : `${shortName}.bpx.js`

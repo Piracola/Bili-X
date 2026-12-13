@@ -49,7 +49,7 @@ const currentMeta = computed(
         <div class="slot-card companion-card">
           <div class="slot-head">
             <span class="slot-badge">detail.companion</span>
-            <span class="slot-meta">QuickJS 沙箱 · 0ms 帧阻塞</span>
+            <span class="slot-meta">脚本扩展 · 原生渲染</span>
           </div>
           <div class="slot-title">AI 省流课代表 · 3 点速览</div>
           <ul class="slot-bullets">

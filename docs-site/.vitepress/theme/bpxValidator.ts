@@ -38,8 +38,8 @@ const FORBIDDEN_GLOBALS: Array<{ pattern: RegExp; name: string; replacement: str
   { pattern: /\bfetch\s*\(/, name: 'fetch()', replacement: '请改用 BiliPai.http.get / post / streamSse' },
   { pattern: /\bXMLHttpRequest\b/, name: 'XMLHttpRequest', replacement: '请改用 BiliPai.http.*' },
   { pattern: /\blocalStorage\b/, name: 'localStorage', replacement: '请改用 await BiliPai.storage.get / set' },
-  { pattern: /\bdocument\./, name: 'document.*', replacement: '请改用 BiliPai.html.parse(html) 选择器接口' },
-  { pattern: /\bwindow\./, name: 'window.*', replacement: 'QuickJS 沙盒无 window，请使用 globalThis.BPX' },
+  { pattern: /\bdocument\./, name: 'document.*', replacement: '请返回结构化数据，避免依赖 DOM' },
+  { pattern: /\bwindow\./, name: 'window.*', replacement: '请使用 globalThis.BPX' },
   { pattern: /\beval\s*\(/, name: 'eval()', replacement: '沙盒严禁动态执行不可信代码字符串' },
   { pattern: /\b_0x[0-9a-fA-F]{3,}\b/, name: '混淆标识符 (_0x...)', replacement: '官方精选仓严禁提交混淆压缩代码，请提供明文源码' }
 ]
@@ -324,7 +324,10 @@ export function validateBpxSource(rawSource: string): ParsedBpxSummary {
         })
       }
       if (m?.slot === 'theme.skin') {
-        if (!manifest.licenseNote || String(manifest.licenseNote).trim().length < 4) {
+        if (!manifest.skin || typeof manifest.skin !== 'object' || Array.isArray(manifest.skin)) {
+          issues.push({ severity: 'error', code: 'MISSING_SKIN', message: 'theme.skin 缺少配色对象', fixHint: '请提供 skin 对象' })
+        }
+        if (typeof manifest.licenseNote !== 'string' || manifest.licenseNote.trim().length < 4) {
           issues.push({
             severity: 'error',
             code: 'SKIN_LICENSE_REQUIRED',
@@ -333,7 +336,7 @@ export function validateBpxSource(rawSource: string): ParsedBpxSummary {
           })
         }
         const opacity = manifest.skin?.tokens?.liquidGlass?.tintOpacity
-        if (typeof opacity === 'number' && (opacity < 0.08 || opacity > 0.45)) {
+        if (opacity != null && (typeof opacity !== 'number' || opacity < 0.08 || opacity > 0.45)) {
           issues.push({
             severity: 'error',
             code: 'GLASS_OPACITY_RANGE',

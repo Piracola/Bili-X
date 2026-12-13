@@ -36,8 +36,8 @@ const FORBIDDEN_GLOBALS = [
   { pattern: /\bfetch\s*\(/, name: 'fetch()', hint: '请改用 BiliPai.http.get / post / streamSse' },
   { pattern: /\bXMLHttpRequest\b/, name: 'XMLHttpRequest', hint: '请改用 BiliPai.http.*' },
   { pattern: /\blocalStorage\b/, name: 'localStorage', hint: '请改用 await BiliPai.storage.get / set' },
-  { pattern: /\bdocument\./, name: 'document.*', hint: '请改用 BiliPai.html.parse(html)' },
-  { pattern: /\bwindow\./, name: 'window.*', hint: 'QuickJS 沙盒无 window，请使用 globalThis.BPX' },
+  { pattern: /\bdocument\./, name: 'document.*', hint: '请返回结构化数据，避免依赖 DOM' },
+  { pattern: /\bwindow\./, name: 'window.*', hint: '请使用 globalThis.BPX' },
   { pattern: /\beval\s*\(/, name: 'eval()', hint: '沙盒严禁动态执行不可信字符串' },
   { pattern: /\b_0x[0-9a-fA-F]{3,}\b/, name: '混淆标识符 (_0x...)', hint: '官方精选源严禁提交混淆压缩代码' }
 ]
@@ -220,11 +220,14 @@ export function validateBpxContent(rawSource, fileLabel = '<stdin>') {
         issues.push({ severity: 'error', code: 'MISSING_ENTRY', message: `脚本插槽 "${m?.slot}" 缺少 entry`, hint: '声明处理函数名并在 handlers 中实现' })
       }
       if (m?.slot === 'theme.skin') {
-        if (!manifest.licenseNote || String(manifest.licenseNote).trim().length < 4) {
+        if (!manifest.skin || typeof manifest.skin !== 'object' || Array.isArray(manifest.skin)) {
+          issues.push({ severity: 'error', code: 'MISSING_SKIN', message: 'theme.skin 缺少配色对象', hint: '请提供 skin 对象' })
+        }
+        if (typeof manifest.licenseNote !== 'string' || manifest.licenseNote.trim().length < 4) {
           issues.push({ severity: 'error', code: 'SKIN_LICENSE_REQUIRED', message: '主题装扮缺少 licenseNote 授权说明', hint: '补充原创或可再分发授权声明' })
         }
         const op = manifest.skin?.tokens?.liquidGlass?.tintOpacity
-        if (typeof op === 'number' && (op < 0.08 || op > 0.45)) {
+        if (op != null && (typeof op !== 'number' || op < 0.08 || op > 0.45)) {
           issues.push({ severity: 'error', code: 'GLASS_OPACITY_RANGE', message: `liquidGlass.tintOpacity (${op}) 超出 0.08..0.45`, hint: '调整至光学安全区间' })
         }
       }

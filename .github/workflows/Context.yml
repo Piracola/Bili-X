@@ -1,11 +1,9 @@
 name: Context contracts
 on:
   pull_request:
+  push:
+    branches-ignore: [main]
   workflow_call:
-    inputs:
-      bpx_sources:
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -21,27 +19,9 @@ jobs:
           node-version: '22'
       - run: python3 scripts/test_context_policy.py
       - run: node plugins/tools/validate-bpx.mjs plugins/bpx-cookbook
-      - name: Inspect optional BPX submissions without executing them
-        if: inputs.bpx_sources != ''
-        env:
-          BPX_SOURCES: ${{ inputs.bpx_sources }}
+      - name: Verify authoring site and generated context
+        working-directory: docs-site
         run: |
-          node --input-type=module <<'JS'
-          import { writeFileSync } from 'node:fs'
-          import { validateBpxContent } from './plugins/tools/validate-bpx.mjs'
-          const reports = JSON.parse(process.env.BPX_SOURCES).map(source => {
-            try {
-              const { ok, format, withinQrBudget, previewUri, issues, manifest } = validateBpxContent(source)
-              return { ok, format, withinQrBudget, preview: Boolean(previewUri), issues, manifest }
-            } catch (error) {
-              return { ok: false, error: error.message }
-            }
-          })
-          writeFileSync('bpx-reports.json', JSON.stringify(reports))
-          JS
-      - uses: actions/upload-artifact@v4
-        if: inputs.bpx_sources != ''
-        with:
-          name: bpx-reports
-          path: bpx-reports.json
-          retention-days: 1
+          npm install --no-package-lock --no-audit --no-fund
+          npm run docs:build
+      - run: node --experimental-strip-types --test plugins/tools/bpx.test.mjs
