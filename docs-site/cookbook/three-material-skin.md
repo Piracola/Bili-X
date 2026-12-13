@@ -1,13 +1,5 @@
 # 食谱 6：三材质光学主题装扮（`theme.skin`）
 
-- **交付形态**：`.bpx.json`（纯色板版，可离线扫码）或 `.bpx` ZIP（含顶底栏贴图与进度条游标）
-- **原位挂载**：首页顶底栏、液态玻璃光学层与播放器进度条
-- **一键实操**：[⚡ 在校验扫码台打开此食谱](/playground?recipe=three-material-skin)
+浅色和深色分别挑选能看清的强调色。先检查底栏选中项和进度条，再调玻璃染色。部分颜色共用回退值，见[导入限制](../reference/spec)。
 
-## 设计亮点：严守三材质正交分工
-
-Bili X 拥有独特的 **Material 3 + Miuix + 液态玻璃（Android 13+）** 三材质体系。`.bpx` 装扮规范确保皮肤在任何组合下都不破相：
-
-1. **双模字阶与底色完整保留**：`tokens.light` 与 `tokens.dark` 分别为浅色与深色模式提供高对比度语义色，不覆盖 MD3 / Miuix 的原生字阶与点击反馈。
-2. **液态玻璃透光染色守则**：`tokens.liquidGlass.tintOpacity` 被校验器严格约束在 `0.08 ~ 0.45` 光学区间内——开启液态玻璃时，装扮色化作一层通透的彩色滤光片叠加在实时背景模糊与边缘高光之上，绝不糊死底层折射。
-3. **透明版权声明**：强制包含 `licenseNote`，守护原创画师与开源社区资产边界。
+[在工坊打开](/playground?recipe=three-material-skin) · [查看源文件](https://github.com/Piracola/Bili-X/blob/main/plugins/bpx-cookbook/three-material-skin.bpx.json)
