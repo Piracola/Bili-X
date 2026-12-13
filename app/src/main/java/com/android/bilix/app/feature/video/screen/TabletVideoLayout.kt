@@ -81,9 +81,7 @@ import com.android.bilix.app.data.model.response.BgmInfo
 import com.android.bilix.app.data.model.response.ViewPoint
 import com.android.bilix.app.feature.video.progress.PbpProgressData
 import com.android.bilix.app.feature.common.resolveIndexedVideoLazyKey
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
+import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.video.state.VideoPlayerState
 import com.android.bilix.app.feature.video.ui.components.*
 import com.android.bilix.app.core.ui.components.AppThemeAdaptiveTabRow
@@ -1135,11 +1133,7 @@ internal fun TabletSecondaryContent(
     }
 
     // 评论图片预览状态
-    var showImagePreview by remember { mutableStateOf(false) }
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var sourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
+    val commentPreview = remember { CommentImagePreview() }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -1185,21 +1179,7 @@ internal fun TabletSecondaryContent(
     )
 
     // 图片预览对话框
-    if (showImagePreview && previewImages.isNotEmpty()) {
-        ImagePreviewDialog(
-            images = previewImages,
-            initialIndex = previewInitialIndex,
-            sourceRect = sourceRect?.rect,
-            sourceRects = sourceRect?.galleryRects.orEmpty(),
-            sourceCornerRadiusDp = sourceRect?.cornerRadiusDp
-                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-            textContent = previewTextContent,
-            onDismiss = {
-                showImagePreview = false
-                previewTextContent = null
-            }
-        )
-    }
+    commentPreview.Host()
 
     if (fixedTab == null && paneMode == TabletSecondaryPaneMode.COLLAPSED) {
         Column(
@@ -1358,13 +1338,7 @@ internal fun TabletSecondaryContent(
                             onTimestampClick = { positionMs ->
                                 seekPlayerFromUserAction(playerState.player, positionMs)
                             },
-                            onImagePreview = { images, index, rect, textContent ->
-                                previewImages = images
-                                previewInitialIndex = index
-                                sourceRect = rect
-                                previewTextContent = textContent
-                                showImagePreview = true
-                            },
+                            onImagePreview = commentPreview::show,
                             onReplyClick = playbackActions.replyTo,
                             onConversationClick = commentActions.openSubReplyConversation,
                             onConversationBack = commentActions.closeSubReplyConversation,
@@ -1525,13 +1499,7 @@ internal fun TabletSecondaryContent(
                                             seekPlayerFromUserAction(playerState.player, positionMs)
                                         },
                                         maxTimestampMs = success.videoDurationMs.takeIf { it > 0L },
-                                        onImagePreview = { images, index, rect, textContent ->
-                                            previewImages = images
-                                            previewInitialIndex = index
-                                            sourceRect = rect
-                                            previewTextContent = textContent
-                                            showImagePreview = true
-                                        },
+                                        onImagePreview = commentPreview::show,
                                         onLikeClick = { commentActions.likeComment(reply.rpid) },
                                         onHateClick = { commentActions.hateComment(reply.rpid) },
                                         isLiked = reply.rpid in commentState.likedComments,

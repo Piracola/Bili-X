@@ -125,7 +125,7 @@ import com.android.bilix.app.core.ui.transition.LocalVideoCardSharedElementSourc
 import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
 import com.android.bilix.app.feature.video.viewmodel.VideoPlaybackUiState
 import com.android.bilix.app.feature.video.viewmodel.resolveVideoCommentSkeletonSlotCount
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
+import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
@@ -802,11 +802,7 @@ internal fun VideoContentSection(
     }
 
     // 评论图片预览状态
-    var showImagePreview by remember { mutableStateOf(false) }
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var sourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
+    val commentPreview = remember { CommentImagePreview() }
 
     // 合集展开状态
     var showCollectionSheet by remember(info.bvid) { mutableStateOf(false) }
@@ -1124,13 +1120,7 @@ internal fun VideoContentSection(
                                 onRefreshReplies = onRefreshReplies,
                                 pullToRefreshEnabled = commentPullToRefreshEnabled,
                                 pullToRefreshFromTopOnly = true,
-                                onImagePreview = { images, index, rect, textContent ->
-                                    previewImages = images
-                                    previewInitialIndex = index
-                                    sourceRect = rect
-                                    previewTextContent = textContent
-                                    showImagePreview = true
-                                },
+                                onImagePreview = commentPreview::show,
                                 onTimestampClick = onTimestampClick,
                                 showUpFlag = pageComments?.showUpFlag ?: showUpFlag,
                                 contentPadding = pageContentPadding,
@@ -1327,21 +1317,7 @@ internal fun VideoContentSection(
         )
 
         // Inline 弹幕设置不是 Dialog，必须在详情内容之后绘制，避免被列表盖住。
-        if (showImagePreview && previewImages.isNotEmpty()) {
-            ImagePreviewDialog(
-                images = previewImages,
-                initialIndex = previewInitialIndex,
-                sourceRect = sourceRect?.rect,
-                sourceRects = sourceRect?.galleryRects.orEmpty(),
-                sourceCornerRadiusDp = sourceRect?.cornerRadiusDp
-                    ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-                textContent = previewTextContent,
-                onDismiss = {
-                    showImagePreview = false
-                    previewTextContent = null
-                }
-            )
-        }
+        commentPreview.Host()
 
         info.ugc_season?.let { season ->
             if (showCollectionSheet) {
@@ -2014,11 +1990,7 @@ internal fun LandscapeCommentPanel(
     pageControl: com.android.bilix.app.data.model.response.ReplyPageControl? = null,
     pinnedReplyIds: Set<Long> = emptySet(),
 ) {
-    var previewImages by remember { mutableStateOf(emptyList<String>()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var previewSourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
-    var showImagePreview by remember { mutableStateOf(false) }
+    val commentPreview = remember { CommentImagePreview() }
     var showCommentSearchSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val showVideoDetailCommentCount by remember(context) {
@@ -2101,13 +2073,7 @@ internal fun LandscapeCommentPanel(
                         if (threadContent != null) {
                             Column(Modifier.fillMaxSize()) {
                                 panelHeader(Modifier)
-                                threadContent { images, index, rect, textContent ->
-                                    previewImages = images
-                                    previewInitialIndex = index
-                                    previewSourceRect = rect
-                                    previewTextContent = textContent
-                                    showImagePreview = true
-                                }
+                                threadContent(commentPreview::show)
                             }
                         } else {
                             // 标题栏覆盖列表；排序与评论标题作为一个列表项随滚动移出、回顶出现。
@@ -2135,13 +2101,7 @@ internal fun LandscapeCommentPanel(
                                     onCommentReplyClick = onCommentReplyClick,
                                     onLoadMoreReplies = onLoadMoreReplies,
                                     onRefreshReplies = onRefreshReplies,
-                                    onImagePreview = { images, index, rect, textContent ->
-                                        previewImages = images
-                                        previewInitialIndex = index
-                                        previewSourceRect = rect
-                                        previewTextContent = textContent
-                                        showImagePreview = true
-                                    },
+                                    onImagePreview = commentPreview::show,
                                     onTimestampClick = onTimestampClick,
                                     contentPadding = PaddingValues(bottom = 16.dp),
                                     currentMid = currentMid,
@@ -2216,18 +2176,7 @@ internal fun LandscapeCommentPanel(
             }
         }
     }
-    if (showImagePreview && previewImages.isNotEmpty()) {
-        ImagePreviewDialog(
-            images = previewImages,
-            initialIndex = previewInitialIndex,
-            sourceRect = previewSourceRect?.rect,
-            sourceRects = previewSourceRect?.galleryRects.orEmpty(),
-            sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
-                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-            textContent = previewTextContent,
-            onDismiss = { showImagePreview = false },
-        )
-    }
+    commentPreview.Host()
     if (showCommentSearchSheet) {
         CommentSearchSheet(
             replies = replies,

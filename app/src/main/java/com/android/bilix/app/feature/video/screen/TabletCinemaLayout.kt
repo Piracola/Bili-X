@@ -123,9 +123,7 @@ import com.android.bilix.app.core.util.ShareUtils
 import com.android.bilix.app.data.model.response.BgmInfo
 import com.android.bilix.app.data.model.response.ViewPoint
 import com.android.bilix.app.feature.common.resolveIndexedVideoLazyKey
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
+import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.video.state.VideoPlayerState
 import com.android.bilix.app.feature.video.note.VideoNoteEditorDocument
 import com.android.bilix.app.feature.video.note.buildVideoNoteShareText
@@ -1371,11 +1369,7 @@ private fun CinemaCommentsPane(
         openSpace = onUpClick,
         openExternal = uriHandler::openUri,
     )
-    var showImagePreview by remember { mutableStateOf(false) }
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var sourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
+    val commentPreview = remember { CommentImagePreview() }
     // 这里只观察列表位置；加载、错误和末页状态由下面带 key 的 effect 读取最新参数。
     val shouldLoadMore by remember(listState) {
         derivedStateOf {
@@ -1405,21 +1399,7 @@ private fun CinemaCommentsPane(
         }
     }
 
-    if (showImagePreview && previewImages.isNotEmpty()) {
-        ImagePreviewDialog(
-            images = previewImages,
-            initialIndex = previewInitialIndex,
-            sourceRect = sourceRect?.rect,
-            sourceRects = sourceRect?.galleryRects.orEmpty(),
-            sourceCornerRadiusDp = sourceRect?.cornerRadiusDp
-                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-            textContent = previewTextContent,
-            onDismiss = {
-                showImagePreview = false
-                previewTextContent = null
-            }
-        )
-    }
+    commentPreview.Host()
 
     if (subReplyState.visible) {
         VideoInlineSubReplyDetailContent(
@@ -1435,13 +1415,7 @@ private fun CinemaCommentsPane(
             onTimestampClick = { positionMs ->
                 seekPlayerFromUserAction(playerState.player, positionMs)
             },
-            onImagePreview = { images, index, rect, textContent ->
-                previewImages = images
-                previewInitialIndex = index
-                sourceRect = rect
-                previewTextContent = textContent
-                showImagePreview = true
-            },
+            onImagePreview = commentPreview::show,
             onReplyClick = playbackActions.replyTo,
             onConversationClick = commentActions.openSubReplyConversation,
             onConversationBack = commentActions.closeSubReplyConversation,
@@ -1549,13 +1523,7 @@ private fun CinemaCommentsPane(
                         seekPlayerFromUserAction(playerState.player, positionMs)
                     },
                     maxTimestampMs = success.videoDurationMs.takeIf { it > 0L },
-                    onImagePreview = { images, index, rect, textContent ->
-                        previewImages = images
-                        previewInitialIndex = index
-                        sourceRect = rect
-                        previewTextContent = textContent
-                        showImagePreview = true
-                    },
+                    onImagePreview = commentPreview::show,
                     onLikeClick = { commentActions.likeComment(reply.rpid) },
                     onHateClick = { commentActions.hateComment(reply.rpid) },
                     isLiked = reply.rpid in commentState.likedComments,

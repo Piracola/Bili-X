@@ -88,7 +88,7 @@ import com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey
 import androidx.compose.ui.geometry.Rect
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewPageMotion
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
+import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.CircleShape
@@ -222,12 +222,8 @@ fun BangumiPlayerContent(
             emotePackages = CommentRepository.getEmotePackages().getOrDefault(emptyList())
         }
     }
-    var previewImages by remember(currentEpisode.id) { mutableStateOf<List<String>>(emptyList()) }
-    var previewIndex by remember(currentEpisode.id) { mutableIntStateOf(0) }
-    var previewSourceRect by remember(currentEpisode.id) { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewPageMotion by remember(currentEpisode.id) { mutableStateOf<ImagePreviewPageMotion?>(null) }
+    val commentPreview = remember(currentEpisode.id) { CommentImagePreview() }
     val threadPreviewPageMotion = remember { ImagePreviewPageMotion() }
-    var previewTextContent by remember(currentEpisode.id) { mutableStateOf<ImagePreviewTextContent?>(null) }
 
     LaunchedEffect(
         currentEpisode.id,
@@ -1083,13 +1079,7 @@ fun BangumiPlayerContent(
                                 onCommentUrlClick = { url -> onCommentUrlClick?.invoke(url) },
                                 onTimestampClick = onTimestampClick,
                                 maxTimestampMs = currentEpisode.duration.takeIf { it > 0L },
-                                onImagePreview = { images, index, rect, textContent ->
-                                    previewImages = images
-                                    previewIndex = index
-                                    previewSourceRect = rect
-                                    previewPageMotion = null
-                                    previewTextContent = textContent
-                                },
+                                onImagePreview = commentPreview::show,
                             )
                         }
                     } else {
@@ -1195,11 +1185,7 @@ fun BangumiPlayerContent(
         onUrlClick = { url -> onCommentUrlClick?.invoke(url) },
         onTimestampClick = onTimestampClick,
         onImagePreview = { images, index, rect, textContent ->
-            previewImages = images
-            previewIndex = index
-            previewSourceRect = rect
-            previewPageMotion = threadPreviewPageMotion
-            previewTextContent = textContent
+            commentPreview.showWithMotion(images, index, rect, textContent, threadPreviewPageMotion)
         }
     )
 
@@ -1213,20 +1199,7 @@ fun BangumiPlayerContent(
         )
     }
 
-    if (previewImages.isNotEmpty()) {
-        ImagePreviewDialog(
-            images = previewImages,
-            initialIndex = previewIndex,
-            sourceRect = previewSourceRect?.rect,
-            sourceRects = previewSourceRect?.galleryRects.orEmpty(),
-            sourceKey = previewSourceRect?.sourceKey,
-            sourcePageMotion = previewPageMotion,
-            sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
-                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-            textContent = previewTextContent,
-            onDismiss = { previewImages = emptyList() }
-        )
-    }
+    commentPreview.Host(useSourceKey = true)
 
     val composerSessionId = commentState.composerDrafts.sessionId
     val composerReplyRpid = commentState.replyTarget?.rpid

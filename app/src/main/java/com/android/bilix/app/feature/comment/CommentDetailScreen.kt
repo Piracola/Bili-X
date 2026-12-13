@@ -24,8 +24,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.AppTopBar
 import com.android.bilix.app.core.ui.ImmersiveAppScaffold as AppScaffold
@@ -38,9 +36,7 @@ import com.android.bilix.app.data.model.CommentFraudStatus
 import com.android.bilix.app.data.model.response.EmotePackage
 import com.android.bilix.app.data.repository.CommentRepository
 import com.android.bilix.app.feature.comment.visibility.CommentVisibilityResultDialog
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
+import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.message.feed.MessageFeedError
 import com.android.bilix.app.feature.share.LocalReplyShareContext
 import com.android.bilix.app.feature.share.commentDetailReplyShareContext
@@ -98,11 +94,7 @@ fun CommentDetailScreen(
         )
     }
 
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var previewSourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
-    var showImagePreview by remember { mutableStateOf(false) }
+    val commentPreview = remember { CommentImagePreview() }
 
     val accountIdentity by TokenManager.accountIdentity.collectAsStateWithLifecycle()
     val currentMid = accountIdentity.mid ?: 0L
@@ -233,33 +225,13 @@ fun CommentDetailScreen(
                         },
                         remoteReplyCount = subReplyState.totalCount,
                         targetReplyId = subReplyState.targetReplyId,
-                        onImagePreview = { images, index, rect, textContent ->
-                            previewImages = images
-                            previewInitialIndex = index
-                            previewSourceRect = rect
-                            previewTextContent = textContent
-                            showImagePreview = true
-                        },
+                        onImagePreview = commentPreview::show,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
 
-            if (showImagePreview && previewImages.isNotEmpty()) {
-                ImagePreviewDialog(
-                    images = previewImages,
-                    initialIndex = previewInitialIndex,
-                    sourceRect = previewSourceRect?.rect,
-                    sourceRects = previewSourceRect?.galleryRects.orEmpty(),
-                    sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
-                        ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-                    textContent = previewTextContent,
-                    onDismiss = {
-                        showImagePreview = false
-                        previewTextContent = null
-                    }
-                )
-            }
+            commentPreview.Host()
 
             val composerSessionId = composerDrafts.sessionId
             val composerReplyRpid = replyingTo?.rpid

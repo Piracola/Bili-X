@@ -7,9 +7,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Rect
-import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.data.model.response.ReplyItem
 import com.android.bilix.app.feature.dynamic.resolveDynamicThreadReactionIds
 import com.android.bilix.app.feature.video.ui.components.ReplyMenuCallbacks
@@ -42,30 +39,10 @@ fun DynamicSubReplyPreviewHost(
     LaunchedEffect(emoteCatalogSessionKey) {
         emoteMap = DynamicEmoteCatalog.ensureLoaded()
     }
-    var showImagePreview by remember { mutableStateOf(false) }
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var previewSourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
+    val commentPreview = remember { CommentImagePreview() }
     val previewPageMotion = remember { ImagePreviewPageMotion() }
 
-    if (showImagePreview && previewImages.isNotEmpty()) {
-        ImagePreviewDialog(
-            images = previewImages,
-            initialIndex = previewInitialIndex,
-            sourceRect = previewSourceRect?.rect,
-            sourceRects = previewSourceRect?.galleryRects.orEmpty(),
-            sourceKey = previewSourceRect?.sourceKey,
-            sourcePageMotion = previewPageMotion,
-            sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
-                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-            textContent = previewTextContent,
-            onDismiss = {
-                showImagePreview = false
-                previewTextContent = null
-            }
-        )
-    }
+    commentPreview.Host(useSourceKey = true, pageMotion = previewPageMotion)
 
     val likedComments = remember(state.rootReply, state.items) {
         resolveDynamicThreadReactionIds(state, action = 1)
@@ -97,13 +74,7 @@ fun DynamicSubReplyPreviewHost(
         onDeleteComment = onDeleteComment,
         pinnedReplyIds = pinnedReplyIds,
         menuCallbacks = menuCallbacks,
-        onImagePreview = { images, index, rect, textContent ->
-            previewImages = images
-            previewInitialIndex = index
-            previewSourceRect = rect
-            previewTextContent = textContent
-            showImagePreview = true
-        },
+        onImagePreview = commentPreview::show,
         onCoveredBlurProgressChange = onCoveredBlurProgressChange,
     )
 }

@@ -5,8 +5,6 @@ import com.android.bilix.app.core.util.animateScrollToTop
 
 import com.android.bilix.app.core.ui.AppContentColors
 
-import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.ui.AppSpacingTokens
 
 import android.net.Uri
@@ -92,9 +90,7 @@ import com.android.bilix.app.feature.dynamic.components.DynamicDetailCommentBar
 import com.android.bilix.app.feature.dynamic.components.DynamicCommentInputHost
 import com.android.bilix.app.feature.dynamic.components.DynamicInlineCommentHeader
 import com.android.bilix.app.feature.dynamic.components.DynamicSubReplyPreviewHost
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
-import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
+import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.dynamic.components.dynamicInlineCommentItems
 import com.android.bilix.app.feature.dynamic.components.RepostDialog
 import com.android.bilix.app.feature.dynamic.components.shareDynamicLink
@@ -306,11 +302,7 @@ fun DynamicDetailScreen(
     LaunchedEffect(detailViewModel, snackbarHostState, bulletinController) {
         detailViewModel.favoriteFeedback.collect { showFeedback(it) }
     }
-    var showImagePreview by remember { mutableStateOf(false) }
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var previewSourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
+    val commentPreview = remember { CommentImagePreview() }
     LaunchedEffect(commentsRefreshError) {
         commentsRefreshError?.let { message ->
             showFeedback(message)
@@ -649,13 +641,7 @@ fun DynamicDetailScreen(
                         },
                         onUserClick = onUserClick,
                         onUrlClick = onOpenLink,
-                        onImagePreview = { images, index, sourceRect, textContent ->
-                            previewImages = images
-                            previewInitialIndex = index
-                            previewSourceRect = sourceRect
-                            previewTextContent = textContent
-                            showImagePreview = true
-                        },
+                        onImagePreview = commentPreview::show,
                         skeletonSlotCount = commentSkeletonSlotCount,
                         pinnedReplyIds = commentUiState.pinnedReplyIds,
                         menuCallbacks = commentMenuCallbacks,
@@ -829,22 +815,7 @@ fun DynamicDetailScreen(
                     onPostComment = postComment,
                 )
 
-                if (showImagePreview && previewImages.isNotEmpty()) {
-                    ImagePreviewDialog(
-                        images = previewImages,
-                        initialIndex = previewInitialIndex,
-                        sourceRect = previewSourceRect?.rect,
-                        sourceRects = previewSourceRect?.galleryRects.orEmpty(),
-                        sourceKey = previewSourceRect?.sourceKey,
-                        sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
-                            ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-                        textContent = previewTextContent,
-                        onDismiss = {
-                            showImagePreview = false
-                            previewTextContent = null
-                        },
-                    )
-                }
+                commentPreview.Host(useSourceKey = true)
 
                 showRepostDialog?.let { repostDynamicId ->
                     RepostDialog(

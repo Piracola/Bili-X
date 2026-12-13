@@ -303,32 +303,12 @@ fun DynamicCommentSheet(
     val canLoadMore by rememberUpdatedState(hasMore && !isLoading && !isRefreshing && !hasRefreshError && !isLoadingMore)
     val latestNextPage by rememberUpdatedState(nextPage)
     val latestOnLoadMore by rememberUpdatedState(onLoadMore)
-    var showImagePreview by remember { mutableStateOf(false) }
-    var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
-    var previewInitialIndex by remember { mutableIntStateOf(0) }
-    var previewSourceRect by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
-    var previewTextContent by remember { mutableStateOf<ImagePreviewTextContent?>(null) }
+    val commentPreview = remember { CommentImagePreview() }
     val previewPageMotion = remember { ImagePreviewPageMotion() }
     val sortModes = remember { listOf(CommentSortMode.HOT, CommentSortMode.NEWEST) }
     val sortModeLabels = remember(sortModes) { sortModes.map { it.label } }
 
-    if (showImagePreview && previewImages.isNotEmpty()) {
-        ImagePreviewDialog(
-            images = previewImages,
-            initialIndex = previewInitialIndex,
-            sourceRect = previewSourceRect?.rect,
-            sourceRects = previewSourceRect?.galleryRects.orEmpty(),
-            sourceKey = previewSourceRect?.sourceKey,
-            sourcePageMotion = previewPageMotion,
-            sourceCornerRadiusDp = previewSourceRect?.cornerRadiusDp
-                ?: AppShapes.containerCornerDp(ContainerLevel.Field).value,
-            textContent = previewTextContent,
-            onDismiss = {
-                showImagePreview = false
-                previewTextContent = null
-            }
-        )
-    }
+    commentPreview.Host(useSourceKey = true, pageMotion = previewPageMotion)
 
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -592,13 +572,7 @@ fun DynamicCommentSheet(
                                             onToggleTopClick = resolvedBindings?.onToggleTopClick ?: { onToggleTop(reply) },
                                             onUrlClick = onUrlClick,
                                             onAvatarClick = { mid -> mid.toLongOrNull()?.let(onUserClick) },
-                                            onImagePreview = { images, index, rect, textContent ->
-                                                previewImages = images
-                                                previewInitialIndex = index
-                                                previewSourceRect = rect
-                                                previewTextContent = textContent
-                                                showImagePreview = true
-                                            },
+                                            onImagePreview = commentPreview::show,
                                         )
                                     }
                                     if (isLoadingMore) {
@@ -656,13 +630,7 @@ fun DynamicCommentSheet(
                                 onRefresh = onRefreshSubReplies,
                                 onDismiss = onCloseSubReply,
                                 applyStatusBarPadding = false,
-                                onImagePreview = { images, index, rect, textContent ->
-                                    previewImages = images
-                                    previewInitialIndex = index
-                                    previewSourceRect = rect
-                                    previewTextContent = textContent
-                                    showImagePreview = true
-                                },
+                                onImagePreview = commentPreview::show,
                                 onReplyClick = { reply -> onReply(reply) },
                                 onUrlClick = onUrlClick,
                                 dissolvingIds = subReplyState.dissolvingIds,
