@@ -1,15 +1,18 @@
 package com.android.bilix.app.core.ui.transition
 
 import android.os.Build
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.platform.LocalGraphicsContext
 import com.android.bilix.app.core.ui.adaptive.MotionTier
-
 import kotlin.math.round
 
 private const val QUANTIZED_NAVIGATION_BLUR_MAX_DP_DARK = 18f
@@ -92,36 +95,18 @@ internal fun resolveNavigationBlurBlendFrame(
 /** 实时页面只录制内层图层引用；不读回像素，不冻结内容，也不逐帧创建模糊效果。 */
 internal fun Modifier.navigationBlurBlend(
     frameProvider: () -> NavigationBlurBlendFrame,
-): Modifier {
-    return drawWithCache {
-        val source = obtainGraphicsLayer()
-        val blurred = obtainGraphicsLayer()
+): Modifier = composed {
+    val graphicsContext = LocalGraphicsContext.current
+    val layers = remember(graphicsContext) { NavigationBlurBlendLayerCache(graphicsContext) }
+    DisposableEffect(layers) {
+        onDispose(layers::release)
+    }
+    drawWithCache {
         val effects = BlurRenderEffectCache()
-        var effectRecorded = false
         onDrawWithContent {
             val frame = frameProvider()
-            val useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                frame.alpha > 0f && frame.radiusPx > 0.01f
-            if (!useBlur) {
-                if (effectRecorded) {
-                    if (!blurred.isReleased) {
-                        blurred.renderEffect = null
-                        blurred.record(
-                            density = this,
-                            layoutDirection = layoutDirection,
-                            size = androidx.compose.ui.unit.IntSize(1, 1),
-                        ) {}
-                    }
-                    if (!source.isReleased) {
-                        source.record(
-                            density = this,
-                            layoutDirection = layoutDirection,
-                            size = androidx.compose.ui.unit.IntSize(1, 1),
-                        ) {}
-                    }
-                    effects.clear()
-                    effectRecorded = false
-                }
+            if (!layers.prepare(frame, Build.VERSION.SDK_INT)) {
+                if (layers.clearRecordedContent(this, layoutDirection)) effects.clear()
                 if (frame.contentScale > 1.0001f) {
                     clipRect {
                         scale(frame.contentScale, pivot = center) {
@@ -132,10 +117,12 @@ internal fun Modifier.navigationBlurBlend(
                     drawContent()
                 }
             } else {
+                val source = layers.source()
+                val blurred = layers.blurred()
                 source.record { this@onDrawWithContent.drawContent() }
-                if (!effectRecorded) {
+                if (!layers.hasRecordedBlurredContent(size)) {
                     blurred.record { drawLayer(source) }
-                    effectRecorded = true
+                    layers.markBlurredContentRecorded(size)
                 }
                 blurred.renderEffect = effects.resolve(frame.radiusPx)
                 blurred.alpha = frame.alpha
