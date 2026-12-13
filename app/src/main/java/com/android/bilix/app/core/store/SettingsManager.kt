@@ -6266,14 +6266,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         deriveLegacyFeedApiType(getFeedSourcesSync(context))
 
     // 时间线增量刷新开关
-    fun getIncrementalTimelineRefresh(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_INCREMENTAL_TIMELINE_REFRESH] ?: false }
+    fun getIncrementalTimelineRefresh(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_INCREMENTAL_TIMELINE_REFRESH, default = false)
 
-    suspend fun setIncrementalTimelineRefresh(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_INCREMENTAL_TIMELINE_REFRESH] = value
-        }
-    }
+    suspend fun setIncrementalTimelineRefresh(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_INCREMENTAL_TIMELINE_REFRESH, value)
 
     fun getHomeRefreshCount(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences ->
@@ -6368,14 +6365,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_ENABLED =
         booleanPreferencesKey("subscription_article_wallpaper_enabled")
 
-    fun getSubscriptionArticleWallpaperEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_ENABLED] ?: false }
+    fun getSubscriptionArticleWallpaperEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_ENABLED, default = false)
 
-    suspend fun setSubscriptionArticleWallpaperEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_ENABLED] = enabled
-        }
-    }
+    suspend fun setSubscriptionArticleWallpaperEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_ENABLED, enabled)
 
     // RSS 阅读独立壁纸与回顾板块
     private val KEY_SUBSCRIPTION_ARTICLE_WALLPAPER_URI =
@@ -6394,14 +6388,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     /** 历史页「阅读与观看统计」开关，默认关闭。 */
-    fun getSubscriptionRecapEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SUBSCRIPTION_RECAP_ENABLED] ?: false }
+    fun getSubscriptionRecapEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_SUBSCRIPTION_RECAP_ENABLED, default = false)
 
-    suspend fun setSubscriptionRecapEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUBSCRIPTION_RECAP_ENABLED] = enabled
-        }
-    }
+    suspend fun setSubscriptionRecapEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SUBSCRIPTION_RECAP_ENABLED, enabled)
 
     fun getSubscriptionArticleFontScale(context: Context): Flow<Int> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SUBSCRIPTION_ARTICLE_FONT_SCALE] ?: 1 }
@@ -6775,14 +6766,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getCommentFraudDetectionEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_COMMENT_FRAUD_DETECTION_ENABLED] ?: false }
+        context.booleanSetting(KEY_COMMENT_FRAUD_DETECTION_ENABLED, default = false)
 
-    suspend fun setCommentFraudDetectionEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_COMMENT_FRAUD_DETECTION_ENABLED] = enabled
-        }
-    }
+    suspend fun setCommentFraudDetectionEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_COMMENT_FRAUD_DETECTION_ENABLED, enabled)
 
     fun getAutoCacheClearInterval(context: Context): Flow<AutoCacheClearInterval> =
         context.settingsDataStore.data.map { preferences ->
@@ -6818,14 +6805,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getCommentMemberDecorationsEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_COMMENT_MEMBER_DECORATIONS_ENABLED] ?: false }
+        context.booleanSetting(KEY_COMMENT_MEMBER_DECORATIONS_ENABLED, default = false)
 
-    suspend fun setCommentMemberDecorationsEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_COMMENT_MEMBER_DECORATIONS_ENABLED] = enabled
-        }
-    }
+    suspend fun setCommentMemberDecorationsEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_COMMENT_MEMBER_DECORATIONS_ENABLED, enabled)
 
     data class CommentDisplaySettings(
         val commentIpLocationEnabled: Boolean = true,
@@ -7073,24 +7056,16 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getSubReplyThreadedEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_SUB_REPLY_THREADED_ENABLED] ?: false }
+        context.booleanSetting(KEY_SUB_REPLY_THREADED_ENABLED, default = false)
 
-    suspend fun setSubReplyThreadedEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUB_REPLY_THREADED_ENABLED] = enabled
-        }
-    }
+    suspend fun setSubReplyThreadedEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SUB_REPLY_THREADED_ENABLED, enabled)
 
     fun getSubReplyLoadedCountEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_SUB_REPLY_LOADED_COUNT_ENABLED] ?: false }
+        context.booleanSetting(KEY_SUB_REPLY_LOADED_COUNT_ENABLED, default = false)
 
-    suspend fun setSubReplyLoadedCountEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SUB_REPLY_LOADED_COUNT_ENABLED] = enabled
-        }
-    }
+    suspend fun setSubReplyLoadedCountEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SUB_REPLY_LOADED_COUNT_ENABLED, enabled)
 
     
     // 空降助手 (SponsorBlock)
@@ -7636,23 +7611,17 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return mode.supportsSystemPip
     }
 
-    fun getVideoAiSummaryEntryEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED] ?: true }
+    fun getVideoAiSummaryEntryEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED, default = true)
 
-    suspend fun setVideoAiSummaryEntryEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED] = enabled
-        }
-    }
+    suspend fun setVideoAiSummaryEntryEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_VIDEO_AI_SUMMARY_ENTRY_ENABLED, enabled)
 
-    fun getVideoDetailBgmVisible(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_VIDEO_DETAIL_BGM_VISIBLE] ?: true }
+    fun getVideoDetailBgmVisible(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_VIDEO_DETAIL_BGM_VISIBLE, default = true)
 
-    suspend fun setVideoDetailBgmVisible(context: Context, visible: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_DETAIL_BGM_VISIBLE] = visible
-        }
-    }
+    suspend fun setVideoDetailBgmVisible(context: Context, visible: Boolean) =
+        context.writeBooleanSetting(KEY_VIDEO_DETAIL_BGM_VISIBLE, visible)
 
     fun getVideoNoteEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_VIDEO_NOTE_ENABLED] ?: true }
@@ -7685,24 +7654,18 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
 
-    fun getVideoInfoDefaultExpanded(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_VIDEO_INFO_DEFAULT_EXPANDED] ?: false }
+    fun getVideoInfoDefaultExpanded(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_VIDEO_INFO_DEFAULT_EXPANDED, default = false)
 
-    suspend fun setVideoInfoDefaultExpanded(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_INFO_DEFAULT_EXPANDED] = enabled
-        }
-    }
+    suspend fun setVideoInfoDefaultExpanded(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_VIDEO_INFO_DEFAULT_EXPANDED, enabled)
 
     /** UP 主视频声明(如"虚构演绎,请勿过度解读")在详情页是否显示,默认开。 */
-    fun getVideoArgueMsgShown(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_VIDEO_ARGUE_MSG_SHOWN] ?: true }
+    fun getVideoArgueMsgShown(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_VIDEO_ARGUE_MSG_SHOWN, default = true)
 
-    suspend fun setVideoArgueMsgShown(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_VIDEO_ARGUE_MSG_SHOWN] = enabled
-        }
-    }
+    suspend fun setVideoArgueMsgShown(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_VIDEO_ARGUE_MSG_SHOWN, enabled)
 
     fun getVideoTagSizePreset(context: Context): Flow<AppTagChipSize> = context.settingsDataStore.data
         .map { preferences ->
