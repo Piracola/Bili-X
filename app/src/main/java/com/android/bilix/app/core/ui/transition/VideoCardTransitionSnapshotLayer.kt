@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
@@ -294,6 +295,52 @@ internal class VideoCardTransitionSnapshotHandle(
     }
 }
 
+/** 同一帧中锐利层和固定半径模糊层共用缩放支点。 */
+internal inline fun DrawScope.drawVideoCardDepthSnapshot(
+    handle: VideoCardTransitionSnapshotHandle,
+    frame: VideoCardTransitionBackgroundFrame,
+    motionTier: MotionTier,
+    sourceBounds: Rect?,
+    layerAlpha: Float,
+    allowGapFill: () -> Boolean,
+) {
+    val radius = if (frame.blurRadiusPx > 0.01f) {
+        resolveVideoCardTransitionMaxBlurRadiusPx(motionTier, density)
+    } else {
+        0f
+    }
+    val pivot = applyVideoCardTransitionSnapshotFrame(
+        contentLayer = handle.contentLayer,
+        snapshotState = handle.state,
+        frame = frame,
+        canvasSize = size,
+        sourceBounds = sourceBounds,
+        layerAlpha = layerAlpha,
+        rasterScale = handle.prepareEffectLayer(this, radius),
+        blurRadiusPxOverride = radius,
+    )
+    if (allowGapFill()) {
+        drawRect(
+            resolveVideoCardTransitionScaleGapFillColor(
+                isLightBackground = frame.useLightScrimTint,
+                scrimAlpha = frame.scrimAlpha,
+            )
+        )
+    }
+    handle.drawSharpSourceAligned(
+        scope = this,
+        contentScale = frame.contentScale,
+        pivot = pivot,
+        alpha = resolveVideoCardSharpSnapshotAlpha(layerAlpha, frame.blurAlpha),
+    )
+    drawLayer(handle.contentLayer)
+    VideoCardTransitionDiagnostics.onSourceLayerDrawn()
+    if (frame.scrimAlpha > 0.001f) {
+        val tint = if (frame.useLightScrimTint) VIDEO_CARD_TRANSITION_LIGHT_SCRIM_TINT else Color.Black
+        drawRect(tint.copy(alpha = frame.scrimAlpha))
+    }
+}
+
 /**
  * 把 [frame] 写到冻结 [contentLayer]（scale / 圆角 / BlurEffect），不负责 draw。
  */
@@ -307,7 +354,7 @@ internal fun applyVideoCardTransitionSnapshotFrame(
     rasterScale: Float = 1f,
     /** 恒定半径混合模式：半径不随进度变化，模糊强度经 [layerAlpha] 合成。 */
     blurRadiusPxOverride: Float? = null,
-) {
+): Offset {
     // 固定半径由透明度控制模糊强度；可变半径路径直接使用整层覆盖率。
     contentLayer.alpha = if (blurRadiusPxOverride != null) layerAlpha * frame.blurAlpha else layerAlpha
     val pivot = resolveVideoCardTransitionBackgroundScalePivotOffset(
@@ -341,6 +388,7 @@ internal fun applyVideoCardTransitionSnapshotFrame(
         contentLayer.renderEffect = snapshotState.blurEffect(blurRadiusPx)
         VideoCardTransitionDiagnostics.onBlurEffectUpdated()
     }
+    return pivot
 }
 
 /** 主线程登记存活的转场快照句柄，供退后台与内存裁剪主动归还整屏离屏层。 */

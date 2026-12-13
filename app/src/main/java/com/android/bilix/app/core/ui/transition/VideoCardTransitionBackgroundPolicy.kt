@@ -266,7 +266,7 @@ internal fun resolveVideoCardTransitionContentScale(
 }
 
 /**
- * 背景作为整页远平面围绕屏幕中心退后，点击不同卡片时不改变后退方向。
+ * 背景缩放以视口顶部中心为支点，点击不同卡片时不改变后退方向。
  * 飞卡自己的 bounds morph 仍从被点击卡片出发；这里只控制背后的列表与 chrome。
  */
 @Suppress("UNUSED_PARAMETER")
@@ -1265,55 +1265,17 @@ internal fun Modifier.videoCardTransitionBackgroundEffect(
             }
         }
 
-        // 恒定半径 + 合成混合，与 Host 层同语义：模糊只光栅化一次，
-        // 锐利原层垫底按混合强度叠合，不依赖 live 内容垫底。
-        val fixedBlurRadiusPx = if (frame.blurRadiusPx > 0.01f) {
-            resolveVideoCardTransitionMaxBlurRadiusPx(activeMotionTier, density)
-        } else {
-            0f
-        }
-        val blendPivot = resolveVideoCardTransitionBackgroundScalePivotOffset(
-            sourceBounds = sourceBoundsProvider(),
-            canvasSize = size,
-        )
-        applyVideoCardTransitionSnapshotFrame(
-            contentLayer = contentLayer,
-            snapshotState = snapshotState,
+        drawVideoCardDepthSnapshot(
+            handle = effectiveSnapshotHandle,
             frame = frame,
-            canvasSize = size,
+            motionTier = activeMotionTier,
             sourceBounds = sourceBoundsProvider(),
             layerAlpha = frozenLayerAlpha,
-            rasterScale = effectiveSnapshotHandle.prepareEffectLayer(this, fixedBlurRadiusPx),
-            blurRadiusPxOverride = fixedBlurRadiusPx,
-        )
-        if (!liveHandoffActive && shouldDrawVideoCardTransitionScaleGapFill(
+        ) {
+            !liveHandoffActive && shouldDrawVideoCardTransitionScaleGapFill(
                 frame.contentScale,
                 wallpaperBackdropVisibleProvider(),
             )
-        ) {
-            drawRect(
-                resolveVideoCardTransitionScaleGapFillColor(
-                    isLightBackground = frame.useLightScrimTint,
-                    scrimAlpha = frame.scrimAlpha,
-                )
-            )
-        }
-        effectiveSnapshotHandle.drawSharpSourceAligned(
-            scope = this,
-            contentScale = frame.contentScale,
-            pivot = blendPivot,
-            alpha = resolveVideoCardSharpSnapshotAlpha(frozenLayerAlpha, frame.blurAlpha),
-        )
-        drawLayer(contentLayer)
-        VideoCardTransitionDiagnostics.onSourceLayerDrawn()
-
-        if (frame.scrimAlpha > 0.001f) {
-            val scrimColor = if (frame.useLightScrimTint) {
-                VIDEO_CARD_TRANSITION_LIGHT_SCRIM_TINT
-            } else {
-                Color.Black
-            }
-            drawRect(scrimColor.copy(alpha = frame.scrimAlpha))
         }
     }.then(if (isolateLiveContent) Modifier.graphicsLayer() else Modifier)
 }

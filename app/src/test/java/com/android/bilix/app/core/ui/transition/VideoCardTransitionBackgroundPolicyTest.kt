@@ -503,11 +503,11 @@ class VideoCardTransitionBackgroundPolicyTest {
             sourceBounds = androidx.compose.ui.geometry.Rect(100f, 400f, 500f, 900f),
             canvasWidth = 1000f,
             canvasHeight = 2000f,
-            overlayWidth = 1000f,
+            overlayWidth = 500f,
             overlayHeight = 200f,
         )
-        assertEquals(0.5f, overlayPivot.x, 0.0001f)
-        assertEquals(5f, overlayPivot.y, 0.0001f)
+        assertEquals(1f, overlayPivot.x, 0.0001f)
+        assertEquals(0f, overlayPivot.y, 0.0001f)
     }
 
     @Test
@@ -862,14 +862,14 @@ class VideoCardTransitionBackgroundPolicyTest {
     }
 
     @Test
-    fun backgroundScalePivotsAroundTheScreenCenter() {
+    fun backgroundScalePivotsAroundTheTopCenter() {
         val pivot = resolveVideoCardTransitionBackgroundScalePivot(
             sourceBounds = Rect(100f, 200f, 300f, 400f),
             canvasWidth = 1000f,
             canvasHeight = 2000f,
         )
         assertEquals(0.5f, pivot.x, 0.0001f)
-        assertEquals(0.5f, pivot.y, 0.0001f)
+        assertEquals(0f, pivot.y, 0.0001f)
         assertEquals(
             pivot,
             resolveVideoCardTransitionBackgroundScalePivot(
@@ -879,7 +879,7 @@ class VideoCardTransitionBackgroundPolicyTest {
             ),
         )
         assertEquals(
-            Offset(500f, 1000f),
+            Offset(500f, 0f),
             resolveVideoCardTransitionBackgroundScalePivotOffset(
                 sourceBounds = Rect(100f, 200f, 300f, 400f),
                 canvasSize = Size(1000f, 2000f),
@@ -888,9 +888,9 @@ class VideoCardTransitionBackgroundPolicyTest {
     }
 
     @Test
-    fun backgroundScaleFallsBackToScreenCenterWithoutCardBounds() {
+    fun backgroundScaleKeepsTopCenterWithoutCardBounds() {
         assertEquals(
-            Offset(0.5f, 0.5f),
+            Offset(0.5f, 0f),
             resolveVideoCardTransitionBackgroundScalePivot(
                 sourceBounds = null,
                 canvasWidth = 1080f,
@@ -898,7 +898,7 @@ class VideoCardTransitionBackgroundPolicyTest {
             ),
         )
         assertEquals(
-            Offset(0.5f, 0.5f),
+            Offset(0.5f, 0f),
             resolveVideoCardTransitionBackgroundScalePivot(
                 sourceBounds = Rect(10f, 10f, 10.5f, 10.5f),
                 canvasWidth = 1080f,
@@ -906,7 +906,7 @@ class VideoCardTransitionBackgroundPolicyTest {
             ),
         )
         assertEquals(
-            Offset(540f, 1200f),
+            Offset(540f, 0f),
             resolveVideoCardTransitionBackgroundScalePivotOffset(
                 sourceBounds = null,
                 canvasSize = Size(1080f, 2400f),
