@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
@@ -50,6 +51,28 @@ class PopupMorphFrameTest {
         assertEquals(glassPopupSurfaceBounds(next, movedAnchor, 3f), settled)
         assertNotSame(moving, settled)
         assertEquals(glassPopupSurfaceBounds(next, movedAnchor, 2f), state.surfaceBounds(2f))
+    }
+
+    @Test
+    fun retargetingDuringResizeUsesCurrentVisualAndIgnoresObsoleteProgress() {
+        val state = state()
+        state.advanceTo(state.openDuration)
+        val firstTarget = Rect(160f, 400f, 500f, 920f)
+        state.updateCardBounds(firstTarget, animateSettled = true)
+        val oldGeneration = state.settledGeneration
+        state.updateSettledProgress(0.5f, oldGeneration)
+        val halfway = Rect(110f, 360f, 430f, 830f)
+        assertEquals(halfway, state.settledRenderedRect())
+
+        val next = Rect(40f, 350f, 400f, 745f)
+        state.updateCardBounds(next, animateSettled = true)
+        assertEquals(halfway, state.settledRenderedRect())
+        val bounds = state.surfaceBounds(2f)
+        assertEquals(glassPopupSurfaceBounds(popupUnionBounds(next, halfway), anchor, 2f), bounds)
+        assertFalse(state.updateSettledProgress(1f, oldGeneration))
+        assertSame(bounds, state.surfaceBounds(2f))
+        state.updateSettledProgress(1f, state.settledGeneration)
+        assertEquals(glassPopupSurfaceBounds(next, anchor, 2f), state.surfaceBounds(2f))
     }
 
     @Test

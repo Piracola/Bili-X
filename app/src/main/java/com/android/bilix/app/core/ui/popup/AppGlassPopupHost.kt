@@ -204,11 +204,8 @@ internal class PopupMorphState {
     var anchor by mutableStateOf(Rect.Zero)
     var card by mutableStateOf(Rect.Zero)
     var safeBounds by mutableStateOf(Rect.Zero)
-    var settledFromRect: Rect? = null
-        private set
-    var settledTargetRect: Rect? = null
-        private set
-    private var hasSettledBounds by mutableStateOf(false)
+    // card 始终是最近一次测量的目标。中途重定向只需保存当下的可见起点。
+    private var settledFromRect by mutableStateOf<Rect?>(null)
     var settledProgress by mutableFloatStateOf(1f)
         private set
     var settledGeneration by mutableIntStateOf(0)
@@ -227,8 +224,6 @@ internal class PopupMorphState {
         if (popupRectApproximatelyEquals(previous, next)) return
         val currentVisual = settledRenderedRect() ?: previous
         settledFromRect = currentVisual
-        settledTargetRect = next
-        hasSettledBounds = true
         settledProgress = 0f
         card = next
         settledGeneration++
@@ -237,26 +232,18 @@ internal class PopupMorphState {
     fun updateSettledProgress(progress: Float, expectedGeneration: Int): Boolean {
         if (expectedGeneration != settledGeneration || !opening) return false
         settledProgress = progress.coerceIn(0f, 1f)
-        if (settledProgress >= 1f) {
-            settledFromRect = null
-            settledTargetRect = null
-            hasSettledBounds = false
-        }
+        if (settledProgress >= 1f) settledFromRect = null
         return true
     }
 
     fun completeSettledMorph() {
         settledProgress = 1f
         settledFromRect = null
-        settledTargetRect = null
-        hasSettledBounds = false
     }
 
     fun settledRenderedRect(): Rect? {
         val from = settledFromRect ?: return null
-        val target = settledTargetRect ?: return null
-        if (settledProgress >= 1f) return target
-        return lerpPopupRect(from, target, settledProgress)
+        return lerpPopupRect(from, card, settledProgress)
     }
 
     private class FrameCache(
@@ -272,8 +259,6 @@ internal class PopupMorphState {
         val card: Rect,
         val anchor: Rect,
         val settledFrom: Rect?,
-        val settledTarget: Rect?,
-        val hasSettledBounds: Boolean,
         val density: Float,
         val result: Rect,
     )
@@ -285,30 +270,16 @@ internal class PopupMorphState {
         val currentCard = card
         val currentAnchor = anchor
         val settledFrom = settledFromRect
-        val settledTarget = settledTargetRect
-        val currentHasSettledBounds = hasSettledBounds
         surfaceBoundsCache?.let { cached ->
             if (cached.card == currentCard && cached.anchor == currentAnchor &&
-                cached.settledFrom == settledFrom && cached.settledTarget == settledTarget &&
-                cached.hasSettledBounds == currentHasSettledBounds && cached.density == density
+                cached.settledFrom == settledFrom && cached.density == density
             ) return cached.result
         }
-        val envelope = if (
-            currentCard.isEmpty || !currentHasSettledBounds || settledFrom == null || settledTarget == null
-        ) {
-            currentCard
-        } else popupUnionBounds(currentCard, popupUnionBounds(settledFrom, settledTarget))
-        return glassPopupSurfaceBounds(envelope, currentAnchor, density).also { bounds ->
-            surfaceBoundsCache = SurfaceBoundsCache(
-                card = currentCard,
-                anchor = currentAnchor,
-                settledFrom = settledFrom,
-                settledTarget = settledTarget,
-                hasSettledBounds = currentHasSettledBounds,
-                density = density,
-                result = bounds,
-            )
-        }
+        val envelope = if (settledFrom == null || currentCard.isEmpty) currentCard
+            else popupUnionBounds(currentCard, settledFrom)
+        val bounds = glassPopupSurfaceBounds(envelope, currentAnchor, density)
+        surfaceBoundsCache = SurfaceBoundsCache(currentCard, currentAnchor, settledFrom, density, bounds)
+        return bounds
     }
 
     /** 各绘制层共享当前结果；依赖仍在读取阶段观察，不从 draw 回写组合状态。 */
@@ -502,23 +473,15 @@ private fun AppGlassPopupContentHost(
         }
     }
     val request = controller.request
-    val source = key(controller, controller.morph.presentation) {
+    // 每次展示都需要新的录制源。没有菜单时不持有页面图层或等待首帧的协程。
+    val source = if (request != null) key(controller, controller.morph.presentation) {
         rememberChromeBackdropSource(backdropBackground = backdropBackground)
-    }
-    // 播放器背景只覆盖媒体视口；先铺完整页面，再叠加排除控件的视频层，
-    // 让越过播放器边界的菜单继续采样详情、列表及窄窗口中的实际内容。
-    val playerBackdrop = request?.menu?.backdrop
-    val menuBackdrop = if (playerBackdrop != null) {
-        com.android.bilix.app.feature.home.components.liquid.rememberCombinedBackdrop(
-            source.backdrop,
-            playerBackdrop,
-        )
-    } else source.backdrop
+    } else null
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (request != null) source.modifier else Modifier)
+                .then(source?.modifier ?: Modifier)
                 .focusRequester(backgroundFocus)
                 .focusRestorer()
                 .focusGroup()
@@ -533,10 +496,17 @@ private fun AppGlassPopupContentHost(
                 content()
             }
         }
-        if (request != null) {
+        if (request != null && source != null) {
             // 即使关闭与再次打开合并在同一帧，也重新测量完整的新展示。
             // 同一展示中反向只更新动画 session，不丢失当前轮廓及滚动位置。
             key(controller, controller.morph.presentation) {
+                // 播放器背景只覆盖视频视口，越界部分仍需从完整页面采样。
+                val playerBackdrop = request.menu?.backdrop
+                val menuBackdrop = if (playerBackdrop != null) {
+                    com.android.bilix.app.feature.home.components.liquid.rememberCombinedBackdrop(
+                        source.backdrop, playerBackdrop,
+                    )
+                } else source.backdrop
                 AppGlassChoicePopupOverlay(
                     request = request,
                     tuning = tuning,
@@ -1147,7 +1117,9 @@ private fun PopupMorphState.frameAt(time: Float, radius: Float, density: Float):
         else -> AppGlassPopupMotion.closing(time, closeStartSeconds, card, anchor, radius,
             hasSourceControl, density, close, returnToControl = hasSourceControl)
     }
-    val valid = base.copy(radius = base.radius.coerceIn(0f, maxOf(0f, base.rect.minDimension / 2f)))
+    val radiusLimit = maxOf(0f, base.rect.minDimension / 2f)
+    val valid = if (base.radius >= 0f && base.radius <= radiusLimit) base
+        else base.copy(radius = base.radius.coerceIn(0f, radiusLimit))
     val frame = if (opening) fitPopupElasticFrame(
         elastic.frame(valid, density, popupDragBlend(time, openDuration)), safeBounds,
     ) else valid
