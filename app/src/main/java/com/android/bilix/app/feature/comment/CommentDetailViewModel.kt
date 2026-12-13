@@ -33,6 +33,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -41,6 +42,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class CommentDetailFraudResult(
     val rpid: Long,
@@ -116,7 +119,7 @@ class CommentDetailViewModel : ViewModel() {
     private var currentTargetReplyId: Long = 0L
     private var subReplyLoadJob: Job? = null
     private var threadSession = 0L
-    private val pendingReactions = mutableSetOf<Pair<Long, Long>>()
+    private val reactionLocks = mutableMapOf<Long, Mutex>()
     private var pagingSession: ForwardPagingSession<SubReplyPageRequest, SubReplyPageChunk>? = null
     private var dialogPagingSession: CommentPagingSession? = null
     private var dialogLoadJob: Job? = null
@@ -144,6 +147,7 @@ class CommentDetailViewModel : ViewModel() {
 
     fun close() {
         threadSession++
+        reactionLocks.clear()
         subReplyLoadJob?.cancel()
         dialogLoadJob?.cancel()
         pagingSession = null
@@ -605,8 +609,18 @@ class CommentDetailViewModel : ViewModel() {
     private fun reactToComment(rpid: Long, positive: Boolean) {
         val session = threadSession
         val account = currentAccount
-        val operation = session to rpid
-        if (account != accountIdentity.value || !pendingReactions.add(operation)) return
+        if (account != accountIdentity.value) return
+        val lock = reactionLocks.getOrPut(rpid) { Mutex() }
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            lock.withLock {
+                if (session != threadSession || accountIdentity.value != account) return@withLock
+                sendReaction(rpid, positive, session)
+            }
+        }
+    }
+
+    private suspend fun sendReaction(rpid: Long, positive: Boolean, session: Long) {
+        val account = currentAccount
         val oid = currentOid
         val type = currentType
         val selected = if (positive) _likedComments else _hatedComments
@@ -619,21 +633,15 @@ class CommentDetailViewModel : ViewModel() {
             opposite.update { if (other) it.toPersistentSet().add(rpid) else it.toPersistentSet().remove(rpid) }
         }
         apply(enable, false)
-        viewModelScope.launch {
-            try {
-                val result = if (positive) {
-                    CommentRepository.likeCommentForSubject(oid, type, rpid, enable)
-                } else {
-                    CommentRepository.hateCommentForSubject(oid, type, rpid, enable)
-                }
-                result.onFailure { error ->
-                    if (error is kotlinx.coroutines.CancellationException) throw error
-                    if (threadSession == session && accountIdentity.value == account) {
-                        apply(!enable, restoreOpposite)
-                    }
-                }
-            } finally {
-                pendingReactions.remove(operation)
+        val result = if (positive) {
+            CommentRepository.likeCommentForSubject(oid, type, rpid, enable)
+        } else {
+            CommentRepository.hateCommentForSubject(oid, type, rpid, enable)
+        }
+        result.onFailure { error ->
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            if (threadSession == session && accountIdentity.value == account) {
+                apply(!enable, restoreOpposite)
             }
         }
     }

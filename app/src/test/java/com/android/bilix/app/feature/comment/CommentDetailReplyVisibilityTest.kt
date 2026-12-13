@@ -83,6 +83,25 @@ class CommentDetailReplyVisibilityTest {
     }
 
     @Test
+    fun `a second click on the same reply waits for the first and cancels its like`() = runTest(dispatcher) {
+        val firstCall = CompletableDeferred<Result<Unit>>()
+        val requests = mutableListOf<Boolean>()
+        coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } coAnswers {
+            val enable = arg<Boolean>(3)
+            requests.add(enable)
+            if (enable) firstCall.await() else Result.success(Unit)
+        }
+        model.likeComment(first.rpid)
+        model.likeComment(first.rpid)
+        runCurrent()
+        assertEquals(listOf(true), requests)
+        firstCall.complete(Result.success(Unit))
+        runCurrent()
+        assertEquals(listOf(true, false), requests)
+        assertTrue(model.likedComments.value.isEmpty())
+    }
+
+    @Test
     fun `failed dislike restores previous like without reverting another reply`() = runTest(dispatcher) {
         coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } returns Result.success(Unit)
         coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } returns
