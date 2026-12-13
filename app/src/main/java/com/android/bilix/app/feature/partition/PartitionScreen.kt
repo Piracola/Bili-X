@@ -782,7 +782,6 @@ private fun CompactPartitionSelector(
             val glassHandled = AppGlassMenu(
                 expanded = expanded,
                 onDismissRequest = dismiss,
-                minWidth = 152.dp,
                 maxWidth = 184.dp,
                 maxHeight = 320.dp,
                 fitWholeItems = true,

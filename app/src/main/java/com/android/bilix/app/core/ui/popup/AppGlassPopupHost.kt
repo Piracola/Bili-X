@@ -149,12 +149,6 @@ internal val PopupAnchorOverlap = 8.dp
 /** 玻璃弹窗的基础背景模糊，供同类浮层共用。 */
 internal val AppGlassPopupBackdropBlur = 12.dp
 
-/**
- * 锚定弹窗的默认最大宽度：与原生菜单一致按窗口宽度自适应，
- * 内容多宽就多宽，仅在超出窗口时钳制；调用方显式传入 maxWidth 时优先。
- */
-private val PopupMinWidth = 160.dp
-
 /** 居中弹窗的最大宽度（与 AppSingleChoiceDialog 的 420dp 策略一致）。 */
 private val CenteredPopupMaxWidth = 420.dp
 
@@ -955,7 +949,7 @@ private fun AppGlassChoicePopupOverlay(
         val margins = PopupPlacementMargins(
             screenMarginPx = with(density) { PopupScreenMargin.roundToPx() },
             anchorOverlapPx = with(density) { PopupAnchorOverlap.roundToPx() },
-            anchorMinWidthPx = with(density) { (request.menu?.minWidth ?: PopupMinWidth).roundToPx() },
+            anchorMinWidthPx = with(density) { request.anchorMinWidth.roundToPx() },
             anchorMaxWidthPx = request.menu?.maxWidth?.let { with(density) { it.roundToPx() } },
             centeredMaxWidthPx = with(density) { (request.menu?.maxWidth ?: CenteredPopupMaxWidth).roundToPx() },
         )

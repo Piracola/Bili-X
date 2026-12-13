@@ -26,7 +26,7 @@ fun ChapterListPanel(
     }
     PlayerMiuixListPopup(
         title = "视频章节", onDismissRequest = onDismiss,
-        placement = PlayerListPopupPlacement.START, maxHeight = 240.dp, minWidth = 280.dp,
+        placement = PlayerListPopupPlacement.START, maxHeight = 240.dp,
     ) {
         viewPoints.forEachIndexed { index, point ->
             val selected = index == currentIndex

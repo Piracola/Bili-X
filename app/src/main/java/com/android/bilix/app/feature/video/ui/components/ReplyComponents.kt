@@ -3675,7 +3675,7 @@ internal fun ReplyActionSheet(
     }
     if (com.android.bilix.app.core.ui.components.AppGlassMenu(
             expanded = true, onDismissRequest = onDismiss, title = "评论操作",
-            source = source, carriedPress = carriedPress, anchorBounds = anchorBounds, minWidth = 220.dp, maxWidth = 320.dp,
+            source = source, carriedPress = carriedPress, anchorBounds = anchorBounds, maxWidth = 320.dp,
         ) { Column { actionItems() } }) return
     AppModalBottomSheet(onDismissRequest = onDismiss, useWindowPredictiveBack = true) {
         Column(
