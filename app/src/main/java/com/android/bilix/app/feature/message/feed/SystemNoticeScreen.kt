@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
@@ -147,15 +148,7 @@ class SystemNoticeViewModel : ViewModel() {
     }
 
     fun remove(id: Int) {
-        var started = false
-        _uiState.update { current ->
-            if (current.operationBusy) current
-            else {
-                started = true
-                current.copy(operationBusy = true)
-            }
-        }
-        if (!started) return
+        if (_uiState.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
         accountRequests.launch {
             try {
                 MessageManagementRepository.deleteSystemNotice(id.toLong()).fold(

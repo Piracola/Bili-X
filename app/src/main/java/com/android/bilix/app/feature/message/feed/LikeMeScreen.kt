@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
@@ -190,15 +191,7 @@ class LikeMeViewModel : ViewModel() {
     }
 
     fun remove(id: Long, latest: Boolean) {
-        var started = false
-        _uiState.update { current ->
-            if (current.operationBusy) current
-            else {
-                started = true
-                current.copy(operationBusy = true)
-            }
-        }
-        if (!started) return
+        if (_uiState.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
         accountRequests.launch {
             try {
                 MessageRepository.deleteFeedItem(type = 0, id = id).onSuccess {
@@ -219,15 +212,7 @@ class LikeMeViewModel : ViewModel() {
     }
 
     fun toggleNotice(item: MessageFeedLikeItem) {
-        var started = false
-        _uiState.update { current ->
-            if (current.operationBusy) current
-            else {
-                started = true
-                current.copy(operationBusy = true)
-            }
-        }
-        if (!started) return
+        if (_uiState.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
         accountRequests.launch {
             try {
                 val enableNotifications = item.noticeState == 1
@@ -435,7 +420,7 @@ fun LikeMeScreen(
 
                     if (uiState.hasMore || uiState.isLoadingMore) {
                         item(key = "like_me_load_more") {
-                            LaunchedEffect(uiState.cursor, uiState.loadMoreError) {
+                            LaunchedEffect(uiState.cursor, uiState.cursorTime, uiState.loadMoreError) {
                                 if (uiState.loadMoreError == null) viewModel.loadMore()
                             }
                             uiState.loadMoreError?.let { AppText(it) }
