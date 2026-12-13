@@ -990,33 +990,7 @@ fun AnimationSettingsContent(
 
             //  提示
             item {
-                Box(modifier = Modifier.entrance()) {
-                    AppSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        shape = AppShapes.container(ContainerLevel.Card),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AppIcon(
-                                rememberSettingsVector(R.drawable.ph_lightbulb_24, R.drawable.ms_lightbulb_24),
-                                contentDescription = null,
-                                tint = warningTint,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            AppText(
-                                text = stringResource(R.string.animation_performance_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppContentColors.secondaryText()
-                            )
-                        }
-                    }
-                }
+                AnimationPerformanceHint(warningTint)
             }
 
             item { Spacer(modifier = Modifier.height(32.dp)) }
@@ -1027,5 +1001,36 @@ fun AnimationSettingsContent(
         FoldableUnfoldDiagnosticsSheet(
             onDismiss = { showFoldableDiagnosticsSheet = false },
         )
+    }
+}
+
+@Composable
+private fun AnimationPerformanceHint(warningTint: Color) {
+    Box(modifier = Modifier.entrance()) {
+        AppSurface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = AppShapes.container(ContainerLevel.Card),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppIcon(
+                    rememberSettingsVector(R.drawable.ph_lightbulb_24, R.drawable.ms_lightbulb_24),
+                    contentDescription = null,
+                    tint = warningTint,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                AppText(
+                    text = stringResource(R.string.animation_performance_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppContentColors.secondaryText()
+                )
+            }
+        }
     }
 }
