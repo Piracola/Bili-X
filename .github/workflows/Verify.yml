@@ -10,6 +10,10 @@ on:
       - main
   workflow_dispatch:
     inputs:
+      bpx_sources:
+        description: '可选，待静态校验的公开 BPX 源码字符串数组（JSON）'
+        type: string
+        default: ''
       unit_tests:
         description: '顺带跑一遍单测（基线本身有大量失败用例，仅作参考）'
         type: boolean
@@ -25,6 +29,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  contracts:
+    uses: ./.github/workflows/Context.yml
+    with:
+      bpx_sources: ${{ inputs.bpx_sources || '' }}
+
   compile:
     name: Compile app module
     runs-on: ubuntu-latest
