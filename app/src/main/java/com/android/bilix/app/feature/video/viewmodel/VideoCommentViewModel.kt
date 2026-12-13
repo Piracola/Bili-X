@@ -4,10 +4,9 @@ import com.android.bilix.app.data.repository.resolveCommentPageResolution
 import com.android.bilix.app.core.filter.ContentFilterDispatcher
 import com.android.bilix.app.core.filter.contentFiltered
 
-import android.content.Context
 import android.net.Uri
 import com.android.bilix.app.feature.comment.CommentDetailFraudResult
-import android.provider.OpenableColumns
+import com.android.bilix.app.feature.comment.uploadCommentPicture
 import androidx.paging.LoadState
 import androidx.paging.PagingConfig
 import com.android.bilix.app.core.paging.ForwardPagingSession
@@ -1406,35 +1405,12 @@ class VideoCommentViewModel : ViewModel() {
         return withContext(Dispatchers.IO) {
             runCatching {
                 imageUris.take(9).mapIndexed { index, uri ->
-                    val fileName = queryDisplayName(context, uri)
-                        ?: "comment_${System.currentTimeMillis()}_${index + 1}.jpg"
-                    // 流式上传:空/15MB 校验在 CommentRepository 内完成,不再整文件读入内存。
-                    CommentRepository.uploadCommentImage(
-                        fileName = fileName,
-                        mimeType = context.contentResolver.getType(uri) ?: "image/jpeg",
-                        resolver = context.contentResolver,
-                        uri = uri
-                    ).getOrElse { throw it }
+                    context.contentResolver.uploadCommentPicture(uri, index)
                 }
             }.onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
             }
         }
-    }
-
-    private fun queryDisplayName(context: Context, uri: Uri): String? {
-        return runCatching {
-            context.contentResolver.query(
-                uri,
-                arrayOf(OpenableColumns.DISPLAY_NAME),
-                null,
-                null,
-                null
-            )?.use { cursor ->
-                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
-            }
-        }.getOrNull()
     }
     
     fun beginCommentDraft() {

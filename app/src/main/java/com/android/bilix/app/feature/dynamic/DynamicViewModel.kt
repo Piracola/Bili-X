@@ -13,7 +13,7 @@ import com.android.bilix.app.feature.video.viewmodel.ReplyListProjection
 import android.app.Application
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
+import com.android.bilix.app.feature.comment.uploadCommentPicture
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.CombinedLoadStates
@@ -2505,19 +2505,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         if (imageUris.isEmpty()) emptyList() else withContext(Dispatchers.IO) {
             require(imageUris.size <= 9) { "最多选择 9 张图片" }
             imageUris.mapIndexed { index, uri ->
-                val fileName = appContext.contentResolver.query(
-                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-                )?.use { cursor ->
-                    val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
-                } ?: "comment_${System.currentTimeMillis()}_${index + 1}.jpg"
-                // 流式上传:空/15MB 校验在 CommentRepository 内完成,不再整文件读入内存。
-                CommentRepository.uploadCommentImage(
-                    fileName = fileName,
-                    mimeType = appContext.contentResolver.getType(uri) ?: "image/jpeg",
-                    resolver = appContext.contentResolver,
-                    uri = uri,
-                ).getOrElse { throw it }
+                appContext.contentResolver.uploadCommentPicture(uri, index, requireNameQuery = true)
             }
         }
 

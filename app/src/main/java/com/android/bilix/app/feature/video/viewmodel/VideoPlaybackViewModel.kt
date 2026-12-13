@@ -12,7 +12,7 @@ import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.provider.OpenableColumns
+import com.android.bilix.app.feature.comment.uploadCommentPicture
 import android.annotation.SuppressLint
 import com.android.bilix.app.feature.download.observeDownloadStreamResolution
 
@@ -6454,32 +6454,12 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         return withContext(Dispatchers.IO) {
             runCatching {
                 selectedUris.mapIndexed { index, uri ->
-                    val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-                    val fileName = queryDisplayName(context, uri)
-                        ?: "comment_${System.currentTimeMillis()}_${index + 1}.jpg"
-
-                    // 流式上传:空/15MB 校验在 CommentRepository 内完成,不再整文件读入内存。
-                    val uploadResult = com.android.bilix.app.data.repository.CommentRepository
-                        .uploadCommentImage(
-                            fileName = fileName,
-                            mimeType = mimeType,
-                            resolver = context.contentResolver,
-                            uri = uri
-                        )
-                    uploadResult.getOrElse { throw it }
+                    val resolver = context.contentResolver
+                    val mimeType = resolver.getType(uri) ?: "image/jpeg"
+                    resolver.uploadCommentPicture(uri, index, mimeType = mimeType)
                 }
             }
         }
-    }
-
-    private fun queryDisplayName(context: android.content.Context, uri: Uri): String? {
-        return runCatching {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { cursor ->
-                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
-                }
-        }.getOrNull()
     }
     
     data class CommentSentEvent(
