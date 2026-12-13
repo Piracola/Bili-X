@@ -568,22 +568,7 @@ internal fun RelatedVideoGridRow(
                                 leadingIcon = { AppIcon(Icons.AutoMirrored.Outlined.PlaylistPlay, null) },
                                 onClick = {
                                     menuVideo = null
-                                    val added = com.android.bilix.app.feature.video.player.PlaylistManager.enqueuePlayNext(
-                                        com.android.bilix.app.feature.video.player.PlaylistItem(
-                                            bvid = video.bvid,
-                                            cid = video.cid,
-                                            title = video.title,
-                                            cover = video.pic,
-                                            owner = video.owner.name,
-                                            ownerFace = video.owner.face,
-                                            duration = video.duration.toLong(),
-                                        )
-                                    )
-                                    Toast.makeText(
-                                        context,
-                                        if (added) "已设为下一集播放" else "当前正在播放该视频",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
+                                    context.enqueueVideo(video.toQueueItem(), playNext = true)
                                 }
                             )
                             AppDropdownMenuItem(
@@ -591,22 +576,7 @@ internal fun RelatedVideoGridRow(
                                 leadingIcon = { AppIcon(Icons.Outlined.QueueMusic, null) },
                                 onClick = {
                                     menuVideo = null
-                                    val added = com.android.bilix.app.feature.video.player.PlaylistManager.enqueueToEnd(
-                                        com.android.bilix.app.feature.video.player.PlaylistItem(
-                                            bvid = video.bvid,
-                                            cid = video.cid,
-                                            title = video.title,
-                                            cover = video.pic,
-                                            owner = video.owner.name,
-                                            ownerFace = video.owner.face,
-                                            duration = video.duration.toLong(),
-                                        )
-                                    )
-                                    Toast.makeText(
-                                        context,
-                                        if (added) "已加入待播队列" else "已在待播队列中",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
+                                    context.enqueueVideo(video.toQueueItem(), playNext = false)
                                 }
                             )
                         }

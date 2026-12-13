@@ -102,6 +102,8 @@ import com.android.bilix.app.core.ui.transition.VideoCardSourceCoverPresentation
 import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
 import com.android.bilix.app.data.model.resolveVideoCardStatsTexts
 import com.android.bilix.app.data.model.response.VideoItem
+import com.android.bilix.app.feature.video.ui.components.enqueueVideo
+import com.android.bilix.app.feature.video.ui.components.toQueueItem
 import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
 import com.android.bilix.app.data.repository.VideoRepository
 import com.android.bilix.app.core.theme.BiliPink
@@ -2554,22 +2556,7 @@ internal fun ElegantVideoCard(
                                 text = { AppText("下一集播放", color = AppContentColors.primaryText()) },
                                 onClick = {
                                     menu.expanded = false
-                                    val added = com.android.bilix.app.feature.video.player.PlaylistManager.enqueuePlayNext(
-                                        com.android.bilix.app.feature.video.player.PlaylistItem(
-                                            bvid = video.bvid,
-                                            cid = video.cid,
-                                            title = video.title,
-                                            cover = video.pic,
-                                            owner = video.owner.name,
-                                            ownerFace = video.owner.face,
-                                            duration = video.duration.toLong(),
-                                        )
-                                    )
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        if (added) "已设为下一集播放" else "当前正在播放该视频",
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
+                                    context.enqueueVideo(video.toQueueItem(), playNext = true)
                                 }
                             )
                             AppDropdownMenuItem(
@@ -2584,22 +2571,7 @@ internal fun ElegantVideoCard(
                                 text = { AppText("加入待播队列", color = AppContentColors.primaryText()) },
                                 onClick = {
                                     menu.expanded = false
-                                    val added = com.android.bilix.app.feature.video.player.PlaylistManager.enqueueToEnd(
-                                        com.android.bilix.app.feature.video.player.PlaylistItem(
-                                            bvid = video.bvid,
-                                            cid = video.cid,
-                                            title = video.title,
-                                            cover = video.pic,
-                                            owner = video.owner.name,
-                                            ownerFace = video.owner.face,
-                                            duration = video.duration.toLong(),
-                                        )
-                                    )
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        if (added) "已加入待播队列" else "已在待播队列中",
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
+                                    context.enqueueVideo(video.toQueueItem(), playNext = false)
                                 }
                             )
                             if (video.supportsBatchVideoDownload()) {
