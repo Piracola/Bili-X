@@ -77,3 +77,23 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Check danmaku ordering and comment image limits
+        if: github.event_name == 'workflow_dispatch' && inputs.unit_tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          ./gradlew :danmaku-engine:testDebugUnitTest --tests '*DrawOrderPolicyTest' \
+            :core-data:testDebugUnitTest --tests '*CommentRepositoryImagePayloadTest' \
+            --max-workers=4 --continue --stacktrace
+
+      - name: Upload rendering and data test reports
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.unit_tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-test-reports
+          path: |
+            danmaku-engine/build/reports/tests/testDebugUnitTest
+            core-data/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore
