@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { withBase } from 'vitepress'
 import QRCode from 'qrcode'
 import {
   SLOT_META,
@@ -118,13 +119,6 @@ function downloadBpxFile() {
   URL.revokeObjectURL(url)
 }
 
-const submitIssueUrl = computed(() => {
-  const m = validation.value.manifest
-  const base = 'https://github.com/Piracola/Bili-X/issues/new?template=submit-extension.yml'
-  if (!m) return base
-  const title = encodeURIComponent(`[BPX 投稿] ${m.name} (${m.id})`)
-  return `${base}&title=${title}`
-})
 </script>
 
 <template>
@@ -206,12 +200,12 @@ const submitIssueUrl = computed(() => {
           </button>
           <a
             v-if="errorCount === 0 && validation.manifest"
-            :href="submitIssueUrl"
+            :href="withBase('/community/submit')"
             target="_blank"
             rel="noreferrer"
             class="bpx-action-btn primary"
           >
-            零 Git 填表投稿至官方源 →
+            查看投稿说明 →
           </a>
         </div>
       </section>

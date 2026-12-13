@@ -56,7 +56,7 @@ export default defineConfig({
       { text: '在线校验扫码台', link: '/playground' },
       { text: '六大明星食谱', link: '/cookbook/' },
       { text: '场景指南', link: '/guides/quickstart' },
-      { text: '零门槛投稿', link: '/community/submit' },
+      { text: '投稿和分发', link: '/community/submit' },
       {
         text: '契约与 AI 资产',
         items: [
@@ -84,7 +84,7 @@ export default defineConfig({
         {
           text: '从零到真机',
           items: [
-            { text: '3 分钟破冰上手（AI / 在线 / CLI）', link: '/guides/quickstart' },
+            { text: '创建第一个扩展', link: '/guides/quickstart' },
             { text: '六大原位插槽开发指南', link: '/guides/slots' }
           ]
         }
@@ -93,7 +93,7 @@ export default defineConfig({
         {
           text: '共创飞轮与分发',
           items: [
-            { text: '零 Git 表单投稿与自建源', link: '/community/submit' }
+            { text: '投稿和自建订阅源', link: '/community/submit' }
           ]
         }
       ],
@@ -102,7 +102,7 @@ export default defineConfig({
           text: '契约规范与 AI 资产',
           items: [
             { text: '.bpx v1 契约与 Schema 字典', link: '/reference/spec' },
-            { text: 'llms.txt 与 IDE Skill 指南', link: '/reference/llms' }
+            { text: '用 AI 修改扩展', link: '/reference/llms' }
           ]
         }
       ]

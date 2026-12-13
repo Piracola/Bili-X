@@ -32,9 +32,9 @@ hero:
       <p class="bpx-pillar-desc">规则与轻量脚本在浏览器本地 Deflate 压缩进 <code>bilipai://</code> 二维码，分享给朋友扫一下立刻生效。</p>
     </div>
     <div class="bpx-glass-card bpx-pillar-card">
-      <div class="bpx-pillar-metric">0 Cookie 接触</div>
-      <div class="bpx-pillar-title">QuickJS 沙箱 + 显式域名白名单</div>
-      <p class="bpx-pillar-desc">扩展绝不接触 B 站登录态，安装前通过 Trust Sheet 逐项透明公示挂载位与外部联网域名。</p>
+      <div class="bpx-pillar-metric">权限核对</div>
+      <div class="bpx-pillar-title">声明联网域名</div>
+      <p class="bpx-pillar-desc">安装前核对挂载位置和联网域名，只导入可信来源的扩展。</p>
     </div>
   </div>
 </section>
@@ -47,7 +47,7 @@ hero:
   <div class="bpx-step-strip">
     <div class="bpx-step-item">
       <div class="bpx-step-num">STEP 01</div>
-      <div class="bpx-step-title">选场景，复制防幻觉 AI 配方</div>
+      <div class="bpx-step-title">选择场景，复制提示词</div>
       <p class="bpx-step-desc">无需通读字段字典。点选你想增强的宿主位置，一键复制精准 Prompt 发给 DeepSeek / Claude / 豆包。</p>
     </div>
     <div class="bpx-step-item">
@@ -62,8 +62,8 @@ hero:
     </div>
     <div class="bpx-step-item">
       <div class="bpx-step-num">STEP 04</div>
-      <div class="bpx-step-title">零 Git 投稿，点亮创作者名片</div>
-      <p class="bpx-step-desc">不会命令行也能通过表单提交至官方源，机器人自动校验转 PR，合入后在 App 内直达你的 B 站主页。</p>
+      <div class="bpx-step-title">投稿或自建订阅源</div>
+      <p class="bpx-step-desc">导出文件，核对署名和授权，选择提交合并请求或自行托管。</p>
     </div>
   </div>
 </section>
