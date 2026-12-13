@@ -28,6 +28,8 @@ class BilibiliUrlParserShortLinkTest {
         try {
             block {
                 BilibiliUrlParser.resolveShortUrl("https://b23.tv/WKzSIzs") { url ->
+                    assertEquals("https", url.protocol)
+                    assertEquals("b23.tv", url.host)
                     java.net.URL("http", "127.0.0.1", server.address.port, url.file)
                         .openConnection() as java.net.HttpURLConnection
                 }
@@ -109,6 +111,7 @@ class BilibiliUrlParserShortLinkTest {
 
     @Test
     fun `non-short hosts are rejected before connecting`() = runBlocking {
+        assertNull(BilibiliUrlParser.resolveShortUrl("http://127.0.0.1:1/closed"))
         assertNull(BilibiliUrlParser.resolveShortUrl("http://127.0.0.1:1/closed") {
             throw AssertionError("unexpected connection")
         })
