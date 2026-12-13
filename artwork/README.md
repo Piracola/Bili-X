@@ -1,7 +1,7 @@
-# 设计资源与归档
+# 设计资源
 
 - [启动图标导出](app-icon/README.md)使用目录内的当前前景、单色图层与矢量资源。历史彩色 4K 母版、旧尺寸头像、蓝色弹幕窗参考稿与概念图可在[归档提交](https://github.com/Piracola/Bili-X/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/app-icon)查阅。
-- 品牌动效原画用于生成应用资源。离线预览及抽样帧可以按需生成，旧版输出见[归档提交](https://github.com/Piracola/Bili-X/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/brand-motion)。
+- [动效源文件](brand-motion/source/)供离线预览使用。离线预览及抽样帧可以按需生成，旧版输出见[归档提交](https://github.com/Piracola/Bili-X/tree/90ecb0e4965a1d105379a99c2165c6e0cab36c4e/artwork/brand-motion)。
 
 在仓库根目录用 Python 和 Pillow 生成离线预览：
 
@@ -11,6 +11,8 @@ python3 artwork/brand-motion/validate.py
 ```
 
 生成后打开 `artwork/brand-motion/preview.html`。用 `python3 artwork/brand-motion/render-cleaning-frames.py --state retry` 可生成重试动作的抽样帧。
+
+[矢量图标](curated-icons/README.md) · [PiliPlus 素材](third-party/piliplus/README.md)
 
 ## 蓝雪女仆示例皮肤
 

@@ -99,7 +99,7 @@ Miuix 依赖从 GitHub Packages 获取，需在本机 `~/.gradle/gradle.properti
 
 ## 参与贡献
 
-欢迎通过 [Issue](https://github.com/Piracola/Bili-X/issues/new/choose) 反馈问题、提出建议，也欢迎提交 [Pull Request](https://github.com/Piracola/Bili-X/pulls)，一起完善功能和翻译。
+[提交 Pull Request](https://github.com/Piracola/Bili-X/pulls) · [云端检查](.github/workflows/Verify.yml) · [性能采集](docs/wiki/PERFORMANCE_CAPTURE.md) · [自建推送](tools/push-test/README.md) · [图标源文件](artwork/README.md)
 
 ## 致谢
 

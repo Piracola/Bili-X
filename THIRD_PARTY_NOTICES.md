@@ -1,5 +1,7 @@
 # Third-party notices
 
+[Danmaku engine](danmaku-engine/UPSTREAM.md) · [FFmpeg decoder](dolby-ffmpeg-decoder/README.md) · [PiliPlus play icon](docs/third-party/piliplus-tv-play.md) · [Artwork](artwork/README.md)
+
 ## AI bot comment detection
 
 The local comment detector adapts scoring rules from [dafeiyu-cleaner v1.4.0](https://github.com/liyupi/dafeiyu-cleaner/tree/v1.4.0), copyright 2026 大肥鱼消除计划 contributors, under the MIT License. The bundled license is in `app/src/main/assets/licenses/dafeiyu-cleaner.LICENSE`.

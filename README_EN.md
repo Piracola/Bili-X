@@ -99,7 +99,7 @@ Miuix dependencies require GitHub Packages access. Set `gpr.user` and `gpr.key` 
 
 ## Contributing
 
-Share bugs and ideas through [Issues](https://github.com/Piracola/Bili-X/issues/new/choose), or help improve features and translations with a [pull request](https://github.com/Piracola/Bili-X/pulls).
+[Open a pull request](https://github.com/Piracola/Bili-X/pulls) · [CI checks](.github/workflows/Verify.yml) · [Performance reports](docs/wiki/PERFORMANCE_CAPTURE.md) · [Self-hosted push](tools/push-test/README.md) · [Artwork](artwork/README.md)
 
 ## Acknowledgements
 
