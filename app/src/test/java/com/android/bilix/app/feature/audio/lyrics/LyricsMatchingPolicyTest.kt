@@ -97,7 +97,10 @@ class LyricsMatchingPolicyTest {
             durationMs = 215_000L
         )
 
-        assertEquals(candidate, selectBestLyricCandidate(noisyVideo, listOf(candidate)))
+        assertEquals(candidate, rankLyricCandidates(noisyVideo, listOf(candidate)).first())
+        assertNull(selectBestLyricCandidate(noisyVideo, listOf(candidate)))
+        val live = candidate.copy(title = "可爱女人 (Live)")
+        assertEquals(live, selectBestLyricCandidate(noisyVideo, listOf(candidate, live)))
     }
 
     @Test
@@ -115,7 +118,10 @@ class LyricsMatchingPolicyTest {
             durationMs = 184_000L
         )
 
-        assertEquals(candidate, selectBestLyricCandidate(noisyQuery, listOf(candidate)))
+        assertEquals(candidate, rankLyricCandidates(noisyQuery, listOf(candidate)).first())
+        assertNull(selectBestLyricCandidate(noisyQuery, listOf(candidate)))
+        val live = candidate.copy(title = "晴天 (Live)")
+        assertEquals(live, selectBestLyricCandidate(noisyQuery, listOf(candidate, live)))
     }
 
     @Test

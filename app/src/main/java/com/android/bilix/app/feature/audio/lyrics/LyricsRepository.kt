@@ -181,20 +181,18 @@ internal class LyricsRepository(
     ): List<Pair<LyricCandidate, Double>> {
         val bestScores = linkedMapOf<String, Pair<LyricCandidate, Double>>()
         queries.forEach { query ->
-            rankLyricCandidates(
+            rankedLyricMatches(
                 query,
                 candidates,
                 durationToleranceMs = if (automatic) LYRIC_MATCH_DURATION_TOLERANCE_MS else Long.MAX_VALUE,
-            )
-                .filter { !automatic || isAutomaticLyricCandidateAllowed(query, it) }
-                .forEach { candidate ->
-                    val score = scoreLyricCandidate(query, candidate)
-                    val key = lyricCandidateIdentity(candidate)
-                    val previous = bestScores[key]
-                    if (previous == null || score > previous.second) {
-                        bestScores[key] = candidate to score
-                    }
+                automaticMinimumScore = if (automatic) LYRIC_MATCH_MINIMUM_SCORE else null,
+            ).forEach { match ->
+                val key = lyricCandidateIdentity(match.candidate)
+                val previous = bestScores[key]
+                if (previous == null || match.score > previous.second) {
+                    bestScores[key] = match.candidate to match.score
                 }
+            }
         }
         return bestScores.values.sortedByDescending { it.second }
     }
