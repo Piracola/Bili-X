@@ -550,6 +550,28 @@ enum class SettingsIconGlyphs {
     }
 }
 
+internal data class SettingsPagePreferences(
+    val theme: AppThemeSettings,
+    val home: HomeSettings,
+    val chromeMaterial: AppChromeMaterialSetting,
+    val hwDecode: Boolean,
+    val appFontDisplayName: String,
+    val bgPlay: Boolean,
+    val gestureSensitivity: Float,
+    val appIcon: String,
+    val hapticFeedbackEnabled: Boolean,
+    val tabletUseSidebar: Boolean,
+    val progressiveTopBlurEnabled: Boolean,
+    val progressiveTopFadeEnabled: Boolean,
+    val blurIntensity: BlurIntensity,
+    val auto1080p: Boolean,
+    val autoSkipOpEd: Boolean,
+    val prefetchVideo: Boolean,
+    val doubleTapLike: Boolean,
+    val sponsorBlockEnabled: Boolean,
+    val sponsorBlockAutoSkip: Boolean,
+)
+
 data class AppThemeSettings(
     val uiStyle: AppUiStyle = AppUiStyle.MIUIX,
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
@@ -1724,9 +1746,15 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         preferences: Preferences,
         /** 机型门控由调用方注入：纯映射函数不直接读 Build.VERSION.SDK_INT。 */
         liquidGlassSupported: Boolean = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+    ): HomeSettings = mapHomeSettingsFromPreferences(
+        preferences,
+        resolveAppChromeMaterialFromPreferences(preferences, liquidGlassSupported),
+    )
+
+    private fun mapHomeSettingsFromPreferences(
+        preferences: Preferences,
+        chromeMaterial: AppChromeMaterialSetting,
     ): HomeSettings {
-        // 顶栏与底栏共用同一处材质档位。
-        val chromeMaterial = resolveAppChromeMaterialFromPreferences(preferences, liquidGlassSupported)
         val headerBlurMode = if (chromeMaterial.blurEnabled) {
             HomeHeaderBlurMode.FOLLOW_PRESET
         } else {
@@ -2416,6 +2444,46 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_HW_DECODE] = value }
         // 同步播放器创建路径的内存/SharedPreferences 缓存，避免切换后仍按旧解码设置建播放器。
         PlayerSettingsCache.setHwDecodeEnabled(context, value)
+    }
+
+    // 同一次偏好变更只读一份快照，避免跨字段的设置在界面上短暂显示为不同版本。
+    internal fun getSettingsPagePreferences(context: Context): Flow<SettingsPagePreferences> =
+        context.settingsDataStore.data.map { preferences ->
+            mapSettingsPagePreferences(
+                preferences,
+                defaultSidebar = { defaultTabletUseSidebar(isLargeScreenOrFoldableConfiguration(context)) },
+                liquidGlassSupported = shouldAllowHomeChromeLiquidGlass(android.os.Build.VERSION.SDK_INT),
+            )
+        }
+
+    internal fun mapSettingsPagePreferences(
+        preferences: Preferences,
+        defaultSidebar: () -> Boolean,
+        liquidGlassSupported: Boolean,
+    ): SettingsPagePreferences {
+        val material = resolveAppChromeMaterialFromPreferences(preferences, liquidGlassSupported)
+        val playerMode = MiniPlayerMode.fromValue(preferences[KEY_MINI_PLAYER_MODE] ?: MiniPlayerMode.OFF.value)
+        return SettingsPagePreferences(
+            theme = mapAppThemeSettingsFromPreferences(preferences),
+            home = mapHomeSettingsFromPreferences(preferences, material),
+            chromeMaterial = material,
+            hwDecode = preferences[KEY_HW_DECODE] ?: true,
+            appFontDisplayName = preferences[KEY_APP_FONT_DISPLAY_NAME].orEmpty(),
+            bgPlay = playerMode != MiniPlayerMode.OFF,
+            gestureSensitivity = preferences[KEY_GESTURE_SENSITIVITY] ?: 1f,
+            appIcon = normalizeAppIconKey(preferences[KEY_APP_ICON]),
+            hapticFeedbackEnabled = preferences[KEY_HAPTIC_FEEDBACK_ENABLED] ?: true,
+            tabletUseSidebar = preferences[KEY_TABLET_NAVIGATION_MODE] ?: defaultSidebar(),
+            progressiveTopBlurEnabled = preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] ?: false,
+            progressiveTopFadeEnabled = preferences[KEY_PROGRESSIVE_TOP_FADE_ENABLED] ?: true,
+            blurIntensity = readBlurIntensity(preferences),
+            auto1080p = preferences[KEY_AUTO_1080P] ?: true,
+            autoSkipOpEd = preferences[KEY_AUTO_SKIP_OP_ED] ?: false,
+            prefetchVideo = preferences[KEY_PREFETCH_VIDEO] ?: false,
+            doubleTapLike = preferences[KEY_DOUBLE_TAP_LIKE] ?: true,
+            sponsorBlockEnabled = preferences[KEY_SPONSOR_BLOCK_ENABLED] ?: false,
+            sponsorBlockAutoSkip = preferences[KEY_SPONSOR_BLOCK_AUTO_SKIP] ?: true,
+        )
     }
 
     internal fun mapAppThemeSettingsFromPreferences(preferences: Preferences): AppThemeSettings {
@@ -4904,14 +4972,15 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
 
     // 模糊强度 (THIN, THICK, APPLE_DOCK)
-    fun getBlurIntensity(context: Context): Flow<BlurIntensity> = context.settingsDataStore.data
-        .map { preferences ->
-            when (preferences[KEY_BLUR_INTENSITY]) {
-                "THICK" -> BlurIntensity.THICK
-                "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK  // 添加 APPLE_DOCK 支持
-                else -> BlurIntensity.THIN  // 默认标准
-            }
+    private fun readBlurIntensity(preferences: Preferences): BlurIntensity =
+        when (preferences[KEY_BLUR_INTENSITY]) {
+            "THICK" -> BlurIntensity.THICK
+            "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK
+            else -> BlurIntensity.THIN
         }
+
+    fun getBlurIntensity(context: Context): Flow<BlurIntensity> = context.settingsDataStore.data
+        .map(::readBlurIntensity)
         .distinctUntilChanged()
 
     private fun normalizeBottomBarColorItemId(rawId: String): String {

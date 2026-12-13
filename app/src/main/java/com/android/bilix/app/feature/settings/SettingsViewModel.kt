@@ -9,6 +9,7 @@ import com.android.bilix.app.core.store.AppChromeMaterialSetting
 import com.android.bilix.app.core.store.DEFAULT_APP_ICON_KEY
 import com.android.bilix.app.core.store.AppIconAppearance
 import com.android.bilix.app.core.store.SettingsManager
+import com.android.bilix.app.core.store.SettingsPagePreferences
 import com.android.bilix.app.core.store.PlaybackPreferencesSettings
 import com.android.bilix.app.core.store.BottomBarSearchAutoExpandMode
 import com.android.bilix.app.core.store.BottomBarSearchLayoutMode
@@ -28,7 +29,9 @@ import com.android.bilix.app.core.theme.SeedPaletteStyle
 import com.materialkolor.Contrast
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -125,125 +128,56 @@ data class SettingsUiState(
         get() = androidNativeLiquidGlassEnabled
 }
 
-// 内部数据类，用于分批合并流
-private data class CoreSettings(
-    val hwDecode: Boolean,
-    val themeMode: AppThemeMode,
-    val darkThemeSchedule: DarkThemeSchedule,
-    val darkThemeStyle: DarkThemeStyle,
-    val appLanguage: AppLanguage,
-    val dynamicColor: Boolean,
-    val md3ColorSource: Md3ColorSource,
-    val md3CustomColorHex: String,
-    val seedPaletteStyle: SeedPaletteStyle,
-    val colorStyle: PaletteStyle,
-    val colorSpec: ColorSpec.SpecVersion,
-    val colorContrast: Contrast,
-    val bgPlay: Boolean
+internal fun SettingsPagePreferences.toSettingsUiState(): SettingsUiState = SettingsUiState(
+    hwDecode = hwDecode,
+    themeMode = theme.themeMode,
+    darkThemeSchedule = theme.darkThemeSchedule,
+    darkThemeStyle = theme.darkThemeStyle,
+    appLanguage = theme.appLanguage,
+    dynamicColor = theme.md3ColorSource != Md3ColorSource.CUSTOM,
+    md3ColorSource = theme.md3ColorSource,
+    md3CustomColorHex = theme.md3CustomColorHex,
+    seedPaletteStyle = theme.seedPaletteStyle,
+    colorStyle = theme.colorStyle,
+    colorSpec = theme.colorSpec,
+    colorContrast = theme.colorContrast,
+    appFontSizePreset = theme.appFontSizePreset,
+    appFontWeightPreset = theme.appFontWeightPreset,
+    appFontFileName = theme.appFontFileName,
+    appFontDisplayName = appFontDisplayName,
+    appUiScalePreset = theme.appUiScalePreset,
+    appDpiOverridePercent = theme.appDpiOverridePercent,
+    bgPlay = bgPlay,
+    gestureSensitivity = gestureSensitivity,
+    themeColorIndex = theme.themeColorIndex,
+    appIcon = appIcon,
+    appIconStyle = theme.appIconStyle,
+    isBottomBarFloating = home.isBottomBarFloating,
+    bottomBarLabelMode = home.bottomBarLabelMode,
+    headerBlurEnabled = home.isHeaderBlurEnabled,
+    progressiveTopBlurEnabled = progressiveTopBlurEnabled,
+    progressiveTopFadeEnabled = progressiveTopFadeEnabled,
+    bottomBarBlurEnabled = home.isBottomBarBlurEnabled,
+    blurIntensity = blurIntensity,
+    displayMode = home.displayMode,
+    cardTransitionEnabled = home.cardTransitionEnabled,
+    chromeMaterial = chromeMaterial,
+    auto1080p = auto1080p,
+    autoSkipOpEd = autoSkipOpEd,
+    prefetchVideo = prefetchVideo,
+    doubleTapLike = doubleTapLike,
+    sponsorBlockEnabled = sponsorBlockEnabled,
+    sponsorBlockAutoSkip = sponsorBlockAutoSkip,
+    hapticFeedbackEnabled = hapticFeedbackEnabled,
+    bottomBarSearchEnabled = home.isBottomBarSearchEnabled,
+    bottomBarSearchAutoExpandMode = home.bottomBarSearchAutoExpandMode,
+    bottomBarSearchLayoutMode = home.bottomBarSearchLayoutMode,
+    androidNativeLiquidGlassEnabled = home.androidNativeLiquidGlassEnabled,
+    tabletUseSidebar = tabletUseSidebar,
+    isHeaderCollapseEnabled = home.isHeaderCollapseEnabled,
+    gridColumnCount = home.gridColumnCount,
+    homeFeedCardWidthPreset = home.homeFeedCardWidthPreset,
 )
-
-data class ExtraSettings(
-    val gestureSensitivity: Float,
-    val themeColorIndex: Int,
-    val appIcon: String,
-    val appIconStyle: AppIconStyle,
-    val appFontSizePreset: AppFontSizePreset,
-    val appFontWeightPreset: AppFontWeightPreset,
-    val appFontFileName: String,
-    val appFontDisplayName: String,
-    val appUiScalePreset: AppUiScalePreset,
-    val appDpiOverridePercent: Int,
-    val isBottomBarFloating: Boolean,
-    val bottomBarLabelMode: Int,
-    val headerBlurEnabled: Boolean,
-    val progressiveTopBlurEnabled: Boolean,
-    val progressiveTopFadeEnabled: Boolean,
-    val bottomBarBlurEnabled: Boolean,
-    val blurIntensity: BlurIntensity,  //  添加模糊强度
-    val displayMode: Int,
-    val cardTransitionEnabled: Boolean,
-    val hapticFeedbackEnabled: Boolean,
-    val bottomBarSearchEnabled: Boolean = false,
-    val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode =
-        BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP,
-    val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode =
-        BottomBarSearchLayoutMode.FULL_DOCK,
-    val androidNativeLiquidGlassEnabled: Boolean = true,
-    val tabletUseSidebar: Boolean,
-    val isHeaderCollapseEnabled: Boolean,
-    val gridColumnCount: Int,
-    val homeFeedCardWidthPreset: HomeFeedCardWidthPreset,
-    val chromeMaterial: AppChromeMaterialSetting = AppChromeMaterialSetting.SOLID
-)
-
-private data class BlurSettings(
-    val headerBlur: Boolean,
-    val progressiveTopBlur: Boolean,
-    val progressiveTopFade: Boolean,
-    val bottomBarBlur: Boolean,
-    val blurIntensity: BlurIntensity,
-    val material: AppChromeMaterialSetting
-)
-
-
-//  实验性功能设置
-data class ExperimentalSettings(
-    val auto1080p: Boolean,
-    val autoSkipOpEd: Boolean,
-    val prefetchVideo: Boolean,
-    val doubleTapLike: Boolean,
-    //  空降助手
-    val sponsorBlockEnabled: Boolean,
-    val sponsorBlockAutoSkip: Boolean
-)
-
-private data class BaseSettings(
-    val hwDecode: Boolean,
-    val themeMode: AppThemeMode,
-    val darkThemeSchedule: DarkThemeSchedule,
-    val darkThemeStyle: DarkThemeStyle,
-    val appLanguage: AppLanguage,
-    val dynamicColor: Boolean,
-    val md3ColorSource: Md3ColorSource,
-    val md3CustomColorHex: String,
-    val seedPaletteStyle: SeedPaletteStyle,
-    val colorStyle: PaletteStyle,
-    val colorSpec: ColorSpec.SpecVersion,
-    val colorContrast: Contrast,
-    val appFontSizePreset: AppFontSizePreset,
-    val appFontWeightPreset: AppFontWeightPreset,
-    val appFontFileName: String,
-    val appFontDisplayName: String,
-    val appUiScalePreset: AppUiScalePreset,
-    val appDpiOverridePercent: Int,
-    val bgPlay: Boolean,
-    val gestureSensitivity: Float,
-    val themeColorIndex: Int,
-    val appIcon: String,
-    val appIconStyle: AppIconStyle,
-    val isBottomBarFloating: Boolean,
-    val bottomBarLabelMode: Int,
-    val headerBlurEnabled: Boolean,
-    val progressiveTopBlurEnabled: Boolean,
-    val progressiveTopFadeEnabled: Boolean,
-    val bottomBarBlurEnabled: Boolean,
-    val blurIntensity: BlurIntensity,  //  模糊强度
-    val displayMode: Int, //  新增
-    val cardTransitionEnabled: Boolean, //  卡片过渡动画
-    val hapticFeedbackEnabled: Boolean,
-    val bottomBarSearchEnabled: Boolean,
-    val bottomBarSearchAutoExpandMode: BottomBarSearchAutoExpandMode,
-    val bottomBarSearchLayoutMode: BottomBarSearchLayoutMode,
-    val androidNativeLiquidGlassEnabled: Boolean,
-    val tabletUseSidebar: Boolean,
-    val isHeaderCollapseEnabled: Boolean,
-    val gridColumnCount: Int,
-    val homeFeedCardWidthPreset: HomeFeedCardWidthPreset,
-    val chromeMaterial: AppChromeMaterialSetting = AppChromeMaterialSetting.SOLID
-)
-
-private fun <T> Flow<T>.asAnyFlow(): Flow<Any?> = map { it }
-
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     val searchHistory = com.android.bilix.app.core.store.SettingsSearchHistoryStore.observe(application)
@@ -313,357 +247,28 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val loadState: SettingsDiagnosticsLoadState = SettingsDiagnosticsLoadState.NOT_LOADED,
     )
 
-    private data class UiSettingsGroup1(
-        val gestureSensitivity: Float,
-        val themeColorIndex: Int,
-        val appIcon: String,
-        val appIconStyle: AppIconStyle,
-        val appFontSizePreset: AppFontSizePreset,
-        val appFontWeightPreset: AppFontWeightPreset,
-        val appFontFileName: String,
-        val appFontDisplayName: String,
-        val appUiScalePreset: AppUiScalePreset,
-        val appDpiOverridePercent: Int
-    )
-
-    // 本地状态流：缓存大小
-    private val _cacheSize = MutableStateFlow("计算中…")
     private val _cacheBreakdown = MutableStateFlow<CacheUtils.CacheBreakdown?>(null)
     private val _diagnosticsState = MutableStateFlow(DiagnosticsState())
     private var diagnosticsLoadJob: Job? = null
 
-    // 分步合并，解决 combine 参数限制报错
-    // 第 1 步：合并前 4 个设置
-    private val coreSettingsFlow = combine(
-        SettingsManager.getHwDecode(context).asAnyFlow(),
-        SettingsManager.getThemeMode(context).asAnyFlow(),
-        SettingsManager.getDarkThemeStyle(context).asAnyFlow(),
-        SettingsManager.getAppLanguage(context).asAnyFlow(),
-        SettingsManager.getDynamicColor(context).asAnyFlow(),
-        SettingsManager.getMd3ColorSource(context).asAnyFlow(),
-        SettingsManager.getMd3CustomColorHex(context).asAnyFlow(),
-        SettingsManager.getThemeColorStyle(context).asAnyFlow(),
-        SettingsManager.getThemeColorSpec(context).asAnyFlow(),
-        SettingsManager.getMiniPlayerMode(context)
-            .map { it != SettingsManager.MiniPlayerMode.OFF }
-            .asAnyFlow(),
-        SettingsManager.getDarkThemeSchedule(context).asAnyFlow(),
-        // 新增偏好一律追加到末尾：这里按下标取值，插在中间会让后面所有项错位。
-        SettingsManager.getThemeColorContrast(context).asAnyFlow(),
-        SettingsManager.getSeedPaletteStyle(context).asAnyFlow()
-    ) { values ->
-        CoreSettings(
-            hwDecode = values[0] as Boolean,
-            themeMode = values[1] as AppThemeMode,
-            darkThemeStyle = values[2] as DarkThemeStyle,
-            appLanguage = values[3] as AppLanguage,
-            dynamicColor = values[4] as Boolean,
-            md3ColorSource = values[5] as Md3ColorSource,
-            md3CustomColorHex = values[6] as String,
-            colorStyle = values[7] as PaletteStyle,
-            colorSpec = values[8] as ColorSpec.SpecVersion,
-            bgPlay = values[9] as Boolean,
-            darkThemeSchedule = values[10] as DarkThemeSchedule,
-            colorContrast = values[11] as Contrast,
-            seedPaletteStyle = values[12] as SeedPaletteStyle
-        )
-    }
-    
-    // 第 2 步：合并界面设置 (分两组，每组最多5个)
-    private val uiSettingsFlow1 = combine(
-        SettingsManager.getGestureSensitivity(context).asAnyFlow(),
-        SettingsManager.getThemeColorIndex(context).asAnyFlow(),
-        SettingsManager.getAppIcon(context).asAnyFlow(),
-        SettingsManager.getAppIconStyle(context).asAnyFlow(),
-        SettingsManager.getAppFontSizePreset(context).asAnyFlow(),
-        SettingsManager.getAppFontWeightPreset(context).asAnyFlow(),
-        SettingsManager.getAppFontFileName(context).asAnyFlow(),
-        SettingsManager.getAppFontDisplayName(context).asAnyFlow(),
-        SettingsManager.getAppUiScalePreset(context).asAnyFlow(),
-        SettingsManager.getAppDpiOverridePercent(context).asAnyFlow()
-    ) { values ->
-        UiSettingsGroup1(
-            gestureSensitivity = values[0] as Float,
-            themeColorIndex = values[1] as Int,
-            appIcon = values[2] as String,
-            appIconStyle = values[3] as AppIconStyle,
-            appFontSizePreset = values[4] as AppFontSizePreset,
-            appFontWeightPreset = values[5] as AppFontWeightPreset,
-            appFontFileName = values[6] as String,
-            appFontDisplayName = values[7] as String,
-            appUiScalePreset = values[8] as AppUiScalePreset,
-            appDpiOverridePercent = values[9] as Int
-        )
-    }
-    
-    private val uiSettingsFlow2 = combine(
-        SettingsManager.getBottomBarFloating(context).asAnyFlow(),
-        SettingsManager.getBottomBarLabelMode(context).asAnyFlow(),
-        SettingsManager.getDisplayMode(context).asAnyFlow(),
-        SettingsManager.getCardTransitionEnabled(context).asAnyFlow(),
-        SettingsManager.getHapticFeedbackEnabled(context).asAnyFlow(),
-        SettingsManager.getBottomBarSearchEnabled(context).asAnyFlow(),
-        SettingsManager.getBottomBarSearchAutoExpandMode(context).asAnyFlow(),
-        SettingsManager.getBottomBarSearchLayoutMode(context).asAnyFlow(),
-        SettingsManager.getAndroidNativeLiquidGlassEnabled(context).asAnyFlow(),
-        SettingsManager.getTabletUseSidebar(context).asAnyFlow(),
-        SettingsManager.getHeaderCollapseEnabled(context).asAnyFlow(),
-        SettingsManager.getGridColumnCount(context).asAnyFlow(),
-        SettingsManager.getHomeFeedCardWidthPreset(context).asAnyFlow()
-    ) { values ->
-        val isBottomBarFloating = values[0] as Boolean
-        val labelMode = values[1] as Int
-        val displayMode = values[2] as Int
-        val cardTransition = values[3] as Boolean
-        val hapticFeedback = values[4] as Boolean
-        val bottomBarSearch = values[5] as Boolean
-        val bottomBarSearchAutoExpandMode = values[6] as BottomBarSearchAutoExpandMode
-        val bottomBarSearchLayoutMode = values[7] as BottomBarSearchLayoutMode
-        val androidNativeLiquidGlass = values[8] as Boolean
-        val tabletUseSidebar = values[9] as Boolean
-        val headerCollapse = values[10] as Boolean
-        val gridColumnCount = values[11] as Int
-        val homeFeedCardWidthPreset = values[12] as HomeFeedCardWidthPreset
-        
-        data class Ui2(
-            val f: Boolean,
-            val l: Int,
-            val d: Int,
-            val ct: Boolean,
-            val h: Boolean,
-            val bbs: Boolean,
-            val bbsam: BottomBarSearchAutoExpandMode,
-            val bbslm: BottomBarSearchLayoutMode,
-            val anlg: Boolean,
-            val tus: Boolean,
-            val hc: Boolean,
-            val gcc: Int,
-            val hfcwp: HomeFeedCardWidthPreset
-        )
-        Ui2(
-            isBottomBarFloating,
-            labelMode,
-            displayMode,
-            cardTransition,
-            hapticFeedback,
-            bottomBarSearch,
-            bottomBarSearchAutoExpandMode,
-            bottomBarSearchLayoutMode,
-            androidNativeLiquidGlass,
-            tabletUseSidebar,
-            headerCollapse,
-            gridColumnCount,
-            homeFeedCardWidthPreset
-        )
-    }
+    private val pageSettings = SettingsManager.getSettingsPagePreferences(context)
+        .map { it.toSettingsUiState() }
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
 
-    // 合并所有 UI 设置
-    private val uiSettingsFlow = combine(uiSettingsFlow1, uiSettingsFlow2) { ui1, ui2 ->
-        // ui2: Ui2 class
-        ExtraSettings(
-            gestureSensitivity = ui1.gestureSensitivity,
-            themeColorIndex = ui1.themeColorIndex,
-            appIcon = ui1.appIcon,
-            appIconStyle = ui1.appIconStyle,
-            appFontSizePreset = ui1.appFontSizePreset,
-            appFontWeightPreset = ui1.appFontWeightPreset,
-            appFontFileName = ui1.appFontFileName,
-            appFontDisplayName = ui1.appFontDisplayName,
-            appUiScalePreset = ui1.appUiScalePreset,
-            appDpiOverridePercent = ui1.appDpiOverridePercent,
-            isBottomBarFloating = ui2.f,
-            bottomBarLabelMode = ui2.l,
-            displayMode = ui2.d,
-            cardTransitionEnabled = ui2.ct,
-            hapticFeedbackEnabled = ui2.h,
-            bottomBarSearchEnabled = ui2.bbs,
-            bottomBarSearchAutoExpandMode = ui2.bbsam,
-            bottomBarSearchLayoutMode = ui2.bbslm,
-            androidNativeLiquidGlassEnabled = ui2.anlg,
-            tabletUseSidebar = ui2.tus,
-            isHeaderCollapseEnabled = ui2.hc,
-            gridColumnCount = ui2.gcc,
-            homeFeedCardWidthPreset = ui2.hfcwp,
-            headerBlurEnabled = false, // 暂存，将在下一步合并
-            progressiveTopBlurEnabled = true, // 暂存
-            progressiveTopFadeEnabled = true, // 暂存
-            bottomBarBlurEnabled = false, // 暂存
-            blurIntensity = BlurIntensity.THIN // 暂存
-        )
-    }
-    
-    // 第 3 步：合并模糊设置 (5个)
-    // 顶栏与底栏的磨砂都从同一处材质档位派生；渐进模糊只决定磨砂档的呈现方式。
-    private val blurSettingsFlow = combine(
-        SettingsManager.getAppChromeMaterialSetting(context),
-        SettingsManager.getProgressiveTopBlurEnabled(context),
-        SettingsManager.getProgressiveTopFadeEnabled(context),
-        SettingsManager.getBlurIntensity(context)  //  添加模糊强度
-    ) { material, progressiveTopBlur, progressiveTopFade, blurIntensity ->
-        BlurSettings(
-            headerBlur = material.blurEnabled,
-            progressiveTopBlur = progressiveTopBlur,
-            progressiveTopFade = progressiveTopFade,
-            bottomBarBlur = material.blurEnabled,
-            blurIntensity = blurIntensity,
-            material = material,
-        )
-    }
-    
-    // 第 4 步：合并 UI 和 模糊设置
-    private val extraSettingsFlow = combine(uiSettingsFlow, blurSettingsFlow) { uiSettings, blur ->
-        uiSettings.copy(
-            headerBlurEnabled = blur.headerBlur,
-            progressiveTopBlurEnabled = blur.progressiveTopBlur,
-            progressiveTopFadeEnabled = blur.progressiveTopFade,
-            bottomBarBlurEnabled = blur.bottomBarBlur,
-            blurIntensity = blur.blurIntensity,
-            chromeMaterial = blur.material
-        )
-    }
-    
-    //  第 4.5 步：合并实验性功能设置
-    private val experimentalSettingsFlow = combine(
-        SettingsManager.getAuto1080p(context),
-        SettingsManager.getAutoSkipOpEd(context),
-        SettingsManager.getPrefetchVideo(context),
-        SettingsManager.getDoubleTapLike(context),
-        SettingsManager.getSponsorBlockEnabled(context),
-        SettingsManager.getSponsorBlockAutoSkip(context)
-    ) { values ->
-        ExperimentalSettings(
-            auto1080p = values[0],
-            autoSkipOpEd = values[1],
-            prefetchVideo = values[2],
-            doubleTapLike = values[3],
-            sponsorBlockEnabled = values[4],
-            sponsorBlockAutoSkip = values[5]
-        )
-    }
-    
-    // 第 5 步：合并两组设置
-    private val baseSettingsFlow = combine(coreSettingsFlow, extraSettingsFlow) { core, extra ->
-        BaseSettings(
-            hwDecode = core.hwDecode,
-            themeMode = core.themeMode,
-            darkThemeSchedule = core.darkThemeSchedule,
-            darkThemeStyle = core.darkThemeStyle,
-            appLanguage = core.appLanguage,
-            dynamicColor = core.dynamicColor,
-            md3ColorSource = core.md3ColorSource,
-            md3CustomColorHex = core.md3CustomColorHex,
-            seedPaletteStyle = core.seedPaletteStyle,
-            colorStyle = core.colorStyle,
-            colorSpec = core.colorSpec,
-            colorContrast = core.colorContrast,
-            appFontSizePreset = extra.appFontSizePreset,
-            appFontWeightPreset = extra.appFontWeightPreset,
-            appFontFileName = extra.appFontFileName,
-            appFontDisplayName = extra.appFontDisplayName,
-            appUiScalePreset = extra.appUiScalePreset,
-            appDpiOverridePercent = extra.appDpiOverridePercent,
-            bgPlay = core.bgPlay,
-            gestureSensitivity = extra.gestureSensitivity,
-            themeColorIndex = extra.themeColorIndex,
-            appIcon = extra.appIcon,
-            appIconStyle = extra.appIconStyle,
-            isBottomBarFloating = extra.isBottomBarFloating,
-            bottomBarLabelMode = extra.bottomBarLabelMode,
-            headerBlurEnabled = extra.headerBlurEnabled,
-            progressiveTopBlurEnabled = extra.progressiveTopBlurEnabled,
-            progressiveTopFadeEnabled = extra.progressiveTopFadeEnabled,
-            bottomBarBlurEnabled = extra.bottomBarBlurEnabled,
-            blurIntensity = extra.blurIntensity,  //  模糊强度
-            displayMode = extra.displayMode,
-            cardTransitionEnabled = extra.cardTransitionEnabled,
-            hapticFeedbackEnabled = extra.hapticFeedbackEnabled,
-            bottomBarSearchEnabled = extra.bottomBarSearchEnabled,
-            bottomBarSearchAutoExpandMode = extra.bottomBarSearchAutoExpandMode,
-            bottomBarSearchLayoutMode = extra.bottomBarSearchLayoutMode,
-            androidNativeLiquidGlassEnabled = extra.androidNativeLiquidGlassEnabled,
-            tabletUseSidebar = extra.tabletUseSidebar,
-            isHeaderCollapseEnabled = extra.isHeaderCollapseEnabled,
-            gridColumnCount = extra.gridColumnCount,
-            homeFeedCardWidthPreset = extra.homeFeedCardWidthPreset,
-            chromeMaterial = extra.chromeMaterial
-        )
-
-    }
-
-    // 第 6 步：与缓存大小和实验性功能合并
-    private val cacheFlow = combine(_cacheSize, _cacheBreakdown) { size, breakdown ->
-        Pair(size, breakdown)
-    }
-    
     val state: StateFlow<SettingsUiState> = combine(
-        baseSettingsFlow,
-        cacheFlow,
-        experimentalSettingsFlow,
+        pageSettings,
+        _cacheBreakdown,
         _diagnosticsState,
-    ) { settings, cache, experimental, diagnostics ->
-        SettingsUiState(
-            hwDecode = settings.hwDecode,
-            themeMode = settings.themeMode,
-            darkThemeSchedule = settings.darkThemeSchedule,
-            darkThemeStyle = settings.darkThemeStyle,
-            appLanguage = settings.appLanguage,
-            dynamicColor = settings.dynamicColor,
-            md3ColorSource = settings.md3ColorSource,
-            md3CustomColorHex = settings.md3CustomColorHex,
-            seedPaletteStyle = settings.seedPaletteStyle,
-            colorStyle = settings.colorStyle,
-            colorSpec = settings.colorSpec,
-            colorContrast = settings.colorContrast,
-            appFontSizePreset = settings.appFontSizePreset,
-            appFontWeightPreset = settings.appFontWeightPreset,
-            appFontFileName = settings.appFontFileName,
-            appFontDisplayName = settings.appFontDisplayName,
-            appUiScalePreset = settings.appUiScalePreset,
-            appDpiOverridePercent = settings.appDpiOverridePercent,
-            bgPlay = settings.bgPlay,
-            gestureSensitivity = settings.gestureSensitivity,
-            themeColorIndex = settings.themeColorIndex,
-            appIcon = settings.appIcon,
-            appIconStyle = settings.appIconStyle,
-            isBottomBarFloating = settings.isBottomBarFloating,
-            bottomBarLabelMode = settings.bottomBarLabelMode,
-            headerBlurEnabled = settings.headerBlurEnabled,
-            progressiveTopBlurEnabled = settings.progressiveTopBlurEnabled,
-            progressiveTopFadeEnabled = settings.progressiveTopFadeEnabled,
-            bottomBarBlurEnabled = settings.bottomBarBlurEnabled,
-            blurIntensity = settings.blurIntensity,  //  模糊强度
-            displayMode = settings.displayMode,
-            cardTransitionEnabled = settings.cardTransitionEnabled,
-            hapticFeedbackEnabled = settings.hapticFeedbackEnabled,
-            bottomBarSearchEnabled = settings.bottomBarSearchEnabled,
-            bottomBarSearchAutoExpandMode = settings.bottomBarSearchAutoExpandMode,
-            bottomBarSearchLayoutMode = settings.bottomBarSearchLayoutMode,
-            androidNativeLiquidGlassEnabled = settings.androidNativeLiquidGlassEnabled,
-            tabletUseSidebar = settings.tabletUseSidebar,
-            isHeaderCollapseEnabled = settings.isHeaderCollapseEnabled,
-            gridColumnCount = settings.gridColumnCount,
-            homeFeedCardWidthPreset = settings.homeFeedCardWidthPreset,
-            chromeMaterial = settings.chromeMaterial,
-
-            cacheSize = cache.first,
-            cacheBreakdown = cache.second,  //  详细缓存统计
+    ) { settings, cache, diagnostics ->
+        settings.copy(
+            cacheSize = cache?.format() ?: settings.cacheSize,
+            cacheBreakdown = cache,
             installedApkSha256 = diagnostics.installedApkSha256,
             currentReleaseEvidence = diagnostics.currentReleaseEvidence,
             diagnosticsLoadState = diagnostics.loadState,
-            //  实验性功能
-            auto1080p = experimental.auto1080p,
-            autoSkipOpEd = experimental.autoSkipOpEd,
-            prefetchVideo = experimental.prefetchVideo,
-            doubleTapLike = experimental.doubleTapLike,
-            //  空降助手
-            sponsorBlockEnabled = experimental.sponsorBlockEnabled,
-            sponsorBlockAutoSkip = experimental.sponsorBlockAutoSkip
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = SettingsUiState()
-    )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
     init {
         refreshCacheSize()
@@ -675,7 +280,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun refreshCacheSize() {
         viewModelScope.launch { 
             val breakdown = CacheUtils.getCacheBreakdown(context)
-            _cacheSize.value = breakdown.format()
             _cacheBreakdown.value = breakdown
         }
     }
@@ -731,7 +335,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (cleared.isFailure) return Result.failure(requireNotNull(cleared.exceptionOrNull()))
         return try {
             val breakdown = CacheUtils.getCacheBreakdown(context)
-            _cacheSize.value = breakdown.format()
             _cacheBreakdown.value = breakdown
             Result.success(breakdown)
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
