@@ -1,12 +1,36 @@
 package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.data.model.response.ReplyPicture
+import java.io.ByteArrayInputStream
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CommentRepositoryImagePayloadTest {
+    @Test
+    fun `unsized images stop after the first excess byte and accept the exact limit`() = runTest {
+        val limit = 15 * 1024 * 1024
+        val input = ByteArrayInputStream(ByteArray(limit + 20))
+        val oversized = CommentRepository.readUnsizedImage(input)
+        assertEquals("图片过大（单张最大 15MB）", oversized.exceptionOrNull()?.message)
+        assertEquals(19, input.available())
+
+        val exact = CommentRepository.readUnsizedImage(ByteArrayInputStream(ByteArray(limit)))
+        assertEquals(limit, exact.getOrThrow().size)
+    }
+
+    @Test
+    fun `unsized images preserve payload and reject empty input`() = runTest {
+        val bytes = byteArrayOf(1, 2, 0, -1)
+        val image = CommentRepository.readUnsizedImage(ByteArrayInputStream(bytes))
+        assertArrayEquals(bytes, image.getOrThrow().toByteArray())
+        val empty = CommentRepository.readUnsizedImage(ByteArrayInputStream(byteArrayOf()))
+        assertEquals("图片内容为空", empty.exceptionOrNull()?.message)
+    }
+
 
     @Test
     fun `buildPicturesPayload returns null when no pictures`() {

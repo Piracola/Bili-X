@@ -31,8 +31,11 @@ import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.Buffer
 import okio.BufferedSink
+import okio.ByteString
 import okio.source
+import java.io.InputStream
 import java.util.TreeMap
 
 private val COMMENT_STANDARD_EMOTE_IDS = listOf(1L, 2L, 53L, 4L)
@@ -1258,11 +1261,24 @@ object CommentRepository {
         )
     }
 
-    /**
-     * 流式上传本地图片:不把整个文件读入内存,请求体直接从 ContentResolver 流写入。
-     * 大小校验基于 [OpenableColumns.SIZE] 在读文件**之前**完成;无法获取尺寸时
-     * (自定义 DocumentsProvider 等)回退到整读的旧路径,保持原校验行为。
-     */
+    /** 未提供长度时只读到上限的下一字节，避免大文件耗尽堆内存。 */
+    internal suspend fun readUnsizedImage(input: InputStream): Result<ByteString> {
+        val buffer = Buffer()
+        val context = currentCoroutineContext()
+        input.source().use { source ->
+            while (buffer.size <= MAX_COMMENT_IMAGE_BYTES) {
+                context.ensureActive()
+                if (source.read(buffer, MAX_COMMENT_IMAGE_BYTES + 1 - buffer.size) == -1L) break
+            }
+        }
+        return when {
+            buffer.size == 0L -> Result.failure(Exception("图片内容为空"))
+            buffer.size > MAX_COMMENT_IMAGE_BYTES -> Result.failure(Exception(IMAGE_TOO_LARGE_MESSAGE))
+            else -> Result.success(buffer.readByteString())
+        }
+    }
+
+    /** 有长度的图片先校验再从 ContentResolver 流式上传。 */
     suspend fun uploadCommentImage(
         fileName: String,
         mimeType: String,
@@ -1272,16 +1288,13 @@ object CommentRepository {
     ): Result<ReplyPicture> = withContext(Dispatchers.IO) {
         val size = queryContentImageSize(resolver, uri)
         if (size == null) {
-            val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+            val stream = resolver.openInputStream(uri)
                 ?: return@withContext Result.failure(Exception("无法读取图片文件"))
-            if (bytes.isEmpty()) return@withContext Result.failure(Exception("图片内容为空"))
-            if (bytes.size > MAX_COMMENT_IMAGE_BYTES) {
-                return@withContext Result.failure(Exception(IMAGE_TOO_LARGE_MESSAGE))
-            }
-            uploadCommentImage(
-                fileName = fileName,
+            val bytes = readUnsizedImage(stream).getOrElse { return@withContext Result.failure(it) }
+            uploadCommentImagePart(
+                fileName = fileName.ifBlank { "comment_image.jpg" },
                 mimeType = mimeType,
-                bytes = bytes,
+                fileBody = bytes.toRequestBody(mimeType.toMediaType()),
                 biz = biz,
             )
         } else {
