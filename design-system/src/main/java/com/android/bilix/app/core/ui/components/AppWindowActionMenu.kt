@@ -333,7 +333,7 @@ private fun AppCompactWindowActionMenu(
             WindowListPopup(
                 show = expanded,
                 alignment = PopupPositionProvider.Align.End,
-                minWidth = 120.dp,
+                minWidth = 0.dp,
                 onDismissRequest = ::dismiss,
             ) { menuContent(true) }
         } else {

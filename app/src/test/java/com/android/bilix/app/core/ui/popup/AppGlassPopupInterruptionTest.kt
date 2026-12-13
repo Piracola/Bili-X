@@ -30,6 +30,17 @@ class AppGlassPopupInterruptionTest {
     )
 
     @Test
+    fun onlyInteractivePanelsCanReserveMinimumWidth() {
+        val choice = AppSingleChoicePopupRequest(
+            title = "设置", options = emptyList(), selectedValue = null,
+            anchorBoundsInWindow = anchor, centered = false,
+        )
+        assertEquals(0.dp, choice.anchorMinWidth)
+        assertEquals(0.dp, choice.copy(menu = menu()).anchorMinWidth)
+        assertEquals(160.dp, choice.copy(menu = menu(interactiveContent = true)).anchorMinWidth)
+    }
+
+    @Test
     fun anchoredPredictivePreviewContinuesFromTheSameFrame() {
         val morph = PopupMorphState()
         morph.beginOpen(sourceControl = true)

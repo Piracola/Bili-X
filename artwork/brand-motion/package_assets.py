@@ -1,4 +1,4 @@
-"""Package archived artwork for a self-contained offline preview."""
+"""Package artwork for a self-contained offline preview."""
 import argparse
 import base64
 import copy
@@ -11,8 +11,8 @@ from PIL import Image
 from pathlib import Path
 
 ART = Path(__file__).resolve().parent
-RAW = ART / 'archived/raw'
-DRAWABLE = ART / 'archived/drawable-nodpi'
+RAW = ART / 'source/raw'
+DRAWABLE = ART / 'source/drawable-nodpi'
 FALLBACKS = {
     'welcome': 'bilipai_maid_static',
     'clean_complete': 'bilipai_maid_clean_static',

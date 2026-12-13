@@ -1,0 +1,47 @@
+name: Context contracts
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      bpx_sources:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/test_context_policy.py
+      - run: node plugins/tools/validate-bpx.mjs plugins/bpx-cookbook
+      - name: Inspect optional BPX submissions without executing them
+        if: inputs.bpx_sources != ''
+        env:
+          BPX_SOURCES: ${{ inputs.bpx_sources }}
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs'
+          import { validateBpxContent } from './plugins/tools/validate-bpx.mjs'
+          const reports = JSON.parse(process.env.BPX_SOURCES).map(source => {
+            try {
+              const { ok, format, withinQrBudget, previewUri, issues, manifest } = validateBpxContent(source)
+              return { ok, format, withinQrBudget, preview: Boolean(previewUri), issues, manifest }
+            } catch (error) {
+              return { ok: false, error: error.message }
+            }
+          })
+          writeFileSync('bpx-reports.json', JSON.stringify(reports))
+          JS
+      - uses: actions/upload-artifact@v4
+        if: inputs.bpx_sources != ''
+        with:
+          name: bpx-reports
+          path: bpx-reports.json
+          retention-days: 1

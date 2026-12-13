@@ -26,7 +26,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.window.PopupProperties
-import androidx.compose.material3.DropdownMenuItem
+import com.android.bilix.app.core.ui.components.AppDropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +46,7 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 
 enum class PlayerListPopupPlacement { CENTER, START, END, END_BOTTOM, ANCHOR_END }
 
-/** 同窗玻璃宿主可用时使用统一菜单；关闭玻璃及独立窗口保持原生组件。 */
+/** 同窗玻璃宿主可用时使用统一菜单；不支持玻璃的设备及独立窗口保持原生组件。 */
 @Composable
 fun PlayerSelectionPopup(
     title: String,
@@ -295,11 +295,10 @@ internal fun PlayerNativeDropdownItem(
     onSelectedIndexChange: (Int) -> Unit,
 ) {
     val itemModifier = modifier.semantics(mergeDescendants = true) { selected = isSelected }
-    val selectWithFeedback = com.android.bilix.app.core.ui.components.appValueChangeWithFeedback<Int>(
-        onValueChange = onSelectedIndexChange,
-    )
-    if (com.android.bilix.app.core.ui.components.LocalAppGlassMenuScope.current != null) {
-        com.android.bilix.app.core.ui.components.AppDropdownMenuItem(
+    if (com.android.bilix.app.core.ui.components.LocalAppGlassMenuScope.current != null ||
+        LocalAppUiStyle.current != AppUiStyle.MIUIX
+    ) {
+        AppDropdownMenuItem(
             modifier = itemModifier,
             text = {
                 Column {
@@ -309,37 +308,18 @@ internal fun PlayerNativeDropdownItem(
             },
             enabled = enabled,
             trailingIcon = if (isSelected) { { Icon(Icons.Default.Check, contentDescription = null) } } else null,
-            onClick = { selectWithFeedback(index) },
+            onClick = { onSelectedIndexChange(index) },
         )
         return
     }
-    if (LocalAppUiStyle.current == AppUiStyle.MIUIX) {
-        Box(modifier = itemModifier) {
-            DropdownImpl(
-                item = item,
-                optionSize = optionSize,
-                isSelected = isSelected,
-                index = index,
-                enabled = enabled,
-                onSelectedIndexChange = selectWithFeedback,
-            )
-        }
-    } else {
-        DropdownMenuItem(
-            modifier = itemModifier,
-            text = {
-                Column {
-                    Text(text = item.text)
-                    item.summary?.let {
-                        Text(text = it, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            },
+    Box(modifier = itemModifier) {
+        DropdownImpl(
+            item = item,
+            optionSize = optionSize,
+            isSelected = isSelected,
+            index = index,
             enabled = enabled,
-            trailingIcon = if (isSelected) {
-                { Icon(Icons.Default.Check, contentDescription = null) }
-            } else null,
-            onClick = { selectWithFeedback(index) },
+            onSelectedIndexChange = com.android.bilix.app.core.ui.components.appValueChangeWithFeedback(onValueChange = onSelectedIndexChange),
         )
     }
 }

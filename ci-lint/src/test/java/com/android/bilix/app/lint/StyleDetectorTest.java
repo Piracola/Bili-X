@@ -100,6 +100,27 @@ public final class StyleDetectorTest extends LintDetectorTest {
     }
 
     @Test
+    public void testMenuRuleResolvesAliasesOutsideMigratedPackages() {
+        lint().allowMissingSdk().issues(StyleDetector.MENU).files(withCompose(
+                kotlin("""
+                    package androidx.compose.material3
+                    fun DropdownMenu() {}
+                    fun DropdownMenuItem() {}
+                    """).indented().to("src/main/java/androidx/compose/material3/Menu.kt"),
+                kotlin("""
+                    package com.android.bilix.app.feature.video
+                    import androidx.compose.material3.DropdownMenu as Options
+                    fun DropdownMenuItem() {}
+                    fun menu() {
+                        Options()
+                        androidx.compose.material3.DropdownMenuItem()
+                        DropdownMenuItem()
+                    }
+                    """).indented().to("src/main/java/com/android/bilix/app/feature/video/Player.kt")))
+                .run().expectErrorCount(2).expectWarningCount(0);
+    }
+
+    @Test
     public void testResolvedColorLiteralsNamedColorsAndAliases() {
         lint().allowMissingSdk().issues(StyleDetector.COLOR).files(withCompose(kotlin("""
                 package com.android.bilix.app.feature.home.components

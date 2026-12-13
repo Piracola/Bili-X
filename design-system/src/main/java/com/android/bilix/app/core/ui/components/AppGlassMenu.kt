@@ -51,7 +51,7 @@ class AppGlassMenuRequest(
     val anchor: () -> Rect?,
     val placement: AppGlassMenuPlacement,
     val maxWidth: Dp,
-    val minWidth: Dp,
+    minWidth: Dp,
     val maxHeight: Dp?,
     val scrollState: ScrollState,
     val modifier: Modifier,
@@ -77,7 +77,9 @@ class AppGlassMenuRequest(
     val canNavigateBack: () -> Boolean = { false },
     val onNavigateBack: () -> Unit = {},
     val longPressDragSelection: Boolean = false,
-)
+) {
+    val minWidth: Dp = if (interactiveContent) minWidth.coerceIn(0.dp, maxWidth) else 0.dp
+}
 
 class AppGlassMenuScope(
     val pressedItem: () -> Any?,

@@ -4525,7 +4525,6 @@ private fun VideoPageItem(
                 title = "播放列表",
                 onDismissRequest = { showPortraitExternalPlaylist = false },
                 maxHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.6f).dp,
-                minWidth = 220.dp,
                 maxWidth = 360.dp,
             ) {
                 portraitExternalPlaylist.forEach { entry ->

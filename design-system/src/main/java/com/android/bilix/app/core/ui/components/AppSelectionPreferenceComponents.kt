@@ -97,7 +97,9 @@ data class AppSingleChoicePopupRequest(
     val onSourceVisibilityChange: (Boolean) -> Unit = {},
     val carriedPress: AppSingleChoicePopupPress? = null,
     val menu: AppGlassMenuRequest? = null,
-)
+) {
+    val anchorMinWidth get() = menu?.minWidth ?: 0.dp
+}
 
 /**
  * 由玻璃材质宿主提供的单选弹窗呈现器。
@@ -145,9 +147,7 @@ fun <T> AppSingleChoicePreference(
     // 未提供时以下 Miuix/MD3 原生路径保持不变。
     val menuPresenter = LocalAppGlassMenuPresenter.current
     val sameWindow = menuPresenter == null || menuPresenter.ownerView === androidx.compose.ui.platform.LocalView.current
-    val glassPresenter = LocalAppSingleChoicePopupPresenter.current.takeIf {
-        sameWindow && LocalAppThemeConfig.current.liquidGlassEnabled
-    }
+    val glassPresenter = LocalAppSingleChoicePopupPresenter.current.takeIf { sameWindow }
     if (glassPresenter != null) {
         var anchorBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
         val selectedLabel = options.firstOrNull { it.value == selectedValue }?.label

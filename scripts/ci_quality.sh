@@ -30,6 +30,8 @@ case "$MODE" in
   correctness)
     GRADLE_TASKS=(
       :app:testDebugUnitTest
+        --tests 'com.android.bilix.app.core.ui.popup.AppGlassPopupInterruptionTest'
+        --tests 'com.android.bilix.app.core.ui.popup.AppGlassPopupGesturesTest'
         --tests 'com.android.bilix.app.feature.settings.AppUpdateCheckerTest'
         --tests 'com.android.bilix.app.core.store.SerializedSettingsCacheWriterTest'
         --tests 'com.android.bilix.app.core.store.AppNavigationSettingsMappingPolicyTest.gestureRotationAndTranslationPreferencesAreIndependent'
