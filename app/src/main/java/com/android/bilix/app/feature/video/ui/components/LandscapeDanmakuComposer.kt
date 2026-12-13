@@ -58,6 +58,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -119,7 +120,7 @@ fun LandscapeDanmakuComposer(
     )
 }
 
-/** Shared opaque editor; menu appearance is independent of player glass preferences. */
+/** 两种宿主共用输入状态和发送逻辑，布局取决于调用入口，独立于当前弹层材质。 */
 @Composable
 internal fun LandscapeDanmakuComposerEditor(
     visible: Boolean,
@@ -132,7 +133,8 @@ internal fun LandscapeDanmakuComposerEditor(
     initialAttentionCommand: Boolean,
     onDraftChange: (String, Boolean) -> Unit,
     onSelectionChange: (color: Int, mode: Int, fontSize: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    glassLayout: Boolean = false,
 ) {
     val colorOptions = remember { danmakuSendColorOptions() }
     val modeOptions = remember { danmakuSendModeOptions() }
@@ -255,8 +257,9 @@ internal fun LandscapeDanmakuComposerEditor(
             }
         }
     Column(
-        modifier = Modifier.widthIn(max = 450.dp)
-            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+        modifier = (if (glassLayout) Modifier else Modifier
+            .widthIn(max = 450.dp)
+            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)))
             .background(LandscapeDanmakuSurfaceColor)
             .pointerInput(Unit) { detectTapGestures { } }
             .windowInsetsPadding(
@@ -331,7 +334,7 @@ internal fun LandscapeDanmakuComposerEditor(
                     },
                 )
             }
-            if (!narrowInputRow) clearControl()
+            if (!narrowInputRow && !glassLayout) clearControl()
 
             AppIconButton(
                 onClick = sendMessage,
@@ -356,13 +359,17 @@ internal fun LandscapeDanmakuComposerEditor(
         }
 
         if (narrowInputRow) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                styleControl()
-                clearControl()
+            if (glassLayout) {
+                Row(modifier = Modifier.fillMaxWidth()) { styleControl() }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    styleControl()
+                    clearControl()
+                }
             }
         }
 
@@ -416,7 +423,12 @@ internal fun LandscapeDanmakuComposerEditor(
                 LandscapeDanmakuStyleRow("弹幕颜色") {
                     colorOptions.forEach { option ->
                         val selected = selectedColor == option.value
-                        val swatch = SolidColor(Color(0xFF000000.toInt() or option.value))
+                        val gradient = glassLayout && option.value == DANMAKU_SEND_VIP_GRADUAL_COLOR
+                        val swatch = if (gradient) {
+                            Brush.linearGradient(listOf(Color(0xFFFF8FC7), Color(0xFF6DCBFF)))
+                        } else {
+                            SolidColor(Color(0xFF000000.toInt() or option.value))
+                        }
                         Box(
                             modifier = Modifier.size(40.dp)
                                 .clip(RoundedCornerShape(8.dp))
@@ -426,6 +438,9 @@ internal fun LandscapeDanmakuComposerEditor(
                                 .semantics { contentDescription = option.label },
                             contentAlignment = Alignment.Center,
                         ) {
+                            if (gradient) {
+                                AppText("会员", color = Color(0xFF242424), fontSize = 10.sp)
+                            }
                             if (selected) {
                                 AppIcon(
                                     Icons.Outlined.Check,

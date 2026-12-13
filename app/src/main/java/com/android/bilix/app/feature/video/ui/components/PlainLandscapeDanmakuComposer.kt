@@ -38,7 +38,8 @@ internal fun PlainLandscapeDanmakuComposer(
     initialAttentionCommand: Boolean,
     onDraftChange: (String, Boolean) -> Unit,
     onSelectionChange: (color: Int, mode: Int, fontSize: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    glassLayout: Boolean = false,
 ) {
     var closeRequested by remember(visible) { mutableStateOf(false) }
     val inputActive = visible && !closeRequested
@@ -88,7 +89,9 @@ internal fun PlainLandscapeDanmakuComposer(
                         initialAttentionCommand = initialAttentionCommand,
                         onDraftChange = onDraftChange,
                         onSelectionChange = onSelectionChange,
-                        modifier = Modifier.widthIn(max = 450.dp).fillMaxWidth(),
+                        modifier = if (glassLayout) Modifier.fillMaxWidth()
+                            else Modifier.widthIn(max = 450.dp).fillMaxWidth(),
+                        glassLayout = glassLayout,
                     )
                 }
             }
