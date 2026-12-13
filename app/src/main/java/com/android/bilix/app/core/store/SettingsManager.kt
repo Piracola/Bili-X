@@ -6214,20 +6214,18 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
     
     // 自动跳过片头片尾
-    fun getAutoSkipOpEd(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUTO_SKIP_OP_ED] ?: false }
+    fun getAutoSkipOpEd(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_AUTO_SKIP_OP_ED, default = false)
 
-    suspend fun setAutoSkipOpEd(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_SKIP_OP_ED] = value }
-    }
+    suspend fun setAutoSkipOpEd(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_AUTO_SKIP_OP_ED, value)
     
     // 预加载下一个视频
-    fun getPrefetchVideo(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PREFETCH_VIDEO] ?: false }
+    fun getPrefetchVideo(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PREFETCH_VIDEO, default = false)
 
-    suspend fun setPrefetchVideo(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_PREFETCH_VIDEO] = value }
-    }
+    suspend fun setPrefetchVideo(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_PREFETCH_VIDEO, value)
     
     // 双击点赞
     fun getDoubleTapLike(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -6256,12 +6254,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // Easter Egg: Enable Auto Jump after Triple Action
     private val KEY_TRIPLE_JUMP_ENABLED = booleanPreferencesKey("triple_jump_enabled")
 
-    fun getTripleJumpEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_TRIPLE_JUMP_ENABLED] ?: false }
+    fun getTripleJumpEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_TRIPLE_JUMP_ENABLED, default = false)
 
-    suspend fun setTripleJumpEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_TRIPLE_JUMP_ENABLED] = value }
-    }
+    suspend fun setTripleJumpEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_TRIPLE_JUMP_ENABLED, value)
 
     // 订阅文章阅读字号 (0=小 1=标准 2=大)
     private val KEY_SUBSCRIPTION_ARTICLE_FONT_SCALE = intPreferencesKey("subscription_article_font_scale")
@@ -6307,20 +6304,18 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getPortraitFullscreenEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PORTRAIT_FULLSCREEN_ENABLED] ?: true }
+    fun getPortraitFullscreenEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PORTRAIT_FULLSCREEN_ENABLED, default = true)
 
-    suspend fun setPortraitFullscreenEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_PORTRAIT_FULLSCREEN_ENABLED] = value }
-    }
+    suspend fun setPortraitFullscreenEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_PORTRAIT_FULLSCREEN_ENABLED, value)
     
     // 竖屏视频自动进入全屏 (默认关闭)
-    fun getAutoPortraitFullscreen(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUTO_PORTRAIT_FULLSCREEN] ?: false }
+    fun getAutoPortraitFullscreen(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_AUTO_PORTRAIT_FULLSCREEN, default = false)
 
-    suspend fun setAutoPortraitFullscreen(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_PORTRAIT_FULLSCREEN] = value }
-    }
+    suspend fun setAutoPortraitFullscreen(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_AUTO_PORTRAIT_FULLSCREEN, value)
 
     /** Last observed value in this process; null before DataStore emits so callers wait instead of assuming false. */
     fun peekPortraitOnlyVerticalRecommendations(): Boolean? =
@@ -6402,12 +6397,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // 横屏保持 (自动横竖屏进入横屏后不随倾斜回竖屏，仅手动退出，默认关闭)
     private val KEY_LANDSCAPE_HOLD_ENABLED = booleanPreferencesKey("landscape_hold_enabled")
 
-    fun getLandscapeHoldEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_LANDSCAPE_HOLD_ENABLED] ?: false }
+    fun getLandscapeHoldEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_LANDSCAPE_HOLD_ENABLED, default = false)
 
-    suspend fun setLandscapeHoldEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_LANDSCAPE_HOLD_ENABLED] = value }
-    }
+    suspend fun setLandscapeHoldEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_LANDSCAPE_HOLD_ENABLED, value)
     
     fun isAutoRotateEnabledSync(context: Context): Boolean {
         val prefs = context.getSharedPreferences("auto_rotate_cache", Context.MODE_PRIVATE)
@@ -7397,27 +7391,17 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     /** 设置页场景配方与隐藏手感引导卡片总开关（默认开启）。 */
     fun getSettingsRecipeGuidesEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_SETTINGS_RECIPE_GUIDES_ENABLED] ?: true
-        }
+        context.booleanSetting(KEY_SETTINGS_RECIPE_GUIDES_ENABLED, default = true)
 
-    suspend fun setSettingsRecipeGuidesEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SETTINGS_RECIPE_GUIDES_ENABLED] = enabled
-        }
-    }
+    suspend fun setSettingsRecipeGuidesEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_SETTINGS_RECIPE_GUIDES_ENABLED, enabled)
 
     /** 专注观赏模式：隐藏播放量、弹幕数与互动数字（默认关闭）。 */
     fun getFocusViewingHideStatsEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED] ?: false
-        }
+        context.booleanSetting(KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED, default = false)
 
-    suspend fun setFocusViewingHideStatsEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED] = enabled
-        }
-    }
+    suspend fun setFocusViewingHideStatsEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_FOCUS_VIEWING_HIDE_STATS_ENABLED, enabled)
 
 
     fun getAudioModeAutoPipEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -7676,16 +7660,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDownloadListGroupMultiPart(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_DOWNLOAD_LIST_GROUP_MULTIPART] ?: true
-        }
+    fun getDownloadListGroupMultiPart(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_DOWNLOAD_LIST_GROUP_MULTIPART, default = true)
 
-    suspend fun setDownloadListGroupMultiPart(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_DOWNLOAD_LIST_GROUP_MULTIPART] = enabled
-        }
-    }
+    suspend fun setDownloadListGroupMultiPart(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_DOWNLOAD_LIST_GROUP_MULTIPART, enabled)
 
     fun getDownloadWifiOnly(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
@@ -8066,20 +8045,18 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     // 竖屏上滑进入全屏（默认开启）
-    fun getPortraitSwipeToFullscreenEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_PORTRAIT_SWIPE_TO_FULLSCREEN] ?: true }
+    fun getPortraitSwipeToFullscreenEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_PORTRAIT_SWIPE_TO_FULLSCREEN, default = true)
 
-    suspend fun setPortraitSwipeToFullscreenEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_PORTRAIT_SWIPE_TO_FULLSCREEN] = value }
-    }
+    suspend fun setPortraitSwipeToFullscreenEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_PORTRAIT_SWIPE_TO_FULLSCREEN, value)
 
     // 中部滑动切换全屏（默认开启）
-    fun getCenterSwipeToFullscreenEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_CENTER_SWIPE_TO_FULLSCREEN] ?: true }
+    fun getCenterSwipeToFullscreenEnabled(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_CENTER_SWIPE_TO_FULLSCREEN, default = true)
 
-    suspend fun setCenterSwipeToFullscreenEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_CENTER_SWIPE_TO_FULLSCREEN] = value }
-    }
+    suspend fun setCenterSwipeToFullscreenEnabled(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_CENTER_SWIPE_TO_FULLSCREEN, value)
 
     // 固定秒数滑动调进度（默认开启）
     fun getFullscreenSwipeSeekEnabled(context: Context): Flow<Boolean> =
@@ -8566,26 +8543,16 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     /** 进度条上的 PBP 弹幕峰值曲线，默认关闭。 */
     fun getProgressPeakDanmakuEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] ?: false
-        }
+        context.booleanSetting(KEY_PROGRESS_PEAK_DANMAKU_ENABLED, default = false)
 
     fun getDanmakuHotBarEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map { preferences ->
-            preferences[KEY_DANMAKU_HOT_BAR_ENABLED] ?: true
-        }
+        context.booleanSetting(KEY_DANMAKU_HOT_BAR_ENABLED, default = true)
 
-    suspend fun setDanmakuHotBarEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_DANMAKU_HOT_BAR_ENABLED] = enabled
-        }
-    }
+    suspend fun setDanmakuHotBarEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_DANMAKU_HOT_BAR_ENABLED, enabled)
 
-    suspend fun setProgressPeakDanmakuEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_PROGRESS_PEAK_DANMAKU_ENABLED] = enabled
-        }
-    }
+    suspend fun setProgressPeakDanmakuEnabled(context: Context, enabled: Boolean) =
+        context.writeBooleanSetting(KEY_PROGRESS_PEAK_DANMAKU_ENABLED, enabled)
 
     fun getLandscapeBackShowsComments(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { it[KEY_LANDSCAPE_BACK_COMMENTS] ?: false }
@@ -8808,28 +8775,22 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      * - false: 显示（默认）
      * - true: 隐藏
      */
-    fun getHideTripleButton(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HIDE_TRIPLE_BUTTON] ?: false }
+    fun getHideTripleButton(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HIDE_TRIPLE_BUTTON, default = false)
 
-    suspend fun setHideTripleButton(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> 
-            preferences[KEY_HIDE_TRIPLE_BUTTON] = value 
-        }
-    }
+    suspend fun setHideTripleButton(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HIDE_TRIPLE_BUTTON, value)
     
     /**
      *  隐藏缓存按钮开关
      * - false: 显示（默认）
      * - true: 隐藏
      */
-    fun getHideCacheButton(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HIDE_CACHE_BUTTON] ?: false }
+    fun getHideCacheButton(context: Context): Flow<Boolean> =
+        context.booleanSetting(KEY_HIDE_CACHE_BUTTON, default = false)
 
-    suspend fun setHideCacheButton(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> 
-            preferences[KEY_HIDE_CACHE_BUTTON] = value 
-        }
-    }
+    suspend fun setHideCacheButton(context: Context, value: Boolean) =
+        context.writeBooleanSetting(KEY_HIDE_CACHE_BUTTON, value)
     
     // [问题3] 动态页布局方向
     
