@@ -138,14 +138,7 @@ import com.android.bilix.app.feature.video.ui.components.RelatedVideoItem
 import com.android.bilix.app.feature.video.ui.components.relatedVideoRows
 import com.android.bilix.app.feature.video.ui.components.chunkRelatedVideosForHomeStyleGrid
 import com.android.bilix.app.feature.video.ui.components.rememberRelatedVideoCardLayout
-import com.android.bilix.app.feature.video.ui.components.ReplyItemView
-import com.android.bilix.app.feature.video.ui.components.VideoInlineSubReplyDetailContent
 import com.android.bilix.app.feature.video.ui.components.rememberVideoCommentAppearance
-import com.android.bilix.app.feature.video.ui.components.replyMenuCallbacks
-import com.android.bilix.app.feature.video.ui.components.resolveReplyItemContentType
-import com.android.bilix.app.feature.video.ui.components.resolveReplyMenuBindings
-import com.android.bilix.app.feature.video.ui.components.videoCommentItemModifier
-import com.android.bilix.app.feature.video.ui.components.videoCommentSkeletonItems
 import com.android.bilix.app.feature.video.ui.section.ActionButtonsRow
 import com.android.bilix.app.feature.video.ui.section.UpInfoSection
 import com.android.bilix.app.feature.video.ui.section.VideoTitleWithDesc
@@ -1367,65 +1360,14 @@ private fun CinemaCommentsPane(
         openExternal = uriHandler::openUri,
     )
     val commentPreview = remember { CommentImagePreview() }
-    // 这里只观察列表位置；加载、错误和末页状态由下面带 key 的 effect 读取最新参数。
-    val shouldLoadMore by remember(listState) {
-        derivedStateOf {
-            val totalItems = listState.layoutInfo.totalItemsCount
-            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-            totalItems > 0 && lastVisibleItem >= totalItems - 3
-        }
-    }
-
-    LaunchedEffect(
-        shouldLoadMore,
-        commentState.isRepliesLoading,
-        commentState.isRepliesRefreshing,
-        commentState.repliesError,
-        commentState.isRepliesEnd,
-        commentState.replies.size,
-        commentState.nextPage,
-    ) {
-        if (
-            shouldLoadMore &&
-            !commentState.isRepliesLoading &&
-            !commentState.isRepliesRefreshing &&
-            commentState.repliesError == null &&
-            !commentState.isRepliesEnd
-        ) {
-            commentActions.loadComments()
-        }
-    }
+    TabletCommentPagination(listState, commentState, commentActions, absentIndex = -1)
 
     commentPreview.Host()
 
     if (subReplyState.visible) {
-        VideoInlineSubReplyDetailContent(
-            state = subReplyState,
-            commentState = commentState,
-            emoteMap = success.emoteMap,
-            maxTimestampMs = success.videoDurationMs.takeIf { it > 0L },
-            onLoadMore = commentActions.loadMoreSubReplies,
-            onRefresh = commentActions.refreshSubReplies,
-            onSortModeChange = commentActions.setSubReplySortMode,
-            onDismiss = commentActions.closeSubReply,
-            onRootCommentClick = playbackActions.openRootCommentComposer,
-            onTimestampClick = { positionMs ->
-                seekPlayerFromUserAction(playerState.player, positionMs)
-            },
-            onImagePreview = commentPreview::show,
-            onReplyClick = playbackActions.replyTo,
-            onConversationClick = commentActions.openSubReplyConversation,
-            onConversationBack = commentActions.closeSubReplyConversation,
-            onDissolveStart = commentActions.startSubDissolve,
-            onDeleteComment = commentActions.deleteSubComment,
-            onCheckCommentFraud = commentActions.checkCommentFraud,
-            onCommentLike = commentActions.likeComment,
-            onCommentHate = commentActions.hateComment,
-            onReportComment = commentActions.reportComment,
-            onToggleTopComment = commentActions.toggleTopComment,
-            onUrlClick = openCommentUrl,
-            showIdentityDecorations = showIdentityDecorations,
-            onAvatarClick = { mid -> mid.toLongOrNull()?.let(onUpClick) ?: Unit }
+        TabletCommentThread(
+            subReplyState, success, commentState, commentActions, playbackActions,
+            playerState, commentPreview, openCommentUrl, onUpClick, showIdentityDecorations,
         )
     } else {
         val commentGlassEnabled = com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
@@ -1494,86 +1436,17 @@ private fun CinemaCommentsPane(
                     )
                 }
             }
-            items(
-                items = commentState.replies,
-                key = { "curtain_reply_${it.rpid}" },
-                contentType = { resolveReplyItemContentType(it) }
-            ) { reply ->
-                val menuBindings = resolveReplyMenuBindings(
-                    item = reply,
-                    currentMid = commentState.currentMid,
-                    upMid = success.info.owner.mid,
-                    pinnedReplyIds = commentState.pinnedReplyIds,
-                    callbacks = commentActions.replyMenuCallbacks(),
-                )
-                ReplyItemView(
-                    modifier = videoCommentItemModifier(),
-                    item = reply,
-                    upMid = success.info.owner.mid,
-                    showUpFlag = commentState.showUpFlag,
-                    showIdentityDecorations = showIdentityDecorations,
-                    isPinned = menuBindings.isPinned,
-                    emoteMap = success.emoteMap,
-                    onClick = {},
-                    onSubClick = commentActions.openSubReply,
-                    onTimestampClick = { positionMs ->
-                        seekPlayerFromUserAction(playerState.player, positionMs)
-                    },
-                    maxTimestampMs = success.videoDurationMs.takeIf { it > 0L },
-                    onImagePreview = commentPreview::show,
-                    onLikeClick = { commentActions.likeComment(reply.rpid) },
-                    onHateClick = { commentActions.hateComment(reply.rpid) },
-                    isLiked = reply.rpid in commentState.likedComments,
-                    isHated = reply.rpid in commentState.hatedComments,
-                    onReplyClick = { playbackActions.replyTo(reply) },
-                    onReportClick = menuBindings.onReportClick,
-                    canToggleTop = menuBindings.canToggleTop,
-                    onToggleTopClick = menuBindings.onToggleTopClick,
-                    onCheckFraudClick = menuBindings.onCheckFraudClick,
-                    onDeleteClick = if (
-                        commentState.currentMid > 0 && reply.mid == commentState.currentMid
-                    ) {
-                        { commentActions.startDissolve(reply.rpid) }
-                    } else {
-                        null
-                    },
-                    onUrlClick = openCommentUrl,
-                    onAvatarClick = { mid ->
-                        mid.toLongOrNull()?.let(onUpClick)
-                    }
-                )
-            }
-            // 首包尚未完成或正在刷新时保留骨架；完成后正常显示真实空态。
-            val pendingFirstLoad = commentState.replies.isEmpty() &&
-                commentState.repliesError == null &&
-                (commentState.isRepliesRefreshing || (commentState.nextPage <= 1 && !commentState.isRepliesEnd))
-            if (
-                (commentState.isRepliesLoading || pendingFirstLoad) &&
-                commentState.replies.isEmpty()
-            ) {
-                // 骨架拆成多个独立 lazy item（而不是 1 个 item 里塞 5 行）：数据到达时是
-                // 一个槽位换一个槽位，列表锚点不失效，不会整体跳一下。
-                videoCommentSkeletonItems(
-                    slotCount = commentSkeletonSlotCount,
-                    keyPrefix = "cinema_comment_skeleton_",
-                )
-            } else if (commentState.isRepliesLoading) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AdaptiveLoadingIndicator()
-                    }
-                }
-            }
+            tabletCommentItems(
+                success, commentState, commentActions, playbackActions, playerState,
+                commentPreview, openCommentUrl, onUpClick, showIdentityDecorations,
+                cinema = true,
+                skeletonSlots = commentSkeletonSlotCount,
+            )
             if (
                 commentState.replies.isEmpty() &&
                 !commentState.isRepliesLoading &&
                 !commentState.isRepliesRefreshing &&
-                !pendingFirstLoad &&
+                !commentState.awaitingFirstPage &&
                 commentState.repliesError == null
             ) {
                 item {
