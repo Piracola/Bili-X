@@ -2,7 +2,6 @@ package com.android.bilix.app.feature.video.screen
 
 import android.content.Context
 import android.content.res.Configuration
-import android.net.Uri
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,13 +19,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.data.model.response.EmotePackage
-import com.android.bilix.app.data.model.response.MentionSearchUser
 import com.android.bilix.app.feature.video.ui.components.CommentInputDialog
 import com.android.bilix.app.feature.video.ui.components.DanmakuSendDialog
 import com.android.bilix.app.feature.video.ui.components.shouldUseInlineDanmakuComposer
 import com.android.bilix.app.feature.video.viewmodel.CommentComposerDraft
 import com.android.bilix.app.feature.video.viewmodel.CommentUiState
+import com.android.bilix.app.feature.video.viewmodel.VideoComposerDraftState
 import com.android.bilix.app.feature.video.viewmodel.VideoPlaybackViewModel
 import com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey
 import kotlinx.coroutines.launch
@@ -55,29 +53,6 @@ private data class DanmakuInputActions(
     val send: (String, Int, Int, Int, Boolean) -> Unit,
     val updateDraft: (String, Boolean) -> Unit,
     val updateSelection: (Int, Int, Int) -> Unit,
-)
-
-@Immutable
-private data class CommentInputSnapshot(
-    val visible: Boolean,
-    val draftKey: String,
-    val isSending: Boolean,
-    val replyToName: String?,
-    val inputHint: String,
-    val canInputComment: Boolean,
-    val emotePackages: List<EmotePackage>,
-    val mentionUsers: List<MentionSearchUser>,
-    val isMentionSearching: Boolean,
-    val mentionSearchError: String?,
-    val draft: CommentComposerDraft,
-)
-
-@Immutable
-private data class CommentInputActions(
-    val dismiss: () -> Unit,
-    val searchMentions: (String) -> Unit,
-    val updateDraft: (String, List<Uri>, Boolean) -> Unit,
-    val send: (String, List<Uri>, Boolean) -> Unit,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -166,62 +141,11 @@ internal fun VideoDetailInputOverlayAdapter(
         topReservedPx = topReservedPx,
     )
 
-    val isSendingComment by viewModel.isSendingComment.collectAsStateWithLifecycle()
-    val replyingToComment by viewModel.replyingToComment.collectAsStateWithLifecycle()
-    val emotePackages by viewModel.emotePackages.collectAsStateWithLifecycle()
-    val mentionSearchState by viewModel.commentMentionSearchState.collectAsStateWithLifecycle()
-    val draftVideoId = composerDrafts.videoId
-    val draftSessionId = composerDrafts.comments.sessionId
-    val draftReplyRpid = replyingToComment?.rpid
-    val draftKey = remember(draftVideoId, draftSessionId, draftReplyRpid) {
-        "$draftVideoId:$draftReplyRpid:$draftSessionId"
-    }
-    val commentDraft = composerDrafts.comments.drafts[commentComposerDraftKey(draftReplyRpid)]
-        ?: CommentComposerDraft()
-    val commentInputAvailability by remember(commentStateHandle, draftReplyRpid) {
-        derivedStateOf(structuralEqualityPolicy()) {
-            val state = commentStateHandle.value
-            val hint = if (draftReplyRpid != null) state.childInputHint else state.rootInputHint
-            hint to state.canInputComment
-        }
-    }
-    val (commentInputHint, canInputComment) = commentInputAvailability
-    VideoDetailCommentInputOverlayContent(
-        snapshot = CommentInputSnapshot(
-            // 竖屏全屏由当前 Pager 页持有输入框，底层详情不能同时弹出并争抢键盘焦点。
-            visible = showCommentInput && !isPortraitFullscreen,
-            draftKey = draftKey,
-            isSending = isSendingComment,
-            replyToName = replyingToComment?.member?.uname,
-            inputHint = commentInputHint,
-            canInputComment = canInputComment,
-            emotePackages = emotePackages,
-            mentionUsers = mentionSearchState.users,
-            isMentionSearching = mentionSearchState.isLoading,
-            mentionSearchError = mentionSearchState.errorMessage,
-            draft = commentDraft,
-        ),
-        actions = CommentInputActions(
-            dismiss = {
-                val current = viewModel.composerDrafts.value
-                if (current.videoId == draftVideoId && current.comments.sessionId == draftSessionId) {
-                    viewModel.hideCommentInputDialog()
-                }
-            },
-            searchMentions = viewModel::searchCommentMentionUsers,
-            updateDraft = { text, images, sync ->
-                viewModel.updateCommentDraft(draftVideoId, draftSessionId, draftReplyRpid, text, images, sync)
-            },
-            send = { message, imageUris, syncToDynamic ->
-                val current = viewModel.composerDrafts.value
-                if (current.videoId == draftVideoId && current.comments.sessionId == draftSessionId &&
-                    viewModel.replyingToComment.value?.rpid == draftReplyRpid &&
-                    viewModel.showCommentDialog.value
-                ) {
-                    viewModel.sendComment(message, imageUris, syncToDynamic)
-                }
-            },
-        ),
+    VideoCommentComposer(
+        viewModel = viewModel,
+        composerDrafts = composerDrafts,
+        commentStateHandle = commentStateHandle,
+        visible = showCommentInput && !isPortraitFullscreen,
         currentVideoPositionMsProvider = currentVideoPositionMsProvider,
     )
     val screenHeightPx = with(LocalDensity.current) { configuration.screenHeightDp.dp.roundToPx() }
@@ -252,29 +176,73 @@ private fun VideoDetailDanmakuInputOverlayContent(
 }
 
 @Composable
-private fun VideoDetailCommentInputOverlayContent(
-    snapshot: CommentInputSnapshot,
-    actions: CommentInputActions,
+internal fun VideoCommentComposer(
+    viewModel: VideoPlaybackViewModel,
+    composerDrafts: VideoComposerDraftState,
+    commentStateHandle: State<CommentUiState>,
+    visible: Boolean,
+    targetAid: Long? = null,
     currentVideoPositionMsProvider: () -> Long,
 ) {
+    val isSendingComment by viewModel.isSendingComment.collectAsStateWithLifecycle()
+    val replyingToComment by viewModel.replyingToComment.collectAsStateWithLifecycle()
+    val emotePackages by viewModel.emotePackages.collectAsStateWithLifecycle()
+    val mentionSearchState by viewModel.commentMentionSearchState.collectAsStateWithLifecycle()
+    val draftVideoId = composerDrafts.videoId
+    val draftSessionId = composerDrafts.comments.sessionId
+    val draftReplyRpid = replyingToComment?.rpid
+    val draftKey = remember(draftVideoId, draftSessionId, draftReplyRpid) {
+        "$draftVideoId:$draftReplyRpid:$draftSessionId"
+    }
+    val commentDraft = composerDrafts.comments.drafts[commentComposerDraftKey(draftReplyRpid)]
+        ?: CommentComposerDraft()
+    val commentInputAvailability by remember(commentStateHandle, draftReplyRpid) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            val state = commentStateHandle.value
+            val hint = if (draftReplyRpid != null) state.childInputHint else state.rootInputHint
+            hint to state.canInputComment
+        }
+    }
+    val (commentInputHint, canInputComment) = commentInputAvailability
+
     CommentInputDialog(
-        visible = snapshot.visible,
-        draftKey = snapshot.draftKey,
-        onDismiss = actions.dismiss,
-        isSending = snapshot.isSending,
-        replyToName = snapshot.replyToName,
-        inputHint = snapshot.inputHint,
-        canInputComment = snapshot.canInputComment,
-        emotePackages = snapshot.emotePackages,
-        mentionUsers = snapshot.mentionUsers,
-        isMentionSearching = snapshot.isMentionSearching,
-        mentionSearchError = snapshot.mentionSearchError,
-        onMentionSearchQueryChange = actions.searchMentions,
-        initialText = snapshot.draft.text,
-        initialImageUris = snapshot.draft.imageUris,
-        initialSyncToDynamic = snapshot.draft.syncToDynamic,
-        onDraftChange = actions.updateDraft,
+        visible = visible,
+        draftKey = draftKey,
+        onDismiss = {
+            val current = viewModel.composerDrafts.value
+            if (current.videoId == draftVideoId && current.comments.sessionId == draftSessionId) {
+                viewModel.hideCommentInputDialog()
+            }
+        },
+        isSending = isSendingComment,
+        replyToName = replyingToComment?.member?.uname,
+        inputHint = commentInputHint,
+        canInputComment = canInputComment,
+        emotePackages = emotePackages,
+        mentionUsers = mentionSearchState.users,
+        isMentionSearching = mentionSearchState.isLoading,
+        mentionSearchError = mentionSearchState.errorMessage,
+        onMentionSearchQueryChange = viewModel::searchCommentMentionUsers,
+        initialText = commentDraft.text,
+        initialImageUris = commentDraft.imageUris,
+        initialSyncToDynamic = commentDraft.syncToDynamic,
+        onDraftChange = { text, images, sync ->
+            viewModel.updateCommentDraft(draftVideoId, draftSessionId, draftReplyRpid, text, images, sync)
+        },
         currentVideoPositionMsProvider = currentVideoPositionMsProvider,
-        onSend = actions.send,
+        onSend = { message, imageUris, syncToDynamic ->
+            val current = viewModel.composerDrafts.value
+            if (current.videoId == draftVideoId && current.comments.sessionId == draftSessionId &&
+                viewModel.replyingToComment.value?.rpid == draftReplyRpid &&
+                viewModel.showCommentDialog.value
+            ) {
+                viewModel.sendComment(
+                    inputMessage = message,
+                    imageUris = imageUris,
+                    syncToDynamic = syncToDynamic,
+                    targetAid = targetAid
+                )
+            }
+        }
     )
 }

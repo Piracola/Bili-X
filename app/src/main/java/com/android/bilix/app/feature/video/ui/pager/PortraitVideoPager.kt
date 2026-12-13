@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.findRootCoordinates
+import com.android.bilix.app.feature.video.screen.VideoCommentComposer
 import com.android.bilix.app.feature.video.screen.VideoDetailDanmakuContextMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -4622,21 +4623,7 @@ private fun VideoPageItem(
 
         if (isCurrentPage) {
             val showCommentInput by viewModel.showCommentDialog.collectAsStateWithLifecycle()
-            val isSendingComment by viewModel.isSendingComment.collectAsStateWithLifecycle()
-            val replyingToComment by viewModel.replyingToComment.collectAsStateWithLifecycle()
-            val emotePackages by viewModel.emotePackages.collectAsStateWithLifecycle()
-            val mentionSearchState by viewModel.commentMentionSearchState.collectAsStateWithLifecycle()
             val composerDrafts by viewModel.composerDrafts.collectAsStateWithLifecycle()
-            val draftVideoId = composerDrafts.videoId
-            val draftSessionId = composerDrafts.comments.sessionId
-            val draftReplyRpid = replyingToComment?.rpid
-            val draftKey = remember(draftVideoId, draftSessionId, draftReplyRpid) {
-                "$draftVideoId:$draftReplyRpid:$draftSessionId"
-            }
-            val commentDraft = composerDrafts.comments.drafts[
-                com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey(draftReplyRpid)
-            ] ?: com.android.bilix.app.feature.video.viewmodel.CommentComposerDraft()
-            val commentState by portraitCommentStateHandle
             LaunchedEffect(activeAid) {
                 viewModel.commentSentEvent.collect { event ->
                     commentViewModel.onExternalCommentSent(
@@ -4647,45 +4634,13 @@ private fun VideoPageItem(
                 }
             }
 
-            com.android.bilix.app.feature.video.ui.components.CommentInputDialog(
+            VideoCommentComposer(
+                viewModel = viewModel,
+                composerDrafts = composerDrafts,
+                commentStateHandle = portraitCommentStateHandle,
                 visible = showCommentInput,
-                draftKey = draftKey,
-                onDismiss = {
-                    val current = viewModel.composerDrafts.value
-                    if (current.videoId == draftVideoId && current.comments.sessionId == draftSessionId) {
-                        viewModel.hideCommentInputDialog()
-                    }
-                },
-                isSending = isSendingComment,
-                replyToName = replyingToComment?.member?.uname,
-                inputHint = if (replyingToComment != null) commentState.childInputHint else commentState.rootInputHint,
-                canInputComment = commentState.canInputComment,
-                emotePackages = emotePackages,
-                mentionUsers = mentionSearchState.users,
-                isMentionSearching = mentionSearchState.isLoading,
-                mentionSearchError = mentionSearchState.errorMessage,
-                onMentionSearchQueryChange = viewModel::searchCommentMentionUsers,
-                initialText = commentDraft.text,
-                initialImageUris = commentDraft.imageUris,
-                initialSyncToDynamic = commentDraft.syncToDynamic,
-                onDraftChange = { text, images, sync ->
-                    viewModel.updateCommentDraft(draftVideoId, draftSessionId, draftReplyRpid, text, images, sync)
-                },
+                targetAid = activeAid,
                 currentVideoPositionMsProvider = { exoPlayer.currentPosition.coerceAtLeast(0L) },
-                onSend = { message, imageUris, syncToDynamic ->
-                    val current = viewModel.composerDrafts.value
-                    if (current.videoId == draftVideoId && current.comments.sessionId == draftSessionId &&
-                        viewModel.replyingToComment.value?.rpid == draftReplyRpid &&
-                        viewModel.showCommentDialog.value
-                    ) {
-                        viewModel.sendComment(
-                            inputMessage = message,
-                            imageUris = imageUris,
-                            syncToDynamic = syncToDynamic,
-                            targetAid = activeAid
-                        )
-                    }
-                }
             )
         }
         
