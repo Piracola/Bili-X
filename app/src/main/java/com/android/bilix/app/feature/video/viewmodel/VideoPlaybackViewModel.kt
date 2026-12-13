@@ -1,6 +1,7 @@
 // 简化版 VideoPlaybackViewModel - 使用 UseCase 层
 package com.android.bilix.app.feature.video.viewmodel
 
+import com.android.bilix.app.feature.comment.CommentMentionSearch
 import com.android.bilix.app.core.filter.keepsVideo
 import com.android.bilix.app.feature.download.downloadAudioBackupUrls
 import com.android.bilix.app.feature.download.downloadVideoBackupUrls
@@ -255,13 +256,6 @@ internal fun resolvePlaybackStallRecoveryDecision(
         .firstOrNull { candidate -> candidate !in attemptedCdnIndexes }
     return PlaybackStallRecoveryDecision(nextCdnIndex = nextIndex)
 }
-
-data class CommentMentionSearchUiState(
-    val query: String = "",
-    val users: List<MentionSearchUser> = emptyList(),
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null
-)
 
 data class SponsorSkipUiState(
     val visible: Boolean = false,
@@ -6312,10 +6306,8 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     private val _replyingToComment = MutableStateFlow<com.android.bilix.app.data.model.response.ReplyItem?>(null)
     val replyingToComment = _replyingToComment.asStateFlow()
 
-    private val _commentMentionSearchState = MutableStateFlow(CommentMentionSearchUiState())
-    val commentMentionSearchState = _commentMentionSearchState.asStateFlow()
-
-    private var commentMentionSearchJob: Job? = null
+    private val mentionSearch = CommentMentionSearch(viewModelScope)
+    val commentMentionSearchState = mentionSearch.state
     
     fun setCommentInput(text: String) {
         _commentInput.value = text
@@ -6329,48 +6321,9 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         _replyingToComment.value = null
     }
 
-    fun searchCommentMentionUsers(query: String) {
-        if (_commentMentionSearchState.value.query == query && commentMentionSearchJob?.isActive == true) return
+    fun searchCommentMentionUsers(query: String) = mentionSearch.search(query)
 
-        commentMentionSearchJob?.cancel()
-        _commentMentionSearchState.update {
-            it.copy(query = query, isLoading = true, errorMessage = null)
-        }
-        commentMentionSearchJob = viewModelScope.launch {
-            if (query.isNotBlank()) {
-                delay(250L)
-            }
-            com.android.bilix.app.data.repository.CommentRepository
-                .searchMentionUsers(query)
-                .onSuccess { users ->
-                    _commentMentionSearchState.update {
-                        if (it.query == query) {
-                            it.copy(users = users, isLoading = false, errorMessage = null)
-                        } else {
-                            it
-                        }
-                    }
-                }
-                .onFailure { error ->
-                    _commentMentionSearchState.update {
-                        if (it.query == query) {
-                            it.copy(
-                                users = emptyList(),
-                                isLoading = false,
-                                errorMessage = error.message ?: "搜索@好友失败"
-                            )
-                        } else {
-                            it
-                        }
-                    }
-                }
-        }
-    }
-
-    fun clearCommentMentionSearch() {
-        commentMentionSearchJob?.cancel()
-        _commentMentionSearchState.value = CommentMentionSearchUiState()
-    }
+    fun clearCommentMentionSearch() = mentionSearch.clear()
     
     /**
      * 发送评论

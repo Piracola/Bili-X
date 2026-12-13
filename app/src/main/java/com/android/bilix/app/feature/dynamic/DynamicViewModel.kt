@@ -66,7 +66,7 @@ import com.android.bilix.app.feature.video.viewmodel.mergeSentSubReplies
 import com.android.bilix.app.feature.video.viewmodel.withSentSubReply
 import com.android.bilix.app.feature.video.viewmodel.CommentComposerDraft
 import com.android.bilix.app.feature.video.viewmodel.CommentComposerDraftState
-import com.android.bilix.app.feature.video.viewmodel.CommentMentionSearchUiState
+import com.android.bilix.app.feature.comment.CommentMentionSearch
 import com.android.bilix.app.feature.video.viewmodel.commentComposerDraftKey
 import com.android.bilix.app.feature.video.viewmodel.resolveRoutedCommentRootReply
 import com.android.bilix.app.feature.video.viewmodel.resolveSubReplyLoadedTotalCount
@@ -1362,11 +1362,8 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
     private val _isSendingComment = MutableStateFlow(false)
     internal val isSendingComment: StateFlow<Boolean> = _isSendingComment.asStateFlow()
 
-    private val _commentMentionSearchState = MutableStateFlow(CommentMentionSearchUiState())
-    val commentMentionSearchState: StateFlow<CommentMentionSearchUiState> =
-        _commentMentionSearchState.asStateFlow()
-
-    private var commentMentionSearchJob: Job? = null
+    private val mentionSearch = CommentMentionSearch(viewModelScope)
+    val commentMentionSearchState = mentionSearch.state
 
     private fun resetCommentComposerState() {
         _commentComposerVisible.value = false
@@ -2393,48 +2390,9 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun searchCommentMentionUsers(query: String) {
-        if (_commentMentionSearchState.value.query == query && commentMentionSearchJob?.isActive == true) {
-            return
-        }
-        commentMentionSearchJob?.cancel()
-        _commentMentionSearchState.update {
-            it.copy(query = query, isLoading = true, errorMessage = null)
-        }
-        commentMentionSearchJob = viewModelScope.launch {
-            if (query.isNotBlank()) {
-                delay(250L)
-            }
-            CommentRepository.searchMentionUsers(query)
-                .onSuccess { users ->
-                    _commentMentionSearchState.update {
-                        if (it.query == query) {
-                            it.copy(users = users, isLoading = false, errorMessage = null)
-                        } else {
-                            it
-                        }
-                    }
-                }
-                .onFailure { error ->
-                    _commentMentionSearchState.update {
-                        if (it.query == query) {
-                            it.copy(
-                                users = emptyList(),
-                                isLoading = false,
-                                errorMessage = error.message ?: "搜索@好友失败"
-                            )
-                        } else {
-                            it
-                        }
-                    }
-                }
-        }
-    }
+    fun searchCommentMentionUsers(query: String) = mentionSearch.search(query)
 
-    fun clearCommentMentionSearch() {
-        commentMentionSearchJob?.cancel()
-        _commentMentionSearchState.value = CommentMentionSearchUiState()
-    }
+    fun clearCommentMentionSearch() = mentionSearch.clear()
 
     /**
      *  发表评论
