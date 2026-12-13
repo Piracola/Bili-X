@@ -61,12 +61,20 @@ jobs:
             :app:testDebugUnitTest --tests 'com.android.bilix.app.core.ui.popup.AppGlassPopupInterruptionTest.onlyInteractivePanelsCanReserveMinimumWidth' \
             :app:lintDebug -Pbili.ciChecks=menu --max-workers=4 --stacktrace
 
+      - name: Cache Robolectric Android runtimes
+        if: github.event_name == 'workflow_dispatch' && inputs.unit_tests
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts', 'gradle/libs.versions.toml') }}
+
       - name: Unit tests (manual dispatch only)
         id: full_tests
         if: github.event_name == 'workflow_dispatch' && inputs.unit_tests
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          JAVA_TOOL_OPTIONS: "-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2"
         run: ./gradlew :app:testDebugUnitTest --max-workers=4 --stacktrace
 
       - name: Upload unit test report
