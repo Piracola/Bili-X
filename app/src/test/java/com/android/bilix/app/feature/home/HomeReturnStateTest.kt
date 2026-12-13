@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.home
 
-import androidx.compose.runtime.mutableStateOf
 import com.android.bilix.app.feature.home.policy.HomeFeedScrollAnchor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -26,7 +25,7 @@ class HomeReturnStateTest {
 
     @Test
     fun repeatedReturnsWithoutDetailNotificationRestoreCardClicks() {
-        val state = HomeReturnState(mutableStateOf(null))
+        val state = HomeReturnState()
         repeat(4) { index ->
             state.beginVideoNavigation(anchor(index))
             assertTrue(state.videoNavigationInProgress)
@@ -40,7 +39,7 @@ class HomeReturnStateTest {
 
     @Test
     fun stillVisibleHomeDoesNotReleaseTheClickGuardBeforeNavigationLeaves() {
-        val state = HomeReturnState(mutableStateOf(null))
+        val state = HomeReturnState()
         state.beginVideoNavigation(anchor(1))
         state.onHomeVisibilityChanged(true)
         assertTrue(state.videoNavigationInProgress)
@@ -53,7 +52,7 @@ class HomeReturnStateTest {
 
     @Test
     fun hiddenPageDoesNotReplaceTheClickTimeAnchorAndOldRestoreCannotClearTheNextClick() = runTest {
-        val state = HomeReturnState(mutableStateOf(null))
+        val state = HomeReturnState()
         val clickedAnchor = anchor(7)
         state.beginVideoNavigation(clickedAnchor)
         state.freezeAnchorIfMissing(anchor(12))
@@ -62,7 +61,9 @@ class HomeReturnStateTest {
 
         // 同一位置再次点击也属于新的恢复请求，不能按数据相等消费旧请求。
         val nextAnchor = clickedAnchor.copy()
+        val generation = state.navigationGeneration
         state.beginVideoNavigation(nextAnchor)
+        assertTrue(state.navigationGeneration > generation)
         state.consumeAnchor(clickedAnchor)
         assertSame(nextAnchor, state.pendingAnchor)
         state.consumeAnchor(nextAnchor)
@@ -71,7 +72,7 @@ class HomeReturnStateTest {
 
     @Test
     fun aNewVideoDuringTheReturnWindowSuppressesOnlyTheOldCompletion() = runTest {
-        val state = HomeReturnState(mutableStateOf(null))
+        val state = HomeReturnState()
         var completions = 0
         state.beginVideoNavigation(anchor(3))
         val oldReturn = async { state.finishVideoReturn(400) { completions++ } }

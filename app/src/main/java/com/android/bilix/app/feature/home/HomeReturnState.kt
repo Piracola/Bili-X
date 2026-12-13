@@ -6,13 +6,20 @@ import com.android.bilix.app.feature.home.policy.HomeFeedScrollAnchor
 import com.android.bilix.app.feature.home.policy.HomeFeedScrollAnchorSaver
 import kotlinx.coroutines.delay
 
+// 同一位置连续点击也属于两次恢复请求，旧协程只能消费原来的对象。
+private fun homeReturnAnchorState() =
+    mutableStateOf<HomeFeedScrollAnchor?>(null, referentialEqualityPolicy())
+
 /** 首页只保留自己的视口和交互状态，详情返回会话仍由导航层通知。 */
-internal class HomeReturnState(private val anchorState: MutableState<HomeFeedScrollAnchor?>) {
+internal class HomeReturnState(
+    anchorState: MutableState<HomeFeedScrollAnchor?> = homeReturnAnchorState(),
+) {
     var pendingAnchor by anchorState
         private set
     var videoNavigationInProgress by mutableStateOf(false)
         private set
-    private var navigationGeneration = 0L
+    var navigationGeneration by mutableLongStateOf(0L)
+        private set
     private var leftHomeDuringVideoNavigation = false
     val contentInteractionRestored: Boolean get() = !videoNavigationInProgress
 
@@ -55,7 +62,7 @@ internal class HomeReturnState(private val anchorState: MutableState<HomeFeedScr
 @Composable
 internal fun rememberHomeReturnState(): HomeReturnState {
     val anchor = rememberSaveable(stateSaver = HomeFeedScrollAnchorSaver) {
-        mutableStateOf<HomeFeedScrollAnchor?>(null)
+        homeReturnAnchorState()
     }
     return remember(anchor) { HomeReturnState(anchor) }
 }

@@ -43,7 +43,13 @@ internal fun HomeFeedReturnEffects(
         }
     }
 
-    LaunchedEffect(isTopLevelActive, pagerCoordinator.hasSynced, state.pendingAnchor, useRegularHomeGrid) {
+    LaunchedEffect(
+        isTopLevelActive,
+        pagerCoordinator.hasSynced,
+        state.pendingAnchor,
+        state.navigationGeneration,
+        useRegularHomeGrid,
+    ) {
         val anchor = state.pendingAnchor
         if (
             !shouldRestoreHomeFeedScrollAnchor(
