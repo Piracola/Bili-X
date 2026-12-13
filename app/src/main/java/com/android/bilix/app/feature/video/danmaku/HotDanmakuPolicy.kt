@@ -2,9 +2,12 @@ package com.android.bilix.app.feature.video.danmaku
 
 import com.android.bilix.app.danmaku.engine.DanmakuItem
 
-private val hotDanmakuRank = compareByDescending<IndexedValue<DanmakuItem>> { it.value.likeCount }
-    .thenBy { it.value.danmakuId }
-    .thenBy { it.index }
+private val hotDanmakuRank = Comparator<IndexedValue<DanmakuItem>> { a, b ->
+    val likes = b.value.likeCount.compareTo(a.value.likeCount)
+    if (likes != 0) return@Comparator likes
+    val id = a.value.danmakuId.compareTo(b.value.danmakuId)
+    if (id != 0) id else a.index.compareTo(b.index)
+}
 
 /** 按当前分 P 的过滤结果建立索引，查询范围包含当前时间和前 15 秒的边界。 */
 internal class HotDanmakuIndex(items: List<DanmakuItem>) {
@@ -21,12 +24,17 @@ internal class HotDanmakuIndex(items: List<DanmakuItem>) {
         val startMs = (endMs - 15_000L).coerceAtLeast(0L)
         val start = timeBoundary(startMs, afterEqual = false)
         val end = timeBoundary(endMs, afterEqual = true)
-        return candidates.subList(start, end).asSequence()
-            .sortedWith(hotDanmakuRank)
-            .map { it.value }
-            .distinctBy { it.danmakuId }
-            .distinctBy { it.text }
-            .toList()
+        if (start >= end) return emptyList()
+        if (end == start + 1) return listOf(candidates[start].value)
+        val ranked = candidates.subList(start, end).sortedWith(hotDanmakuRank)
+        val ids = HashSet<Long>()
+        val texts = HashSet<String?>()
+        return buildList {
+            for ((_, item) in ranked) {
+                // A text collision still consumes this ID, matching the two ordered distinctBy stages.
+                if (ids.add(item.danmakuId) && texts.add(item.text)) add(item)
+            }
+        }
     }
 
     private fun timeBoundary(timeMs: Long, afterEqual: Boolean): Int {

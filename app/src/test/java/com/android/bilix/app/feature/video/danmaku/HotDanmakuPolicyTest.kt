@@ -81,6 +81,20 @@ class HotDanmakuPolicyTest {
     }
 
     @Test
+    fun `text collisions still reserve an id and singletons include the last timestamp`() {
+        val index = HotDanmakuIndex(listOf(
+            item(1, 100, Long.MAX_VALUE, "A"),
+            item(2, 100, 20, "A"),
+            item(2, 100, 19, "B"),
+            item(3, 100, 18, "B"),
+            item(4, Long.MAX_VALUE, 15),
+        ))
+        assertEquals(listOf(1L, 3L), index.select(100L).map { it.danmakuId })
+        assertEquals(listOf(4L), index.select(Long.MAX_VALUE).map { it.danmakuId })
+        assertTrue(index.select(99L).isEmpty())
+    }
+
+    @Test
     fun `seek and equal sized replacement use fresh data`() {
         val first = HotDanmakuIndex(listOf(item(1, 0, 10)))
         val replacement = HotDanmakuIndex(listOf(item(2, 30_000, 20)))
