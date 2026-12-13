@@ -31,7 +31,6 @@ import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import com.android.bilix.app.core.ui.components.AppHorizontalPager as HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -92,14 +91,13 @@ import com.android.bilix.app.data.model.response.ReplyVoteCard
 import com.android.bilix.app.data.model.response.VideoTag
 import com.android.bilix.app.data.model.response.ViewInfo
 import com.android.bilix.app.data.model.response.BgmInfo
-import com.android.bilix.app.feature.common.resolveIndexedVideoLazyKey
 import com.android.bilix.app.feature.video.ui.section.VideoTitleWithDesc
 import com.android.bilix.app.feature.video.ui.section.UpInfoSection
 import com.android.bilix.app.feature.video.ui.section.ActionButtonsRow
 import com.android.bilix.app.feature.video.ui.section.resolveVideoDetailMotionBudget
 import com.android.bilix.app.feature.video.ui.section.shouldAnimateVideoDetailLayout
 import com.android.bilix.app.feature.video.ui.components.NativeDanmakuToggleButton
-import com.android.bilix.app.feature.video.ui.components.RelatedVideoGridRow
+import com.android.bilix.app.feature.video.ui.components.relatedVideoRows
 import com.android.bilix.app.feature.video.ui.components.chunkRelatedVideosForHomeStyleGrid
 import com.android.bilix.app.feature.video.ui.components.rememberRelatedVideoCardLayout
 import com.android.bilix.app.feature.video.ui.components.CollectionRow
@@ -121,7 +119,6 @@ import com.android.bilix.app.feature.video.ui.components.LandscapeSidePanel
 import com.android.bilix.app.feature.video.ui.components.LandscapeSidePanelEdge
 import com.android.bilix.app.feature.video.ui.components.videoCommentItemModifier
 import com.android.bilix.app.feature.video.ui.components.videoCommentSkeletonItems
-import com.android.bilix.app.core.ui.transition.LocalVideoCardSharedElementSourceRoute
 import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
 import com.android.bilix.app.feature.video.viewmodel.VideoPlaybackUiState
 import com.android.bilix.app.feature.video.viewmodel.resolveVideoCommentSkeletonSlotCount
@@ -1589,49 +1586,19 @@ private fun VideoIntroTab(
             }
         }
 
-        itemsIndexed(
-            items = relatedRows,
-            key = { rowIndex, row ->
-                val first = row.firstOrNull()
-                resolveIndexedVideoLazyKey(
-                    namespace = "video_related_row",
-                    index = rowIndex,
-                    bvid = first?.bvid.orEmpty(),
-                    aid = first?.aid ?: 0L,
-                    cid = first?.cid ?: 0L
-                )
-            },
-            contentType = { _, _ -> "video_related_row" },
-        ) { _, row ->
-            if (!relatedContentReady) {
-                com.android.bilix.app.feature.video.ui.components.RelatedVideoGridRowSkeleton(
-                    cardLayout = relatedVideoCardLayout,
-                    cardPresentation = cardPresentation,
-                )
-            } else CompositionLocalProvider(
-                LocalVideoCardSharedElementSourceRoute provides
-                    com.android.bilix.app.feature.video.ui.components.resolveRelatedVideoCardHostRoute(
-                        LocalVideoCardSharedElementSourceRoute.current, info.bvid,
-                    )
-            ) {
-                RelatedVideoGridRow(
-                    videos = row,
-                    cardLayout = relatedVideoCardLayout,
-                    cardPresentation = cardPresentation,
-                    followingMids = followingMids,
-                    showUpBadge = showUpBadge,
-                    onVideoClick = { video ->
-                        val navOptions = buildVideoNavigationOptions(
-                            targetCid = video.cid,
-                            coverUrl = video.pic,
-                            fromRecommendation = true,
-                        )
-                        onRelatedVideoClick(video.bvid, navOptions)
-                    },
-                    onUpClick = onUpClick,
-                )
-            }
-        }
+        relatedVideoRows(
+            rows = relatedRows,
+            namespace = "video_related_row",
+            hostBvid = info.bvid,
+            cardLayout = relatedVideoCardLayout,
+            cardPresentation = cardPresentation,
+            followingMids = followingMids,
+            showUpBadge = showUpBadge,
+            onRelatedVideoClick = onRelatedVideoClick,
+            onUpClick = onUpClick,
+            contentReady = relatedContentReady,
+            rowContentType = "video_related_row",
+        )
     }
 }
 

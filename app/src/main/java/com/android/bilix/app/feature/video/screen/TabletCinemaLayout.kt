@@ -55,7 +55,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.android.bilix.app.core.ui.common.verticalPriorityHorizontalPagerSwipe
 import com.android.bilix.app.core.ui.components.AppHorizontalPager as HorizontalPager
@@ -81,7 +80,6 @@ import com.android.bilix.app.core.ui.components.AppTextButton
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -122,7 +120,6 @@ import com.android.bilix.app.feature.video.share.buildVideoSharePayload
 import com.android.bilix.app.core.util.ShareUtils
 import com.android.bilix.app.data.model.response.BgmInfo
 import com.android.bilix.app.data.model.response.ViewPoint
-import com.android.bilix.app.feature.common.resolveIndexedVideoLazyKey
 import com.android.bilix.app.feature.dynamic.components.CommentImagePreview
 import com.android.bilix.app.feature.video.state.VideoPlayerState
 import com.android.bilix.app.feature.video.note.VideoNoteEditorDocument
@@ -138,7 +135,7 @@ import com.android.bilix.app.feature.video.ui.components.CollectionRow
 import com.android.bilix.app.feature.video.ui.components.CollectionSheet
 import com.android.bilix.app.feature.video.ui.components.PagesSelector
 import com.android.bilix.app.feature.video.ui.components.RelatedVideoItem
-import com.android.bilix.app.feature.video.ui.components.RelatedVideoGridRow
+import com.android.bilix.app.feature.video.ui.components.relatedVideoRows
 import com.android.bilix.app.feature.video.ui.components.chunkRelatedVideosForHomeStyleGrid
 import com.android.bilix.app.feature.video.ui.components.rememberRelatedVideoCardLayout
 import com.android.bilix.app.feature.video.ui.components.ReplyItemView
@@ -1647,6 +1644,9 @@ private fun CinemaRelatedPane(
     showUpBadge: Boolean
 ) {
     val visibleRelatedVideos = success.related
+    val relatedRows = remember(visibleRelatedVideos) {
+        chunkRelatedVideosForHomeStyleGrid(visibleRelatedVideos)
+    }
     val relatedVideoCardLayout = rememberRelatedVideoCardLayout()
     val listState = rememberLazyListState()
     val showBackToTop by remember(listState) {
@@ -1676,44 +1676,17 @@ private fun CinemaRelatedPane(
             state = listState,
             contentPadding = PaddingValues(vertical = 8.dp)
         ) { cardPresentation ->
-            val relatedRows = chunkRelatedVideosForHomeStyleGrid(visibleRelatedVideos)
-            itemsIndexed(
-                items = relatedRows,
-                key = { rowIndex, row ->
-                    val first = row.firstOrNull()
-                    resolveIndexedVideoLazyKey(
-                        namespace = "cinema_related_row",
-                        index = rowIndex,
-                        bvid = first?.bvid.orEmpty(),
-                        aid = first?.aid ?: 0L,
-                        cid = first?.cid ?: 0L
-                    )
-                }
-            ) { _, row ->
-                CompositionLocalProvider(
-                    LocalVideoCardSharedElementSourceRoute provides
-                        com.android.bilix.app.feature.video.ui.components.resolveRelatedVideoCardHostRoute(
-                            LocalVideoCardSharedElementSourceRoute.current, success.info.bvid,
-                        )
-                ) {
-                    RelatedVideoGridRow(
-                        videos = row,
-                        cardLayout = relatedVideoCardLayout,
-                        cardPresentation = cardPresentation,
-                        followingMids = success.followingMids,
-                        showUpBadge = showUpBadge,
-                        onVideoClick = { video ->
-                            val navOptions = buildVideoNavigationOptions(
-                                targetCid = video.cid,
-                                coverUrl = video.pic,
-                                fromRecommendation = true,
-                            ) ?: android.os.Bundle.EMPTY
-                            onRelatedVideoClick(video.bvid, navOptions)
-                        },
-                        onUpClick = onUpClick,
-                    )
-                }
-            }
+            relatedVideoRows(
+                rows = relatedRows,
+                namespace = "cinema_related_row",
+                hostBvid = success.info.bvid,
+                cardLayout = relatedVideoCardLayout,
+                cardPresentation = cardPresentation,
+                followingMids = success.followingMids,
+                showUpBadge = showUpBadge,
+                onRelatedVideoClick = onRelatedVideoClick,
+                onUpClick = onUpClick,
+            )
             if (visibleRelatedVideos.isEmpty()) {
                 item {
                     Box(

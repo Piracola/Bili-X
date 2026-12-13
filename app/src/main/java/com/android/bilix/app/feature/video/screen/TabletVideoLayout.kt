@@ -1644,6 +1644,9 @@ internal fun TabletSecondaryContent(
 
                 TabletSecondaryTab.RELATED -> {
                     val visibleRelatedVideos = success.related
+                    val relatedRows = remember(visibleRelatedVideos) {
+                        chunkRelatedVideosForHomeStyleGrid(visibleRelatedVideos)
+                    }
                     val relatedVideoCardLayout = rememberRelatedVideoCardLayout()
                     val relatedListState = rememberLazyListState()
                     RelatedVideoList(
@@ -1652,7 +1655,6 @@ internal fun TabletSecondaryContent(
                         state = relatedListState,
                         contentPadding = PaddingValues(8.dp)
                     ) { cardPresentation ->
-                            val relatedRows = chunkRelatedVideosForHomeStyleGrid(visibleRelatedVideos)
                             if (success.relatedLoadState == VideoPlaybackUiState.RelatedLoadState.LOADING) {
                                 item(key = "tablet_related_loading") {
                                     Column {
@@ -1673,43 +1675,17 @@ internal fun TabletSecondaryContent(
                                 }
                             }
 
-                            itemsIndexed(
-                                items = relatedRows,
-                                key = { rowIndex, row ->
-                                    val first = row.firstOrNull()
-                                    resolveIndexedVideoLazyKey(
-                                        namespace = "tablet_related_row",
-                                        index = rowIndex,
-                                        bvid = first?.bvid.orEmpty(),
-                                        aid = first?.aid ?: 0L,
-                                        cid = first?.cid ?: 0L
-                                    )
-                                }
-                            ) { _, row ->
-                                CompositionLocalProvider(
-                                    LocalVideoCardSharedElementSourceRoute provides
-                                        com.android.bilix.app.feature.video.ui.components.resolveRelatedVideoCardHostRoute(
-                                            LocalVideoCardSharedElementSourceRoute.current, success.info.bvid,
-                                        )
-                                ) {
-                                    RelatedVideoGridRow(
-                                        videos = row,
-                                        cardLayout = relatedVideoCardLayout,
-                                        cardPresentation = cardPresentation,
-                                        followingMids = success.followingMids,
-                                        showUpBadge = showUpBadge,
-                                        onVideoClick = { video ->
-                                            val navOptions = buildVideoNavigationOptions(
-                                                targetCid = video.cid,
-                                                coverUrl = video.pic,
-                                                fromRecommendation = true,
-                                            ) ?: android.os.Bundle.EMPTY
-                                            onRelatedVideoClick(video.bvid, navOptions)
-                                        },
-                                        onUpClick = onUpClick,
-                                    )
-                                }
-                            }
+                            relatedVideoRows(
+                                rows = relatedRows,
+                                namespace = "tablet_related_row",
+                                hostBvid = success.info.bvid,
+                                cardLayout = relatedVideoCardLayout,
+                                cardPresentation = cardPresentation,
+                                followingMids = success.followingMids,
+                                showUpBadge = showUpBadge,
+                                onRelatedVideoClick = onRelatedVideoClick,
+                                onUpClick = onUpClick,
+                            )
                     }
                 }
 
