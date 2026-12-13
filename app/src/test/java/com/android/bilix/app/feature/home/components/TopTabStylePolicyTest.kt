@@ -656,6 +656,25 @@ class TopTabStylePolicyTest {
     }
 
     @Test
+    fun `skin illustration foreground and explicit theme take priority over fallback tint`() {
+        val fallback = Color(0xFFDFF5FF)
+        val darkInk = Color(0xFF111820).copy(alpha = 0.96f)
+        fun resolve(tint: Color, foreground: Color = Color.Unspecified, mode: String? = null) =
+            resolveHomeSkinTopTabContentColor(
+                topAtmosphereTint = tint,
+                explicitForegroundTint = foreground,
+                colorMode = mode,
+                hasTopAtmosphereImage = true,
+                darkTheme = true,
+            )
+
+        assertEquals(darkInk, resolve(fallback, mode = "light"))
+        assertEquals(Color.Red.copy(alpha = 0.96f), resolve(fallback, Color.Red, "dark"))
+        assertEquals(darkInk, resolve(Color.White))
+        assertEquals(darkInk, resolveHomeSkinTopTabContentColor(fallback, darkTheme = true))
+    }
+
+    @Test
     fun `skin top tab image backed dark mode uses light content for all presets`() {
         val lightFallbackTint = Color(0xFFDFF5FF)
         val presets = listOf(

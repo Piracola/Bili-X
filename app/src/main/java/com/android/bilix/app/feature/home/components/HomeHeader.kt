@@ -203,7 +203,8 @@ internal fun resolveHomeSkinTopTabContentColor(
         "light" -> return HomeVisualPalette.IosDarkChrome.copy(alpha = 0.96f)
         "dark" -> return OpticalContrastPalette.Highlight.copy(alpha = 0.98f)
     }
-    if (hasTopAtmosphereImage && darkTheme && topAtmosphereTint.luminance() < 0.55f) {
+    // 缺省冰蓝色只用于插画边缘过渡，不能据此判定暗色插画上的文字颜色。
+    if (hasTopAtmosphereImage && darkTheme && topAtmosphereTint == HomeVisualPalette.BottomBarIce) {
         return OpticalContrastPalette.Highlight.copy(alpha = 0.98f)
     }
     return if (topAtmosphereTint.luminance() < 0.68f) {
