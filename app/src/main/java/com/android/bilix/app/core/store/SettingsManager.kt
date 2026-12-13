@@ -1314,7 +1314,7 @@ object SettingsManager {
     private fun Context.booleanSetting(key: Preferences.Key<Boolean>, default: Boolean): Flow<Boolean> =
         settingsDataStore.data.map { preferences -> preferences[key] ?: default }
 
-    private suspend fun Context.writeBooleanSetting(key: Preferences.Key<Boolean>, value: Boolean) {
+    private suspend fun Context.writeBooleanSetting(key: Preferences.Key<Boolean>, value: Boolean): Unit {
         settingsDataStore.edit { preferences -> preferences[key] = value }
     }
 
