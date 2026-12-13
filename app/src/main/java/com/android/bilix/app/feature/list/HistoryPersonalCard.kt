@@ -1,18 +1,7 @@
 package com.android.bilix.app.feature.list
 
-import com.android.bilix.app.data.model.resolveVideoDisplayProgressState
-import com.android.bilix.app.core.ui.components.VideoStatusBadges
-import com.android.bilix.app.core.ui.components.wallpaperAwareMediaCardBackground
-import com.android.bilix.app.core.ui.AppContentColors
-
-import com.android.bilix.app.feature.personal.PersonalMediaCardFrame
-import com.android.bilix.app.feature.personal.rememberPersonalCardVideoTransition
-import coil3.request.crossfade
-
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import com.android.bilix.app.core.ui.components.appCombinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,65 +9,45 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.android.bilix.app.core.ui.icons.Icons
-import com.android.bilix.app.core.ui.icons.outlined.MoreVert
-import com.android.bilix.app.core.ui.icons.outlined.DeleteOutline
-import com.android.bilix.app.core.ui.icons.outlined.PersonOutline
-import com.android.bilix.app.core.ui.icons.outlined.WatchLater
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import com.android.bilix.app.core.ui.transition.videoCardSourceBoundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
-import coil3.request.ImageRequest
+import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.ContainerLevel
-import com.android.bilix.app.core.ui.FeedTitleHierarchy
-import com.android.bilix.app.core.ui.LocalAnimatedVisibilityScope
-import com.android.bilix.app.core.ui.LocalSharedTransitionScope
 import com.android.bilix.app.core.ui.MediaContrastPalette
+import com.android.bilix.app.core.ui.components.AppIcon
+import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppWindowAction
 import com.android.bilix.app.core.ui.components.AppWindowActionMenu
-import com.android.bilix.app.core.ui.components.AppIcon
-import com.android.bilix.app.core.ui.components.AppIconButton
-import com.android.bilix.app.core.ui.components.AppLinearProgressIndicator
-import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.VideoStatusBadges
+import com.android.bilix.app.core.ui.components.appCombinedClickable
+import com.android.bilix.app.core.ui.components.wallpaperAwareMediaCardBackground
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.outlined.DeleteOutline
+import com.android.bilix.app.core.ui.icons.outlined.MoreVert
+import com.android.bilix.app.core.ui.icons.outlined.PersonOutline
+import com.android.bilix.app.core.ui.icons.outlined.WatchLater
 import com.android.bilix.app.core.ui.skeleton.ContentSkeletonBlock
 import com.android.bilix.app.core.ui.skeleton.rememberContentSkeletonBlockColor
 import com.android.bilix.app.core.ui.skeleton.rememberContentSkeletonPulseState
-import com.android.bilix.app.core.ui.transition.LocalVideoCardSharedElementSourceRoute
-import com.android.bilix.app.core.ui.transition.LocalVideoSharedTransitionSpeedSettings
-import com.android.bilix.app.core.ui.transition.VideoCardSourceChromeSnapshot
-import com.android.bilix.app.core.ui.transition.VideoCardSourceCoverPresentation
-import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
-import com.android.bilix.app.core.ui.transition.rememberNativeVideoCardSnapshotController
-import com.android.bilix.app.core.ui.transition.resolveVideoCardSharedTransitionMotionSpec
-import com.android.bilix.app.core.ui.transition.shouldUseVideoCardShellSharedBounds
-import com.android.bilix.app.core.ui.transition.withMeasuredCoverDecodeSize
-import com.android.bilix.app.core.util.CardPositionManager
+import com.android.bilix.app.core.ui.transition.videoCardSourceBoundsInRoot
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.HistoryBusiness
 import com.android.bilix.app.data.model.response.HistoryItem
-import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoCardFrame
+import com.android.bilix.app.feature.home.components.cards.rememberCoverOverlayTextStyle
+import com.android.bilix.app.feature.personal.PersonalMediaCardFrame
+import com.android.bilix.app.feature.personal.rememberPersonalCardVideoTransition
 import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
-import com.android.bilix.app.feature.personal.PersonalCardSelectMask
 
 internal fun resolveHistoryKindLabel(business: HistoryBusiness): String = when (business) {
     HistoryBusiness.ARCHIVE -> "视频"
@@ -170,7 +139,6 @@ internal fun HistoryPersonalCard(
     matchRowHeight: Boolean = false,
 ) {
     val video = item.videoItem
-    val context = LocalContext.current
     val sponsorStatusLabel = rememberSponsorFeedBadgeLabel(video.bvid)
     val coverShape = AppShapes.mediaCover()
     val containerTarget = if (batchMode) null else resolveHistoryCardContainerTarget(item)
@@ -181,52 +149,21 @@ internal fun HistoryPersonalCard(
         clipShape = coverShape,
         stacked = stacked,
     )
-    val progressState = remember(item.progress, video.duration, video.view_at) {
-        resolveVideoDisplayProgressState(
-            serverProgressSec = item.progress,
-            durationSec = video.duration,
-            viewAt = video.view_at,
-        )
-    }
+    val progressState = video.rememberDisplayProgress(item.progress)
     val stationaryCoverUrl = remember(video.pic) { FormatUtils.fixImageUrl(video.pic) }
-    val stationaryCoverRequest = remember(stationaryCoverUrl) {
-        ImageRequest.Builder(context)
-            .data(stationaryCoverUrl)
-            .crossfade(false)
-            .memoryCacheKey(stationaryCoverUrl)
-            .diskCacheKey(stationaryCoverUrl)
-            .build()
-    }
+    val stationaryCoverRequest = rememberPersonalCoverRequest(stationaryCoverUrl)
     val legacyTriggerClick = {
         if (transitionEnabled && usesVideoTransition) {
-            transition.recordPosition(
-                bvid = video.bvid,
+            transition.recordVideo(
+                video = video,
                 stacked = stacked,
-                sourceCornerDp = 12,
-                chrome = VideoCardSourceChromeSnapshot(
-                    title = video.title,
-                    ownerName = video.owner.name.takeIf { it.isNotBlank() }
-                        ?: if (item.business == HistoryBusiness.PGC) "番剧" else "未知作者",
-                    ownerFaceUrl = video.owner.face,
-                    viewText = FormatUtils.formatStat(video.stat.view.toLong()),
-                    danmakuText = FormatUtils.formatStat(video.stat.danmaku.toLong()),
-                    durationText = FormatUtils.formatDuration(video.duration),
-                    infoPresentation = com.android.bilix.app.core.ui.transition
-                        .resolveVideoCardSourceInfoPresentation(
-                            publishTimeText = FormatUtils.formatHistoryViewTime(video.view_at),
-                            // History cards show owner + viewed time, not play/danmaku stats.
-                            showStatsInInfo = false,
-                            ownerBeforePublish = true,
-                            showOverflowMenu = !batchMode,
-                        ),
-                    coverPresentation = VideoCardSourceCoverPresentation(
-                        showDurationOnCover = true,
-                        showHistoryProgressBar = progressState.showProgressBar,
-                        historyProgressFraction = progressState.progressFraction,
-                    ),
-                    coverUrl = stationaryCoverUrl,
-                    coverCacheKey = stationaryCoverUrl,
-                ),
+                cornerDp = 12,
+                owner = video.owner.name.ifBlank { if (item.business == HistoryBusiness.PGC) "番剧" else "未知作者" },
+                date = FormatUtils.formatHistoryViewTime(video.view_at),
+                showStats = false,
+                showMenu = true,
+                progress = progressState,
+                coverUrl = stationaryCoverUrl,
                 onClick = onClick,
             )
         } else {
@@ -322,13 +259,7 @@ internal fun HistoryPersonalCard(
                 AppText(text = viewedAt, style = contentTypography.author)
             },
             coverContent = {
-                PageAwareAsyncImage(
-                    model = stationaryCoverRequest,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    dimInDarkTheme = true,
-                )
+                PersonalVideoCover(stationaryCoverRequest, null)
             },
             coverOverlayContent = {
                 VideoStatusBadges(
@@ -341,11 +272,7 @@ internal fun HistoryPersonalCard(
                     style = coverOverlayTextStyle,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
                 )
-                if (progressState.showProgressBar) {
-                    AppLinearProgressIndicator(progress = { progressState.progressFraction },
-                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth())
-                }
-                PersonalCardSelectMask(selected = selected)
+                PersonalVideoProgress(progressState, selected)
             },
             trailingContent = actionContent?.let { action -> { action() } },
             onClick = triggerClick,
@@ -373,13 +300,7 @@ internal fun HistoryPersonalCard(
         },
         coverOverlayModifier = transition.nativeCardSnapshot.coverOverlayModifier,
         coverContent = {
-            PageAwareAsyncImage(
-                dimInDarkTheme = true,
-                model = stationaryCoverRequest,
-                contentDescription = video.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            PersonalVideoCover(stationaryCoverRequest, video.title)
         },
         coverOverlayContent = {
             VideoStatusBadges(
@@ -396,15 +317,7 @@ internal fun HistoryPersonalCard(
                     .align(Alignment.BottomEnd)
                     .padding(start = 6.dp, end = 6.dp, bottom = 8.dp),
             )
-            if (progressState.showProgressBar) {
-                AppLinearProgressIndicator(
-                    progress = { progressState.progressFraction },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth(),
-                )
-            }
-            PersonalCardSelectMask(selected = selected)
+            PersonalVideoProgress(progressState, selected)
         },
         infoContent = {
             AppText(

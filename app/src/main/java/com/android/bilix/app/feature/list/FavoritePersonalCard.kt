@@ -1,65 +1,38 @@
 package com.android.bilix.app.feature.list
 
-import com.android.bilix.app.data.model.resolveVideoDisplayProgressState
-import androidx.compose.foundation.layout.Arrangement
-import com.android.bilix.app.core.ui.components.VideoStatusBadges
-import com.android.bilix.app.core.ui.AppContentColors
-
-import coil3.request.crossfade
-
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import com.android.bilix.app.core.ui.icons.Icons
-import com.android.bilix.app.core.ui.icons.rounded.Close
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import com.android.bilix.app.core.ui.transition.videoCardSourceBoundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import com.android.bilix.app.core.ui.components.PageAwareAsyncImage
-import coil3.request.ImageRequest
+import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.videoCardTitleMaxLines
-import com.android.bilix.app.core.ui.videoCardTitleOverflow
 import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.ui.ContainerLevel
-import com.android.bilix.app.core.ui.LocalAnimatedVisibilityScope
-import com.android.bilix.app.core.ui.LocalSharedTransitionScope
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
-import com.android.bilix.app.core.ui.components.AppLinearProgressIndicator
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.UpBadgeName
-import com.android.bilix.app.core.ui.transition.LocalVideoCardSharedElementSourceRoute
-import com.android.bilix.app.core.ui.transition.LocalVideoSharedTransitionSpeedSettings
-import com.android.bilix.app.core.ui.transition.VideoCardSourceChromeSnapshot
-import com.android.bilix.app.core.ui.transition.VideoCardSourceCoverPresentation
-import com.android.bilix.app.core.ui.transition.VideoCardSourceLayout
-import com.android.bilix.app.core.ui.transition.rememberNativeVideoCardSnapshotController
-import com.android.bilix.app.core.ui.transition.resolveVideoCardSharedTransitionMotionSpec
-import com.android.bilix.app.core.ui.transition.shouldUseVideoCardShellSharedBounds
-import com.android.bilix.app.core.ui.transition.withMeasuredCoverDecodeSize
-import com.android.bilix.app.core.util.CardPositionManager
+import com.android.bilix.app.core.ui.components.VideoStatusBadges
+import com.android.bilix.app.core.ui.icons.Icons
+import com.android.bilix.app.core.ui.icons.rounded.Close
+import com.android.bilix.app.core.ui.transition.videoCardSourceBoundsInRoot
+import com.android.bilix.app.core.ui.videoCardTitleMaxLines
+import com.android.bilix.app.core.ui.videoCardTitleOverflow
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.data.model.response.VideoItem
-import com.android.bilix.app.feature.personal.PersonalCardSelectMask
-import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
-import com.android.bilix.app.feature.personal.rememberPersonalCardVideoTransition
-import com.android.bilix.app.feature.personal.PersonalMediaCardFrame
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
 import com.android.bilix.app.feature.home.components.cards.VideoCardCoverDurationText
+import com.android.bilix.app.feature.personal.PersonalMediaCardFrame
+import com.android.bilix.app.feature.personal.rememberPersonalCardVideoTransition
+import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
 import kotlin.math.roundToInt
 
 internal fun resolveFavoriteDateLabel(
@@ -84,7 +57,6 @@ internal fun FavoritePersonalCard(
     onRemove: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val sponsorStatusLabel = rememberSponsorFeedBadgeLabel(item.bvid)
     val cardShape = AppShapes.container(ContainerLevel.Card)
     val transition = rememberPersonalCardVideoTransition(
@@ -93,51 +65,22 @@ internal fun FavoritePersonalCard(
         clipShape = cardShape,
         stacked = stacked,
     )
-    val progressState = remember(item.progress, item.duration, item.view_at) {
-        resolveVideoDisplayProgressState(
-            serverProgressSec = item.progress,
-            durationSec = item.duration,
-            viewAt = item.view_at,
-        )
-    }
+    val progressState = item.rememberDisplayProgress(item.progress)
     val stationaryCoverUrl = remember(item.pic) { FormatUtils.fixImageUrl(item.pic) }
-    val stationaryCoverRequest = remember(stationaryCoverUrl) {
-        ImageRequest.Builder(context)
-            .data(stationaryCoverUrl)
-            .crossfade(false)
-            .memoryCacheKey(stationaryCoverUrl)
-            .diskCacheKey(stationaryCoverUrl)
-            .build()
-    }
+    val stationaryCoverRequest = rememberPersonalCoverRequest(stationaryCoverUrl)
     val cardCornerRadiusDp = AppShapes.containerCornerDp(ContainerLevel.Card).value.roundToInt()
     val triggerClick = {
         if (!batchMode) {
-            transition.recordPosition(
-                bvid = item.bvid,
+            transition.recordVideo(
+                video = item,
                 stacked = stacked,
-                sourceCornerDp = cardCornerRadiusDp,
-                chrome = VideoCardSourceChromeSnapshot(
-                    title = item.title,
-                    ownerName = item.owner.name.ifBlank { "未知UP主" },
-                    ownerFaceUrl = item.owner.face,
-                    viewText = FormatUtils.formatStat(item.stat.view.toLong()),
-                    danmakuText = FormatUtils.formatStat(item.stat.danmaku.toLong()),
-                    durationText = FormatUtils.formatDuration(item.duration),
-                    infoPresentation = com.android.bilix.app.core.ui.transition
-                        .resolveVideoCardSourceInfoPresentation(
-                            publishTimeText = resolveFavoriteDateLabel(item.view_at),
-                            showStatsInInfo = true,
-                            ownerBeforePublish = true,
-                            showOverflowMenu = !batchMode && canRemove && onRemove != null,
-                        ),
-                    coverPresentation = VideoCardSourceCoverPresentation(
-                        showDurationOnCover = true,
-                        showHistoryProgressBar = progressState.showProgressBar,
-                        historyProgressFraction = progressState.progressFraction,
-                    ),
-                    coverUrl = stationaryCoverUrl,
-                    coverCacheKey = stationaryCoverUrl,
-                ),
+                cornerDp = cardCornerRadiusDp,
+                owner = item.owner.name.ifBlank { "未知UP主" },
+                date = resolveFavoriteDateLabel(item.view_at),
+                showStats = true,
+                showMenu = canRemove && onRemove != null,
+                progress = progressState,
+                coverUrl = stationaryCoverUrl,
                 onClick = onClick,
             )
         } else {
@@ -188,13 +131,7 @@ internal fun FavoritePersonalCard(
             }
         },
         coverContent = {
-            PageAwareAsyncImage(
-                dimInDarkTheme = true,
-                model = stationaryCoverRequest,
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            PersonalVideoCover(stationaryCoverRequest, item.title)
         },
         coverOverlayContent = {
             VideoStatusBadges(
@@ -211,15 +148,7 @@ internal fun FavoritePersonalCard(
                     .align(Alignment.BottomEnd)
                     .padding(AppSpacingTokens.ExtraSmall),
             )
-            if (progressState.showProgressBar) {
-                AppLinearProgressIndicator(
-                    progress = { progressState.progressFraction },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth(),
-                )
-            }
-            PersonalCardSelectMask(selected = selected)
+            PersonalVideoProgress(progressState, selected)
         },
         selected = selected,
         trailingContent = if (!batchMode && canRemove && onRemove != null) {
