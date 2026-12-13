@@ -146,18 +146,6 @@ fun AppearanceSettingsScreen(
     val restartDialogTitle = stringResource(R.string.app_language_restart_dialog_title)
     val restartDialogMessage = stringResource(R.string.app_language_restart_dialog_message)
     val restartDialogConfirm = stringResource(R.string.app_language_restart_dialog_confirm)
-    val displayLevel = when (state.displayMode) {
-        0 -> 0.35f
-        1 -> 0.6f
-        else -> 0.85f
-    }
-    val appearanceInteractionLevel = (
-        displayLevel +
-            if (state.headerBlurEnabled) 0.1f else 0f +
-            if (state.isBottomBarFloating) 0.1f else 0f
-        ).coerceIn(0f, 1f)
-    val appearanceAnimationSpeed = if (state.dynamicColor) 1.1f else 1f
-
     val bottomContentPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     // 设置导航栏透明，确保底部手势栏沉浸式效果
@@ -184,7 +172,7 @@ fun AppearanceSettingsScreen(
         bottomContentPadding = bottomContentPadding,
         scrollHost = SettingsPageScrollHost.External,
         externalContentHandlesTopPadding = true,
-        topBarBlurEnabled = state.headerBlurEnabled,
+        topBarBlurEnabled = homeConfiguration.isHeaderBlurEnabled,
     ) {
         CompositionLocalProvider(LocalSettingsLiquidGlassEnabled provides effectiveLiquidGlassEnabled) {
             AppearanceSettingsContent(

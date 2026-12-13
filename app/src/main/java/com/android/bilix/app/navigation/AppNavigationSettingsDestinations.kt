@@ -52,25 +52,8 @@ internal fun RenderAppSettingsNavigationDestination(
                 onPushKey = onPushKey,
             ) {
                 SettingsScreen(
-                    viewModel = settingsViewModelProvider(),
                     onBack = onSystemBack,
                     onOpenSourceLicensesClick = { onPushKey(BiliPaiNavKey.OpenSourceLicenses) },
-                    onAppearanceClick = { onPushKey(BiliPaiNavKey.AppearanceSettings) },
-                    onHomeClick = { onPushKey(BiliPaiNavKey.HomeSettings) },
-                    onPlaybackClick = { onPushKey(BiliPaiNavKey.PlaybackSettings) },
-                    onPermissionClick = { onPushKey(BiliPaiNavKey.PermissionSettings) },
-                    onSpacePrivacyClick = { onPushKey(BiliPaiNavKey.SpacePrivacySettings) },
-                    onLoginActivityClick = { onPushKey(BiliPaiNavKey.LoginActivitySettings) },
-                    onMessageNotificationClick = { onPushKey(BiliPaiNavKey.MessageNotificationSettings) },
-                    onPluginsClick = { onPushKey(BiliPaiNavKey.PluginsSettings()) },
-                    onSettingsShareClick = { onPushKey(BiliPaiNavKey.SettingsShare) },
-                    onWebDavBackupClick = { onPushKey(BiliPaiNavKey.WebDavBackup) },
-                    onNavigateToBottomBarSettings = { onPushKey(BiliPaiNavKey.BottomBarSettings) },
-                    onTipsClick = { onPushKey(BiliPaiNavKey.TipsSettings) },
-                    onKeyboardShortcutsClick = { onPushKey(BiliPaiNavKey.KeyboardShortcutsSettings) },
-                    onProcessMemoryClick = { onPushKey(BiliPaiNavKey.ProcessMemory) },
-                    onPerformanceHistoryClick = { onPushKey(BiliPaiNavKey.PerformanceHistory) },
-                    onReplayOnboardingClick = { onPushTarget(BiliPaiNavKey.Onboarding) },
                     onCategoryClick = { category ->
                         onPushKey(resolveSettingsCategoryNavKey(category))
                     },

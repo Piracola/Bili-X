@@ -270,10 +270,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
-    init {
-        refreshCacheSize()
-    }
-
     // 功能方法
 
     // 同时获取缓存大小和详细统计
@@ -309,11 +305,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     }
                     digest.await() to release.await()
                 }
-                _diagnosticsState.value = DiagnosticsState(
-                    installedApkSha256 = installedApkSha256,
-                    currentReleaseEvidence = releaseEvidence,
-                    loadState = SettingsDiagnosticsLoadState.LOADED,
-                )
+                _diagnosticsState.update { current ->
+                    DiagnosticsState(
+                        installedApkSha256 = installedApkSha256,
+                        currentReleaseEvidence = current.currentReleaseEvidence ?: releaseEvidence,
+                        loadState = SettingsDiagnosticsLoadState.LOADED,
+                    )
+                }
             } catch (error: CancellationException) {
                 _diagnosticsState.update {
                     it.copy(loadState = SettingsDiagnosticsLoadState.NOT_LOADED)

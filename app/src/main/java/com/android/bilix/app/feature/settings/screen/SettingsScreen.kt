@@ -3,7 +3,6 @@ package com.android.bilix.app.feature.settings
 import com.android.bilix.app.core.util.toUserFriendlyMessage
 
 import com.android.bilix.app.core.ui.AppContentColors
-import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 
 import android.content.Intent
@@ -12,40 +11,25 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
-import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
 import com.android.bilix.app.R
-import com.android.bilix.app.core.util.CacheClearTarget
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.compose.viewModel as composeViewModel
 import com.android.bilix.app.core.store.DEFAULT_ANALYTICS_ENABLED
 import com.android.bilix.app.core.store.DEFAULT_CRASH_TRACKING_ENABLED
-import com.android.bilix.app.core.ui.AppSpacingTokens
 import com.android.bilix.app.core.theme.LocalSettingsLiquidGlassEnabled
 import com.android.bilix.app.core.ui.LocalBottomBarVisible
 import com.android.bilix.app.core.ui.animation.LocalAppNavigationEntranceReady
 import com.android.bilix.app.core.store.SettingsManager
-import com.android.bilix.app.core.store.AppNavigationSettings
 import com.android.bilix.app.core.util.AnalyticsHelper
 import com.android.bilix.app.core.util.CacheUtils
 import com.android.bilix.app.core.util.CrashReporter
@@ -53,21 +37,12 @@ import com.android.bilix.app.core.util.EasterEggs
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import com.android.bilix.app.core.util.LogCollector
 import com.android.bilix.app.core.util.Logger
-import com.android.bilix.app.core.ui.AdaptiveScaffold
-import com.android.bilix.app.core.ui.AdaptiveTopAppBar
-import com.android.bilix.app.core.ui.AppShapes
-import com.android.bilix.app.core.ui.AppSurfaceTokens
-import com.android.bilix.app.core.ui.ContainerLevel
-import com.android.bilix.app.core.ui.rememberAppBackIcon
-import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.plugin.PluginManager
 
 import kotlinx.coroutines.launch
 
-import com.android.bilix.app.core.ui.components.AppPreferenceSectionTitle
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
-import com.android.bilix.app.core.ui.motion.rememberSystemReduceMotion
 import com.android.bilix.app.feature.download.DownloadManager
 import com.android.bilix.app.feature.dynamic.defaultDynamicTabVisibleIds
 import com.android.bilix.app.feature.dynamic.resolveDynamicVisibleTabIdsAfterToggle
@@ -77,7 +52,7 @@ import com.android.bilix.app.feature.settings.screen.CommentFraudHistoryScreen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    viewModel: SettingsViewModel = viewModel(),
+    viewModel: SettingsViewModel? = null,
     onBack: () -> Unit,
     onOpenSourceLicensesClick: () -> Unit,
     onAppearanceClick: () -> Unit = {},
@@ -102,21 +77,63 @@ fun SettingsScreen(
     forceSinglePaneContent: Boolean = false,
     rootEntranceEnabled: Boolean = true,
 ) {
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val renderSinglePane = shouldRenderSettingsSinglePaneContent(
+        widthDp = configuration.screenWidthDp,
+        forceSinglePaneContent = forceSinglePaneContent,
+    )
+    var showDonateDialog by remember { mutableStateOf(false) }
+    val donationOrigin = remember { DonationDialogOrigin() }
+    LaunchedEffect(Unit) { AnalyticsHelper.logScreenView("SettingsScreen") }
+    DonateDialog(visible = showDonateDialog, origin = donationOrigin, onDismiss = { showDonateDialog = false })
+
+    // 首页仅展示分类与搜索。进入具体分类时才订阅其设置、注册文件选择器。
+    if (destination !is SettingsNavDestination.Category) {
+        SettingsLocalBackHandler(enabled = showDonateDialog) { showDonateDialog = false }
+        CompositionLocalProvider(
+            LocalSettingsLiquidGlassEnabled provides com.android.bilix.app.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled,
+            LocalDonationDialogOrigin provides donationOrigin,
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (renderSinglePane) {
+                    val home = rememberSettingsHomeConfiguration()
+                    val pinSearch = destination == SettingsNavDestination.Home && useSettingsSearchContentBackdrop()
+                    MobileSettingsNavLayout(
+                        destination = destination,
+                        rootEntranceEnabled = rootEntranceEnabled,
+                        onBack = onBack,
+                        isBottomBarFloating = home.isBottomBarFloating,
+                        bottomBarLabelMode = home.bottomBarLabelMode,
+                        pinnedSearch = if (pinSearch) onSearchOpen else null,
+                    ) { _, _ ->
+                        if (destination == SettingsNavDestination.Home) {
+                            Column {
+                                if (!pinSearch) SettingsHomeSearchEntry(onClick = onSearchOpen)
+                                Box(modifier = Modifier.padding(top = 8.dp).entrance()) {
+                                    SettingsRootCategoryListSection(
+                                        categories = remember { resolveSettingsRootCategoryOrder() },
+                                        onCategoryClick = onCategoryClick,
+                                        onDonateClick = { showDonateDialog = true },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    val model = viewModel ?: composeViewModel<SettingsViewModel>()
     val context = LocalContext.current
     val hapticFeedback = com.android.bilix.app.core.ui.rememberAppHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.CONTROLS)
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
-    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    val navigationTransitionRunning =
-        !LocalAppNavigationEntranceReady.current.value
-    val rootEntranceStartWhen = shouldStartSettingsEntrance(
-        entranceEnabled = rootEntranceEnabled,
-        navigationTransitionRunning = navigationTransitionRunning,
-    )
     val versionClickThreshold = EasterEggs.VERSION_EASTER_EGG_THRESHOLD
 
     // State Collection
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by model.state.collectAsStateWithLifecycle()
     val privacyModeEnabled by remember(context) { SettingsManager.getPrivacyModeEnabled(context) }.collectAsStateWithLifecycle(initialValue = false)
     val searchSuggestionsEnabled by remember(context) { SettingsManager.getSearchSuggestionsEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
     val privacyContentAuthenticationEnabled by remember(context) { SettingsManager.getPrivacyContentAuthenticationEnabled(context) }
@@ -181,9 +198,6 @@ fun SettingsScreen(
     var showLogExportDialog by remember { mutableStateOf(false) }
     var showPathDialog by remember { mutableStateOf(false) }
     var showImageSavePathDialog by remember { mutableStateOf(false) }
-    // 打赏对话框
-    var showDonateDialog by remember { mutableStateOf(false) }
-    val donationOrigin = remember { DonationDialogOrigin() }
     var showReleaseDisclaimerDialog by remember { mutableStateOf(false) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var updateStatusText by remember { mutableStateOf(context.getString(R.string.settings_update_tap_to_check)) }
@@ -299,7 +313,7 @@ fun SettingsScreen(
         cacheReleasedBytes = 0L
         cacheBeforeDiskBytes = null
         cacheErrorMessage = null
-        viewModel.refreshCacheSize()
+        model.refreshCacheSize()
         showCacheDialog = true
     }
     val onDownloadPathAction = { showPathDialog = true }
@@ -415,7 +429,7 @@ fun SettingsScreen(
             includePrerelease = appUpdateChannel == SettingsManager.AppUpdateChannel.BETA
         )
         result.onSuccess { info ->
-            viewModel.recordReleaseEvidence(info)
+            model.recordReleaseEvidence(info)
             updateStatusText = info.message
             when (resolveAppUpdateDialogMode(info.isUpdateAvailable, shouldOpenReleaseNotes)) {
                 AppUpdateDialogMode.UPDATE_AVAILABLE -> {
@@ -476,7 +490,7 @@ fun SettingsScreen(
         try {
             val before = CacheUtils.getCacheBreakdown(context)
             cacheBeforeDiskBytes = before.reclaimableDiskSize
-            val clearResult = viewModel.clearCache(pendingCacheClearTargets) { step ->
+            val clearResult = model.clearCache(pendingCacheClearTargets) { step ->
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                     cacheProgress = CacheClearProgress(
                         current = step.completedTargets.toLong(), total = step.totalTargets.toLong(),
@@ -499,7 +513,7 @@ fun SettingsScreen(
                     clearResult.exceptionOrNull(),
                     context.getString(R.string.settings_cache_clear_failed)
                 )
-                viewModel.refreshCacheSize()
+                model.refreshCacheSize()
                 cacheProgress = null
                 cacheDialogStage = CacheClearDialogStage.ERROR
             }
@@ -510,17 +524,18 @@ fun SettingsScreen(
                 error,
                 context.getString(R.string.settings_cache_clear_failed)
             )
-            viewModel.refreshCacheSize()
+            model.refreshCacheSize()
             cacheProgress = null
             cacheDialogStage = CacheClearDialogStage.ERROR
         }
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.ensureDiagnosticsLoaded()
-    }
-    LaunchedEffect(Unit) {
-        AnalyticsHelper.logScreenView("SettingsScreen")
+    LaunchedEffect(model, destination.category) {
+        when (canonicalSettingsRootCategory(destination.category)) {
+            SettingsRootCategory.STORAGE_BACKUP -> model.refreshCacheSize()
+            SettingsRootCategory.SYSTEM_ABOUT -> model.ensureDiagnosticsLoaded()
+            else -> Unit
+        }
     }
 
     // Dialogs
@@ -704,8 +719,6 @@ fun SettingsScreen(
         )
     }
 
-    DonateDialog(visible = showDonateDialog, origin = donationOrigin, onDismiss = { showDonateDialog = false })
-
     if (showReleaseDisclaimerDialog) {
         ReleaseChannelDisclaimerDialog(
             onDismiss = { showReleaseDisclaimerDialog = false },
@@ -792,177 +805,180 @@ fun SettingsScreen(
         } else if (showCommentFraudHistory) {
             CommentFraudHistoryScreen(onBack = { showCommentFraudHistory = false })
         } else {
-        // Layout Switching
-        // 底栏从导航内容层采样，顶栏由设置脚手架提供自己的来源。
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (shouldRenderSettingsSinglePaneContent(
-                    widthDp = configuration.screenWidthDp,
-                    forceSinglePaneContent = forceSinglePaneContent
-                )
-            ) {
-                MobileSettingsNavLayout(
-                    destination = destination,
-                    rootEntranceEnabled = rootEntranceEnabled,
-                    rootEntranceStartWhen = rootEntranceStartWhen,
-                    onBack = onBack,
-                    onCategoryClick = onCategoryClick,
-                    onSearchOpen = onSearchOpen,
-                    onAppearanceClick = onAppearanceClick,
-                    onHomeClick = onHomeClick,
-                    onPlaybackClick = onPlaybackClick,
-                    onPermissionClick = onPermissionClick,
-                    onSpacePrivacyClick = onSpacePrivacyClick,
-                    onLoginActivityClick = onLoginActivityClick,
-                    onMessageNotificationClick = onMessageNotificationClick,
-                    onNavigateToBottomBarSettings = onNavigateToBottomBarSettings,
-                    onTipsClick = onTipsClick,
-                    onKeyboardShortcutsClick = onKeyboardShortcutsClick,
-                    onProcessMemoryClick = onProcessMemoryClick,
-                    onPerformanceHistoryClick = onPerformanceHistoryClick,
-                    onPluginsClick = onPluginsClick,
-                    onExportLogsClick = onExportLogsAction,
-                    onLicenseClick = onOpenSourceLicensesClick,
-                    onDisclaimerClick = onDisclaimerClick,
-                    onGithubClick = onGithubClick,
-                    onVerificationClick = onVerificationClick,
-                    onBuildSourceClick = onBuildSourceClick,
-                    onBuildFingerprintClick = onBuildFingerprintClick,
-                    onCheckUpdateClick = onCheckUpdateAction,
-                    onViewReleaseNotesClick = onViewReleaseNotesAction,
-                    onVersionClick = onVersionClickAction,
-                    onReplayOnboardingClick = onReplayOnboardingClick,
-                    onTelegramClick = onTelegramClick,
-                    onTelegramGroupClick = onTelegramGroupClick,
-                    onTwitterClick = onTwitterClick,
-                    onSettingsShareClick = onSettingsShareClick,
-                    onWebDavBackupClick = onWebDavBackupClick,
-                    onDownloadPathClick = onDownloadPathAction,
-                    onImageSavePathClick = onImageSavePathAction,
-                    onClearCacheClick = onClearCacheAction,
-                    onAutoCacheClearIntervalChange = { interval ->
-                        scope.launch { SettingsManager.setAutoCacheClearInterval(context, interval) }
-                    },
-                    onAutoCacheClearThresholdChange = { thresholdGb ->
-                        scope.launch {
-                            SettingsManager.setAutoCacheClearThresholdGb(context, thresholdGb)
-                        }
-                    },
-                    onDonateClick = { showDonateDialog = true },
-                    onOpenLinksClick = onOpenLinksAction,
-                    onBlockedListClick = onBlockedListClickAction,
-                    onCommentFraudHistoryClick = onCommentFraudHistoryClickAction,
-                    onPrivacyModeChange = onPrivacyModeChange,
-                    onSearchSuggestionsChange = onSearchSuggestionsChange,
-                    onPrivacyContentAuthenticationChange = onPrivacyContentAuthenticationChange,
-                    onCrashTrackingChange = onCrashTrackingChange,
-                    onAnalyticsChange = onAnalyticsChange,
-                    onEnhancedDiagnosticLoggingChange = onEnhancedDiagnosticLoggingChange,
-                    onEasterEggChange = onEasterEggChange,
-                    onAutoCheckUpdateChange = onAutoCheckUpdateChange,
-                    onAppUpdateChannelChange = onAppUpdateChannelChange,
-                    privacyModeEnabled = privacyModeEnabled,
-                    searchSuggestionsEnabled = searchSuggestionsEnabled,
-                    customDownloadPath = downloadExportTreeUri ?: customDownloadPath,
-                    customImageSavePath = imageSaveTreeUri,
-                    cacheSize = state.cacheSize,
-                    autoCacheClearInterval = autoCacheClearInterval,
-                    autoCacheClearThresholdGb = autoCacheClearThresholdGb,
-                    crashTrackingEnabled = crashTrackingEnabled,
-                    analyticsEnabled = analyticsEnabled,
-                    enhancedDiagnosticLoggingEnabled = enhancedDiagnosticLoggingEnabled,
-                    pluginCount = PluginManager.getEnabledCount(),
-                    versionName = com.android.bilix.app.BuildConfig.VERSION_NAME,
-                    appIcon = state.appIcon,
-                    versionClickCount = versionClickCount,
-                    versionClickThreshold = versionClickThreshold,
-                    easterEggEnabled = easterEggEnabled,
-                    updateStatusText = updateStatusText,
-                    isCheckingUpdate = isCheckingUpdate,
-                    autoCheckUpdateEnabled = autoCheckUpdateEnabled,
-                    appUpdateChannel = appUpdateChannel,
-                    privacyContentAuthenticationEnabled = privacyContentAuthenticationEnabled,
-                    verificationLabel = buildVerificationLabel,
-                    verificationSubtitle = buildVerificationState.summary,
-                    buildSourceValue = buildSourceValue,
-                    buildSourceSubtitle = buildSourceSubtitle,
-                    buildFingerprintValue = buildFingerprintValue,
-                    buildFingerprintCopyValue = buildFingerprintCopyValue,
-                    buildFingerprintSubtitle = buildFingerprintSubtitle,
-                    isBottomBarFloating = state.isBottomBarFloating,
-                    bottomBarLabelMode = state.bottomBarLabelMode,
-                    feedSources = feedSources,
-                    onFeedSourcesChange = { sources ->
-                        scope.launch {
-                            SettingsManager.setFeedSources(context, sources)
-                            android.widget.Toast.makeText(
-                                context,
-                                context.getString(
-                                    R.string.settings_feed_api_changed,
-                                    com.android.bilix.app.feature.settings.localizedFeedSourcesSummary(context, sources),
-                                ),
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    },
-                    incrementalTimelineRefreshEnabled = incrementalTimelineRefreshEnabled,
-                    onIncrementalTimelineRefreshChange = { enabled ->
-                        scope.launch {
-                            SettingsManager.setIncrementalTimelineRefresh(context, enabled)
-                        }
-                    },
-                    dynamicImagePreviewTextVisible = dynamicImagePreviewTextVisible,
-                    dynamicCommentPreviewVisible = dynamicCommentPreviewVisible,
-                    onDynamicCommentPreviewVisibleChange = { visible ->
-                        scope.launch {
-                            com.android.bilix.app.core.store.home.DynamicSettingsStore
-                                .setCommentPreviewVisible(context, visible)
-                        }
-                    },
-                    onDynamicImagePreviewTextVisibleChange = { visible ->
-                        scope.launch {
-                            SettingsManager.setDynamicImagePreviewTextVisible(context, visible)
-                        }
-                    },
-                    dynamicDetailImageLayout = dynamicDetailImageLayout,
-                    onDynamicDetailImageLayoutChange = { layout ->
-                        scope.launch {
-                            SettingsManager.setDynamicDetailImageLayout(context, layout)
-                        }
-                    },
-                    dynamicTopBarCollapseOnScroll = dynamicTopBarCollapseOnScroll,
-                    onDynamicTopBarCollapseOnScrollChange = { enabled ->
-                        scope.launch {
-                            SettingsManager.setDynamicTopBarCollapseOnScroll(context, enabled)
-                        }
-                    },
-                    dynamicFeedLayoutMode = dynamicFeedLayoutMode,
-                    onDynamicFeedLayoutModeChange = { mode ->
-                        scope.launch {
-                            SettingsManager.setDynamicFeedLayoutMode(context, mode)
-                        }
-                    },
-                    dynamicVisibleTabIds = dynamicVisibleTabIds,
-                    onDynamicTabVisibilityChange = { tabId ->
-                        scope.launch {
-                            SettingsManager.setDynamicTabVisibleTabs(
-                                context,
-                                resolveDynamicVisibleTabIdsAfterToggle(dynamicVisibleTabIds, tabId)
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (renderSinglePane) {
+                    val rootCategoryActions = SettingsRootCategoryActions(
+                        onAppearanceClick = onAppearanceClick,
+                        onHomeClick = onHomeClick,
+                        onPlaybackClick = onPlaybackClick,
+                        onBottomBarClick = onNavigateToBottomBarSettings,
+                        onPermissionClick = onPermissionClick,
+                        onSpacePrivacyClick = onSpacePrivacyClick,
+                        onLoginActivityClick = onLoginActivityClick,
+                        onMessageNotificationClick = onMessageNotificationClick,
+                        onBlockedListClick = onBlockedListClickAction,
+                        onCommentFraudHistoryClick = onCommentFraudHistoryClickAction,
+                        onPluginsClick = onPluginsClick,
+                        onExportLogsClick = onExportLogsAction,
+                        onSettingsShareClick = onSettingsShareClick,
+                        onWebDavBackupClick = onWebDavBackupClick,
+                        onDownloadPathClick = onDownloadPathAction,
+                        onImageSavePathClick = onImageSavePathAction,
+                        onClearCacheClick = onClearCacheAction,
+                        onAutoCacheClearIntervalChange = { interval ->
+                            scope.launch { SettingsManager.setAutoCacheClearInterval(context, interval) }
+                        },
+                        onAutoCacheClearThresholdChange = { thresholdGb ->
+                            scope.launch {
+                                SettingsManager.setAutoCacheClearThresholdGb(context, thresholdGb)
+                            }
+                        },
+                        onGithubClick = onGithubClick,
+                        onTelegramClick = onTelegramClick,
+                        onTelegramGroupClick = onTelegramGroupClick,
+                        onTwitterClick = onTwitterClick,
+                        onDonateClick = { showDonateDialog = true },
+                        onDisclaimerClick = onDisclaimerClick,
+                        onLicenseClick = onOpenSourceLicensesClick,
+                        onVerificationClick = onVerificationClick,
+                        onBuildSourceClick = onBuildSourceClick,
+                        onBuildFingerprintClick = onBuildFingerprintClick,
+                        onCheckUpdateClick = onCheckUpdateAction,
+                        onViewReleaseNotesClick = onViewReleaseNotesAction,
+                        onVersionClick = onVersionClickAction,
+                        onReplayOnboardingClick = onReplayOnboardingClick,
+                        onTipsClick = onTipsClick,
+                        onKeyboardShortcutsClick = onKeyboardShortcutsClick,
+                        onProcessMemoryClick = onProcessMemoryClick,
+                        onPerformanceHistoryClick = onPerformanceHistoryClick,
+                        onOpenLinksClick = onOpenLinksAction,
+                        onPrivacyModeChange = onPrivacyModeChange,
+                        onSearchSuggestionsChange = onSearchSuggestionsChange,
+                        onPrivacyContentAuthenticationChange = onPrivacyContentAuthenticationChange,
+                        onCrashTrackingChange = onCrashTrackingChange,
+                        onAnalyticsChange = onAnalyticsChange,
+                        onEnhancedDiagnosticLoggingChange = onEnhancedDiagnosticLoggingChange,
+                        onEasterEggChange = onEasterEggChange,
+                        onAutoCheckUpdateChange = onAutoCheckUpdateChange,
+                        onAppUpdateChannelChange = onAppUpdateChannelChange,
+                        onFeedSourcesChange = { sources ->
+                            scope.launch {
+                                SettingsManager.setFeedSources(context, sources)
+                                android.widget.Toast.makeText(
+                                    context,
+                                    context.getString(
+                                        R.string.settings_feed_api_changed,
+                                        com.android.bilix.app.feature.settings.localizedFeedSourcesSummary(context, sources),
+                                    ),
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        },
+                        onIncrementalTimelineRefreshChange = { enabled ->
+                            scope.launch {
+                                SettingsManager.setIncrementalTimelineRefresh(context, enabled)
+                            }
+                        },
+                        onDynamicImagePreviewTextVisibleChange = { visible ->
+                            scope.launch {
+                                SettingsManager.setDynamicImagePreviewTextVisible(context, visible)
+                            }
+                        },
+                        onDynamicCommentPreviewVisibleChange = { visible ->
+                            scope.launch {
+                                com.android.bilix.app.core.store.home.DynamicSettingsStore
+                                    .setCommentPreviewVisible(context, visible)
+                            }
+                        },
+                        onDynamicDetailImageLayoutChange = { layout ->
+                            scope.launch {
+                                SettingsManager.setDynamicDetailImageLayout(context, layout)
+                            }
+                        },
+                        onDynamicTopBarCollapseOnScrollChange = { enabled ->
+                            scope.launch {
+                                SettingsManager.setDynamicTopBarCollapseOnScroll(context, enabled)
+                            }
+                        },
+                        onDynamicFeedLayoutModeChange = { mode ->
+                            scope.launch {
+                                SettingsManager.setDynamicFeedLayoutMode(context, mode)
+                            }
+                        },
+                        onDynamicTabVisibilityChange = { tabId ->
+                            scope.launch {
+                                SettingsManager.setDynamicTabVisibleTabs(
+                                    context,
+                                    resolveDynamicVisibleTabIdsAfterToggle(dynamicVisibleTabIds, tabId)
+                                )
+                            }
+                        },
+                        onDynamicTabOrderChange = { order ->
+                            scope.launch {
+                                SettingsManager.setDynamicTabOrder(context, order)
+                            }
+                        },
+                    )
+                    val rootCategoryState = SettingsRootCategoryState(
+                        privacyModeEnabled = privacyModeEnabled,
+                        searchSuggestionsEnabled = searchSuggestionsEnabled,
+                        privacyContentAuthenticationEnabled = privacyContentAuthenticationEnabled,
+                        crashTrackingEnabled = crashTrackingEnabled,
+                        analyticsEnabled = analyticsEnabled,
+                        enhancedDiagnosticLoggingEnabled = enhancedDiagnosticLoggingEnabled,
+                        pluginCount = PluginManager.getEnabledCount(),
+                        customDownloadPath = downloadExportTreeUri ?: customDownloadPath,
+                        customImageSavePath = imageSaveTreeUri,
+                        cacheSize = state.cacheSize,
+                        autoCacheClearInterval = autoCacheClearInterval,
+                        autoCacheClearThresholdGb = autoCacheClearThresholdGb,
+                        versionName = com.android.bilix.app.BuildConfig.VERSION_NAME,
+                        appIcon = state.appIcon,
+                        easterEggEnabled = easterEggEnabled,
+                        updateStatusText = updateStatusText,
+                        isCheckingUpdate = isCheckingUpdate,
+                        autoCheckUpdateEnabled = autoCheckUpdateEnabled,
+                        appUpdateChannel = appUpdateChannel,
+                        verificationLabel = buildVerificationLabel,
+                        verificationSubtitle = buildVerificationState.summary,
+                        buildSourceValue = buildSourceValue,
+                        buildSourceSubtitle = buildSourceSubtitle,
+                        buildFingerprintValue = buildFingerprintValue,
+                        buildFingerprintCopyValue = buildFingerprintCopyValue,
+                        buildFingerprintSubtitle = buildFingerprintSubtitle,
+                        versionClickCount = versionClickCount,
+                        versionClickThreshold = versionClickThreshold,
+                        feedSources = feedSources,
+                        incrementalTimelineRefreshEnabled = incrementalTimelineRefreshEnabled,
+                        dynamicImagePreviewTextVisible = dynamicImagePreviewTextVisible,
+                        dynamicCommentPreviewVisible = dynamicCommentPreviewVisible,
+                        dynamicDetailImageLayout = dynamicDetailImageLayout,
+                        dynamicTopBarCollapseOnScroll = dynamicTopBarCollapseOnScroll,
+                        dynamicFeedLayoutMode = dynamicFeedLayoutMode,
+                        dynamicVisibleTabIds = dynamicVisibleTabIds,
+                        dynamicTabOrder = dynamicTabOrder,
+                    )
+                    MobileSettingsNavLayout(
+                        destination = destination,
+                        rootEntranceEnabled = rootEntranceEnabled,
+                        onBack = onBack,
+                        isBottomBarFloating = state.isBottomBarFloating,
+                        bottomBarLabelMode = state.bottomBarLabelMode,
+                    ) { onAppearance, onHeroHeight ->
+                        Column {
+                            SettingsRootCategoryContent(
+                                category = destination.category,
+                                actions = rootCategoryActions,
+                                state = rootCategoryState,
+                                onAboutHeaderAppearanceClick = onAppearance,
+                                onAboutHeroHeightChanged = onHeroHeight,
                             )
                         }
-                    },
-                    dynamicTabOrder = dynamicTabOrder,
-                    onDynamicTabOrderChange = { order ->
-                        scope.launch {
-                            SettingsManager.setDynamicTabOrder(context, order)
-                        }
-                    },
-                )
+                    }
+                }
             }
         }
-        }
     }
-
-
 }
 
 internal fun shouldMarkCacheClearAnimationComplete(clearSucceeded: Boolean): Boolean = clearSucceeded
@@ -979,108 +995,13 @@ internal fun resolveCacheClearFailureMessage(
 private fun MobileSettingsNavLayout(
     destination: SettingsNavDestination,
     rootEntranceEnabled: Boolean,
-    rootEntranceStartWhen: Boolean,
     onBack: () -> Unit,
-    onCategoryClick: (SettingsRootCategory) -> Unit,
-    onSearchOpen: () -> Unit,
-    onAppearanceClick: () -> Unit,
-    onHomeClick: () -> Unit,
-    onPlaybackClick: () -> Unit,
-    onPermissionClick: () -> Unit,
-    onSpacePrivacyClick: () -> Unit,
-    onLoginActivityClick: () -> Unit,
-    onMessageNotificationClick: () -> Unit,
-    onNavigateToBottomBarSettings: () -> Unit,
-    onTipsClick: () -> Unit,
-    onKeyboardShortcutsClick: () -> Unit,
-    onProcessMemoryClick: () -> Unit,
-    onPerformanceHistoryClick: () -> Unit,
-    onPluginsClick: () -> Unit,
-    onExportLogsClick: () -> Unit,
-    onLicenseClick: () -> Unit,
-    onDisclaimerClick: () -> Unit,
-    onGithubClick: () -> Unit,
-    onVerificationClick: () -> Unit,
-    onBuildSourceClick: () -> Unit,
-    onBuildFingerprintClick: () -> Unit,
-    onCheckUpdateClick: () -> Unit,
-    onViewReleaseNotesClick: () -> Unit,
-    onVersionClick: () -> Unit,
-    onReplayOnboardingClick: () -> Unit,
-    onTelegramClick: () -> Unit,
-    onTelegramGroupClick: () -> Unit = {},
-    onTwitterClick: () -> Unit,
-    onSettingsShareClick: () -> Unit,
-    onWebDavBackupClick: () -> Unit,
-    onDownloadPathClick: () -> Unit,
-    onImageSavePathClick: () -> Unit,
-    onClearCacheClick: () -> Unit,
-    onAutoCacheClearIntervalChange: (SettingsManager.AutoCacheClearInterval) -> Unit,
-    onAutoCacheClearThresholdChange: (Int) -> Unit,
-    onDonateClick: () -> Unit,
-    onOpenLinksClick: () -> Unit,
-    onBlockedListClick: () -> Unit,
-    onCommentFraudHistoryClick: () -> Unit,
-    onPrivacyModeChange: (Boolean) -> Unit,
-    onSearchSuggestionsChange: (Boolean) -> Unit,
-    onPrivacyContentAuthenticationChange: (Boolean) -> Unit,
-    onCrashTrackingChange: (Boolean) -> Unit,
-    onAnalyticsChange: (Boolean) -> Unit,
-    onEnhancedDiagnosticLoggingChange: (Boolean) -> Unit,
-    onEasterEggChange: (Boolean) -> Unit,
-    onAutoCheckUpdateChange: (Boolean) -> Unit,
-    onAppUpdateChannelChange: (SettingsManager.AppUpdateChannel) -> Unit,
-    privacyModeEnabled: Boolean,
-    searchSuggestionsEnabled: Boolean,
-    privacyContentAuthenticationEnabled: Boolean,
-    customDownloadPath: String?,
-    customImageSavePath: String?,
-    cacheSize: String,
-    autoCacheClearInterval: SettingsManager.AutoCacheClearInterval,
-    autoCacheClearThresholdGb: Int,
-    crashTrackingEnabled: Boolean,
-    analyticsEnabled: Boolean,
-    enhancedDiagnosticLoggingEnabled: Boolean,
-    pluginCount: Int,
-    versionName: String,
-    appIcon: String,
-    versionClickCount: Int,
-    versionClickThreshold: Int,
-    easterEggEnabled: Boolean,
-    updateStatusText: String,
-    isCheckingUpdate: Boolean,
-    autoCheckUpdateEnabled: Boolean,
-    appUpdateChannel: SettingsManager.AppUpdateChannel,
-    verificationLabel: String,
-    verificationSubtitle: String,
-    buildSourceValue: String,
-    buildSourceSubtitle: String,
-    buildFingerprintValue: String,
-    buildFingerprintCopyValue: String,
-    buildFingerprintSubtitle: String,
     isBottomBarFloating: Boolean,
     bottomBarLabelMode: Int,
-    feedSources: List<SettingsManager.FeedSource>,
-    onFeedSourcesChange: (List<SettingsManager.FeedSource>) -> Unit,
-    incrementalTimelineRefreshEnabled: Boolean,
-    onIncrementalTimelineRefreshChange: (Boolean) -> Unit,
-    dynamicImagePreviewTextVisible: Boolean,
-    onDynamicImagePreviewTextVisibleChange: (Boolean) -> Unit,
-    dynamicCommentPreviewVisible: Boolean,
-    onDynamicCommentPreviewVisibleChange: (Boolean) -> Unit,
-    dynamicDetailImageLayout: SettingsManager.DynamicDetailImageLayout,
-    onDynamicDetailImageLayoutChange: (SettingsManager.DynamicDetailImageLayout) -> Unit,
-    dynamicTopBarCollapseOnScroll: Boolean,
-    onDynamicTopBarCollapseOnScrollChange: (Boolean) -> Unit,
-    dynamicFeedLayoutMode: com.android.bilix.app.core.store.SettingsManager.DynamicFeedLayoutMode,
-    onDynamicFeedLayoutModeChange: (com.android.bilix.app.core.store.SettingsManager.DynamicFeedLayoutMode) -> Unit,
-    dynamicVisibleTabIds: Set<String>,
-    onDynamicTabVisibilityChange: (String) -> Unit,
-    dynamicTabOrder: List<String>,
-    onDynamicTabOrderChange: (List<String>) -> Unit,
+    pinnedSearch: (() -> Unit)? = null,
+    content: @Composable (onAboutHeaderAppearanceClick: () -> Unit, onAboutHeroHeightChanged: (Int) -> Unit) -> Unit,
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
-    val sectionOrder = remember { resolveSettingsRootCategoryOrder() }
     val bottomBarVisible = LocalBottomBarVisible.current
     val bottomInset = resolveSettingsContentBottomPadding(
         navigationBarsBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
@@ -1091,139 +1012,6 @@ private fun MobileSettingsNavLayout(
     )
     val screenTitle = resolveSettingsNavDestinationTitle(destination)
     val backLabel = stringResource(R.string.common_back)
-    val rootCategoryActions = SettingsRootCategoryActions(
-        onAppearanceClick = onAppearanceClick,
-        onHomeClick = onHomeClick,
-        onPlaybackClick = onPlaybackClick,
-        onBottomBarClick = onNavigateToBottomBarSettings,
-        onPermissionClick = onPermissionClick,
-        onSpacePrivacyClick = onSpacePrivacyClick,
-        onLoginActivityClick = onLoginActivityClick,
-        onMessageNotificationClick = onMessageNotificationClick,
-        onBlockedListClick = onBlockedListClick,
-        onCommentFraudHistoryClick = onCommentFraudHistoryClick,
-        onPluginsClick = onPluginsClick,
-        onExportLogsClick = onExportLogsClick,
-        onSettingsShareClick = onSettingsShareClick,
-        onWebDavBackupClick = onWebDavBackupClick,
-        onDownloadPathClick = onDownloadPathClick,
-        onImageSavePathClick = onImageSavePathClick,
-        onClearCacheClick = onClearCacheClick,
-        onAutoCacheClearIntervalChange = onAutoCacheClearIntervalChange,
-        onAutoCacheClearThresholdChange = onAutoCacheClearThresholdChange,
-        onGithubClick = onGithubClick,
-        onTelegramClick = onTelegramClick,
-        onTelegramGroupClick = onTelegramGroupClick,
-        onTwitterClick = onTwitterClick,
-        onDonateClick = onDonateClick,
-        onDisclaimerClick = onDisclaimerClick,
-        onLicenseClick = onLicenseClick,
-        onVerificationClick = onVerificationClick,
-        onBuildSourceClick = onBuildSourceClick,
-        onBuildFingerprintClick = onBuildFingerprintClick,
-        onCheckUpdateClick = onCheckUpdateClick,
-        onViewReleaseNotesClick = onViewReleaseNotesClick,
-        onVersionClick = onVersionClick,
-        onReplayOnboardingClick = onReplayOnboardingClick,
-        onTipsClick = onTipsClick,
-        onKeyboardShortcutsClick = onKeyboardShortcutsClick,
-        onProcessMemoryClick = onProcessMemoryClick,
-        onPerformanceHistoryClick = onPerformanceHistoryClick,
-        onOpenLinksClick = onOpenLinksClick,
-        onPrivacyModeChange = onPrivacyModeChange,
-        onSearchSuggestionsChange = onSearchSuggestionsChange,
-        onPrivacyContentAuthenticationChange = onPrivacyContentAuthenticationChange,
-        onCrashTrackingChange = onCrashTrackingChange,
-        onAnalyticsChange = onAnalyticsChange,
-        onEnhancedDiagnosticLoggingChange = onEnhancedDiagnosticLoggingChange,
-        onEasterEggChange = onEasterEggChange,
-        onAutoCheckUpdateChange = onAutoCheckUpdateChange,
-        onAppUpdateChannelChange = onAppUpdateChannelChange,
-        onFeedSourcesChange = onFeedSourcesChange,
-        onIncrementalTimelineRefreshChange = onIncrementalTimelineRefreshChange,
-        onDynamicImagePreviewTextVisibleChange = onDynamicImagePreviewTextVisibleChange,
-        onDynamicCommentPreviewVisibleChange = onDynamicCommentPreviewVisibleChange,
-        onDynamicDetailImageLayoutChange = onDynamicDetailImageLayoutChange,
-        onDynamicTopBarCollapseOnScrollChange = onDynamicTopBarCollapseOnScrollChange,
-        onDynamicFeedLayoutModeChange = onDynamicFeedLayoutModeChange,
-        onDynamicTabVisibilityChange = onDynamicTabVisibilityChange,
-        onDynamicTabOrderChange = onDynamicTabOrderChange,
-    )
-    val rootCategoryState = SettingsRootCategoryState(
-        privacyModeEnabled = privacyModeEnabled,
-        searchSuggestionsEnabled = searchSuggestionsEnabled,
-        privacyContentAuthenticationEnabled = privacyContentAuthenticationEnabled,
-        crashTrackingEnabled = crashTrackingEnabled,
-        analyticsEnabled = analyticsEnabled,
-        enhancedDiagnosticLoggingEnabled = enhancedDiagnosticLoggingEnabled,
-        pluginCount = pluginCount,
-        customDownloadPath = customDownloadPath,
-        customImageSavePath = customImageSavePath,
-        cacheSize = cacheSize,
-        autoCacheClearInterval = autoCacheClearInterval,
-        autoCacheClearThresholdGb = autoCacheClearThresholdGb,
-        versionName = versionName,
-        appIcon = appIcon,
-        easterEggEnabled = easterEggEnabled,
-        updateStatusText = updateStatusText,
-        isCheckingUpdate = isCheckingUpdate,
-        autoCheckUpdateEnabled = autoCheckUpdateEnabled,
-        appUpdateChannel = appUpdateChannel,
-        verificationLabel = verificationLabel,
-        verificationSubtitle = verificationSubtitle,
-        buildSourceValue = buildSourceValue,
-        buildSourceSubtitle = buildSourceSubtitle,
-        buildFingerprintValue = buildFingerprintValue,
-        buildFingerprintCopyValue = buildFingerprintCopyValue,
-        buildFingerprintSubtitle = buildFingerprintSubtitle,
-        versionClickCount = versionClickCount,
-        versionClickThreshold = versionClickThreshold,
-        feedSources = feedSources,
-        incrementalTimelineRefreshEnabled = incrementalTimelineRefreshEnabled,
-        dynamicImagePreviewTextVisible = dynamicImagePreviewTextVisible,
-        dynamicCommentPreviewVisible = dynamicCommentPreviewVisible,
-        dynamicDetailImageLayout = dynamicDetailImageLayout,
-        dynamicTopBarCollapseOnScroll = dynamicTopBarCollapseOnScroll,
-        dynamicFeedLayoutMode = dynamicFeedLayoutMode,
-        dynamicVisibleTabIds = dynamicVisibleTabIds,
-        dynamicTabOrder = dynamicTabOrder,
-    )
-
-    val pinGlassSearch = destination == SettingsNavDestination.Home && useSettingsSearchContentBackdrop()
-
-    @Composable
-    fun SettingsRootContent(
-        onAboutHeaderAppearanceClick: () -> Unit,
-        onAboutHeroHeightChanged: (Int) -> Unit,
-    ) {
-        when (destination) {
-            SettingsNavDestination.Home -> {
-                Column {
-                    if (!pinGlassSearch) SettingsHomeSearchEntry(onClick = onSearchOpen)
-                    Box(modifier = Modifier.padding(top = 8.dp).entrance()) {
-                        SettingsRootCategoryListSection(
-                            categories = sectionOrder,
-                            onCategoryClick = onCategoryClick,
-                            onDonateClick = onDonateClick,
-                        )
-                    }
-                }
-            }
-            is SettingsNavDestination.Category -> {
-                Column {
-                    SettingsRootCategoryContent(
-                        category = destination.category,
-                        actions = rootCategoryActions,
-                        state = rootCategoryState,
-                        onAboutHeaderAppearanceClick = onAboutHeaderAppearanceClick,
-                        onAboutHeroHeightChanged = onAboutHeroHeightChanged,
-                    )
-                }
-            }
-            SettingsNavDestination.Search -> Unit
-        }
-    }
-
     val aboutListState = rememberLazyListState()
     @Composable
     fun SettingsPage(
@@ -1238,31 +1026,27 @@ private fun MobileSettingsNavLayout(
             onBack = onBack,
             backContentDescription = backLabel,
             bottomContentPadding = bottomInset,
-            glassSearchHeader = if (pinGlassSearch) {
-                { backdrop -> SettingsHomeSearchEntry(onClick = onSearchOpen, contentBackdrop = backdrop) }
+            glassSearchHeader = if (pinnedSearch != null) {
+                { backdrop -> SettingsHomeSearchEntry(onClick = pinnedSearch, contentBackdrop = backdrop) }
             } else null,
-            // Miuix 非玻璃档的大标题改用长圆角玻璃胶囊：顶栏走小标题，标题自己带材质。
-            topBarStyle = when {
-                destination == SettingsNavDestination.Home &&
-                    com.android.bilix.app.core.ui.isMiuixNonGlassEnabled() -> {
-                    com.android.bilix.app.core.ui.AppTopBarStyle.SMALL
-                }
-                destination == SettingsNavDestination.Home -> {
-                    com.android.bilix.app.core.ui.AppTopBarStyle.SMALL
-                }
-                else -> {
-                    com.android.bilix.app.core.ui.AppTopBarStyle.CENTERED
-                }
+            topBarStyle = if (destination == SettingsNavDestination.Home) {
+                com.android.bilix.app.core.ui.AppTopBarStyle.SMALL
+            } else {
+                com.android.bilix.app.core.ui.AppTopBarStyle.CENTERED
             },
             titleInGlassChip = destination == SettingsNavDestination.Home &&
                 com.android.bilix.app.core.ui.isMiuixNonGlassEnabled(),
         ) {
             if (rootEntranceEnabled) {
-                EntranceGroup(startWhen = rootEntranceStartWhen) {
-                    SettingsRootContent(onAboutHeaderAppearanceClick, onAboutHeroHeightChanged)
+                val startWhen = shouldStartSettingsEntrance(
+                    entranceEnabled = true,
+                    navigationTransitionRunning = !LocalAppNavigationEntranceReady.current.value,
+                )
+                EntranceGroup(startWhen = startWhen) {
+                    content(onAboutHeaderAppearanceClick, onAboutHeroHeightChanged)
                 }
             } else {
-                SettingsRootContent(onAboutHeaderAppearanceClick, onAboutHeroHeightChanged)
+                content(onAboutHeaderAppearanceClick, onAboutHeroHeightChanged)
             }
         }
     }
