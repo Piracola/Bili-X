@@ -2267,16 +2267,18 @@ class DanmakuManager private constructor(
             val specialSnapshot = specialDanmaku
             val externalSnapshot = bpxExternalDanmakuList
             val rebuild = withContext(Dispatchers.Default) {
-                val windowStandard = (
-                    orderedSegments.flatMap { it.standardList } +
-                        specialSnapshot.standardList +
-                        externalSnapshot
-                    ).sortedBy(DanmakuItem::showAtTime)
-                val windowAdvanced =
-                    (orderedSegments.flatMap { it.advancedList } + specialSnapshot.advancedList)
-                        .sortedBy(AdvancedDanmakuData::startTimeMs)
-                val windowBas = (orderedSegments.flatMap { it.basList } + specialSnapshot.basList)
-                    .sortedBy(BasDanmaku::startTimeMs)
+                val windowStandard = assembleDanmakuTimeline(
+                    orderedSegments, specialSnapshot.standardList, externalSnapshot,
+                    ParsedDanmaku::standardList, DanmakuItem::showAtTime,
+                )
+                val windowAdvanced = assembleDanmakuTimeline(
+                    orderedSegments, specialSnapshot.advancedList,
+                    select = ParsedDanmaku::advancedList, time = AdvancedDanmakuData::startTimeMs,
+                )
+                val windowBas = assembleDanmakuTimeline(
+                    orderedSegments, specialSnapshot.basList,
+                    select = ParsedDanmaku::basList, time = BasDanmaku::startTimeMs,
+                )
 
                 buildDanmakuCacheFromSource(
                     expectedCid = cid,
@@ -2523,15 +2525,22 @@ class DanmakuManager private constructor(
             val standardChanged = specialDanmaku.standardList != special.standardList
             val currentHotIndex = hotDanmakuIndex
             val rebuild = withContext(Dispatchers.Default) {
-                val advanced = (ordered.flatMap { it.advancedList } + special.advancedList)
-                    .sortedBy(AdvancedDanmakuData::startTimeMs)
-                val bas = (ordered.flatMap { it.basList } + special.basList).sortedBy(BasDanmaku::startTimeMs)
+                val advanced = assembleDanmakuTimeline(
+                    ordered, special.advancedList,
+                    select = ParsedDanmaku::advancedList, time = AdvancedDanmakuData::startTimeMs,
+                )
+                val bas = assembleDanmakuTimeline(
+                    ordered, special.basList,
+                    select = ParsedDanmaku::basList, time = BasDanmaku::startTimeMs,
+                )
                 if (standardChanged) {
                     buildDanmakuCacheFromSource(
                         expectedCid = expectedCid,
                         expectedGeneration = expectedGeneration,
-                        sourceStandardOverride = (ordered.flatMap { it.standardList } + special.standardList)
-                            .sortedBy(DanmakuItem::showAtTime),
+                        sourceStandardOverride = assembleDanmakuTimeline(
+                            ordered, special.standardList,
+                            select = ParsedDanmaku::standardList, time = DanmakuItem::showAtTime,
+                        ),
                         sourceAdvancedOverride = advanced,
                         sourceBasOverride = bas
                     )

@@ -2,6 +2,31 @@ package com.android.bilix.app.feature.video.danmaku
 
 import com.android.bilix.app.danmaku.parser.ParsedDanmaku
 
+/** Preserve the original segment, special and external order for equal timestamps. */
+internal inline fun <T> assembleDanmakuTimeline(
+    segments: List<ParsedDanmaku>,
+    special: List<T>,
+    external: List<T> = emptyList(),
+    select: (ParsedDanmaku) -> List<T>,
+    crossinline time: (T) -> Long,
+): List<T> {
+    val size = segments.sumOf { select(it).size } + special.size + external.size
+    if (size == 0) return emptyList()
+    val result = ArrayList<T>(size)
+    for (segment in segments) {
+        for (item in select(segment)) result.add(item)
+    }
+    for (item in special) result.add(item)
+    for (item in external) result.add(item)
+    for (i in 1 until result.size) {
+        if (time(result[i - 1]) > time(result[i])) {
+            result.sortWith { a, b -> time(a).compareTo(time(b)) }
+            break
+        }
+    }
+    return result
+}
+
 private const val DANMAKU_SEGMENT_DURATION_MS = 360_000L
 
 internal fun segmentIndexForPosition(positionMs: Long): Int =

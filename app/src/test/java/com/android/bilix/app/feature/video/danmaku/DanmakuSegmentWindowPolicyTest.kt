@@ -11,6 +11,39 @@ import kotlin.test.assertTrue
 
 class DanmakuSegmentWindowPolicyTest {
     @Test
+    fun `timeline keeps ties in source order even across out of order segments`() {
+        fun item(id: Long, time: Long) = DanmakuItem().apply {
+            danmakuId = id
+            showAtTime = time
+        }
+        val first = listOf(item(1, 30), item(2, 20))
+        val second = listOf(item(3, 20), item(4, Long.MAX_VALUE))
+        val special = listOf(item(5, 20), item(6, Long.MIN_VALUE))
+        val external = listOf(item(7, 20))
+        val result = assembleDanmakuTimeline(
+            listOf(ParsedDanmaku(first, emptyList()), ParsedDanmaku(second, emptyList())),
+            special, external, ParsedDanmaku::standardList, DanmakuItem::showAtTime,
+        )
+        assertEquals(listOf(6L, 2L, 3L, 5L, 7L, 1L, 4L), result.map { it.danmakuId })
+        assertEquals(listOf(1L, 2L), first.map { it.danmakuId })
+    }
+
+    @Test
+    fun `ordered timeline skips sorting and retains its own list`() {
+        val source = MutableList(64) { DanmakuItem().apply { showAtTime = it.toLong() } }
+        var reads = 0
+        val result = assembleDanmakuTimeline(
+            listOf(ParsedDanmaku(source, emptyList())), emptyList(),
+            select = ParsedDanmaku::standardList,
+            time = { reads++; it.showAtTime },
+        )
+        assertEquals(source, result)
+        assertEquals(2 * (source.size - 1), reads)
+        source.clear()
+        assertEquals(64, result.size)
+    }
+
+    @Test
     fun `whole video XML fallback is partitioned without duplicates at segment boundaries`() {
         val times = listOf(0L, 359_999L, 360_000L, 719_999L, 720_000L)
         val standard = times.map { time -> DanmakuItem().apply { showAtTime = time } }
