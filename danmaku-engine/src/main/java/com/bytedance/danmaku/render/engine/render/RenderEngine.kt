@@ -26,6 +26,7 @@ import com.bytedance.danmaku.render.engine.render.draw.bitmap.BitmapDrawItemFact
 import com.bytedance.danmaku.render.engine.render.draw.mask.MaskDrawItem
 import com.bytedance.danmaku.render.engine.render.draw.mask.MaskDanmakuFactory
 import com.bytedance.danmaku.render.engine.render.draw.text.TextDrawItemFactory
+import com.bytedance.danmaku.render.engine.render.layer.LineRenderLayer
 import com.bytedance.danmaku.render.engine.render.layer.bottom.BottomCenterLayer
 import com.bytedance.danmaku.render.engine.render.layer.mask.MaskLayer
 import com.bytedance.danmaku.render.engine.render.layer.scroll.ScrollLayer
@@ -128,8 +129,12 @@ class RenderEngine(private val mController: DanmakuController) : ITouchDelegate 
             }
         }
         mDrawItems.clear()
-        mRenderLayers.forEach {
-            mDrawItems.addAll(it.getPreDrawItems())
+        mRenderLayers.forEach { layer ->
+            if (layer is LineRenderLayer<*>) {
+                layer.appendDrawItems(mDrawItems)
+            } else {
+                mDrawItems.addAll(layer.getPreDrawItems())
+            }
         }
 
         sortOnlyIfOutOfOrder(mDrawItems, frameDrawOrder)
