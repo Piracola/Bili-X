@@ -104,18 +104,44 @@ class CommentDetailReplyVisibilityTest {
     @Test
     fun `failed dislike restores previous like without reverting another reply`() = runTest(dispatcher) {
         coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } returns Result.success(Unit)
-        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } returns
-            Result.failure(IllegalStateException("offline"))
+        val pending = CompletableDeferred<Result<Unit>>()
+        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } coAnswers { pending.await() }
         model.likeComment(first.rpid)
         runCurrent()
         model.hateComment(first.rpid)
         model.likeComment(second.rpid)
         assertEquals(setOf(first.rpid), model.hatedComments.value)
         assertEquals(setOf(second.rpid), model.likedComments.value)
+        pending.complete(Result.failure(IllegalStateException("offline")))
         runCurrent()
         assertEquals(emptySet<Long>(), model.hatedComments.value)
         assertEquals(setOf(first.rpid, second.rpid), model.likedComments.value)
     }
+
+    @Test
+    fun `reopening a root waits for its previous reaction before writing again`() = runTest(dispatcher) {
+        val pending = CompletableDeferred<Result<Unit>>()
+        val requests = mutableListOf<String>()
+        coEvery { CommentRepository.likeCommentForSubject(any(), any(), any(), any()) } coAnswers {
+            requests.add("like")
+            pending.await()
+        }
+        coEvery { CommentRepository.hateCommentForSubject(any(), any(), any(), any()) } coAnswers {
+            requests.add("hate")
+            Result.success(Unit)
+        }
+        model.likeComment(first.rpid)
+        model.close()
+        model.loadInitial(1001L, root.rpid)
+        model.hateComment(first.rpid)
+        runCurrent()
+        assertEquals(listOf("like"), requests)
+        pending.complete(Result.success(Unit))
+        runCurrent()
+        assertEquals(listOf("like", "hate"), requests)
+        assertTrue(first.rpid in model.hatedComments.value)
+    }
+
 
     @Test
     fun `old detail cannot restore a reaction after reopening the same root`() = runTest(dispatcher) {

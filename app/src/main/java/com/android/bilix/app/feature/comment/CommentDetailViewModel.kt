@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.comment
 
+import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.feature.video.viewmodel.filteredSubReplies
 
 import android.net.Uri
@@ -119,7 +120,7 @@ class CommentDetailViewModel : ViewModel() {
     private var currentTargetReplyId: Long = 0L
     private var subReplyLoadJob: Job? = null
     private var threadSession = 0L
-    private val reactionLocks = mutableMapOf<Long, Mutex>()
+    private val reactionLocks = mutableMapOf<Pair<AccountSessionIdentity, Long>, Mutex>()
     private var pagingSession: ForwardPagingSession<SubReplyPageRequest, SubReplyPageChunk>? = null
     private var dialogPagingSession: CommentPagingSession? = null
     private var dialogLoadJob: Job? = null
@@ -147,7 +148,6 @@ class CommentDetailViewModel : ViewModel() {
 
     fun close() {
         threadSession++
-        reactionLocks.clear()
         subReplyLoadJob?.cancel()
         dialogLoadJob?.cancel()
         pagingSession = null
@@ -610,11 +610,16 @@ class CommentDetailViewModel : ViewModel() {
         val session = threadSession
         val account = currentAccount
         if (account != accountIdentity.value) return
-        val lock = reactionLocks.getOrPut(rpid) { Mutex() }
+        val key = account to rpid
+        val lock = reactionLocks.getOrPut(key) { Mutex() }
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            lock.withLock {
-                if (session != threadSession || accountIdentity.value != account) return@withLock
-                sendReaction(rpid, positive, session)
+            try {
+                lock.withLock {
+                    if (session != threadSession || accountIdentity.value != account) return@withLock
+                    sendReaction(rpid, positive, session)
+                }
+            } finally {
+                if (!lock.isLocked && reactionLocks[key] === lock) reactionLocks.remove(key)
             }
         }
     }
