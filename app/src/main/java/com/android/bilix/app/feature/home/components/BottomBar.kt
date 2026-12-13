@@ -3812,28 +3812,17 @@ private fun BiliPaiFloatingBottomBarChrome(
                             }
 
                             if (hasSidebarToggle) {
-                                val sidebarLabel = stringResource(R.string.sidebar_toggle)
-                                FloatingBottomBarItem(
+                                BiliPaiFloatingBottomBarSidebarItem(
                                     onClick = ::handleBottomBarSidebarClick,
-                                    selected = false,
                                     itemIndex = sidebarToggleIndex,
                                     iconCrossScaleEnabled = navigationIconCrossScaleEnabled,
-                                ) {
-                                    FloatingBottomBarTabVisual(
-                                        item = null,
-                                        label = sidebarLabel,
-                                        selected = LocalFloatingBottomBarActiveContent.current,
-                                        showIcon = showIcon,
-                                        showText = showText,
-                                        iconStyle = iconStyle,
-                                        skinIconPath = null,
-                                        dynamicUnreadCount = 0,
-                                        labelScrimColor = skinContentColors.labelScrimColor,
-                                        labelScrimAlpha = skinContentColors.labelScrimAlpha,
-                                        hasSkinArtwork = !uiSkinDecoration?.bottomTrimImagePath.isNullOrBlank(),
-                                        reminderBadgeText = null
-                                    )
-                                }
+                                    showIcon = showIcon,
+                                    showText = showText,
+                                    iconStyle = iconStyle,
+                                    labelScrimColor = skinContentColors.labelScrimColor,
+                                    labelScrimAlpha = skinContentColors.labelScrimAlpha,
+                                    hasSkinArtwork = !uiSkinDecoration?.bottomTrimImagePath.isNullOrBlank(),
+                                )
                             }
 
                             if (hasInlineSearch && onInlineSearchClick != null) {
@@ -4111,6 +4100,41 @@ private fun BiliPaiFloatingBottomBarChrome(
                 chromeContent(maxWidth)
             }
         }
+    }
+}
+
+@Composable
+private fun BiliPaiFloatingBottomBarSidebarItem(
+    onClick: () -> Unit,
+    itemIndex: Int,
+    iconCrossScaleEnabled: Boolean,
+    showIcon: Boolean,
+    showText: Boolean,
+    iconStyle: SharedFloatingBottomBarIconStyle,
+    labelScrimColor: Color,
+    labelScrimAlpha: Float,
+    hasSkinArtwork: Boolean,
+) {
+    FloatingBottomBarItem(
+        onClick = onClick,
+        selected = false,
+        itemIndex = itemIndex,
+        iconCrossScaleEnabled = iconCrossScaleEnabled,
+    ) {
+        FloatingBottomBarTabVisual(
+            item = null,
+            label = stringResource(R.string.sidebar_toggle),
+            selected = LocalFloatingBottomBarActiveContent.current,
+            showIcon = showIcon,
+            showText = showText,
+            iconStyle = iconStyle,
+            skinIconPath = null,
+            dynamicUnreadCount = 0,
+            labelScrimColor = labelScrimColor,
+            labelScrimAlpha = labelScrimAlpha,
+            hasSkinArtwork = hasSkinArtwork,
+            reminderBadgeText = null,
+        )
     }
 }
 
