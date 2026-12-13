@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
@@ -123,6 +124,14 @@ data class AppChoiceOption<T>(
     val description: String? = null,
 )
 
+// 位置仅在打开和拖选时使用。转场、滚动过程中不为每个选项反复换算窗口坐标。
+private class ChoiceCoordinates {
+    var row: LayoutCoordinates? = null
+    var control: LayoutCoordinates? = null
+    fun rowBounds() = row?.takeIf { it.isAttached }?.boundsInWindow()
+    fun controlBounds() = control?.takeIf { it.isAttached }?.boundsInWindow()
+}
+
 @Composable
 fun <T> AppSingleChoicePreference(
     title: String,
@@ -149,9 +158,8 @@ fun <T> AppSingleChoicePreference(
     val sameWindow = menuPresenter == null || menuPresenter.ownerView === androidx.compose.ui.platform.LocalView.current
     val glassPresenter = LocalAppSingleChoicePopupPresenter.current.takeIf { sameWindow }
     if (glassPresenter != null) {
-        var anchorBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+        val coordinates = remember { ChoiceCoordinates() }
         val selectedLabel = options.firstOrNull { it.value == selectedValue }?.label
-        var controlBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
         var sourceVisible by remember { mutableStateOf(true) }
         val controlLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
         val selectWithFeedback = appValueChangeWithFeedback<Any?> { value ->
@@ -168,9 +176,9 @@ fun <T> AppSingleChoicePreference(
                     carriedPress = press,
                     options = options as List<AppChoiceOption<Any>>,
                     selectedValue = selectedValue as Any?,
-                    anchorBoundsInWindow = anchorBounds,
+                    anchorBoundsInWindow = coordinates.rowBounds(),
                     centered = presentation == AppSingleChoicePresentation.CENTERED_DIALOG,
-                    controlBoundsInWindow = controlBounds,
+                    controlBoundsInWindow = coordinates.controlBounds(),
                     sourceLayer = controlLayer,
                     onSourceVisibilityChange = { visible -> sourceVisible = visible },
                     optionLeading = if (optionLeading != null) {
@@ -184,13 +192,13 @@ fun <T> AppSingleChoicePreference(
         }
         val pressModifier = rememberChoicePopupPressModifier(
             enabled = enabled && presentation == AppSingleChoicePresentation.WINDOW_POPUP,
-            toWindow = { local -> (controlBounds?.topLeft ?: androidx.compose.ui.geometry.Offset.Zero) + local },
+            toWindow = { local -> (coordinates.controlBounds()?.topLeft ?: androidx.compose.ui.geometry.Offset.Zero) + local },
             onOpen = { presentChoice(it) },
         )
         Box(
             modifier = modifier
                 .alpha(if (enabled) 1f else 0.6f)
-                .onGloballyPositioned { anchorBounds = it.boundsInWindow() },
+                .onGloballyPositioned { coordinates.row = it },
         ) {
             AppPreference(
                 icon = icon,
@@ -204,7 +212,7 @@ fun <T> AppSingleChoicePreference(
                             .widthIn(max = 160.dp)
                             .heightIn(min = 32.dp)
                             .then(pressModifier)
-                            .onGloballyPositioned { controlBounds = it.boundsInWindow() }
+                            .onGloballyPositioned { coordinates.control = it }
                             .drawWithContent {
                                 controlLayer.record { this@drawWithContent.drawContent() }
                                 if (sourceVisible) drawLayer(controlLayer)
