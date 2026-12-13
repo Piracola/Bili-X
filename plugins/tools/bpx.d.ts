@@ -37,11 +37,11 @@ interface BpxManifest {
     };
   };
   settings?: Array<
-    | { key: string; type: 'switch'; title: string; description?: string; default: boolean }
-    | { key: string; type: 'segment' | 'select'; title: string; description?: string; default: string; options: Array<{ label: string; value: string }> }
-    | { key: string; type: 'slider'; title: string; description?: string; default: number; min: number; max: number; step?: number; unit?: string }
+    | { key: string; type: 'switch'; title: string; description?: string; default?: boolean }
+    | { key: string; type: 'segment' | 'select'; title: string; description?: string; default?: string; options: Array<{ label: string; value: string }> }
+    | { key: string; type: 'slider'; title: string; description?: string; default?: number; min?: number; max?: number; step?: number; unit?: string }
     | { key: string; type: 'text' | 'secret'; title: string; description?: string; default?: string; placeholder?: string; required?: boolean }
-    | { key: string; type: 'stringList'; title: string; description?: string; default: string[] }
+    | { key: string; type: 'stringList'; title: string; description?: string; default?: string[] }
   >;
 }
 
