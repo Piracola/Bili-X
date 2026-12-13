@@ -17,7 +17,7 @@ class BilibiliUrlParserShortLinkTest {
 
     private suspend fun withRedirectServer(
         respond: (HttpExchange) -> Unit,
-        block: suspend (baseUrl: String) -> Unit
+        block: suspend (resolve: suspend () -> String?) -> Unit
     ) {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
@@ -26,7 +26,12 @@ class BilibiliUrlParserShortLinkTest {
         }
         server.start()
         try {
-            block("http://127.0.0.1:${server.address.port}/WKzSIzs")
+            block {
+                BilibiliUrlParser.resolveShortUrl("https://b23.tv/WKzSIzs") { url ->
+                    java.net.URL("http", "127.0.0.1", server.address.port, url.file)
+                        .openConnection() as java.net.HttpURLConnection
+                }
+            }
         } finally {
             server.stop(0)
         }
@@ -39,31 +44,34 @@ class BilibiliUrlParserShortLinkTest {
 
     @Test
     fun `resolveShortUrl returns absolute redirect target`() = runBlocking {
-        withRedirectServer({ it.redirect("https://www.bilibili.com/video/BV1FbKP6aEsY") }) { baseUrl ->
+        withRedirectServer({ it.redirect("https://www.bilibili.com/video/BV1FbKP6aEsY") }) { resolve ->
             assertEquals(
                 "https://www.bilibili.com/video/BV1FbKP6aEsY",
-                BilibiliUrlParser.resolveShortUrl(baseUrl)
+                resolve()
             )
         }
     }
 
     @Test
     fun `resolveShortUrl completes relative redirect target`() = runBlocking {
-        withRedirectServer({ it.redirect("/video/BV1FbKP6aEsY") }) { baseUrl ->
-            val expectedHost = baseUrl.substringBefore("/WKzSIzs")
-            assertEquals(
-                "$expectedHost/video/BV1FbKP6aEsY",
-                BilibiliUrlParser.resolveShortUrl(baseUrl)
-            )
+        val paths = java.util.concurrent.CopyOnWriteArrayList<String>()
+        withRedirectServer({ exchange ->
+            val path = exchange.requestURI.path
+            paths.add(path)
+            if (path == "/WKzSIzs") exchange.redirect("/video/BV1FbKP6aEsY")
+            else exchange.redirect("https://www.bilibili.com$path")
+        }) { resolve ->
+            assertEquals("https://www.bilibili.com/video/BV1FbKP6aEsY", resolve())
+            assertEquals(listOf("/WKzSIzs", "/video/BV1FbKP6aEsY"), paths)
         }
     }
 
     @Test
     fun `resolveShortUrl trims trailing slash of redirect target`() = runBlocking {
-        withRedirectServer({ it.redirect("https://www.bilibili.com/video/BV1FbKP6aEsY/") }) { baseUrl ->
+        withRedirectServer({ it.redirect("https://www.bilibili.com/video/BV1FbKP6aEsY/") }) { resolve ->
             assertEquals(
                 "https://www.bilibili.com/video/BV1FbKP6aEsY",
-                BilibiliUrlParser.resolveShortUrl(baseUrl)
+                resolve()
             )
         }
     }
@@ -77,23 +85,32 @@ class BilibiliUrlParserShortLinkTest {
             } else {
                 exchange.sendResponseHeaders(403, -1)
             }
-        }) { baseUrl ->
-            assertEquals(target, BilibiliUrlParser.resolveShortUrl(baseUrl))
+        }) { resolve ->
+            assertEquals(target, resolve())
         }
     }
 
     @Test
     fun `resolveShortUrl ignores responses without redirect location`() = runBlocking {
-        withRedirectServer({ it.sendResponseHeaders(200, -1) }) { baseUrl ->
-            assertNull(BilibiliUrlParser.resolveShortUrl(baseUrl))
+        withRedirectServer({ it.sendResponseHeaders(200, -1) }) { resolve ->
+            assertNull(resolve())
         }
-        withRedirectServer({ it.sendResponseHeaders(404, -1) }) { baseUrl ->
-            assertNull(BilibiliUrlParser.resolveShortUrl(baseUrl))
+        withRedirectServer({ it.sendResponseHeaders(404, -1) }) { resolve ->
+            assertNull(resolve())
         }
     }
 
     @Test
     fun `resolveShortUrl returns null for unreachable short link`() = runBlocking {
-        assertNull(BilibiliUrlParser.resolveShortUrl("http://127.0.0.1:1/closed"))
+        assertNull(BilibiliUrlParser.resolveShortUrl("https://b23.tv/closed") {
+            throw java.net.ConnectException("unreachable")
+        })
+    }
+
+    @Test
+    fun `non-short hosts are rejected before connecting`() = runBlocking {
+        assertNull(BilibiliUrlParser.resolveShortUrl("http://127.0.0.1:1/closed") {
+            throw AssertionError("unexpected connection")
+        })
     }
 }

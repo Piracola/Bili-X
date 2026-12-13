@@ -404,7 +404,13 @@ object BilibiliUrlParser {
      * @param shortUrl b23.tv 短链接
      * @return 完整 URL 或 null
      */
-    suspend fun resolveShortUrl(shortUrl: String): String? {
+    suspend fun resolveShortUrl(shortUrl: String): String? =
+        resolveShortUrl(shortUrl) { it.openConnection() as HttpURLConnection }
+
+    internal suspend fun resolveShortUrl(
+        shortUrl: String,
+        connect: (URL) -> HttpURLConnection,
+    ): String? {
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 // 保留浏览器 UA，最多跟随三跳 b23.tv 重定向。
@@ -413,18 +419,19 @@ object BilibiliUrlParser {
                 var hop = 0
                 while (hop < SHORT_LINK_MAX_HOPS) {
                     hop++
-                    val connection = URL(current).openConnection() as HttpURLConnection
-                    connection.instanceFollowRedirects = false
-                    connection.connectTimeout = 5000
-                    connection.readTimeout = 5000
-                    connection.requestMethod = "HEAD"
-                    connection.setRequestProperty("User-Agent", SHORT_LINK_USER_AGENT)
-
-                    val responseCode = connection.responseCode
-                    val location = connection.getHeaderField("Location")
-                    connection.disconnect()
-
-                    if (responseCode !in 200..399 || location.isNullOrBlank()) return@withContext null
+                    val connection = connect(URL(current))
+                    val location = try {
+                        connection.instanceFollowRedirects = false
+                        connection.connectTimeout = 5000
+                        connection.readTimeout = 5000
+                        connection.requestMethod = "HEAD"
+                        connection.setRequestProperty("User-Agent", SHORT_LINK_USER_AGENT)
+                        if (connection.responseCode !in 200..399) return@withContext null
+                        connection.getHeaderField("Location")
+                    } finally {
+                        connection.disconnect()
+                    }
+                    if (location.isNullOrBlank()) return@withContext null
                     //  相对 Location 基于当前链接补全，并去掉结尾斜杠；b23 偶尔返回 /BVxxxx 这类相对路径
                     val redirectUrl = (if (location.startsWith("http", ignoreCase = true)) {
                         location
