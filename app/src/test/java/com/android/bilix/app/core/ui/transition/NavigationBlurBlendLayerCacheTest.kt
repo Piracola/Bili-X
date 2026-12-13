@@ -44,11 +44,13 @@ class NavigationBlurBlendLayerCacheTest {
     }
 
     @Test
-    fun blurLayersAreCreatedLazilyReusedAndReleasedWhenTheModifierLeavesComposition() {
+    fun blurLayersAreCreatedLazilyReusedAndReleasedExactlyOnce() {
         val graphicsContext = mockk<GraphicsContext>()
         val source = mockk<GraphicsLayer>(relaxed = true)
         val blurred = mockk<GraphicsLayer>(relaxed = true)
         every { graphicsContext.createGraphicsLayer() } returnsMany listOf(source, blurred)
+        every { graphicsContext.releaseGraphicsLayer(source) } returns Unit
+        every { graphicsContext.releaseGraphicsLayer(blurred) } returns Unit
         val layers = NavigationBlurBlendLayerCache(graphicsContext)
         val frame = NavigationBlurBlendFrame(8f, 1f)
 
