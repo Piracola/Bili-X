@@ -83,7 +83,7 @@ jobs:
           retention-days: 7
 
   style-policy:
-    name: StylePolicy (report)
+    name: StylePolicy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -116,5 +116,5 @@ jobs:
         if: success()
         run: |
           echo '### StylePolicy' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Style findings are informational in this CI profile; see style-policy-diagnostics.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'BiliXSharedMenu is enforced. Token findings are informational.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Compilation, checker-loading and regression-test failures still fail this job.' >> "$GITHUB_STEP_SUMMARY"

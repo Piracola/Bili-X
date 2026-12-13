@@ -74,6 +74,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --max-workers=4 --stacktrace
 
+      - name: Enforce shared menus and run popup contract tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          ./gradlew :ci-lint:test --tests 'com.android.bilix.app.lint.StyleDetectorTest.testMenuRuleResolvesAliasesOutsideMigratedPackages' \
+            :app:testDebugUnitTest --tests 'com.android.bilix.app.core.ui.popup.AppGlassPopupInterruptionTest.onlyInteractivePanelsCanReserveMinimumWidth' \
+            :app:lintDebug -Pbili.ciChecks=menu --max-workers=4 --stacktrace
+
       # 单测『跑』不做门槛：基线本身就有大量失败用例（改动前就红），跑起来只会稳定
       # 产红噪音，也分不清新失败和旧失败。默认不跑，需要时手动 dispatch 并勾上。
       - name: Unit tests (manual dispatch only)

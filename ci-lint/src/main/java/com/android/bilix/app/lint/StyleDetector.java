@@ -47,7 +47,7 @@ import org.jetbrains.uast.UastPrefixOperator;
 import org.jetbrains.uast.UastContextKt;
 import org.jetbrains.uast.UastUtils;
 
-/** Resolved Compose APIs in the six migrated feature packages, not source-text patterns. */
+/** Resolved Compose calls. Token checks are limited to migrated features. */
 public final class StyleDetector extends Detector implements SourceCodeScanner {
     private static final Implementation IMPLEMENTATION =
             new Implementation(StyleDetector.class, Scope.JAVA_FILE_SCOPE);
@@ -79,7 +79,10 @@ public final class StyleDetector extends Detector implements SourceCodeScanner {
             "Use a named motion token instead of supplying a numeric literal to Compose tween or spring.");
     public static final Issue SURFACE = issue("BiliPaiHardcodedSurface", "Direct base theme surface read",
             "Use a named surface role instead of directly reading MaterialTheme.colorScheme.surface or background.");
-    public static final List<Issue> ISSUES = List.of(COLOR, DIMENSION, TYPOGRAPHY, SHAPE, MOTION, SURFACE);
+    public static final Issue MENU = issue("BiliXSharedMenu", "Direct Material dropdown",
+            "Use AppDropdownMenu or AppGlassMenu with AppDropdownMenuItem or AppCompactMenuItem "
+                    + "so the window host owns layout and motion.");
+    public static final List<Issue> ISSUES = List.of(MENU, COLOR, DIMENSION, TYPOGRAPHY, SHAPE, MOTION, SURFACE);
 
     private static Issue issue(String id, String title, String explanation) {
         return Issue.create(id, title, explanation, Category.USABILITY, 6, Severity.ERROR, IMPLEMENTATION);
@@ -92,19 +95,23 @@ public final class StyleDetector extends Detector implements SourceCodeScanner {
 
     @Override
     public UElementHandler createUastHandler(JavaContext context) {
-        if (context.getSourceSetType() != SourceSetType.MAIN || context.getUastFile() == null
-                || !migratedPackage(context.getUastFile().getPackageName())) {
+        if (context.getSourceSetType() != SourceSetType.MAIN || context.getUastFile() == null) {
             return null;
         }
+        boolean migrated = migratedPackage(context.getUastFile().getPackageName());
         Map<KtNamedFunction, Boolean> valueFactories = new IdentityHashMap<>();
         return new UElementHandler() {
             @Override
             public void visitCallExpression(UCallExpression node) {
-                if (namedTokenInitializer(node) || namedValueFactory(context, node, valueFactories)) return;
                 PsiMethod method = node.resolve();
                 if (method == null) return;
                 String owner = owner(method);
                 String name = unmangled(method.getName());
+                if (("DropdownMenu".equals(name) || "DropdownMenuItem".equals(name))
+                        && owner != null && owner.startsWith("androidx.compose.material3.")) {
+                    report(context, MENU, node, "Use AppDropdownMenu and AppDropdownMenuItem.");
+                }
+                if (!migrated || namedTokenInitializer(node) || namedValueFactory(context, node, valueFactories)) return;
                 if (("androidx.compose.ui.graphics.ColorKt".equals(owner) && "Color".equals(name))
                         || ("androidx.compose.ui.graphics.Color".equals(owner) && method.isConstructor())) {
                     if (hasLiteralArgument(node, false)) {
@@ -126,7 +133,7 @@ public final class StyleDetector extends Detector implements SourceCodeScanner {
 
             @Override
             public void visitSimpleNameReferenceExpression(USimpleNameReferenceExpression node) {
-                if (namedTokenInitializer(node) || namedValueFactory(context, node, valueFactories)) return;
+                if (!migrated || namedTokenInitializer(node) || namedValueFactory(context, node, valueFactories)) return;
                 PsiElement source = node.getSourcePsi();
                 if (source != null
                         && PsiTreeUtil.getParentOfType(source, KtImportDirective.class, false) != null) return;

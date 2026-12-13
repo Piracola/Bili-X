@@ -306,8 +306,9 @@ android {
                     "BiliPaiOversizedComposable",
                     "BiliPaiModelStability",
                 )
-                "style" -> styleIssues
-                else -> throw GradleException("bili.ciChecks must be performance or style")
+                "style" -> styleIssues + "BiliXSharedMenu"
+                "menu" -> setOf("BiliXSharedMenu")
+                else -> throw GradleException("bili.ciChecks must be performance, style or menu")
             }
             // Never let a platform baseline or style warnings hide a broken checker.
             baseline = null
