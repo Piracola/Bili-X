@@ -594,6 +594,22 @@ class SettingsSearchPolicyTest {
     }
 
     @Test
+    fun limitedResultsKeepTheSameOrderAfterAliasDeduplication() {
+        val id = "playback.comment_member_decorations_enabled"
+        val alias = "评论装扮"
+        val aliases = mapOf(id to listOf(alias, alias, alias))
+        val results = resolveSettingsSearchResults(alias, Int.MAX_VALUE, localizedAliasesBySettingId = aliases)
+        assertEquals(1, results.count { it.settingId == id })
+        assertEquals(results.distinctBy { it.settingId }, results)
+        for (limit in listOf(0, 1, 3, 20)) {
+            assertEquals(
+                results.take(limit),
+                resolveSettingsSearchResults(alias, limit, localizedAliasesBySettingId = aliases),
+            )
+        }
+    }
+
+    @Test
     fun warmCatalog_keepsSearchResultsIdentical() {
         val queries = listOf("缓存", "外观", "waiguan", "底栏", "md3")
         val beforeWarmup = queries.map { resolveSettingsSearchResults(it, Int.MAX_VALUE) }

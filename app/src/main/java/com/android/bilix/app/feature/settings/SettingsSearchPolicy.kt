@@ -1014,18 +1014,22 @@ internal fun resolveSettingsSearchResults(
 ): List<SettingsSearchResult> {
     val normalizedQuery = normalizeSettingsSearchText(query)
     if (normalizedQuery.isBlank() || maxResults <= 0) return emptyList()
-    return settingsSearchCatalog(
+    val catalog = settingsSearchCatalog(
         includeFoldableUnfoldSettings = includeFoldableUnfoldSettings,
         includeDeveloperSettings = includeDeveloperSettings,
         localizedAliasesBySettingId = localizedAliasesBySettingId,
     )
-        .mapNotNull { document -> scorePreparedSettingsSearch(document, normalizedQuery)?.let { it to document } }
-        .sortedWith(compareByDescending<Pair<SettingsMatch, PreparedSettingsSearchDocument>> { it.first.tier }
-            .thenByDescending { it.first.coverage }
-            .thenBy { it.second.settingId })
-        .distinctBy { it.second.settingId }
-        .take(maxResults)
-        .map { it.second.result }
+    val matches = catalog.mapNotNull { document ->
+        scorePreparedSettingsSearch(document, normalizedQuery)?.let { it to document }
+    }.sortedWith(settingsMatchOrder)
+    return buildList(minOf(matches.size, maxResults)) {
+        val seen = HashSet<String>()
+        for ((_, document) in matches) {
+            if (!seen.add(document.settingId)) continue
+            add(document.result)
+            if (size == maxResults) break
+        }
+    }
 }
 
 private data class SettingsSearchCatalogKey(
@@ -1113,8 +1117,13 @@ private fun buildSettingsSearchCatalog(
             path = settingItemPath(item),
         )
     }
-    val concreteTitles = concreteEntries.map { it.title }.toSet()
-    val assignedTerms = concreteEntries.flatMap { it.aliases + it.title }.map(::normalizeSettingsSearchText).toSet()
+    val concreteTitles = HashSet<String>()
+    val assignedTerms = HashSet<String>()
+    concreteEntries.forEach { entry ->
+        concreteTitles.add(entry.title)
+        assignedTerms.add(normalizeSettingsSearchText(entry.title))
+        entry.aliases.mapTo(assignedTerms, ::normalizeSettingsSearchText)
+    }
     val legacyEntries = legacyIndex
         .filterNot { it.title in concreteTitles }
         .filterNot { !includeDeveloperSettings && it.settingId in DEVELOPER_MODE_SETTING_IDS }
@@ -1124,6 +1133,8 @@ private fun buildSettingsSearchCatalog(
                     localizedAliasesBySettingId[entry.settingId].orEmpty(),
             )
         }
+    val indexedTerms = HashMap<String, IndexedSearchTerm>()
+    fun index(term: String) = indexedTerms.getOrPut(term) { indexSettingsSearchTerm(term) }
     return (concreteEntries + legacyEntries).map { entry ->
             val category = entry.page ?: resolveSettingsRootCategoryForSearchTarget(entry.target)
             val result = SettingsSearchResult(
@@ -1152,11 +1163,11 @@ private fun buildSettingsSearchCatalog(
                 } else listOfNotNull("设置", category?.title, entry.section.takeIf { it != category?.title && it != "设置" }).joinToString(" / "),
                 page = entry.page,
             )
-            val indexedAliases = entry.aliases.map(::indexSettingsSearchTerm)
+            val indexedAliases = entry.aliases.distinct().map(::index)
             PreparedSettingsSearchDocument(
                 result = result,
                 settingId = entry.settingId,
-                title = indexSettingsSearchTerm(entry.title),
+                title = index(entry.title),
                 aliases = indexedAliases,
                 normalizedAliases = indexedAliases.map { it.normalized }.filter(String::isNotBlank),
                 subtitleNormalized = normalizeSettingsSearchText(entry.subtitle),
@@ -1195,6 +1206,10 @@ private fun indexSettingsSearchTerm(value: String): IndexedSearchTerm {
 }
 
 private data class SettingsMatch(val tier: Int, val coverage: Int)
+
+private val settingsMatchOrder = compareByDescending<Pair<SettingsMatch, PreparedSettingsSearchDocument>> { it.first.tier }
+    .thenByDescending { it.first.coverage }
+    .thenBy { it.second.settingId }
 
 private fun scorePreparedSettingsSearch(
     document: PreparedSettingsSearchDocument,
