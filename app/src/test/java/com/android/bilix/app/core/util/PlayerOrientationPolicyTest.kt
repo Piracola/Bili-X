@@ -218,11 +218,19 @@ class PlayerOrientationPolicyTest {
     }
 
     @Test
-    fun `display mode keeps landscape natural cover detectable while activity is portrait letterboxed`() {
-        assertTrue(
+    fun `known rotation takes priority over a wide vendor mode on a portrait cover`() {
+        assertFalse(
             isLandscapeNaturalDisplay(
                 configurationOrientation = Configuration.ORIENTATION_PORTRAIT,
                 displayRotation = Surface.ROTATION_0,
+                displayModeWidthPx = 1848,
+                displayModeHeightPx = 1264,
+            )
+        )
+        assertTrue(
+            isLandscapeNaturalDisplay(
+                configurationOrientation = Configuration.ORIENTATION_PORTRAIT,
+                displayRotation = null,
                 displayModeWidthPx = 1848,
                 displayModeHeightPx = 1264,
             )
@@ -248,7 +256,8 @@ class PlayerOrientationPolicyTest {
         )
 
         assertTrue(policy.isFoldableCoverWindow)
-        assertTrue(policy.usesInWindowFullscreen)
+        assertFalse(policy.isLandscapeNaturalDisplay)
+        assertFalse(policy.usesInWindowFullscreen)
     }
 
     @Test
