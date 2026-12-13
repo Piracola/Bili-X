@@ -273,38 +273,6 @@ fun SettingsScreen(
         )
     }
 
-    // Directory Picker - 使用文件系统 API
-    val defaultPath = remember { SettingsManager.getDefaultDownloadPath(context) }
-    val downloadFolderPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-
-        scope.launch {
-            val message = if (DownloadManager.configureExportDirectory(context, uri)) {
-                R.string.settings_download_folder_set
-            } else {
-                R.string.settings_download_folder_permission_failed
-            }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        }
-    }
-    val imageSaveFolderPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-
-        val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        runCatching {
-            context.contentResolver.takePersistableUriPermission(uri, takeFlags)
-        }
-
-        scope.launch {
-            SettingsManager.setImageSaveTreeUri(context, uri.toString())
-        }
-        Toast.makeText(context, context.getString(R.string.settings_image_folder_set), Toast.LENGTH_SHORT).show()
-    }
-
     // Callbacks
     val onClearCacheAction = {
         selectedCacheClearTargets = resolveDefaultCacheClearTargets()
@@ -623,93 +591,14 @@ fun SettingsScreen(
         )
     }
 
-    if (showPathDialog) {
-        com.android.bilix.app.core.ui.AppAlertDialog(
-            onDismissRequest = { showPathDialog = false },
-            title = { AppText(stringResource(R.string.settings_download_location_title), color = AppContentColors.primaryText()) },
-            text = {
-                Column {
-                    AppText(stringResource(R.string.settings_download_location_default), style = MaterialTheme.typography.labelMedium, color = AppContentColors.secondaryText())
-                    AppText(defaultPath.substringAfterLast("Android/"), style = MaterialTheme.typography.bodySmall, color = AppContentColors.secondaryText())
-                    Spacer(modifier = Modifier.height(8.dp))
-                    AppText(
-                        stringResource(R.string.settings_download_location_export_help),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.warning()
-                    )
-                    if (!downloadExportTreeUri.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        AppText(
-                            stringResource(R.string.settings_download_location_export_set),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppContentColors.secondaryText()
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                com.android.bilix.app.core.ui.AppDialogAction(onClick = {
-                    showPathDialog = false
-                    downloadFolderPicker.launch(null)
-                }) { AppText(stringResource(R.string.settings_download_location_choose_export)) }
-            },
-            dismissButton = {
-                com.android.bilix.app.core.ui.AppDialogAction(onClick = {
-                    scope.launch {
-                        SettingsManager.setDownloadPath(context, null)
-                        SettingsManager.setDownloadExportTreeUri(context, null)
-                    }
-                    showPathDialog = false
-                    Toast.makeText(context, context.getString(R.string.settings_download_location_reset_toast), Toast.LENGTH_SHORT).show()
-                }) { AppText(stringResource(R.string.common_reset_default)) }
-            }
-        )
+    if (canonicalSettingsRootCategory(destination.category) == SettingsRootCategory.STORAGE_BACKUP) {
+        StorageLocationDialog(downloads = true, visible = showPathDialog, selectedUri = downloadExportTreeUri) {
+            showPathDialog = false
+        }
+        StorageLocationDialog(downloads = false, visible = showImageSavePathDialog, selectedUri = imageSaveTreeUri) {
+            showImageSavePathDialog = false
+        }
     }
-    if (showImageSavePathDialog) {
-        com.android.bilix.app.core.ui.AppAlertDialog(
-            onDismissRequest = { showImageSavePathDialog = false },
-            title = { AppText(stringResource(R.string.settings_image_location_title), color = AppContentColors.primaryText()) },
-            text = {
-                Column {
-                    AppText(
-                        stringResource(R.string.settings_image_location_default),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.secondaryText()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    AppText(
-                        stringResource(R.string.settings_image_location_help),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppContentColors.warning()
-                    )
-                    if (!imageSaveTreeUri.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        AppText(
-                            stringResource(R.string.settings_image_location_custom_set),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppContentColors.secondaryText()
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                com.android.bilix.app.core.ui.AppDialogAction(onClick = {
-                    showImageSavePathDialog = false
-                    imageSaveFolderPicker.launch(null)
-                }) { AppText(stringResource(R.string.settings_image_location_choose)) }
-            },
-            dismissButton = {
-                com.android.bilix.app.core.ui.AppDialogAction(onClick = {
-                    scope.launch {
-                        SettingsManager.setImageSaveTreeUri(context, null)
-                    }
-                    showImageSavePathDialog = false
-                    Toast.makeText(context, context.getString(R.string.settings_image_location_reset_toast), Toast.LENGTH_SHORT).show()
-                }) { AppText(stringResource(R.string.common_reset_default)) }
-            }
-        )
-    }
-
     if (showEasterEggDialog) {
         com.android.bilix.app.core.ui.AppAlertDialog(
             onDismissRequest = { showEasterEggDialog = false; versionClickCount = 0 },
@@ -979,6 +868,87 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun StorageLocationDialog(
+    downloads: Boolean,
+    visible: Boolean,
+    selectedUri: String?,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // 选择器返回时确认框已关闭，注册必须跟随存储页而非 visible。
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (downloads) {
+            scope.launch {
+                val message = if (DownloadManager.configureExportDirectory(context, uri)) {
+                    R.string.settings_download_folder_set
+                } else {
+                    R.string.settings_download_folder_permission_failed
+                }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
+            scope.launch { SettingsManager.setImageSaveTreeUri(context, uri.toString()) }
+            Toast.makeText(context, R.string.settings_image_folder_set, Toast.LENGTH_SHORT).show()
+        }
+    }
+    if (!visible) return
+    val title = if (downloads) R.string.settings_download_location_title else R.string.settings_image_location_title
+    val help = if (downloads) R.string.settings_download_location_export_help else R.string.settings_image_location_help
+    val current = if (downloads) R.string.settings_download_location_export_set else R.string.settings_image_location_custom_set
+    val choose = if (downloads) R.string.settings_download_location_choose_export else R.string.settings_image_location_choose
+    com.android.bilix.app.core.ui.AppAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { AppText(stringResource(title), color = AppContentColors.primaryText()) },
+        text = {
+            Column {
+                val secondary = AppContentColors.secondaryText()
+                val style = MaterialTheme.typography.bodySmall
+                if (downloads) {
+                    val defaultPath = remember(context) { SettingsManager.getDefaultDownloadPath(context) }
+                    AppText(stringResource(R.string.settings_download_location_default),
+                        style = MaterialTheme.typography.labelMedium, color = secondary)
+                    AppText(defaultPath.substringAfterLast("Android/"), style = style, color = secondary)
+                } else {
+                    AppText(stringResource(R.string.settings_image_location_default), style = style, color = secondary)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                AppText(stringResource(help), style = style, color = AppContentColors.warning())
+                if (!selectedUri.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    AppText(stringResource(current), style = style, color = secondary)
+                }
+            }
+        },
+        confirmButton = {
+            com.android.bilix.app.core.ui.AppDialogAction(onClick = {
+                onDismiss()
+                picker.launch(null)
+            }) { AppText(stringResource(choose)) }
+        },
+        dismissButton = {
+            com.android.bilix.app.core.ui.AppDialogAction(onClick = {
+                scope.launch {
+                    if (downloads) {
+                        SettingsManager.setDownloadPath(context, null)
+                        SettingsManager.setDownloadExportTreeUri(context, null)
+                    } else {
+                        SettingsManager.setImageSaveTreeUri(context, null)
+                    }
+                }
+                onDismiss()
+                val message = if (downloads) R.string.settings_download_location_reset_toast
+                    else R.string.settings_image_location_reset_toast
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }) { AppText(stringResource(R.string.common_reset_default)) }
+        },
+    )
 }
 
 internal fun shouldMarkCacheClearAnimationComplete(clearSucceeded: Boolean): Boolean = clearSucceeded
