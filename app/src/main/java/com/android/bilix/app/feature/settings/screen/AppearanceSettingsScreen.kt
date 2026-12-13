@@ -620,6 +620,7 @@ private fun AppearanceSettingsContent(
         colorContrast = themeConfiguration.colorContrast,
         seedPaletteStyle = themeConfiguration.seedPaletteStyle,
         configuration = palettePreviewConfiguration,
+        precompute = !isHome,
     )
     val fontPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -807,7 +808,7 @@ private fun AppearanceSettingsContent(
                                         AppThemeMode.LIGHT -> ThemeOptionPreviewKind.LIGHT
                                         AppThemeMode.DARK -> ThemeOptionPreviewKind.DARK
                                     },
-                                    palettes = themeOptionPreviewPalettes,
+                                    palettes = themeOptionPreviewPalettes.value,
                                 )
                             },
                             selectedValue = themeConfiguration.themeMode,
@@ -844,7 +845,7 @@ private fun AppearanceSettingsContent(
                                                 DarkThemeStyle.DEFAULT -> ThemeOptionPreviewKind.DARK
                                                 DarkThemeStyle.AMOLED -> ThemeOptionPreviewKind.AMOLED
                                             },
-                                            palettes = themeOptionPreviewPalettes,
+                                            palettes = themeOptionPreviewPalettes.value,
                                         )
                                     },
                                     selectedValue = themeConfiguration.darkThemeStyle,

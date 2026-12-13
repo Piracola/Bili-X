@@ -88,12 +88,10 @@ internal fun AppearanceSceneRecipesSection(
     val haptics = rememberAppHapticFeedback(AppHapticScene.CONTROLS)
     val recipes = remember { filterAppearanceRecipesForApi() }
     val themeConfig = LocalAppThemeConfig.current
-    val themeMode by remember(context) { SettingsManager.getThemeMode(context) }
-        .collectAsStateWithLifecycle(initialValue = AppThemeMode.FOLLOW_SYSTEM)
-    val darkThemeStyle by remember(context) { SettingsManager.getDarkThemeStyle(context) }
-        .collectAsStateWithLifecycle(initialValue = DarkThemeStyle.DEFAULT)
-    val dynamicColorEnabled by remember(context) { SettingsManager.getDynamicColor(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
+    val theme = rememberSettingsThemeConfiguration()
+    val themeMode = theme.themeMode
+    val darkThemeStyle = theme.darkThemeStyle
+    val dynamicColorEnabled = theme.md3ColorSource != Md3ColorSource.CUSTOM
     val customizedItems = remember(themeMode, darkThemeStyle, themeConfig.liquidGlassEnabled, dynamicColorEnabled, themeConfig.focusViewingHideStatsEnabled) {
         collectCustomizedAppearanceSettings(
             themeModeLabel = themeMode.label,

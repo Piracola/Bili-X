@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +25,8 @@ import com.android.bilix.app.core.ui.ContainerLevel
 import com.materialkolor.Contrast
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * 外观单选选项的示意图类型：决定 [ThemeOptionPreviewThumb] 用哪份预览方案着色。
@@ -57,10 +60,7 @@ internal data class ThemeOptionPreviewPalettes(
     val amoled: ColorScheme,
 )
 
-/**
- * 整组生成 [ThemeOptionPreviewPalettes]：输入变化时一次性重算三份方案，
- * 单个选项行重组时不重复生成。
- */
+// 配色只依赖不可变输入。预先在后台生成，极快点击也能同步拿到相同结果，无需等待后台锁。
 @Composable
 internal fun rememberThemeOptionPreviewPalettes(
     seed: Color,
@@ -69,23 +69,28 @@ internal fun rememberThemeOptionPreviewPalettes(
     colorContrast: Contrast,
     seedPaletteStyle: SeedPaletteStyle,
     configuration: ThemePreviewConfiguration,
-): ThemeOptionPreviewPalettes = remember(
-    seed, paletteStyle, colorSpec, colorContrast, seedPaletteStyle, configuration,
-) {
-    ThemeOptionPreviewPalettes(
-        light = resolveThemePreviewPalette(
-            seed, false, paletteStyle, colorSpec, colorContrast, seedPaletteStyle,
-            configuration.copy(amoledDarkTheme = false),
-        ).material,
-        dark = resolveThemePreviewPalette(
-            seed, true, paletteStyle, colorSpec, colorContrast, seedPaletteStyle,
-            configuration.copy(amoledDarkTheme = false),
-        ).material,
-        amoled = resolveThemePreviewPalette(
-            seed, true, paletteStyle, colorSpec, colorContrast, seedPaletteStyle,
-            configuration.copy(amoledDarkTheme = true),
-        ).material,
-    )
+    precompute: Boolean,
+): Lazy<ThemeOptionPreviewPalettes> {
+    val palettes = remember(seed, paletteStyle, colorSpec, colorContrast, seedPaletteStyle, configuration) {
+        lazy(LazyThreadSafetyMode.PUBLICATION) {
+            fun scheme(dark: Boolean, amoled: Boolean = false) = resolveThemePreviewPalette(
+                seed, dark, paletteStyle, colorSpec, colorContrast, seedPaletteStyle,
+                configuration.copy(amoledDarkTheme = amoled),
+            ).material
+
+            ThemeOptionPreviewPalettes(
+                light = scheme(false),
+                dark = scheme(true),
+                amoled = scheme(true, amoled = true),
+            )
+        }
+    }
+    if (precompute) {
+        LaunchedEffect(palettes) {
+            withContext(Dispatchers.Default) { palettes.value }
+        }
+    }
+    return palettes
 }
 
 /**
