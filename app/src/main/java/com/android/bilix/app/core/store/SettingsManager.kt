@@ -1058,92 +1058,42 @@ data class PlayerInteractionSettings(
     val portraitSwipeDownMinimizeEnabled: Boolean = true
 )
 
-private sealed interface ShareablePreferenceDefinition {
-    val entryDefinition: SettingsShareEntryDefinition
+private sealed class ShareablePreferenceDefinition<T : Any>(
+    private val key: Preferences.Key<T>,
+    section: SettingsShareSection,
+    private val encode: (T) -> JsonPrimitive,
+    private val decode: (JsonPrimitive) -> T?,
+) {
+    val entryDefinition = SettingsShareEntryDefinition(storageKey = key.name, section = section)
 
-    fun read(preferences: Preferences): JsonElement?
+    fun read(preferences: Preferences): JsonElement? = preferences[key]?.let(encode)
 
-    fun write(preferences: MutablePreferences, value: JsonElement): Boolean
+    fun write(preferences: MutablePreferences, value: JsonElement): Boolean {
+        val parsed = decode(value.jsonPrimitive) ?: return false
+        preferences[key] = parsed
+        return true
+    }
 }
 
 private class BooleanShareablePreferenceDefinition(
-    private val key: Preferences.Key<Boolean>,
-    section: SettingsShareSection
-) : ShareablePreferenceDefinition {
-    override val entryDefinition = SettingsShareEntryDefinition(
-        storageKey = key.name,
-        section = section
-    )
-
-    override fun read(preferences: Preferences): JsonElement? {
-        return preferences[key]?.let(::JsonPrimitive)
-    }
-
-    override fun write(preferences: MutablePreferences, value: JsonElement): Boolean {
-        val parsed = value.jsonPrimitive.booleanOrNull ?: return false
-        preferences[key] = parsed
-        return true
-    }
-}
+    key: Preferences.Key<Boolean>,
+    section: SettingsShareSection,
+) : ShareablePreferenceDefinition<Boolean>(key, section, { JsonPrimitive(it) }, { it.booleanOrNull })
 
 private class IntShareablePreferenceDefinition(
-    private val key: Preferences.Key<Int>,
-    section: SettingsShareSection
-) : ShareablePreferenceDefinition {
-    override val entryDefinition = SettingsShareEntryDefinition(
-        storageKey = key.name,
-        section = section
-    )
-
-    override fun read(preferences: Preferences): JsonElement? {
-        return preferences[key]?.let(::JsonPrimitive)
-    }
-
-    override fun write(preferences: MutablePreferences, value: JsonElement): Boolean {
-        val parsed = value.jsonPrimitive.intOrNull ?: return false
-        preferences[key] = parsed
-        return true
-    }
-}
+    key: Preferences.Key<Int>,
+    section: SettingsShareSection,
+) : ShareablePreferenceDefinition<Int>(key, section, { JsonPrimitive(it) }, { it.intOrNull })
 
 private class FloatShareablePreferenceDefinition(
-    private val key: Preferences.Key<Float>,
-    section: SettingsShareSection
-) : ShareablePreferenceDefinition {
-    override val entryDefinition = SettingsShareEntryDefinition(
-        storageKey = key.name,
-        section = section
-    )
-
-    override fun read(preferences: Preferences): JsonElement? {
-        return preferences[key]?.let(::JsonPrimitive)
-    }
-
-    override fun write(preferences: MutablePreferences, value: JsonElement): Boolean {
-        val parsed = value.jsonPrimitive.content.toFloatOrNull() ?: return false
-        preferences[key] = parsed
-        return true
-    }
-}
+    key: Preferences.Key<Float>,
+    section: SettingsShareSection,
+) : ShareablePreferenceDefinition<Float>(key, section, { JsonPrimitive(it) }, { it.content.toFloatOrNull() })
 
 private class StringShareablePreferenceDefinition(
-    private val key: Preferences.Key<String>,
-    section: SettingsShareSection
-) : ShareablePreferenceDefinition {
-    override val entryDefinition = SettingsShareEntryDefinition(
-        storageKey = key.name,
-        section = section
-    )
-
-    override fun read(preferences: Preferences): JsonElement? {
-        return preferences[key]?.let(::JsonPrimitive)
-    }
-
-    override fun write(preferences: MutablePreferences, value: JsonElement): Boolean {
-        preferences[key] = value.jsonPrimitive.content
-        return true
-    }
-}
+    key: Preferences.Key<String>,
+    section: SettingsShareSection,
+) : ShareablePreferenceDefinition<String>(key, section, { JsonPrimitive(it) }, { it.content })
 
 internal fun mapHomeSettingsFromPreferences(
     preferences: Preferences,
@@ -9097,7 +9047,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             }
         }
 
-    private val shareableSettingDefinitions: List<ShareablePreferenceDefinition> by lazy {
+    private val shareableSettingDefinitions: List<ShareablePreferenceDefinition<*>> by lazy {
         listOf(
             StringShareablePreferenceDefinition(AboutAppearanceStore.modeKey, SettingsShareSection.APPEARANCE),
             IntShareablePreferenceDefinition(AboutAppearanceStore.topColorKey, SettingsShareSection.APPEARANCE),
