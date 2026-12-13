@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import zlib from 'node:zlib'
+import { pathToFileURL } from 'node:url'
 
 const ALLOWED_SLOTS = new Set([
   'feed.pipe',
@@ -291,7 +292,7 @@ function collectTargets(targetPath) {
   return out.sort()
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   const jsonOutput = args.includes('--json')
   const targetArg = args.find((a) => !a.startsWith('--'))

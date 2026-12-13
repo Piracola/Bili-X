@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -68,4 +68,14 @@ test('the scaffold exposes only the Android bridge and skin surfaces', () => {
   const surfaces = read(base + 'skin/UiSkinModels.kt').split('enum class UiSkinSurface {')[1].split('}')[0]
   const supported = types.split('surfaces?: Array<')[1].split('>')[0]
   assert.deepEqual(supported.match(/[A-Z_]+/g)?.sort(), surfaces.match(/[A-Z_]+/g)?.sort())
+})
+
+test('the CLI validates input from paths containing spaces', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'bpx cli '))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const cli = join(dir, 'validate-bpx.mjs')
+  copyFileSync('plugins/tools/validate-bpx.mjs', cli)
+  const result = spawnSync(process.execPath, [cli, 'plugins/bpx-cookbook/registry.json', '--json'], { encoding: 'utf8' })
+  assert.equal(result.status, 1)
+  assert.equal(JSON.parse(result.stdout).ok, false)
 })
