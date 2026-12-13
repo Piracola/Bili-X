@@ -73,6 +73,7 @@ import com.android.bilix.app.feature.video.viewmodel.resolveRoutedCommentRootRep
 import com.android.bilix.app.data.repository.resolveSubReplyLoadedTotalCount
 import com.android.bilix.app.data.repository.isSortedSubReplyPageEnd
 import com.android.bilix.app.feature.video.viewmodel.SubReplySortMode
+import com.android.bilix.app.feature.video.viewmodel.hasUnavailableFloor
 import com.android.bilix.app.feature.video.viewmodel.resetForSort
 import com.android.bilix.app.data.repository.resolveSubReplyRemoteTotalCount
 import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
@@ -2183,7 +2184,7 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
             rootId <= 0L
         ) return
         _subReplyState.update { current ->
-            current.copy(targetReplyId = if (current.rootReply == null) current.targetReplyId else 0L)
+            current.copy(targetReplyId = if (current.hasUnavailableFloor) current.targetReplyId else 0L)
         }
         loadSubReplies(
             oid = target.oid,

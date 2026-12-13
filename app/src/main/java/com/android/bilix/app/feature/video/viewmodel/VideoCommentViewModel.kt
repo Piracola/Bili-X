@@ -880,7 +880,7 @@ class VideoCommentViewModel : ViewModel() {
                 isRefreshing = true,
                 error = null,
                 conversationAnchor = anchor,
-                targetReplyId = if (current.rootReply == null) current.targetReplyId else 0L,
+                targetReplyId = if (current.hasUnavailableFloor) current.targetReplyId else 0L,
             )
         }
         if (anchor != null) {
@@ -892,9 +892,11 @@ class VideoCommentViewModel : ViewModel() {
 
     fun loadMoreSubReplies() {
         val state = _subReplyState.value
-        if (!state.visible || state.isLoading ||
-            (state.rootReply == null && state.conversationAnchor == null) ||
-            (state.isEnd && state.error == null)) return
+        if (!state.visible || state.isLoading || (state.isEnd && state.error == null)) return
+        if (state.rootReply == null && state.conversationAnchor == null) {
+            if (state.error != null && state.items.isEmpty()) subReplyPagingSession?.retry()
+            return
+        }
         if (state.conversationAnchor != null && dialogPagingSession != null) {
             dialogPagingSession?.loadMore()
             return
