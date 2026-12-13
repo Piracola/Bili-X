@@ -95,8 +95,7 @@ import com.android.bilix.app.data.model.response.ReplyItem
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewDialog
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
 import com.android.bilix.app.feature.dynamic.components.ImagePreviewSourceAnchor
-import com.android.bilix.app.feature.video.screen.CommentUrlNavigationTarget
-import com.android.bilix.app.feature.video.screen.resolveCommentUrlNavigationTarget
+import com.android.bilix.app.feature.video.screen.commentUrlHandler
 import com.android.bilix.app.feature.video.ui.pager.resolveVideoSubReplySheetMaxHeightFraction
 import com.android.bilix.app.feature.video.ui.pager.resolveVideoSubReplySheetScrimAlpha
 import com.android.bilix.app.feature.video.ui.pager.resolvePortraitCommentVisibilityProgress
@@ -693,39 +692,13 @@ fun VideoCommentSheetHost(
     val effectiveOnRootCommentClick = onRootCommentClick ?: { openBuiltInComposer(null) }
     val effectiveOnReplyClick = onReplyClick ?: { reply -> openBuiltInComposer(reply) }
 
-    val openCommentUrl: (String) -> Unit = openCommentUrl@{ rawUrl ->
-        val url = rawUrl.trim()
-        if (url.isEmpty()) return@openCommentUrl
-        if (onOpenBilibiliLink != null) {
-            onOpenBilibiliLink(url)
-            return@openCommentUrl
-        }
-
-        when (val target = resolveCommentUrlNavigationTarget(url)) {
-            is CommentUrlNavigationTarget.Video -> {
-                if (onVideoClick != null) {
-                    onVideoClick(target.videoId)
-                    return@openCommentUrl
-                }
-            }
-
-            is CommentUrlNavigationTarget.Search -> {
-                if (onSearchKeywordClick != null) {
-                    onSearchKeywordClick(target.keyword)
-                    return@openCommentUrl
-                }
-            }
-
-            is CommentUrlNavigationTarget.Space -> {
-                onUserClick(target.mid)
-                return@openCommentUrl
-            }
-
-            null -> Unit
-        }
-
-        runCatching { uriHandler.openUri(url) }
-    }
+    val openCommentUrl = commentUrlHandler(
+        openLink = onOpenBilibiliLink,
+        openVideo = onVideoClick,
+        search = onSearchKeywordClick,
+        openSpace = onUserClick,
+        openExternal = uriHandler::openUri,
+    )
 
     AnimatedVisibility(
         visible = hostVisible,

@@ -1364,33 +1364,13 @@ private fun CinemaCommentsPane(
     )
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    val openCommentUrl: (String) -> Unit = openCommentUrl@{ rawUrl ->
-        val url = rawUrl.trim()
-        if (url.isEmpty()) return@openCommentUrl
-        if (onOpenBilibiliLink != null) {
-            onOpenBilibiliLink(url)
-            return@openCommentUrl
-        }
-        when (val target = resolveCommentUrlNavigationTarget(url)) {
-            is CommentUrlNavigationTarget.Video -> {
-                onRelatedVideoClick(target.videoId, null)
-                return@openCommentUrl
-            }
-
-            is CommentUrlNavigationTarget.Search -> {
-                onSearchKeywordClick(target.keyword)
-                return@openCommentUrl
-            }
-
-            is CommentUrlNavigationTarget.Space -> {
-                onUpClick(target.mid)
-                return@openCommentUrl
-            }
-
-            null -> Unit
-        }
-        runCatching { uriHandler.openUri(url) }
-    }
+    val openCommentUrl = commentUrlHandler(
+        openLink = onOpenBilibiliLink,
+        openVideo = { onRelatedVideoClick(it, null) },
+        search = onSearchKeywordClick,
+        openSpace = onUpClick,
+        openExternal = uriHandler::openUri,
+    )
     var showImagePreview by remember { mutableStateOf(false) }
     var previewImages by remember { mutableStateOf<List<String>>(emptyList()) }
     var previewInitialIndex by remember { mutableIntStateOf(0) }

@@ -1176,35 +1176,13 @@ internal fun TabletSecondaryContent(
             }
         }
     }
-    val openCommentUrl: (String) -> Unit = openCommentUrl@{ rawUrl ->
-        val url = rawUrl.trim()
-        if (url.isEmpty()) return@openCommentUrl
-        if (onOpenBilibiliLink != null) {
-            onOpenBilibiliLink(url)
-            return@openCommentUrl
-        }
-
-        when (val target = resolveCommentUrlNavigationTarget(url)) {
-            is CommentUrlNavigationTarget.Video -> {
-                onRelatedVideoClick(target.videoId, null)
-                return@openCommentUrl
-            }
-
-            is CommentUrlNavigationTarget.Search -> {
-                onSearchKeywordClick(target.keyword)
-                return@openCommentUrl
-            }
-
-            is CommentUrlNavigationTarget.Space -> {
-                onUpClick(target.mid)
-                return@openCommentUrl
-            }
-
-            null -> Unit
-        }
-
-        runCatching { uriHandler.openUri(url) }
-    }
+    val openCommentUrl = commentUrlHandler(
+        openLink = onOpenBilibiliLink,
+        openVideo = { onRelatedVideoClick(it, null) },
+        search = onSearchKeywordClick,
+        openSpace = onUpClick,
+        openExternal = uriHandler::openUri,
+    )
 
     // 图片预览对话框
     if (showImagePreview && previewImages.isNotEmpty()) {

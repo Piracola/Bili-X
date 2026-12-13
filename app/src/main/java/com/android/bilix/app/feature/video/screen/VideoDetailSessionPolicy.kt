@@ -167,6 +167,25 @@ internal fun resolveCommentUrlNavigationTarget(rawUrl: String): CommentUrlNaviga
     }
 }
 
+internal fun commentUrlHandler(
+    openLink: ((String) -> Unit)?,
+    openVideo: ((String) -> Unit)?,
+    search: ((String) -> Unit)?,
+    openSpace: (Long) -> Unit,
+    openExternal: (String) -> Unit,
+): (String) -> Unit = navigate@{ rawUrl ->
+    val url = rawUrl.trim()
+    if (url.isEmpty()) return@navigate
+    if (openLink != null) return@navigate openLink(url)
+    when (val target = resolveCommentUrlNavigationTarget(url)) {
+        is CommentUrlNavigationTarget.Video -> if (openVideo != null) return@navigate openVideo(target.videoId)
+        is CommentUrlNavigationTarget.Search -> if (search != null) return@navigate search(target.keyword)
+        is CommentUrlNavigationTarget.Space -> return@navigate openSpace(target.mid)
+        null -> Unit
+    }
+    runCatching { openExternal(url) }
+}
+
 internal fun resolveDanmakuDialogTopReservePx(
     isLandscape: Boolean,
     isFullscreenMode: Boolean,

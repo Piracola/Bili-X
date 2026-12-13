@@ -1231,35 +1231,13 @@ internal fun VideoDetailScreenStateHolder(
         )
     }
 
-    val openCommentUrl: (String) -> Unit = openCommentUrl@{ rawUrl ->
-        val url = rawUrl.trim()
-        if (url.isEmpty()) return@openCommentUrl
-        if (onOpenBilibiliLink != null) {
-            onOpenBilibiliLink(url)
-            return@openCommentUrl
-        }
-
-        when (val target = resolveCommentUrlNavigationTarget(url)) {
-            is CommentUrlNavigationTarget.Video -> {
-                navigateToRelatedVideo(target.videoId, null)
-                return@openCommentUrl
-            }
-
-            is CommentUrlNavigationTarget.Search -> {
-                navigateToSearchKeywordFromVideo(target.keyword)
-                return@openCommentUrl
-            }
-
-            is CommentUrlNavigationTarget.Space -> {
-                navigateToUserSpaceFromVideo(target.mid)
-                return@openCommentUrl
-            }
-
-            null -> Unit
-        }
-
-        runCatching { uriHandler.openUri(url) }
-    }
+    val openCommentUrl = commentUrlHandler(
+        openLink = onOpenBilibiliLink,
+        openVideo = { navigateToRelatedVideo(it, null) },
+        search = navigateToSearchKeywordFromVideo,
+        openSpace = navigateToUserSpaceFromVideo,
+        openExternal = uriHandler::openUri,
+    )
 
     // 进场以动画为主：导航/shell morph 期间不挂载手机正文等重型内容。
     // loadVideo 立即发起按需网络请求，媒体 prepare 才等待 entryTransitionFinished。
