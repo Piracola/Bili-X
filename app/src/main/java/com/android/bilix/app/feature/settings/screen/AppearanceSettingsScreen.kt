@@ -1317,16 +1317,18 @@ private fun AppearanceSettingsContent(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.FONT_SIZE),
                                 title = context.getString(R.string.appearance_setting_font_size_title),
                                 subtitle = context.getString(R.string.appearance_font_size_summary),
-                                options = resolveAppFontSizeSegmentOptions().map { it.copy(label = context.getString(when (it.value) {
-                                    AppFontSizePreset.SMALLEST -> R.string.appearance_font_size_smallest
-                                    AppFontSizePreset.SMALLER -> R.string.appearance_font_size_smaller
-                                    AppFontSizePreset.SMALL -> R.string.appearance_font_size_small
-                                    AppFontSizePreset.DEFAULT -> R.string.appearance_font_size_default
-                                    AppFontSizePreset.LARGE -> R.string.appearance_font_size_large
-                                    AppFontSizePreset.LARGER -> R.string.appearance_font_size_larger
-                                    AppFontSizePreset.EXTRA_LARGE -> R.string.appearance_font_size_extra_large
-                                    AppFontSizePreset.EXTRA_EXTRA_LARGE -> R.string.appearance_font_size_extra_extra_large
-                                })) },
+                                options = AppFontSizePreset.entries.map { preset ->
+                                    AppSegmentOption(value = preset, label = context.getString(when (preset) {
+                                        AppFontSizePreset.SMALLEST -> R.string.appearance_font_size_smallest
+                                        AppFontSizePreset.SMALLER -> R.string.appearance_font_size_smaller
+                                        AppFontSizePreset.SMALL -> R.string.appearance_font_size_small
+                                        AppFontSizePreset.DEFAULT -> R.string.appearance_font_size_default
+                                        AppFontSizePreset.LARGE -> R.string.appearance_font_size_large
+                                        AppFontSizePreset.LARGER -> R.string.appearance_font_size_larger
+                                        AppFontSizePreset.EXTRA_LARGE -> R.string.appearance_font_size_extra_large
+                                        AppFontSizePreset.EXTRA_EXTRA_LARGE -> R.string.appearance_font_size_extra_extra_large
+                                    }))
+                                },
                                 selectedValue = themeConfiguration.appFontSizePreset,
                                 optionLeading = { value -> SettingsOptionPreviewThumb(SettingsOptionPreview.Typography(scale = value.multiplier)) },
                                 onSelectionChange = { preset ->
@@ -1340,12 +1342,14 @@ private fun AppearanceSettingsContent(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.FONT_WEIGHT),
                                 title = context.getString(R.string.appearance_setting_font_weight_title),
                                 subtitle = context.getString(R.string.appearance_font_weight_summary),
-                                options = resolveAppFontWeightSegmentOptions().map { it.copy(label = context.getString(when (it.value) {
-                                    AppFontWeightPreset.FOLLOW_THEME -> R.string.appearance_font_weight_follow
-                                    AppFontWeightPreset.MEDIUM -> R.string.appearance_font_weight_medium
-                                    AppFontWeightPreset.SEMI_BOLD -> R.string.appearance_font_weight_semibold
-                                    AppFontWeightPreset.BOLD -> R.string.appearance_font_weight_bold
-                                })) },
+                                options = AppFontWeightPreset.entries.map { preset ->
+                                    AppSegmentOption(value = preset, label = context.getString(when (preset) {
+                                        AppFontWeightPreset.FOLLOW_THEME -> R.string.appearance_font_weight_follow
+                                        AppFontWeightPreset.MEDIUM -> R.string.appearance_font_weight_medium
+                                        AppFontWeightPreset.SEMI_BOLD -> R.string.appearance_font_weight_semibold
+                                        AppFontWeightPreset.BOLD -> R.string.appearance_font_weight_bold
+                                    }))
+                                },
                                 selectedValue = themeConfiguration.appFontWeightPreset,
                                 optionLeading = { value -> SettingsOptionPreviewThumb(SettingsOptionPreview.Typography(weight = value.fontWeight)) },
                                 onSelectionChange = { preset ->
@@ -1400,12 +1404,14 @@ private fun AppearanceSettingsContent(
                                 icon = rememberSettingsSemanticIcon(SettingsIconRole.DISPLAY_SCALE),
                                 title = context.getString(R.string.appearance_setting_ui_scale_title),
                                 subtitle = context.getString(R.string.appearance_ui_scale_summary),
-                                options = resolveAppUiScaleSegmentOptions().map { it.copy(label = context.getString(when (it.value) {
-                                    AppUiScalePreset.COMPACT -> R.string.appearance_ui_scale_compact
-                                    AppUiScalePreset.STANDARD -> R.string.appearance_ui_scale_standard
-                                    AppUiScalePreset.COMFORTABLE -> R.string.appearance_ui_scale_comfortable
-                                    AppUiScalePreset.LARGE -> R.string.appearance_ui_scale_large
-                                })) },
+                                options = AppUiScalePreset.entries.map { preset ->
+                                    AppSegmentOption(value = preset, label = context.getString(when (preset) {
+                                        AppUiScalePreset.COMPACT -> R.string.appearance_ui_scale_compact
+                                        AppUiScalePreset.STANDARD -> R.string.appearance_ui_scale_standard
+                                        AppUiScalePreset.COMFORTABLE -> R.string.appearance_ui_scale_comfortable
+                                        AppUiScalePreset.LARGE -> R.string.appearance_ui_scale_large
+                                    }))
+                                },
                                 selectedValue = themeConfiguration.appUiScalePreset,
                                 optionLeading = { value -> SettingsOptionPreviewThumb(SettingsOptionPreview.Density(value.densityMultiplier)) },
                                 onSelectionChange = { preset ->
@@ -2912,24 +2918,6 @@ fun ColorPreviewItem(
 }
 
 private const val DEFAULT_APP_DPI_OVERRIDE_PERCENT = 100
-
-private fun resolveAppFontSizeSegmentOptions(): List<AppSegmentOption<AppFontSizePreset>> {
-    return AppFontSizePreset.entries.map { preset ->
-        AppSegmentOption(value = preset, label = preset.label)
-    }
-}
-
-private fun resolveAppFontWeightSegmentOptions(): List<AppSegmentOption<AppFontWeightPreset>> {
-    return AppFontWeightPreset.entries.map { preset ->
-        AppSegmentOption(value = preset, label = preset.label)
-    }
-}
-
-private fun resolveAppUiScaleSegmentOptions(): List<AppSegmentOption<AppUiScalePreset>> {
-    return AppUiScalePreset.entries.map { preset ->
-        AppSegmentOption(value = preset, label = preset.label)
-    }
-}
 
 private fun resolveAppDpiOverrideSegmentOptions(): List<AppSegmentOption<Int>> {
     return listOf(90, 95, 100, 105, 110).map { percent ->
