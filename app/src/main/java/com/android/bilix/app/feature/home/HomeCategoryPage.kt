@@ -184,7 +184,11 @@ internal fun resolveHomeFeedAlignedRows(
 }
 
 internal fun resolveHomeFeedVideoRangesByLazyKey(videoGridKeys: List<String>): Map<String, IntRange> =
-    videoGridKeys.mapIndexed { index, key -> key to (index..index) }.toMap()
+    buildMap(videoGridKeys.size) {
+        videoGridKeys.forEachIndexed { index, key ->
+            put(key, index..index)
+        }
+    }
 
 internal fun resolveHomeOldContentGridItemIndex(
     anchorVideoIndex: Int,
