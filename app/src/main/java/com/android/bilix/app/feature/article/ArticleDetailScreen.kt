@@ -724,115 +724,44 @@ private fun ArticleDetailContent(
                 ) { index, block ->
                     when (block) {
                         is ArticleContentBlock.Heading -> {
-                            if (block.spans.isEmpty()) {
-                                SelectionContainer {
-                                    AppText(
-                                        text = block.text,
-                                        style = headingStyle,
-                                        color = articleTextColor,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            } else {
-                                val text = remember(
-                                    block.spans,
-                                    articleTextColor,
-                                    headingStyle.fontSize,
-                                    articleLinkListener,
-                                    readingPreferences.fontScale,
-                                    articleBackground,
-                                ) {
-                                    buildArticleAnnotatedString(
-                                        spans = block.spans,
-                                        defaultColor = articleTextColor,
-                                        baseFontSize = headingStyle.fontSize,
-                                        linkListener = articleLinkListener,
-                                        explicitFontScale = readingPreferences.fontScale,
-                                        backgroundColor = articleBackground,
-                                    )
-                                }
-                                ArticleSelectableText(
-                                    text = text,
-                                    style = headingStyle,
-                                    color = articleTextColor,
-                                    fontWeight = FontWeight.SemiBold,
-                                    onLinkClick = onLinkClick,
-                                )
-                            }
+                            ArticleBlockText(
+                                text = block.text,
+                                spans = block.spans,
+                                style = headingStyle,
+                                color = articleTextColor,
+                                fontWeight = FontWeight.SemiBold,
+                                backgroundColor = articleBackground,
+                                linkListener = articleLinkListener,
+                                fontScale = readingPreferences.fontScale,
+                                onLinkClick = onLinkClick,
+                            )
                         }
 
                         is ArticleContentBlock.Paragraph -> {
-                            if (block.spans.isEmpty()) {
-                                SelectionContainer {
-                                    AppText(
-                                        text = block.text,
-                                        style = bodyStyle,
-                                        color = articleTextColor
-                                    )
-                                }
-                            } else {
-                                val text = remember(
-                                    block.spans,
-                                    articleTextColor,
-                                    bodyStyle.fontSize,
-                                    articleLinkListener,
-                                    readingPreferences.fontScale,
-                                    articleBackground,
-                                ) {
-                                    buildArticleAnnotatedString(
-                                        spans = block.spans,
-                                        defaultColor = articleTextColor,
-                                        baseFontSize = bodyStyle.fontSize,
-                                        linkListener = articleLinkListener,
-                                        explicitFontScale = readingPreferences.fontScale,
-                                        backgroundColor = articleBackground,
-                                    )
-                                }
-                                ArticleSelectableText(
-                                    text = text,
-                                    style = bodyStyle,
-                                    color = articleTextColor,
-                                    onLinkClick = onLinkClick,
-                                )
-                            }
+                            ArticleBlockText(
+                                text = block.text,
+                                spans = block.spans,
+                                style = bodyStyle,
+                                color = articleTextColor,
+                                backgroundColor = articleBackground,
+                                linkListener = articleLinkListener,
+                                fontScale = readingPreferences.fontScale,
+                                onLinkClick = onLinkClick,
+                            )
                         }
 
                         is ArticleContentBlock.Quote -> {
-                            if (block.spans.isEmpty()) {
-                                SelectionContainer {
-                                    AppText(
-                                        text = block.text,
-                                        style = bodyStyle,
-                                        color = articleQuoteColor,
-                                        modifier = Modifier.padding(start = 12.dp)
-                                    )
-                                }
-                            } else {
-                                val text = remember(
-                                    block.spans,
-                                    articleQuoteColor,
-                                    bodyStyle.fontSize,
-                                    articleLinkListener,
-                                    readingPreferences.fontScale,
-                                    articleBackground,
-                                ) {
-                                    buildArticleAnnotatedString(
-                                        spans = block.spans,
-                                        defaultColor = articleQuoteColor,
-                                        baseFontSize = bodyStyle.fontSize,
-                                        linkListener = articleLinkListener,
-                                        explicitFontScale = readingPreferences.fontScale,
-                                        backgroundColor = articleBackground,
-                                    )
-                                }
-                                ArticleSelectableText(
-                                    text = text,
-                                    style = bodyStyle,
-                                    color = articleQuoteColor,
-                                    modifier = Modifier.padding(start = 12.dp),
-                                    onLinkClick = onLinkClick,
-                                )
-                            }
+                            ArticleBlockText(
+                                text = block.text,
+                                spans = block.spans,
+                                style = bodyStyle,
+                                color = articleQuoteColor,
+                                modifier = Modifier.padding(start = 12.dp),
+                                backgroundColor = articleBackground,
+                                linkListener = articleLinkListener,
+                                fontScale = readingPreferences.fontScale,
+                                onLinkClick = onLinkClick,
+                            )
                         }
 
                         is ArticleContentBlock.ListBlock -> {
@@ -976,6 +905,54 @@ private fun ArticleDetailContent(
             sourceRects = request.sourceRects,
             sourceCornerRadiusDp = request.sourceCornerRadiusDp,
             onDismiss = { imagePreviewRequest = null }
+        )
+    }
+}
+
+/**
+ * 标题/段落/引用共用的块级文本：无 span 时纯文本直接划选，有 span 时走 [ArticleSelectableText]。
+ */
+@Composable
+private fun ArticleBlockText(
+    text: String,
+    spans: List<ArticleTextSpan>,
+    style: TextStyle,
+    color: Color,
+    backgroundColor: Color,
+    linkListener: androidx.compose.ui.text.LinkInteractionListener?,
+    fontScale: Float,
+    onLinkClick: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
+    fontWeight: FontWeight? = null,
+) {
+    if (spans.isEmpty()) {
+        SelectionContainer {
+            AppText(
+                text = text,
+                style = style,
+                color = color,
+                fontWeight = fontWeight,
+                modifier = modifier
+            )
+        }
+    } else {
+        val annotatedText = remember(spans, color, style.fontSize, linkListener, fontScale, backgroundColor) {
+            buildArticleAnnotatedString(
+                spans = spans,
+                defaultColor = color,
+                baseFontSize = style.fontSize,
+                linkListener = linkListener,
+                explicitFontScale = fontScale,
+                backgroundColor = backgroundColor,
+            )
+        }
+        ArticleSelectableText(
+            text = annotatedText,
+            style = style,
+            color = color,
+            fontWeight = fontWeight,
+            modifier = modifier,
+            onLinkClick = onLinkClick,
         )
     }
 }
