@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.video.screen
 
-import com.android.bilix.app.feature.download.downloadAudioBackupUrls
 import com.android.bilix.app.core.ui.AppContentColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -146,45 +145,7 @@ internal fun VideoDetailDownloadOverlayAdapter(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val candidate = com.android.bilix.app.feature.download.resolveBatchDownloadCandidate(
-                                info = successForDownload.info,
-                                targetBvid = successForDownload.info.bvid,
-                                targetCid = successForDownload.info.cid,
-                            )
-                            val task = com.android.bilix.app.feature.download.DownloadTask(
-                                aid = successForDownload.info.aid,
-                                bvid = successForDownload.info.bvid,
-                                cid = successForDownload.info.cid,
-                                title = successForDownload.info.title,
-                                episodeLabel = candidate?.label?.takeIf {
-                                    it.isNotBlank() && it != successForDownload.info.title
-                                },
-                                groupKey = candidate?.groupKey?.takeIf { it.isNotBlank() }?.let { "$it:audio" },
-                                groupTitle = candidate?.groupTitle?.takeIf { it.isNotBlank() },
-                                episodeSortIndex = candidate?.episodeSortIndex ?: 0,
-                                episodeCount = candidate?.episodeCount ?: 1,
-                                cover = successForDownload.info.pic,
-                                ownerName = successForDownload.info.owner.name,
-                                ownerFace = successForDownload.info.owner.face,
-                                duration = candidate?.durationSeconds ?: 0,
-                                quality = 0,
-                                qualityDesc = "音频",
-                                videoUrl = "",
-                                audioUrl = successForDownload.audioUrl.orEmpty(),
-                                audioBackupUrls = successForDownload.cachedDashAudios
-                                    .downloadAudioBackupUrls(successForDownload.audioUrl.orEmpty()),
-                                isAudioOnly = true,
-                                isVerticalVideo = successForDownload.info.dimension?.isVertical == true,
-                                options = com.android.bilix.app.feature.download.DownloadOptions(
-                                    includeDanmaku = false,
-                                    includeSubtitle = false,
-                                )
-                            )
-                            if (task.audioUrl.isNotEmpty()) {
-                                viewModel.enqueueAudioDownload(task)
-                            } else {
-                                viewModel.toast("无法获取音频地址")
-                            }
+                            viewModel.enqueueAudioDownload(successForDownload) { 0 }
                             viewModel.closeDownloadDialog()
                         }
                         .padding(horizontal = 16.dp, vertical = 16.dp),

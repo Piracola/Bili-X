@@ -6935,12 +6935,20 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             toast("无法获取视频信息")
             return
         }
-        val audioUrl = current.audioUrl
-        if (audioUrl.isNullOrEmpty()) {
+        enqueueAudioDownload(current) {
+            exoPlayer?.duration?.toInt()?.div(1000)?.coerceAtLeast(0) ?: 0
+        }
+    }
+
+    internal fun enqueueAudioDownload(
+        current: VideoPlaybackUiState.Success,
+        fallbackDurationSeconds: () -> Int,
+    ) {
+        val audioUrl = current.audioUrl.orEmpty()
+        if (audioUrl.isEmpty()) {
             toast("无法获取音频地址")
             return
         }
-        
         val candidate = com.android.bilix.app.feature.download.resolveBatchDownloadCandidate(
             info = current.info,
             targetBvid = current.info.bvid,
@@ -6959,9 +6967,7 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             cover = current.info.pic,
             ownerName = current.info.owner.name,
             ownerFace = current.info.owner.face,
-            duration = candidate?.durationSeconds
-                ?: exoPlayer?.duration?.toInt()?.div(1000)?.coerceAtLeast(0)
-                ?: 0,
+            duration = candidate?.durationSeconds ?: fallbackDurationSeconds(),
             quality = 0,
             qualityDesc = "音频",
             videoUrl = "",
@@ -6974,7 +6980,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 includeSubtitle = false,
             ),
         )
-        
         enqueueAudioDownload(task)
     }
 
