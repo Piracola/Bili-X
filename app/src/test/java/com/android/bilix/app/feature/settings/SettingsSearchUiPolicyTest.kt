@@ -25,6 +25,16 @@ class SettingsSearchUiPolicyTest {
     }
 
     @Test
+    fun subtitleKeepsCompactListsBeforeSummaryAndOmitsBlankLines() {
+        val list = resolveSettingsSearchResultTextLayout("", "说明", " 赞、币 ")
+        assertEquals(null, list.trailingValue)
+        assertEquals("当前：赞、币\n说明", list.subtitle)
+        val blank = resolveSettingsSearchResultTextLayout("设置", " ", " ")
+        assertEquals("设置", blank.subtitle)
+        assertEquals(null, blank.trailingValue)
+    }
+
+    @Test
     fun longSearchResultValuesMoveIntoSubtitleToAvoidCrushingTitle() {
         val longLayout = resolveSettingsSearchResultTextLayout(
             path = "设置 / 播放设置 / 全屏与手势",

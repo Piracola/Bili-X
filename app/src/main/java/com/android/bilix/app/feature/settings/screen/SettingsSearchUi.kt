@@ -181,8 +181,8 @@ internal fun resolveSettingsSearchResultTextLayout(
         (trimmedValue.length > SETTINGS_SEARCH_TRAILING_VALUE_MAX_CHARS || '、' in trimmedValue)
     val subtitleLines = buildList {
         if (path.isNotBlank()) add(path)
-        if (summarySnippet.isNotBlank()) add(summarySnippet)
         if (moveValueToSubtitle) add("当前：$trimmedValue")
+        if (summarySnippet.isNotBlank()) add(summarySnippet)
     }
     return SettingsSearchResultValueLayout(
         subtitle = subtitleLines.joinToString("\n"),
