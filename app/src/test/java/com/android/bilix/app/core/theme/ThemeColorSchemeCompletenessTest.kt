@@ -13,74 +13,53 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/**
- * 角色完备性守卫:三条生成路径(iOS 静态、静态 MD3、materialkolor 动态)
- * 都必须显式产出官方 ColorScheme 全部角色,不能依赖 Compose 默认紫调 baseline。
- */
 class ThemeColorSchemeCompletenessTest {
-
     private val seed = Color(0xFF007AFF)
-    private val lightBaseline = lightColorScheme()
-    private val darkBaseline = darkColorScheme()
 
-    private fun ColorScheme.roles(): List<Pair<String, Color>> = listOf(
-        "primary" to primary,
-        "onPrimary" to onPrimary,
-        "primaryContainer" to primaryContainer,
-        "onPrimaryContainer" to onPrimaryContainer,
-        "secondary" to secondary,
-        "onSecondary" to onSecondary,
-        "secondaryContainer" to secondaryContainer,
-        "onSecondaryContainer" to onSecondaryContainer,
-        "tertiary" to tertiary,
-        "onTertiary" to onTertiary,
-        "tertiaryContainer" to tertiaryContainer,
-        "onTertiaryContainer" to onTertiaryContainer,
-        "error" to error,
-        "onError" to onError,
-        "errorContainer" to errorContainer,
-        "onErrorContainer" to onErrorContainer,
-        "background" to background,
-        "onBackground" to onBackground,
-        "surface" to surface,
-        "onSurface" to onSurface,
-        "surfaceVariant" to surfaceVariant,
-        "onSurfaceVariant" to onSurfaceVariant,
-        "surfaceTint" to surfaceTint,
-        "inversePrimary" to inversePrimary,
-        "inverseSurface" to inverseSurface,
-        "inverseOnSurface" to inverseOnSurface,
-        "outline" to outline,
-        "outlineVariant" to outlineVariant,
-        "scrim" to scrim,
-        "surfaceBright" to surfaceBright,
-        "surfaceDim" to surfaceDim,
-        "surfaceContainerLowest" to surfaceContainerLowest,
-        "surfaceContainerLow" to surfaceContainerLow,
-        "surfaceContainer" to surfaceContainer,
-        "surfaceContainerHigh" to surfaceContainerHigh,
-        "surfaceContainerHighest" to surfaceContainerHighest,
+    private fun reference(dark: Boolean, amoled: Boolean = false) = dynamicColorScheme(
+        seedColor = seed,
+        isDark = dark,
+        isAmoled = amoled,
+        style = PaletteStyle.TonalSpot,
+        specVersion = ColorSpec.SpecVersion.SPEC_2021,
+        contrastLevel = 0.0,
     )
 
-    private fun assertAllRolesExplicit(
-        scheme: ColorScheme,
-        baseline: ColorScheme,
-        label: String,
-        expectedError: List<Color>,
-    ) {
-        val missing = scheme.roles().filter { (role, value) ->
-            val isErrorRole = role.startsWith("error")
-            if (isErrorRole) {
-                value != expectedError[listOf("error", "onError", "errorContainer", "onErrorContainer").indexOf(role)]
-            } else {
-                value == baseline.roles().first { it.first == role }.second
+    private fun assertRoles(scheme: ColorScheme, dark: Boolean) {
+        val baseline = if (dark) darkColorScheme() else lightColorScheme()
+        val unspecified = materialRoles(scheme).filterValues { it == Color.Unspecified }
+        assertTrue(unspecified.isEmpty(), "未指定颜色的角色 ${unspecified.keys}")
+        assertNotEquals(baseline.primary, scheme.primary)
+        assertNotEquals(baseline.secondary, scheme.secondary)
+        assertNotEquals(baseline.tertiary, scheme.tertiary)
+        assertEquals(Color.Black, scheme.scrim)
+        assertNotEquals(seed, scheme.surfaceTint)
+        with(scheme) {
+            for ((text, fill) in listOf(
+                onPrimary to primary, onPrimaryContainer to primaryContainer,
+                onSecondary to secondary, onSecondaryContainer to secondaryContainer,
+                onTertiary to tertiary, onTertiaryContainer to tertiaryContainer,
+                onError to error, onErrorContainer to errorContainer,
+                onBackground to background, onSurface to surface, onSurfaceVariant to surfaceVariant,
+            )) {
+                assertTrue(calculateContrastRatio(text, fill) >= ACCESSIBLE_TEXT_MIN_CONTRAST, "$text / $fill")
             }
-        }.map { it.first }
+        }
+    }
 
-        assertTrue(
-            missing.isEmpty(),
-            "$label 仍有角色落在 Compose 默认 baseline:$missing"
+    private fun assertCustomScheme(dark: Boolean, amoled: Boolean = false): ColorScheme {
+        val actual = createBiliPaiStyleColorScheme(
+            seedColor = seed,
+            darkTheme = dark,
+            amoledDarkTheme = amoled,
+            paletteStyle = PaletteStyle.TonalSpot,
+            colorSpec = ColorSpec.SpecVersion.SPEC_2021,
         )
+        // 黑白和错误色可能与默认值相同。按角色名与独立生成的调色板核对。
+        val expected = enforceDynamicTextContrast(reference(dark, amoled))
+        assertEquals(materialRoles(expected), materialRoles(actual))
+        assertRoles(actual, dark)
+        return actual
     }
 
     private fun assertSurfaceContainerOrdered(scheme: ColorScheme, label: String) {
@@ -96,89 +75,29 @@ class ThemeColorSchemeCompletenessTest {
         assertTrue(monotonic, "$label surfaceContainer 五级必须单调递进,实际=$lightOrder")
     }
 
-    // iOS 静态方案
-    // 自定义种子 MD3 方案(运行时走 createBiliPaiStyleColorScheme → MaterialKolor HCT)
-
     @Test
     fun `custom seed md3 light scheme explicitly sets all roles`() {
-        val scheme = createBiliPaiStyleColorScheme(
-            seedColor = seed,
-            darkTheme = false,
-            amoledDarkTheme = false,
-            paletteStyle = PaletteStyle.TonalSpot,
-            colorSpec = ColorSpec.SpecVersion.SPEC_2021,
-        )
-        assertAllRolesExplicit(
-            scheme, lightBaseline, "自定义种子 MD3 light",
-            expectedError = scheme.roles().filter { it.first.startsWith("error") }.map { it.second }
-        )
-        assertSurfaceContainerOrdered(scheme, "自定义种子 MD3 light")
-        assertEquals(Color.Black, scheme.scrim)
-        assertEquals(seed, scheme.surfaceTint)
+        assertSurfaceContainerOrdered(assertCustomScheme(dark = false), "自定义种子 MD3 light")
     }
 
     @Test
     fun `custom seed md3 dark scheme explicitly sets all roles`() {
-        val scheme = createBiliPaiStyleColorScheme(
-            seedColor = seed,
-            darkTheme = true,
-            amoledDarkTheme = false,
-            paletteStyle = PaletteStyle.TonalSpot,
-            colorSpec = ColorSpec.SpecVersion.SPEC_2021,
-        )
-        assertAllRolesExplicit(
-            scheme, darkBaseline, "自定义种子 MD3 dark",
-            expectedError = scheme.roles().filter { it.first.startsWith("error") }.map { it.second }
-        )
-        assertSurfaceContainerOrdered(scheme, "自定义种子 MD3 dark")
-        assertEquals(Color.Black, scheme.scrim)
-        assertEquals(seed, scheme.surfaceTint)
+        assertSurfaceContainerOrdered(assertCustomScheme(dark = true), "自定义种子 MD3 dark")
     }
 
     @Test
     fun `custom seed md3 amoled scheme explicitly sets all roles`() {
-        val scheme = createBiliPaiStyleColorScheme(
-            seedColor = seed,
-            darkTheme = true,
-            amoledDarkTheme = true,
-            paletteStyle = PaletteStyle.TonalSpot,
-            colorSpec = ColorSpec.SpecVersion.SPEC_2021,
-        )
-        assertAllRolesExplicit(
-            scheme, darkBaseline, "自定义种子 MD3 amoled",
-            expectedError = scheme.roles().filter { it.first.startsWith("error") }.map { it.second }
-        )
-        // amoled 覆盖会把 surfaceContainer 压到近纯黑,五级单调性由既有覆盖逻辑保证,不再断言
+        val scheme = assertCustomScheme(dark = true, amoled = true)
         assertEquals(Color.Black, scheme.background)
         assertEquals(Color.Black, scheme.surface)
-        assertEquals(Color.Black, scheme.scrim)
     }
-
-    // materialkolor 动态路径
 
     @Test
     fun `materialkolor dynamic scheme generates all roles for light and dark`() {
-        val light = dynamicColorScheme(
-            seedColor = seed,
-            isDark = false,
-            style = PaletteStyle.TonalSpot,
-            specVersion = ColorSpec.SpecVersion.SPEC_2021,
-        )
-        val dark = dynamicColorScheme(
-            seedColor = seed,
-            isDark = true,
-            style = PaletteStyle.TonalSpot,
-            specVersion = ColorSpec.SpecVersion.SPEC_2021,
-        )
-
-        assertAllRolesExplicit(light, lightBaseline, "materialkolor light", expectedError = light.roles().filter { it.first.startsWith("error") }.map { it.second })
-        assertAllRolesExplicit(dark, darkBaseline, "materialkolor dark", expectedError = dark.roles().filter { it.first.startsWith("error") }.map { it.second })
-        assertSurfaceContainerOrdered(light, "materialkolor light")
-        assertSurfaceContainerOrdered(dark, "materialkolor dark")
-        assertEquals(Color.Black, light.scrim)
-        assertEquals(Color.Black, dark.scrim)
-        // surfaceTint 保持 materialkolor 原生调和值，不再被原始种子 hex 覆盖
-        assertNotEquals(seed, light.surfaceTint)
-        assertNotEquals(seed, dark.surfaceTint)
+        for (dark in listOf(false, true)) {
+            val scheme = reference(dark)
+            assertRoles(scheme, dark)
+            assertSurfaceContainerOrdered(scheme, "materialkolor dark=$dark")
+        }
     }
 }
