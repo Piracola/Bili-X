@@ -289,6 +289,15 @@ internal fun resolveDownloadSelectionAllToggle(
     }
 }
 
+private val videoTaskOrder = compareByDescending<DownloadTask> { it.isComplete }
+    .thenByDescending { it.isDownloading }
+    .thenByDescending { it.createdAt }
+
+internal fun resolveVideoDownloadTask(tasks: Collection<DownloadTask>, bvid: String, cid: Long): DownloadTask? =
+    tasks.asSequence()
+        .filter { !it.isAudioOnly && it.bvid == bvid && it.cid == cid }
+        .minWithOrNull(videoTaskOrder)
+
 internal fun resolveMostRecentOfflineResumeTask(
     tasks: Collection<DownloadTask>,
     minResumePositionMs: Long = 5_000L,
@@ -301,10 +310,9 @@ internal fun resolveMostRecentOfflineResumeTask(
                 task.lastPlaybackPositionMs > minResumePositionMs &&
                 isPlayable(task)
         }
-        .sortedWith(
+        .minWithOrNull(
             compareByDescending<DownloadTask> { it.lastPlayedAt }
                 .thenByDescending { it.lastPlaybackPositionMs }
                 .thenByDescending { it.createdAt }
         )
-        .firstOrNull()
 }

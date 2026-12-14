@@ -866,16 +866,8 @@ object DownloadManager {
     /**
      * 获取任务状态
      */
-    fun getVideoTask(bvid: String, cid: Long): DownloadTask? {
-        return _tasks.value.values
-            .filter { !it.isAudioOnly && it.bvid == bvid && it.cid == cid }
-            .sortedWith(
-                compareByDescending<DownloadTask> { it.isComplete }
-                    .thenByDescending { it.isDownloading }
-                    .thenByDescending { it.createdAt }
-            )
-            .firstOrNull()
-    }
+    fun getVideoTask(bvid: String, cid: Long): DownloadTask? =
+        resolveVideoDownloadTask(_tasks.value.values, bvid, cid)
     
     /**
      * 执行下载

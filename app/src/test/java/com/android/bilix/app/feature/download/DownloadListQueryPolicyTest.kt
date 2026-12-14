@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.download
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DownloadListQueryPolicyTest {
@@ -281,6 +282,20 @@ class DownloadListQueryPolicyTest {
         )
 
         assertEquals(listOf(DownloadListEntry.Single(first)), filtered)
+    }
+
+    @Test
+    fun videoLookupPrefersCompletedThenActiveThenRecencyAndKeepsFirstTie() {
+        val complete = sampleTask("BV1", title = "原任务")
+        val active = complete.copy(status = DownloadStatus.MERGING, createdAt = 2000L)
+        val failed = complete.copy(status = DownloadStatus.FAILED, createdAt = 3000L)
+        val paused = complete.copy(status = DownloadStatus.PAUSED)
+        val unrelated = listOf(complete.copy(isAudioOnly = true), complete.copy(cid = 2L), complete.copy(bvid = "BV2"))
+        fun pick(vararg tasks: DownloadTask) = resolveVideoDownloadTask(unrelated + tasks, "BV1", 1L)
+        assertEquals(null, pick())
+        assertSame(complete, pick(failed, active, complete, complete.copy(quality = 64)))
+        assertSame(active, pick(failed, active, active.copy(status = DownloadStatus.DOWNLOADING)))
+        assertSame(failed, pick(paused, failed))
     }
 
     @Test
