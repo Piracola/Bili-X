@@ -129,6 +129,110 @@ class VideoDetailReturnMediaLayoutTest {
     }
 
     @Test
+    fun committedIdleKeepsTheCardEndpointWhileGestureOrRestoreFlagsLinger() {
+        // 17cd8d6 让重建信息层在 committed + IDLE 归零；媒体交接必须落在同一卡片端点。
+        // 手势/restore 标志在提交后可能尚未清除，不能因此把媒体弹回详情视口。
+        for (layout in listOf(
+            VideoCardSourceLayout.STACKED,
+            VideoCardSourceLayout.SIDE_BY_SIDE,
+            VideoCardSourceLayout.COVER_ONLY,
+        )) {
+            for (depth in listOf(0f, 0.5f, 1f)) {
+                for (preserveNativeViewport in listOf(false, true)) {
+                    assertEquals(
+                        1f,
+                        resolveVideoDetailMediaLayoutHandoffProgress(
+                            morphDepthProgress = depth,
+                            phase = VideoCardTransitionBackgroundPhase.IDLE,
+                            isReturnGestureInProgress = true,
+                            sourceLayout = layout,
+                            sourceChromeAlpha = 0f,
+                            isCommittedCardReturn = true,
+                            preserveNativeViewport = preserveNativeViewport,
+                        ),
+                        0f,
+                        "layout=$layout depth=$depth native=$preserveNativeViewport",
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun uncommittedIdleAndCancelledGesturesKeepTheirDepthDrivenHandoff() {
+        // 未提交：IDLE 仍是详情视口，标志残留也不能把媒体直接推到卡片端点。
+        for (gesture in listOf(false, true)) {
+            assertEquals(
+                0f,
+                resolveVideoDetailMediaLayoutHandoffProgress(
+                    morphDepthProgress = 1f,
+                    phase = VideoCardTransitionBackgroundPhase.IDLE,
+                    isReturnGestureInProgress = gesture,
+                    sourceLayout = VideoCardSourceLayout.STACKED,
+                    isCommittedCardReturn = false,
+                ),
+                0f,
+                "gesture=$gesture",
+            )
+        }
+        // 取消/重新抓取的手势必须继续跟 depth：满屏保持详情视口，落位才到端点。
+        fun cancel(depth: Float) = resolveVideoDetailMediaLayoutHandoffProgress(
+            morphDepthProgress = depth,
+            phase = VideoCardTransitionBackgroundPhase.HELD,
+            isReturnGestureInProgress = true,
+            sourceLayout = VideoCardSourceLayout.STACKED,
+            isCommittedCardReturn = false,
+        )
+        assertEquals(0f, cancel(1f), 0f)
+        assertEquals(1f, cancel(0f), 0f)
+        assertTrue(cancel(0.6f) > 0f && cancel(0.6f) < 1f)
+        var previous = cancel(0f)
+        for (step in 1..100) {
+            val handoff = cancel(step / 100f)
+            assertTrue(handoff <= previous + 0.0001f, "depth=${step / 100f}")
+            previous = handoff
+        }
+    }
+
+    @Test
+    fun committedReturnStillFollowsDepthUntilTheClockIsIdle() {
+        // 提交本身不是端点：RETURNING / HELD 继续按 depth 走，只有 IDLE 才落回卡片端点。
+        assertEquals(
+            0f,
+            resolveVideoDetailMediaLayoutHandoffProgress(
+                morphDepthProgress = 1f,
+                phase = VideoCardTransitionBackgroundPhase.RETURNING,
+                isReturnGestureInProgress = true,
+                sourceLayout = VideoCardSourceLayout.STACKED,
+                isCommittedCardReturn = true,
+            ),
+            0f,
+        )
+        assertEquals(
+            0f,
+            resolveVideoDetailMediaLayoutHandoffProgress(
+                morphDepthProgress = 1f,
+                phase = VideoCardTransitionBackgroundPhase.HELD,
+                isReturnGestureInProgress = false,
+                sourceLayout = VideoCardSourceLayout.STACKED,
+                isCommittedCardReturn = true,
+            ),
+            0f,
+        )
+        assertEquals(
+            1f,
+            resolveVideoDetailMediaLayoutHandoffProgress(
+                morphDepthProgress = 0f,
+                phase = VideoCardTransitionBackgroundPhase.RETURNING,
+                isReturnGestureInProgress = true,
+                sourceLayout = VideoCardSourceLayout.STACKED,
+                isCommittedCardReturn = true,
+            ),
+            0f,
+        )
+    }
+
+    @Test
     fun stackedInfoFollowsMediaEdgeBeforeLandingWithTheOriginalGap() {
         val layout = resolveVideoDetailReturnSourceCardLayout(
             viewportWidthPx = 1080f,

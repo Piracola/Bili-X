@@ -4933,12 +4933,12 @@ internal fun VideoDetailScreenStateHolder(
                             if (!entryOwnsMiuixCardTransition || !miuixLandingState.enabled) {
                                 0f
                             } else if (isCommittedCardReturn &&
-                                !videoCardDepthBackgroundState.isReturnGestureInProgressProvider() &&
-                                !videoCardDepthBackgroundState.isGestureRestoreInProgressProvider() &&
                                 videoCardDepthBackgroundState.phaseProvider() ==
                                     VideoCardTransitionBackgroundPhase.IDLE
                             ) {
                                 // Keep every media path at its source endpoint until the entry leaves.
+                                // Gesture/restore flags can outlive the commit; they must not bounce
+                                // the media back to the detail viewport while the clock is IDLE.
                                 1f
                             } else {
                                 if (nativeSnapshotTargetBoundsProvider != null) {

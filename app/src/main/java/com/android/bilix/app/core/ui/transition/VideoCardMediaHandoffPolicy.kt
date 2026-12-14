@@ -15,10 +15,10 @@ internal fun resolveVideoDetailMediaLayoutHandoffProgress(
     preserveNativeViewport: Boolean = false,
 ): Float {
     val depth = morphDepthProgress.coerceIn(0f, 1f)
-    // The clock can settle before navigation removes the outgoing entry.
-    if (isCommittedCardReturn && !isReturnGestureInProgress &&
-        phase == VideoCardTransitionBackgroundPhase.IDLE
-    ) return 1f
+    // The clock can settle before navigation removes the outgoing entry. Gesture and restore
+    // flags may outlive that commit, so committed + IDLE keeps the card endpoint regardless of
+    // them; only an uncommitted seek/cancel may still follow depth here.
+    if (isCommittedCardReturn && phase == VideoCardTransitionBackgroundPhase.IDLE) return 1f
     // Native card chrome and the shell already follow body presence. Media geometry
     // must seek the same envelope, including cancellation; the legacy HELD shortcut
     // below would jump straight to source geometry as soon as early chrome appears.
