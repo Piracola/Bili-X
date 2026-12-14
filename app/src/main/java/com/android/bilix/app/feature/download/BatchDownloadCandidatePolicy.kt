@@ -143,6 +143,12 @@ internal fun resolveBatchDownloadCandidate(
         .firstOrNull { it.bvid == targetBvid && it.cid == targetCid }
 }
 
+internal fun BangumiEpisode.downloadLabel(index: Int, useLectureLabel: Boolean): String =
+    listOf(title, longTitle).filter { it.isNotBlank() }.joinToString(" ").ifBlank {
+        val number = index.coerceAtLeast(1)
+        if (useLectureLabel) "第${number}讲" else "第${number}集"
+    }
+
 internal fun buildBangumiBatchDownloadCandidates(
     detail: BangumiDetail,
     episodes: List<BangumiEpisode>,
@@ -168,11 +174,7 @@ internal fun buildBangumiBatchDownloadCandidates(
     }
     return episodes.mapIndexed { index, ep ->
         val epBvid = ep.bvid.ifBlank { "ep${ep.id}" }
-        val fallbackLabel = if (isCourse) "第${index + 1}讲" else "第${index + 1}集"
-        val label = listOf(ep.title, ep.longTitle)
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
-            .ifBlank { fallbackLabel }
+        val label = ep.downloadLabel(index + 1, isCourse)
         val (sectionId, sectionTitle) = sectionMetaByEpisodeId[ep.id] ?: (0L to "")
         BatchDownloadCandidate(
             id = "$epBvid#${ep.cid}",

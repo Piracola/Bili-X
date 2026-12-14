@@ -306,37 +306,22 @@ internal suspend fun resolveBangumiEpisodeDownloadTask(
 ): DownloadTask? {
     val owner = detail.upInfo
     val normalizedBvid = episode.bvid.ifBlank { "ep${episode.id}" }
-    val fallbackLabel = if (isCourse) {
-        "第${episodeSortIndex.coerceAtLeast(1)}讲"
-    } else {
-        "第${episodeSortIndex.coerceAtLeast(1)}集"
-    }
-    val episodeLabel = listOf(episode.title, episode.longTitle)
-        .filter { it.isNotBlank() }
-        .joinToString(" ")
-        .ifBlank { fallbackLabel }
+    val episodeLabel = episode.downloadLabel(episodeSortIndex, isCourse)
     val groupPrefix = if (isCourse) "course" else "bangumi"
-    var targetQn = requestedQuality.takeIf { it > 0 } ?: 80
-    var playResult = BangumiRepository.getBangumiPlayUrl(
+    suspend fun loadEpisode(quality: Int) = BangumiRepository.getBangumiPlayUrl(
         epId = episode.id,
-        qn = targetQn,
+        qn = quality,
         cid = episode.cid,
         bvid = episode.bvid,
         seasonId = detail.seasonId,
         aid = episode.aid,
         isCourse = isCourse,
     )
+    var targetQn = requestedQuality.takeIf { it > 0 } ?: 80
+    var playResult = loadEpisode(targetQn)
     if (!requireExactQuality && playResult.getOrNull()?.isDrm == true && targetQn > 80) {
         targetQn = 80
-        playResult = BangumiRepository.getBangumiPlayUrl(
-            epId = episode.id,
-            qn = targetQn,
-            cid = episode.cid,
-            bvid = episode.bvid,
-            seasonId = detail.seasonId,
-            aid = episode.aid,
-            isCourse = isCourse,
-        )
+        playResult = loadEpisode(targetQn)
     }
     playResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
     val playData = playResult.getOrNull() ?: return null

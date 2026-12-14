@@ -24,6 +24,7 @@ import com.android.bilix.app.feature.video.player.ExternalPlaylistSource
 import com.android.bilix.app.feature.video.player.PlaylistItem
 import com.android.bilix.app.feature.video.player.PlaylistManager
 import com.android.bilix.app.feature.download.BatchDownloadCandidate
+import com.android.bilix.app.feature.download.downloadLabel
 import com.android.bilix.app.feature.download.enqueueEpisodeDownloads
 import com.android.bilix.app.feature.download.DownloadManager
 import com.android.bilix.app.feature.download.DownloadOptions
@@ -1183,29 +1184,25 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
         requireExactQuality: Boolean = false,
     ): DownloadTask? {
         val detail = state.seasonDetail
-        val owner = detail.upInfo
         val isCourse = isCourseMode
-        val normalizedBvid = episode.bvid.ifBlank { "ep${episode.id}" }
-        val episodeLabel = listOf(episode.title, episode.longTitle)
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
-            .ifBlank { "第${episodeSortIndex.coerceAtLeast(1)}讲" }
-        val groupPrefix = if (isCourse) "course" else "bangumi"
         val canReuseCurrent = episode.id == state.currentEpisode.id &&
             requestedQuality == state.quality &&
             !state.playUrl.isNullOrBlank() &&
             (!requireExactQuality || (!state.isPreview && !state.audioUrl.isNullOrBlank()))
         if (canReuseCurrent) {
+            val owner = detail.upInfo
+            val groupPrefix = if (isCourse) "course" else "bangumi"
             val qualityIndex = state.acceptQuality.indexOf(state.quality)
             val qualityDesc = state.acceptDescription.getOrNull(qualityIndex) ?: "${state.quality}P"
             val videoUrl = state.playUrl.orEmpty()
             val audioUrl = state.audioUrl.orEmpty()
             return DownloadTask(
                 aid = episode.aid,
-                bvid = normalizedBvid,
+                bvid = episode.bvid.ifBlank { "ep${episode.id}" },
                 cid = episode.cid,
                 title = detail.title.ifBlank { episode.title },
-                episodeLabel = episodeLabel,
+                // 复用当前播放流时，旧任务对无标题剧集也用“讲”。
+                episodeLabel = episode.downloadLabel(episodeSortIndex, useLectureLabel = true),
                 groupKey = "$groupPrefix:${detail.seasonId}",
                 groupTitle = detail.title,
                 episodeSortIndex = episodeSortIndex,

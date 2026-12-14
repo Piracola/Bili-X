@@ -221,6 +221,15 @@ class BatchDownloadCandidatePolicyTest {
     }
 
     @Test
+    fun episodeLabelsPreserveTextAndUseTheRequestedFallbackOnlyWhenBlank() {
+        val episode = BangumiEpisode(title = "  ", longTitle = "导学")
+        assertEquals("导学", episode.downloadLabel(3, useLectureLabel = false))
+        val blank = episode.copy(longTitle = "")
+        assertEquals("第1讲", blank.downloadLabel(0, useLectureLabel = true))
+        assertEquals("第3集", blank.downloadLabel(3, useLectureLabel = false))
+    }
+
+    @Test
     fun buildBangumiBatchDownloadCandidates_handlesCourseAndBangumiPrefixAndFallbackBvid() {
         val detail = BangumiDetail(
             seasonId = 777L,
