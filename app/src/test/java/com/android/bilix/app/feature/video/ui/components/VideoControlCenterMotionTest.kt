@@ -8,14 +8,14 @@ import kotlin.test.assertTrue
 class VideoControlCenterMotionTest {
     @Test
     fun shortPullReturnsOpenButDeliberatePullCloses() {
-        assertFalse(shouldCloseVideoControlCenter(progress = 0.8f, openingVelocity = 0f))
-        assertTrue(shouldCloseVideoControlCenter(progress = 0.5f, openingVelocity = 0f))
+        assertFalse(ControlCenterMotionSpec.shouldClose(openProgress = 0.8f, openingVelocity = 0f))
+        assertTrue(ControlCenterMotionSpec.shouldClose(openProgress = 0.5f, openingVelocity = 0f))
     }
 
     @Test
     fun releaseDirectionCanReverseTheDistanceDecision() {
-        assertTrue(shouldCloseVideoControlCenter(progress = 0.9f, openingVelocity = -3f))
-        assertFalse(shouldCloseVideoControlCenter(progress = 0.4f, openingVelocity = 3f))
+        assertTrue(ControlCenterMotionSpec.shouldClose(openProgress = 0.9f, openingVelocity = -3f))
+        assertFalse(ControlCenterMotionSpec.shouldClose(openProgress = 0.4f, openingVelocity = 3f))
     }
 
     @Test
@@ -32,11 +32,21 @@ class VideoControlCenterMotionTest {
         val motion = VideoControlCenterMotion()
         motion.dragBy(20f)
         assertEquals(1.25f, motion.progress)
-        assertFalse(shouldCloseVideoControlCenter(motion.progress, openingVelocity = 0f))
+        assertFalse(ControlCenterMotionSpec.shouldClose(motion.progress, openingVelocity = 0f))
         motion.dragBy(-0.25f)
         assertEquals(1f, motion.progress)
         motion.dragBy(-20f)
         assertEquals(0f, motion.progress)
+    }
+
+    @Test
+    fun crossingOpenResistsOnlyTheExcessDistance() {
+        val motion = VideoControlCenterMotion()
+        motion.dragBy(0.8f)
+        motion.dragBy(0.6f)
+        assertEquals(1.14f, motion.progress, absoluteTolerance = 0.0001f)
+        motion.dragBy(-0.24f)
+        assertEquals(0.9f, motion.progress, absoluteTolerance = 0.0001f)
     }
 
     @Test

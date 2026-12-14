@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.video.ui.components
 
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -51,7 +50,7 @@ internal class VideoControlCenterMotion {
     }
 
     fun dragBy(delta: Float) {
-        progress = (progress + delta).coerceIn(0f, 1.5f)
+        progress = ControlCenterMotionSpec.dragProgress(progress, delta)
     }
 
     suspend fun settle(target: Float, velocity: Float = 0f) {
@@ -59,19 +58,12 @@ internal class VideoControlCenterMotion {
         animate(
             initialValue = progress,
             targetValue = target,
-            initialVelocity = velocity,
+            initialVelocity = ControlCenterMotionSpec.releaseVelocity(velocity),
             animationSpec = ControlCenterMotionSpec.springSpec(closing),
         ) { value, _ -> progress = value }
         progress = target
     }
 }
-
-internal fun shouldCloseVideoControlCenter(progress: Float, openingVelocity: Float): Boolean =
-    when {
-        openingVelocity <= -2.5f -> true
-        openingVelocity >= 2.5f -> false
-        else -> progress < 0.65f
-    }
 
 @Composable
 internal fun rememberVideoControlCenterMotion(): VideoControlCenterMotion? {
@@ -113,7 +105,7 @@ internal fun VideoControlCenterHandle(
             onDragStarted = { motion.beginDrag() },
             onDragStopped = { velocity ->
                 val openingVelocity = -velocity / dragRangePx
-                settle(shouldCloseVideoControlCenter(motion.progress, openingVelocity), openingVelocity)
+                settle(ControlCenterMotionSpec.shouldClose(motion.progress, openingVelocity), openingVelocity)
             },
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -149,7 +141,7 @@ internal class VideoControlCenterGroups(
                         .fillMaxWidth()
                         .layout { measurable, constraints ->
                             val placeable = measurable.measure(constraints)
-                            val stretch = (motion.progress - 1f).coerceIn(0f, 0.5f)
+                            val stretch = (motion.progress - 1f).coerceIn(0f, ControlCenterMotionSpec.MaxOverExpansion)
                             val gap = (32.dp.toPx() * stretch).roundToInt()
                             layout(placeable.width, constraints.constrainHeight(placeable.height + gap)) {
                                 placeable.placeRelative(0, 0)
@@ -158,7 +150,7 @@ internal class VideoControlCenterGroups(
                         .graphicsLayer {
                             val progress = motion.progress
                             val visible = progress.coerceIn(0f, 1f)
-                            val stretch = (progress - 1f).coerceIn(0f, 0.5f)
+                            val stretch = (progress - 1f).coerceIn(0f, ControlCenterMotionSpec.MaxOverExpansion)
                             alpha = visible * visible
                             translationY = (1f - visible) * (24 + index.coerceAtMost(5) * 5).dp.toPx()
                             transformOrigin = TransformOrigin(0.5f, 0f)
