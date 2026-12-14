@@ -28,16 +28,22 @@ internal fun mergeAuxiliaryLyrics(
     toleranceMs: Long = LYRIC_AUXILIARY_ALIGNMENT_TOLERANCE_MS
 ): Map<Long, List<String>> {
     if (primary.isEmpty() || auxiliary.isEmpty()) return emptyMap()
+    val starts = primary.map(LyricLine::startTimeMs).sorted()
     val merged = linkedMapOf<Long, MutableList<String>>()
-    auxiliary.sortedBy(LyricLine::startTimeMs).forEach { auxiliaryLine ->
-        val target = primary.minWithOrNull(
-            compareBy<LyricLine> { abs(it.startTimeMs - auxiliaryLine.startTimeMs) }
-                .thenBy(LyricLine::startTimeMs)
-        )?.takeIf {
-            abs(it.startTimeMs - auxiliaryLine.startTimeMs) <= toleranceMs
+    var index = 0
+    auxiliary.sortedBy(LyricLine::startTimeMs).forEach { line ->
+        val time = line.startTimeMs
+        while (index < starts.size && starts[index] < time) index++
+        val earlier = starts.getOrNull(index - 1)
+        val later = starts.getOrNull(index)
+        val nearest = when {
+            earlier == null -> later
+            later == null -> earlier
+            abs(time - earlier) <= abs(later - time) -> earlier
+            else -> later
         }
-        if (target != null && auxiliaryLine.text.isNotBlank()) {
-            merged.getOrPut(target.startTimeMs) { mutableListOf() } += auxiliaryLine.text
+        if (nearest != null && abs(time - nearest) <= toleranceMs && line.text.isNotBlank()) {
+            merged.getOrPut(nearest) { mutableListOf() } += line.text
         }
     }
     return merged.mapValues { (_, values) -> values.distinct() }
