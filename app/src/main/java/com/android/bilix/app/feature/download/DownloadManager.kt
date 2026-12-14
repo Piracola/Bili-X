@@ -5,6 +5,7 @@ import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.core.util.isBilibiliMediaHost
+import com.android.bilix.app.core.util.writeToNewMediaStoreUri
 import com.android.bilix.app.feature.plugin.PlaybackCdnPreference
 import com.android.bilix.app.feature.plugin.SponsorBlockConfig
 import com.android.bilix.app.feature.plugin.sponsorBlockPlaybackConfigFlow
@@ -1634,55 +1635,37 @@ object DownloadManager {
      */
     suspend fun saveImageToGallery(context: Context, url: String, title: String): Boolean = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        var insertedUri: Uri? = null
-        var published = false
         try {
             val request = Request.Builder()
                 .url(url.replace("http://", "https://"))
                 .build()
 
-            val bytes = client.newCall(request).execute().use { response ->
+            client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    throw java.io.IOException("HTTP ${response.code}")
+                    throw IOException("HTTP ${response.code}")
                 }
-                response.body.bytes()
-            }
+                val body = response.body
+                val expectedLength = body.contentLength()
 
-            val values = android.content.ContentValues().apply {
-                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "$title.jpg")
-                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                    put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
-                    put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/BiliX")
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "$title.jpg")
+                    put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
+                        put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/BiliX")
+                    }
                 }
-            }
 
-            val uri = resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                ?: return@withContext false
-            insertedUri = uri
+                val uri = resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: return@withContext false
 
-            val outputStream = resolver.openOutputStream(uri)
-                ?: throw java.io.IOException("Unable to open MediaStore output stream")
-            outputStream.use { output ->
-                output.write(bytes)
+                return@withContext writeToNewMediaStoreUri(resolver, uri, expectedLength) { body.byteStream() }
             }
-
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                values.clear()
-                values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-            }
-            published = true
-            return@withContext true
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (e: Exception) {
             com.android.bilix.app.core.util.Logger.e("DownloadManager", "Failed to save image", e)
             return@withContext false
-        } finally {
-            if (!published && insertedUri != null) {
-                runCatching { resolver.delete(insertedUri, null, null) }
-            }
         }
     }
 
