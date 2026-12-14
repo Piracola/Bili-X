@@ -42,34 +42,8 @@ object DynamicCreateRepository {
             val pics = draft.imageUris.map { uriString ->
                 uploadImage(context, Uri.parse(uriString))
             }
-            val contents = buildDynamicCreateContents(
-                text = draft.text,
-                voteId = draft.voteId,
-                voteTitle = draft.voteTitle,
-                mentions = draft.mentions,
-                emotes = draft.emotes,
-                richTokens = draft.richTokens,
-            )
-            if (contents.isEmpty() && pics.isEmpty() && draft.reserveId <= 0L) {
-                error("内容不能为空")
-            }
             val request = DynamicCreateFeedRequest(
-                dyn_req = DynamicCreateFeedReq(
-                    content = DynamicCreateFeedContent(
-                        contents = contents.ifEmpty {
-                            listOf(DynamicRepostContentItem(raw_text = " ", type = 1, biz_id = ""))
-                        },
-                        title = draft.title.trim().takeIf { it.isNotEmpty() }
-                    ),
-                    scene = resolveDynamicCreateScene(pics.isNotEmpty()),
-                    pics = pics.takeIf { it.isNotEmpty() },
-                    attach_card = resolveReserveAttachCard(draft.reserveId),
-                    option = publishOption,
-                    topic = draft.topic?.takeIf { it.id > 0L }?.let {
-                        DynamicCreateTopic(id = it.id, name = it.name)
-                    },
-                    upload_id = "${mid}_${System.currentTimeMillis() / 1000}_${Random.nextInt(1000, 10000)}"
-                )
+                dyn_req = draft.toCreateFeedReq(pics, publishOption, mid)
             )
             val response = NetworkModule.dynamicApi.createFeedDynamic(csrf = csrf, body = request)
             if (response.code != 0) {
@@ -93,34 +67,10 @@ object DynamicCreateRepository {
                 draft.existingImages.firstOrNull { it.img_src == uriString }
                     ?: uploadImage(context, Uri.parse(uriString))
             }
-            val contents = buildDynamicCreateContents(
-                text = draft.text,
-                voteId = draft.voteId,
-                voteTitle = draft.voteTitle,
-                mentions = draft.mentions,
-                emotes = draft.emotes,
-                richTokens = draft.richTokens,
-            )
-            if (contents.isEmpty() && pics.isEmpty() && draft.reserveId <= 0L) error("内容不能为空")
-            val mid = TokenManager.midCache ?: 0L
-            val uploadId = "${mid}_${System.currentTimeMillis() / 1000}_${Random.nextInt(1000, 10000)}"
+            val createReq = draft.toCreateFeedReq(pics, publishOption)
+            val uploadId = createReq.upload_id
             val request = DynamicEditFeedRequest(
-                dyn_req = DynamicCreateFeedReq(
-                    content = DynamicCreateFeedContent(
-                        contents = contents.ifEmpty {
-                            listOf(DynamicRepostContentItem(raw_text = " ", type = 1, biz_id = ""))
-                        },
-                        title = draft.title.trim().takeIf(String::isNotEmpty),
-                    ),
-                    scene = resolveDynamicCreateScene(pics.isNotEmpty()),
-                    pics = pics.takeIf { it.isNotEmpty() },
-                    attach_card = resolveReserveAttachCard(draft.reserveId),
-                    option = publishOption,
-                    topic = draft.topic?.takeIf { it.id > 0L }?.let {
-                        DynamicCreateTopic(id = it.id, name = it.name)
-                    },
-                    upload_id = uploadId,
-                ),
+                dyn_req = createReq,
                 dyn_id_str = dynamicId,
             )
             val wbiKeys = WbiKeyManager.getWbiKeys().getOrElse { throw it }
@@ -252,6 +202,39 @@ object DynamicCreateRepository {
             timer_pub_time = publishAtSeconds,
             close_comment = 1.takeIf { replyOption == DynamicReplyOption.CLOSED },
             up_choose_comment = 1.takeIf { replyOption == DynamicReplyOption.SELECTED },
+        )
+    }
+
+    private fun DynamicPublishDraft.toCreateFeedReq(
+        pics: List<DynamicCreatePic>,
+        option: DynamicCreateOption?,
+        publisherMid: Long? = null,
+    ): DynamicCreateFeedReq {
+        val contents = buildDynamicCreateContents(
+            text = text,
+            voteId = voteId,
+            voteTitle = voteTitle,
+            mentions = mentions,
+            emotes = emotes,
+            richTokens = richTokens,
+        )
+        if (contents.isEmpty() && pics.isEmpty() && reserveId <= 0L) error("内容不能为空")
+        val mid = publisherMid ?: TokenManager.midCache ?: 0L
+        return DynamicCreateFeedReq(
+            content = DynamicCreateFeedContent(
+                contents = contents.ifEmpty {
+                    listOf(DynamicRepostContentItem(raw_text = " ", type = 1, biz_id = ""))
+                },
+                title = title.trim().takeIf(String::isNotEmpty),
+            ),
+            scene = resolveDynamicCreateScene(pics.isNotEmpty()),
+            pics = pics.takeIf { it.isNotEmpty() },
+            attach_card = resolveReserveAttachCard(reserveId),
+            option = option,
+            topic = topic?.takeIf { it.id > 0L }?.let {
+                DynamicCreateTopic(id = it.id, name = it.name)
+            },
+            upload_id = "${mid}_${System.currentTimeMillis() / 1000}_${Random.nextInt(1000, 10000)}",
         )
     }
 
