@@ -23,8 +23,7 @@ internal fun CompletionKeepsakeShareSheet(
         initialTheme = if (isAppInDarkTheme()) CompletionKeepsakeCardTheme.NIGHT_FILM else CompletionKeepsakeCardTheme.WARM_PAPER,
         themeLabel = { it.label },
         render = { renderCompletionKeepsakeCardBitmap(context, payload, it) },
-        writeShareFile = { writeCompletionKeepsakeShareFile(context, it) },
-        saveToGallery = { saveCompletionKeepsakeCardToGallery(context, it) },
+        imageSpec = KEEPSAKE_CARD_IMAGE_SPEC,
         onDismiss = onDismiss,
     )
 }

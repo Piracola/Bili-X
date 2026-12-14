@@ -1,7 +1,5 @@
 package com.android.bilix.app.feature.list
 
-import android.content.ContentValues
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,19 +8,13 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import androidx.core.content.FileProvider
-import com.android.bilix.app.core.util.Logger
 import com.android.bilix.app.feature.personal.CompletionKeepsakeRecord
+import com.android.bilix.app.feature.share.CardImageSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -33,6 +25,15 @@ private const val RECAP_CARD_WIDTH_PX = 1080
 private const val RECAP_RELATIVE_PATH = "Pictures/BiliX/Recap"
 private val RECAP_DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
 private val RECAP_FILE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+internal val RECAP_CARD_IMAGE_SPEC = CardImageSpec(
+    logTag = RECAP_CARD_TAG,
+    galleryFileNamePrefix = "BiliPai_Recap_",
+    galleryFileTimeFormat = RECAP_FILE_TIME_FORMAT,
+    galleryRelativePath = RECAP_RELATIVE_PATH,
+    galleryFailureMessage = "Failed to save recap card",
+    shareFilePrefix = "recap_",
+    shareFailureMessage = "Failed to write recap share file",
+)
 
 enum class PersonalRecapCardTheme(val label: String) {
     NIGHT_GLOW("暗夜流光"),
@@ -236,64 +237,6 @@ internal suspend fun renderPersonalRecapCardBitmap(
     // 页脚
     canvas.drawText("Bili X · 纯净观影与阅读时光", pad, totalH - 42f, footerPaint)
     output
-}
-
-internal suspend fun savePersonalRecapCardToGallery(
-    context: Context,
-    bitmap: Bitmap,
-    timestampMs: Long = System.currentTimeMillis(),
-): Uri? = withContext(Dispatchers.IO) {
-    val timePart = RECAP_FILE_TIME_FORMAT.format(
-        Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault())
-    )
-    val fileName = "BiliPai_Recap_$timePart.png"
-    val resolver = context.contentResolver
-    val values = ContentValues().apply {
-        put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-            put(MediaStore.Images.Media.RELATIVE_PATH, RECAP_RELATIVE_PATH)
-        }
-    }
-    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext null
-    try {
-        val wrote = resolver.openOutputStream(uri)?.use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        } ?: false
-        if (!wrote) {
-            resolver.delete(uri, null, null)
-            return@withContext null
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-        }
-        uri
-    } catch (error: Exception) {
-        Logger.e(RECAP_CARD_TAG, "Failed to save recap card", error)
-        runCatching { resolver.delete(uri, null, null) }
-        null
-    }
-}
-
-internal suspend fun writePersonalRecapShareFile(
-    context: Context,
-    bitmap: Bitmap,
-): Uri? = withContext(Dispatchers.IO) {
-    runCatching {
-        val dir = File(context.cacheDir, "shared_images").apply { mkdirs() }
-        dir.listFiles { f -> f.name.startsWith("recap_") }
-            ?.sortedByDescending { it.lastModified() }
-            ?.drop(4)
-            ?.forEach { it.delete() }
-        val file = File.createTempFile("recap_", ".png", dir)
-        FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) }
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }.onFailure {
-        Logger.e(RECAP_CARD_TAG, "Failed to write recap share file", it)
-    }.getOrNull()
 }
 
 private fun drawRecapGlassCard(canvas: Canvas, rect: RectF, fillColor: Int, strokeColor: Int) {

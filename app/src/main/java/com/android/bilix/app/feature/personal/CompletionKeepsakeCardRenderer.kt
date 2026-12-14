@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.personal
 
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -12,26 +11,21 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.net.Uri
-import android.os.Build
 import android.os.Environment
-import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
-import androidx.core.content.FileProvider
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.android.bilix.app.core.util.Logger
+import com.android.bilix.app.feature.share.CardImageSpec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -41,6 +35,15 @@ private const val KEEPSAKE_CARD_TAG = "CompletionKeepsakeCard"
 private val KEEPSAKE_CARD_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.getDefault())
 private val KEEPSAKE_FILE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss", Locale.US)
 private val KEEPSAKE_RELATIVE_PATH = "${Environment.DIRECTORY_PICTURES}/BiliX"
+internal val KEEPSAKE_CARD_IMAGE_SPEC = CardImageSpec(
+    logTag = KEEPSAKE_CARD_TAG,
+    galleryFileNamePrefix = "BiliPai_Keepsake_",
+    galleryFileTimeFormat = KEEPSAKE_FILE_TIME_FORMAT,
+    galleryRelativePath = KEEPSAKE_RELATIVE_PATH,
+    galleryFailureMessage = "Failed to save keepsake card",
+    shareFilePrefix = "keepsake_",
+    shareFailureMessage = "Failed to write keepsake share file",
+)
 
 enum class CompletionKeepsakeCardTheme(val label: String) {
     WARM_PAPER("暖纸纪念"),
@@ -206,70 +209,6 @@ internal suspend fun renderCompletionKeepsakeCardBitmap(
         // 页脚印记
         canvas.drawText("Bili X · 完结纪念", pad, totalH - 44f, footerPaint)
         output
-    }
-}
-
-internal suspend fun saveCompletionKeepsakeCardToGallery(
-    context: Context,
-    bitmap: Bitmap,
-    timestampMs: Long = System.currentTimeMillis(),
-): Uri? = withContext(Dispatchers.IO) {
-    val timePart = KEEPSAKE_FILE_TIME_FORMAT.format(
-        Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault())
-    )
-    val fileName = "BiliPai_Keepsake_$timePart.png"
-    val resolver = context.contentResolver
-    val values = ContentValues().apply {
-        put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-            put(MediaStore.Images.Media.RELATIVE_PATH, KEEPSAKE_RELATIVE_PATH)
-        }
-    }
-    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext null
-    try {
-        val wrote = resolver.openOutputStream(uri)?.use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        } ?: false
-        if (!wrote) {
-            resolver.delete(uri, null, null)
-            return@withContext null
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-        }
-        uri
-    } catch (cancelled: CancellationException) {
-        runCatching { resolver.delete(uri, null, null) }
-        throw cancelled
-    } catch (error: Exception) {
-        Logger.e(KEEPSAKE_CARD_TAG, "Failed to save keepsake card", error)
-        runCatching { resolver.delete(uri, null, null) }
-        null
-    }
-}
-
-internal suspend fun writeCompletionKeepsakeShareFile(
-    context: Context,
-    bitmap: Bitmap,
-): Uri? = withContext(Dispatchers.IO) {
-    try {
-        val dir = File(context.cacheDir, "shared_images").apply { mkdirs() }
-        dir.listFiles { f -> f.name.startsWith("keepsake_") }
-            ?.sortedByDescending { it.lastModified() }
-            ?.drop(4)
-            ?.forEach { it.delete() }
-        val file = File.createTempFile("keepsake_", ".png", dir)
-        FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) }
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: Exception) {
-        Logger.e(KEEPSAKE_CARD_TAG, "Failed to write keepsake share file", error)
-        null
     }
 }
 

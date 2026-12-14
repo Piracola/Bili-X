@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.list
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import com.android.bilix.app.core.ui.isAppInDarkTheme
 import com.android.bilix.app.feature.share.CardImageShareSheet
 
@@ -10,7 +9,6 @@ internal fun PersonalRecapShareSheet(
     payload: PersonalRecapCardPayload,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
     CardImageShareSheet<PersonalRecapCardTheme>(
         title = "时光纪念卡片",
         savedToast = "时光卡片已保存到相册",
@@ -21,8 +19,7 @@ internal fun PersonalRecapShareSheet(
         initialTheme = if (isAppInDarkTheme()) PersonalRecapCardTheme.NIGHT_GLOW else PersonalRecapCardTheme.WARM_PAPER,
         themeLabel = { it.label },
         render = { renderPersonalRecapCardBitmap(payload, it) },
-        writeShareFile = { writePersonalRecapShareFile(context, it) },
-        saveToGallery = { savePersonalRecapCardToGallery(context, it) },
+        imageSpec = RECAP_CARD_IMAGE_SPEC,
         onDismiss = onDismiss,
     )
 }

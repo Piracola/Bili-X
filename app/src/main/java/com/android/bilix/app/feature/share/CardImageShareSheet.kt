@@ -3,7 +3,6 @@ package com.android.bilix.app.feature.share
 import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -64,8 +63,7 @@ internal fun <T> CardImageShareSheet(
     initialTheme: T,
     themeLabel: (T) -> String,
     render: suspend (T) -> Bitmap,
-    writeShareFile: suspend (Bitmap) -> Uri?,
-    saveToGallery: suspend (Bitmap) -> Uri?,
+    imageSpec: CardImageSpec,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -82,7 +80,7 @@ internal fun <T> CardImageShareSheet(
         rendering = false
     }
     val preparedShareUri = rememberImageDragShareUri(previewBitmap.takeUnless { rendering }) {
-        writeShareFile(it)
+        writeCardShareFile(context, it, imageSpec)
     }
 
     suspend fun saveCard() {
@@ -90,7 +88,7 @@ internal fun <T> CardImageShareSheet(
         if (busy) return
         busy = true
         try {
-            val saved = saveToGallery(current)
+            val saved = saveCardImageToGallery(context, current, imageSpec)
             if (saved != null) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 Toast.makeText(context, savedToast, Toast.LENGTH_SHORT).show()
@@ -178,7 +176,7 @@ internal fun <T> CardImageShareSheet(
                         scope.launch {
                             busy = true
                             try {
-                                val uri = preparedShareUri ?: writeShareFile(current)
+                                val uri = preparedShareUri ?: writeCardShareFile(context, current, imageSpec)
                                 if (uri != null) {
                                     val intent = Intent(Intent.ACTION_SEND).apply {
                                         type = "image/png"
