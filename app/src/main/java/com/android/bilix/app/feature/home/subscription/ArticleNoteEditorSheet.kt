@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.android.bilix.app.core.ui.icons.Icons
-import com.android.bilix.app.core.ui.icons.automirrored.outlined.Redo
-import com.android.bilix.app.core.ui.icons.automirrored.outlined.Undo
 import com.android.bilix.app.core.ui.icons.outlined.AutoAwesome
 import com.android.bilix.app.core.ui.icons.outlined.Delete
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppModalBottomSheet
@@ -49,9 +44,8 @@ import com.android.bilix.app.core.util.WindowWidthSizeClass
 import com.android.bilix.app.feature.video.note.VideoNoteBlock
 import com.android.bilix.app.feature.video.note.VideoNoteContentCodec
 import com.android.bilix.app.feature.video.note.VideoNoteEditorDocument
-import com.android.bilix.app.feature.video.ui.section.VideoNoteEditorField
-import com.android.bilix.app.feature.video.ui.section.VideoNoteEditorToolbar
-import com.android.bilix.app.feature.video.ui.section.VideoNoteHighlightColor
+import com.android.bilix.app.feature.video.ui.section.RichNoteEditorBody
+import com.android.bilix.app.feature.video.ui.section.RichNoteToolbar
 import com.android.bilix.app.feature.video.ui.section.VideoNotePreviewPane
 import com.android.bilix.app.feature.video.ui.section.documentToHtml
 import com.android.bilix.app.feature.video.ui.section.htmlToDocument
@@ -102,12 +96,6 @@ internal fun ArticleNoteEditorSheet(
         richTextState.setHtml(documentToHtmlForArticle(document))
     }
 
-    val isBold = richTextState.currentSpanStyle.fontWeight == FontWeight.Bold
-    val isItalic = richTextState.currentSpanStyle.fontStyle == FontStyle.Italic
-    val isUnderline = richTextState.currentSpanStyle.textDecoration?.contains(TextDecoration.Underline) == true
-    val isStrikethrough = richTextState.currentSpanStyle.textDecoration?.contains(TextDecoration.LineThrough) == true
-    val isHighlighted = richTextState.currentSpanStyle.background == VideoNoteHighlightColor
-    val isBulletList = richTextState.isUnorderedList
     val charCount = richTextState.annotatedString.text.length
     val isWideEditor = LocalWindowSizeClass.current.widthSizeClass != WindowWidthSizeClass.Compact
 
@@ -165,67 +153,20 @@ internal fun ArticleNoteEditorSheet(
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
-            VideoNoteEditorToolbar(
-                isBold = isBold,
-                isItalic = isItalic,
-                isUnderline = isUnderline,
-                isStrikethrough = isStrikethrough,
-                isHighlighted = isHighlighted,
-                isBulletList = isBulletList,
+            RichNoteToolbar(
+                richTextState = richTextState,
                 previewMode = previewMode && !isWideEditor,
                 onPreviewToggle = { previewMode = !previewMode },
-                showTimestampButton = false,
-                onBoldClick = { richTextState.toggleSpanStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) },
-                onItalicClick = { richTextState.toggleSpanStyle(androidx.compose.ui.text.SpanStyle(fontStyle = FontStyle.Italic)) },
-                onUnderlineClick = {
-                    richTextState.toggleSpanStyle(
-                        androidx.compose.ui.text.SpanStyle(textDecoration = TextDecoration.Underline)
-                    )
-                },
-                onStrikethroughClick = {
-                    richTextState.toggleSpanStyle(
-                        androidx.compose.ui.text.SpanStyle(textDecoration = TextDecoration.LineThrough)
-                    )
-                },
-                onHighlightClick = {
-                    richTextState.toggleSpanStyle(
-                        androidx.compose.ui.text.SpanStyle(background = VideoNoteHighlightColor)
-                    )
-                },
-                onBulletClick = { richTextState.toggleUnorderedList() },
-                onUndoClick = { richTextState.history.undo() },
-                onRedoClick = { richTextState.history.redo() }
             )
             Spacer(modifier = Modifier.height(10.dp))
-            if (isWideEditor) {
-                Row(modifier = Modifier.weight(1f)) {
-                    VideoNoteEditorField(
-                        richTextState = richTextState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    VideoNotePreviewPane(
-                        richTextState = richTextState,
-                        modifier = Modifier
-                            .width(260.dp)
-                            .fillMaxHeight()
-                    )
-                }
-            } else if (previewMode) {
+            RichNoteEditorBody(
+                richTextState = richTextState,
+                isWideEditor = isWideEditor,
+                previewMode = previewMode,
+            ) { sidePaneModifier ->
                 VideoNotePreviewPane(
                     richTextState = richTextState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                )
-            } else {
-                VideoNoteEditorField(
-                    richTextState = richTextState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                    modifier = sidePaneModifier
                 )
             }
             Spacer(modifier = Modifier.height(14.dp))

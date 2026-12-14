@@ -64,7 +64,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -310,12 +309,6 @@ fun VideoNoteEditorSheet(
         }
     }
 
-    val isBold = richTextState.currentSpanStyle.fontWeight == FontWeight.Bold
-    val isItalic = richTextState.currentSpanStyle.fontStyle == FontStyle.Italic
-    val isUnderline = richTextState.currentSpanStyle.textDecoration?.contains(TextDecoration.Underline) == true
-    val isStrikethrough = richTextState.currentSpanStyle.textDecoration?.contains(TextDecoration.LineThrough) == true
-    val isHighlighted = richTextState.currentSpanStyle.background == VideoNoteHighlightColor
-    val isBulletList = richTextState.isUnorderedList
     val charCount = richTextState.annotatedString.text.length
     val isWideEditor = LocalWindowSizeClass.current.widthSizeClass != WindowWidthSizeClass.Compact
     // 窄屏专用：预览模式把编辑区换成只读实时预览（同一 RichTextState，零解析开销）。
@@ -346,71 +339,32 @@ fun VideoNoteEditorSheet(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(10.dp))
-            VideoNoteEditorToolbar(
-                isBold = isBold,
-                isItalic = isItalic,
-                isUnderline = isUnderline,
-                isStrikethrough = isStrikethrough,
-                isHighlighted = isHighlighted,
-                isBulletList = isBulletList,
+            RichNoteToolbar(
+                richTextState = richTextState,
                 previewMode = previewMode && !isWideEditor,
                 onPreviewToggle = { previewMode = !previewMode },
-                onBoldClick = { richTextState.toggleSpanStyle(SpanStyle(fontWeight = FontWeight.Bold)) },
-                onItalicClick = { richTextState.toggleSpanStyle(SpanStyle(fontStyle = FontStyle.Italic)) },
-                onUnderlineClick = {
-                    richTextState.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.Underline))
-                },
-                onStrikethroughClick = {
-                    richTextState.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.LineThrough))
-                },
-                onHighlightClick = {
-                    richTextState.toggleSpanStyle(SpanStyle(background = VideoNoteHighlightColor))
-                },
-                onBulletClick = { richTextState.toggleUnorderedList() },
+                showTimestampButton = true,
                 onTimestampClick = {
                     currentTimestampProvider()?.let { timestamp ->
                         pendingTimestamps += timestamp
                         richTextState.addTextAfterSelection("[${timestamp.label}]")
                     }
                 },
-                onUndoClick = { richTextState.history.undo() },
-                onRedoClick = { richTextState.history.redo() }
             )
             Spacer(modifier = Modifier.height(10.dp))
-            if (isWideEditor) {
-                // 平板/折叠屏展开态：左侧编辑区 + 右侧（时间戳 / 实时预览）面板。
-                Row(modifier = Modifier.weight(1f)) {
-                    VideoNoteEditorField(
-                        richTextState = richTextState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    VideoNoteSidePanel(
-                        richTextState = richTextState,
-                        document = noteState.editorDocument,
-                        pendingTimestamps = pendingTimestamps,
-                        charCount = charCount,
-                        onTimestampClick = onTimestampClick,
-                        modifier = Modifier
-                            .width(260.dp)
-                            .fillMaxHeight()
-                    )
-                }
-            } else if (previewMode) {
-                VideoNotePreviewPane(
+            RichNoteEditorBody(
+                richTextState = richTextState,
+                isWideEditor = isWideEditor,
+                previewMode = previewMode,
+            ) { sidePaneModifier ->
+                // 平板/折叠屏展开态：右侧（时间戳 / 实时预览）面板。
+                VideoNoteSidePanel(
                     richTextState = richTextState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                )
-            } else {
-                VideoNoteEditorField(
-                    richTextState = richTextState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                    document = noteState.editorDocument,
+                    pendingTimestamps = pendingTimestamps,
+                    charCount = charCount,
+                    onTimestampClick = onTimestampClick,
+                    modifier = sidePaneModifier,
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
