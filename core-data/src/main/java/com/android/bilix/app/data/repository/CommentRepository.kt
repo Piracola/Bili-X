@@ -1480,31 +1480,8 @@ object CommentRepository {
         type: Int,
         rpid: Long,
         like: Boolean
-    ): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            val csrf = com.android.bilix.app.core.store.TokenManager.csrfCache
-            if (csrf.isNullOrEmpty()) {
-                return@withContext Result.failure(Exception("请先登录"))
-            }
-            
-            val response = api.likeReply(
-                oid = oid,
-                type = type,
-                rpid = rpid,
-                action = if (like) 1 else 0,
-                csrf = csrf
-            )
-            
-            if (response.code == 0) {
-                Result.success(Unit)
-            } else {
-                Result.failure(Exception(response.message.ifEmpty { "操作失败" }))
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    ): Result<Unit> = reactToComment(like) { action, csrf ->
+        api.likeReply(oid, type, rpid, action, csrf)
     }
     
     /**
@@ -1518,21 +1495,22 @@ object CommentRepository {
         type: Int,
         rpid: Long,
         hate: Boolean
+    ): Result<Unit> = reactToComment(hate) { action, csrf ->
+        api.hateReply(oid, type, rpid, action, csrf)
+    }
+
+    private suspend fun reactToComment(
+        active: Boolean,
+        request: suspend (action: Int, csrf: String) -> SimpleApiResponse,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val csrf = com.android.bilix.app.core.store.TokenManager.csrfCache
             if (csrf.isNullOrEmpty()) {
                 return@withContext Result.failure(Exception("请先登录"))
             }
-            
-            val response = api.hateReply(
-                oid = oid,
-                type = type,
-                rpid = rpid,
-                action = if (hate) 1 else 0,
-                csrf = csrf
-            )
-            
+
+            val response = request(if (active) 1 else 0, csrf)
+
             if (response.code == 0) {
                 Result.success(Unit)
             } else {
