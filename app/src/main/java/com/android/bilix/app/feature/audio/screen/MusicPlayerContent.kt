@@ -2830,7 +2830,7 @@ private fun ImmersiveBottomQueueShelf(
                                     }
                                     if (!queue[index].isSubItem) {
                                         MusicQueueActionButton(
-                                            item = queue[index], queue = queue, currentIndex = currentIndex,
+                                            item = queue[index], index = index, queue = queue, currentIndex = currentIndex,
                                             onMove = onQueueMove, onPlayNext = onQueuePlayNext, onRemove = onQueueRemove,
                                             glassEnabled = glassEnabled, showMoveActions = true,
                                         )
@@ -2944,7 +2944,7 @@ private fun ImmersiveBottomQueueShelf(
                                 )
                             } else if (!item.isSubItem && onQueuePlayNext != null && onQueueRemove != null) {
                                 MusicQueueActionButton(
-                                    item = item, queue = queue, currentIndex = currentIndex,
+                                    item = item, index = index, queue = queue, currentIndex = currentIndex,
                                     onMove = onQueueMove, onPlayNext = onQueuePlayNext, onRemove = onQueueRemove,
                                     glassEnabled = glassEnabled,
                                 )
@@ -2994,10 +2994,15 @@ private fun ImmersiveBottomQueueShelf(
                                                         val target = layoutInfo.visibleItemsInfo.firstOrNull {
                                                             it.key != item.stableId && dragCenter.floatValue >= it.offset && dragCenter.floatValue <= it.offset + it.size
                                                         }
-                                                        val from = latestQueue.indexOfFirst { it.stableId == item.stableId }
-                                                        val to = latestQueue.indexOfFirst { it.stableId == target?.key }
-                                                        if (source?.index == from && from >= 0 && to >= 0 && from != to) {
+                                                        val from = source?.index ?: -1
+                                                        if (target != null && latestQueue.getOrNull(from)?.stableId == item.stableId) {
+                                                            val to = if (latestQueue.getOrNull(target.index)?.stableId == target.key) {
+                                                                target.index
+                                                            } else {
+                                                                latestQueue.indexOfFirst { it.stableId == target.key }
+                                                            }
                                                             latestMove?.let { move ->
+                                                                if (to < 0 || from == to) return@let
                                                                 move(from, to)
                                                                 reorderHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                             }
@@ -3039,6 +3044,7 @@ private fun ImmersiveBottomQueueShelf(
 @Composable
 private fun MusicQueueActionButton(
     item: MusicQueueItemUi,
+    index: Int,
     queue: List<MusicQueueItemUi>,
     currentIndex: Int,
     onMove: ((Int, Int) -> Unit)?,
@@ -3056,7 +3062,6 @@ private fun MusicQueueActionButton(
     val haptic = com.android.bilix.app.core.ui.rememberAppHapticFeedback(
         com.android.bilix.app.core.ui.AppHapticScene.ADJUSTMENT,
     )
-    val index = queue.indexOfFirst { it.stableId == item.stableId }
     val rightToLeft = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     // 菜单玻璃是菜单自身视觉，只随设备能力与同窗宿主，不跟随主题「玻璃」开关。
     val glassMenu = com.android.bilix.app.core.ui.components.appGlassMenuAvailable()
