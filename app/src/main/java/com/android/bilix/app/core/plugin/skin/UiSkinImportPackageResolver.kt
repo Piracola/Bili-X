@@ -78,6 +78,11 @@ object UiSkinImportPackageResolver {
         }
     }
 
+    private fun UiSkinAssets.hasPersonalBackground(): Boolean =
+        homeProfileBackground != null || homeProfileSquaredBackground != null ||
+            homeProfileVideoBackground != null || spaceBackgrounds.isNotEmpty() ||
+            spaceVideoVertical != null || spaceVideoHorizontal != null
+
     /** Creates a minimal package that retains only profile & space background assets. */
     fun restrictToPersonalBackground(packageBytes: ByteArray): Result<ByteArray> = runCatching {
         val preview = UiSkinPackageReader.preview(packageBytes).getOrThrow()
@@ -105,14 +110,7 @@ object UiSkinImportPackageResolver {
             bottomBarIcons = emptyMap(),
             emojiImages = emptyMap(),
         )
-        require(
-            profileAssets.homeProfileBackground != null ||
-                profileAssets.homeProfileSquaredBackground != null ||
-                profileAssets.homeProfileVideoBackground != null ||
-                profileAssets.spaceBackgrounds.isNotEmpty() ||
-                profileAssets.spaceVideoVertical != null ||
-                profileAssets.spaceVideoHorizontal != null
-        ) { "皮肤包不包含个人或空间背景图" }
+        require(profileAssets.hasPersonalBackground()) { "皮肤包不包含个人或空间背景图" }
         val declared = profileAssets.declaredPaths().toSet()
         val entries = scanZip(packageBytes, "皮肤包包含非法路径")
             .filterKeys { it in declared }
@@ -144,55 +142,58 @@ object UiSkinImportPackageResolver {
         }
     }
 
+    private val effectNames = listOf(
+        "loading.json", "loading.webp", "loading.png", "loading_frame.png",
+        "like_effect.json", "like_effect.webp", "like_effect.png",
+        "like_effect_preview.png", "like_effect_preview.jpg",
+        "progress_icon.json", "progress_icon.webp", "progress_icon.png",
+        "progress_drag_icon.json", "progress_drag_icon.webp", "progress_drag_icon.png",
+        "progress_static_icon.png", "progress_static_icon.webp",
+    )
+    private val effectStems = effectNames.associate { "assets/$it" to it.substringBefore('.') }
+
+    private fun UiSkinAssets.withEffects(paths: Set<String>): UiSkinAssets {
+        val selected = mutableMapOf<String, String>()
+        for (path in paths) {
+            val stem = effectStems[path] ?: continue
+            selected.putIfAbsent(stem, path)
+        }
+        return copy(
+            loadingAnimation = selected["loading"] ?: loadingAnimation,
+            loadingFrame = selected["loading_frame"] ?: loadingFrame,
+            likeEffectAnimation = selected["like_effect"] ?: likeEffectAnimation,
+            likeEffectPreview = selected["like_effect_preview"] ?: likeEffectPreview,
+            playerProgressIcon = selected["progress_icon"] ?: playerProgressIcon,
+            playerProgressDraggingIcon = selected["progress_drag_icon"] ?: playerProgressDraggingIcon,
+            playerProgressStaticIcon = selected["progress_static_icon"] ?: playerProgressStaticIcon,
+        )
+    }
+
+    private fun MutableSet<UiSkinSurface>.addEffectSurfaces(assets: UiSkinAssets) {
+        if (assets.loadingAnimation != null) add(UiSkinSurface.LOADING_INDICATOR)
+        if (assets.likeEffectAnimation != null || assets.likeEffectPreview != null) add(UiSkinSurface.LIKE_EFFECT)
+        if (assets.playerProgressIcon != null || assets.playerProgressDraggingIcon != null ||
+            assets.playerProgressStaticIcon != null
+        ) {
+            add(UiSkinSurface.PLAYER_PROGRESS)
+        }
+    }
+
     fun mergeSupplementalEffectAssets(
         packageBytes: ByteArray,
         supplementalAssets: Map<String, ByteArray>,
     ): Result<ByteArray> = runCatching {
         if (supplementalAssets.isEmpty()) return@runCatching packageBytes
         val preview = UiSkinPackageReader.preview(packageBytes).getOrThrow()
+        val mergedAssets = preview.manifest.assets.withEffects(supplementalAssets.keys)
+        val declared = mergedAssets.declaredPaths().toSet()
         val packageEntries = scanZip(packageBytes, "皮肤包包含非法路径")
-            .filterKeys { it != "skin-manifest.json" }
-            .toMutableMap()
-        packageEntries.putAll(supplementalAssets)
-        val oldAssets = preview.manifest.assets
-        val mergedAssets = oldAssets.copy(
-            loadingAnimation = supplementalAssets.keys.firstOrNull {
-                it == "assets/loading.json" || it == "assets/loading.webp" || it == "assets/loading.png"
-            } ?: oldAssets.loadingAnimation,
-            loadingFrame = supplementalAssets.keys.firstOrNull { it == "assets/loading_frame.png" }
-                ?: oldAssets.loadingFrame,
-            likeEffectAnimation = supplementalAssets.keys.firstOrNull {
-                it == "assets/like_effect.json" || it == "assets/like_effect.webp" ||
-                    it == "assets/like_effect.png"
-            } ?: oldAssets.likeEffectAnimation,
-            likeEffectPreview = supplementalAssets.keys.firstOrNull {
-                it == "assets/like_effect_preview.png" || it == "assets/like_effect_preview.jpg"
-            } ?: oldAssets.likeEffectPreview,
-            playerProgressIcon = supplementalAssets.keys.firstOrNull {
-                it == "assets/progress_icon.json" || it == "assets/progress_icon.webp" ||
-                    it == "assets/progress_icon.png"
-            } ?: oldAssets.playerProgressIcon,
-            playerProgressDraggingIcon = supplementalAssets.keys.firstOrNull {
-                it == "assets/progress_drag_icon.json" || it == "assets/progress_drag_icon.webp" ||
-                    it == "assets/progress_drag_icon.png"
-            } ?: oldAssets.playerProgressDraggingIcon,
-            playerProgressStaticIcon = supplementalAssets.keys.firstOrNull {
-                it == "assets/progress_static_icon.png" || it == "assets/progress_static_icon.webp"
-            } ?: oldAssets.playerProgressStaticIcon,
-        )
+            .filterTo(linkedMapOf()) { it.key in declared }
+        // 未识别的补充文件仍交给预览校验拒绝，只有已识别且落选的格式可省略。
+        supplementalAssets.filterTo(packageEntries) { it.key in declared || it.key !in effectStems }
         val mergedSurfaces = buildSet {
             addAll(preview.manifest.surfaces)
-            if (mergedAssets.loadingAnimation != null) add(UiSkinSurface.LOADING_INDICATOR)
-            if (mergedAssets.likeEffectAnimation != null || mergedAssets.likeEffectPreview != null) {
-                add(UiSkinSurface.LIKE_EFFECT)
-            }
-            if (
-                mergedAssets.playerProgressIcon != null ||
-                mergedAssets.playerProgressDraggingIcon != null ||
-                mergedAssets.playerProgressStaticIcon != null
-            ) {
-                add(UiSkinSurface.PLAYER_PROGRESS)
-            }
+            addEffectSurfaces(mergedAssets)
         }
         val mergedManifest = preview.manifest.copy(
             surfaces = mergedSurfaces,
@@ -425,7 +426,7 @@ object UiSkinImportPackageResolver {
             assetBytes[targetPath] = fetchRemotePackage(url, remotePackageFetcher)
         }
 
-        val assets = when (partId) {
+        when (partId) {
             3 -> {
                 val animationUrl = properties.stringOrNull("image_ani")
                 when {
@@ -441,34 +442,18 @@ object UiSkinImportPackageResolver {
                     val extension = if (previewUrl.substringBefore('?').endsWith(".png", true)) "png" else "jpg"
                     fetchProperty("image_preview", "assets/like_effect_preview.$extension")
                 }
-                UiSkinAssets(
-                    likeEffectAnimation = assetBytes.keys.firstOrNull {
-                        it.substringAfterLast('/').startsWith("like_effect.")
-                    },
-                    likeEffectPreview = assetBytes.keys.firstOrNull {
-                        it.substringAfterLast('/').startsWith("like_effect_preview.")
-                    },
-                )
             }
             10 -> {
                 fetchProperty("loading_url", "assets/loading.webp")
                 fetchProperty("loading_frame_url", "assets/loading_frame.png")
-                UiSkinAssets(
-                    loadingAnimation = "assets/loading.webp".takeIf(assetBytes::containsKey),
-                    loadingFrame = "assets/loading_frame.png".takeIf(assetBytes::containsKey),
-                )
             }
             else -> {
                 fetchProperty("icon", "assets/progress_icon.json")
                 fetchProperty("drag_icon", "assets/progress_drag_icon.json")
                 fetchProperty("static_icon_image", "assets/progress_static_icon.png")
-                UiSkinAssets(
-                    playerProgressIcon = "assets/progress_icon.json".takeIf(assetBytes::containsKey),
-                    playerProgressDraggingIcon = "assets/progress_drag_icon.json".takeIf(assetBytes::containsKey),
-                    playerProgressStaticIcon = "assets/progress_static_icon.png".takeIf(assetBytes::containsKey),
-                )
             }
         }
+        val assets = UiSkinAssets().withEffects(assetBytes.keys)
         if (assets.declaredPaths().isEmpty()) {
             throw IllegalArgumentException("该装扮效果没有当前版本可渲染的资源")
         }
@@ -696,7 +681,14 @@ object UiSkinImportPackageResolver {
     ): Map<String, ByteArray> {
         val supplemental = linkedMapOf<String, ByteArray>()
 
-        val packageNames = packageEntries.keys.mapTo(hashSetOf()) { it.substringAfterLast('/') }
+        val packageNames = hashSetOf<String>()
+        val emojiNames = hashSetOf<String>()
+        val spaceNames = hashSetOf<String>()
+        for (path in packageEntries.keys) {
+            val name = path.substringAfterLast('/')
+            if (path.startsWith("emoji_package/")) emojiNames.add(name) else packageNames.add(name)
+            if (path.startsWith("space_bg/")) spaceNames.add(name)
+        }
         val fallback = mutableMapOf<String, Map.Entry<String, ByteArray>>()
         var coverFound = false
         for (entry in outerEntries) {
@@ -735,7 +727,7 @@ object UiSkinImportPackageResolver {
                 }
                 path.startsWith("space_bg/") -> {
                     val (stem, ext) = outerSpaceName.matchEntire(name)?.destructured ?: return@forEach
-                    if ("$stem.$ext" !in packageNames) supplemental["space_bg/$stem.$ext"] = bytes
+                    if ("$stem.$ext" !in spaceNames) supplemental["space_bg/$stem.$ext"] = bytes
                 }
                 path.startsWith("card/") && cardName.matches(name) -> {
                     val card = if (name.substringBeforeLast('.').endsWith("粉丝")) "fan_share_card" else "fan_card"
@@ -752,7 +744,7 @@ object UiSkinImportPackageResolver {
                     } else {
                         stem != suitName && stem != "弥咔Mika"
                     }
-                    if (isActualEmoji && name !in packageNames) {
+                    if (isActualEmoji && name !in emojiNames) {
                         supplemental["emoji_package/$name"] = bytes
                     }
                 }
@@ -767,7 +759,9 @@ object UiSkinImportPackageResolver {
     private fun buildAssetBytes(packageEntries: Map<String, ByteArray>): Map<String, ByteArray> {
         // 相同文件名取压缩包内首项，各槽位的格式优先级和写入顺序分别保留。
         val byName = HashMap<String, ByteArray>()
-        packageEntries.forEach { (path, bytes) -> byName.putIfAbsent(path.substringAfterLast('/'), bytes) }
+        packageEntries.forEach { (path, bytes) ->
+            if (!path.startsWith("emoji_package/")) byName.putIfAbsent(path.substringAfterLast('/'), bytes)
+        }
         val assetBytes = linkedMapOf<String, ByteArray>()
         fun takeFirst(vararg names: String) {
             val name = names.firstOrNull(byName::containsKey) ?: return
@@ -804,14 +798,7 @@ object UiSkinImportPackageResolver {
             }
         }
         takeFirst("head_myself_mp4_bg.mp4")
-        listOf(
-            "loading.json", "loading.webp", "loading.png", "loading_frame.png",
-            "like_effect.json", "like_effect.webp", "like_effect.png",
-            "like_effect_preview.png", "like_effect_preview.jpg",
-            "progress_icon.json", "progress_icon.webp", "progress_icon.png",
-            "progress_drag_icon.json", "progress_drag_icon.webp", "progress_drag_icon.png",
-            "progress_static_icon.png", "progress_static_icon.webp"
-        ).forEach { takeFirst(it) }
+        effectNames.forEach { takeFirst(it) }
         takeFirst("tail_icon_pub_btn_bg.png", "tail_icon_pub_btn_bg.jpg")
         takeFirst("tail_icon_selected_pub_btn_bg.png", "tail_icon_selected_pub_btn_bg.jpg")
         takeFirst("tail_icon_channel.png", "tail_icon_channel.jpg")
@@ -824,76 +811,68 @@ object UiSkinImportPackageResolver {
         theme: BilibiliSkinTheme,
         assetPaths: Set<String>
     ): UiSkinManifest {
-        val iconPaths = iconMapping.mapNotNull { (packageStem, hostKey) ->
-            val path = assetPaths.firstOrNull {
-                it.endsWith("$packageStem.png") || it.endsWith("$packageStem.jpg")
-            }
-            path?.let { hostKey to it }
-        }.toMap()
+        fun image(stem: String): String? = when {
+            "assets/$stem.png" in assetPaths -> "assets/$stem.png"
+            "assets/$stem.jpg" in assetPaths -> "assets/$stem.jpg"
+            "assets/$stem.webp" in assetPaths -> "assets/$stem.webp"
+            else -> null
+        }
+        val assets = UiSkinAssets(
+            coverImage = image("cover_image"),
+            bottomBarTrim = image("tail_bg"),
+            drawerBottomTrim = image("side_bg_bottom"),
+            topAtmosphere = image("head_bg"),
+            homeTopTabBackground = image("head_tab_bg"),
+            homeSideBackground = image("side_bg"),
+            homeProfileBackground = image("head_myself_bg"),
+            homeProfileSquaredBackground = image("head_myself_squared_bg"),
+            homeProfileVideoBackground = "assets/head_myself_mp4_bg.mp4".takeIf(assetPaths::contains),
+            dynamicPublishIcon = image("tail_icon_pub_btn_bg"),
+            dynamicPublishSelectedIcon = image("tail_icon_selected_pub_btn_bg"),
+            fanCardImage = image("fan_card"),
+            fanShareCardImage = image("fan_share_card"),
+            commentCardBgImage = image("comment_card_bg"),
+            spaceVideoVertical = "assets/space_video_vertical.mp4".takeIf(assetPaths::contains),
+            spaceVideoHorizontal = "assets/space_video_horizontal.mp4".takeIf(assetPaths::contains),
+            bottomBarIcons = iconMapping.mapNotNull { (stem, hostKey) ->
+                image(stem)?.let { hostKey to it }
+            }.toMap(),
+            spaceBackgrounds = buildSpaceBackgrounds(assetPaths),
+            emojiImages = assetPaths.mapNotNull { path ->
+                if (!path.startsWith("assets/emojis/")) return@mapNotNull null
+                path.substringAfterLast('/').substringBeforeLast('.') to path
+            }.toMap(),
+        ).withEffects(assetPaths)
         val surfaces = buildSet {
             if (
-                assetPaths.any { it.contains("tail_bg") } ||
-                iconPaths.isNotEmpty() ||
+                assets.bottomBarTrim != null || assets.bottomBarIcons.isNotEmpty() ||
                 theme.tailIconMode.equals("color", ignoreCase = true) ||
-                theme.tailIconColor != null ||
-                theme.tailIconSelectedColor != null ||
-                theme.tailColor != null ||
-                theme.tailSelectedColor != null
+                theme.tailIconColor != null || theme.tailIconSelectedColor != null ||
+                theme.tailColor != null || theme.tailSelectedColor != null
             ) {
                 add(UiSkinSurface.HOME_BOTTOM_BAR)
             }
-            if (
-                assetPaths.any { it.contains("head_bg") || it.contains("head_tab_bg") } ||
-                theme.color != null ||
-                theme.colorSecondPage != null
+            if (assets.topAtmosphere != null || assets.homeTopTabBackground != null ||
+                theme.color != null || theme.colorSecondPage != null
             ) {
                 add(UiSkinSurface.HOME_TOP_CHROME)
             }
-            if (
-                assetPaths.any { it.contains("side_bg.") || it.contains("side_bg_bottom") } ||
+            if (assets.homeSideBackground != null || assets.drawerBottomTrim != null ||
                 theme.sideBackgroundColor != null
             ) {
                 add(UiSkinSurface.HOME_DRAWER)
             }
-            if (
-                assetPaths.any {
-                    it.contains("head_myself_") ||
-                        it.startsWith("assets/space_bg/") ||
-                        it.contains("space_video_")
-                }
-            ) {
-                add(UiSkinSurface.PROFILE)
-            }
-            if (
-                assetPaths.any { it.contains("tail_icon_pub_btn_bg") } ||
-                theme.publishPlusColor != null ||
-                theme.publishShadeTopColor != null ||
+            if (assets.hasPersonalBackground()) add(UiSkinSurface.PROFILE)
+            if (assets.dynamicPublishIcon != null || assets.dynamicPublishSelectedIcon != null ||
+                theme.publishPlusColor != null || theme.publishShadeTopColor != null ||
                 theme.publishShadeBottomColor != null
             ) {
                 add(UiSkinSurface.DYNAMIC_PUBLISH)
             }
-            if (
-                assetPaths.any {
-                    it.contains("comment_card_bg") ||
-                        it.contains("fan_card") ||
-                        it.contains("fan_share_card")
-                }
-            ) {
+            if (assets.commentCardBgImage != null || assets.fanCardImage != null || assets.fanShareCardImage != null) {
                 add(UiSkinSurface.COMMENT_CARD)
             }
-            if (
-                assetPaths.any {
-                    it.endsWith("loading.json") || it.endsWith("loading.webp") || it.endsWith("loading.png")
-                }
-            ) {
-                add(UiSkinSurface.LOADING_INDICATOR)
-            }
-            if (assetPaths.any { it.substringAfterLast('/').startsWith("like_effect") }) {
-                add(UiSkinSurface.LIKE_EFFECT)
-            }
-            if (assetPaths.any { it.substringAfterLast('/').startsWith("progress_") }) {
-                add(UiSkinSurface.PLAYER_PROGRESS)
-            }
+            addEffectSurfaces(assets)
         }
         return UiSkinManifest(
             formatVersion = 1,
@@ -903,81 +882,7 @@ object UiSkinImportPackageResolver {
             apiVersion = 1,
             author = "BiliPai local converter",
             surfaces = surfaces,
-            assets = UiSkinAssets(
-                coverImage = assetPaths.firstOrNull {
-                    it.endsWith("cover_image.png") || it.endsWith("cover_image.jpg") || it.endsWith("cover_image.webp")
-                },
-                bottomBarTrim = assetPaths.firstOrNull {
-                    it.endsWith("tail_bg.png") || it.endsWith("tail_bg.jpg")
-                },
-                drawerBottomTrim = assetPaths.firstOrNull {
-                    it.endsWith("side_bg_bottom.png") || it.endsWith("side_bg_bottom.jpg")
-                },
-                topAtmosphere = assetPaths.firstOrNull {
-                    it.endsWith("head_bg.jpg") || it.endsWith("head_bg.png")
-                },
-                homeTopTabBackground = assetPaths.firstOrNull {
-                    it.endsWith("head_tab_bg.jpg") || it.endsWith("head_tab_bg.png")
-                },
-                homeSideBackground = assetPaths.firstOrNull {
-                    it.endsWith("side_bg.jpg") || it.endsWith("side_bg.png")
-                },
-                homeProfileBackground = assetPaths.firstOrNull {
-                    it.endsWith("head_myself_bg.jpg") || it.endsWith("head_myself_bg.png")
-                },
-                homeProfileSquaredBackground = assetPaths.firstOrNull {
-                    it.endsWith("head_myself_squared_bg.jpg") || it.endsWith("head_myself_squared_bg.png")
-                },
-                homeProfileVideoBackground = assetPaths.firstOrNull {
-                    it.endsWith("head_myself_mp4_bg.mp4")
-                },
-                dynamicPublishIcon = assetPaths.firstOrNull {
-                    it.endsWith("tail_icon_pub_btn_bg.png") || it.endsWith("tail_icon_pub_btn_bg.jpg")
-                },
-                dynamicPublishSelectedIcon = assetPaths.firstOrNull {
-                    it.endsWith("tail_icon_selected_pub_btn_bg.png") ||
-                        it.endsWith("tail_icon_selected_pub_btn_bg.jpg")
-                },
-                fanCardImage = assetPaths.firstOrNull {
-                    it.endsWith("fan_card.png") || it.endsWith("fan_card.jpg") || it.endsWith("fan_card.webp")
-                },
-                fanShareCardImage = assetPaths.firstOrNull {
-                    it.endsWith("fan_share_card.png") || it.endsWith("fan_share_card.jpg") || it.endsWith("fan_share_card.webp")
-                },
-                commentCardBgImage = assetPaths.firstOrNull {
-                    it.endsWith("comment_card_bg.png") || it.endsWith("comment_card_bg.jpg") || it.endsWith("comment_card_bg.webp")
-                },
-                spaceVideoVertical = assetPaths.firstOrNull { it.endsWith("space_video_vertical.mp4") },
-                spaceVideoHorizontal = assetPaths.firstOrNull { it.endsWith("space_video_horizontal.mp4") },
-                loadingAnimation = assetPaths.firstOrNull {
-                    it.endsWith("loading.json") || it.endsWith("loading.webp") || it.endsWith("loading.png")
-                },
-                loadingFrame = assetPaths.firstOrNull { it.endsWith("loading_frame.png") },
-                likeEffectAnimation = assetPaths.firstOrNull {
-                    it.endsWith("like_effect.json") || it.endsWith("like_effect.webp") ||
-                        it.endsWith("like_effect.png")
-                },
-                likeEffectPreview = assetPaths.firstOrNull {
-                    it.endsWith("like_effect_preview.png") || it.endsWith("like_effect_preview.jpg")
-                },
-                playerProgressIcon = assetPaths.firstOrNull {
-                    it.endsWith("progress_icon.json") || it.endsWith("progress_icon.webp") ||
-                        it.endsWith("progress_icon.png")
-                },
-                playerProgressDraggingIcon = assetPaths.firstOrNull {
-                    it.endsWith("progress_drag_icon.json") || it.endsWith("progress_drag_icon.webp") ||
-                        it.endsWith("progress_drag_icon.png")
-                },
-                playerProgressStaticIcon = assetPaths.firstOrNull {
-                    it.endsWith("progress_static_icon.png") || it.endsWith("progress_static_icon.webp")
-                },
-                bottomBarIcons = iconPaths,
-                spaceBackgrounds = buildSpaceBackgrounds(assetPaths),
-                emojiImages = assetPaths.mapNotNull { path ->
-                    if (!path.startsWith("assets/emojis/")) return@mapNotNull null
-                    path.substringAfterLast('/').substringBeforeLast('.').let { name -> name to path }
-                }.toMap(),
-            ),
+            assets = assets,
             colors = UiSkinColorTokens(
                 coverTint = theme.imageCoverColor.validColorOrNull(),
                 // 注意：B 站装扮 JSON 中 tail_color / color 是前景文字色，color_second_page / image_cover_color 才是底板背景色！

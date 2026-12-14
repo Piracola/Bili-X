@@ -489,6 +489,43 @@ class UiSkinPackageReaderTest {
     }
 
     @Test
+    fun replacingAnEffectRemovesItsOldFileAndRejectsUnrelatedPayloads() {
+        val manifest = sampleManifest(assets = UiSkinAssets(loadingAnimation = "assets/custom.png"))
+        val base = skinPackage(
+            "skin-manifest.json" to Json.encodeToString(manifest).toByteArray(),
+            "assets/custom.png" to pngBytes(),
+        )
+        val replacement = linkedMapOf(
+            "assets/loading.png" to pngBytes(),
+            "assets/loading.webp" to webpBytes(),
+        )
+        val merged = UiSkinImportPackageResolver.mergeSupplementalEffectAssets(base, replacement).getOrThrow()
+        val preview = UiSkinPackageReader.preview(merged).getOrThrow()
+        assertEquals("assets/loading.png", preview.manifest.assets.loadingAnimation)
+        assertEquals("assets/loading.png", preview.assetEntries.single().path)
+        assertTrue(UiSkinSurface.LOADING_INDICATOR in preview.manifest.surfaces)
+
+        val unknown = replacement + ("assets/unused.png" to pngBytes())
+        val error = UiSkinImportPackageResolver.mergeSupplementalEffectAssets(base, unknown).exceptionOrNull()
+        assertEquals("皮肤包包含未声明资源: assets/unused.png", error?.message)
+    }
+
+    @Test
+    fun emojiNamesCannotClaimTheAnimationOrBottomBarIcon() {
+        val bytes = skinPackage(
+            "tail_bg.png" to pngBytes(),
+            "emoji_package/loading.png" to pngBytes(),
+            "emoji_package/tail_icon_main.png" to pngBytes(),
+        )
+        val imported = UiSkinImportPackageResolver.resolve(bytes).getOrThrow()
+        val manifest = UiSkinPackageReader.preview(imported.packageBytes).getOrThrow().manifest
+        assertEquals(setOf("loading", "tail_icon_main"), manifest.assets.emojiImages.keys)
+        assertTrue(manifest.assets.bottomBarIcons.isEmpty())
+        assertEquals(null, manifest.assets.loadingAnimation)
+        assertTrue(UiSkinSurface.LOADING_INDICATOR !in manifest.surfaces)
+    }
+
+    @Test
     fun bilibiliSkinThemeArchive_supportsRawGarbResponseJson() {
         val bytes = bilibiliThemeArchive(
             "萧逸/个性装扮.json" to rawGarbThemeJson().toByteArray(),
