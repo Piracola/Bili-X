@@ -640,17 +640,30 @@ private fun ListenVideoPage(
         )
 
         else -> when (section) {
-            ListenVideoSection.PLAYLISTS -> ListenVideoPlaylistPage(
-                playlists = filteredPlaylists,
+            ListenVideoSection.PLAYLISTS -> ListenVideoEntityPage(
+                entities = filteredPlaylists,
                 filterQuery = filterQuery,
+                filteredEmptyTitle = "没有找到与“${filterQuery.trim()}”匹配的播放列表",
+                emptyTitle = "还没有可播放的收藏夹",
                 onClearFilter = onClearFilter,
                 layout = layout,
-                onSelected = onPlaylistSelected,
-                onQuickPlay = onPlaylistQuickPlay,
-                modifier = modifier
-            )
+                key = ListenVideoPlaylist::mediaId,
+                contentType = "playlist_card",
+                modifier = modifier,
+            ) { playlist, alignTitleLines ->
+                MusicEntityCard(
+                    title = playlist.title,
+                    subtitle = "${playlist.trackCount} 首 · 播放列表",
+                    coverUrl = playlist.coverUrl,
+                    fallbackIcon = Icons.Filled.LibraryMusic,
+                    onClick = { onPlaylistSelected(playlist) },
+                    onQuickPlay = { onPlaylistQuickPlay(playlist) },
+                    alignTitleLines = alignTitleLines,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-            ListenVideoSection.ALBUMS -> ListenVideoIndexedEntityPage(
+            ListenVideoSection.ALBUMS -> ListenVideoEntityPage(
                 entities = filteredAlbums,
                 filterQuery = filterQuery,
                 filteredEmptyTitle = "没有找到与“${filterQuery.trim()}”匹配的专辑",
@@ -675,7 +688,7 @@ private fun ListenVideoPage(
                 )
             }
 
-            ListenVideoSection.ARTISTS -> ListenVideoIndexedEntityPage(
+            ListenVideoSection.ARTISTS -> ListenVideoEntityPage(
                 entities = filteredArtists,
                 filterQuery = filterQuery,
                 filteredEmptyTitle = "没有找到与“${filterQuery.trim()}”匹配的 UP 主或曲目",
@@ -705,28 +718,14 @@ private fun ListenVideoPage(
 }
 
 @Composable
-private fun ListenVideoPlaylistPage(
-    playlists: List<ListenVideoPlaylist>,
-    filterQuery: String,
-    onClearFilter: () -> Unit,
+private fun <T : Any> ListenVideoEntityList(
+    entities: List<T>,
     layout: ListenVideoLayout,
-    onSelected: (ListenVideoPlaylist) -> Unit,
-    onQuickPlay: (ListenVideoPlaylist) -> Unit,
-    modifier: Modifier = Modifier
+    key: (T) -> Any,
+    contentType: String,
+    modifier: Modifier = Modifier,
+    card: @Composable (entity: T, alignTitleLines: Boolean) -> Unit
 ) {
-    if (playlists.isEmpty()) {
-        if (filterQuery.isNotBlank()) {
-            ListenVideoMessage(
-                title = "没有找到与“${filterQuery.trim()}”匹配的播放列表",
-                actionLabel = "清空筛选",
-                onAction = onClearFilter,
-                modifier = modifier
-            )
-        } else {
-            ListenVideoMessage("还没有可播放的收藏夹", modifier = modifier)
-        }
-        return
-    }
     if (layout == ListenVideoLayout.WIDE_GRID) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(220.dp),
@@ -735,18 +734,7 @@ private fun ListenVideoPlaylistPage(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            items(playlists, key = ListenVideoPlaylist::mediaId, contentType = { "playlist_card" }) { playlist ->
-                MusicEntityCard(
-                    title = playlist.title,
-                    subtitle = "${playlist.trackCount} 首 · 播放列表",
-                    coverUrl = playlist.coverUrl,
-                    fallbackIcon = Icons.Filled.LibraryMusic,
-                    onClick = { onSelected(playlist) },
-                    onQuickPlay = { onQuickPlay(playlist) },
-                    alignTitleLines = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            items(entities, key = key, contentType = { contentType }) { entity -> card(entity, true) }
         }
     } else {
         LazyColumn(
@@ -754,38 +742,28 @@ private fun ListenVideoPlaylistPage(
             contentPadding = libraryContentPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(playlists, key = ListenVideoPlaylist::mediaId, contentType = { "playlist_card" }) { playlist ->
-                MusicEntityCard(
-                    title = playlist.title,
-                    subtitle = "${playlist.trackCount} 首 · 播放列表",
-                    coverUrl = playlist.coverUrl,
-                    fallbackIcon = Icons.Filled.LibraryMusic,
-                    onClick = { onSelected(playlist) },
-                    onQuickPlay = { onQuickPlay(playlist) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            items(entities, key = key, contentType = { contentType }) { entity -> card(entity, false) }
         }
     }
 }
 
 @Composable
-private fun <T : Any> ListenVideoIndexedEntityPage(
+private fun <T : Any> ListenVideoEntityPage(
     entities: List<T>,
     filterQuery: String,
     filteredEmptyTitle: String,
     emptyTitle: String,
     onClearFilter: () -> Unit,
     layout: ListenVideoLayout,
-    state: ListenVideoUiState,
-    onRetryIndex: () -> Unit,
+    state: ListenVideoUiState? = null,
+    onRetryIndex: () -> Unit = {},
     key: (T) -> Any,
     contentType: String,
     modifier: Modifier = Modifier,
     card: @Composable (entity: T, alignTitleLines: Boolean) -> Unit
 ) {
-    val failedFolderCount = state.failedFolderIds.size
-    if (entities.isEmpty() && !state.isIndexing) {
+    val failedFolderCount = state?.failedFolderIds?.size ?: 0
+    if (entities.isEmpty() && state?.isIndexing != true) {
         if (filterQuery.isNotBlank()) {
             ListenVideoMessage(
                 title = filteredEmptyTitle,
@@ -795,12 +773,16 @@ private fun <T : Any> ListenVideoIndexedEntityPage(
             )
         } else {
             ListenVideoMessage(
-                title = if (failedFolderCount > 0) (state.error ?: "部分收藏夹索引失败") else emptyTitle,
+                title = if (failedFolderCount > 0) (state?.error ?: "部分收藏夹索引失败") else emptyTitle,
                 actionLabel = if (failedFolderCount > 0) "重试" else null,
                 onAction = onRetryIndex,
                 modifier = modifier
             )
         }
+        return
+    }
+    if (state == null) {
+        ListenVideoEntityList(entities, layout, key, contentType, modifier, card)
         return
     }
     Column(modifier = modifier) {
@@ -811,29 +793,14 @@ private fun <T : Any> ListenVideoIndexedEntityPage(
                 onRetry = onRetryIndex
             )
         }
-        if (layout == ListenVideoLayout.WIDE_GRID) {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(220.dp),
-                modifier = Modifier.weight(1f),
-                contentPadding = libraryContentPadding(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                items(entities, key = key, contentType = { contentType }) { entity ->
-                    card(entity, true)
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = libraryContentPadding(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(entities, key = key, contentType = { contentType }) { entity ->
-                    card(entity, false)
-                }
-            }
-        }
+        ListenVideoEntityList(
+            entities = entities,
+            layout = layout,
+            key = key,
+            contentType = contentType,
+            modifier = Modifier.weight(1f),
+            card = card
+        )
     }
 }
 
