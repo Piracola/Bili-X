@@ -5299,13 +5299,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // 未单独设置的播放模式沿用另一模式的不透明度。
-    fun getDanmakuOpacity(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences -> readDanmakuOpacity(preferences, scope) }
-
     suspend fun setDanmakuOpacity(
         context: Context,
         value: Float,
@@ -5343,20 +5336,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // 弹幕速度 (0.5 ~ 3.0, 默认 1.0 适中)
-    fun getDanmakuSpeed(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuSpeed(scope),
-                legacyKey = KEY_DANMAKU_SPEED,
-                defaultValue = DEFAULT_DANMAKU_SPEED
-            )
-        }
-
     suspend fun setDanmakuSpeed(
         context: Context,
         value: Float,
@@ -5386,21 +5365,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuFontWeight(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Int> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuFontWeight(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuFontWeight(scope),
-                    legacyKey = KEY_DANMAKU_FONT_WEIGHT,
-                    defaultValue = DEFAULT_DANMAKU_FONT_WEIGHT
-                )
-            )
-        }
-
     suspend fun setDanmakuFontWeight(
         context: Context,
         value: Int,
@@ -5410,21 +5374,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[keyDanmakuFontWeight(scope)] = normalizeDanmakuFontWeight(value)
         }
     }
-
-    fun getDanmakuStrokeWidth(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuStrokeWidth(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuStrokeWidth(scope),
-                    legacyKey = KEY_DANMAKU_STROKE_WIDTH,
-                    defaultValue = DEFAULT_DANMAKU_STROKE_WIDTH
-                )
-            )
-        }
 
     suspend fun setDanmakuStrokeWidth(
         context: Context,
@@ -5436,21 +5385,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuTextColor(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Int> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuTextColor(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuTextColor(scope),
-                    legacyKey = KEY_DANMAKU_TEXT_COLOR,
-                    defaultValue = 0
-                )
-            )
-        }
-
     suspend fun setDanmakuTextColor(
         context: Context,
         value: Int,
@@ -5461,22 +5395,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuLineHeight(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuLineHeight(
-                readSharedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuLineHeight(scope),
-                    legacyPortraitKey = keyDanmakuLegacyPortraitLineHeight(),
-                    legacyKey = KEY_DANMAKU_LINE_HEIGHT,
-                    defaultValue = DEFAULT_DANMAKU_LINE_HEIGHT
-                )
-            )
-        }
-
     suspend fun setDanmakuLineHeight(
         context: Context,
         value: Float,
@@ -5486,21 +5404,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[keyDanmakuLineHeight(scope)] = normalizeDanmakuLineHeight(value)
         }
     }
-
-    fun getDanmakuScrollDurationSeconds(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuScrollDurationSeconds(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuScrollDurationSeconds(scope),
-                    legacyKey = KEY_DANMAKU_SCROLL_DURATION_SECONDS,
-                    defaultValue = DEFAULT_DANMAKU_SCROLL_DURATION_SECONDS
-                )
-            )
-        }
 
     suspend fun setDanmakuScrollDurationSeconds(
         context: Context,
@@ -5513,21 +5416,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuStaticDurationSeconds(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Float> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuStaticDurationSeconds(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuStaticDurationSeconds(scope),
-                    legacyKey = KEY_DANMAKU_STATIC_DURATION_SECONDS,
-                    defaultValue = DEFAULT_DANMAKU_STATIC_DURATION_SECONDS
-                )
-            )
-        }
-
     suspend fun setDanmakuStaticDurationSeconds(
         context: Context,
         value: Float,
@@ -5539,19 +5427,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuScrollFixedVelocity(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuScrollFixedVelocity(scope),
-                legacyKey = KEY_DANMAKU_SCROLL_FIXED_VELOCITY,
-                defaultValue = false
-            )
-        }
-
     suspend fun setDanmakuScrollFixedVelocity(
         context: Context,
         value: Boolean,
@@ -5561,19 +5436,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[keyDanmakuScrollFixedVelocity(scope)] = value
         }
     }
-
-    fun getDanmakuStaticToScroll(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuStaticToScroll(scope),
-                legacyKey = KEY_DANMAKU_STATIC_TO_SCROLL,
-                defaultValue = false
-            )
-        }
 
     suspend fun setDanmakuStaticToScroll(
         context: Context,
@@ -5585,19 +5447,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuMassiveMode(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuMassiveMode(scope),
-                legacyKey = KEY_DANMAKU_MASSIVE_MODE,
-                defaultValue = false
-            )
-        }
-
     suspend fun setDanmakuMassiveMode(
         context: Context,
         value: Boolean,
@@ -5607,20 +5456,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[keyDanmakuMassiveMode(scope)] = value
         }
     }
-
-    // 弹幕类型过滤 (true=显示/不屏蔽)
-    fun getDanmakuAllowScroll(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuAllowScroll(scope),
-                legacyKey = KEY_DANMAKU_ALLOW_SCROLL,
-                defaultValue = true
-            )
-        }
 
     suspend fun setDanmakuAllowScroll(
         context: Context,
@@ -5632,30 +5467,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // 弹幕智能云屏蔽等级 (0=关闭, 1~10)
-    fun getDanmakuWeightFilterLevel(context: Context): Flow<Int> =
-        context.settingsDataStore.data.map { preferences ->
-            (preferences[KEY_DANMAKU_WEIGHT_FILTER_LEVEL] ?: 0).coerceIn(0, 11)
-        }
-
     suspend fun setDanmakuWeightFilterLevel(context: Context, value: Int) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_DANMAKU_WEIGHT_FILTER_LEVEL] = value.coerceIn(0, 11)
         }
     }
-
-    fun getDanmakuAllowTop(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuAllowTop(scope),
-                legacyKey = KEY_DANMAKU_ALLOW_TOP,
-                defaultValue = true
-            )
-        }
 
     suspend fun setDanmakuAllowTop(
         context: Context,
@@ -5667,19 +5483,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuAllowBottom(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuAllowBottom(scope),
-                legacyKey = KEY_DANMAKU_ALLOW_BOTTOM,
-                defaultValue = true
-            )
-        }
-
     suspend fun setDanmakuAllowBottom(
         context: Context,
         value: Boolean,
@@ -5690,19 +5493,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getDanmakuAllowColorful(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuAllowColorful(scope),
-                legacyKey = KEY_DANMAKU_ALLOW_COLORFUL,
-                defaultValue = true
-            )
-        }
-
     suspend fun setDanmakuAllowColorful(
         context: Context,
         value: Boolean,
@@ -5712,19 +5502,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[keyDanmakuAllowColorful(scope)] = value
         }
     }
-
-    fun getDanmakuAllowSpecial(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuAllowSpecial(scope),
-                legacyKey = KEY_DANMAKU_ALLOW_SPECIAL,
-                defaultValue = true
-            )
-        }
 
     suspend fun setDanmakuAllowSpecial(
         context: Context,
@@ -5753,9 +5530,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_DANMAKU_BLOCK_ATTENTION_COMMANDS] = value
         }
     }
-
-    fun getDanmakuSmartOcclusion(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data.map(::readDanmakuSmartOcclusion).distinctUntilChanged()
 
     suspend fun setDanmakuSmartOcclusion(
         context: Context,
@@ -5798,21 +5572,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 scopeKey = keyDanmakuBlockRules(scope),
                 legacyKey = KEY_DANMAKU_BLOCK_RULES,
                 defaultValue = ""
-            )
-        }
-
-    fun getDanmakuBlockRules(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<List<String>> = context.settingsDataStore.data
-        .map { preferences ->
-            parseDanmakuBlockRules(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuBlockRules(scope),
-                    legacyKey = KEY_DANMAKU_BLOCK_RULES,
-                    defaultValue = ""
-                )
             )
         }
 
@@ -5860,20 +5619,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // 弹幕合并重复 (默认开启)
-    fun getDanmakuMergeDuplicates(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuMergeDuplicates(scope),
-                legacyKey = KEY_DANMAKU_MERGE_DUPLICATES,
-                defaultValue = true
-            )
-        }
-        
     suspend fun setDanmakuMergeDuplicates(
         context: Context,
         value: Boolean,
@@ -5883,21 +5628,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[keyDanmakuMergeDuplicates(scope)] = value
         }
     }
-
-    fun getDanmakuDuplicateMergeWindowMs(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Int> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuDuplicateMergeWindowMs(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuDuplicateMergeWindowMs(scope),
-                    legacyKey = KEY_DANMAKU_DUPLICATE_MERGE_WINDOW_MS,
-                    defaultValue = DEFAULT_DANMAKU_DUPLICATE_MERGE_WINDOW_MS
-                )
-            )
-        }
 
     suspend fun setDanmakuDuplicateMergeWindowMs(
         context: Context,
@@ -5909,21 +5639,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 normalizeDanmakuDuplicateMergeWindowMs(value)
         }
     }
-
-    fun getDanmakuDuplicateMergeCountThreshold(
-        context: Context,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
-    ): Flow<Int> = context.settingsDataStore.data
-        .map { preferences ->
-            normalizeDanmakuDuplicateMergeCountThreshold(
-                readScopedDanmakuPreference(
-                    preferences = preferences,
-                    scopeKey = keyDanmakuDuplicateMergeCountThreshold(scope),
-                    legacyKey = KEY_DANMAKU_DUPLICATE_MERGE_COUNT_THRESHOLD,
-                    defaultValue = DEFAULT_DANMAKU_DUPLICATE_MERGE_COUNT_THRESHOLD
-                )
-            )
-        }
 
     suspend fun setDanmakuDuplicateMergeCountThreshold(
         context: Context,
