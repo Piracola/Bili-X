@@ -352,9 +352,9 @@ fun OfficialWallpaperSheet(
                                             tabletBias = tBias,
                                             mobileScale = mScale,
                                             tabletScale = tScale
-                                        ) {
+                                        ) { result ->
                                             onDismiss()
-                                            Toast.makeText(context, "开屏壁纸设置成功", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, result.toastMessage("开屏壁纸设置成功"), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }

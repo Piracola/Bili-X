@@ -1253,7 +1253,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         tabletBias: Float? = null,
         mobileScale: Float? = null,
         tabletScale: Float? = null,
-        onComplete: () -> Unit = {}
+        onComplete: (WallpaperSaveState) -> Unit = {}
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             _splashSaveState.value = WallpaperSaveState.Loading
@@ -1297,9 +1297,10 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                         fileName = "bili_splash_${System.currentTimeMillis()}.jpg",
                     ) { bytes.inputStream() }
 
+                    val result = wallpaperSaveResult(gallerySaved)
                     withContext(Dispatchers.Main.immediate) {
-                        _splashSaveState.value = wallpaperSaveResult(gallerySaved)
-                        onComplete()
+                        _splashSaveState.value = result
+                        onComplete(result)
                     }
                 } else {
                     _splashSaveState.value = WallpaperSaveState.Error("下载失败: ${response.code}")
@@ -1361,7 +1362,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         saveToGallery: Boolean = false,
         mobileTransform: WallpaperTransform = WallpaperTransform(),
         tabletTransform: WallpaperTransform = WallpaperTransform(),
-        onComplete: () -> Unit = {}
+        onComplete: (WallpaperSaveState) -> Unit = {}
     ) {
         if (_splashSaveState.value is WallpaperSaveState.Loading) return
         _splashSaveState.value = WallpaperSaveState.Loading
@@ -1398,8 +1399,9 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     committed = true
                 }
                 withContext(Dispatchers.Main.immediate) {
-                    _splashSaveState.value = wallpaperSaveResult(gallerySaved)
-                    onComplete()
+                    val result = wallpaperSaveResult(gallerySaved)
+                    _splashSaveState.value = result
+                    onComplete(result)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -1463,7 +1465,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     fun setAsSubscriptionArticleWallpaper(
         url: String,
         saveToGallery: Boolean = false,
-        onComplete: () -> Unit = {},
+        onComplete: (WallpaperSaveState) -> Unit = {},
     ) {
         if (_splashSaveState.value is WallpaperSaveState.Loading) return
         _splashSaveState.value = WallpaperSaveState.Loading
@@ -1503,8 +1505,9 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     true
                 }
                 withContext(Dispatchers.Main.immediate) {
-                    _splashSaveState.value = wallpaperSaveResult(gallerySaved)
-                    onComplete()
+                    val result = wallpaperSaveResult(gallerySaved)
+                    _splashSaveState.value = result
+                    onComplete(result)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -1575,3 +1578,7 @@ sealed class WallpaperSaveState {
     object Success : WallpaperSaveState()
     data class Error(val message: String) : WallpaperSaveState()
 }
+
+/** 完成回调的提示文案：本次部分失败时用结果里的失败信息，否则用原成功文案。 */
+internal fun WallpaperSaveState.toastMessage(successMessage: String): String =
+    (this as? WallpaperSaveState.Error)?.message ?: successMessage

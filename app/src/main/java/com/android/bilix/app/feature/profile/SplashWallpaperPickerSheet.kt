@@ -384,9 +384,9 @@ fun SplashWallpaperPickerSheet(
                                 }
 
                                 WallpaperPickerTarget.SUBSCRIPTION_ARTICLE -> {
-                                    viewModel.setAsSubscriptionArticleWallpaper(url, saveToGallery) {
+                                    viewModel.setAsSubscriptionArticleWallpaper(url, saveToGallery) { result ->
                                         onDismiss()
-                                        Toast.makeText(context, "正文壁纸设置成功", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, result.toastMessage("正文壁纸设置成功"), Toast.LENGTH_SHORT).show()
                                     }
                                 }
 
@@ -416,17 +416,17 @@ fun SplashWallpaperPickerSheet(
                                 showHomeAdjustmentSheet = false
                             },
                             onSave = { mobile, tablet ->
-                                val done = {
+                                val doneWithResult = { result: WallpaperSaveState ->
                                     showHomeAdjustmentSheet = false
                                     onDismiss()
-                                    Toast.makeText(context, "壁纸设置成功", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, result.toastMessage("壁纸设置成功"), Toast.LENGTH_SHORT).show()
                                 }
                                 if (bundledWallpaperSelected || isUserSelectedSplashWallpaperUri(previewUri)) {
                                     viewModel.setLocalHomeWallpaper(
                                         uri = previewUri,
                                         mobileTransform = mobile,
                                         tabletTransform = tablet,
-                                        onComplete = done,
+                                        onComplete = { doneWithResult(WallpaperSaveState.Success) },
                                     )
                                 } else {
                                     viewModel.setAsHomeWallpaper(
@@ -434,7 +434,7 @@ fun SplashWallpaperPickerSheet(
                                         saveToGallery = saveToGallery,
                                         mobileTransform = mobile,
                                         tabletTransform = tablet,
-                                        onComplete = done,
+                                        onComplete = doneWithResult,
                                     )
                                 }
                             },
@@ -471,9 +471,9 @@ fun SplashWallpaperPickerSheet(
                                             tabletBias = tBias,
                                             mobileScale = mScale,
                                             tabletScale = tScale
-                                        ) {
+                                        ) { result ->
                                             onDismiss()
-                                            Toast.makeText(context, "开屏壁纸设置成功", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, result.toastMessage("开屏壁纸设置成功"), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
