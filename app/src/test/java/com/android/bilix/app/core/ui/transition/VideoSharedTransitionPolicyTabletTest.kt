@@ -151,8 +151,18 @@ class VideoSharedTransitionPolicyTabletTest {
             targetBounds = Rect(0f, 0f, 1280f, 800f),
             density = 1f,
         )
+        // 同尺寸矩形仅位移 500dp，行程未触顶，用来对照触顶后的时长不再增长。
+        val compactTranslationOnlyRatio = resolveVideoSharedTransitionGeometryRatio(
+            sourceBounds = Rect(0f, 0f, 180f, 160f),
+            targetBounds = Rect(500f, 0f, 680f, 160f),
+            density = 1f,
+        )
 
-        assertTrue(tabletRatio > phoneRatio)
-        assertEquals(VideoHeroMotionTokens.GEOMETRY_MAX_RATIO, tabletRatio, 0.001f)
+        assertEquals(VideoHeroMotionTokens.GEOMETRY_MAX_RATIO, phoneRatio, 0.0001f)
+        assertEquals(VideoHeroMotionTokens.GEOMETRY_MAX_RATIO, tabletRatio, 0.0001f)
+        assertEquals(phoneRatio, tabletRatio, 0.0001f)
+        assertTrue(compactTranslationOnlyRatio < VideoHeroMotionTokens.GEOMETRY_MAX_RATIO)
+        assertTrue(compactTranslationOnlyRatio > VideoHeroMotionTokens.GEOMETRY_MIN_RATIO)
+        assertTrue(tabletRatio > compactTranslationOnlyRatio)
     }
 }
