@@ -137,22 +137,47 @@ internal fun buildAudioModeDisplayQueue(
     related: List<com.android.bilix.app.data.model.response.RelatedVideo>,
 ): AudioModeDisplayQueue {
     if (playlist.isEmpty()) {
+        val occurrences = mutableMapOf<Pair<String, Long>, Int>()
+        val items = ArrayList<MusicQueueItemUi>()
+        val entries = ArrayList<AudioModeDisplayQueueEntry>()
+
+        fun enqueue(
+            bvid: String,
+            cid: Long,
+            title: String,
+            artist: String,
+            coverUrl: String,
+            pageIndex: Int? = null,
+            badgeText: String? = null,
+        ) {
+            val identity = bvid to cid
+            val occurrence = occurrences.getOrDefault(identity, 0)
+            occurrences[identity] = occurrence + 1
+            items += MusicQueueItemUi(
+                stableId = if (occurrence == 0) "video:$bvid:$cid" else "video:$bvid:$cid:$occurrence",
+                title = title,
+                artist = artist,
+                coverUrl = coverUrl,
+                badgeText = badgeText,
+            )
+            entries += AudioModeDisplayQueueEntry(
+                pageIndex = pageIndex,
+                bvid = bvid,
+                cid = cid,
+            )
+        }
+
         if (info.pages.size > 1) {
             val coverUrl = FormatUtils.fixImageUrl(info.pic)
-            val items = info.pages.map { page ->
-                MusicQueueItemUi(
-                    stableId = "video:${info.bvid}:${page.cid}",
+            info.pages.forEachIndexed { pageIdx, page ->
+                enqueue(
+                    bvid = info.bvid,
+                    cid = page.cid,
                     title = if (page.part.isNotBlank()) page.part else "$displayTitle P${page.page}",
                     artist = info.owner.name,
                     coverUrl = coverUrl,
-                    badgeText = "P${page.page.takeIf { it > 0 } ?: ""}".takeIf { it.length > 1 },
-                )
-            }
-            val entries = info.pages.mapIndexed { pageIdx, page ->
-                AudioModeDisplayQueueEntry(
                     pageIndex = pageIdx,
-                    bvid = info.bvid,
-                    cid = page.cid,
+                    badgeText = "P${page.page.takeIf { it > 0 } ?: ""}".takeIf { it.length > 1 },
                 )
             }
             val currentIdx = info.pages.indexOfFirst { it.cid == info.cid }.takeIf { it >= 0 } ?: 0
@@ -163,43 +188,26 @@ internal fun buildAudioModeDisplayQueue(
                 hasExpandedExternalSubItems = false,
             )
         }
-        if (related.isNotEmpty()) {
-            val currentItem = MusicQueueItemUi(
-                stableId = "video:${info.bvid}:${info.cid}",
-                title = displayTitle,
-                artist = info.owner.name,
-                coverUrl = FormatUtils.fixImageUrl(info.pic),
-            )
-            val items = listOf(currentItem) + related.take(10).map { rel ->
-                MusicQueueItemUi(
-                    stableId = "video:${rel.bvid}:${rel.cid}",
-                    title = rel.title,
-                    artist = rel.owner.name,
-                    coverUrl = FormatUtils.fixImageUrl(rel.pic),
-                )
-            }
-            val entries = listOf(
-                AudioModeDisplayQueueEntry(bvid = info.bvid, cid = info.cid)
-            ) + related.take(10).map { rel ->
-                AudioModeDisplayQueueEntry(bvid = rel.bvid, cid = rel.cid)
-            }
-            return AudioModeDisplayQueue(
-                items = items,
-                entries = entries,
-                currentIndex = 0,
-                hasExpandedExternalSubItems = false,
+
+        enqueue(
+            bvid = info.bvid,
+            cid = info.cid,
+            title = displayTitle,
+            artist = info.owner.name,
+            coverUrl = FormatUtils.fixImageUrl(info.pic),
+        )
+        related.take(10).forEach { rel ->
+            enqueue(
+                bvid = rel.bvid,
+                cid = rel.cid,
+                title = rel.title,
+                artist = rel.owner.name,
+                coverUrl = FormatUtils.fixImageUrl(rel.pic),
             )
         }
         return AudioModeDisplayQueue(
-            items = listOf(
-                MusicQueueItemUi(
-                    stableId = "video:${info.bvid}:${info.cid}",
-                    title = displayTitle,
-                    artist = info.owner.name,
-                    coverUrl = FormatUtils.fixImageUrl(info.pic),
-                )
-            ),
-            entries = listOf(AudioModeDisplayQueueEntry(bvid = info.bvid, cid = info.cid)),
+            items = items,
+            entries = entries,
             currentIndex = 0,
             hasExpandedExternalSubItems = false,
         )
