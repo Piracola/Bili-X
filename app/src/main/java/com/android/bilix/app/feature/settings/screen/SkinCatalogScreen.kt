@@ -49,6 +49,7 @@ import com.android.bilix.app.R
 import com.android.bilix.app.core.plugin.skin.InstalledUiSkinPackage
 import com.android.bilix.app.core.plugin.skin.SkinCatalog
 import com.android.bilix.app.core.plugin.skin.SkinCatalogEntry
+import com.android.bilix.app.core.plugin.skin.forEachDownload
 import com.android.bilix.app.core.plugin.skin.SkinCatalogLoader
 import com.android.bilix.app.core.plugin.skin.UiSkinImportPackageResolver
 import com.android.bilix.app.core.plugin.skin.UiSkinInstallStore
@@ -435,57 +436,11 @@ fun SkinCatalogScreen(
     }
 }
 
-private fun downloadCatalogEffectAssets(entry: SkinCatalogEntry): Map<String, ByteArray> {
-    val effects = entry.effectAssets
-    if (effects.isEmpty) return emptyMap()
-    return buildMap {
-        fun download(url: String?, targetPath: String) {
-            if (url.isNullOrBlank()) return
-            runCatching { downloadUiSkinRemotePackage(normalizeSkinPackageUrl(url)) }
-                .getOrNull()
-                ?.let { bytes -> put(targetPath, bytes) }
-        }
-        effects.loadingAnimationUrl?.let { url ->
-            val clean = url.substringBefore('?').lowercase()
-            val ext = when {
-                clean.endsWith(".json") -> "json"
-                clean.endsWith(".png") -> "png"
-                else -> "webp"
-            }
-            download(url, "assets/loading.$ext")
-        }
-        download(effects.loadingFrameUrl, "assets/loading_frame.png")
-        effects.likeEffectAnimationUrl?.let { url ->
-            val path = url.substringBefore('?')
-            when {
-                path.endsWith(".json", true) -> download(url, "assets/like_effect.json")
-                path.endsWith(".webp", true) -> download(url, "assets/like_effect.webp")
-                path.endsWith(".png", true) -> download(url, "assets/like_effect.png")
-            }
-        }
-        effects.likeEffectPreviewUrl?.let { url ->
-            val extension = if (url.substringBefore('?').endsWith(".png", true)) "png" else "jpg"
-            download(url, "assets/like_effect_preview.$extension")
-        }
-        effects.playerProgressIconUrl?.let { url ->
-            val clean = url.substringBefore('?').lowercase()
-            val ext = when {
-                clean.endsWith(".webp") -> "webp"
-                clean.endsWith(".png") -> "png"
-                else -> "json"
-            }
-            download(url, "assets/progress_icon.$ext")
-        }
-        effects.playerProgressDraggingIconUrl?.let { url ->
-            val clean = url.substringBefore('?').lowercase()
-            val ext = when {
-                clean.endsWith(".webp") -> "webp"
-                clean.endsWith(".png") -> "png"
-                else -> "json"
-            }
-            download(url, "assets/progress_drag_icon.$ext")
-        }
-        download(effects.playerProgressStaticIconUrl, "assets/progress_static_icon.png")
+private fun downloadCatalogEffectAssets(entry: SkinCatalogEntry): Map<String, ByteArray> = buildMap {
+    entry.effectAssets.forEachDownload { url, targetPath ->
+        runCatching { downloadUiSkinRemotePackage(normalizeSkinPackageUrl(url)) }
+            .getOrNull()
+            ?.let { bytes -> put(targetPath, bytes) }
     }
 }
 

@@ -78,6 +78,23 @@ data class SkinCatalogEffectAssets(
     ).all { it.isNullOrBlank() }
 }
 
+internal fun SkinCatalogEffectAssets.forEachDownload(emit: (url: String, targetPath: String) -> Unit) {
+    fun emitAsset(url: String?, base: String, fallback: String?, vararg known: String) {
+        if (url.isNullOrBlank()) return
+        val path = url.substringBefore('?')
+        val extension = known.firstOrNull { path.endsWith(".$it", ignoreCase = true) } ?: fallback ?: return
+        emit(url, "$base.$extension")
+    }
+
+    emitAsset(loadingAnimationUrl, "assets/loading", "webp", "json", "png")
+    emitAsset(loadingFrameUrl, "assets/loading_frame", "png")
+    emitAsset(likeEffectAnimationUrl, "assets/like_effect", null, "json", "webp", "png")
+    emitAsset(likeEffectPreviewUrl, "assets/like_effect_preview", "jpg", "png")
+    emitAsset(playerProgressIconUrl, "assets/progress_icon", "json", "webp", "png")
+    emitAsset(playerProgressDraggingIconUrl, "assets/progress_drag_icon", "json", "webp", "png")
+    emitAsset(playerProgressStaticIconUrl, "assets/progress_static_icon", "png")
+}
+
 @Serializable
 data class SkinCatalogCapabilities(
     val bottomBarIcons: Boolean = false,

@@ -7,6 +7,31 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SkinCatalogPolicyTest {
+    @Test
+    fun effectDownloadsKeepQueryAndOrderAndRequireAnExtensionSeparator() {
+        val effects = SkinCatalogEffectAssets(
+            loadingAnimationUrl = "a.PNG?name=other.json",
+            loadingFrameUrl = "  ",
+            likeEffectAnimationUrl = "notjson",
+            likeEffectPreviewUrl = "preview.webp",
+            playerProgressIconUrl = "icon?file=.png",
+            playerProgressDraggingIconUrl = "drag.WEBP",
+            playerProgressStaticIconUrl = "static.jpg",
+        )
+        val downloads = buildList {
+            effects.forEachDownload { url, path -> add(url to path) }
+        }
+        assertEquals(
+            listOf(
+                "a.PNG?name=other.json" to "assets/loading.png",
+                "preview.webp" to "assets/like_effect_preview.jpg",
+                "icon?file=.png" to "assets/progress_icon.json",
+                "drag.WEBP" to "assets/progress_drag_icon.webp",
+                "static.jpg" to "assets/progress_static_icon.png",
+            ),
+            downloads,
+        )
+    }
 
     private fun entry(
         packageZipUrl: String? = null,
