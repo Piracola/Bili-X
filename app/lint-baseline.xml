@@ -3742,17 +3742,6 @@
     </issue>
 
     <issue
-        id="MutableCollectionMutableState"
-        message="Creating a MutableState object with a mutable collection type"
-        errorLine1="    var rules by remember { mutableStateOf(plugin.rules.toMutableList()) }"
-        errorLine2="                            ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/android/bilix/app/feature/settings/screen/JsonPluginEditorScreen.kt"
-            line="37"
-            column="29"/>
-    </issue>
-
-    <issue
         id="SwitchIntDef"
         message="Switch statement on an `int` with known associated constant missing case `Player.STATE_BUFFERING`, `Player.STATE_IDLE`"
         errorLine1="            when (playbackState) {"
