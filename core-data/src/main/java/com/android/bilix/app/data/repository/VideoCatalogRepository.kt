@@ -8,6 +8,7 @@ import com.android.bilix.app.core.network.getSpaceAggregate
 import com.android.bilix.app.data.model.response.SpaceLiveRoom
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.CreatorCardStats
+import com.android.bilix.app.data.model.response.PopularItem
 import com.android.bilix.app.data.model.response.PopularSeriesPeriod
 import com.android.bilix.app.data.model.response.PopularSeriesOneData
 import com.android.bilix.app.data.model.response.RelatedVideo
@@ -76,15 +77,28 @@ object VideoCatalogRepository {
         return tid in UGC_MAIN_REGION_TIDS && page == 1 && (latestResponseCode != 0 || latestVideoCount == 0)
     }
 
-    suspend fun getPopularVideos(page: Int = 1): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
+    private data class CatalogListPayload(
+        val code: Int,
+        val message: String,
+        val items: List<PopularItem>?
+    )
+
+    private suspend fun loadVideoList(
+        failureLabel: String,
+        fetch: suspend () -> CatalogListPayload
+    ): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
         try {
-            // 综合热门接口受 buvid3 风控：设备缺 buvid3 时返回非零码且 data 为空，先做 SPI 引导。
+            // 综合热门等接口受 buvid3 风控：设备缺 buvid3 时返回非零码且 data 为空，先做 SPI 引导。
             BuvidManager.ensureBuvid3()
-            val resp = api.getPopularVideos(pn = page, ps = 30)
-            if (resp.code != 0) {
-                return@withContext Result.failure(Exception(resp.message.ifBlank { "热门视频加载失败(${resp.code})" }))
+            val payload = fetch()
+            if (payload.code != 0) {
+                return@withContext Result.failure(
+                    Exception(payload.message.ifBlank { "${failureLabel}加载失败(${payload.code})" })
+                )
             }
-            val list = resp.data?.list?.map { it.toVideoItem() }?.filter { it.bvid.isNotEmpty() } ?: emptyList()
+            val list = payload.items.orEmpty().mapNotNull { item ->
+                item.toVideoItem().takeIf { it.bvid.isNotEmpty() }
+            }
             Result.success(list)
         } catch (e: CancellationException) {
             throw e
@@ -94,9 +108,14 @@ object VideoCatalogRepository {
         }
     }
 
-    suspend fun getRankingVideos(rid: Int = 0, type: String = "all"): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
-        try {
-            BuvidManager.ensureBuvid3()
+    suspend fun getPopularVideos(page: Int = 1): Result<List<VideoItem>> =
+        loadVideoList(failureLabel = "热门视频") {
+            val resp = api.getPopularVideos(pn = page, ps = 30)
+            CatalogListPayload(resp.code, resp.message, resp.data?.list)
+        }
+
+    suspend fun getRankingVideos(rid: Int = 0, type: String = "all"): Result<List<VideoItem>> =
+        loadVideoList(failureLabel = "排行榜") {
             val keys = WbiKeyManager.getWbiKeys().getOrElse { throw it }
             val signedParams = WbiUtils.sign(
                 params = mapOf("rid" to rid.toString(), "type" to type),
@@ -104,41 +123,14 @@ object VideoCatalogRepository {
                 subKey = keys.second,
             )
             val resp = api.getRankingVideos(signedParams)
-            if (resp.code != 0) {
-                return@withContext Result.failure(Exception(resp.message.ifBlank { "排行榜加载失败(${resp.code})" }))
-            }
-            val list = resp.data?.list
-                ?.map { it.toVideoItem() }
-                ?.filter { it.bvid.isNotEmpty() }
-                ?: emptyList()
-            Result.success(list)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Result.failure(e)
+            CatalogListPayload(resp.code, resp.message, resp.data?.list)
         }
-    }
 
-    suspend fun getPreciousVideos(): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
-        try {
-            BuvidManager.ensureBuvid3()
+    suspend fun getPreciousVideos(): Result<List<VideoItem>> =
+        loadVideoList(failureLabel = "入站必刷") {
             val resp = api.getPopularPreciousVideos()
-            if (resp.code != 0) {
-                return@withContext Result.failure(Exception(resp.message.ifBlank { "入站必刷加载失败(${resp.code})" }))
-            }
-            val list = resp.data?.list
-                ?.map { it.toVideoItem() }
-                ?.filter { it.bvid.isNotEmpty() }
-                ?: emptyList()
-            Result.success(list)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Result.failure(e)
+            CatalogListPayload(resp.code, resp.message, resp.data?.list)
         }
-    }
 
     suspend fun getWeeklyPeriods(): Result<List<PopularSeriesPeriod>> = weeklyPeriodRequests.getOrLoad(Unit) {
         dataRequest {
@@ -167,29 +159,15 @@ object VideoCatalogRepository {
         }
     }
 
-    suspend fun getWeeklyMustWatchVideos(number: Int? = null): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
-        try {
-            BuvidManager.ensureBuvid3()
+    suspend fun getWeeklyMustWatchVideos(number: Int? = null): Result<List<VideoItem>> =
+        loadVideoList(failureLabel = "每周必看") {
             val targetNumber = number ?: run {
                 val latest = getWeeklyPeriods().getOrThrow().maxOfOrNull { it.number }
                 latest ?: 1
             }
             val resp = api.getWeeklySeriesVideos(number = targetNumber)
-            if (resp.code != 0) {
-                return@withContext Result.failure(Exception(resp.message.ifBlank { "每周必看加载失败(${resp.code})" }))
-            }
-            val list = resp.data?.list
-                ?.map { it.toVideoItem() }
-                ?.filter { it.bvid.isNotEmpty() }
-                ?: emptyList()
-            Result.success(list)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Result.failure(e)
+            CatalogListPayload(resp.code, resp.message, resp.data?.list)
         }
-    }
 
     suspend fun getRegionVideos(tid: Int, page: Int = 1): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
         try {
