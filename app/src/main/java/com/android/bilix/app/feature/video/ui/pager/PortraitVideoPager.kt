@@ -2962,14 +2962,13 @@ private fun VideoPageItem(
         commentSheetHeightFraction = overlaySheetExpansion.sheetHeightFraction,
         fitToAvailableBand = upPreviewDominatesOverlay,
     )
-    val danmakuInputVisible by viewModel.showDanmakuInputDialog.collectAsStateWithLifecycle()
     val commentInputVisible by viewModel.showCommentDialog.collectAsStateWithLifecycle()
     // 评论、预览和播放器菜单打开时暂停底层画面手势。
     val playerGesturesEnabled =
         commentExpansionTransform.playerGesturesEnabled &&
             !showCommentSheet && !subReplyState.visible && !showUpPreview &&
             !showDetailSheet && !detailSheetTransitionActive && !portraitAnyMenuVisible && !portraitScreenLocked && !portraitComposerVisible &&
-            !danmakuInputVisible && !commentInputVisible
+            !commentInputVisible
 
     LaunchedEffect(isCurrentPage, bvid) {
         if (!isCurrentPage) {
@@ -2993,7 +2992,6 @@ private fun VideoPageItem(
         showDetailSheet,
         detailSheetTransitionActive,
         commentInputVisible,
-        danmakuInputVisible,
         subReplyState.visible,
         commentSheetVisibilityProgress,
         portraitAnyMenuVisible,
@@ -3003,7 +3001,7 @@ private fun VideoPageItem(
         onCommentOverlayActiveChange(
             isCurrentPage && (
                 portraitAnyMenuVisible || portraitScreenLocked || portraitComposerVisible ||
-                    commentInputVisible || danmakuInputVisible ||
+                    commentInputVisible ||
                     shouldBlockPortraitPagerScrollForCommentOverlay(
                         commentSheetVisible = showCommentSheet,
                         subReplyVisible = subReplyState.visible,
@@ -3181,7 +3179,7 @@ private fun VideoPageItem(
     val controlsOverlayOpen = showCommentSheet || subReplyState.visible || showDetailSheet || detailSheetTransitionActive ||
         showUpPreview || commentSheetVisibilityProgress > 0.001f || upPreviewVisibilityProgress > 0.001f ||
         portraitAnyMenuVisible || portraitScreenLocked || portraitComposerVisible ||
-        danmakuInputVisible || commentInputVisible
+        commentInputVisible
     com.android.bilix.app.core.ui.LocalNavigationBackHandler(
         enabled = isCurrentPage && portraitCleanScreen && !controlsOverlayOpen && !isInPipMode,
     ) {

@@ -2035,20 +2035,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    // Danmaku Input Dialog State (Kept)
-
-    // Danmaku Input Dialog State
-    private val _showDanmakuInputDialog = MutableStateFlow(false)
-    val showDanmakuInputDialog = _showDanmakuInputDialog.asStateFlow()
-
-    fun showDanmakuInputDialog() {
-        _showDanmakuInputDialog.value = true
-    }
-
-    fun dismissDanmakuInputDialog() {
-        _showDanmakuInputDialog.value = false
-    }
-
     fun dismissInteractiveChoicePanel() {
         interactiveQuestionMonitorJob?.cancel()
         interactiveCountdownJob?.cancel()
