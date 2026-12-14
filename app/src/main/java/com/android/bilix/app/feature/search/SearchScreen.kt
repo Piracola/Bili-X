@@ -27,8 +27,6 @@ import com.android.bilix.app.core.ui.components.AppDropdownMenu
 import com.android.bilix.app.core.ui.components.AppDropdownMenuItem
 import com.android.bilix.app.core.ui.components.AppFilterChip
 import com.android.bilix.app.core.ui.components.AppIcon
-import com.android.bilix.app.core.ui.components.AppIconButton
-import com.android.bilix.app.core.ui.components.AppInputChip
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppContentStateAction
 import com.android.bilix.app.core.ui.components.AppContentStatePresentation
@@ -137,7 +135,6 @@ import com.android.bilix.app.core.ui.rememberAppChromeLiquidGlassEnabled
 import com.android.bilix.app.core.ui.rememberAppSemanticVisualPolicy
 import com.android.bilix.app.core.ui.rememberBackToTopButtonEnabled
 import com.android.bilix.app.core.ui.rememberAppChevronDownIcon
-import com.android.bilix.app.core.ui.rememberAppClearIcon
 import com.android.bilix.app.core.ui.resolveOfficialVerifyBadge
 import com.android.bilix.app.core.ui.components.UserLevelBadge
 import com.android.bilix.app.core.ui.components.UpBadgeName
@@ -1907,43 +1904,6 @@ private class SearchTopBarCallbacks(
     val isScrollInProgressProvider: () -> Boolean,
     val onInputBoundsChanged: (androidx.compose.ui.geometry.Rect) -> Unit,
 )
-
-// 气泡化历史记录：中性 InputChip（AppInputChip），视觉跟随主题层。
-@Composable
-fun HistoryChip(
-    keyword: String,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val clearIcon = rememberAppClearIcon()
-    val deleteLabel = stringResource(R.string.common_delete)
-    AppInputChip(
-        selected = false,
-        onClick = onClick,
-        label = {
-            AppText(
-                text = keyword,
-                color = AppContentColors.primaryText(),
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        trailingIcon = {
-            AppIconButton(
-                onClick = onDelete,
-                modifier = Modifier.size(24.dp)
-            ) {
-                AppIcon(
-                    clearIcon,
-                    contentDescription = deleteLabel,
-                    tint = AppContentColors.secondaryText().copy(0.5f),
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-        }
-    )
-}
 
 /**
  *  快捷分类入口
