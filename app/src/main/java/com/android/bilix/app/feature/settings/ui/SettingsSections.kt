@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.settings
 
 import com.android.bilix.app.core.ui.components.AppPreferenceRowContent
-import com.android.bilix.app.core.ui.components.appPreferenceItemSubtitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceItemTitleStyle
 import com.android.bilix.app.core.ui.components.appPreferenceSectionTitleStyle
 import com.android.bilix.app.core.ui.AppContentColors
@@ -24,7 +23,6 @@ import com.android.bilix.app.core.ui.icons.filled.KeyboardArrowDown
 import com.android.bilix.app.core.ui.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.android.bilix.app.core.ui.rememberAppShareIcon
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,17 +49,11 @@ import com.android.bilix.app.core.ui.ContainerLevel
 import com.android.bilix.app.core.theme.*
 import com.android.bilix.app.core.util.EasterEggs
 import com.android.bilix.app.core.ui.components.AppAdaptiveSwitch
-import com.android.bilix.app.core.ui.components.AppCard
-import com.android.bilix.app.core.ui.components.AppCardDefaults
-import com.android.bilix.app.core.ui.components.AppCardShape
-import com.android.bilix.app.core.ui.components.AppOutlinedButton
 import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContentColor
 import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconContainerColor
 import com.android.bilix.app.core.ui.components.appPreferenceScaledIconSize
-import com.android.bilix.app.core.ui.components.rememberAppPreferenceTitleSubtitleGap
 import com.android.bilix.app.core.ui.components.AppPreferenceIconTextGap
-import com.android.bilix.app.core.ui.components.rememberAdaptivePreferenceIconTint
 import com.android.bilix.app.core.ui.components.rememberAdaptiveListVisualCapabilities
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppDialogAction
@@ -969,114 +961,6 @@ fun SupportToolsSection(
             onClick = onOpenLinksClick,
             iconTint = siblingTints[2]
         )
-    }
-}
-
-@Composable
-fun ReleaseChannelPinnedCard(
-    onGithubClick: () -> Unit,
-    onTelegramClick: () -> Unit,
-    onTelegramGroupClick: () -> Unit = {},
-    onDisclaimerClick: () -> Unit
-) {
-    val disclaimerTint = rememberAdaptivePreferenceIconTint(AppContentColors.accent())
-    val releaseChannelIcon = rememberSettingsVector(R.drawable.ph_share_network_24) { rememberAppShareIcon() }
-    AppCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        shape = AppCardShape.Semantic(ContainerLevel.Dialog),
-        colors = AppCardDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-        )
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SettingsFunctionIcon(
-                    title = "官方渠道",
-                    imageVector = releaseChannelIcon,
-                    contentDescription = null,
-                    tint = disclaimerTint,
-                    nativeSize = 20.dp,
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(rememberAppPreferenceTitleSubtitleGap()),
-                ) {
-                    AppText(
-                        text = "官方渠道：GitHub · 频道 · 群组",
-                        style = appPreferenceItemTitleStyle(),
-                        color = AppContentColors.primaryText()
-                    )
-                    AppText(
-                        text = "请从官方渠道获取安装包，注意来源安全。",
-                        style = appPreferenceItemSubtitleStyle(),
-                        color = AppContentColors.secondaryText()
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AppOutlinedButton(
-                    onClick = onGithubClick,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    AppText(
-                        text = "GitHub",
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip
-                    )
-                }
-                AppOutlinedButton(
-                    onClick = onTelegramClick,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    AppText(
-                        text = "频道",
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AppOutlinedButton(
-                    onClick = onTelegramGroupClick,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    AppText(
-                        text = "群组",
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip
-                    )
-                }
-                AppOutlinedButton(
-                    onClick = onDisclaimerClick,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    AppText(
-                        text = "完整声明",
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip
-                    )
-                }
-            }
-        }
     }
 }
 
