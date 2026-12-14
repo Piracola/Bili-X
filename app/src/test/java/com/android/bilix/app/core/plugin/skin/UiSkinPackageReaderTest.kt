@@ -400,6 +400,7 @@ class UiSkinPackageReaderTest {
         val lottieBytes = "{\"v\":\"5.7.0\",\"layers\":[]}".toByteArray()
         val packageBytes = skinPackage(
             "tail_bg.png" to pngBytes(),
+            "loading.png" to pngBytes(),
             "loading.webp" to webpBytes(),
             "loading_frame.png" to pngBytes(),
             "like_effect.json" to lottieBytes,
@@ -760,15 +761,46 @@ class UiSkinPackageReaderTest {
     }
 
     @Test
-    fun bilibiliSkinThemeArchive_missingThemeJsonReturnsReadableError() {
+    fun bilibiliSkinThemeArchive_withoutJsonUsesLocalMetadataAndStillRequiresAssets() {
         val bytes = bilibiliThemeArchive(
             "萧逸/萧逸_package.zip" to skinPackage("tail_bg.png" to pngBytes())
         )
+        val imported = UiSkinImportPackageResolver.resolve(bytes).getOrThrow()
+        val preview = UiSkinPackageReader.preview(imported.packageBytes).getOrThrow()
+        assertEquals(UiSkinImportSource.BILIBILI_SKIN_ARCHIVE, imported.source)
+        assertEquals("local.bilibili_skin.local_package", preview.manifest.skinId)
+        assertEquals("本地装扮资源包", preview.manifest.displayName)
+        assertEquals("assets/tail_bg.png", preview.manifest.assets.bottomBarTrim)
+        assertEquals(false, preview.manifest.communityShareable)
 
-        val error = UiSkinImportPackageResolver.resolve(bytes).exceptionOrNull()
-
+        val empty = bilibiliThemeArchive("萧逸/萧逸_package.zip" to skinPackage("unused.png" to pngBytes()))
+        val error = UiSkinImportPackageResolver.resolve(empty).exceptionOrNull()
         assertNotNull(error)
-        assertEquals("装扮存档缺少主题 JSON", error.message)
+        assertEquals("装扮资源包缺少可转换资源", error.message)
+    }
+
+    @Test
+    fun skinAssetsPreferFirstBasenameButRespectSlotFormatAndMemberIconOrder() {
+        val first = pngBytes() + byteArrayOf(1, 2, 3)
+        val bytes = skinPackage(
+            "tail_bg.jpg" to jpegBytes(),
+            "z/tail_bg.png" to first,
+            "a/tail_bg.png" to pngBytes(),
+            "head_bg.png" to pngBytes(),
+            "head_bg.jpg" to jpegBytes(),
+            "tail_icon_mall.png" to pngBytes(),
+            "tail_icon_shop.png" to pngBytes(),
+            "tail_icon_selected_vip.jpg" to jpegBytes(),
+            "tail_icon_selected_shop.png" to pngBytes(),
+        )
+        val imported = UiSkinImportPackageResolver.resolve(bytes).getOrThrow()
+        val preview = UiSkinPackageReader.preview(imported.packageBytes).getOrThrow()
+        val assets = preview.manifest.assets
+        assertEquals("assets/tail_bg.png", assets.bottomBarTrim)
+        assertEquals("assets/head_bg.jpg", assets.topAtmosphere)
+        assertEquals("assets/tail_icon_mall.png", assets.bottomBarIcons["member"])
+        assertEquals("assets/tail_icon_selected_vip.jpg", assets.bottomBarIcons["member_selected"])
+        assertTrue(UiSkinAssetEntry("assets/tail_bg.png", UiSkinAssetType.PNG, first.size.toLong()) in preview.assetEntries)
     }
 
     @Test

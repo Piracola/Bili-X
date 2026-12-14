@@ -50,9 +50,7 @@ object UiSkinImportPackageResolver {
         "tail_icon_vip" to "member",
         "tail_icon_mall" to "member",
         "tail_icon_channel" to "channel",
-        "tail_icon_myself" to "profile"
-    )
-    private val selectedIconMapping = mapOf(
+        "tail_icon_myself" to "profile",
         "tail_icon_selected_main" to "home_selected",
         "tail_icon_selected_dynamic" to "following_selected",
         "tail_icon_selected_shop" to "member_selected",
@@ -139,17 +137,9 @@ object UiSkinImportPackageResolver {
                 illegalPathMessage = "装扮资源包包含非法路径"
             )
             val remoteSuitAssets = fetchRemoteSuitSupplementalAssets(themeJsonBytes, remotePackageFetcher)
-            val assetBytesByPath = buildAssetBytes(packageEntries + remoteSuitAssets)
-            if (assetBytesByPath.isEmpty()) {
-                throw IllegalArgumentException("装扮资源包缺少可转换资源")
-            }
-            val manifest = buildManifest(
-                theme = theme,
-                assetPaths = assetBytesByPath.keys.toSet()
-            )
             UiSkinImportPackage(
                 source = UiSkinImportSource.BILIBILI_SKIN_ARCHIVE,
-                packageBytes = buildBpskinPackage(manifest, assetBytesByPath),
+                packageBytes = convertThemeAssets(theme, packageEntries + remoteSuitAssets),
             )
         }
     }
@@ -249,15 +239,7 @@ object UiSkinImportPackageResolver {
             packageEntries = packageEntries,
             suitName = theme.name
         )
-        val assetBytesByPath = buildAssetBytes(packageEntries + supplementalOuter)
-        if (assetBytesByPath.isEmpty()) {
-            throw IllegalArgumentException("装扮资源包缺少可转换资源")
-        }
-        val manifest = buildManifest(
-            theme = theme,
-            assetPaths = assetBytesByPath.keys.toSet()
-        )
-        return buildBpskinPackage(manifest, assetBytesByPath)
+        return convertThemeAssets(theme, packageEntries + supplementalOuter)
     }
 
     private fun convertDirectThemeJson(
@@ -277,18 +259,23 @@ object UiSkinImportPackageResolver {
         }
         val remoteSuitAssets = fetchRemoteSuitSupplementalAssets(inputBytes, remotePackageFetcher)
         val theme = parseThemeJson(inputBytes)
-        val assetBytesByPath = buildAssetBytes(packageEntries + remoteSuitAssets)
-        if (assetBytesByPath.isEmpty()) {
-            if (packageUrl == null) {
-                throw IllegalArgumentException("皮肤 JSON 缺少 package_url，无法导入资源包")
-            }
+        return convertThemeAssets(theme, packageEntries + remoteSuitAssets, missingUrl = packageUrl == null)
+    }
+
+    private fun convertThemeAssets(
+        theme: BilibiliSkinTheme,
+        entries: Map<String, ByteArray>,
+        missingUrl: Boolean = false,
+    ): ByteArray {
+        val assets = buildAssetBytes(entries)
+        if (assets.isEmpty()) {
+            if (missingUrl) throw IllegalArgumentException("皮肤 JSON 缺少 package_url，无法导入资源包")
             throw IllegalArgumentException("装扮资源包缺少可转换资源")
         }
-        val manifest = buildManifest(
-            theme = theme,
-            assetPaths = assetBytesByPath.keys.toSet()
-        )
-        return buildBpskinPackage(manifest, assetBytesByPath)
+        val manifest = buildManifest(theme, assets.keys)
+        // 多个商店图标或动画格式可能对应同一位置，只封装清单最终选中的资源。
+        val declared = manifest.assets.declaredPaths().toSet()
+        return buildBpskinPackage(manifest, assets.filterKeys { it in declared })
     }
 
     /**
@@ -723,7 +710,7 @@ object UiSkinImportPackageResolver {
             "tail_icon_selected_pub_btn_bg",
             "tail_icon_channel",
             "tail_icon_selected_channel",
-        ) + iconMapping.keys + selectedIconMapping.keys
+        ) + iconMapping.keys
         knownSkinStems.forEach { stem ->
             if (packageEntries.keys.any { it.substringAfterLast('/').matches(Regex("$stem\\.(png|jpg)")) }) {
                 return@forEach
@@ -794,70 +781,49 @@ object UiSkinImportPackageResolver {
         return supplemental
     }
 
+    private val spaceImageName = Regex("image[1-9][0-9]*_(portrait|landscape)\\.(png|jpg)")
+    private val emojiImageName = Regex(".+\\.(png|webp)")
+
     private fun buildAssetBytes(packageEntries: Map<String, ByteArray>): Map<String, ByteArray> {
+        // 相同文件名取压缩包内首项，各槽位的格式优先级和写入顺序分别保留。
+        val byName = HashMap<String, ByteArray>()
+        packageEntries.forEach { (path, bytes) -> byName.putIfAbsent(path.substringAfterLast('/'), bytes) }
         val assetBytes = linkedMapOf<String, ByteArray>()
-        firstExisting(packageEntries, "cover_image.png", "cover_image.jpg", "cover_image.webp")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
+        fun takeFirst(vararg names: String) {
+            val name = names.firstOrNull(byName::containsKey) ?: return
+            assetBytes["assets/$name"] = byName.getValue(name)
         }
-        firstExisting(packageEntries, "tail_bg.png", "tail_bg.jpg")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "side_bg_bottom.png", "side_bg_bottom.jpg")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "head_bg.jpg", "head_bg.png")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "head_tab_bg.jpg", "head_tab_bg.png")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "side_bg.jpg", "side_bg.png")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "head_myself_bg.jpg", "head_myself_bg.png")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(
-            packageEntries,
-            "head_myself_squared_bg.jpg",
-            "head_myself_squared_bg.png"
-        )?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "fan_card.png", "fan_card.jpg", "fan_card.webp")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "fan_share_card.png", "fan_share_card.jpg", "fan_share_card.webp")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "comment_card_bg.png", "comment_card_bg.jpg", "comment_card_bg.webp")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "space_video_vertical.mp4")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "space_video_horizontal.mp4")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
+
+        takeFirst("cover_image.png", "cover_image.jpg", "cover_image.webp")
+        takeFirst("tail_bg.png", "tail_bg.jpg")
+        takeFirst("side_bg_bottom.png", "side_bg_bottom.jpg")
+        takeFirst("head_bg.jpg", "head_bg.png")
+        takeFirst("head_tab_bg.jpg", "head_tab_bg.png")
+        takeFirst("side_bg.jpg", "side_bg.png")
+        takeFirst("head_myself_bg.jpg", "head_myself_bg.png")
+        takeFirst("head_myself_squared_bg.jpg", "head_myself_squared_bg.png")
+        takeFirst("fan_card.png", "fan_card.jpg", "fan_card.webp")
+        takeFirst("fan_share_card.png", "fan_share_card.jpg", "fan_share_card.webp")
+        takeFirst("comment_card_bg.png", "comment_card_bg.jpg", "comment_card_bg.webp")
+        takeFirst("space_video_vertical.mp4")
+        takeFirst("space_video_horizontal.mp4")
         packageEntries.forEach { (path, bytes) ->
             val name = path.substringAfterLast('/')
             if (
                 path.startsWith("space_bg/") &&
-                name.matches(Regex("image[1-9][0-9]*_(portrait|landscape)\\.(png|jpg)"))
+                spaceImageName.matches(name)
             ) {
                 assetBytes["assets/space_bg/$name"] = bytes
             }
             if (
                 path.startsWith("emoji_package/") &&
                 !name.endsWith("_512x512.webp") &&
-                name.matches(Regex(".+\\.(png|webp)"))
+                emojiImageName.matches(name)
             ) {
                 assetBytes["assets/emojis/$name"] = bytes
             }
         }
-        firstExisting(packageEntries, "head_myself_mp4_bg.mp4")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
+        takeFirst("head_myself_mp4_bg.mp4")
         listOf(
             "loading.json", "loading.webp", "loading.png", "loading_frame.png",
             "like_effect.json", "like_effect.webp", "like_effect.png",
@@ -865,41 +831,12 @@ object UiSkinImportPackageResolver {
             "progress_icon.json", "progress_icon.webp", "progress_icon.png",
             "progress_drag_icon.json", "progress_drag_icon.webp", "progress_drag_icon.png",
             "progress_static_icon.png", "progress_static_icon.webp"
-        ).forEach { assetName ->
-            firstExisting(packageEntries, assetName)?.let { (path, bytes) ->
-                assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-            }
-        }
-        firstExisting(packageEntries, "tail_icon_pub_btn_bg.png", "tail_icon_pub_btn_bg.jpg")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(
-            packageEntries,
-            "tail_icon_selected_pub_btn_bg.png",
-            "tail_icon_selected_pub_btn_bg.jpg"
-        )?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(packageEntries, "tail_icon_channel.png", "tail_icon_channel.jpg")?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        firstExisting(
-            packageEntries,
-            "tail_icon_selected_channel.png",
-            "tail_icon_selected_channel.jpg"
-        )?.let { (path, bytes) ->
-            assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-        }
-        iconMapping.forEach { (packageStem, _) ->
-            firstExisting(packageEntries, "$packageStem.png", "$packageStem.jpg")?.let { (path, bytes) ->
-                assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-            }
-        }
-        selectedIconMapping.forEach { (packageStem, _) ->
-            firstExisting(packageEntries, "$packageStem.png", "$packageStem.jpg")?.let { (path, bytes) ->
-                assetBytes["assets/${path.substringAfterLast("/")}"] = bytes
-            }
-        }
+        ).forEach { takeFirst(it) }
+        takeFirst("tail_icon_pub_btn_bg.png", "tail_icon_pub_btn_bg.jpg")
+        takeFirst("tail_icon_selected_pub_btn_bg.png", "tail_icon_selected_pub_btn_bg.jpg")
+        takeFirst("tail_icon_channel.png", "tail_icon_channel.jpg")
+        takeFirst("tail_icon_selected_channel.png", "tail_icon_selected_channel.jpg")
+        iconMapping.keys.forEach { stem -> takeFirst("$stem.png", "$stem.jpg") }
         return assetBytes
     }
 
@@ -908,11 +845,6 @@ object UiSkinImportPackageResolver {
         assetPaths: Set<String>
     ): UiSkinManifest {
         val iconPaths = iconMapping.mapNotNull { (packageStem, hostKey) ->
-            val path = assetPaths.firstOrNull {
-                it.endsWith("$packageStem.png") || it.endsWith("$packageStem.jpg")
-            }
-            path?.let { hostKey to it }
-        }.toMap() + selectedIconMapping.mapNotNull { (packageStem, hostKey) ->
             val path = assetPaths.firstOrNull {
                 it.endsWith("$packageStem.png") || it.endsWith("$packageStem.jpg")
             }
@@ -1238,18 +1170,6 @@ object UiSkinImportPackageResolver {
             throw IllegalArgumentException("$illegalPathMessage: $rawName")
         }
         return normalized
-    }
-
-    private fun firstExisting(
-        entries: Map<String, ByteArray>,
-        vararg names: String
-    ): Pair<String, ByteArray>? {
-        names.forEach { name ->
-            entries.entries.firstOrNull { it.key.substringAfterLast("/") == name }?.let {
-                return it.key to it.value
-            }
-        }
-        return null
     }
 
     private fun JsonObject.objectOrNull(key: String): JsonObject? {
