@@ -3034,27 +3034,25 @@ suspend fun saveMotionPhotoToGallery(
                 offset += 2 + segLen
             }
 
-            // 7. 组装 Motion Photo：JPEG头部 + APP1 XMP + JPEG剩余数据与EOI；
-            //    MP4 视频数据不再进堆，写输出时从临时文件流式追加。
-            val jpegSegmentBytes = java.io.ByteArrayOutputStream(jpegWithExif.size + app1Segment.size).apply {
-                write(jpegWithExif, 0, insertPos)
-                write(app1Segment)
-                write(jpegWithExif, insertPos, jpegWithExif.size - insertPos)
-            }.toByteArray()
+            // 拼接时复用 JPEG 字节数组，按原位置插入 XMP，再从临时文件读取视频。
+            val jpegSegmentSize = jpegWithExif.size + app1Segment.size
+            fun openMotionPhotoStream() =
+                java.io.SequenceInputStream(
+                    java.util.Collections.enumeration(
+                        listOf(
+                            java.io.ByteArrayInputStream(jpegWithExif, 0, insertPos),
+                            java.io.ByteArrayInputStream(app1Segment),
+                            java.io.ByteArrayInputStream(jpegWithExif, insertPos, jpegWithExif.size - insertPos),
+                            tempVideoFile.inputStream()
+                        )
+                    )
+                )
 
             // 8. 保存到相册
             val fileName = "BiliPai_Live_${System.currentTimeMillis()}.jpg"
 
             // 8.1 优先检查是否配置了自定义 SAF 保存目录（JPEG 段 + 视频流顺序拼接，不进堆）
-            val motionPhotoCombinedStream = java.io.SequenceInputStream(
-                java.util.Collections.enumeration(
-                    listOf(
-                        jpegSegmentBytes.inputStream(),
-                        tempVideoFile.inputStream()
-                    )
-                )
-            )
-            val savedToCustomDirectory = motionPhotoCombinedStream.use { input ->
+            val savedToCustomDirectory = openMotionPhotoStream().use { input ->
                 saveStreamToCustomImageSaveDirectory(context, input, fileName, "image/jpeg")
             }
             if (savedToCustomDirectory) {
@@ -3128,9 +3126,8 @@ suspend fun saveMotionPhotoToGallery(
 
             val writeSuccess = runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                    outputStream.write(jpegSegmentBytes)
-                    tempVideoFile.inputStream().use { videoInput ->
-                        videoInput.copyTo(outputStream, 64 * 1024)
+                    openMotionPhotoStream().use { input ->
+                        input.copyTo(outputStream, 64 * 1024)
                     }
                     outputStream.flush()
                 }
@@ -3181,7 +3178,7 @@ suspend fun saveMotionPhotoToGallery(
             }
 
             tempVideoFile.delete()
-            Log.d("ImagePreview", "Motion photo saved successfully: $fileName, size: ${jpegSegmentBytes.size + videoSize}")
+            Log.d("ImagePreview", "Motion photo saved successfully: $fileName, size: ${jpegSegmentSize + videoSize}")
             true
         } catch (e: Exception) {
             Log.e("ImagePreview", "Error saving motion photo", e)
