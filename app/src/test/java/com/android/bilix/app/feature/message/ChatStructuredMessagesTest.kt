@@ -35,4 +35,63 @@ class ChatStructuredMessagesTest {
         assertEquals("https://www.bilibili.com/video/BV1234567890", result.second.single().url)
         assertNull(parseChatRecommendations("[]"))
     }
+    @Test
+    fun ipv6UrlBracketsAreNotMatchedAgain() {
+        val text = "看 https://[::1]/x 结束"
+        val matches = chatRichContentMatches(text)
+        assertEquals(1, matches.size)
+        val match = matches.single()
+        assertEquals("https://[::1]/x", match.value)
+        assertEquals(true, match.isUrl)
+        assertEquals(match.value, text.substring(match.range))
+    }
+    @Test
+    fun urlQueryBracketsAreNotMatchedAgain() {
+        val text = "查询 https://a.com/?q=a[b] 结束"
+        val matches = chatRichContentMatches(text)
+        assertEquals(1, matches.size)
+        val match = matches.single()
+        assertEquals("https://a.com/?q=a[b]", match.value)
+        assertEquals(true, match.isUrl)
+        assertEquals(match.value, text.substring(match.range))
+    }
+    @Test
+    fun externalEmoteOutsideUrlStaysEmote() {
+        val text = "[doge] 见 https://[::1]/x 和 https://a.com/?q=a[b]"
+        val matches = chatRichContentMatches(text)
+        assertEquals(listOf(false, true, true), matches.map { it.isUrl })
+        assertEquals(listOf("[doge]", "https://[::1]/x", "https://a.com/?q=a[b]"), matches.map { it.value })
+        matches.forEach { assertEquals(it.value, text.substring(it.range)) }
+    }
+    @Test
+    fun chineseAndEnglishAdjacentTextKeepsOnlyEmoteMatch() {
+        val text = "中文abc表情[doge]混排xyz"
+        val matches = chatRichContentMatches(text)
+        assertEquals(1, matches.size)
+        val match = matches.single()
+        assertEquals(false, match.isUrl)
+        assertEquals("[doge]", match.value)
+        assertEquals(match.value, text.substring(match.range))
+    }
+    @Test
+    fun adjacentEmotesAfterUrlRemainSeparate() {
+        val text = "https://a.com/x[doge][笑哭]"
+        val matches = chatRichContentMatches(text) { it == "[doge]" || it == "[笑哭]" }
+        assertEquals(listOf("https://a.com/x", "[doge]", "[笑哭]"), matches.map { it.value })
+        assertEquals(listOf(true, false, false), matches.map { it.isUrl })
+    }
+    @Test
+    fun pathAndQueryBracketsStayInUrlBeforeKnownEmote() {
+        val url = "https://[fe80::1%25eth0]/[x]?q=a[b]"
+        val matches = chatRichContentMatches("$url[doge]") { it == "[doge]" }
+        assertEquals(listOf(url, "[doge]"), matches.map { it.value })
+    }
+    @Test
+    fun emptyMessageHasNoRichContent() {
+        assertEquals(emptyList<RichContentMatch>(), chatRichContentMatches(""))
+    }
+    @Test
+    fun plainMessageHasNoRichContent() {
+        assertEquals(emptyList<RichContentMatch>(), chatRichContentMatches("普通消息 abc 123"))
+    }
 }

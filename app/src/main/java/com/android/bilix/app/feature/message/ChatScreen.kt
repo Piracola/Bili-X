@@ -152,9 +152,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 private const val MESSAGE_LARGE_VIDEO_COVER_ASPECT_RATIO = 4f / 3f
-private val CHAT_EMOTE_PATTERN = "\\[([^\\[\\]]+)\\]".toRegex()
-private val CHAT_URL_PATTERN = "(https?://[\\w\\-._~:/?#\\[\\]@!$&'()*+,;=%]+)".toRegex()
-private data class RichContentMatch(val range: IntRange, val isUrl: Boolean, val value: String)
 
 private val CHAT_INPUT_DOCK_HEIGHT = AppSpacingTokens.TripleExtraLarge + AppSpacingTokens.Small
 private val CHAT_INPUT_VERTICAL_PADDING = AppSpacingTokens.Small
@@ -1599,12 +1596,11 @@ fun RichMessageText(
 
     // 扫描所有特殊内容 (表情和URL)，按位置排序
     val richContent = remember(text, emoteInfos, linkColor) {
-        val matches = mutableListOf<RichContentMatch>()
-        CHAT_EMOTE_PATTERN.findAll(text).mapTo(matches) { RichContentMatch(it.range, false, it.value) }
-        val keys = matches.mapTo(hashSetOf()) { it.value }
-        CHAT_URL_PATTERN.findAll(text).mapTo(matches) { RichContentMatch(it.range, true, it.value) }
+        val matches = chatRichContentMatches(text) { token ->
+            emoteInfos.lastOrNull { it.text == token }?.url?.isNotEmpty() == true
+        }
         if (matches.isEmpty()) return@remember null
-        matches.sortBy { it.range.first }
+        val keys = matches.mapNotNullTo(hashSetOf()) { if (it.isUrl) null else it.value }
 
         val emoteMap = if (keys.isEmpty()) emptyMap() else {
             emoteInfos.asSequence().filter { it.text in keys }.associateBy { it.text }

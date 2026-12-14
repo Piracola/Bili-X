@@ -12,6 +12,35 @@ import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
 import kotlinx.serialization.json.*
 
+internal data class RichContentMatch(val range: IntRange, val isUrl: Boolean, val value: String)
+
+private val chatRichPattern = Regex("""https?://[\w\-._~:/?#\[\]@!$&'()*+,;=%]+|\[[^\[\]]+\]""")
+
+internal fun chatRichContentMatches(
+    text: String,
+    isEmote: (String) -> Boolean = { false },
+): List<RichContentMatch> = buildList {
+    var cursor = 0
+    while (cursor < text.length) {
+        val match = chatRichPattern.find(text, cursor) ?: break
+        val start = match.range.first
+        val isUrl = text[start] != '['
+        var end = match.range.last + 1
+        // IPv6、路径和查询都可能含方括号，只拆出链接末尾已知的表情。
+        if (isUrl) {
+            if (text[end - 1] == '[') end--
+            val hostStart = text.indexOf("//", start) + 2
+            while (end > hostStart && text[end - 1] == ']') {
+                val open = text.lastIndexOf('[', end - 1)
+                if (open <= hostStart || !isEmote(text.substring(open, end))) break
+                end = open
+            }
+        }
+        add(RichContentMatch(start until end, isUrl, text.substring(start, end)))
+        cursor = end
+    }
+}
+
 internal data class ChatNoticeLink(val label: String, val url: String)
 internal data class ChatNoticeDetail(val label: String, val value: String)
 internal data class ChatNoticeContent(val title: String, val text: String, val details: List<ChatNoticeDetail>, val links: List<ChatNoticeLink>)
