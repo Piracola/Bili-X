@@ -1,7 +1,5 @@
 package com.android.bilix.app
 
-import com.android.bilix.app.core.util.toUserFriendlyMessage
-
 import com.android.bilix.app.feature.privacy.authenticatePrivacyAccess
 
 import com.android.bilix.app.core.ui.components.AppSnackbarHost
@@ -51,9 +49,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -62,10 +58,8 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import com.android.bilix.app.core.ui.common.ProvideAppTextSelectionHost
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -130,9 +124,6 @@ import com.android.bilix.app.feature.settings.AppUpdateAutoCheckGate
 import com.android.bilix.app.feature.settings.AppUpdateCheckResult
 import com.android.bilix.app.feature.settings.AppUpdateChecker
 import com.android.bilix.app.feature.settings.AppUpdateDialogHost
-import com.android.bilix.app.feature.settings.AppUpdateDownloadState
-import com.android.bilix.app.feature.settings.AppUpdateDownloadStatus
-import com.android.bilix.app.feature.settings.AppUpdateInstallAction
 import com.android.bilix.app.feature.settings.AppLanguage
 import com.android.bilix.app.feature.settings.applyAppLanguage
 import com.android.bilix.app.core.theme.resolveEffectiveDynamicColorEnabled
@@ -161,15 +152,6 @@ import com.android.bilix.app.core.util.resolveSafeAndroidPipRational
 import com.android.bilix.app.data.repository.VideoRepository
 import com.android.bilix.app.feature.agreement.UserAgreementStore
 import com.android.bilix.app.feature.cast.LocalProxyServer
-import com.android.bilix.app.feature.settings.completeAppUpdateDownload
-import com.android.bilix.app.feature.settings.downloadAppUpdateApk
-import com.android.bilix.app.feature.settings.failAppUpdateDownload
-import com.android.bilix.app.feature.settings.installDownloadedAppUpdate
-import com.android.bilix.app.feature.settings.resolveAppUpdateDialogTextColors
-import com.android.bilix.app.feature.settings.resolveBuildSourceSubtitle
-import com.android.bilix.app.feature.settings.resolveBuildSourceValue
-import com.android.bilix.app.feature.settings.resolveUpdateReleaseNotesText
-import com.android.bilix.app.feature.settings.selectPreferredAppUpdateAsset
 import com.android.bilix.app.feature.settings.shouldRunAppEntryAutoCheck
 import com.android.bilix.app.feature.settings.resolveThemePreferenceState
 import com.android.bilix.app.feature.settings.AppThemeMode
@@ -222,7 +204,6 @@ import com.android.bilix.app.core.util.AnalyticsHelper
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
 import java.net.URI
 import java.net.URLEncoder
 import java.net.URLDecoder
@@ -1368,12 +1349,9 @@ class MainActivity : AppCompatActivity() {
 
         composeContentView.setContent {
             val context = LocalContext.current
-            val uriHandler = LocalUriHandler.current
             val scope = rememberCoroutineScope()
             var startupUpdateCheckResult by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
             var startupUpdateCheckFinished by remember { mutableStateOf(false) }
-            // Legacy state remains only for the retired in-place dialog path below.
-            var startupUpdateDownloadState by remember { mutableStateOf(AppUpdateDownloadState()) }
             var pendingCrashSnapshotPath by remember {
                 mutableStateOf(Logger.getPendingCrashSnapshotPath(context))
             }
@@ -2456,182 +2434,6 @@ class MainActivity : AppCompatActivity() {
                             update = info,
                             onDismissRequest = { startupUpdateCheckResult = null },
                         )
-                    }
-
-                    if (false) {
-                    startupUpdateCheckResult?.let { info ->
-                        val resolvedReleaseNotes = remember(info.releaseNotes) {
-                            resolveUpdateReleaseNotesText(info.releaseNotes)
-                        }
-                        val preferredAsset = remember(info.assets) {
-                            selectPreferredAppUpdateAsset(info.assets)
-                        }
-                        val releaseCommit = remember(info.buildMetadata?.gitCommitSha) {
-                            resolveBuildSourceValue(info.buildMetadata?.gitCommitSha, fallback = "未知")
-                        }
-                        val releaseWorkflowSubtitle = remember(info.buildMetadata?.workflowRunId, info.buildMetadata?.releaseTag) {
-                            resolveBuildSourceSubtitle(
-                                workflowRunId = info.buildMetadata?.workflowRunId,
-                                releaseTag = info.buildMetadata?.releaseTag
-                            )
-                        }
-                        val releaseVerificationEvidence = remember(info.verificationMetadata?.attestationUrl) {
-                            if (info.verificationMetadata?.attestationUrl?.isNotBlank() == true) {
-                                "GitHub Attestation"
-                            } else {
-                                "未提供"
-                            }
-                        }
-                        val isDialogDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                        val dialogTextColors = remember(isDialogDarkTheme) {
-                            resolveAppUpdateDialogTextColors(
-                                isDarkTheme = isDialogDarkTheme
-                            )
-                        }
-                        val releaseNotesScrollState = rememberScrollState()
-                        AppAlertDialog(
-                            onDismissRequest = { startupUpdateCheckResult = null },
-                            title = {
-                                AppText(
-                                    text = "发现新版本 v${info.latestVersion}",
-                                    color = dialogTextColors.titleColor
-                                )
-                            },
-                            text = {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    AppText(
-                                        text = "当前版本 v${info.currentVersion}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    preferredAsset?.let { asset ->
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        AppText(
-                                            text = "安装包：${asset.name}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = dialogTextColors.currentVersionColor
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    AppText(
-                                        text = "Release 锁定：${if (info.releaseIsImmutable) "Immutable" else "可变"}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    AppText(
-                                        text = "源码提交：$releaseCommit",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    AppText(
-                                        text = "构建来源：$releaseWorkflowSubtitle",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    AppText(
-                                        text = "Provenance：$releaseVerificationEvidence",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    if (startupUpdateDownloadState.status != AppUpdateDownloadStatus.IDLE) {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        AppText(
-                                            text = when (startupUpdateDownloadState.status) {
-                                                AppUpdateDownloadStatus.QUEUED -> "等待网络后开始下载"
-                                                AppUpdateDownloadStatus.DOWNLOADING ->
-                                                    "下载中 ${(startupUpdateDownloadState.progress * 100).toInt()}%"
-                                                AppUpdateDownloadStatus.COMPLETED -> "下载完成，正在准备安装"
-                                                AppUpdateDownloadStatus.FAILED ->
-                                                    startupUpdateDownloadState.errorMessage ?: "下载失败"
-                                                AppUpdateDownloadStatus.IDLE -> ""
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = dialogTextColors.currentVersionColor
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    AppText(
-                                        text = resolvedReleaseNotes,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = dialogTextColors.releaseNotesColor,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(max = 280.dp)
-                                            .verticalScroll(releaseNotesScrollState)
-                                    )
-                                }
-                            },
-                            confirmButton = {
-                                AppDialogAction(onClick = {
-                                    val downloadedFile = startupUpdateDownloadState.filePath
-                                        ?.takeIf { startupUpdateDownloadState.status == AppUpdateDownloadStatus.COMPLETED }
-                                        ?.let { path -> File(path) }
-                                        ?.takeIf { it.exists() }
-
-                                    if (downloadedFile != null) {
-                                        installDownloadedAppUpdate(context, downloadedFile)
-                                        return@AppDialogAction
-                                    }
-
-                                    val asset = preferredAsset
-                                    if (asset == null) {
-                                        startupUpdateCheckResult = null
-                                        uriHandler.openUri(info.releaseUrl)
-                                        return@AppDialogAction
-                                    }
-
-                                    if (startupUpdateDownloadState.status == AppUpdateDownloadStatus.DOWNLOADING) {
-                                        return@AppDialogAction
-                                    }
-
-                                    scope.launch {
-                                        downloadAppUpdateApk(
-                                            context = context,
-                                            asset = asset,
-                                            onStateChange = { state -> startupUpdateDownloadState = state }
-                                        ).onSuccess { file ->
-                                            startupUpdateDownloadState = completeAppUpdateDownload(
-                                                current = startupUpdateDownloadState,
-                                                filePath = file.absolutePath
-                                            )
-                                            val installAction = installDownloadedAppUpdate(context, file)
-                                            if (installAction == AppUpdateInstallAction.OPEN_UNKNOWN_SOURCES_SETTINGS) {
-                                                appBulletinController.show(
-                                                    message = "请先允许安装未知来源应用",
-                                                    tone = com.android.bilix.app.core.ui.components.AppBulletinTone.Warning,
-                                                )
-                                            }
-                                        }.onFailure { error ->
-                                            startupUpdateDownloadState = failAppUpdateDownload(
-                                                current = startupUpdateDownloadState,
-                                                errorMessage = error.message ?: "更新下载失败"
-                                            )
-                                            appBulletinController.show(
-                                                message = error.toUserFriendlyMessage("更新下载失败"),
-                                                tone = com.android.bilix.app.core.ui.components.AppBulletinTone.Warning,
-                                            )
-                                        }
-                                    }
-                                }) {
-                                    AppText(
-                                        when {
-                                            preferredAsset == null -> "前往下载"
-                                            startupUpdateDownloadState.status == AppUpdateDownloadStatus.DOWNLOADING ->
-                                                "下载中 ${(startupUpdateDownloadState.progress * 100).toInt()}%"
-                                            startupUpdateDownloadState.status == AppUpdateDownloadStatus.COMPLETED -> "安装更新"
-                                            else -> "立即更新"
-                                        }
-                                    )
-                                }
-                            },
-                            dismissButton = {
-                                AppDialogAction(onClick = {
-                                    startupUpdateCheckResult = null
-                                    startupUpdateDownloadState = AppUpdateDownloadState()
-                                }) { AppText("稍后") }
-                            }
-                        )
-                    }
                     }
 
                     if (
