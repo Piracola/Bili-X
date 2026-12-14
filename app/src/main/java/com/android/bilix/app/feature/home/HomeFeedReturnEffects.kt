@@ -48,8 +48,10 @@ internal fun HomeFeedReturnEffects(
         pagerCoordinator.hasSynced,
         state.pendingAnchor,
         state.navigationGeneration,
+        state.videoNavigationInProgress,
         useRegularHomeGrid,
     ) {
+        if (state.videoNavigationInProgress) return@LaunchedEffect
         val anchor = state.pendingAnchor
         if (
             !shouldRestoreHomeFeedScrollAnchor(
