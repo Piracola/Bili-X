@@ -128,8 +128,11 @@ abstract class LineRenderLayer<L : BaseRenderLine> internal constructor(
     internal fun appendDrawItems(destination: ArrayList<DrawItem<DanmakuData>>) {
         for (i in lines.indices) {
             val items = lines[i].getPreDrawItems()
-            if (items.isEmpty()) continue
-            for (item in items) destination.add(item)
+            when (items.size) {
+                0 -> continue
+                1 -> destination.add(items[0])
+                else -> for (item in items) destination.add(item)
+            }
         }
     }
 
