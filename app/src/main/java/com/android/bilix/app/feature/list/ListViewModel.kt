@@ -498,7 +498,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
         val type = historyListType
         _uiState.update { it.copy(isLoading = showLoading || it.items.isEmpty(), error = null, loadMoreError = null) }
         _isLoadingMoreState.value = false
-        var firstPageApplied = false
+        var appliedPages: List<HistoryPageChunk>? = null
         lateinit var session: ForwardPagingSession<HistoryPageKey, HistoryPageChunk>
         session = ForwardPagingSession(
             config = PagingConfig(pageSize = 1, initialLoadSize = 1, prefetchDistance = 1, enablePlaceholders = false),
@@ -518,17 +518,23 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
                     val refreshError = (states.refresh as? LoadState.Error)?.error
                     val appendError = (states.append as? LoadState.Error)?.error
                     if (states.refresh is LoadState.NotLoading && pages.isNotEmpty()) {
-                        if (!firstPageApplied) {
-                            firstPageApplied = true
+                        val previousPages = appliedPages
+                        if (previousPages == null) {
                             if (!historyClearInProgress && clearRevision == historyClearRevision) historyCleared = false
                             _deleteSession.value = null
                         }
-                        presentedHistory = pages.flatMap { it.items }
-                            .distinctBy { com.android.bilix.app.feature.list.resolveHistoryRenderKey(it) }
-                        // 历史列表到手就预热横竖屏判定，点击进详情时首帧即进入正确布局。
-                        com.android.bilix.app.data.repository.VideoRepository
-                            .prefetchVerticalFlags(presentedHistory.map { it.videoItem.bvid })
-                        publishHistoryItems()
+                        // 同一批页面只更新加载状态；新页即使内容相同也重新应用。
+                        if (previousPages == null || previousPages.size != pages.size ||
+                            pages.indices.any { previousPages[it] !== pages[it] }
+                        ) {
+                            appliedPages = pages
+                            presentedHistory = pages.flatMap { it.items }
+                                .distinctBy { com.android.bilix.app.feature.list.resolveHistoryRenderKey(it) }
+                            // 历史列表到手就预热横竖屏判定，点击进详情时首帧即进入正确布局。
+                            com.android.bilix.app.data.repository.VideoRepository
+                                .prefetchVerticalFlags(presentedHistory.map { it.videoItem.bvid })
+                            publishHistoryItems()
+                        }
                     }
                     if (!historyCleared || (reloadingClearedHistory && clearRevision == historyClearRevision)) {
                         _uiState.update { it.copy(
