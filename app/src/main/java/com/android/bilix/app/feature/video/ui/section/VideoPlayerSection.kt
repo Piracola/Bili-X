@@ -601,9 +601,20 @@ internal fun BoxScope.VideoPlayerJumpAheadChip(
 }
 
 @Composable
+private fun rememberCurrentPageProgress(uiState: VideoPlaybackUiState): Pair<Int, Boolean> {
+    val successInfo = (uiState as? VideoPlaybackUiState.Success)?.info
+    val pages = successInfo?.pages.orEmpty()
+    val cid = successInfo?.cid
+    return remember(pages, cid) {
+        val index = pages.indexOfFirst { it.cid == cid }.coerceAtLeast(0)
+        index to (index < pages.lastIndex)
+    }
+}
+
+@Composable
 private fun BoxScope.VideoPlayerUpNextAndDrawerOverlays(
     bvid: String,
-    uiState: VideoPlaybackUiState,
+    hasNextVideoPage: Boolean,
     isFullscreen: Boolean,
     isPortraitFullscreen: Boolean,
     isInPipMode: Boolean,
@@ -655,13 +666,6 @@ private fun BoxScope.VideoPlayerUpNextAndDrawerOverlays(
         com.android.bilix.app.core.store.PlaybackCompletionBehavior.REPEAT_ONE &&
         playbackCompletionBehavior !=
         com.android.bilix.app.core.store.PlaybackCompletionBehavior.STOP_AFTER_CURRENT
-    val successInfoForEndScreen = (uiState as? VideoPlaybackUiState.Success)?.info
-    val videoPagesForEndScreen = successInfoForEndScreen?.pages.orEmpty()
-    val activePageIndexForEndScreen = videoPagesForEndScreen
-        .indexOfFirst { it.cid == successInfoForEndScreen?.cid }
-        .coerceAtLeast(0)
-    val hasNextVideoPage = videoPagesForEndScreen.size > 1 &&
-        activePageIndexForEndScreen in 0 until (videoPagesForEndScreen.size - 1)
     val isCompactEndScreen = !isFullscreen && !isPortraitFullscreen
     val showEndScreenNextCard = com.android.bilix.app.feature.video.ui.components.shouldShowEndScreenNextCard(
         enabled = endScreenNextCountdownEnabled,
@@ -5326,9 +5330,10 @@ private fun VideoPlayerSectionContent(
             onClearCandidate = { jumpAheadCandidate = null },
         )
 
+        val (currentPageIndex, hasNextVideoPage) = rememberCurrentPageProgress(uiState)
         VideoPlayerUpNextAndDrawerOverlays(
             bvid = bvid,
-            uiState = uiState,
+            hasNextVideoPage = hasNextVideoPage,
             isFullscreen = isFullscreen,
             isPortraitFullscreen = isPortraitFullscreen,
             isInPipMode = isInPipMode,
@@ -5483,7 +5488,6 @@ private fun VideoPlayerSectionContent(
         )
 
         if (uiState is VideoPlaybackUiState.Success && !isInPipMode) {
-            val currentPageIndex = uiState.info.pages.indexOfFirst { it.cid == uiState.info.cid }.coerceAtLeast(0)
             val displayedQualityId = resolveDisplayedQualityId(
                 currentQuality = uiState.currentQuality,
                 requestedQuality = uiState.requestedQuality,
