@@ -300,9 +300,25 @@ class FloatingBottomBarGeometryTest {
             assertEquals(minOf(30f, shell - 6f), height, 0.001f)
             assertTrue(slot / height >= 1.6f)
         }
-        assertEquals(36f, resolveFloatingDockIndicatorHeightDp(
-            30f, 48f, FloatingBottomBarGeometryMode.Segmented, 40f,
-        ), 0.001f)
+        val flatSlot = 48f
+        val flatHeight = resolveFloatingDockIndicatorHeightDp(
+            30f, flatSlot, FloatingBottomBarGeometryMode.Segmented, 40f,
+        )
+        // 旧断言 36dp 与扁平化后的 1.6 比例冲突；同一槽宽按 1.6 只允许 30dp。
+        assertEquals(30f, flatHeight, 0.001f)
+        assertTrue(flatSlot / flatHeight >= 1.6f - 0.001f)
+
+        val aspectBoundHeight = resolveFloatingDockIndicatorHeightDp(
+            30f, 36f, FloatingBottomBarGeometryMode.Segmented, 40f,
+        )
+        assertEquals(36f / 1.6f, aspectBoundHeight, 0.001f)
+        assertTrue(aspectBoundHeight < flatHeight)
+
+        val shellBoundHeight = resolveFloatingDockIndicatorHeightDp(
+            30f, 90f, FloatingBottomBarGeometryMode.Segmented, 32f,
+        )
+        assertEquals(32f - 6f, shellBoundHeight, 0.001f)
+        assertTrue(32f - shellBoundHeight >= 6f - 0.001f)
         // Dock 模式也留静止边距（56dp 壳 → 56 × 4/64 = 3.5dp/侧 → 49dp 指示器）。
         assertEquals(49f, resolveFloatingDockIndicatorHeightDp(
             52f, 75f, FloatingBottomBarGeometryMode.Dock, 56f,
@@ -677,17 +693,37 @@ class FloatingBottomBarGeometryTest {
 
     @Test
     fun `narrow fitted indicator still grows beyond the dock while dragging`() {
-        val fittedHeight = resolveFloatingDockIndicatorHeightDp(
+        val dockHeightDp = 44f
+
+        fun assertDragBloomsOutward(fittedHeightDp: Float) {
+            val geometry = com.android.bilix.app.core.ui.resolveMatchedLiquidIndicatorGeometry(
+                dockHeightDp = dockHeightDp,
+                indicatorHeightDp = fittedHeightDp,
+            )
+
+            assertTrue(fittedHeightDp < dockHeightDp)
+            assertTrue(geometry.pressedScale > 1f)
+            assertTrue(geometry.pressedHeightDp > dockHeightDp)
+            assertTrue(geometry.pressedHeightDp > fittedHeightDp)
+        }
+
+        // 原 42 >= 39 用例：槽宽不小于请求高度时保持请求高度，拖动仍向 44dp 壳外放大。
+        val originalHeight = resolveFloatingDockIndicatorHeightDp(
             requestedHeightDp = 39f,
             tabWidthDp = 42f,
         )
-        val geometry = com.android.bilix.app.core.ui.resolveMatchedLiquidIndicatorGeometry(
-            dockHeightDp = 44f,
-            indicatorHeightDp = fittedHeight,
-        )
+        assertEquals(39f, originalHeight, 0.001f)
+        assertDragBloomsOutward(originalHeight)
 
-        assertTrue(fittedHeight < 39f)
-        assertTrue(geometry.pressedHeightDp > geometry.dockHeightDp)
+        // 真正窄槽：槽宽小于请求高度，按 1.35 比例压扁，按压仍向外放大。
+        val narrowHeight = resolveFloatingDockIndicatorHeightDp(
+            requestedHeightDp = 39f,
+            tabWidthDp = 32f,
+        )
+        assertTrue(narrowHeight < 39f)
+        assertEquals(32f / FLOATING_DOCK_MIN_INDICATOR_ASPECT, narrowHeight, 0.001f)
+        assertTrue(narrowHeight < originalHeight)
+        assertDragBloomsOutward(narrowHeight)
     }
 
     @Test
