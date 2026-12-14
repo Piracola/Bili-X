@@ -55,4 +55,5 @@ internal fun resolveMessageGlassDrawSpec(
     defaultContainerColor = defaultContainerColor,
     defaultBorderColor = defaultBorderColor,
     frostedGlassEnabled = dynamicTintEnabled,
+    dynamicTintEnabled = dynamicTintEnabled,
 )

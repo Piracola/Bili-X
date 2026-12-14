@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.message
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.feature.home.components.cards.WallpaperPalette
+import com.android.bilix.app.feature.home.components.cards.resolveVideoCardAmbientDrawSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -53,33 +54,65 @@ class MessageGlassSurfacePolicyTest {
             topColor = Color.Blue,
             bottomColor = Color.Red,
         )
+        val defaultContainerColor = Color.White
+        val defaultBorderColor = Color.Black
         val spec = resolveMessageGlassDrawSpec(
             wallpaperPalette = palette,
             yFraction = 0f,
             isDarkTheme = true,
-            defaultContainerColor = Color.White,
-            defaultBorderColor = Color.Black,
+            defaultContainerColor = defaultContainerColor,
+            defaultBorderColor = defaultBorderColor,
             wallpaperVisible = true,
             dynamicTintEnabled = true,
         )
-        assertEquals(0f, spec.containerColor.red)
-        assertEquals(0f, spec.containerColor.green)
-        assertEquals(1f, spec.containerColor.blue)
+        val cardSpec = resolveVideoCardAmbientDrawSpec(
+            wallpaperPalette = palette,
+            yFraction = 0f,
+            coverTint = null,
+            wallpaperTintEnabled = true,
+            isDarkTheme = true,
+            defaultContainerColor = defaultContainerColor,
+            defaultBorderColor = defaultBorderColor,
+            frostedGlassEnabled = true,
+            dynamicTintEnabled = true,
+        )
+
+        assertEquals(cardSpec, spec)
+        assertTrue(spec.containerColor != defaultContainerColor)
+        assertTrue(spec.containerColor != palette.topColor)
         assertTrue(spec.containerColor.alpha < 1f)
     }
 
     @Test
-    fun glassSpecFallsBackWhenTintDisabled() {
+    fun glassSpecFallsBackToDefaultColorsWhenTintDisabled() {
+        val palette = WallpaperPalette(topColor = Color.Blue, bottomColor = Color.Red)
+        val defaultContainerColor = Color.White
+        val defaultBorderColor = Color.Black
         val spec = resolveMessageGlassDrawSpec(
-            wallpaperPalette = WallpaperPalette(topColor = Color.Blue, bottomColor = Color.Red),
+            wallpaperPalette = palette,
             yFraction = 0f,
             isDarkTheme = false,
-            defaultContainerColor = Color.White,
-            defaultBorderColor = Color.Black,
+            defaultContainerColor = defaultContainerColor,
+            defaultBorderColor = defaultBorderColor,
             wallpaperVisible = true,
             dynamicTintEnabled = false,
         )
-        assertEquals(Color.White, spec.containerColor)
+        val cardSpec = resolveVideoCardAmbientDrawSpec(
+            wallpaperPalette = palette,
+            yFraction = 0f,
+            coverTint = null,
+            wallpaperTintEnabled = true,
+            isDarkTheme = false,
+            defaultContainerColor = defaultContainerColor,
+            defaultBorderColor = defaultBorderColor,
+            frostedGlassEnabled = false,
+            dynamicTintEnabled = false,
+        )
+
+        assertEquals(cardSpec, spec)
+        assertEquals(defaultContainerColor, spec.containerColor)
+        assertEquals(1f, spec.containerColor.alpha)
+        assertEquals(defaultBorderColor, spec.borderColor)
         assertEquals(0f, spec.coverGlowAlpha)
     }
 }
