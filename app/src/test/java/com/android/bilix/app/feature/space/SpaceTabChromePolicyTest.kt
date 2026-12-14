@@ -45,68 +45,43 @@ class SpaceTabChromePolicyTest {
     }
 
     @Test
-    fun `contribution tab chrome prefers selected id and uses compact secondary chrome`() {
-        val tabs = listOf(
-            SpaceContributionTab(
-                id = "video",
-                title = "视频",
-                subTab = SpaceSubTab.VIDEO,
-                param = "video"
+    fun `secondary switch prefers selected id and uses dense scrollable chrome`() {
+        val items = listOf(
+            SpaceSecondarySwitchItem("video", "视频", SpaceMainTab.CONTRIBUTION),
+            SpaceSecondarySwitchItem("article", "图文", SpaceMainTab.CONTRIBUTION),
+            SpaceSecondarySwitchItem(
+                "season_video:season:1",
+                "很长的合集标题",
+                SpaceMainTab.CONTRIBUTION
             ),
-            SpaceContributionTab(
-                id = "article",
-                title = "图文",
-                subTab = SpaceSubTab.ARTICLE,
-                param = "article"
-            ),
-            SpaceContributionTab(
-                id = "season_video:season:1",
-                title = "很长的合集标题",
-                subTab = SpaceSubTab.SEASON_VIDEO,
-                param = "season_video",
-                seasonId = 1L
-            ),
-            SpaceContributionTab(
-                id = "series:series:2",
-                title = "系列",
-                subTab = SpaceSubTab.SERIES,
-                param = "series",
-                seriesId = 2L
+            SpaceSecondarySwitchItem(
+                "series:series:2",
+                "系列",
+                SpaceMainTab.CONTRIBUTION
             )
         )
-        val mainSpec = resolveSpaceMainTabChromeSpec(
-            tabs = buildDefaultSpaceMainTabs().take(3),
-            selectedTab = SpaceMainTab.DYNAMIC
-        )
 
-        val spec = resolveSpaceContributionTabChromeSpec(
-            tabs = tabs,
-            selectedTabId = "season_video:season:1",
-            selectedSubTab = SpaceSubTab.VIDEO
+        val spec = resolveSpaceSecondarySwitchChromeSpec(
+            items = items,
+            selectedId = "season_video:season:1"
         )
 
         assertEquals(2, spec.selectedIndex)
         assertTrue(spec.scrollable)
         assertTrue((spec.itemWidthDp ?: 0) > 104)
         assertTrue(spec.indicatorHeightDp < spec.heightDp)
-        assertEquals(mainSpec.horizontalPaddingDp, spec.horizontalPaddingDp)
+        assertEquals(0, spec.horizontalPaddingDp)
         assertTrue(spec.liquidGlassEffectsEnabled)
-        assertFalse(spec.dragSelectionEnabled)
+        assertTrue(spec.dragSelectionEnabled)
     }
 
     @Test
-    fun `single contribution video tab uses compact item width instead of full row`() {
-        val spec = resolveSpaceContributionTabChromeSpec(
-            tabs = listOf(
-                SpaceContributionTab(
-                    id = "video",
-                    title = "视频",
-                    subTab = SpaceSubTab.VIDEO,
-                    param = "video"
-                )
+    fun `single secondary switch item uses compact item width instead of full row`() {
+        val spec = resolveSpaceSecondarySwitchChromeSpec(
+            items = listOf(
+                SpaceSecondarySwitchItem("video", "视频", SpaceMainTab.CONTRIBUTION)
             ),
-            selectedTabId = "video",
-            selectedSubTab = SpaceSubTab.VIDEO
+            selectedId = "video"
         )
 
         assertFalse(spec.scrollable)
@@ -115,51 +90,55 @@ class SpaceTabChromePolicyTest {
     }
 
     @Test
-    fun `contribution tab chrome falls back to selected sub tab`() {
-        val tabs = buildDefaultSpaceContributionTabs()
-
-        val spec = resolveSpaceContributionTabChromeSpec(
-            tabs = tabs,
-            selectedTabId = "missing",
-            selectedSubTab = SpaceSubTab.AUDIO
+    fun `secondary switch falls back to first item when selected id is missing`() {
+        val items = listOf(
+            SpaceSecondarySwitchItem("video", "视频", SpaceMainTab.CONTRIBUTION),
+            SpaceSecondarySwitchItem("article", "图文", SpaceMainTab.CONTRIBUTION),
+            SpaceSecondarySwitchItem("audio", "音频", SpaceMainTab.CONTRIBUTION)
         )
 
-        assertEquals(tabs.indexOfFirst { it.subTab == SpaceSubTab.AUDIO }, spec.selectedIndex)
+        val spec = resolveSpaceSecondarySwitchChromeSpec(
+            items = items,
+            selectedId = "missing"
+        )
+
+        assertEquals(0, spec.selectedIndex)
+        assertEquals("video", items[spec.selectedIndex].id)
     }
 
     @Test
-    fun `contribution tab chrome keeps drag selection for three contribution entries`() {
-        val tabs = listOf(
-            SpaceContributionTab(
-                id = "video",
-                title = "视频",
-                subTab = SpaceSubTab.VIDEO,
-                param = "video"
-            ),
-            SpaceContributionTab(
-                id = "article",
-                title = "图文",
-                subTab = SpaceSubTab.ARTICLE,
-                param = "article"
-            ),
-            SpaceContributionTab(
-                id = "season_video:season:1",
-                title = "合集 · 美食对决合集视频",
-                subTab = SpaceSubTab.SEASON_VIDEO,
-                param = "season_video",
-                seasonId = 1L
+    fun `secondary switch keeps drag selection for three entries`() {
+        val items = listOf(
+            SpaceSecondarySwitchItem("video", "视频", SpaceMainTab.CONTRIBUTION),
+            SpaceSecondarySwitchItem("article", "图文", SpaceMainTab.CONTRIBUTION),
+            SpaceSecondarySwitchItem(
+                "season_video:season:1",
+                "合集 · 美食对决合集视频",
+                SpaceMainTab.CONTRIBUTION
             )
         )
 
-        val spec = resolveSpaceContributionTabChromeSpec(
-            tabs = tabs,
-            selectedTabId = "season_video:season:1",
-            selectedSubTab = SpaceSubTab.VIDEO
+        val spec = resolveSpaceSecondarySwitchChromeSpec(
+            items = items,
+            selectedId = "season_video:season:1"
         )
 
         assertFalse(spec.scrollable)
         assertTrue((spec.itemWidthDp ?: 0) > 104)
         assertTrue(spec.dragSelectionEnabled)
+    }
+
+    @Test
+    fun `secondary switch resolves empty items without scroll or drag`() {
+        val spec = resolveSpaceSecondarySwitchChromeSpec(
+            items = emptyList(),
+            selectedId = "video"
+        )
+
+        assertEquals(0, spec.selectedIndex)
+        assertEquals(104, spec.itemWidthDp)
+        assertFalse(spec.scrollable)
+        assertFalse(spec.dragSelectionEnabled)
     }
 
     @Test

@@ -56,34 +56,11 @@ internal fun resolveSpaceMainTabChromeSpec(
     )
 }
 
-internal fun resolveSpaceContributionTabChromeSpec(
-    tabs: List<SpaceContributionTab>,
-    selectedTabId: String,
-    selectedSubTab: SpaceSubTab
-): SpaceSegmentedTabChromeSpec {
-    val selectedIndex = tabs.indexOfFirst { it.id == selectedTabId }
-        .takeIf { it >= 0 }
-        ?: tabs.indexOfFirst { it.subTab == selectedSubTab }.coerceAtLeast(0)
-    val scrollable = shouldScrollSpaceContributionTabs(tabs)
-    return SpaceSegmentedTabChromeSpec(
-        selectedIndex = selectedIndex,
-        heightDp = AppChromeSizeTokens.CompactControlHeightDp,
-        indicatorHeightDp = com.android.bilix.app.core.ui.roundMatchedLiquidIndicatorHeightDp(
-            AppChromeSizeTokens.CompactControlHeightDp.toFloat()
-        ),
-        horizontalPaddingDp = SPACE_SEGMENTED_TAB_HORIZONTAL_PADDING_DP,
-        itemWidthDp = resolveSpaceContributionTabItemWidthDp(tabs),
-        scrollable = scrollable,
-        liquidGlassEffectsEnabled = false,
-        dragSelectionEnabled = false
-    )
-}
-
 internal fun resolveSpaceSecondarySwitchChromeSpec(
     items: List<SpaceSecondarySwitchItem>,
     selectedId: String,
 ): SpaceSegmentedTabChromeSpec {
-    val itemWidthDp = resolveSpaceContributionTabItemWidthDpFromTitles(items.map { it.title })
+    val itemWidthDp = items.maxOfOrNull { estimateSpaceContributionTabTitleWidthDp(it.title) } ?: 0
     // 页面列表已经提供左右边距，二级标签不再额外缩窄横向滚动视口。
     val horizontalPaddingDp = 0
     return SpaceSegmentedTabChromeSpec(
@@ -91,7 +68,10 @@ internal fun resolveSpaceSecondarySwitchChromeSpec(
         heightDp = AppChromeSizeTokens.BottomBarMatchedSegmentedControlHeightDp,
         indicatorHeightDp = AppChromeSizeTokens.BottomBarMatchedSegmentedIndicatorHeightDp,
         horizontalPaddingDp = horizontalPaddingDp,
-        itemWidthDp = itemWidthDp,
+        itemWidthDp = itemWidthDp.coerceIn(
+            SPACE_SCROLLABLE_CONTRIBUTION_ITEM_MIN_WIDTH_DP,
+            SPACE_SCROLLABLE_CONTRIBUTION_ITEM_MAX_WIDTH_DP
+        ),
         scrollable = items.size > 3,
         liquidGlassEffectsEnabled = true,
         dragSelectionEnabled = items.size > 1
@@ -143,22 +123,6 @@ internal fun resolveSpaceVideoSortCompactLabel(order: VideoSortOrder): String {
         VideoSortOrder.CLICK -> "播放"
         VideoSortOrder.STOW -> "收藏"
     }
-}
-
-private fun shouldScrollSpaceContributionTabs(tabs: List<SpaceContributionTab>): Boolean {
-    return tabs.size > 3
-}
-
-internal fun resolveSpaceContributionTabItemWidthDp(tabs: List<SpaceContributionTab>): Int {
-    return resolveSpaceContributionTabItemWidthDpFromTitles(tabs.map { it.title })
-}
-
-private fun resolveSpaceContributionTabItemWidthDpFromTitles(titles: List<String>): Int {
-    val widestTitle = titles.maxOfOrNull(::estimateSpaceContributionTabTitleWidthDp) ?: 0
-    return widestTitle.coerceIn(
-        SPACE_SCROLLABLE_CONTRIBUTION_ITEM_MIN_WIDTH_DP,
-        SPACE_SCROLLABLE_CONTRIBUTION_ITEM_MAX_WIDTH_DP
-    )
 }
 
 internal fun shouldScrollSpaceSecondarySwitch(
