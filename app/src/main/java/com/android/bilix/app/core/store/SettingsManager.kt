@@ -6106,14 +6106,18 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private fun activeCollectionSubscriptionMid(identity: AccountSessionIdentity = TokenManager.accountIdentity.value): Long? =
         (identity.mid ?: TokenManager.midCache)?.takeIf { it > 0L }
 
+    private fun subscribedCollectionIdsRaw(context: Context) = context.settingsDataStore.data
+        .map { it[KEY_SUBSCRIBED_COLLECTION_IDS] }
+        .distinctUntilChanged()
+
     fun getSubscribedCollectionIds(context: Context): Flow<Set<String>> =
         kotlinx.coroutines.flow.combine(
-            context.settingsDataStore.data,
+            subscribedCollectionIdsRaw(context),
             TokenManager.accountIdentity,
-        ) { preferences, identity ->
+        ) { rawValue, identity ->
             val mid = activeCollectionSubscriptionMid(identity) ?: return@combine emptySet()
             val prefix = "${mid}_"
-            decodeCollectionSubscriptionIds(preferences[KEY_SUBSCRIBED_COLLECTION_IDS])
+            decodeCollectionSubscriptionIds(rawValue)
                 .mapNotNull { entry ->
                     entry.removePrefix(prefix).takeIf { entry.startsWith(prefix) && it.isNotBlank() }
                 }
@@ -6123,14 +6127,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun isCollectionSubscribed(context: Context, collectionId: Long): Flow<Boolean> {
         if (collectionId <= 0L) return kotlinx.coroutines.flow.flowOf(false)
         return kotlinx.coroutines.flow.combine(
-            context.settingsDataStore.data,
+            subscribedCollectionIdsRaw(context),
             TokenManager.accountIdentity,
-        ) { preferences, identity ->
+        ) { rawValue, identity ->
             val key = buildAccountScopedCollectionSubscriptionKey(
                 accountMid = activeCollectionSubscriptionMid(identity),
                 collectionId = collectionId,
             ) ?: return@combine false
-            key in decodeCollectionSubscriptionIds(preferences[KEY_SUBSCRIBED_COLLECTION_IDS])
+            key in decodeCollectionSubscriptionIds(rawValue)
         }.distinctUntilChanged()
     }
 
@@ -6138,13 +6142,18 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getCollectionSubscriptionState(context: Context, collectionId: Long): Flow<Boolean?> {
         if (collectionId <= 0L) return kotlinx.coroutines.flow.flowOf(null)
         return kotlinx.coroutines.flow.combine(
-            context.settingsDataStore.data,
+            context.settingsDataStore.data
+                .map { preferences ->
+                    preferences[KEY_SUBSCRIBED_COLLECTION_IDS] to
+                        preferences[KEY_KNOWN_COLLECTION_SUBSCRIPTION_IDS]
+                }
+                .distinctUntilChanged(),
             TokenManager.accountIdentity,
-        ) { preferences, identity ->
+        ) { rawValues, identity ->
             val mid = activeCollectionSubscriptionMid(identity) ?: return@combine null
             resolveAccountCollectionSubscriptionState(
-                subscribedIds = decodeCollectionSubscriptionIds(preferences[KEY_SUBSCRIBED_COLLECTION_IDS]),
-                knownIds = decodeCollectionSubscriptionIds(preferences[KEY_KNOWN_COLLECTION_SUBSCRIPTION_IDS]),
+                subscribedIds = decodeCollectionSubscriptionIds(rawValues.first),
+                knownIds = decodeCollectionSubscriptionIds(rawValues.second),
                 accountMid = mid,
                 collectionId = collectionId,
             )
@@ -6178,7 +6187,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getCollectionSortPreferences(context: Context): Flow<Map<Long, CollectionSortMode>> =
         context.settingsDataStore.data
-            .map { preferences -> decodeCollectionSortPreferences(preferences[KEY_COLLECTION_SORT_PREFERENCES]) }
+            .map { preferences -> preferences[KEY_COLLECTION_SORT_PREFERENCES] }
+            .distinctUntilChanged()
+            .map { rawValue -> decodeCollectionSortPreferences(rawValue) }
             .distinctUntilChanged()
 
     fun getCollectionSortMode(context: Context, collectionId: Long): Flow<CollectionSortMode> {
