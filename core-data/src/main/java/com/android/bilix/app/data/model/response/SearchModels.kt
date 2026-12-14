@@ -15,6 +15,21 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+// --- 0. 分类分页搜索的共同只读接口（五个具体 Response/Data 各自保留自己的序列化类） ---
+interface SearchPagedData<out I> {
+    val page: Int
+    val pagesize: Int
+    val numResults: Int
+    val numPages: Int
+    val result: List<I>?
+}
+
+interface SearchPagedResponse<out I> {
+    val code: Int
+    val message: String
+    val data: SearchPagedData<I>?
+}
+
 // --- 1. 热搜模型 (保持不变) ---
 @Serializable
 data class HotSearchResponse(
@@ -389,19 +404,19 @@ data class SearchUpResponse(
 
 @Serializable
 data class SearchArticleResponse(
-    val code: Int = 0,
-    val message: String = "",
-    val data: SearchArticleData? = null
-)
+    override val code: Int = 0,
+    override val message: String = "",
+    override val data: SearchArticleData? = null
+) : SearchPagedResponse<SearchArticleItem>
 
 @Serializable
 data class SearchArticleData(
-    val page: Int = 1,
-    val pagesize: Int = 20,
-    val numResults: Int = 0,
-    val numPages: Int = 0,
-    val result: List<SearchArticleItem>? = null
-)
+    override val page: Int = 1,
+    override val pagesize: Int = 20,
+    override val numResults: Int = 0,
+    override val numPages: Int = 0,
+    override val result: List<SearchArticleItem>? = null
+) : SearchPagedData<SearchArticleItem>
 
 @Serializable
 data class SearchArticleItem(
@@ -503,19 +518,19 @@ data class SearchUpVip(
 
 @Serializable
 data class SearchTopicResponse(
-    val code: Int = 0,
-    val message: String = "",
-    val data: SearchTopicData? = null
-)
+    override val code: Int = 0,
+    override val message: String = "",
+    override val data: SearchTopicData? = null
+) : SearchPagedResponse<SearchTopicItem>
 
 @Serializable
 data class SearchTopicData(
-    val page: Int = 1,
-    val pagesize: Int = 20,
-    val numResults: Int = 0,
-    val numPages: Int = 0,
-    val result: List<SearchTopicItem>? = null
-)
+    override val page: Int = 1,
+    override val pagesize: Int = 20,
+    override val numResults: Int = 0,
+    override val numPages: Int = 0,
+    override val result: List<SearchTopicItem>? = null
+) : SearchPagedData<SearchTopicItem>
 
 @Serializable
 data class SearchTopicItem(
@@ -544,19 +559,19 @@ data class SearchTopicItem(
 
 @Serializable
 data class SearchPhotoResponse(
-    val code: Int = 0,
-    val message: String = "",
-    val data: SearchPhotoData? = null
-)
+    override val code: Int = 0,
+    override val message: String = "",
+    override val data: SearchPhotoData? = null
+) : SearchPagedResponse<SearchPhotoItem>
 
 @Serializable
 data class SearchPhotoData(
-    val page: Int = 1,
-    val pagesize: Int = 20,
-    val numResults: Int = 0,
-    val numPages: Int = 0,
-    val result: List<SearchPhotoItem>? = null
-)
+    override val page: Int = 1,
+    override val pagesize: Int = 20,
+    override val numResults: Int = 0,
+    override val numPages: Int = 0,
+    override val result: List<SearchPhotoItem>? = null
+) : SearchPagedData<SearchPhotoItem>
 
 @Serializable
 data class SearchPhotoItem(
@@ -585,19 +600,19 @@ data class SearchPhotoItem(
 
 @Serializable
 data class SearchLiveUserResponse(
-    val code: Int = 0,
-    val message: String = "",
-    val data: SearchLiveUserData? = null
-)
+    override val code: Int = 0,
+    override val message: String = "",
+    override val data: SearchLiveUserData? = null
+) : SearchPagedResponse<SearchLiveUserItem>
 
 @Serializable
 data class SearchLiveUserData(
-    val page: Int = 1,
-    val pagesize: Int = 20,
-    val numResults: Int = 0,
-    val numPages: Int = 0,
-    val result: List<SearchLiveUserItem>? = null
-)
+    override val page: Int = 1,
+    override val pagesize: Int = 20,
+    override val numResults: Int = 0,
+    override val numPages: Int = 0,
+    override val result: List<SearchLiveUserItem>? = null
+) : SearchPagedData<SearchLiveUserItem>
 
 @Serializable
 data class SearchLiveUserItem(
@@ -678,19 +693,19 @@ data class SearchSuggestTag(
 // --- 6. [新增] 直播搜索结果模型 ---
 @Serializable
 data class LiveRoomSearchResponse(
-    val code: Int = 0,
-    val message: String = "",
-    val data: LiveRoomSearchData? = null
-)
+    override val code: Int = 0,
+    override val message: String = "",
+    override val data: LiveRoomSearchData? = null
+) : SearchPagedResponse<LiveRoomSearchItem>
 
 @Serializable
 data class LiveRoomSearchData(
-    val page: Int = 1,
-    val pagesize: Int = 20,
-    val numResults: Int = 0,
-    val numPages: Int = 0,
-    val result: List<LiveRoomSearchItem>? = null
-)
+    override val page: Int = 1,
+    override val pagesize: Int = 20,
+    override val numResults: Int = 0,
+    override val numPages: Int = 0,
+    override val result: List<LiveRoomSearchItem>? = null
+) : SearchPagedData<LiveRoomSearchItem>
 
 @Serializable
 data class LiveRoomSearchItem(

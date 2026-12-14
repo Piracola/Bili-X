@@ -11,6 +11,7 @@ import com.android.bilix.app.data.model.response.BangumiSearchItem
 import com.android.bilix.app.data.model.response.BangumiSearchResponse
 import com.android.bilix.app.data.model.response.SearchArticleItem
 import com.android.bilix.app.data.model.response.SearchLiveUserItem
+import com.android.bilix.app.data.model.response.SearchPagedResponse
 import com.android.bilix.app.data.model.response.SearchPhotoItem
 import com.android.bilix.app.data.model.response.SearchSuggestTag
 import com.android.bilix.app.data.model.response.SearchTopicItem
@@ -509,184 +510,121 @@ object SearchRepository {
         }
     }
     
+    private suspend fun <I> searchTypedPage(
+        keyword: String,
+        page: Int,
+        searchType: String,
+        extra: Map<String, String> = emptyMap(),
+        request: suspend (Map<String, String>) -> SearchPagedResponse<I>,
+        cleanup: (I) -> I
+    ): Result<Pair<List<I>, SearchPageInfo>> = withContext(Dispatchers.IO) {
+        try {
+            val response = request(
+                signWithWbi(
+                    searchTypeParams(
+                        keyword = keyword,
+                        searchType = searchType,
+                        page = page,
+                        extra = extra
+                    )
+                )
+            )
+            if (response.code != 0) {
+                return@withContext Result.failure(createSearchError(response.code, response.message))
+            }
+            val data = response.data
+            val items = data?.result?.map(cleanup).orEmpty()
+            val pageInfo = createPageInfo(
+                requestedPage = page,
+                responsePage = data?.page ?: page,
+                totalPages = data?.numPages ?: 0,
+                totalResults = data?.numResults ?: items.size,
+                fallbackResultCount = items.size,
+                pageSize = data?.pagesize ?: 0
+            )
+            if (searchType == "live_room") {
+                com.android.bilix.app.core.network.CoreDataLog.d(
+                    "SearchRepo",
+                    "🔍 Live search result: ${items.size} rooms, page ${pageInfo.currentPage}/${pageInfo.totalPages}"
+                )
+            }
+            Result.success(Pair(items, pageInfo))
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            e.printStackTrace()
+            Result.failure(e)
+        }
+    }
+
     // 直播搜索
     suspend fun searchLive(
         keyword: String,
         page: Int = 1,
         order: SearchLiveOrder = SearchLiveOrder.ONLINE
-    ): Result<Pair<List<LiveRoomSearchItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
-        try {
-            val params = searchTypeParams(
-                keyword = keyword,
-                searchType = "live_room",
-                page = page,
-                extra = mapOf("order" to order.value)
-            )
-            
-            val signedParams = signWithWbi(params)
-
-            val response = api.searchLive(signedParams)
-            if (response.code != 0) {
-                return@withContext Result.failure(createSearchError(response.code, response.message))
-            }
-            
-            val liveList = response.data?.result?.map { it.cleanupFields() } ?: emptyList()
-            
-            val pageInfo = createPageInfo(
-                requestedPage = page,
-                responsePage = response.data?.page ?: page,
-                totalPages = response.data?.numPages ?: 0,
-                totalResults = response.data?.numResults ?: liveList.size,
-                fallbackResultCount = liveList.size,
-                pageSize = response.data?.pagesize ?: 0
-            )
-            
-            com.android.bilix.app.core.network.CoreDataLog.d("SearchRepo", "🔍 Live search result: ${liveList.size} rooms, page ${pageInfo.currentPage}/${pageInfo.totalPages}")
-
-            Result.success(Pair(liveList, pageInfo))
-        } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
+    ): Result<Pair<List<LiveRoomSearchItem>, SearchPageInfo>> = searchTypedPage(
+        keyword = keyword,
+        page = page,
+        searchType = "live_room",
+        extra = mapOf("order" to order.value),
+        request = { api.searchLive(it) },
+        cleanup = { it.cleanupFields() }
+    )
 
     suspend fun searchArticle(
         keyword: String,
         page: Int = 1,
         order: SearchOrder = SearchOrder.TOTALRANK,
         categoryId: Int = 0
-    ): Result<Pair<List<SearchArticleItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
-        try {
-            val params = searchTypeParams(
-                keyword = keyword,
-                searchType = "article",
-                page = page,
-                extra = mapOf(
-                    "order" to order.value,
-                    "category_id" to categoryId.toString()
-                )
-            )
-
-            val signedParams = signWithWbi(params)
-            val response = api.searchArticle(signedParams)
-            if (response.code != 0) {
-                return@withContext Result.failure(createSearchError(response.code, response.message))
-            }
-
-            val articleList = response.data?.result
-                ?.map { it.cleanupFields() }
-                ?: emptyList()
-
-            val pageInfo = createPageInfo(
-                requestedPage = page,
-                responsePage = response.data?.page ?: page,
-                totalPages = response.data?.numPages ?: 0,
-                totalResults = response.data?.numResults ?: articleList.size,
-                fallbackResultCount = articleList.size,
-                pageSize = response.data?.pagesize ?: 0
-            )
-
-            Result.success(Pair(articleList, pageInfo))
-        } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
+    ): Result<Pair<List<SearchArticleItem>, SearchPageInfo>> = searchTypedPage(
+        keyword = keyword,
+        page = page,
+        searchType = "article",
+        extra = mapOf(
+            "order" to order.value,
+            "category_id" to categoryId.toString()
+        ),
+        request = { api.searchArticle(it) },
+        cleanup = { it.cleanupFields() }
+    )
 
     suspend fun searchLiveUser(
         keyword: String,
         page: Int = 1
-    ): Result<Pair<List<SearchLiveUserItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
-        try {
-            val signedParams = signWithWbi(searchTypeParams(keyword, "live_user", page))
-            val response = api.searchLiveUser(signedParams)
-            if (response.code != 0) {
-                return@withContext Result.failure(createSearchError(response.code, response.message))
-            }
-            val items = response.data?.result?.map { it.cleanupFields() } ?: emptyList()
-            val pageInfo = createPageInfo(
-                requestedPage = page,
-                responsePage = response.data?.page ?: page,
-                totalPages = response.data?.numPages ?: 0,
-                totalResults = response.data?.numResults ?: items.size,
-                fallbackResultCount = items.size,
-                pageSize = response.data?.pagesize ?: 0
-            )
-            Result.success(Pair(items, pageInfo))
-        } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
+    ): Result<Pair<List<SearchLiveUserItem>, SearchPageInfo>> = searchTypedPage(
+        keyword = keyword,
+        page = page,
+        searchType = "live_user",
+        request = { api.searchLiveUser(it) },
+        cleanup = { it.cleanupFields() }
+    )
 
     suspend fun searchTopic(
         keyword: String,
         page: Int = 1
-    ): Result<Pair<List<SearchTopicItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
-        try {
-            val signedParams = signWithWbi(searchTypeParams(keyword, "topic", page))
-            val response = api.searchTopic(signedParams)
-            if (response.code != 0) {
-                return@withContext Result.failure(createSearchError(response.code, response.message))
-            }
-            val items = response.data?.result?.map { it.cleanupFields() } ?: emptyList()
-            val pageInfo = createPageInfo(
-                requestedPage = page,
-                responsePage = response.data?.page ?: page,
-                totalPages = response.data?.numPages ?: 0,
-                totalResults = response.data?.numResults ?: items.size,
-                fallbackResultCount = items.size,
-                pageSize = response.data?.pagesize ?: 0
-            )
-            Result.success(Pair(items, pageInfo))
-        } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
+    ): Result<Pair<List<SearchTopicItem>, SearchPageInfo>> = searchTypedPage(
+        keyword = keyword,
+        page = page,
+        searchType = "topic",
+        request = { api.searchTopic(it) },
+        cleanup = { it.cleanupFields() }
+    )
 
     suspend fun searchPhoto(
         keyword: String,
         page: Int = 1,
         order: SearchOrder = SearchOrder.TOTALRANK,
         categoryId: Int = 0
-    ): Result<Pair<List<SearchPhotoItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
-        try {
-            val signedParams = signWithWbi(
-                searchTypeParams(
-                    keyword = keyword,
-                    searchType = "photo",
-                    page = page,
-                    extra = mapOf(
-                        "order" to order.value,
-                        "category_id" to categoryId.toString()
-                    )
-                )
-            )
-            val response = api.searchPhoto(signedParams)
-            if (response.code != 0) {
-                return@withContext Result.failure(createSearchError(response.code, response.message))
-            }
-            val items = response.data?.result?.map { it.cleanupFields() } ?: emptyList()
-            val pageInfo = createPageInfo(
-                requestedPage = page,
-                responsePage = response.data?.page ?: page,
-                totalPages = response.data?.numPages ?: 0,
-                totalResults = response.data?.numResults ?: items.size,
-                fallbackResultCount = items.size,
-                pageSize = response.data?.pagesize ?: 0
-            )
-            Result.success(Pair(items, pageInfo))
-        } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
+    ): Result<Pair<List<SearchPhotoItem>, SearchPageInfo>> = searchTypedPage(
+        keyword = keyword,
+        page = page,
+        searchType = "photo",
+        extra = mapOf(
+            "order" to order.value,
+            "category_id" to categoryId.toString()
+        ),
+        request = { api.searchPhoto(it) },
+        cleanup = { it.cleanupFields() }
+    )
     
     //  搜索建议/联想
     suspend fun getSuggest(keyword: String): Result<List<SearchSuggestTag>> = withContext(Dispatchers.IO) {
