@@ -214,13 +214,8 @@ internal fun resolveVideoDetailFlyingSourceChromeAlpha(
     isCommittedCardReturn: Boolean = false,
     preserveNativeViewport: Boolean = false,
 ): Float {
-    // IDLE + 返回已提交：morph 已 settle，视觉所有权交回真正的列表卡，重建壳必须退场。
-    // 预测返回手势进行中不算（那时 IDLE 只是手势起点，重建壳仍要参与合成）。
-    if (
-        isCommittedCardReturn &&
-        !isReturnGestureInProgress &&
-        phase == VideoCardTransitionBackgroundPhase.IDLE
-    ) {
+    // 提交后手势或恢复标志可能尚未清除，IDLE 时仍应让列表卡接管。
+    if (isCommittedCardReturn && phase == VideoCardTransitionBackgroundPhase.IDLE) {
         return 0f
     }
     // Native navigation contracts the shell with this same reversible envelope.

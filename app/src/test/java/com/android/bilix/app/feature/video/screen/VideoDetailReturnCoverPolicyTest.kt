@@ -1884,9 +1884,8 @@ class VideoDetailReturnCoverPolicyTest {
             ),
             0.001f,
         )
-        // 预测返回手势进行中不走这条守卫，仍走互补路径：IDLE 下 depth 被强制为 0，
-        // 手势分支取 `1f − handoff` 得 detailChromeAlpha = 1 ⇒ 重建壳 alpha = 0。
-        // 若守卫不区分手势，手势起点会把重建壳拉满 1f（详情页此刻完全可见）。
+        // 提交后手势/恢复标志可能仍未清除；IDLE 守卫必须先于手势互补路径，
+        // 否则 detailChromeAlpha 在 IDLE + 手势时已被拉到 0，重建壳会得到 1f。
         assertEquals(
             0f,
             resolveVideoDetailFlyingSourceChromeAlpha(
@@ -1895,6 +1894,20 @@ class VideoDetailReturnCoverPolicyTest {
                 isReturnGestureInProgress = true,
                 sourceLayout = VideoCardSourceLayout.STACKED,
                 isCommittedCardReturn = true,
+            ),
+            0.001f,
+        )
+        // 加载态的壳填充兜底与 native viewport 分支都不得在已提交的 IDLE 复活信息板。
+        assertEquals(
+            0f,
+            resolveVideoDetailFlyingSourceChromeAlpha(
+                morphDepthProgress = 0f,
+                phase = VideoCardTransitionBackgroundPhase.IDLE,
+                isReturnGestureInProgress = true,
+                sourceLayout = VideoCardSourceLayout.STACKED,
+                detailContentLoading = true,
+                isCommittedCardReturn = true,
+                preserveNativeViewport = true,
             ),
             0.001f,
         )
