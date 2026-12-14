@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.android.bilix.app.core.player.resolveProgressFraction as resolveSharedProgressFraction
 import android.os.SystemClock
 import com.android.bilix.app.core.player.SeekTickHapticPolicy
 import com.android.bilix.app.core.ui.AppHapticScene
@@ -57,58 +56,6 @@ import com.android.bilix.app.core.plugin.skin.UiSkinSurface
 import com.android.bilix.app.core.plugin.skin.assetPath
 import com.android.bilix.app.core.plugin.skin.parseUiSkinColor
 
-internal fun resolveSeekPreviewTargetPositionMs(
-    displayPositionMs: Long,
-    dragTargetPositionMs: Long,
-    isSeekScrubbing: Boolean
-): Long {
-    return if (isSeekScrubbing) {
-        dragTargetPositionMs.coerceAtLeast(0L)
-    } else {
-        displayPositionMs.coerceAtLeast(0L)
-    }
-}
-
-internal fun resolveProgressFraction(
-    positionMs: Long,
-    durationMs: Long
-): Float {
-    return resolveSharedProgressFraction(positionMs, durationMs)
-}
-
-internal fun resolveSeekPositionFromTouch(
-    touchX: Float,
-    containerWidthPx: Float,
-    durationMs: Long
-): Long {
-    if (durationMs <= 0L || containerWidthPx <= 0f) return 0L
-    val fraction = (touchX / containerWidthPx).coerceIn(0f, 1f)
-    return (durationMs.toFloat() * fraction).roundToInt().toLong().coerceIn(0L, durationMs)
-}
-
-internal fun shouldCancelSeekDragOnPointerInputCompletion(
-    dragInProgress: Boolean
-): Boolean = dragInProgress
-
-/**
- * Seek tap/drag must live on a shared outer container that wraps both the chapter label and the
- * track. Placing gestures on a track sibling loses pointer DOWN to the chapter [clickable].
- */
-enum class VideoProgressBarSeekGestureHost {
-    SharedOuterContainer
-}
-
-internal fun resolveVideoProgressBarSeekGestureHost(
-    @Suppress("UNUSED_PARAMETER") hasChapterLabel: Boolean
-): VideoProgressBarSeekGestureHost {
-    // Always use a shared outer host. Chapter videos previously broke scrubbing when seek
-    // gestures lived on a track sibling under the chapter label's clickable hit target.
-    return VideoProgressBarSeekGestureHost.SharedOuterContainer
-}
-
-/**
- * Reusing existing VideoProgressBar
- */
 @Composable
 fun VideoProgressBar(
     currentPosition: Long,
