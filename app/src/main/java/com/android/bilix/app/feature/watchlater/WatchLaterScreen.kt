@@ -140,11 +140,9 @@ import com.android.bilix.app.data.repository.FavoriteRepository
 import com.android.bilix.app.data.repository.WatchLaterRepository
 import com.android.bilix.app.feature.list.resolveCommonListRenderKeys
 import com.android.bilix.app.feature.list.resolveHistoryFilterTabChromeSpec
-import com.android.bilix.app.feature.download.BatchDownloadReportDialog
+import com.android.bilix.app.feature.download.BatchDownloadResultHost
 import com.android.bilix.app.feature.download.FeedBatchDownloadModalHost
-import com.android.bilix.app.feature.download.FeedBatchDownloadReport
 import com.android.bilix.app.feature.download.FeedDownloadVideo
-import com.android.bilix.app.feature.download.summarizeBatchDownloadQueueResult
 import com.android.bilix.app.feature.download.supportsBatchVideoDownload
 import com.android.bilix.app.feature.personal.PersonalMediaCardFrame
 import com.android.bilix.app.feature.personal.PersonalMediaCardSkeleton
@@ -1096,7 +1094,6 @@ fun WatchLaterScreen(
     var selectedTransferFolderId by rememberSaveable(accountIdentity) { mutableStateOf<Long?>(null) }
     var pendingManagementAction by rememberSaveable(accountIdentity) { mutableStateOf<WatchLaterManagementAction?>(null) }
     var watchLaterBatchDownloadRequest by remember { mutableStateOf<List<FeedDownloadVideo>?>(null) }
-    var watchLaterBatchDownloadReport by remember { mutableStateOf<FeedBatchDownloadReport?>(null) }
     var searchQuery by rememberSaveable(accountIdentity) {
         mutableStateOf(if (accountIdentity == initialAccountIdentity) initialSearchQuery else "")
     }
@@ -2030,31 +2027,18 @@ fun WatchLaterScreen(
         )
     }
 
-    FeedBatchDownloadModalHost(
-        request = watchLaterBatchDownloadRequest,
-        dialogTitle = "稍后再看",
-        onDismissRequest = { watchLaterBatchDownloadRequest = null },
-        onCompleted = { completed ->
-            if (isBatchMode) {
-                selectedBvids = emptySet()
-                isBatchMode = false
-            }
-            if (completed.failures.isNotEmpty()) {
-                watchLaterBatchDownloadReport = completed
-            } else {
-                android.widget.Toast.makeText(
-                    context,
-                    summarizeBatchDownloadQueueResult(completed.result),
-                    android.widget.Toast.LENGTH_SHORT,
-                ).show()
-            }
-        },
-    )
-
-    watchLaterBatchDownloadReport?.let { completed ->
-        BatchDownloadReportDialog(
-            report = completed,
-            onDismiss = { watchLaterBatchDownloadReport = null },
+    BatchDownloadResultHost { showResult ->
+        FeedBatchDownloadModalHost(
+            request = watchLaterBatchDownloadRequest,
+            dialogTitle = "稍后再看",
+            onDismissRequest = { watchLaterBatchDownloadRequest = null },
+            onCompleted = { completed ->
+                if (isBatchMode) {
+                    selectedBvids = emptySet()
+                    isBatchMode = false
+                }
+                showResult(completed)
+            },
         )
     }
 }

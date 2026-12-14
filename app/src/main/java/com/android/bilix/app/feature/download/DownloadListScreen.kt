@@ -188,7 +188,6 @@ fun DownloadListScreen(
     var inspectingFailureTask by remember { mutableStateOf<DownloadTask?>(null) }
     var inspectingDetailTask by remember { mutableStateOf<DownloadTask?>(null) }
     var supplementTargetGroup by remember { mutableStateOf<DownloadListEntry.MultiPartGroup?>(null) }
-    var supplementReport by remember { mutableStateOf<FeedBatchDownloadReport?>(null) }
     val exportDirectoryPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
@@ -1455,29 +1454,14 @@ fun DownloadListScreen(
         )
     }
 
-    DownloadGroupSupplementModalHost(
-        targetGroup = supplementTargetGroup,
-        onDismissRequest = { supplementTargetGroup = null },
-        onAllCached = { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        },
-        onCompleted = { completed ->
-            if (completed.failures.isNotEmpty()) {
-                supplementReport = completed
-            } else {
-                Toast.makeText(
-                    context,
-                    summarizeBatchDownloadQueueResult(completed.result),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            }
-        },
-    )
-
-    supplementReport?.let { completed ->
-        BatchDownloadReportDialog(
-            report = completed,
-            onDismiss = { supplementReport = null },
+    BatchDownloadResultHost { showResult ->
+        DownloadGroupSupplementModalHost(
+            targetGroup = supplementTargetGroup,
+            onDismissRequest = { supplementTargetGroup = null },
+            onAllCached = { message ->
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            },
+            onCompleted = showResult,
         )
     }
 

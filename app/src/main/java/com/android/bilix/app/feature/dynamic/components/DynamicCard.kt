@@ -27,11 +27,9 @@ import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.rememberAppDownloadIcon
 import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
-import com.android.bilix.app.feature.download.BatchDownloadReportDialog
+import com.android.bilix.app.feature.download.BatchDownloadResultHost
 import com.android.bilix.app.feature.download.FeedBatchDownloadModalHost
-import com.android.bilix.app.feature.download.FeedBatchDownloadReport
 import com.android.bilix.app.feature.download.FeedDownloadVideo
-import com.android.bilix.app.feature.download.summarizeBatchDownloadQueueResult
 
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
@@ -322,7 +320,6 @@ fun DynamicCardV2(
     var pendingBlockAuthor by remember(item.id_str) { mutableStateOf<DynamicManageAction.BlockAuthor?>(null) }
     var pendingVoteId by remember(item.id_str) { mutableStateOf<Long?>(null) }
     var pendingDownloadVideos by remember(item.id_str) { mutableStateOf<List<FeedDownloadVideo>?>(null) }
-    var pendingDownloadReport by remember(item.id_str) { mutableStateOf<FeedBatchDownloadReport?>(null) }
     //  附加内容卡（相关游戏 / 投稿 / 商品 / 预约 / 投票 / 赛事 / 充电抽奖）统一映射，
     //  与详情页 opus 正文段落里的 link_card 走同一个模型和同一个组件，
     //  这样信息流与详情页的版式、高度、交互完全一致，进入详情不再闪烁。
@@ -425,26 +422,11 @@ fun DynamicCardV2(
         )
     }
 
-    FeedBatchDownloadModalHost(
-        request = pendingDownloadVideos,
-        onDismissRequest = { pendingDownloadVideos = null },
-        onCompleted = { completed ->
-            if (completed.failures.isNotEmpty()) {
-                pendingDownloadReport = completed
-            } else {
-                android.widget.Toast.makeText(
-                    context,
-                    summarizeBatchDownloadQueueResult(completed.result),
-                    android.widget.Toast.LENGTH_SHORT,
-                ).show()
-            }
-        },
-    )
-
-    pendingDownloadReport?.let { completed ->
-        BatchDownloadReportDialog(
-            report = completed,
-            onDismiss = { pendingDownloadReport = null },
+    BatchDownloadResultHost(itemId = item.id_str) { showResult ->
+        FeedBatchDownloadModalHost(
+            request = pendingDownloadVideos,
+            onDismissRequest = { pendingDownloadVideos = null },
+            onCompleted = showResult,
         )
     }
 

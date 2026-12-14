@@ -16,11 +16,9 @@ import com.android.bilix.app.navigation.animatePagerSelection
 import com.android.bilix.app.core.ui.components.videoListItemModifier
 import com.android.bilix.app.feature.home.GridPinchColumnHudPill
 import com.android.bilix.app.feature.common.ListLoadError
-import com.android.bilix.app.feature.download.BatchDownloadReportDialog
+import com.android.bilix.app.feature.download.BatchDownloadResultHost
 import com.android.bilix.app.feature.download.FeedBatchDownloadModalHost
-import com.android.bilix.app.feature.download.FeedBatchDownloadReport
 import com.android.bilix.app.feature.download.FeedDownloadVideo
-import com.android.bilix.app.feature.download.summarizeBatchDownloadQueueResult
 import com.android.bilix.app.feature.download.supportsBatchVideoDownload
 import com.android.bilix.app.feature.home.rememberFeedGridColumnPreference
 import com.android.bilix.app.feature.home.homeFeedPinchZoom
@@ -456,9 +454,6 @@ fun CommonListScreen(
     }
     var commonListBatchDownloadGroupTitle by remember {
         androidx.compose.runtime.mutableStateOf<String?>(null)
-    }
-    var commonListBatchDownloadReport by remember {
-        androidx.compose.runtime.mutableStateOf<FeedBatchDownloadReport?>(null)
     }
     fun launchCommonListBatchDownload(
         items: List<com.android.bilix.app.data.model.response.VideoItem>,
@@ -3095,28 +3090,14 @@ fun CommonListScreen(
         }
     }
 
-    FeedBatchDownloadModalHost(
-        request = commonListBatchDownloadRequest,
-        dialogTitle = commonListBatchDownloadTitle,
-        groupKeyOverride = commonListBatchDownloadGroupKey,
-        groupTitleOverride = commonListBatchDownloadGroupTitle,
-        onDismissRequest = { commonListBatchDownloadRequest = null },
-        onCompleted = { completed ->
-            if (completed.failures.isNotEmpty()) {
-                commonListBatchDownloadReport = completed
-            } else {
-                android.widget.Toast.makeText(
-                    context,
-                    summarizeBatchDownloadQueueResult(completed.result),
-                    android.widget.Toast.LENGTH_SHORT,
-                ).show()
-            }
-        },
-    )
-    commonListBatchDownloadReport?.let { completed ->
-        BatchDownloadReportDialog(
-            report = completed,
-            onDismiss = { commonListBatchDownloadReport = null },
+    BatchDownloadResultHost { showResult ->
+        FeedBatchDownloadModalHost(
+            request = commonListBatchDownloadRequest,
+            dialogTitle = commonListBatchDownloadTitle,
+            groupKeyOverride = commonListBatchDownloadGroupKey,
+            groupTitleOverride = commonListBatchDownloadGroupTitle,
+            onDismissRequest = { commonListBatchDownloadRequest = null },
+            onCompleted = showResult,
         )
     }
 }

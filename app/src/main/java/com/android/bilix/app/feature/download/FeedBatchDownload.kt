@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.download
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -224,6 +226,23 @@ private fun BatchDownloadQueueingDialog() {
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { AppText("正在加入下载队列…") },
     )
+}
+
+@Composable
+internal fun BatchDownloadResultHost(
+    itemId: String? = null,
+    content: @Composable ((FeedBatchDownloadReport) -> Unit) -> Unit,
+) {
+    val context = LocalContext.current
+    var report by remember(itemId) { mutableStateOf<FeedBatchDownloadReport?>(null) }
+    content { completed ->
+        if (completed.failures.isNotEmpty()) {
+            report = completed
+        } else {
+            Toast.makeText(context, summarizeBatchDownloadQueueResult(completed.result), Toast.LENGTH_SHORT).show()
+        }
+    }
+    report?.let { BatchDownloadReportDialog(report = it, onDismiss = { report = null }) }
 }
 
 @Composable
