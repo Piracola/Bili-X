@@ -15,10 +15,33 @@ internal suspend fun writeToNewMediaStoreUri(
     resolver: ContentResolver,
     uri: Uri,
     openSource: () -> InputStream?,
+): Boolean = writeNewMediaEntry(
+    openSource = openSource,
+    openOutput = { resolver.openOutputStream(uri) },
+    publish = {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) true else {
+            val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+            resolver.update(uri, values, null, null) > 0
+        }
+    },
+    discard = {
+        try {
+            resolver.delete(uri, null, null)
+        } catch (error: Exception) {
+            Log.w("MediaStore", "Failed to remove incomplete media entry", error)
+        }
+    },
+)
+
+internal suspend fun writeNewMediaEntry(
+    openSource: () -> InputStream?,
+    openOutput: () -> java.io.OutputStream?,
+    publish: () -> Boolean,
+    discard: () -> Unit,
 ): Boolean {
     var saved = false
     try {
-        val output = resolver.openOutputStream(uri) ?: return false
+        val output = openOutput() ?: return false
         val written = output.use { sink ->
             val input = openSource() ?: return false
             input.use { source ->
@@ -37,19 +60,9 @@ internal suspend fun writeToNewMediaStoreUri(
         }
         if (written == 0L) return false
         currentCoroutineContext().ensureActive()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-            if (resolver.update(uri, values, null, null) <= 0) return false
-        }
-        saved = true
-        return true
+        saved = publish()
+        return saved
     } finally {
-        if (!saved) {
-            try {
-                resolver.delete(uri, null, null)
-            } catch (error: Exception) {
-                Log.w("MediaStore", "Failed to remove incomplete media entry", error)
-            }
-        }
+        if (!saved) discard()
     }
 }
