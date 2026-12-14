@@ -80,13 +80,27 @@ class SettingsEntryVisualPolicyTest {
     }
 
     @Test
-    fun helpCategory_usesInformationIconInsteadOfDiagnosticTerminal() {
+    fun helpCategory_usesLucideQuestionMarkInsteadOfDiagnosticTerminal() {
         val category = SettingsRootCategory.SYSTEM_ABOUT
         assertEquals(SettingsSearchTarget.ABOUT_SUPPORT, category.searchTarget)
+
+        val categoryRole = resolveSettingsSearchTargetIconRole(category.searchTarget)
+        val searchRole = resolveSettingsSearchTargetIconRole(SettingsSearchTarget.ABOUT_SUPPORT)
+        assertEquals(categoryRole, searchRole)
+        assertEquals(SettingsIconRole.ABOUT_SUPPORT, searchRole)
         assertEquals(
-            R.drawable.ph_info_24,
-            resolveSettingsEntryVisual(category.searchTarget, materialPolicy).iconResId,
+            SettingsIconRole.DIAGNOSTICS,
+            resolveSettingsSearchTargetIconRole(SettingsSearchTarget.DIAGNOSTICS),
         )
-        assertEquals(category, resolveSettingsRootCategoryForSearchTarget(category.searchTarget))
+
+        val categoryVisual = resolveSettingsEntryVisual(category.searchTarget, materialPolicy)
+        val searchVisual = resolveSettingsEntryVisual(SettingsSearchTarget.ABOUT_SUPPORT, materialPolicy)
+        assertEquals(R.drawable.ic_settings_help_about_24, categoryVisual.iconResId)
+        assertEquals(categoryVisual, searchVisual)
+        assertEquals(
+            R.drawable.ph_terminal_window_24,
+            resolveSettingsEntryVisual(SettingsSearchTarget.DIAGNOSTICS, materialPolicy).iconResId,
+        )
+        assertEquals(category, resolveSettingsRootCategoryForSearchTarget(SettingsSearchTarget.ABOUT_SUPPORT))
     }
 }
