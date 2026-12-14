@@ -51,9 +51,7 @@ internal fun resolveUpPreviewSheetSurfaceColors(
 }
 
 internal fun formatUpPreviewStat(count: Int?): String =
-    count?.takeIf { it >= 0 }?.let(::formatUpPreviewCount) ?: "—"
-
-internal fun formatUpPreviewCount(count: Int): String = FormatUtils.formatStat(count.toLong())
+    count?.takeIf { it >= 0 }?.let { FormatUtils.formatStat(it.toLong()) } ?: "—"
 
 internal data class UpPreviewVideoItem(
     val bvid: String,

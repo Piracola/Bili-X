@@ -1724,7 +1724,7 @@ class LivePlayerViewModel : ViewModel() {
 
     private fun updateRoomOnlineRank(count: Long) {
         if (count < 0L) return
-        _liveRoomStats.update { it.copy(onlineRankText = "高能观众(${formatLiveCompactCount(count)})") }
+        _liveRoomStats.update { it.copy(onlineRankText = "高能观众(${FormatUtils.formatStat(count)})") }
     }
 
     private fun updateRoomTitle(title: String) {
@@ -1734,9 +1734,6 @@ class LivePlayerViewModel : ViewModel() {
             current.copy(roomInfo = current.roomInfo.copy(title = title))
         }
     }
-
-    private fun formatLiveCompactCount(value: Long): String =
-        FormatUtils.formatStat(value)
 
     private fun updateLiveHeartbeatForRoom(roomInfo: RoomInfo) {
         if (roomInfo.liveStatus == 1 && currentRoomId > 0L) {

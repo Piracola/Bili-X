@@ -39,7 +39,7 @@ internal fun resolveDynamicSubReplyCount(reply: ReplyItem): Int {
 }
 
 internal fun resolveDynamicCommentCountLabel(count: Int): String {
-    return "${formatDynamicCommentCount(count.coerceAtLeast(0))}条回复"
+    return "${FormatUtils.formatStat(count.coerceAtLeast(0).toLong())}条回复"
 }
 
 internal fun resolveDynamicCommentEmptyLabel(): String = "还没有评论"
@@ -134,5 +134,3 @@ internal fun applyDynamicCommentHate(
         like = if (toHated && reply.action == 1) (reply.like - 1).coerceAtLeast(0) else reply.like,
     )
 }
-
-private fun formatDynamicCommentCount(count: Int): String = FormatUtils.formatStat(count.toLong())

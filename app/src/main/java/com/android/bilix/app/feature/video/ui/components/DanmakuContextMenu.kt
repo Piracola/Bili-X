@@ -409,8 +409,10 @@ private fun MainMenu(
         val voteLabel = when {
             voteLoading -> "正在提交..."
             !canVote -> "当前弹幕不支持点赞"
-            hasLiked -> "取消点赞 (${formatVoteCount(voteCount)})"
-            else -> "点赞弹幕 (${formatVoteCount(voteCount)})"
+            else -> {
+                val action = if (hasLiked) "取消点赞" else "点赞弹幕"
+                "$action (${FormatUtils.formatStat(voteCount.toLong())})"
+            }
         }
         MenuItem(
             label = voteLabel,
@@ -482,10 +484,6 @@ private fun MainMenu(
         )
     }
 }
-
-
-private fun formatVoteCount(rawCount: Int): String =
-    FormatUtils.formatStat(rawCount.toLong())
 
 private fun formatDanmakuTimestampJumpLabel(timeMs: Long): String {
     val totalSeconds = timeMs / 1000L

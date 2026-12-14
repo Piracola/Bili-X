@@ -565,7 +565,7 @@ fun resolveProfileDynamicPublishText(item: SpaceDynamicItem): String {
 }
 
 fun resolveProfileDynamicActionText(label: String, count: Int): String {
-    return if (count > 0) "$label ${formatProfileDynamicCount(count)}" else label
+    return if (count > 0) "$label ${FormatUtils.formatStat(count.toLong())}" else label
 }
 
 fun resolveProfileDynamicDeleteAction(item: SpaceDynamicItem): DynamicDeleteAction? {
@@ -603,6 +603,3 @@ private fun List<SpaceDynamicRichText>.toProfileDynamicText(): String {
 private fun List<String?>.firstNotBlank(): String {
     return firstOrNull { !it.isNullOrBlank() }?.orEmpty() ?: ""
 }
-
-private fun formatProfileDynamicCount(count: Int): String =
-    FormatUtils.formatStat(count.toLong())

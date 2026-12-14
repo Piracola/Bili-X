@@ -688,7 +688,7 @@ private fun UpPreviewVideoCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppText(
-                    text = formatUpPreviewCount(item.playCount),
+                    text = FormatUtils.formatStat(item.playCount.toLong()),
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
