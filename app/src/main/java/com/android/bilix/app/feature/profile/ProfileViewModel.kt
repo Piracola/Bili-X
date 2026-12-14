@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.profile
 
+import com.android.bilix.app.core.util.writeToNewMediaStoreUri
 import com.android.bilix.app.core.store.home.HomeWallpaperSelection
 import com.android.bilix.app.core.ui.wallpaper.WallpaperTransform
 import android.app.Application
@@ -1291,12 +1292,13 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     tabletScale?.let { SettingsManager.setSplashScale(context, isTablet = true, scale = it) }
 
                     // 3. Save to Gallery if requested
-                    if (saveToGallery) {
-                         saveImageToGallery(context, bytes, "bili_splash_${System.currentTimeMillis()}.jpg")
-                    }
+                    val gallerySaved = !saveToGallery || saveImageToGallery(
+                        context = context,
+                        fileName = "bili_splash_${System.currentTimeMillis()}.jpg",
+                    ) { bytes.inputStream() }
 
                     withContext(Dispatchers.Main.immediate) {
-                        _splashSaveState.value = WallpaperSaveState.Success
+                        _splashSaveState.value = wallpaperSaveResult(gallerySaved)
                         onComplete()
                     }
                 } else {
@@ -1382,7 +1384,10 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 android.graphics.BitmapFactory.decodeFile(file.absolutePath, options)
                 check(options.outWidth > 0 && options.outHeight > 0) { "壁纸图片无效" }
-                if (saveToGallery) saveImageToGallery(context, bytes, "bili_home_${System.currentTimeMillis()}.jpg")
+                val gallerySaved = !saveToGallery || saveImageToGallery(
+                    context = context,
+                    fileName = "bili_home_${System.currentTimeMillis()}.jpg",
+                ) { bytes.inputStream() }
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 withContext(kotlinx.coroutines.NonCancellable) {
                     SettingsManager.setHomeWallpaperSelection(context, HomeWallpaperSelection(
@@ -1393,7 +1398,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     committed = true
                 }
                 withContext(Dispatchers.Main.immediate) {
-                    _splashSaveState.value = WallpaperSaveState.Success
+                    _splashSaveState.value = wallpaperSaveResult(gallerySaved)
                     onComplete()
                 }
             } catch (cancelled: CancellationException) {
@@ -1489,11 +1494,16 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 SettingsManager.setSubscriptionArticleWallpaperUri(context, Uri.fromFile(imported).toString())
                 saved = true
                 SettingsManager.setSubscriptionArticleWallpaperEnabled(context, true)
-                if (saveToGallery && !isUserSelectedSplashWallpaperUri(url)) {
-                    saveImageToGallery(context, imported.readBytes(), "bili_article_${System.currentTimeMillis()}.jpg")
+                val gallerySaved = if (saveToGallery && !isUserSelectedSplashWallpaperUri(url)) {
+                    saveImageToGallery(
+                        context = context,
+                        fileName = "bili_article_${System.currentTimeMillis()}.jpg",
+                    ) { imported.inputStream() }
+                } else {
+                    true
                 }
                 withContext(Dispatchers.Main.immediate) {
-                    _splashSaveState.value = WallpaperSaveState.Success
+                    _splashSaveState.value = wallpaperSaveResult(gallerySaved)
                     onComplete()
                 }
             } catch (cancelled: CancellationException) {
@@ -1512,33 +1522,34 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private fun saveImageToGallery(context: Context, bytes: ByteArray, fileName: String) {
-        try {
-            val contentValues = android.content.ContentValues().apply {
-                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                    put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
-                     put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/BiliX")
-                }
-            }
-            
-            val resolver = context.contentResolver
-            val uri = resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-            
-            uri?.let {
-                resolver.openOutputStream(it)?.use { output: java.io.OutputStream ->
-                    output.write(bytes)
-                }
-                
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                    contentValues.clear()
-                    contentValues.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
-                    resolver.update(it, contentValues, null, null)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
+    private fun wallpaperSaveResult(gallerySaved: Boolean): WallpaperSaveState =
+        if (gallerySaved) WallpaperSaveState.Success else WallpaperSaveState.Error(GALLERY_SAVE_FAILED_MESSAGE)
+
+    /** 另存相册失败只返回 false，壁纸本身保持已应用；取消照常抛出。 */
+    private suspend fun saveImageToGallery(
+        context: Context,
+        fileName: String,
+        openSource: () -> java.io.InputStream?,
+    ): Boolean {
+        val resolver = context.contentResolver
+        return try {
+            val uri = resolver.insert(
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                    put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
+                        put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/BiliX")
+                    }
+                },
+            ) ?: return false
+            writeToNewMediaStoreUri(resolver, uri, openSource)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("ProfileViewModel", "Failed to save wallpaper to gallery", error)
+            false
         }
     }
 
@@ -1555,6 +1566,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 }
+
+private const val GALLERY_SAVE_FAILED_MESSAGE = "壁纸已设置，但保存到相册失败"
 
 sealed class WallpaperSaveState {
     object Idle : WallpaperSaveState()
