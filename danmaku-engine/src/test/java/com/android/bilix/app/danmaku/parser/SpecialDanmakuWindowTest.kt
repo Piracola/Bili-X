@@ -115,6 +115,58 @@ class SpecialDanmakuWindowTest {
         assertEquals(listOf("long"), window.load(1_000).parsed.basList.map { it.content })
     }
 
+    @Test
+    fun repeatedLoadReusesProgramsAndKeepsTimelineOrder() = runSuspend {
+        val source = Source(
+            element(4_000, 1, "fourth"),
+            element(3_000, 9, "def text advancedThird {content=\"advanced-third\" duration=1m}"),
+            element(2_000, 1, "third"),
+            element(1_000, 9, "def text advancedFirst {content=\"advanced-first\" duration=1m}"),
+            element(0, 1, "first")
+        )
+        val window = source.window()
+        val initial = window.load(0, 3_000)
+        assertEquals(listOf("first", "third"), initial.parsed.standardList.map { it.text })
+        assertEquals(listOf("advanced-first"), initial.parsed.basList.map { it.content })
+        assertEquals(setOf(0L, 1_000L, 2_000L), source.requestedStarts())
+
+        source.requests.clear()
+        val advanced = window.load(4_000, 3_000)
+        assertEquals(listOf("first", "third", "fourth"), advanced.parsed.standardList.map { it.text })
+        assertEquals(listOf("advanced-first", "advanced-third"), advanced.parsed.basList.map { it.content })
+        assertEquals(setOf(3_000L, 4_000L), source.requestedStarts())
+
+        source.requests.clear()
+        val repeated = window.load(4_000, 3_000)
+        assertEquals(listOf("first", "third", "fourth"), repeated.parsed.standardList.map { it.text })
+        assertEquals(listOf("advanced-first", "advanced-third"), repeated.parsed.basList.map { it.content })
+        assertTrue(source.requests.isEmpty(), "Repeated load must reuse cached programs")
+    }
+
+    @Test
+    fun shortenedOrdinaryLifetimeEvictsRowsAndLongerLifetimeRecoversThem() = runSuspend {
+        val source = Source(
+            element(0, 9, "def text long {content=\"long\" duration=1m}"),
+            element(1_000, 1, "ordinary")
+        )
+        val window = source.window()
+        val first = window.load(5_000, standardDurationMs = 7_000)
+        assertEquals(listOf("ordinary"), first.parsed.standardList.map { it.text })
+        assertEquals(listOf("long"), first.parsed.basList.map { it.content })
+        assertEquals(setOf(0L, 1_000L), source.requestedStarts())
+
+        source.requests.clear()
+        val shortened = window.load(5_000, standardDurationMs = 3_000)
+        assertTrue(shortened.parsed.standardList.isEmpty(), "Expired ordinary rows must be evicted")
+        assertEquals(listOf("long"), shortened.parsed.basList.map { it.content })
+        assertTrue(source.requests.isEmpty(), "Lifetime changes must not refetch retained programs")
+
+        val restored = window.load(5_000, standardDurationMs = 7_000)
+        assertEquals(listOf("ordinary"), restored.parsed.standardList.map { it.text })
+        assertEquals(listOf("long"), restored.parsed.basList.map { it.content })
+        assertEquals(setOf(1_000L), source.requestedStarts())
+    }
+
     private class Source(vararg envelopes: ByteArray) : SpecialDanmakuSource {
         private val bytes = envelopes.fold(byteArrayOf()) { all, envelope -> all + envelope }
         override val byteLength = bytes.size.toLong()

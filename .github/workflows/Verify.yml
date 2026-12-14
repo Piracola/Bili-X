@@ -91,7 +91,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          ./gradlew :danmaku-engine:testDebugUnitTest --tests '*DrawOrderPolicyTest' \
+          ./gradlew :danmaku-engine:testDebugUnitTest --tests '*DrawOrderPolicyTest' --tests '*SpecialDanmakuWindowTest' \
             :core-data:testDebugUnitTest --tests '*CommentRepositoryImagePayloadTest' --tests '*DanmakuByteCacheTest' \
             --max-workers=4 --continue --stacktrace
 
