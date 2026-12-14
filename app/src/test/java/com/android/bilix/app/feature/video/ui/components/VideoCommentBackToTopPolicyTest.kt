@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.ui.components
 
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -9,13 +10,13 @@ class VideoCommentBackToTopPolicyTest {
     @Test
     fun `back to top button stays hidden near comment list top`() {
         assertFalse(
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 0,
                 firstVisibleItemScrollOffset = 0
             )
         )
         assertFalse(
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 0,
                 firstVisibleItemScrollOffset = 240
             )
@@ -25,13 +26,13 @@ class VideoCommentBackToTopPolicyTest {
     @Test
     fun `back to top button appears after meaningful comment scroll`() {
         assertTrue(
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 0,
                 firstVisibleItemScrollOffset = 720
             )
         )
         assertTrue(
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 2,
                 firstVisibleItemScrollOffset = 0
             )

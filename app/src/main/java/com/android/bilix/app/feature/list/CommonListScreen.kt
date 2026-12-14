@@ -193,6 +193,7 @@ import com.android.bilix.app.feature.video.player.PlayMode
 import com.android.bilix.app.feature.video.player.PlaylistManager
 import com.android.bilix.app.feature.video.player.PlaylistSession
 import com.android.bilix.app.core.util.animateScrollToTop
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -826,7 +827,7 @@ fun CommonListScreen(
     val shouldShowBackToTop by remember(activeCommonListScrollState) {
         derivedStateOf {
             val scroll = activeCommonListScrollState.value
-            shouldShowCommonListBackToTop(scroll.index, scroll.offset)
+            shouldShowScrollToTop(scroll.index, scroll.offset)
         }
     }
 

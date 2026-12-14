@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.bangumi.ui.player
 
 import com.android.bilix.app.core.util.animateScrollToTop
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -59,7 +60,6 @@ import com.android.bilix.app.feature.video.ui.components.VideoCommentFloatingHea
 import com.android.bilix.app.feature.video.ui.components.commentReplyButtonBottomInset
 import com.android.bilix.app.feature.video.ui.components.rememberVideoCommentBarGlassEnabled
 import com.android.bilix.app.feature.video.ui.components.resolveBottomInputBarContentBottomPadding
-import com.android.bilix.app.feature.video.ui.components.shouldShowVideoCommentBackToTop
 import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
 import com.android.bilix.app.feature.video.viewmodel.VideoCommentViewModel
 import dev.chrisbanes.haze.HazeState
@@ -147,7 +147,7 @@ internal fun BangumiCommentPanel(
     }
     val showBackToTop by remember(listState) {
         derivedStateOf {
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = listState.firstVisibleItemIndex,
                 firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
             )

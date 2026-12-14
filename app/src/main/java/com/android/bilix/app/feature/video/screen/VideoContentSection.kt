@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.core.util.animateScrollToTop
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 
 import com.android.bilix.app.feature.video.ui.components.commentSectionNotice
 import com.android.bilix.app.navigation.tabIndicatorPosition
@@ -114,7 +115,6 @@ import com.android.bilix.app.feature.video.ui.components.VideoCommentVoteCard
 import com.android.bilix.app.feature.video.ui.components.rememberVideoCommentAppearance
 import com.android.bilix.app.feature.video.ui.components.resolveReplyItemContentType
 import com.android.bilix.app.feature.video.ui.components.resolveReplyMenuBindings
-import com.android.bilix.app.feature.video.ui.components.shouldShowVideoCommentBackToTop
 import com.android.bilix.app.feature.video.ui.components.LandscapeSidePanel
 import com.android.bilix.app.feature.video.ui.components.LandscapeSidePanelEdge
 import com.android.bilix.app.feature.video.ui.components.videoCommentItemModifier
@@ -913,7 +913,7 @@ internal fun VideoContentSection(
     }
     val showCommentBackToTop by remember(commentListState) {
         derivedStateOf {
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = commentListState.firstVisibleItemIndex,
                 firstVisibleItemScrollOffset = commentListState.firstVisibleItemScrollOffset,
             )
@@ -921,7 +921,7 @@ internal fun VideoContentSection(
     }
     val showIntroBackToTop by remember(introListState) {
         derivedStateOf {
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = introListState.firstVisibleItemIndex,
                 firstVisibleItemScrollOffset = introListState.firstVisibleItemScrollOffset,
             )

@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.ui.components
 
 import com.android.bilix.app.core.util.animateScrollToTop
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 
 import com.android.bilix.app.core.ui.AppContentColors
 
@@ -1070,7 +1071,7 @@ internal fun VideoCommentMainList(
     val latestOnBackToTop by rememberUpdatedState(onBackToTop)
     val shouldShowBackToTop by remember(listState) {
         androidx.compose.runtime.derivedStateOf {
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = listState.firstVisibleItemIndex,
                 firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset
             )

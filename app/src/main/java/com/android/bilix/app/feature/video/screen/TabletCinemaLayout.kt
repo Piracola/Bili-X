@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.video.screen
 
 import com.android.bilix.app.data.model.response.SponsorProgressMarker
 import com.android.bilix.app.core.util.animateScrollToTop
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 
 import com.android.bilix.app.feature.video.ui.components.rememberCommentDockBackdrop
 import com.android.bilix.app.feature.video.ui.components.commentSectionNotice
@@ -72,7 +73,6 @@ import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppIconButton
 import com.android.bilix.app.core.ui.rememberBackToTopButtonEnabled
 import com.android.bilix.app.core.ui.components.AppLiquidGlassBackToTopButton
-import com.android.bilix.app.feature.video.ui.components.shouldShowVideoCommentBackToTop
 import androidx.compose.material3.MaterialTheme
 import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.core.ui.components.AppText
@@ -1524,7 +1524,7 @@ private fun CinemaRelatedPane(
     val listState = rememberLazyListState()
     val showBackToTop by remember(listState) {
         derivedStateOf {
-            shouldShowVideoCommentBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = listState.firstVisibleItemIndex,
                 firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
             )

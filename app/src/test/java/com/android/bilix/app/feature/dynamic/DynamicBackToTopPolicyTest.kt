@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.dynamic
 
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,13 +10,13 @@ class DynamicBackToTopPolicyTest {
     @Test
     fun `back to top button stays hidden near top`() {
         assertFalse(
-            shouldShowDynamicBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 0,
                 firstVisibleItemScrollOffset = 0
             )
         )
         assertFalse(
-            shouldShowDynamicBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 0,
                 firstVisibleItemScrollOffset = 220
             )
@@ -25,13 +26,13 @@ class DynamicBackToTopPolicyTest {
     @Test
     fun `back to top button appears after meaningful scroll`() {
         assertTrue(
-            shouldShowDynamicBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 0,
                 firstVisibleItemScrollOffset = 720
             )
         )
         assertTrue(
-            shouldShowDynamicBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = 2,
                 firstVisibleItemScrollOffset = 0
             )
@@ -89,4 +90,3 @@ class DynamicBackToTopPolicyTest {
         assertTrue(atTopPlan.shouldRefresh)
     }
 }
-

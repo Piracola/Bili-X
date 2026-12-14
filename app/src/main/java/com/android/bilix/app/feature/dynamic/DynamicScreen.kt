@@ -148,6 +148,7 @@ import com.android.bilix.app.feature.home.components.BottomBarMatchedDockEdge
 import com.android.bilix.app.feature.home.components.BottomBarMatchedDockVisibility
 import com.android.bilix.app.core.util.animateScrollToTop
 import com.android.bilix.app.core.util.resolveScrollToTopPlan
+import com.android.bilix.app.core.util.shouldShowScrollToTop
 import kotlinx.coroutines.channels.Channel
 import com.android.bilix.app.core.ui.blur.hazeSourceCompat
 import com.android.bilix.app.core.ui.blur.rememberRecoverableHazeState
@@ -587,7 +588,7 @@ fun DynamicScreen(
     val shouldShowBackToTop by remember(activeListState) {
         derivedStateOf {
             val state = activeListState ?: return@derivedStateOf false
-            shouldShowDynamicBackToTop(
+            shouldShowScrollToTop(
                 firstVisibleItemIndex = state.firstVisibleItemIndex,
                 firstVisibleItemScrollOffset = state.firstVisibleItemScrollOffset
             )
