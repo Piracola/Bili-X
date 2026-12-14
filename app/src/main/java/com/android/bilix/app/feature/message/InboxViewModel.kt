@@ -20,6 +20,8 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.collections.immutable.toPersistentList
+import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,17 +99,21 @@ class InboxViewModel : ViewModel() {
 
     private fun applyReadAck(event: MessageReadEvent.PrivateSession) {
         _uiState.update { state ->
-            val entries = state.entries.mapValues { (_, entry) ->
-                if (entry.item.talker_id == event.talkerId && entry.item.session_type == event.sessionType) {
-                    mergeReadAck(entry, event.ackSeqno)
-                } else entry
-            }.toImmutableMap()
-            state.copy(
-                entries = entries,
-                sessions = state.sessions.map { session ->
-                    entries[InboxSessionPaginationPolicy.resolveSessionKey(session)]?.item ?: session
-                }.toImmutableList(),
-            )
+            val entries = state.entries.toPersistentMap().builder()
+            for ((key, entry) in state.entries) {
+                if (entry.item.talker_id != event.talkerId || entry.item.session_type != event.sessionType) continue
+                val merged = mergeReadAck(entry, event.ackSeqno)
+                if (merged !== entry) entries[key] = merged
+            }
+            val updated = entries.build()
+            if (updated === state.entries && updated.size == state.sessions.size) return@update state
+
+            val sessions = state.sessions.toPersistentList().builder()
+            state.sessions.forEachIndexed { index, session ->
+                val item = updated[InboxSessionPaginationPolicy.resolveSessionKey(session)]?.item
+                if (item != null && item !== session) sessions[index] = item
+            }
+            state.copy(entries = updated, sessions = sessions.build())
         }
     }
 
