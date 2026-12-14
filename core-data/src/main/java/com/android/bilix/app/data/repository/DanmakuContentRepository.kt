@@ -28,6 +28,66 @@ private data class DanmakuSegmentCacheKey(
     val authenticated: Boolean,
 )
 
+internal class DanmakuByteCache<K>(
+    initialCapacity: Int,
+    private val maxCount: Int,
+    private val maxBytes: Long,
+) {
+    private val entries = LinkedHashMap<K, ByteArray>(initialCapacity, 0.75f, true)
+    private var bytes = 0L
+    private var generation = 0L
+
+    fun get(key: K): ByteArray? = synchronized(entries) {
+        entries[key]
+    }
+
+    internal inline fun generationOnMiss(key: K, hit: (ByteArray) -> Nothing): Long = synchronized(entries) {
+        entries[key]?.let(hit)
+        generation
+    }
+
+    fun putIfGeneration(key: K, value: ByteArray, expectedGeneration: Long) {
+        synchronized(entries) {
+            val entrySize = value.size.toLong()
+            if (entrySize > maxBytes) return
+            if (generation != expectedGeneration) return
+
+            entries.remove(key)?.let { removed ->
+                bytes -= removed.size.toLong()
+            }
+
+            val iterator = entries.entries.iterator()
+            while (
+                iterator.hasNext() &&
+                (entries.size >= maxCount || bytes + entrySize > maxBytes)
+            ) {
+                bytes -= iterator.next().value.size.toLong()
+                iterator.remove()
+            }
+
+            entries[key] = value
+            bytes += entrySize
+        }
+    }
+
+    fun removeBoth(first: K, second: K) = synchronized(entries) {
+        bytes -= (entries.remove(first)?.size ?: 0)
+        bytes -= (entries.remove(second)?.size ?: 0)
+    }
+
+    fun clear() {
+        synchronized(entries) {
+            entries.clear()
+            bytes = 0L
+            generation++
+        }
+    }
+
+    fun snapshot(): Pair<Int, Long> = synchronized(entries) {
+        entries.size to bytes
+    }
+}
+
 /**
  * 弹幕读取与缓存切片。
  *
@@ -42,25 +102,13 @@ object DanmakuContentRepository {
     const val DANMAKU_SEGMENT_DURATION_MS = 360_000L
     private const val DANMAKU_SEGMENT_SAFE_FALLBACK_COUNT = 3
 
-    // 弹幕数据缓存 - 避免横竖屏切换等场景重复下载
-    private val danmakuCache = LinkedHashMap<DanmakuRawCacheKey, ByteArray>(5, 0.75f, true)
-    private const val MAX_DANMAKU_CACHE_COUNT = 3  // 最多缓存3个视频的弹幕
-    private const val MAX_DANMAKU_CACHE_BYTES = 4L * 1024 * 1024
-    private var danmakuCacheBytes = 0L
-    private var danmakuRawCacheGeneration = 0L
-
-    // Protobuf 弹幕分段缓存
-    private val danmakuSegmentCache =
-        LinkedHashMap<DanmakuSegmentCacheKey, ByteArray>(12, 0.75f, true)
+    private val danmakuRawCache = DanmakuByteCache<DanmakuRawCacheKey>(5, 3, 4L * 1024 * 1024)
+    private val danmakuSegmentCache = DanmakuByteCache<DanmakuSegmentCacheKey>(12, 12, 12L * 1024 * 1024)
     private val danmakuSegmentRequests = OnDemandRequestCache<DanmakuSegmentCacheKey, ByteArray?>(
         maxEntries = 1,
         maxAgeMs = 0L,
     )
-    private const val MAX_SEGMENT_CACHE_COUNT = 12
-    private const val MAX_SEGMENT_CACHE_BYTES = 12L * 1024 * 1024
     private const val MAX_SEGMENT_PARALLELISM = 3
-    private var danmakuSegmentCacheBytes = 0L
-    private var danmakuSegmentCacheGeneration = 0L
 
     private fun isDanmakuRequestAuthenticated(): Boolean {
         TokenManager.awaitRestore()
@@ -69,16 +117,8 @@ object DanmakuContentRepository {
 
     /** 清除弹幕缓存 */
     fun clearCache() {
-        synchronized(danmakuCache) {
-            danmakuCache.clear()
-            danmakuCacheBytes = 0L
-            danmakuRawCacheGeneration++
-        }
-        synchronized(danmakuSegmentCache) {
-            danmakuSegmentCache.clear()
-            danmakuSegmentCacheBytes = 0L
-            danmakuSegmentCacheGeneration++
-        }
+        danmakuRawCache.clear()
+        danmakuSegmentCache.clear()
         danmakuSegmentRequests.clearCompleted()
         android.util.Log.d("DanmakuRepo", "Danmaku cache cleared")
     }
@@ -86,24 +126,19 @@ object DanmakuContentRepository {
     /** Evict only a segment whose bytes failed protocol parsing. */
     fun invalidateDanmakuSegment(cid: Long, segmentIndex: Int) {
         danmakuSegmentRequests.invalidateWhere { it.cid == cid && it.segmentIndex == segmentIndex }
-        synchronized(danmakuSegmentCache) {
-            listOf(true, false).forEach { authenticated ->
-                danmakuSegmentCache.remove(DanmakuSegmentCacheKey(cid, segmentIndex, authenticated))?.let {
-                    danmakuSegmentCacheBytes -= it.size.toLong()
-                }
-            }
-        }
+        danmakuSegmentCache.removeBoth(
+            DanmakuSegmentCacheKey(cid, segmentIndex, true),
+            DanmakuSegmentCacheKey(cid, segmentIndex, false),
+        )
     }
 
     fun getDanmakuCacheStats(): DanmakuCacheStats {
-        val rawEntryCount = synchronized(danmakuCache) { danmakuCache.size }
-        val segmentEntryCount = synchronized(danmakuSegmentCache) { danmakuSegmentCache.size }
-        val totalBytes = synchronized(danmakuCache) { danmakuCacheBytes } +
-            synchronized(danmakuSegmentCache) { danmakuSegmentCacheBytes }
+        val (rawEntryCount, rawBytes) = danmakuRawCache.snapshot()
+        val (segmentEntryCount, segmentBytes) = danmakuSegmentCache.snapshot()
         return DanmakuCacheStats(
             rawEntryCount = rawEntryCount,
             segmentEntryCount = segmentEntryCount,
-            totalBytes = totalBytes
+            totalBytes = rawBytes + segmentBytes
         )
     }
 
@@ -133,11 +168,7 @@ object DanmakuContentRepository {
      */
     suspend fun getDanmakuRawData(cid: Long): ByteArray? = withContext(Dispatchers.IO) {
         val cacheKey = DanmakuRawCacheKey(cid = cid, authenticated = isDanmakuRequestAuthenticated())
-        // 先检查缓存
-        val expectedGeneration = synchronized(danmakuCache) {
-            danmakuCache[cacheKey]?.let { return@withContext it }
-            danmakuRawCacheGeneration
-        }
+        val expectedGeneration = danmakuRawCache.generationOnMiss(cacheKey) { return@withContext it }
 
         try {
             val responseBody = api.getDanmakuXml(cid)
@@ -148,14 +179,12 @@ object DanmakuContentRepository {
                 return@withContext null
             }
 
-            val result: ByteArray?
-
             // 检查首字节判断是否压缩；XML 以 '<' 开头 (0x3C)
-            if (bytes[0] == 0x3C.toByte()) {
-                result = bytes
+            val result = if (bytes[0] == 0x3C.toByte()) {
+                bytes
             } else {
                 // 尝试 Deflate 解压
-                result = try {
+                try {
                     val inflater = java.util.zip.Inflater(true) // nowrap=true
                     inflater.setInput(bytes)
                     val outputStream = java.io.ByteArrayOutputStream(bytes.size * 3)
@@ -177,28 +206,8 @@ object DanmakuContentRepository {
                 }
             }
 
-            // 存入缓存（限制条目数与字节数）
-            if (result != null && result.isNotEmpty() && cacheKey.authenticated == !TokenManager.sessDataCache.isNullOrBlank()) {
-                val entrySize = result.size.toLong()
-                if (entrySize <= MAX_DANMAKU_CACHE_BYTES) {
-                    synchronized(danmakuCache) {
-                        if (danmakuRawCacheGeneration == expectedGeneration) {
-                            danmakuCache.remove(cacheKey)?.let { danmakuCacheBytes -= it.size.toLong() }
-
-                            val iterator = danmakuCache.entries.iterator()
-                            while (iterator.hasNext() &&
-                                (danmakuCache.size >= MAX_DANMAKU_CACHE_COUNT ||
-                                    danmakuCacheBytes + entrySize > MAX_DANMAKU_CACHE_BYTES)
-                            ) {
-                                val eldest = iterator.next()
-                                danmakuCacheBytes -= eldest.value.size.toLong()
-                                iterator.remove()
-                            }
-                            danmakuCache[cacheKey] = result
-                            danmakuCacheBytes += entrySize
-                        }
-                    }
-                }
+            if (result.isNotEmpty() && cacheKey.authenticated == !TokenManager.sessDataCache.isNullOrBlank()) {
+                danmakuRawCache.putIfGeneration(cacheKey, result, expectedGeneration)
             }
 
             result
@@ -223,15 +232,10 @@ object DanmakuContentRepository {
             segmentIndex = segmentIndex,
             authenticated = isDanmakuRequestAuthenticated(),
         )
-        synchronized(danmakuSegmentCache) {
-            danmakuSegmentCache[cacheKey]?.let { return@withContext it }
-        }
+        danmakuSegmentCache.get(cacheKey)?.let { return@withContext it }
 
         danmakuSegmentRequests.getOrLoad(cacheKey) {
-            val expectedGeneration = synchronized(danmakuSegmentCache) {
-                danmakuSegmentCache[cacheKey]?.let { return@getOrLoad it }
-                danmakuSegmentCacheGeneration
-            }
+            val expectedGeneration = danmakuSegmentCache.generationOnMiss(cacheKey) { return@getOrLoad it }
 
             val bytes = try {
                 api.getDanmakuSeg(oid = cid, segmentIndex = segmentIndex).bytes()
@@ -244,27 +248,8 @@ object DanmakuContentRepository {
             // A successful empty protobuf body is a valid segment with no comments.
             // Reserve null for fetch failures so playback can retry those segments.
 
-            val entrySize = bytes.size.toLong()
-            if (entrySize <= MAX_SEGMENT_CACHE_BYTES && cacheKey.authenticated == !TokenManager.sessDataCache.isNullOrBlank()) {
-                synchronized(danmakuSegmentCache) {
-                    if (danmakuSegmentCacheGeneration == expectedGeneration) {
-                        danmakuSegmentCache.remove(cacheKey)?.let { removed ->
-                            danmakuSegmentCacheBytes -= removed.size.toLong()
-                        }
-                        val iterator = danmakuSegmentCache.entries.iterator()
-                        while (
-                            iterator.hasNext() &&
-                            (danmakuSegmentCache.size >= MAX_SEGMENT_CACHE_COUNT ||
-                                danmakuSegmentCacheBytes + entrySize > MAX_SEGMENT_CACHE_BYTES)
-                        ) {
-                            val eldest = iterator.next()
-                            danmakuSegmentCacheBytes -= eldest.value.size.toLong()
-                            iterator.remove()
-                        }
-                        danmakuSegmentCache[cacheKey] = bytes
-                        danmakuSegmentCacheBytes += entrySize
-                    }
-                }
+            if (cacheKey.authenticated == !TokenManager.sessDataCache.isNullOrBlank()) {
+                danmakuSegmentCache.putIfGeneration(cacheKey, bytes, expectedGeneration)
             }
             bytes
         }
