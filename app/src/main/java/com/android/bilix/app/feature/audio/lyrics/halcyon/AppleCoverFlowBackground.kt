@@ -7,7 +7,6 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,13 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
@@ -42,7 +41,7 @@ import kotlin.math.roundToInt
  * The key difference from a naive Compose-Canvas flow effect (which recomputes full-screen gradients
  * and blur on the UI thread every frame) is that all pixel work happens **off the UI thread on a
  * tiny downsampled bitmap**, throttled to ~24 fps, and the UI thread merely blits + upscales the
- * result via [Image]. That is what keeps it both good-looking and low-power:
+ * result in the draw phase so frame updates do not invalidate composition.
  *
  *  - the frame bitmap is rendered at ~1/16 (1/24 on high-dpi) of viewport size — pixel cost ≈ 1/256;
  *  - three slowly counter-rotating, over-saturated copies of the cover are blended, then box-blurred,
@@ -200,24 +199,17 @@ internal fun AppleCoverFlowBackground(
                 .fillMaxSize()
                 .clipToBounds()
                 .onSizeChanged { viewportSize = it }
-        ) {
-            previousFrame?.let { previous ->
-                Image(
-                    bitmap = previous,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.FillBounds,
-                )
-            }
-            frameBitmap?.let { ready ->
-                Image(
-                    bitmap = ready,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = artworkReveal.value },
-                    contentScale = ContentScale.FillBounds,
-                )
-            }
-        }
+                .drawBehind {
+                    val dst = IntSize(size.width.roundToInt(), size.height.roundToInt())
+                    if (dst.width <= 0 || dst.height <= 0) return@drawBehind
+                    previousFrame?.let { previous ->
+                        drawImage(previous, dstSize = dst)
+                    }
+                    frameBitmap?.let { ready ->
+                        drawImage(ready, dstSize = dst, alpha = artworkReveal.value)
+                    }
+                }
+        )
         // Soft scrim so foreground text stays legible.
         Box(
             modifier = Modifier
