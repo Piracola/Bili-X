@@ -208,30 +208,37 @@ internal fun resolveDynamicOpusTextBlockRichDesc(
             it.type.trim().removePrefix("RICH_TEXT_NODE_TYPE_")
                 .let { type -> type.isNotBlank() && !type.equals("TEXT", ignoreCase = true) }
         }
+        val preferredEmojiByToken = mutableMapOf<String, EmojiInfo>()
+        if (preferredActionableNodes.isNotEmpty()) {
+            preferredActionableNodes.forEach { prefNode ->
+                val emoji = prefNode.emoji ?: return@forEach
+                if (resolveDynamicEmojiIconUrl(emoji) == null) return@forEach
+                preferredEmojiByToken.putIfAbsent(resolveDynamicRichTextNodeToken(prefNode), emoji)
+            }
+        }
         val enrichedBlockNodes = blockRichTextNodes.map { node ->
             val nodeType = node.type.trim().removePrefix("RICH_TEXT_NODE_TYPE_")
             if (nodeType.equals("EMOJI", ignoreCase = true) && resolveDynamicEmojiIconUrl(node.emoji) == null) {
-                val token = resolveDynamicRichTextNodeToken(node)
-                val fallbackEmoji = preferredActionableNodes.firstOrNull {
-                    resolveDynamicRichTextNodeToken(it) == token && resolveDynamicEmojiIconUrl(it.emoji) != null
-                }?.emoji
+                val fallbackEmoji = preferredEmojiByToken[resolveDynamicRichTextNodeToken(node)]
                 if (fallbackEmoji != null) node.copy(emoji = fallbackEmoji) else node
             } else {
                 node
             }
         }
+        val coveredTokens = if (preferredActionableNodes.isEmpty()) {
+            emptySet<String>()
+        } else {
+            enrichedBlockNodes.mapNotNullTo(mutableSetOf<String>()) { blockNode ->
+                val hasMetadata = resolveDynamicEmojiIconUrl(blockNode.emoji) != null ||
+                    !blockNode.rid.isNullOrBlank() ||
+                    !blockNode.jump_url.isNullOrBlank()
+                if (hasMetadata) resolveDynamicRichTextNodeToken(blockNode) else null
+            }
+        }
         val metadataNodes = buildList {
             addAll(enrichedBlockNodes)
             preferredActionableNodes.forEach { prefNode ->
-                val key = resolveDynamicRichTextNodeToken(prefNode)
-                val alreadyCovered = enrichedBlockNodes.any { blockNode ->
-                    resolveDynamicRichTextNodeToken(blockNode) == key && (
-                        resolveDynamicEmojiIconUrl(blockNode.emoji) != null ||
-                            !blockNode.rid.isNullOrBlank() ||
-                            !blockNode.jump_url.isNullOrBlank()
-                    )
-                }
-                if (!alreadyCovered) {
+                if (resolveDynamicRichTextNodeToken(prefNode) !in coveredTokens) {
                     add(prefNode)
                 }
             }

@@ -853,6 +853,57 @@ private fun AnnotatedString.firstLinkTag(prefix: String): String? =
     }
 
     @Test
+    fun resolveDynamicOpusTextBlockRichDesc_prefersFirstValidPreferredEmojiIconForSameToken() {
+        val token = "[豹富]"
+        val firstValidIcon = "https://i0.hdslb.com/bfs/emote/first.png"
+        val preferred = DynamicDesc(
+            text = "摘要$token",
+            rich_text_nodes = listOf(
+                RichTextNode(
+                    type = "EMOJI",
+                    text = token,
+                    emoji = com.android.bilix.app.data.model.response.EmojiInfo(text = token),
+                ),
+                RichTextNode(
+                    type = "EMOJI",
+                    text = token,
+                    emoji = com.android.bilix.app.data.model.response.EmojiInfo(
+                        icon_url = firstValidIcon,
+                        text = token,
+                    ),
+                ),
+                RichTextNode(
+                    type = "EMOJI",
+                    text = token,
+                    emoji = com.android.bilix.app.data.model.response.EmojiInfo(
+                        icon_url = "https://i0.hdslb.com/bfs/emote/second.png",
+                        text = token,
+                    ),
+                ),
+            ),
+        )
+
+        val resolved = assertNotNull(
+            resolveDynamicOpusTextBlockRichDesc(
+                blockText = "正文$token 结尾",
+                preferredDesc = preferred,
+                blockRichTextNodes = listOf(
+                    RichTextNode(type = "TEXT", text = "正文"),
+                    RichTextNode(type = "EMOJI", text = token),
+                    RichTextNode(type = "TEXT", text = " 结尾"),
+                ),
+            )
+        )
+
+        assertEquals(
+            listOf("RICH_TEXT_NODE_TYPE_TEXT", "EMOJI", "RICH_TEXT_NODE_TYPE_TEXT"),
+            resolved.rich_text_nodes.map { it.type },
+        )
+        assertEquals(firstValidIcon, resolved.rich_text_nodes[1].emoji?.icon_url)
+        assertEquals("正文$token 结尾", resolveDynamicRichTextNodeDisplayText(resolved.rich_text_nodes))
+    }
+
+    @Test
     fun collectDynamicEmojiUrlMap_extractsUrlsFromNodesWithEmoji() {
         val node = RichTextNode(
             type = "EMOJI",

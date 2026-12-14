@@ -1494,11 +1494,13 @@ fun DynamicCardV2(
                     when (block) {
                         is OpusContentBlock.Text -> {
                             val blockText = normalizeDynamicBodyText(block.text)
-                            val richBlockDesc = resolveDynamicOpusTextBlockRichDesc(
-                                blockText = blockText,
-                                preferredDesc = preferredBodyDesc,
-                                blockRichTextNodes = block.richTextNodes,
-                            )
+                            val richBlockDesc = remember(blockText, preferredBodyDesc, block.richTextNodes) {
+                                resolveDynamicOpusTextBlockRichDesc(
+                                    blockText = blockText,
+                                    preferredDesc = preferredBodyDesc,
+                                    blockRichTextNodes = block.richTextNodes,
+                                )
+                            }
                             if (richBlockDesc != null) {
                                 Box(
                                     modifier = Modifier
