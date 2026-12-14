@@ -58,6 +58,36 @@ class PiliSubtitleTools internal constructor(
 
 private data class SubtitleExportRequest(val identity: SubtitleDocumentIdentity, val text: String)
 
+private fun resolveDefaultSubtitleTracks(
+    tracks: List<SubtitleTrackMeta>
+): Pair<SubtitleTrackMeta?, SubtitleTrackMeta?> {
+    val languages = resolveDefaultSubtitleLanguages(tracks)
+    val primary = tracks.firstOrNull { it.lan == languages.primaryLanguage } ?: tracks.firstOrNull()
+    val secondary = tracks.firstOrNull { it.lan == languages.secondaryLanguage && it.trackKey != primary?.trackKey }
+    return primary to secondary
+}
+
+private fun PiliSubtitleSession.applyInitialSubtitleDisplay(
+    primary: SubtitleTrackMeta?,
+    secondary: SubtitleTrackMeta?,
+    preference: SubtitleAutoPreference,
+    rememberedMode: SubtitleDisplayMode?,
+    isMuted: Boolean,
+) {
+    acquiredSecondaryTrackKey = secondary?.trackKey
+    acquiredDisplayMode = resolveSubtitleInitialDisplayMode(
+        rememberedMode = rememberedMode,
+        preference = preference,
+        hasPrimaryTrack = primary != null,
+        hasSecondaryTrack = secondary != null,
+        primaryTrackLikelyAi = primary?.let(::isLikelyAiSubtitleTrack) ?: false,
+        secondaryTrackLikelyAi = secondary?.let(::isLikelyAiSubtitleTrack) ?: false,
+        isMuted = isMuted,
+        primaryTrackLanguage = primary?.lan,
+        secondaryTrackLanguage = secondary?.lan,
+    )
+}
+
 /** SAF owns permission/filename selection; cue data is read/written only after an actual result. */
 @Composable
 fun rememberPiliSubtitleTools(
@@ -134,9 +164,7 @@ fun rememberPiliSubtitleTools(
                 if (!session.replaceOfflineCues(preloadedCuesByTrackKey, cueGeneration)) return@LaunchedEffect
 
                 session.acquiredTracks = preloadedTracks
-                val languages = resolveDefaultSubtitleLanguages(preloadedTracks)
-                val primary = preloadedTracks.firstOrNull { it.lan == languages.primaryLanguage }
-                    ?: preloadedTracks.firstOrNull()
+                val (primary, secondary) = resolveDefaultSubtitleTracks(preloadedTracks)
                 if (session.selectedTrackKey == null ||
                     (session.importedTracks.none { it.key == session.selectedTrackKey } &&
                         preloadedTracks.none { it.trackKey == session.selectedTrackKey })
@@ -144,20 +172,8 @@ fun rememberPiliSubtitleTools(
                     session.selectedTrackKey = primary?.trackKey
                 }
                 if (preference != null && initializationSelectionSerial == nativeSelectionSerial) {
-                    val secondary = preloadedTracks.firstOrNull {
-                        it.lan == languages.secondaryLanguage && it.trackKey != primary?.trackKey
-                    }
-                    session.acquiredSecondaryTrackKey = secondary?.trackKey
-                    session.acquiredDisplayMode = resolveSubtitleInitialDisplayMode(
-                        rememberedMode = rememberedMode,
-                        preference = preference,
-                        hasPrimaryTrack = primary != null,
-                        hasSecondaryTrack = secondary != null,
-                        primaryTrackLikelyAi = primary?.let(::isLikelyAiSubtitleTrack) ?: false,
-                        secondaryTrackLikelyAi = secondary?.let(::isLikelyAiSubtitleTrack) ?: false,
-                        isMuted = player?.volume == 0f,
-                        primaryTrackLanguage = primary?.lan,
-                        secondaryTrackLanguage = secondary?.lan,
+                    session.applyInitialSubtitleDisplay(
+                        primary, secondary, preference, rememberedMode, player?.volume == 0f,
                     )
                 } else {
                     session.acquiredSecondaryTrackKey = session.acquiredSecondaryTrackKey?.takeIf { key ->
@@ -184,26 +200,15 @@ fun rememberPiliSubtitleTools(
             }
             if (!subtitleDocumentResultBelongsTo(identity, currentIdentity)) return@LaunchedEffect
             session.acquiredTracks = tracks
-            val languages = resolveDefaultSubtitleLanguages(tracks)
-            val primary = tracks.firstOrNull { it.lan == languages.primaryLanguage } ?: tracks.firstOrNull()
-            val secondary = tracks.firstOrNull { it.lan == languages.secondaryLanguage && it.trackKey != primary?.trackKey }
+            val (primary, secondary) = resolveDefaultSubtitleTracks(tracks)
             val loaded = listOfNotNull(primary, secondary).associate { it.trackKey to loadNativeCues(it) }
             val preference = SettingsManager.getSubtitleAutoPreference(context).first()
             val rememberedMode = SettingsManager.getSubtitleDisplayModePreference(context).first()
             if (!subtitleDocumentResultBelongsTo(identity, currentIdentity)) return@LaunchedEffect
             if (!session.mergeAcquiredCues(loaded, cueGeneration)) return@LaunchedEffect
             if (initializationSelectionSerial == nativeSelectionSerial) {
-                session.acquiredSecondaryTrackKey = secondary?.trackKey
-                session.acquiredDisplayMode = resolveSubtitleInitialDisplayMode(
-                    rememberedMode = rememberedMode,
-                    preference = preference,
-                    hasPrimaryTrack = primary != null,
-                    hasSecondaryTrack = secondary != null,
-                    primaryTrackLikelyAi = primary?.let(::isLikelyAiSubtitleTrack) ?: false,
-                    secondaryTrackLikelyAi = secondary?.let(::isLikelyAiSubtitleTrack) ?: false,
-                    isMuted = player?.volume == 0f,
-                    primaryTrackLanguage = primary?.lan,
-                    secondaryTrackLanguage = secondary?.lan,
+                session.applyInitialSubtitleDisplay(
+                    primary, secondary, preference, rememberedMode, player?.volume == 0f,
                 )
             }
             if (session.selectedTrackKey == null) session.selectedTrackKey = primary?.trackKey
