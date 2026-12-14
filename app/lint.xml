@@ -72,7 +72,6 @@
         <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/CollectionSheet.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/CommentInputDialog.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/DanmakuSendDialog.kt" />
-        <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/EmotePanelSheet.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/FavoriteFolderSheet.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/GlassComponents.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/video/ui/components/InteractiveChoiceOverlay.kt" />
