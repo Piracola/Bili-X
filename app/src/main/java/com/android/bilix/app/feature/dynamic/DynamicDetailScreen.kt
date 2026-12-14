@@ -3,14 +3,11 @@ package com.android.bilix.app.feature.dynamic
 import com.android.bilix.app.feature.video.ui.components.commentThreadNavigationBlur
 import com.android.bilix.app.core.util.animateScrollToTop
 
-import com.android.bilix.app.core.ui.AppContentColors
-
 import com.android.bilix.app.core.ui.AppSpacingTokens
 
 import android.net.Uri
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppDialogAction
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
@@ -73,6 +69,7 @@ import com.android.bilix.app.core.ui.rememberAppGridLayoutIcon
 import com.android.bilix.app.core.ui.rememberAppListLayoutIcon
 import com.android.bilix.app.data.model.response.DynamicItem
 import com.android.bilix.app.feature.common.ListLoadError
+import com.android.bilix.app.feature.common.DetailLoadError
 import com.android.bilix.app.feature.dynamic.components.DynamicCardV2
 import com.android.bilix.app.feature.dynamic.components.DynamicCardActions
 import com.android.bilix.app.feature.dynamic.components.DynamicCardInteractionActions
@@ -376,25 +373,14 @@ fun DynamicDetailScreen(
             }
 
             is DynamicDetailUiState.Error -> {
-                Box(
+                DetailLoadError(
+                    message = state.message,
+                    retryLabel = retryLabel,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(AppSpacingTokens.Medium)
-                    ) {
-                        AppText(
-                            text = state.message,
-                            color = AppContentColors.secondaryText()
-                        )
-                        AppButton(onClick = { detailViewModel.load(dynamicId, loadFailedMessage, force = true) }) {
-                            AppText(retryLabel)
-                        }
-                    }
-                }
+                    onRetry = { detailViewModel.load(dynamicId, loadFailedMessage, force = true) },
+                )
             }
 
             is DynamicDetailUiState.Success -> {

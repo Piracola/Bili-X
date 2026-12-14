@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.skeleton.ArticleDetailSkeleton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.android.bilix.app.core.ui.components.AppIcon
@@ -75,6 +74,7 @@ import com.android.bilix.app.R
 import com.android.bilix.app.core.ui.ImmersiveAppScaffold as AppScaffold
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import com.android.bilix.app.core.ui.AppTopBar
+import com.android.bilix.app.feature.common.DetailLoadError
 import com.android.bilix.app.core.ui.LocalAnimatedVisibilityScope
 import com.android.bilix.app.core.ui.LocalSharedTransitionScope
 import com.android.bilix.app.core.ui.rememberAppBackIcon
@@ -320,25 +320,14 @@ fun ArticleDetailScreen(
             }
 
             is ArticleDetailUiState.Error -> {
-                Box(
+                DetailLoadError(
+                    message = state.message,
+                    retryLabel = retryLabel,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        AppText(
-                            text = state.message,
-                            color = AppContentColors.secondaryText()
-                        )
-                        AppButton(onClick = { retryToken++ }) {
-                            AppText(retryLabel)
-                        }
-                    }
-                }
+                    onRetry = { retryToken++ },
+                )
             }
 
             is ArticleDetailUiState.Success -> {
