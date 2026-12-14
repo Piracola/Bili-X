@@ -3205,25 +3205,6 @@ private fun rememberInlineOfficialVerifyBadgeContent(
     }
 }
 
-/**
- *  [兼容] 旧版 EmojiText (保持向后兼容)
- */
-@Composable
-fun EmojiText(
-    text: String,
-    fontSize: TextUnit,
-    color: Color = AppContentColors.primaryText(),
-    emoteMap: Map<String, String>
-) {
-    RichCommentText(
-        text = text,
-        fontSize = fontSize,
-        color = color,
-        emoteMap = emoteMap,
-        onTimestampClick = null
-    )
-}
-
 //  评论等级标签（BiliPai pixel badge with text fallback）
 @Composable
 fun LevelTag(level: Int, isSeniorMember: Boolean = false) {
