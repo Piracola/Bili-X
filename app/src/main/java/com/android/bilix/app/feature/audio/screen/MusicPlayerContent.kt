@@ -1565,6 +1565,13 @@ internal fun MusicPlayerContent(
             }
 
             MusicPlayerLayout.EXPANDED_SPLIT -> {
+                    val toggleExpandedRightPaneTab: () -> Unit = {
+                        expandedRightPaneTab = if (expandedRightPaneTab == ExpandedRightPaneTab.QUEUE) {
+                            ExpandedRightPaneTab.LYRICS
+                        } else {
+                            ExpandedRightPaneTab.QUEUE
+                        }
+                    }
                     val splitMetrics = resolveMusicExpandedSplitMetrics(
                         availableWidthDp = availableWidthDp,
                         posture = adaptiveInfo.posture,
@@ -1673,13 +1680,7 @@ internal fun MusicPlayerContent(
                                     onSpeedClick = onSpeedClick,
                                     onSpeedSelected = onSpeedSelected,
                                     onSleepTimerClick = onSleepTimerClick,
-                                    onQueueClick = {
-                                        expandedRightPaneTab = if (expandedRightPaneTab == ExpandedRightPaneTab.QUEUE) {
-                                            ExpandedRightPaneTab.LYRICS
-                                        } else {
-                                            ExpandedRightPaneTab.QUEUE
-                                        }
-                                    },
+                                    onQueueClick = toggleExpandedRightPaneTab,
                                     onFollowClick = onFollowClick,
                                     onAuthorClick = onAuthorClick,
                                     isExpandedLayout = true,
@@ -1711,13 +1712,7 @@ internal fun MusicPlayerContent(
                                 isLikeStatusKnown = isLikeStatusKnown,
                                 onLikeClick = onLikeClick,
                                 onCommentsClick = onCommentsClick,
-                                onQueueClick = {
-                                    expandedRightPaneTab = if (expandedRightPaneTab == ExpandedRightPaneTab.QUEUE) {
-                                        ExpandedRightPaneTab.LYRICS
-                                    } else {
-                                        ExpandedRightPaneTab.QUEUE
-                                    }
-                                },
+                                onQueueClick = toggleExpandedRightPaneTab,
                                 miuixBackdrop = musicBackdrop,
                                 glassTintColor = backgroundColor,
                                 isDarkEnvironment = isDarkEnvironment,
@@ -1951,7 +1946,14 @@ internal fun MusicPlayerContent(
                             if (onAudioQualitySelected != null) {
                                 add(MusicMoreMenuEntry.AUDIO_QUALITY, currentValue = audioQualityValue ?: "未知") { showAudioQuality = true }
                             }
-                            add(MusicMoreMenuEntry.QUEUE) { showQueue = true }
+                            add(MusicMoreMenuEntry.QUEUE) {
+                                // 分屏展开布局的待播列表在右栏，直接切到队列页签，不再写无效的 showQueue。
+                                if (layout == MusicPlayerLayout.EXPANDED_SPLIT) {
+                                    expandedRightPaneTab = ExpandedRightPaneTab.QUEUE
+                                } else {
+                                    showQueue = true
+                                }
+                            }
                             add(MusicMoreMenuEntry.IMPORT_PLAYLIST) { showImportDialog = true }
                             onVideoModeClick?.let { add(MusicMoreMenuEntry.VIDEO_MODE, action = it) }
                             onCollectionClick?.let { add(MusicMoreMenuEntry.COLLECTION, action = it) }
