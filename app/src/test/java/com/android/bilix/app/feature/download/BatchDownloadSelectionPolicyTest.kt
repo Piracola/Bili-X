@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.download
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class BatchDownloadSelectionPolicyTest {
@@ -29,6 +30,21 @@ class BatchDownloadSelectionPolicyTest {
             selected = true
         )
     )
+
+    @Test
+    fun applyingSelectionChangesOnlyCopiesEditedPartsAndKeepsNewDefaults() {
+        assertSame(candidates, applyBatchDownloadSelections(candidates, emptyMap()))
+        val changed = applyBatchDownloadSelections(candidates, mapOf("a" to true, "b" to true, "old" to false))
+        assertTrue(changed[0].selected)
+        assertFalse(candidates[0].selected)
+        assertSame(candidates[1], changed[1])
+
+        val extra = candidates[0].copy(id = "new", selected = true)
+        val expanded = applyBatchDownloadSelections(candidates + extra, mapOf("b" to false))
+        assertSame(candidates[0], expanded[0])
+        assertFalse(expanded[1].selected)
+        assertSame(extra, expanded[2])
+    }
 
     @Test
     fun selectAllBatchDownloadCandidates_marksEveryCandidateSelected() {

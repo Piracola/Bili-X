@@ -92,8 +92,8 @@ internal fun BatchDownloadDialog(
     var selectionOverrides by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
     var collapsedVideos by remember { mutableStateOf<Set<String>>(emptySet()) }
     var searchQuery by remember { mutableStateOf("") }
-    val workingCandidates = candidates.map { candidate ->
-        candidate.copy(selected = selectionOverrides[candidate.id] ?: candidate.selected)
+    val workingCandidates = remember(candidates, selectionOverrides) {
+        applyBatchDownloadSelections(candidates, selectionOverrides)
     }
     val visibleCandidates = remember(workingCandidates, searchQuery) {
         val trimmed = searchQuery.trim()
@@ -108,21 +108,25 @@ internal fun BatchDownloadDialog(
             }
         }
     }
-    val selectedCandidates = workingCandidates.filter { it.selected }
+    val selectedCandidates = remember(workingCandidates) { workingCandidates.filter { it.selected } }
     val selectedCount = selectedCandidates.size
-    val selectedDurationSeconds = selectedCandidates.sumOf { it.durationSeconds.coerceAtLeast(0) }
-    val hasMultipleSections = remember(workingCandidates) {
-        workingCandidates.map { it.sectionId to it.sectionTitle.trim() }.distinct().size > 1
+    val selectedDurationSeconds = remember(selectedCandidates) {
+        selectedCandidates.sumOf { it.durationSeconds.coerceAtLeast(0) }
+    }
+    val hasMultipleSections = remember(candidates) {
+        val first = candidates.firstOrNull() ?: return@remember false
+        val title = first.sectionTitle.trim()
+        candidates.any { it.sectionId != first.sectionId || it.sectionTitle.trim() != title }
     }
     val selectionHaptic = rememberHapticFeedback(com.android.bilix.app.core.ui.AppHapticScene.REFRESH)
     fun updateCandidates(next: List<BatchDownloadCandidate>) {
-        val previousIds = workingCandidates.filter { it.selected }.map { it.id }.toSet()
+        val previousIds = selectedCandidates.mapTo(mutableSetOf()) { it.id }
         val nextMap = next.associate { it.id to it.selected }
         selectionOverrides = selectionOverrides + nextMap
-        val updatedIds = workingCandidates.mapNotNull { candidate ->
+        val updatedIds = workingCandidates.mapNotNullTo(mutableSetOf()) { candidate ->
             val selected = nextMap[candidate.id] ?: candidate.selected
             if (selected) candidate.id else null
-        }.toSet()
+        }
         if (previousIds != updatedIds) selectionHaptic(HapticType.LIGHT)
     }
     val preferences = rememberDownloadPreferenceState(qualityOptions, currentQuality) ?: return
