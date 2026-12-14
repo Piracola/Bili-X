@@ -7,6 +7,8 @@ import com.android.bilix.app.core.network.WbiUtils
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.HotItem
 import com.android.bilix.app.data.model.response.SearchDefaultData
+import com.android.bilix.app.data.model.response.BangumiSearchItem
+import com.android.bilix.app.data.model.response.BangumiSearchResponse
 import com.android.bilix.app.data.model.response.SearchArticleItem
 import com.android.bilix.app.data.model.response.SearchLiveUserItem
 import com.android.bilix.app.data.model.response.SearchPhotoItem
@@ -16,6 +18,8 @@ import com.android.bilix.app.data.model.response.VideoItem
 import com.android.bilix.app.data.model.response.SearchUpItem
 import com.android.bilix.app.data.model.response.LiveRoomSearchItem
 import com.android.bilix.app.data.model.response.SearchVideoItem
+import com.android.bilix.app.data.model.response.cleanSearchText
+import com.android.bilix.app.data.model.response.normalizeSearchImageUrl
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.coroutines.CancellationException
@@ -33,7 +37,7 @@ data class SearchTrendingBundle(
 data class SearchAllResults(
     val videos: List<VideoItem> = emptyList(),
     val ups: List<SearchUpItem> = emptyList(),
-    val bangumi: List<com.android.bilix.app.data.model.response.BangumiSearchItem> = emptyList(),
+    val bangumi: List<BangumiSearchItem> = emptyList(),
     val matches: List<com.android.bilix.app.data.model.response.MatchContestInfo> = emptyList(),
     val pageInfo: SearchRepository.SearchPageInfo
 )
@@ -136,12 +140,10 @@ object SearchRepository {
                 .map { searchJson.decodeFromJsonElement<SearchUpItem>(it).cleanupFields() }
             val bangumi = categories.filter { it.result_type == "media_bangumi" || it.result_type == "media_ft" }
                 .flatMap { it.data.orEmpty() }
-                .mapNotNull { runCatching { searchJson.decodeFromJsonElement<com.android.bilix.app.data.model.response.BangumiSearchItem>(it) }.getOrNull() }
-                .map { item ->
-                    item.copy(
-                        title = com.android.bilix.app.data.model.response.cleanSearchText(item.title),
-                        cover = com.android.bilix.app.data.model.response.normalizeSearchImageUrl(item.cover)
-                    )
+                .mapNotNull { element ->
+                    val item = runCatching { searchJson.decodeFromJsonElement<BangumiSearchItem>(element) }
+                        .getOrNull()
+                    item?.let { cleanMediaResult(it) }
                 }
             // 综合搜索读取首个赛事块中的全部比赛，页面将首场置顶、其余保留在 UP 主后。
             val matches = categories.firstOrNull { it.result_type == "esports" }
@@ -434,76 +436,56 @@ object SearchRepository {
         }
     }
     
+    private fun cleanMediaResult(item: BangumiSearchItem) = item.copy(
+        title = cleanSearchText(item.title),
+        cover = normalizeSearchImageUrl(item.cover)
+    )
+
     // 番剧搜索
     suspend fun searchBangumi(
         keyword: String,
         page: Int = 1
-    ): Result<Pair<List<com.android.bilix.app.data.model.response.BangumiSearchItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
-        try {
-            val params = searchTypeParams(
-                keyword = keyword,
-                searchType = "media_bangumi",
-                page = page
-            )
-            
-            val signedParams = signWithWbi(params)
-
-            val response = api.searchBangumi(signedParams)
-            if (response.code != 0) {
-                return@withContext Result.failure(createSearchError(response.code, response.message))
-            }
-            
-            val bangumiList = response.data?.result?.map { item ->
-                // 清理 HTML 标签
-                item.copy(
-                    title = com.android.bilix.app.data.model.response.cleanSearchText(item.title),
-                    cover = com.android.bilix.app.data.model.response.normalizeSearchImageUrl(item.cover)
-                )
-            } ?: emptyList()
-            
-            val pageInfo = createPageInfo(
-                requestedPage = page,
-                responsePage = response.data?.page ?: page,
-                totalPages = response.data?.numPages ?: 0,
-                totalResults = response.data?.numResults ?: bangumiList.size,
-                fallbackResultCount = bangumiList.size,
-                pageSize = response.data?.pageSize ?: 0
-            )
-            
-            com.android.bilix.app.core.network.CoreDataLog.d("SearchRepo", "🔍 Bangumi search result: ${bangumiList.size} items, page ${pageInfo.currentPage}/${pageInfo.totalPages}")
-
-            Result.success(Pair(bangumiList, pageInfo))
-        } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
+    ): Result<Pair<List<BangumiSearchItem>, SearchPageInfo>> = searchMediaResult(
+        keyword = keyword,
+        page = page,
+        searchType = "media_bangumi",
+        logLabel = "Bangumi",
+        request = { api.searchBangumi(it) }
+    )
 
     // 影视搜索
     suspend fun searchMediaFt(
         keyword: String,
         page: Int = 1
-    ): Result<Pair<List<com.android.bilix.app.data.model.response.BangumiSearchItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
+    ): Result<Pair<List<BangumiSearchItem>, SearchPageInfo>> = searchMediaResult(
+        keyword = keyword,
+        page = page,
+        searchType = "media_ft",
+        logLabel = "MediaFT",
+        request = { api.searchMediaFt(it) }
+    )
+
+    private suspend fun searchMediaResult(
+        keyword: String,
+        page: Int,
+        searchType: String,
+        logLabel: String,
+        request: suspend (Map<String, String>) -> BangumiSearchResponse
+    ): Result<Pair<List<BangumiSearchItem>, SearchPageInfo>> = withContext(Dispatchers.IO) {
         try {
             val params = searchTypeParams(
                 keyword = keyword,
-                searchType = "media_ft",
+                searchType = searchType,
                 page = page
             )
 
             val signedParams = signWithWbi(params)
-            val response = api.searchMediaFt(signedParams)
+            val response = request(signedParams)
             if (response.code != 0) {
                 return@withContext Result.failure(createSearchError(response.code, response.message))
             }
 
-            val resultList = response.data?.result?.map { item ->
-                item.copy(
-                    title = com.android.bilix.app.data.model.response.cleanSearchText(item.title),
-                    cover = com.android.bilix.app.data.model.response.normalizeSearchImageUrl(item.cover)
-                )
-            } ?: emptyList()
+            val resultList = response.data?.result?.map(::cleanMediaResult).orEmpty()
 
             val pageInfo = createPageInfo(
                 requestedPage = page,
@@ -516,12 +498,12 @@ object SearchRepository {
 
             com.android.bilix.app.core.network.CoreDataLog.d(
                 "SearchRepo",
-                "🔍 MediaFT search result: ${resultList.size} items, page ${pageInfo.currentPage}/${pageInfo.totalPages}"
+                "🔍 $logLabel search result: ${resultList.size} items, page ${pageInfo.currentPage}/${pageInfo.totalPages}"
             )
 
             Result.success(Pair(resultList, pageInfo))
         } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
+            if (e is CancellationException) throw e
             e.printStackTrace()
             Result.failure(e)
         }
