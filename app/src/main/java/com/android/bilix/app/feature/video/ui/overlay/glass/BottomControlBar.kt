@@ -9,7 +9,6 @@ import com.android.bilix.app.core.ui.components.AppText
 
 import androidx.compose.foundation.background
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -35,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.os.SystemClock
 import com.android.bilix.app.core.player.SeekTickHapticPolicy
 import com.android.bilix.app.core.ui.AppHapticScene
 import com.android.bilix.app.core.util.HapticType
@@ -231,103 +229,28 @@ fun VideoProgressBar(
                 .onSizeChanged { containerWidthPx = it.width.toFloat() }
                 .then(
                     if (seekGestureHost == VideoProgressBarSeekGestureHost.SharedOuterContainer) {
-                        Modifier
-                            .pointerInput(duration) {
-                                if (duration <= 0L) return@pointerInput
-                                detectTapGestures { offset ->
-                                    val targetPositionMs = resolveSeekPositionFromTouch(
-                                        touchX = offset.x,
-                                        containerWidthPx = size.width.toFloat(),
-                                        durationMs = duration
-                                    )
-                                    dragTargetPositionMs = targetPositionMs
-                                    currentOnSeekStart()
-                                    currentOnSeekDragStart(targetPositionMs)
-                                    currentOnSeekDragUpdate(targetPositionMs)
-                                    if (seekHapticPolicy.start(targetPositionMs, duration, SystemClock.uptimeMillis())) {
-                                        seekHaptic(HapticType.LIGHT)
-                                    }
-                                    seekHapticPolicy.finish()
-                                    currentOnSeek(targetPositionMs)
-                                }
-                            }
-                            .pointerInput(duration) {
-                                if (duration <= 0L) return@pointerInput
-                                var dragInProgress = false
-                                try {
-                                    val scrubSession = ProgressScrubSession()
-                                    val enterFinePx = FINE_SCRUB_ENTER_UPWARD_DP.dp.toPx()
-                                    val exitFinePx = FINE_SCRUB_EXIT_UPWARD_DP.dp.toPx()
-                                    detectDragGestures(
-                                        onDragStart = { offset ->
-                                            val originMs = (displayPositionProvider?.invoke() ?: currentDisplayPosition).coerceAtLeast(0L)
-                                            val startResult = scrubSession.start(
-                                                originPositionMs = originMs,
-                                                touchX = offset.x,
-                                                touchY = offset.y,
-                                                containerWidthPx = size.width.toFloat(),
-                                                durationMs = duration,
-                                            )
-                                            dragInProgress = true
-                                            dragTargetPositionMs = startResult.targetPositionMs
-                                            isFineScrubbingActive = false
-                                            activeSnapLabel = null
-                                            currentOnSeekStart()
-                                            currentOnSeekDragStart(startResult.targetPositionMs)
-                                            if (seekHapticPolicy.start(startResult.targetPositionMs, duration, SystemClock.uptimeMillis())) {
-                                                seekHaptic(HapticType.LIGHT)
-                                            }
-                                        },
-                                        onDrag = { change, _ ->
-                                            change.consume()
-                                            val updateResult = scrubSession.update(
-                                                touchX = change.position.x,
-                                                touchY = change.position.y,
-                                                containerWidthPx = size.width.toFloat(),
-                                                durationMs = duration,
-                                                config = currentScrubbingConfig,
-                                                allowFineScrubbing = true,
-                                                enterFinePx = enterFinePx,
-                                                exitFinePx = exitFinePx,
-                                                snapPoints = currentSnapPoints,
-                                            )
-                                            isFineScrubbingActive = updateResult.fineScrubbingActive
-                                            activeSnapLabel = updateResult.snapLabel
-                                            dragTargetPositionMs = updateResult.targetPositionMs
-                                            currentOnSeekDragUpdate(updateResult.targetPositionMs)
-                                            if (updateResult.enteredFineScrubbing || updateResult.enteredNewSnap) {
-                                                seekHaptic(HapticType.LIGHT)
-                                            } else if (seekHapticPolicy.update(updateResult.targetPositionMs, SystemClock.uptimeMillis())) {
-                                                seekHaptic(HapticType.GESTURE_STEP)
-                                            }
-                                        },
-                                        onDragEnd = {
-                                            dragInProgress = false
-                                            isFineScrubbingActive = false
-                                            activeSnapLabel = null
-                                            val commitPositionMs = scrubSession.resolveCommitPositionMs()
-                                            if (commitPositionMs == null) {
-                                                currentOnSeekDragCancel()
-                                            } else {
-                                                currentOnSeek(commitPositionMs)
-                                            }
-                                            seekHapticPolicy.finish()
-                                        },
-                                        onDragCancel = {
-                                            dragInProgress = false
-                                            isFineScrubbingActive = false
-                                            activeSnapLabel = null
-                                            currentOnSeekDragCancel()
-                                            seekHapticPolicy.finish()
-                                        }
-                                    )
-                                } finally {
-                                    if (shouldCancelSeekDragOnPointerInputCompletion(dragInProgress)) {
-                                        currentOnSeekDragCancel()
-                                        seekHapticPolicy.finish()
-                                    }
-                                }
-                            }
+                        Modifier.progressSeekGestures(
+                            duration = duration,
+                            // 玻璃进度条始终允许竖向上滑进入精准时间轴。
+                            horizontalSeekOnly = false,
+                            seekHapticPolicy = seekHapticPolicy,
+                            originPositionProvider = {
+                                (displayPositionProvider?.invoke() ?: currentDisplayPosition).coerceAtLeast(0L)
+                            },
+                            scrubbingConfigProvider = { currentScrubbingConfig },
+                            snapPointsProvider = { currentSnapPoints },
+                            onStartHaptic = { seekHaptic(HapticType.LIGHT) },
+                            onSnapHaptic = { seekHaptic(HapticType.LIGHT) },
+                            onTickHaptic = { seekHaptic(HapticType.GESTURE_STEP) },
+                            onDragTargetPositionMs = { dragTargetPositionMs = it },
+                            onFineScrubbingActive = { isFineScrubbingActive = it },
+                            onSnapLabel = { activeSnapLabel = it },
+                            onSeekStart = { currentOnSeekStart() },
+                            onSeekDragStart = { currentOnSeekDragStart(it) },
+                            onSeekDragUpdate = { currentOnSeekDragUpdate(it) },
+                            onSeekDragCancel = { currentOnSeekDragCancel() },
+                            onSeek = { currentOnSeek(it) },
+                        )
                     } else {
                         Modifier
                     }

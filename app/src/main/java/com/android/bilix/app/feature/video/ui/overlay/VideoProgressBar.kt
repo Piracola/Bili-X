@@ -287,116 +287,31 @@ fun VideoProgressBar(
                 }
                 .then(
                     if (seekGestureHost == VideoProgressBarSeekGestureHost.SharedOuterContainer) {
-                        Modifier
-                            .pointerInput(duration) {
-                                if (duration <= 0L) return@pointerInput
-                                detectTapGestures { offset ->
-                                    val targetPositionMs = resolveSeekPositionFromTouch(
-                                        touchX = offset.x,
-                                        containerWidthPx = size.width.toFloat(),
-                                        durationMs = duration
-                                    )
-                                    dragTargetPositionMs = targetPositionMs
-                                    currentOnSeekStart()
-                                    currentOnSeekDragStart(targetPositionMs)
-                                    currentOnSeekDragUpdate(targetPositionMs)
-                                    if (seekHapticPolicy.start(targetPositionMs, duration, SystemClock.uptimeMillis())) {
-                                        seekHaptic(HapticType.LIGHT)
-                                    }
-                                    seekHapticPolicy.finish()
-                                    currentOnSeek(targetPositionMs)
-                                }
-                            }
-                            .pointerInput(duration, horizontalSeekOnly) {
-                                if (duration <= 0L) return@pointerInput
-                                var dragInProgress = false
-                                try {
-                                    val scrubSession = ProgressScrubSession()
-                                    val enterFinePx = FINE_SCRUB_ENTER_UPWARD_DP.dp.toPx()
-                                    val exitFinePx = FINE_SCRUB_EXIT_UPWARD_DP.dp.toPx()
-                                    val startDrag: (Offset) -> Unit = { offset ->
-                                        val originMs = (displayPositionProvider?.invoke() ?: currentDisplayPosition).coerceAtLeast(0L)
-                                        val startResult = scrubSession.start(
-                                            originPositionMs = originMs,
-                                            touchX = offset.x,
-                                            touchY = offset.y,
-                                            containerWidthPx = size.width.toFloat(),
-                                            durationMs = duration,
-                                        )
-                                        dragInProgress = true
-                                        dragTargetPositionMs = startResult.targetPositionMs
-                                        isFineScrubbingActive = false
-                                        activeSnapLabel = null
-                                        currentOnSeekStart()
-                                        currentOnSeekDragStart(startResult.targetPositionMs)
-                                        if (seekHapticPolicy.start(startResult.targetPositionMs, duration, SystemClock.uptimeMillis())) {
-                                            seekHaptic(HapticType.LIGHT)
-                                        }
-                                    }
-                                    val updateDrag: (PointerInputChange) -> Unit = { change ->
-                                        change.consume()
-                                        val updateResult = scrubSession.update(
-                                            touchX = change.position.x,
-                                            touchY = change.position.y,
-                                            containerWidthPx = size.width.toFloat(),
-                                            durationMs = duration,
-                                            config = currentScrubbingConfig,
-                                            allowFineScrubbing = !horizontalSeekOnly,
-                                            enterFinePx = enterFinePx,
-                                            exitFinePx = exitFinePx,
-                                            snapPoints = currentSnapPoints,
-                                        )
-                                        isFineScrubbingActive = updateResult.fineScrubbingActive
-                                        activeSnapLabel = updateResult.snapLabel
-                                        dragTargetPositionMs = updateResult.targetPositionMs
-                                        currentOnSeekDragUpdate(updateResult.targetPositionMs)
-                                        if (updateResult.enteredFineScrubbing || updateResult.enteredNewSnap) {
-                                            seekRichHaptic(com.android.bilix.app.core.ui.AppRichHapticPattern.SEEK_SNAP)
-                                        } else if (seekHapticPolicy.update(updateResult.targetPositionMs, SystemClock.uptimeMillis())) {
-                                            seekRichHaptic(com.android.bilix.app.core.ui.AppRichHapticPattern.SEEK_TICK)
-                                        }
-                                    }
-                                    val endDrag: () -> Unit = {
-                                        dragInProgress = false
-                                        isFineScrubbingActive = false
-                                        activeSnapLabel = null
-                                        val commitPositionMs = scrubSession.resolveCommitPositionMs()
-                                        if (commitPositionMs == null) {
-                                            currentOnSeekDragCancel()
-                                        } else {
-                                            currentOnSeek(commitPositionMs)
-                                        }
-                                        seekHapticPolicy.finish()
-                                    }
-                                    val cancelDrag: () -> Unit = {
-                                        dragInProgress = false
-                                        isFineScrubbingActive = false
-                                        activeSnapLabel = null
-                                        currentOnSeekDragCancel()
-                                        seekHapticPolicy.finish()
-                                    }
-                                    if (horizontalSeekOnly) {
-                                        detectHorizontalDragGestures(
-                                            onDragStart = startDrag,
-                                            onHorizontalDrag = { change, _ -> updateDrag(change) },
-                                            onDragEnd = endDrag,
-                                            onDragCancel = cancelDrag,
-                                        )
-                                    } else {
-                                        detectDragGestures(
-                                            onDragStart = startDrag,
-                                            onDrag = { change, _ -> updateDrag(change) },
-                                            onDragEnd = endDrag,
-                                            onDragCancel = cancelDrag,
-                                        )
-                                    }
-                                } finally {
-                                    if (shouldCancelSeekDragOnPointerInputCompletion(dragInProgress)) {
-                                        currentOnSeekDragCancel()
-                                        seekHapticPolicy.finish()
-                                    }
-                                }
-                            }
+                        Modifier.progressSeekGestures(
+                            duration = duration,
+                            horizontalSeekOnly = horizontalSeekOnly,
+                            seekHapticPolicy = seekHapticPolicy,
+                            originPositionProvider = {
+                                (displayPositionProvider?.invoke() ?: currentDisplayPosition).coerceAtLeast(0L)
+                            },
+                            scrubbingConfigProvider = { currentScrubbingConfig },
+                            snapPointsProvider = { currentSnapPoints },
+                            onStartHaptic = { seekHaptic(HapticType.LIGHT) },
+                            onSnapHaptic = {
+                                seekRichHaptic(com.android.bilix.app.core.ui.AppRichHapticPattern.SEEK_SNAP)
+                            },
+                            onTickHaptic = {
+                                seekRichHaptic(com.android.bilix.app.core.ui.AppRichHapticPattern.SEEK_TICK)
+                            },
+                            onDragTargetPositionMs = { dragTargetPositionMs = it },
+                            onFineScrubbingActive = { isFineScrubbingActive = it },
+                            onSnapLabel = { activeSnapLabel = it },
+                            onSeekStart = { currentOnSeekStart() },
+                            onSeekDragStart = { currentOnSeekDragStart(it) },
+                            onSeekDragUpdate = { currentOnSeekDragUpdate(it) },
+                            onSeekDragCancel = { currentOnSeekDragCancel() },
+                            onSeek = { currentOnSeek(it) },
+                        )
                     } else {
                         Modifier
                     }
@@ -573,6 +488,139 @@ fun VideoProgressBar(
         }
     }
 }
+
+/**
+ * 进度条点按跳转与拖动 seek 的共用手势，原生与玻璃两侧进度条都接这一份。
+ * 两侧只允许在触感（[onStartHaptic] / [onSnapHaptic] / [onTickHaptic]）和是否只认横向拖动
+ * （[horizontalSeekOnly]）上不同；点按、拖动起止与取消保证保持同一流程。
+ */
+internal fun Modifier.progressSeekGestures(
+    duration: Long,
+    horizontalSeekOnly: Boolean,
+    seekHapticPolicy: SeekTickHapticPolicy,
+    originPositionProvider: () -> Long,
+    scrubbingConfigProvider: () -> VideoProgressScrubbingConfig,
+    snapPointsProvider: () -> List<ProgressScrubSnapPoint>,
+    onStartHaptic: () -> Unit,
+    onSnapHaptic: () -> Unit,
+    onTickHaptic: () -> Unit,
+    onDragTargetPositionMs: (Long) -> Unit,
+    onFineScrubbingActive: (Boolean) -> Unit,
+    onSnapLabel: (String?) -> Unit,
+    onSeekStart: () -> Unit,
+    onSeekDragStart: (Long) -> Unit,
+    onSeekDragUpdate: (Long) -> Unit,
+    onSeekDragCancel: () -> Unit,
+    onSeek: (Long) -> Unit,
+): Modifier = this
+    .pointerInput(duration) {
+        if (duration <= 0L) return@pointerInput
+        detectTapGestures { offset ->
+            val targetPositionMs = resolveSeekPositionFromTouch(
+                touchX = offset.x,
+                containerWidthPx = size.width.toFloat(),
+                durationMs = duration
+            )
+            onDragTargetPositionMs(targetPositionMs)
+            onSeekStart()
+            onSeekDragStart(targetPositionMs)
+            onSeekDragUpdate(targetPositionMs)
+            if (seekHapticPolicy.start(targetPositionMs, duration, SystemClock.uptimeMillis())) {
+                onStartHaptic()
+            }
+            seekHapticPolicy.finish()
+            onSeek(targetPositionMs)
+        }
+    }
+    .pointerInput(duration, horizontalSeekOnly) {
+        if (duration <= 0L) return@pointerInput
+        var dragInProgress = false
+        try {
+            val scrubSession = ProgressScrubSession()
+            val enterFinePx = FINE_SCRUB_ENTER_UPWARD_DP.dp.toPx()
+            val exitFinePx = FINE_SCRUB_EXIT_UPWARD_DP.dp.toPx()
+            val startDrag: (Offset) -> Unit = { offset ->
+                val startResult = scrubSession.start(
+                    originPositionMs = originPositionProvider(),
+                    touchX = offset.x,
+                    touchY = offset.y,
+                    containerWidthPx = size.width.toFloat(),
+                    durationMs = duration,
+                )
+                dragInProgress = true
+                onDragTargetPositionMs(startResult.targetPositionMs)
+                onFineScrubbingActive(false)
+                onSnapLabel(null)
+                onSeekStart()
+                onSeekDragStart(startResult.targetPositionMs)
+                if (seekHapticPolicy.start(startResult.targetPositionMs, duration, SystemClock.uptimeMillis())) {
+                    onStartHaptic()
+                }
+            }
+            val updateDrag: (PointerInputChange) -> Unit = { change ->
+                change.consume()
+                val updateResult = scrubSession.update(
+                    touchX = change.position.x,
+                    touchY = change.position.y,
+                    containerWidthPx = size.width.toFloat(),
+                    durationMs = duration,
+                    config = scrubbingConfigProvider(),
+                    allowFineScrubbing = !horizontalSeekOnly,
+                    enterFinePx = enterFinePx,
+                    exitFinePx = exitFinePx,
+                    snapPoints = snapPointsProvider(),
+                )
+                onFineScrubbingActive(updateResult.fineScrubbingActive)
+                onSnapLabel(updateResult.snapLabel)
+                onDragTargetPositionMs(updateResult.targetPositionMs)
+                onSeekDragUpdate(updateResult.targetPositionMs)
+                if (updateResult.enteredFineScrubbing || updateResult.enteredNewSnap) {
+                    onSnapHaptic()
+                } else if (seekHapticPolicy.update(updateResult.targetPositionMs, SystemClock.uptimeMillis())) {
+                    onTickHaptic()
+                }
+            }
+            val endDrag: () -> Unit = {
+                dragInProgress = false
+                onFineScrubbingActive(false)
+                onSnapLabel(null)
+                val commitPositionMs = scrubSession.resolveCommitPositionMs()
+                if (commitPositionMs == null) {
+                    onSeekDragCancel()
+                } else {
+                    onSeek(commitPositionMs)
+                }
+                seekHapticPolicy.finish()
+            }
+            val cancelDrag: () -> Unit = {
+                dragInProgress = false
+                onFineScrubbingActive(false)
+                onSnapLabel(null)
+                onSeekDragCancel()
+                seekHapticPolicy.finish()
+            }
+            if (horizontalSeekOnly) {
+                detectHorizontalDragGestures(
+                    onDragStart = startDrag,
+                    onHorizontalDrag = { change, _ -> updateDrag(change) },
+                    onDragEnd = endDrag,
+                    onDragCancel = cancelDrag,
+                )
+            } else {
+                detectDragGestures(
+                    onDragStart = startDrag,
+                    onDrag = { change, _ -> updateDrag(change) },
+                    onDragEnd = endDrag,
+                    onDragCancel = cancelDrag,
+                )
+            }
+        } finally {
+            if (shouldCancelSeekDragOnPointerInputCompletion(dragInProgress)) {
+                onSeekDragCancel()
+                seekHapticPolicy.finish()
+            }
+        }
+    }
 
 @Composable
 private fun ProgressSeekPreview(
