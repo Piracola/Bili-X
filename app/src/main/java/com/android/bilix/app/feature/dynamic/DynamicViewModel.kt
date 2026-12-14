@@ -2274,26 +2274,12 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
                         closeSubReply()
                         return@success
                     }
-                    val resolvedRoot = resolveRoutedCommentRootReply(emptyList(), data, threadRootId)
-                        ?: current.rootReply?.takeIf { it.rpid == threadRootId } ?: seedRoot?.takeIf { it.rpid == threadRootId }
-                    val root = resolvedRoot?.let { store.merge(listOf(it)).firstOrNull { reply -> reply.rpid == threadRootId } }
                     val newItems = data.replies.orEmpty()
                     remoteSubReplies = (if (page == 1) newItems else {
                         (remoteSubReplies + newItems).distinctBy { it.rpid }
                     }).filterNot { it.rpid in removedCommentIds || sentCommentReplies.isReplyRemoved(it.rpid) }
                     val sentReplies = sentCommentReplies.repliesFor(threadRootId)
                     val updatedItems = mergeSentSubReplies(remoteSubReplies, sentReplies)
-                    val remoteTotalCount = resolveSubReplyRemoteTotalCount(
-                        data = data,
-                        rootReply = root
-                    )
-                    val totalCount = if (data.isTargetOnly) 0 else resolveSubReplyLoadedTotalCount(
-                        rootReply = root,
-                        loadedReplyCount = updatedItems.size,
-                        remoteReplyCount = remoteTotalCount,
-                        previousTotalCount = if ((isRefresh && page == 1) || current.rootReply == null ||
-                            current.threadRootId != threadRootId) 0 else current.totalCount
-                    )
                     val isEnd = isSortedSubReplyPageEnd(data.cursor.isEnd, data.grpcNextOffset)
                     val snapshotRemoteSubReplies = remoteSubReplies
                     _subReplyState.update { latest ->

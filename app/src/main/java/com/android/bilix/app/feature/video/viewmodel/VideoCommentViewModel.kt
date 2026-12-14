@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -539,18 +540,12 @@ class VideoCommentViewModel : ViewModel() {
                     !shouldApplyCommentSubjectResult(requestSubject, currentSubject)) return@success
                 val pageToLoad = request.page
                 initialPageApplied = true
-                val current = _commentState.value
                 val newReplies = data.replies ?: emptyList()
                 val previousRepliesSize = if (refresh) 0 else allReplies.size
                 
                 // 第一页时先合并置顶和热评
                 val topReplies = if (pageToLoad == 1) data.collectTopReplies() else emptyList()
                 val hotReplies = if (pageToLoad == 1) data.hots ?: emptyList() else emptyList()
-                val pinnedReplyIds = if (pageToLoad == 1) {
-                    topReplies.mapTo(mutableSetOf()) { it.rpid }
-                } else {
-                    current.pinnedReplyIds
-                }
                 
                 // 合并到原始列表（置顶 -> 热评 -> 普通评论）
                 val remoteReplies = if (pageToLoad == 1) {
@@ -561,28 +556,13 @@ class VideoCommentViewModel : ViewModel() {
                 val combinedReplies = sentReplies.merge(remoteReplies)
                 allReplies = combinedReplies
                 
-                // 统一获取评论总数和结束标志 (兼容 WBI 游客 all_count=0 场景)
-                val pageResolution = resolveCommentPageResolution(
-                    data = data,
-                    pageToLoad = pageToLoad,
-                    previousRepliesSize = previousRepliesSize,
-                    combinedRepliesSize = combinedReplies.size,
-                    newRepliesSize = newReplies.size,
-                    fallbackCount = current.replyCount
-                )
-                val totalCount = pageResolution.totalCount
                 // 手机入口已按所选接口解析末页；不因本页去重后没有新增而截断有效游标。
                 val isEnd = data.cursor.isEnd
-                
-                android.util.Log.d(
-                    "CommentVM",
-                    " loadComments result: page=$pageToLoad, new=${newReplies.size}, hot=${hotReplies.size}, top=${topReplies.size}, total=${allReplies.size}, allCount=$totalCount, isEnd=$isEnd"
-                )
-                
+
                 val immutableCombinedReplies = combinedReplies.toImmutableList()
                 val flattenedCombined = combinedReplies.flatMap { listOf(it) + it.replies.orEmpty() }
                 val firstPagePinnedIds = if (pageToLoad == 1) topReplies.mapTo(mutableSetOf()) { it.rpid }.toImmutableSet() else null
-                _commentState.update { latest ->
+                val applied = _commentState.updateAndGet { latest ->
                     val resolvedTotalCount = resolveCommentPageResolution(
                         data = data,
                         pageToLoad = pageToLoad,
@@ -617,6 +597,10 @@ class VideoCommentViewModel : ViewModel() {
                         mainListContinuation = data.mainListContinuation,
                     )
                 }
+                android.util.Log.d(
+                    "CommentVM",
+                    " loadComments result: page=$pageToLoad, new=${newReplies.size}, hot=${hotReplies.size}, top=${topReplies.size}, total=${allReplies.size}, allCount=${applied.replyCount}, isEnd=$isEnd"
+                )
                 // 只缓存首页：后续页没有缓存时也能从首页继续翻，缓存整段会让内存迅速膨胀。
                 if (pageToLoad == 1) {
                     cacheCurrentComments(combinedReplies)
