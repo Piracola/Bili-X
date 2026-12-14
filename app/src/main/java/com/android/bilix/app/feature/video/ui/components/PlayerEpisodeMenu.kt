@@ -111,19 +111,20 @@ fun PlayerEpisodeMenu(
         val grouped = groupPlayerEpisodeEntries(section.entries)
         if (reversed) grouped.asReversed() else grouped
     }
-    fun currentIndex(): Int {
-        val current = content.sections.getOrNull(content.currentSectionIndex)?.entries?.getOrNull(content.currentEntryIndex)
-        return entries.indexOfFirst { current in it }
+    val current = remember(content) {
+        content.sections.getOrNull(content.currentSectionIndex)?.entries?.getOrNull(content.currentEntryIndex)
     }
-    val initialIndex = if (sectionIndex == content.currentSectionIndex) currentIndex().coerceAtLeast(0) else 0
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+    val currentIndex = if (sectionIndex == content.currentSectionIndex) {
+        remember(entries, current) { entries.indexOfFirst { current in it } }
+    } else 0
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceAtLeast(0))
     val scope = rememberCoroutineScope()
     val sortMotionEnabled = isEpisodeSortMotionEnabled()
     var previousReversed by remember(content, sectionIndex) { mutableStateOf(reversed) }
     LaunchedEffect(content, sectionIndex, reversed) {
         val isSortToggle = previousReversed != reversed
         previousReversed = reversed
-        val index = if (sectionIndex == content.currentSectionIndex) currentIndex() else 0
+        val index = currentIndex
         // 首帧与分区切换直接定位，避免与面板入场叠加；用户点击排序时平滑滚动保持当前集可见。
         if (index in entries.indices) {
             if (isSortToggle && sortMotionEnabled) listState.animateScrollToItem(index)
@@ -160,7 +161,7 @@ fun PlayerEpisodeMenu(
             PanelAction(Icons.Default.MyLocation, "跳至当前") {
                 if (content.currentSectionIndex >= 0) {
                     if (sectionIndex != content.currentSectionIndex) sectionIndex = content.currentSectionIndex
-                    else scope.launch { val index = currentIndex(); if (index in entries.indices) listState.animateScrollToItem(index) }
+                    else if (currentIndex in entries.indices) scope.launch { listState.animateScrollToItem(currentIndex) }
                 }
             }
             if (onReverse != null && sectionIndex == content.currentSectionIndex) {
@@ -247,7 +248,6 @@ fun PlayerEpisodeMenu(
                 },
                 contentType = { _, group -> group.size > 1 },
             ) { _, group ->
-                val current = content.sections.getOrNull(content.currentSectionIndex)?.entries?.getOrNull(content.currentEntryIndex)
                 val selected = sectionIndex == content.currentSectionIndex && current in group
                 val entry = group.first()
                 val episode = (entry.target as? PlayerEpisodeMenuTarget.Episode)?.episode
