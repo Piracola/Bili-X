@@ -558,5 +558,57 @@ class FeedDocumentParserTest {
         )
     }
 
+    @Test
+    fun `atom content after media content keeps body and media cover`() {
+        val namespaced = parseFeedDocument(
+            xml = """
+                <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+                  <title>Atom 源</title>
+                  <entry>
+                    <id>reverse</id>
+                    <title>倒序</title>
+                    <link href="https://example.com/atom/reverse"/>
+                    <media:content url="https://example.com/atom-cover.jpg" medium="image"/>
+                    <content type="html"><![CDATA[<p>正文在媒体封面之后</p>]]></content>
+                  </entry>
+                </feed>
+            """.trimIndent(),
+            sourceId = "atom",
+            sourceTitle = "Atom 源",
+        ).items.single()
+
+        assertEquals("https://example.com/atom-cover.jpg", namespaced.imageUrl)
+        assertTrue(namespaced.htmlContent.contains("正文在媒体封面之后"))
+        assertEquals("正文在媒体封面之后", feedPlainText(namespaced.htmlContent))
+
+        val plain = parseFeedDocument(
+            xml = """
+                <feed xmlns:media="http://search.yahoo.com/mrss/">
+                  <title>无命名空间</title>
+                  <entry>
+                    <id>plain</id>
+                    <title>无命名空间</title>
+                    <link href="https://example.com/plain"/>
+                    <media:content url="https://example.com/plain-cover.jpg" medium="image"/>
+                    <content type="html"><![CDATA[<p>无命名空间正文</p>]]></content>
+                  </entry>
+                </feed>
+            """.trimIndent(),
+            sourceId = "plain",
+            sourceTitle = "无命名空间",
+        ).items.single()
+
+        val legacy = parseFeedDocument(
+            xml = """<feed xmlns="http://purl.org/atom/ns#"><entry>
+                <title>旧版</title><content>旧版正文</content>
+            </entry></feed>""",
+            sourceId = "legacy",
+            sourceTitle = "旧版",
+        ).items.single()
+        assertEquals("旧版正文", legacy.htmlContent)
+        assertEquals("https://example.com/plain-cover.jpg", plain.imageUrl)
+        assertEquals("无命名空间正文", feedPlainText(plain.htmlContent))
+    }
+
     private fun sourceIdEpoch(): Long = parseFeedTime("2026-09-22T08:00:00Z")!!
 }

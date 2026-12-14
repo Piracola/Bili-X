@@ -16,6 +16,8 @@ import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
+private const val ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
+
 private val rfc822Formatters = listOf(
     DateTimeFormatter.RFC_1123_DATE_TIME,
     DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US),
@@ -93,8 +95,9 @@ private fun parseAtom(root: Element, sourceId: String, fallbackTitle: String, so
         .map { entry ->
             val link = resolveFeedUrl(entry.atomLink(), sourceUrl)
                 ?: entry.atomLink()
-            val html = entry.childHtml("content").ifBlank { entry.childHtml("summary") }
-            val summarySource = entry.childHtml("summary").ifBlank { html }
+            val summary = entry.childHtml("summary")
+            val html = entry.childHtml("content").ifBlank { summary }
+            val summarySource = summary.ifBlank { html }
             val preview = parseFeedSummaryAndImage(summarySource, html, link, entry.mediaImageUrl())
             ParsedFeedItem(
                 id = entry.childText("id").ifBlank { link }.ifBlank { entry.childText("title") },
@@ -151,10 +154,19 @@ private fun Element.childText(localName: String): String {
 }
 
 private fun Element.childHtml(localName: String): String {
-    val child = childElements().firstOrNull { it.feedLocalName() == localName } ?: return ""
-    val type = child.getAttribute("type").lowercase()
+    val matches = childElements().filter { it.feedLocalName() == localName }
+    val child = matches.firstOrNull { it.namespaceURI == ATOM_NAMESPACE }
+        ?: matches.firstOrNull { it.namespaceURI == namespaceURI }
+        ?: matches.firstOrNull { it.namespaceURI.isNullOrBlank() }
+        ?: matches.firstOrNull { it.namespaceURI?.trimEnd('/') != "http://search.yahoo.com/mrss" }
+        ?: return ""
+    return child.elementHtml()
+}
+
+private fun Element.elementHtml(): String {
+    val type = getAttribute("type").lowercase()
     if (type != "xhtml") {
-        val text = child.textContent.trim()
+        val text = textContent.trim()
         return if (type.isBlank() || type == "text") {
             text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         } else text
@@ -163,7 +175,7 @@ private fun Element.childHtml(localName: String): String {
     val transformer = TransformerFactory.newInstance().newTransformer().apply {
         setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes")
     }
-    child.childElements().forEach { transformer.transform(DOMSource(it), StreamResult(writer)) }
+    childElements().forEach { transformer.transform(DOMSource(it), StreamResult(writer)) }
     return writer.toString()
 }
 
