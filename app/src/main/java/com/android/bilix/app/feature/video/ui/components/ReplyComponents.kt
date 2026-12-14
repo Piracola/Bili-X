@@ -1024,7 +1024,8 @@ internal fun buildRichCommentAnnotatedString(
     color: Color = Color.Unspecified,
     timestampColor: Color = Color.Unspecified,
     urlColor: Color = Color.Unspecified,
-    linkListener: LinkInteractionListener? = null
+    linkListener: LinkInteractionListener? = null,
+    renderedEmoteKeys: MutableSet<String>? = null
 ): AnnotatedString {
     return buildAnnotatedString {
         if (prefix != null) {
@@ -1067,6 +1068,13 @@ internal fun buildRichCommentAnnotatedString(
         }
 
         val remainingText = text.substring(startIndex)
+
+        // 回复前缀含 "[" 时，全文与正文的 token 切分会错位；回退全文扫描，召回与旧预扫描保持一致。
+        val renderableEmoteTokens = if (replyMatch?.value?.contains('[') == true) {
+            EMOTE_TOKEN_PATTERN.findAll(text).map { it.value }.filter { it in renderableEmoteKeys }.toSet()
+        } else {
+            renderableEmoteKeys
+        }
 
         data class MatchInfo(
             val range: IntRange,
@@ -1204,8 +1212,9 @@ internal fun buildRichCommentAnnotatedString(
             if (matchInfo.range.first >= lastIndex) {
                 when (matchInfo.type) {
                     "emote" -> {
-                        if (matchInfo.value in renderableEmoteKeys) {
+                        if (matchInfo.value in renderableEmoteTokens) {
                             appendInlineContent(id = matchInfo.value, alternateText = matchInfo.value)
+                            renderedEmoteKeys?.add(matchInfo.value)
                         } else {
                             append(matchInfo.value)
                         }
@@ -2894,9 +2903,6 @@ fun RichCommentText(
     val timestampColor = AppContentColors.accent()
     val urlColor = AppContentColors.accent()
 
-    val renderableEmoteKeys = remember(text, emoteMap) {
-        collectRenderableEmoteKeys(text, emoteMap)
-    }
     val latestOnUrlClick by rememberUpdatedState(onUrlClick)
     val latestOnUserClick by rememberUpdatedState(onUserClick)
     val latestOnTopicClick by rememberUpdatedState(onTopicClick)
@@ -2924,11 +2930,11 @@ fun RichCommentText(
     }
 
 
-    val annotatedString = remember(
+    val (annotatedString, renderedEmoteKeys) = remember(
         text,
         prefix,
         suffix,
-        renderableEmoteKeys,
+        emoteMap.keys,
         content?.urls,
         hideSearchKeywords,
         content?.atNameToMid,
@@ -2943,10 +2949,11 @@ fun RichCommentText(
         urlColor,
         linkListener
     ) {
-        buildRichCommentAnnotatedString(
+        val inlinedEmoteKeys = mutableSetOf<String>()
+        val body = buildRichCommentAnnotatedString(
             text = text,
             prefix = prefix,
-            renderableEmoteKeys = renderableEmoteKeys,
+            renderableEmoteKeys = emoteMap.keys,
             richUrls = content?.urls.orEmpty(),
             hideSearchKeywords = hideSearchKeywords,
             atNameToMid = content?.atNameToMid.orEmpty(),
@@ -2958,13 +2965,16 @@ fun RichCommentText(
             color = color,
             timestampColor = timestampColor,
             urlColor = urlColor,
-            linkListener = linkListener
-        ).let { body ->
+            linkListener = linkListener,
+            renderedEmoteKeys = inlinedEmoteKeys
+        )
+        Pair(
             if (suffix == null) body else buildAnnotatedString {
                 append(body)
                 append(suffix)
-            }
-        }
+            },
+            inlinedEmoteKeys
+        )
     }
 
     val upBadgeInlineContent = rememberInlineUpBadgeContent()
@@ -2973,7 +2983,7 @@ fun RichCommentText(
     val personalVerifyInlineContent = rememberInlineOfficialVerifyBadgeContent(OfficialVerifyBadgeTone.PERSONAL)
     val organizationVerifyInlineContent = rememberInlineOfficialVerifyBadgeContent(OfficialVerifyBadgeTone.ORGANIZATION)
     val inlineContent = remember(
-        renderableEmoteKeys,
+        renderedEmoteKeys,
         emoteMap,
         content?.urls,
         hideSearchKeywords,
@@ -2987,7 +2997,7 @@ fun RichCommentText(
         suffixInlineContent,
     ) {
         buildMap {
-            renderableEmoteKeys.forEach { key ->
+            renderedEmoteKeys.forEach { key ->
                 put(key, replyEmoteInlineContent(context, emoteMap[key].orEmpty()))
             }
             content?.urls.orEmpty().forEach { (token, richUrl) ->
@@ -3032,12 +3042,7 @@ fun RichCommentText(
             onTopicClick != null ||
             onVoteClick != null
     val hasTapHandler = hasInteractiveAnnotations || onPlainTextClick != null
-    val selectionEnabled = remember(renderableEmoteKeys, hasTapHandler) {
-        shouldEnableRichCommentSelection(
-            hasRenderableEmotes = renderableEmoteKeys.isNotEmpty(),
-            hasInteractiveAnnotations = hasTapHandler
-        )
-    }
+    val selectionEnabled = shouldEnableRichCommentSelection(hasInteractiveAnnotations = hasTapHandler)
     val copyText = remember(text) { text.trim() }
     val renderAnnotatedString = remember(annotatedString) { annotatedString.stripLinkAnnotations() }
     var showTextSelectionSheet by remember(copyText) { mutableStateOf(false) }

@@ -538,6 +538,33 @@ class ReplyComponentsPolicyTest {
     }
 
     @Test
+    fun `buildRichCommentAnnotatedString reports only the emote tokens it inlines`() {
+        val rendered = mutableSetOf<String>()
+
+        buildRichCommentAnnotatedString(
+            text = "测试 [doge] 还有 [未收录]",
+            renderableEmoteKeys = setOf("[doge]", "[笑哭]"),
+            renderedEmoteKeys = rendered
+        )
+
+        assertEquals(setOf("[doge]"), rendered)
+    }
+
+    @Test
+    fun `reply prefix with an unclosed bracket keeps body emote tokens as plain text`() {
+        val rendered = mutableSetOf<String>()
+
+        val annotated = buildRichCommentAnnotatedString(
+            text = "回复 @[A: 看看 [doge]",
+            renderableEmoteKeys = setOf("[doge]"),
+            renderedEmoteKeys = rendered
+        )
+
+        assertEquals("回复 @[A: 看看 [doge]", annotated.text)
+        assertTrue(rendered.isEmpty())
+    }
+
+    @Test
     fun `rich comment short link prefers a valid video app schema`() {
         val annotated = buildRichCommentAnnotatedString(
             text = "看看 https://b23.tv/demo",
