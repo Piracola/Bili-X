@@ -5910,9 +5910,9 @@ internal fun VideoDetailScreenStateHolder(
         com.android.bilix.app.feature.video.ui.components.LocalRelatedVideoCardLayout provides relatedVideoCardLayout,
         com.android.bilix.app.feature.video.ui.section.LocalUseTabletDanmakuStyle provides useTabletLayout,
     ) {
-    VideoDetailScreenContent(
-        transitionState = transitionState,
-        routeSheetMotion = routeSheetMotion,
+    VideoDetailRouteSheetHost(
+        frameProvider = transitionState.routeSheetFrameProvider,
+        motion = routeSheetMotion,
         // 系统小窗整窗就是播放面，底板与全屏一致用黑色，避免窗口边缘露出页面底色。
         isFullscreenMode = isFullscreenMode || isPipMode,
         backgroundColor = AppSurfaceTokens.background(),
@@ -5930,7 +5930,7 @@ internal fun VideoDetailScreenStateHolder(
                 "commentScrolling=${commentListState.isScrollInProgress} pagerScrolling=${videoContentPagerState.isScrollInProgress} " +
                 "playerBounds=${videoPlayerBounds.value}"
         },
-        mainContent = { VideoDetailRouteSheetMainContent() },
+        content = { VideoDetailRouteSheetMainContent() },
         overlayContent = { VideoDetailRouteSheetOverlayContent() }
     )
     }
