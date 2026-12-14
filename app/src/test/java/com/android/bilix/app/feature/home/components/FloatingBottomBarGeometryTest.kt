@@ -721,7 +721,7 @@ class FloatingBottomBarGeometryTest {
             tabWidthDp = 32f,
         )
         assertTrue(narrowHeight < 39f)
-        assertEquals(32f / FLOATING_DOCK_MIN_INDICATOR_ASPECT, narrowHeight, 0.001f)
+        assertEquals(32f / 1.35f, narrowHeight, 0.001f)
         assertTrue(narrowHeight < originalHeight)
         assertDragBloomsOutward(narrowHeight)
     }
