@@ -244,6 +244,10 @@ class SettingsNavHierarchyPolicyTest {
             BiliPaiNavKey.MessageNotificationSettings,
             resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.MESSAGE_NOTIFICATION),
         )
+        assertEquals(
+            BiliPaiNavKey.MessageNotificationSettings,
+            resolveSettingsCategoryNavKey(SettingsRootCategory.MESSAGE_NOTIFICATION),
+        )
         assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.PRIVACY_PERMISSION))
         assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.STORAGE_BACKUP))
         assertNull(resolveSettingsCategoryDirectTargetKey(SettingsRootCategory.SYSTEM_ABOUT))

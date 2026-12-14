@@ -87,16 +87,18 @@ private val SETTINGS_DIRECT_REACH_PARENTS: Set<String> = setOf(
  */
 internal fun resolveSettingsCategoryDirectTargetKey(
     category: SettingsRootCategory,
-): BiliPaiNavKey? = when (canonicalSettingsRootCategory(category)) {
-    SettingsRootCategory.APPEARANCE_THEME -> BiliPaiNavKey.AppearanceSettings
-    SettingsRootCategory.ANIMATION_HAPTICS -> BiliPaiNavKey.AnimationSettings
-    SettingsRootCategory.PLUGINS_EXTENSIONS -> BiliPaiNavKey.PluginsSettings()
-    SettingsRootCategory.NAVIGATION_INTERACTION -> BiliPaiNavKey.BottomBarSettings
-    SettingsRootCategory.HOME_RECOMMENDATION -> BiliPaiNavKey.HomeSettings
-    SettingsRootCategory.MESSAGE_NOTIFICATION -> BiliPaiNavKey.MessageNotificationSettings
-    // 播放设置页同时承载画质与互动评论分组，分类页不再提供二选一入口。
-    SettingsRootCategory.PLAYBACK_QUALITY -> BiliPaiNavKey.PlaybackSettings
-    else -> null
+): BiliPaiNavKey? {
+    if (category == SettingsRootCategory.MESSAGE_NOTIFICATION) return BiliPaiNavKey.MessageNotificationSettings
+    return when (canonicalSettingsRootCategory(category)) {
+        SettingsRootCategory.APPEARANCE_THEME -> BiliPaiNavKey.AppearanceSettings
+        SettingsRootCategory.ANIMATION_HAPTICS -> BiliPaiNavKey.AnimationSettings
+        SettingsRootCategory.PLUGINS_EXTENSIONS -> BiliPaiNavKey.PluginsSettings()
+        SettingsRootCategory.NAVIGATION_INTERACTION -> BiliPaiNavKey.BottomBarSettings
+        SettingsRootCategory.HOME_RECOMMENDATION -> BiliPaiNavKey.HomeSettings
+        // 播放设置页同时承载画质与互动评论分组，分类页不再提供二选一入口。
+        SettingsRootCategory.PLAYBACK_QUALITY -> BiliPaiNavKey.PlaybackSettings
+        else -> null
+    }
 }
 
 internal fun resolveSettingsCategoryNavKey(
