@@ -36,13 +36,17 @@ object FormatUtils {
         return formatDurationFromSeconds(milliseconds / 1000L)
     }
 
-    private fun formatDurationFromSeconds(rawSeconds: Long): String {
+    fun formatCompactDuration(milliseconds: Long): String =
+        formatDurationFromSeconds(milliseconds / 1000L, padHours = false)
+
+    private fun formatDurationFromSeconds(rawSeconds: Long, padHours: Boolean = true): String {
         val seconds = rawSeconds.coerceAtLeast(0L)
         val hours = seconds / 3600
         val minutes = (seconds % 3600) / 60
         val secs = seconds % 60
         return if (hours > 0) {
-            String.format("%02d:%02d:%02d", hours, minutes, secs)
+            val pattern = if (padHours) "%02d:%02d:%02d" else "%d:%02d:%02d"
+            String.format(pattern, hours, minutes, secs)
         } else {
             String.format("%02d:%02d", minutes, secs)
         }

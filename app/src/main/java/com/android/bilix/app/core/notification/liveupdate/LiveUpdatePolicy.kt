@@ -1,6 +1,7 @@
 package com.android.bilix.app.core.notification.liveupdate
 
 import android.os.Build
+import com.android.bilix.app.core.util.FormatUtils
 
 internal data class LiveUpdateDownloadState(
     val title: String,
@@ -92,8 +93,8 @@ internal fun formatLiveUpdateCastContentText(state: LiveUpdateCastState): String
     }
     val durationMs = state.durationMs
     return if (durationMs > 0L) {
-        val currentClock = formatLiveUpdateClock(state.currentPositionMs.coerceIn(0L, durationMs))
-        val totalClock = formatLiveUpdateClock(durationMs)
+        val currentClock = FormatUtils.formatCompactDuration(state.currentPositionMs.coerceIn(0L, durationMs))
+        val totalClock = FormatUtils.formatCompactDuration(durationMs)
         "$status · $device · $currentClock / $totalClock"
     } else {
         "$status · $device"
@@ -129,15 +130,3 @@ internal fun resolveLiveUpdateLiveReserveTimeoutMs(
     startAtMillis: Long,
     nowMillis: Long,
 ): Long? = (startAtMillis - nowMillis).takeIf { it > 0L }
-
-private fun formatLiveUpdateClock(ms: Long): String {
-    val totalSeconds = (ms / 1_000L).coerceAtLeast(0L)
-    val hours = totalSeconds / 3_600L
-    val minutes = (totalSeconds % 3_600L) / 60L
-    val seconds = totalSeconds % 60L
-    return if (hours > 0L) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
-    } else {
-        "%02d:%02d".format(minutes, seconds)
-    }
-}

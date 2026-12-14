@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.video.postcard
 
 import android.net.Uri
+import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.feature.video.note.VideoNoteBlock
 import com.android.bilix.app.feature.video.note.formatVideoNoteTimestamp
 import kotlin.math.abs
@@ -88,17 +89,8 @@ internal fun selectNearbyPostcardDanmaku(
         .toList()
 }
 
-internal fun formatPostcardTimestamp(positionMs: Long): String {
-    val totalSeconds = (positionMs / 1000L).coerceAtLeast(0L)
-    val hours = totalSeconds / 3600L
-    val minutes = (totalSeconds % 3600L) / 60L
-    val seconds = totalSeconds % 60L
-    return if (hours > 0L) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
-    } else {
-        "%02d:%02d".format(minutes, seconds)
-    }
-}
+internal fun formatPostcardTimestamp(positionMs: Long): String =
+    FormatUtils.formatCompactDuration(positionMs)
 
 /**
  * 将台词明信片转成私有笔记区块（时间戳 + 引用台词 + 可选心情短注）。
