@@ -3210,25 +3210,38 @@ internal fun CommonListContent(
         val filteredItems = androidx.compose.runtime.remember(items, searchQuery) {
             filterCommonListVideosByQuery(items, searchQuery)
         }
-        val renderKeys = androidx.compose.runtime.remember(filteredItems) {
-            resolveCommonListRenderKeys(filteredItems.map(resolveHistoryItemKey))
+        // 只有拖选需要外层键表；普通列表把整表键和行留给懒容器内按当前数据实时计算。
+        val favoriteDragEnabled = onFavoriteDragSelectionChange != null
+        val favoriteDragRenderKeys = remember(filteredItems, favoriteDragEnabled) {
+            if (favoriteDragEnabled) {
+                resolveCommonListRenderKeys(filteredItems.map(resolveHistoryItemKey))
+            } else {
+                emptyList()
+            }
         }
-        val alignRows = columns > 1 && !com.android.bilix.app.core.ui.LocalFullVideoCardContentVisible.current
-        val alignedRows = remember(filteredItems, renderKeys, columns) {
-            resolveCommonListAlignedRows(filteredItems, renderKeys, columns)
-        }
-        val favoriteDragResources = remember(filteredItems, renderKeys, onFavoriteDragSelectionChange != null) {
-            if (onFavoriteDragSelectionChange == null) emptyMap() else buildMap {
+        val favoriteDragResources = remember(filteredItems, favoriteDragRenderKeys, favoriteDragEnabled) {
+            if (!favoriteDragEnabled) emptyMap() else buildMap {
                 filteredItems.forEachIndexed { index, video ->
                     if (!video.isCollectionResource && video.aid > 0L) {
-                        put(renderKeys[index], resolveHistoryItemKey(video))
+                        put(favoriteDragRenderKeys[index], resolveHistoryItemKey(video))
                     }
                 }
             }
         }
-        val favoriteDragRows = remember(alignedRows, renderKeys, favoriteDragResources, alignRows) {
-            if (!alignRows) emptyMap() else alignedRows.filterNot { it.fullWidth }.associate { row ->
-                row.key to row.indices.map { favoriteDragResources[renderKeys[it]] }
+        val alignRows = columns > 1 && !com.android.bilix.app.core.ui.LocalFullVideoCardContentVisible.current
+        val favoriteDragRows = remember(
+            filteredItems,
+            favoriteDragRenderKeys,
+            favoriteDragResources,
+            columns,
+            alignRows,
+        ) {
+            if (!alignRows || !favoriteDragEnabled) emptyMap() else {
+                resolveCommonListAlignedRows(filteredItems, favoriteDragRenderKeys, columns)
+                    .filterNot { it.fullWidth }
+                    .associate { row ->
+                        row.key to row.indices.map { favoriteDragResources[favoriteDragRenderKeys[it]] }
+                    }
             }
         }
         val gridSpacingPx = with(LocalDensity.current) { gridItemSpacingDp.dp.roundToPx().toFloat() }
@@ -3337,7 +3350,6 @@ internal fun CommonListContent(
             ) LazyVerticalStaggeredGrid@{
                 // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
                 val renderKeys = resolveCommonListRenderKeys(filteredItems.map(resolveHistoryItemKey))
-                val alignedRows = resolveCommonListAlignedRows(filteredItems, renderKeys, columns)
                 // 首屏骨架直接铺在内容网格里：与真实卡片共用同一个 gridState 与同一种
                 // contentPadding / 列数，数据到达时是 item 原地替换，网格本身不重建。
                 // （显式标签：LazyVerticalStaggeredGrid 是 AppLazyVerticalStaggeredGrid 的导入别名，避免隐式
@@ -3618,7 +3630,7 @@ internal fun CommonListContent(
                         renderCard(index, videoListItemModifier(enabled = cardAnimationEnabled))
                     }
                 } else {
-                    alignedRows.forEach { row ->
+                    resolveCommonListAlignedRows(filteredItems, renderKeys, columns).forEach { row ->
                         item(
                             key = row.key,
                             contentType = if (row.fullWidth) "collection_resource" else "aligned_video_row",
