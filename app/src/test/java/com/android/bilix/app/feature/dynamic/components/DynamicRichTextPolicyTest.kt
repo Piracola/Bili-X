@@ -552,6 +552,55 @@ private fun AnnotatedString.firstLinkTag(prefix: String): String? =
     }
 
     @Test
+    fun buildDynamicRichText_prefersNodeThenExtraThenCatalogEmoteUrls() {
+        val nodeToken = "[豹富]"
+        val extraToken = "[tv_doge]"
+        val catalogToken = "[doge_金饰]"
+        val unusedToken = "[未使用]"
+        val nodeUrl = "https://i0.hdslb.com/bfs/emote/node.png"
+        val extraUrl = "https://i0.hdslb.com/bfs/emote/extra.png"
+        val catalogUrl = "https://i0.hdslb.com/bfs/emote/catalog.png"
+
+        val desc = DynamicDesc(
+            text = "$nodeToken$extraToken$catalogToken$nodeToken",
+            rich_text_nodes = listOf(
+                RichTextNode(
+                    type = "EMOJI",
+                    text = nodeToken,
+                    emoji = com.android.bilix.app.data.model.response.EmojiInfo(
+                        icon_url = nodeUrl,
+                        text = nodeToken,
+                    ),
+                ),
+                RichTextNode(type = "TEXT", text = "$extraToken$catalogToken$nodeToken"),
+            ),
+        )
+
+        val result = buildDynamicRichText(
+            desc = desc,
+            primaryColor = Color.Blue,
+            textColor = Color.Black,
+            extraEmoteUrlMap = mapOf(
+                nodeToken to "https://i0.hdslb.com/bfs/emote/extra-node-loses.png",
+                extraToken to extraUrl,
+                unusedToken to "https://i0.hdslb.com/bfs/emote/extra-unused.png",
+            ),
+            catalogEmoteMap = mapOf(
+                nodeToken to "https://i0.hdslb.com/bfs/emote/catalog-node-loses.png",
+                extraToken to "https://i0.hdslb.com/bfs/emote/catalog-extra-loses.png",
+                catalogToken to catalogUrl,
+                unusedToken to "https://i0.hdslb.com/bfs/emote/catalog-unused.png",
+            ),
+        )
+
+        assertEquals(desc.text, result.annotatedString.text)
+        assertEquals(nodeUrl, result.emojiUrlById[nodeToken])
+        assertEquals(extraUrl, result.emojiUrlById[extraToken])
+        assertEquals(catalogUrl, result.emojiUrlById[catalogToken])
+        assertFalse(unusedToken in result.emojiUrlById)
+    }
+
+    @Test
     fun buildDynamicRichText_keepsCompleteBodyWhenEmojiNodesAreShorter() {
         val desc = DynamicDesc(
             text = "第一段\n第二段\n第三段[豹富]",

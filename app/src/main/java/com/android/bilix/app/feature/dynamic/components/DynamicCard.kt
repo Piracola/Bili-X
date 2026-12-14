@@ -2552,19 +2552,12 @@ fun RichTextContent(
         }
     }
     val richText = remember(desc, primaryColor, textColor, catalogEmoteMap, extraEmoteUrlMap, collapseWebLinks, linkListener) {
-        val mergedEmoteMap = if (extraEmoteUrlMap.isEmpty()) {
-            catalogEmoteMap
-        } else {
-            buildMap(catalogEmoteMap.size + extraEmoteUrlMap.size) {
-                putAll(catalogEmoteMap)
-                putAll(extraEmoteUrlMap)
-            }
-        }
         buildDynamicRichText(
             desc = desc,
             primaryColor = primaryColor,
             textColor = textColor,
-            extraEmoteUrlMap = mergedEmoteMap,
+            extraEmoteUrlMap = extraEmoteUrlMap,
+            catalogEmoteMap = catalogEmoteMap,
             linkListener = linkListener,
             collapseWebLinks = collapseWebLinks,
         )

@@ -122,12 +122,12 @@ internal fun buildDynamicRichText(
     extraEmoteUrlMap: Map<String, String> = emptyMap(),
     linkListener: LinkInteractionListener? = null,
     collapseWebLinks: Boolean = false,
+    catalogEmoteMap: Map<String, String> = emptyMap(),
 ): DynamicRichTextBuildResult {
     val nodeEmoteMap = collectDynamicEmojiUrlMap(desc.rich_text_nodes)
-    val emoteUrlMap = buildMap {
-        putAll(extraEmoteUrlMap)
-        putAll(nodeEmoteMap)
-    }
+    val resolveEmote: ((String) -> String?)? =
+        if (nodeEmoteMap.isEmpty() && extraEmoteUrlMap.isEmpty() && catalogEmoteMap.isEmpty()) null
+        else { token -> nodeEmoteMap[token] ?: extraEmoteUrlMap[token] ?: catalogEmoteMap[token] }
     val usedEmojiIds = linkedMapOf<String, String>()
     // A preview/detail response can contain the complete `text` alongside a
     // shortened node stream. Keep the complete text, but splice any actionable
@@ -149,7 +149,7 @@ internal fun buildDynamicRichText(
                     node = node,
                     primaryColor = primaryColor,
                     textColor = textColor,
-                    emoteUrlMap = emoteUrlMap,
+                    resolveEmote = resolveEmote,
                     usedEmojiIds = usedEmojiIds,
                     linkListener = linkListener,
                     collapseWebLinks = collapseWebLinks,
@@ -160,7 +160,7 @@ internal fun buildDynamicRichText(
                 text = desc.text,
                 primaryColor = primaryColor,
                 textColor = textColor,
-                emoteUrlMap = emoteUrlMap,
+                resolveEmote = resolveEmote,
                 usedEmojiIds = usedEmojiIds,
                 linkListener = linkListener,
                 collapseWebLinks = collapseWebLinks,
@@ -600,7 +600,7 @@ private fun AnnotatedString.Builder.appendDynamicRichTextNode(
     node: RichTextNode,
     primaryColor: Color,
     textColor: Color,
-    emoteUrlMap: Map<String, String>,
+    resolveEmote: ((String) -> String?)?,
     usedEmojiIds: MutableMap<String, String>,
     linkListener: LinkInteractionListener?,
     collapseWebLinks: Boolean,
@@ -610,7 +610,7 @@ private fun AnnotatedString.Builder.appendDynamicRichTextNode(
     when {
         nodeType.equals("EMOJI", ignoreCase = true) -> {
             val iconUrl = resolveDynamicEmojiIconUrl(node.emoji)
-                ?: emoteUrlMap[displayToken]
+                ?: resolveEmote?.invoke(displayToken)
             if (!iconUrl.isNullOrBlank() && displayToken.isNotBlank()) {
                 usedEmojiIds[displayToken] = iconUrl
                 appendInlineContent(id = displayToken, alternateText = displayToken)
@@ -662,7 +662,7 @@ private fun AnnotatedString.Builder.appendDynamicRichTextNode(
                 text = displayToken,
                 primaryColor = primaryColor,
                 textColor = textColor,
-                emoteUrlMap = emoteUrlMap,
+                resolveEmote = resolveEmote,
                 usedEmojiIds = usedEmojiIds,
                 linkListener = linkListener,
                 collapseWebLinks = collapseWebLinks,
@@ -817,13 +817,13 @@ private fun AnnotatedString.Builder.appendDynamicRichTextExpandableText(
     text: String,
     primaryColor: Color,
     textColor: Color,
-    emoteUrlMap: Map<String, String>,
+    resolveEmote: ((String) -> String?)?,
     usedEmojiIds: MutableMap<String, String>,
     linkListener: LinkInteractionListener? = null,
     collapseWebLinks: Boolean,
 ) {
     if (text.isEmpty()) return
-    if (emoteUrlMap.isEmpty()) {
+    if (resolveEmote == null) {
         withStyle(SpanStyle(color = textColor)) {
             appendDynamicRichTextPlainText(
                 text = text,
@@ -848,7 +848,7 @@ private fun AnnotatedString.Builder.appendDynamicRichTextExpandableText(
             }
         }
         val token = match.value
-        val iconUrl = emoteUrlMap[token]
+        val iconUrl = resolveEmote(token)
         if (!iconUrl.isNullOrBlank()) {
             usedEmojiIds[token] = iconUrl
             appendInlineContent(id = token, alternateText = token)
