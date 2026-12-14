@@ -3152,91 +3152,28 @@ private fun SpaceContent(
                         }
                     }
 
-                    SpaceSubTab.SEASON_VIDEO -> {
-                        val season = state.seasons.firstOrNull { it.meta.season_id == selectedContributionTab.seasonId }
-                        val archives = state.seasonArchives[selectedContributionTab.seasonId].orEmpty()
-                        item(span = StaggeredGridItemSpan.FullLine) {
-                            SpaceCollectionSummaryCard(
-                                title = season?.meta?.name ?: selectedContributionTab.title,
-                                subtitle = season?.meta?.description.orEmpty(),
-                                cover = season?.meta?.cover.orEmpty(),
-                                total = season?.meta?.total ?: archives.size,
-                                modifier = boundedListModifier,
-                                onClick = {
-                                    onViewAllClick(
-                                        "season",
-                                        selectedContributionTab.seasonId,
-                                        state.userInfo.mid,
-                                        selectedContributionTab.title,
-                                        state.userInfo.name
-                                    )
-                                }
-                            )
-                        }
-                        if (archives.isEmpty()) {
-                            item(span = StaggeredGridItemSpan.FullLine) {
-                                SpaceSectionEmptyState(
-                                    title = "暂无合集内容",
-                                    subtitle = "这个合集暂时没有可展示的视频"
-                                )
-                            }
-                        }
-                        val archiveKeys = archives.map { "season_video_${it.aid}_${it.bvid}" }
-                        val alignArchives = contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID &&
-                            gridColumns > 1 && !homeSettings.showFullVideoCardContent
-                        val renderArchive: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
-                            val archive = archives[index]
-                            val spaceVideo = remember(archive) { archive.toSpaceVideoItem() }
-                            SpaceContributionArchiveVideoItem(
-                                video = spaceVideo,
-                                modifier = cardModifier,
-                                layoutMode = contributionVideoLayoutMode,
-                                coverAspectRatio = spaceFeedCoverAspectRatio,
-                                boundedListModifier = boundedListModifier,
-                                onClick = { launchSpaceVideo(archive.bvid, null) },
-                                sharedTransitionKey = resolveSpaceArchiveSharedTransitionKey(archive.bvid),
-                                sharedTransitionScope = lazyGridSharedTransitionScope,
-                                animatedVisibilityScope = lazyGridAnimatedVisibilityScope,
-                            )
-                        }
-                        if (!alignArchives) {
-                            itemsIndexed(
-                                archives,
-                                key = { index, _ -> archiveKeys[index] },
-                                contentType = { _, _ -> contributionVideoLayoutMode },
-                                span = { _, _ -> if (contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID) StaggeredGridItemSpan.SingleLane else StaggeredGridItemSpan.FullLine },
-                            ) { index, _ -> renderArchive(index, Modifier) }
+                    SpaceSubTab.SEASON_VIDEO, SpaceSubTab.SERIES -> {
+                        val isSeries = selectedContributionTab.subTab == SpaceSubTab.SERIES
+                        val collectionType = if (isSeries) "series" else "season"
+                        val collectionId = if (isSeries) selectedContributionTab.seriesId else selectedContributionTab.seasonId
+                        val seasonMeta = if (isSeries) null else state.seasons.firstOrNull { it.meta.season_id == collectionId }?.meta
+                        val seriesMeta = if (!isSeries) null else state.series.firstOrNull { it.meta.series_id == collectionId }?.meta
+                        val archivesSize = if (isSeries) {
+                            state.seriesArchives[collectionId]?.size ?: 0
                         } else {
-                            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(archives.size, gridColumns)
-                                .forEach { row ->
-                                    item(key = "space_season_row_${archiveKeys[row.first]}", contentType = "space_video_row", span = StaggeredGridItemSpan.FullLine) {
-                                        com.android.bilix.app.feature.home.HomeAlignedVideoRow(
-                                            indices = row,
-                                            itemKeys = archiveKeys,
-                                            columns = gridColumns,
-                                            horizontalArrangement = Arrangement.spacedBy(spaceFeedCardLayout.itemSpacingDp.dp),
-                                            modifier = Modifier.fillMaxWidth(),
-                                            content = renderArchive,
-                                        )
-                                    }
-                                }
+                            state.seasonArchives[collectionId]?.size ?: 0
                         }
-                    }
-
-                    SpaceSubTab.SERIES -> {
-                        val series = state.series.firstOrNull { it.meta.series_id == selectedContributionTab.seriesId }
-                        val archives = state.seriesArchives[selectedContributionTab.seriesId].orEmpty()
                         item(span = StaggeredGridItemSpan.FullLine) {
                             SpaceCollectionSummaryCard(
-                                title = series?.meta?.name ?: selectedContributionTab.title,
-                                subtitle = series?.meta?.description.orEmpty(),
-                                cover = series?.meta?.cover.orEmpty(),
-                                total = series?.meta?.total ?: archives.size,
+                                title = seriesMeta?.name ?: seasonMeta?.name ?: selectedContributionTab.title,
+                                subtitle = seriesMeta?.description ?: seasonMeta?.description.orEmpty(),
+                                cover = seriesMeta?.cover ?: seasonMeta?.cover.orEmpty(),
+                                total = seriesMeta?.total ?: seasonMeta?.total ?: archivesSize,
                                 modifier = boundedListModifier,
                                 onClick = {
                                     onViewAllClick(
-                                        "series",
-                                        selectedContributionTab.seriesId,
+                                        collectionType,
+                                        collectionId,
                                         state.userInfo.mid,
                                         selectedContributionTab.title,
                                         state.userInfo.name
@@ -3244,58 +3181,83 @@ private fun SpaceContent(
                                 }
                             )
                         }
-                        if (archives.isEmpty()) {
+                        if (archivesSize == 0) {
                             item(span = StaggeredGridItemSpan.FullLine) {
                                 SpaceSectionEmptyState(
-                                    title = "暂无系列内容",
-                                    subtitle = "这个系列暂时没有可展示的视频"
+                                    title = if (isSeries) "暂无系列内容" else "暂无合集内容",
+                                    subtitle = if (isSeries) "这个系列暂时没有可展示的视频" else "这个合集暂时没有可展示的视频"
                                 )
                             }
                         }
-                        val archiveKeys = archives.map { "series_video_${it.aid}_${it.bvid}" }
-                        val alignArchives = contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID &&
-                            gridColumns > 1 && !homeSettings.showFullVideoCardContent
-                        val renderArchive: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
-                            val archive = archives[index]
-                            val spaceVideo = remember(archive) { archive.toSpaceVideoItem() }
-                            SpaceContributionArchiveVideoItem(
-                                video = spaceVideo,
-                                modifier = cardModifier,
-                                layoutMode = contributionVideoLayoutMode,
-                                coverAspectRatio = spaceFeedCoverAspectRatio,
-                                boundedListModifier = boundedListModifier,
-                                onClick = {
-                                    launchSpaceVideo(
-                                        archive.bvid,
-                                        archives.map { it.toSpaceVideoItem() }
-                                    )
+                        // 两类投稿共享布局，各自保留卡片键和点击时的播放队列。
+                        fun <T> LazyStaggeredGridScope.collectionArchiveItems(
+                            archives: List<T>,
+                            archiveKeys: List<String>,
+                            rowKeyPrefix: String,
+                            toVideoItem: (T) -> SpaceVideoItem,
+                            onArchiveClick: (T) -> Unit,
+                        ) {
+                            val alignArchives = contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID &&
+                                gridColumns > 1 && !homeSettings.showFullVideoCardContent
+                            val renderArchive: @Composable (Int, Modifier) -> Unit = { index, cardModifier ->
+                                val archive = archives[index]
+                                val spaceVideo = remember(archive) { toVideoItem(archive) }
+                                SpaceContributionArchiveVideoItem(
+                                    video = spaceVideo,
+                                    modifier = cardModifier,
+                                    layoutMode = contributionVideoLayoutMode,
+                                    coverAspectRatio = spaceFeedCoverAspectRatio,
+                                    boundedListModifier = boundedListModifier,
+                                    onClick = { onArchiveClick(archive) },
+                                    sharedTransitionKey = resolveSpaceArchiveSharedTransitionKey(spaceVideo.bvid),
+                                    sharedTransitionScope = lazyGridSharedTransitionScope,
+                                    animatedVisibilityScope = lazyGridAnimatedVisibilityScope,
+                                )
+                            }
+                            if (!alignArchives) {
+                                itemsIndexed(
+                                    archives,
+                                    key = { index, _ -> archiveKeys[index] },
+                                    contentType = { _, _ -> contributionVideoLayoutMode },
+                                    span = { _, _ -> if (contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID) StaggeredGridItemSpan.SingleLane else StaggeredGridItemSpan.FullLine },
+                                ) { index, _ -> renderArchive(index, Modifier) }
+                            } else {
+                                com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(archives.size, gridColumns)
+                                    .forEach { row ->
+                                        item(key = "$rowKeyPrefix${archiveKeys[row.first]}", contentType = "space_video_row", span = StaggeredGridItemSpan.FullLine) {
+                                            com.android.bilix.app.feature.home.HomeAlignedVideoRow(
+                                                indices = row,
+                                                itemKeys = archiveKeys,
+                                                columns = gridColumns,
+                                                horizontalArrangement = Arrangement.spacedBy(spaceFeedCardLayout.itemSpacingDp.dp),
+                                                modifier = Modifier.fillMaxWidth(),
+                                                content = renderArchive,
+                                            )
+                                        }
+                                    }
+                            }
+                        }
+                        if (isSeries) {
+                            val seriesArchives: List<SeriesArchiveItem> = state.seriesArchives[collectionId].orEmpty()
+                            this.collectionArchiveItems(
+                                archives = seriesArchives,
+                                archiveKeys = seriesArchives.map { "series_video_${it.aid}_${it.bvid}" },
+                                rowKeyPrefix = "space_series_row_",
+                                toVideoItem = { archive: SeriesArchiveItem -> archive.toSpaceVideoItem() },
+                                onArchiveClick = { archive: SeriesArchiveItem ->
+                                    launchSpaceVideo(archive.bvid, seriesArchives.map { it.toSpaceVideoItem() })
                                 },
-                                sharedTransitionKey = resolveSpaceArchiveSharedTransitionKey(archive.bvid),
-                                sharedTransitionScope = lazyGridSharedTransitionScope,
-                                animatedVisibilityScope = lazyGridAnimatedVisibilityScope,
                             )
-                        }
-                        if (!alignArchives) {
-                            itemsIndexed(
-                                archives,
-                                key = { index, _ -> archiveKeys[index] },
-                                contentType = { _, _ -> contributionVideoLayoutMode },
-                                span = { _, _ -> if (contributionVideoLayoutMode == SpaceContributionVideoLayoutMode.GRID) StaggeredGridItemSpan.SingleLane else StaggeredGridItemSpan.FullLine },
-                            ) { index, _ -> renderArchive(index, Modifier) }
                         } else {
-                            com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(archives.size, gridColumns)
-                                .forEach { row ->
-                                    item(key = "space_series_row_${archiveKeys[row.first]}", contentType = "space_video_row", span = StaggeredGridItemSpan.FullLine) {
-                                        com.android.bilix.app.feature.home.HomeAlignedVideoRow(
-                                            indices = row,
-                                            itemKeys = archiveKeys,
-                                            columns = gridColumns,
-                                            horizontalArrangement = Arrangement.spacedBy(spaceFeedCardLayout.itemSpacingDp.dp),
-                                            modifier = Modifier.fillMaxWidth(),
-                                            content = renderArchive,
-                                        )
-                                    }
-                                }
+                            val seasonArchives: List<SeasonArchiveItem> = state.seasonArchives[collectionId].orEmpty()
+                            this.collectionArchiveItems(
+                                archives = seasonArchives,
+                                archiveKeys = seasonArchives.map { "season_video_${it.aid}_${it.bvid}" },
+                                rowKeyPrefix = "space_season_row_",
+                                toVideoItem = { archive: SeasonArchiveItem -> archive.toSpaceVideoItem() },
+                                // 合集传 null：清掉旧的外部队列，由视频自身的分 P 和合集接管续播。
+                                onArchiveClick = { archive: SeasonArchiveItem -> launchSpaceVideo(archive.bvid, null) },
+                            )
                         }
                     }
 
