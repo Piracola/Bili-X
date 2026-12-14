@@ -102,7 +102,7 @@ fun DanmakuPoolSheet(
     var selectedItemForAction by remember(videoCid) { mutableStateOf<DanmakuItem?>(null) }
     var showReportReasons by remember { mutableStateOf(false) }
     var pendingSendText by remember(videoCid) { mutableStateOf<String?>(null) }
-    var snapshot by remember(videoCid) { mutableStateOf(danmakuList.toList()) }
+    var snapshot by remember(videoCid) { mutableStateOf(danmakuList) }
 
     val filteredList by remember(snapshot, searchQuery, sortMode) {
         derivedStateOf {
@@ -154,7 +154,7 @@ fun DanmakuPoolSheet(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppTextButton(onClick = { snapshot = (onRefreshSnapshot?.invoke() ?: danmakuList).toList() }) {
+                    AppTextButton(onClick = { snapshot = onRefreshSnapshot?.invoke() ?: danmakuList }) {
                         AppText("刷新")
                     }
                     // 排序切换按钮
