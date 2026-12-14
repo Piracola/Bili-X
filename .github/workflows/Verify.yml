@@ -93,6 +93,7 @@ jobs:
         run: |
           ./gradlew :danmaku-engine:testDebugUnitTest --tests '*DrawOrderPolicyTest' --tests '*SpecialDanmakuWindowTest' \
             :core-data:testDebugUnitTest --tests '*CommentRepositoryImagePayloadTest' --tests '*DanmakuByteCacheTest' \
+            --tests '*DanmakuSegmentResultsTest' \
             --max-workers=4 --continue --stacktrace
 
       - name: Upload rendering and data test reports
