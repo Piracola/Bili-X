@@ -283,16 +283,20 @@ internal fun mergeDynamicRichTextMetadataIntoText(
     var cursor = 0
     // Detail nodes and preview metadata can be appended in different orders. Follow the
     // actual paragraph order so a later mention cannot advance past an earlier one.
-    actionableNodes.sortedWith(
-        compareBy<RichTextNode> { node ->
-            findDynamicRichTextNodeMatch(text, node, 0)?.start ?: Int.MAX_VALUE
-        }.thenByDescending { node ->
-            if (node.type.trim().removePrefix("RICH_TEXT_NODE_TYPE_").equals("AT", ignoreCase = true) &&
-                resolveDynamicRichTextUserMid(node) != null
-            ) 1 else 0
+    // 排序时只找一次首个匹配，游标经过该位置后才需要查找后续同名节点。
+    val orderedNodes = actionableNodes.mapNotNull { node ->
+        findDynamicRichTextNodeMatch(text, node, 0)?.let { node to it }
+    }.sortedWith(
+        compareBy<Pair<RichTextNode, DynamicRichTextNodeMatch>> { it.second.start }
+            .thenByDescending { (node, _) ->
+                node.type.trim().removePrefix("RICH_TEXT_NODE_TYPE_").equals("AT", ignoreCase = true) &&
+                    resolveDynamicRichTextUserMid(node) != null
+            }
+    )
+    orderedNodes.forEach { (node, firstMatch) ->
+        val match = if (cursor <= firstMatch.start) firstMatch else {
+            findDynamicRichTextNodeMatch(text, node, cursor) ?: return@forEach
         }
-    ).forEach { node ->
-        val match = findDynamicRichTextNodeMatch(text, node, cursor) ?: return@forEach
         val token = match.token
         val start = match.start
         if (start > cursor) {

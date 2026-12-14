@@ -817,5 +817,81 @@ private fun AnnotatedString.firstLinkTag(prefix: String): String? =
         val map = collectDynamicEmojiUrlMap(listOf(node))
         assertEquals("https://i0.hdslb.com/bfs/emote/baofu.png", map["[豹富]"])
     }
-}
 
+    @Test
+    fun mergeDynamicRichTextMetadataIntoText_keepsDuplicateMentionTokensInTextOrder() {
+        val text = "谢谢@甲，再见@甲"
+
+        val merged = mergeDynamicRichTextMetadataIntoText(
+            text = text,
+            metadataNodes = listOf(
+                RichTextNode(type = "AT", text = "@甲", rid = "1"),
+                RichTextNode(type = "AT", text = "@甲", rid = "2"),
+            ),
+        )
+
+        assertEquals(text, resolveDynamicRichTextNodeDisplayText(merged))
+        assertEquals(listOf("RICH_TEXT_NODE_TYPE_TEXT", "AT", "RICH_TEXT_NODE_TYPE_TEXT", "AT"), merged.map { it.type })
+        assertEquals(listOf("1", "2"), merged.filter { it.type == "AT" }.map { it.rid })
+    }
+
+    @Test
+    fun mergeDynamicRichTextMetadataIntoText_skipsDuplicateMentionWhoseCachedPositionWasConsumed() {
+        val text = "谢谢@甲"
+
+        val merged = mergeDynamicRichTextMetadataIntoText(
+            text = text,
+            metadataNodes = listOf(
+                RichTextNode(type = "AT", text = "@甲", rid = "1"),
+                RichTextNode(type = "AT", text = "@甲", rid = "2"),
+            ),
+        )
+
+        assertEquals(text, resolveDynamicRichTextNodeDisplayText(merged))
+        assertEquals(listOf("RICH_TEXT_NODE_TYPE_TEXT", "AT"), merged.map { it.type })
+        assertEquals("1", merged.last().rid)
+    }
+
+    @Test
+    fun mergeDynamicRichTextMetadataIntoText_ignoresMetadataNodeMissingFromText() {
+        val text = "前文 @甲 后文"
+
+        val merged = mergeDynamicRichTextMetadataIntoText(
+            text = text,
+            metadataNodes = listOf(
+                RichTextNode(type = "AT", text = "@不存在", rid = "9"),
+                RichTextNode(type = "AT", text = "@甲", rid = "1"),
+            ),
+        )
+
+        assertEquals(text, resolveDynamicRichTextNodeDisplayText(merged))
+        assertEquals(listOf("RICH_TEXT_NODE_TYPE_TEXT", "AT", "RICH_TEXT_NODE_TYPE_TEXT"), merged.map { it.type })
+        assertEquals("1", merged[1].rid)
+    }
+
+    @Test
+    fun mergeDynamicRichTextMetadataIntoText_prefersMentionWithUserMidAtSameStart() {
+        val text = "@同名"
+
+        val merged = mergeDynamicRichTextMetadataIntoText(
+            text = text,
+            metadataNodes = listOf(
+                RichTextNode(type = "AT", text = "@同名"),
+                RichTextNode(type = "AT", text = "@同名", rid = "42"),
+            ),
+        )
+
+        assertEquals(text, resolveDynamicRichTextNodeDisplayText(merged))
+        assertEquals("42", merged.single().rid)
+        val rendered = buildDynamicRichTextAnnotatedString(
+            desc = DynamicDesc(text = text, rich_text_nodes = merged),
+            primaryColor = Color.Blue,
+            textColor = Color.Black,
+        )
+        val user = assertNotNull(rendered.firstLinkRange(DYNAMIC_RICH_TEXT_LINK_USER_PREFIX))
+        assertEquals("42", user.item)
+        assertEquals(0, user.start)
+        assertEquals(text.length, user.end)
+        assertNull(rendered.firstLinkTag(DYNAMIC_RICH_TEXT_LINK_USER_NAME_PREFIX))
+    }
+}
