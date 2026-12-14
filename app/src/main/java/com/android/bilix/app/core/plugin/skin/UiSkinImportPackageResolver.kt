@@ -113,9 +113,9 @@ object UiSkinImportPackageResolver {
                 profileAssets.spaceVideoVertical != null ||
                 profileAssets.spaceVideoHorizontal != null
         ) { "皮肤包不包含个人或空间背景图" }
+        val declared = profileAssets.declaredPaths().toSet()
         val entries = scanZip(packageBytes, "皮肤包包含非法路径")
-            .filterKeys { it != "skin-manifest.json" }
-            .filterKeys { it in profileAssets.declaredPaths() }
+            .filterKeys { it in declared }
         buildBpskinPackage(
             preview.manifest.copy(
                 surfaces = setOf(UiSkinSurface.PROFILE),
@@ -524,19 +524,14 @@ object UiSkinImportPackageResolver {
     }
 
     private fun selectPackageZipOrNull(entries: Map<String, ByteArray>): ByteArray? {
-        return entries
-            .filterKeys { path ->
-                val name = path.substringAfterLast("/")
+        return entries.asSequence()
+            .filter { (path, _) ->
+                val name = path.substringAfterLast('/')
                 name.endsWith("_package.zip") ||
                     (name.startsWith("package_url") && name.endsWith(".zip"))
             }
-            .toList()
-            .sortedWith(compareBy(
-                { (path, _) -> if (path.substringAfterLast("/").endsWith("_package.zip")) 0 else 1 },
-                { (path, _) -> path }
-            ))
-            .map { (_, bytes) -> bytes }
-            .firstOrNull()
+            .minWithOrNull(compareBy({ !it.key.endsWith("_package.zip") }, { it.key }))
+            ?.value
     }
 
     private fun parseMergedThemeMetadata(
@@ -680,6 +675,20 @@ object UiSkinImportPackageResolver {
         }
     }
 
+    private val skinStems = setOf(
+        "head_myself_bg", "head_myself_squared_bg", "head_bg", "head_tab_bg",
+        "tail_bg", "side_bg", "side_bg_bottom",
+        "tail_icon_pub_btn_bg", "tail_icon_selected_pub_btn_bg",
+        "tail_icon_channel", "tail_icon_selected_channel",
+    ) + iconMapping.keys
+    private val hashedSkinName = Regex(
+        "(${skinStems.joinToString("|") { Regex.escape(it) }})[0-9a-f]{40,64}\\.(png|jpg)"
+    )
+    private val coverName = Regex("image_cover\\.(png|jpg|webp)")
+    private val hashedCoverName = Regex("image_(cover|preview)[0-9a-f]{40}\\.(png|jpg|webp)")
+    private val outerSpaceName = Regex("(image[1-9][0-9]*_(?:portrait|landscape))(?:[a-f0-9]{40,64})?\\.(png|jpg)")
+    private val cardName = Regex(".+\\.(png|jpg|webp)")
+
     private fun outerSuitAssets(
         outerEntries: Map<String, ByteArray>,
         packageEntries: Map<String, ByteArray>,
@@ -687,40 +696,27 @@ object UiSkinImportPackageResolver {
     ): Map<String, ByteArray> {
         val supplemental = linkedMapOf<String, ByteArray>()
 
-        // 1. Suit cover / preview image
-        outerEntries.entries.firstOrNull { (path, _) ->
+        val packageNames = packageEntries.keys.mapTo(hashSetOf()) { it.substringAfterLast('/') }
+        val fallback = mutableMapOf<String, Map.Entry<String, ByteArray>>()
+        var coverFound = false
+        for (entry in outerEntries) {
+            val path = entry.key
             val name = path.substringAfterLast('/')
-            name.matches(Regex("image_cover\\.(png|jpg|webp)")) ||
-                (path.startsWith("skin/") && name.matches(Regex("image_(cover|preview)[0-9a-f]{40}\\.(png|jpg|webp)"))) ||
-                name == "preview.jpg" || name == "preview.png"
-        }?.let { (path, bytes) ->
-            supplemental["cover_image.${path.substringAfterLast('.')}"] = bytes
-        }
-
-        // 2. Fallback hashed skin/* files (e.g. head_myself_squared_bg<sha1>.png, head_bg<sha1>.jpg, tail_icon_*<sha1>.png)
-        val knownSkinStems = listOf(
-            "head_myself_bg",
-            "head_myself_squared_bg",
-            "head_bg",
-            "head_tab_bg",
-            "tail_bg",
-            "side_bg",
-            "side_bg_bottom",
-            "tail_icon_pub_btn_bg",
-            "tail_icon_selected_pub_btn_bg",
-            "tail_icon_channel",
-            "tail_icon_selected_channel",
-        ) + iconMapping.keys
-        knownSkinStems.forEach { stem ->
-            if (packageEntries.keys.any { it.substringAfterLast('/').matches(Regex("$stem\\.(png|jpg)")) }) {
-                return@forEach
+            val skin = path.startsWith("skin/")
+            if (!coverFound && (coverName.matches(name) || (skin && hashedCoverName.matches(name)) ||
+                    name == "preview.jpg" || name == "preview.png")
+            ) {
+                supplemental["cover_image.${name.substringAfterLast('.')}"] = entry.value
+                coverFound = true
             }
-            val entry = outerEntries.entries.firstOrNull { (path, _) ->
-                path.startsWith("skin/") &&
-                    path.substringAfterLast('/').matches(Regex("$stem[0-9a-f]{40,64}\\.(png|jpg)"))
-            } ?: return@forEach
-            val extension = entry.key.substringAfterLast('.')
-            supplemental["$stem.$extension"] = entry.value
+            if (!skin) continue
+            val stem = hashedSkinName.matchEntire(name)?.groupValues?.get(1) ?: continue
+            fallback.putIfAbsent(stem, entry)
+        }
+        for (stem in skinStems) {
+            val entry = fallback[stem] ?: continue
+            if ("$stem.png" in packageNames || "$stem.jpg" in packageNames) continue
+            supplemental["$stem.${entry.key.substringAfterLast('.')}"] = entry.value
         }
 
         val hasBracketedEmojis = outerEntries.keys.any { path ->
@@ -731,48 +727,32 @@ object UiSkinImportPackageResolver {
         outerEntries.forEach { (path, bytes) ->
             val name = path.substringAfterLast('/')
             when {
-                // 3. Space backgrounds (hashed or canonical)
-                path.startsWith("space_bg/") &&
-                    name.matches(Regex("image[1-9][0-9]*_(portrait|landscape)([a-f0-9]{40,64})?\\.(png|jpg)")) -> {
-                    val canonicalStem = name.substringBeforeLast('.').replace(Regex("[a-f0-9]{40,64}$"), "")
-                    val canonicalName = "$canonicalStem.${name.substringAfterLast('.')}"
-                    if (packageEntries.keys.none { it.substringAfterLast('/') == canonicalName }) {
-                        supplemental["space_bg/$canonicalName"] = bytes
-                    }
-                }
                 path.startsWith("space_bg/") && name.endsWith(".mp4", ignoreCase = true) -> {
-                    if (name.contains("vertical", ignoreCase = true) || name.contains("portrait", ignoreCase = true)) {
-                        supplemental["space_video_vertical.mp4"] = bytes
-                    } else {
-                        supplemental["space_video_horizontal.mp4"] = bytes
-                    }
+                    val vertical = name.contains("vertical", ignoreCase = true) ||
+                        name.contains("portrait", ignoreCase = true)
+                    val orientation = if (vertical) "vertical" else "horizontal"
+                    supplemental["space_video_$orientation.mp4"] = bytes
                 }
-                // 4. Fan collection cards (card/*.png)
-                path.startsWith("card/") && name.matches(Regex(".+\\.(png|jpg|webp)")) -> {
-                    val ext = name.substringAfterLast('.')
-                    val stem = name.substringBeforeLast('.')
-                    if (stem.endsWith("粉丝")) {
-                        supplemental.putIfAbsent("fan_share_card.$ext", bytes)
-                    } else {
-                        supplemental.putIfAbsent("fan_card.$ext", bytes)
-                    }
+                path.startsWith("space_bg/") -> {
+                    val (stem, ext) = outerSpaceName.matchEntire(name)?.destructured ?: return@forEach
+                    if ("$stem.$ext" !in packageNames) supplemental["space_bg/$stem.$ext"] = bytes
                 }
-                // 5. Comment sailing banner (card_bg/*.png)
-                path.startsWith("card_bg/") && name.matches(Regex(".+\\.(png|jpg|webp)")) -> {
-                    val ext = name.substringAfterLast('.')
-                    supplemental.putIfAbsent("comment_card_bg.$ext", bytes)
+                path.startsWith("card/") && cardName.matches(name) -> {
+                    val card = if (name.substringBeforeLast('.').endsWith("粉丝")) "fan_share_card" else "fan_card"
+                    supplemental.putIfAbsent("$card.${name.substringAfterLast('.')}", bytes)
                 }
-                // 6. Emoji package (strictly prefer [装扮名_表情] items, skipping suit cover banner)
+                path.startsWith("card_bg/") && cardName.matches(name) -> {
+                    supplemental.putIfAbsent("comment_card_bg.${name.substringAfterLast('.')}", bytes)
+                }
                 path.startsWith("emoji_package/") &&
-                    !name.endsWith("_512x512.webp") &&
-                    name.matches(Regex(".+\\.(png|webp)")) -> {
+                    !name.endsWith("_512x512.webp") && emojiImageName.matches(name) -> {
                     val stem = name.substringBeforeLast('.')
                     val isActualEmoji = if (hasBracketedEmojis) {
                         stem.startsWith("[") && stem.endsWith("]")
                     } else {
                         stem != suitName && stem != "弥咔Mika"
                     }
-                    if (isActualEmoji && packageEntries.keys.none { it.substringAfterLast('/') == name }) {
+                    if (isActualEmoji && name !in packageNames) {
                         supplemental["emoji_package/$name"] = bytes
                     }
                 }

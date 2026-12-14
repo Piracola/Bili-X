@@ -804,6 +804,34 @@ class UiSkinPackageReaderTest {
     }
 
     @Test
+    fun archiveChoosesNamedPackageBeforeUrlAndFallsBackToFirstHashedAsset() {
+        val hash = "a".repeat(40)
+        val bytes = bilibiliThemeArchive(
+            "0/package_url.zip" to skinPackage("tail_icon_vip.png" to pngBytes()),
+            "z/z_package.zip" to skinPackage("tail_icon_shop.png" to pngBytes()),
+            "a/a_package.zip" to skinPackage("inner/tail_bg.jpg" to jpegBytes()),
+            "skin/tail_bg$hash.png" to pngBytes(),
+            "skin/first/head_bg$hash.png" to pngBytes(),
+            "skin/second/head_bg$hash.jpg" to jpegBytes(),
+            "space_bg/image1_landscape$hash.png" to pngBytes(),
+            "space_bg/image1_portrait.jpg" to jpegBytes(),
+        )
+        val imported = UiSkinImportPackageResolver.resolve(bytes).getOrThrow()
+        val assets = UiSkinPackageReader.preview(imported.packageBytes).getOrThrow().manifest.assets
+        assertEquals("assets/tail_bg.jpg", assets.bottomBarTrim)
+        assertEquals("assets/head_bg.png", assets.topAtmosphere)
+        assertTrue(assets.bottomBarIcons.isEmpty())
+        val background = assets.spaceBackgrounds.single()
+        assertEquals("assets/space_bg/image1_landscape.png", background.landscape)
+        assertEquals("assets/space_bg/image1_portrait.jpg", background.portrait)
+
+        val personal = UiSkinImportPackageResolver.restrictToPersonalBackground(imported.packageBytes).getOrThrow()
+        val preview = UiSkinPackageReader.preview(personal).getOrThrow()
+        assertEquals(listOf(background), preview.manifest.assets.spaceBackgrounds)
+        assertEquals(setOf(background.landscape, background.portrait), preview.assetEntries.map { it.path }.toSet())
+    }
+
+    @Test
     fun bilibiliSkinThemeArchive_missingPackageZipReturnsReadableError() {
         val bytes = bilibiliThemeArchive(
             "萧逸/萧逸.json" to convertedThemeJson().toByteArray()
