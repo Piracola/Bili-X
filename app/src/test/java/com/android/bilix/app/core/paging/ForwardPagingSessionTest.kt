@@ -76,4 +76,85 @@ class ForwardPagingSessionTest {
             collection.cancelAndJoin()
         } finally { Dispatchers.resetMain() }
     }
+
+    @Test fun pageProjectionReusesTheResultForTheSamePageInstancesInAnotherContainer() {
+        val pageOne = listOf(1)
+        val pageTwo = listOf(2)
+        var calls = 0
+        val projection = PageProjection<List<Int>, List<Int>> { pages ->
+            calls++
+            pages.flatten()
+        }
+
+        val first = projection(listOf(pageOne, pageTwo))
+        assertSame(first, projection(arrayListOf(pageOne, pageTwo)))
+        assertEquals(listOf(1, 2), first)
+        assertEquals(1, calls)
+    }
+
+    @Test fun pageProjectionRecomputesForReorderedPagesAndForEqualButNewPageObjects() {
+        val pageOne = listOf(1)
+        val pageTwo = listOf(2)
+        var calls = 0
+        val projection = PageProjection<List<Int>, List<Int>> { pages ->
+            calls++
+            pages.flatten()
+        }
+
+        val first = projection(listOf(pageOne, pageTwo))
+        val reordered = projection(listOf(pageTwo, pageOne))
+        val replaced = projection(listOf(listOf(2), pageOne))
+
+        assertEquals(listOf(1, 2), first)
+        assertEquals(listOf(2, 1), reordered)
+        assertEquals(listOf(2, 1), replaced)
+        assertEquals(3, calls)
+    }
+
+    @Test fun pageProjectionCountsRecomputationForEmptyAndAppendedPages() {
+        val pageOne = listOf(1)
+        val pageTwo = listOf(2)
+        var calls = 0
+        val projection = PageProjection<List<Int>, List<Int>> { pages ->
+            calls++
+            pages.flatten()
+        }
+
+        val empty = projection(emptyList())
+        assertSame(empty, projection(emptyList()))
+        assertEquals(1, calls)
+
+        val single = projection(listOf(pageOne))
+        assertSame(single, projection(listOf(pageOne)))
+        assertEquals(2, calls)
+
+        val appended = projection(listOf(pageOne, pageTwo))
+        assertSame(appended, projection(arrayListOf(pageOne, pageTwo)))
+        assertEquals(listOf(1, 2), appended)
+        assertEquals(3, calls)
+    }
+
+    @Test fun pageProjectionKeepsThePreviousPairWhenTheTransformFails() {
+        val page = listOf(1)
+        var calls = 0
+        var shouldFail = false
+        val projection = PageProjection<List<Int>, List<Int>> { pages ->
+            calls++
+            if (shouldFail) error("暂时失败")
+            pages.flatten()
+        }
+
+        val first = projection(listOf(page))
+        shouldFail = true
+        try {
+            projection(listOf(listOf(2)))
+            fail("转换失败时应当抛出")
+        } catch (expected: IllegalStateException) {
+        }
+        shouldFail = false
+
+        assertSame(first, projection(listOf(page)))
+        assertEquals(listOf(1), first)
+        assertEquals(2, calls)
+    }
 }

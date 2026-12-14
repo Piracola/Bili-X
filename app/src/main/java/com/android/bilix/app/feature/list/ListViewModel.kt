@@ -13,6 +13,7 @@ import androidx.paging.PagingConfig
 import com.android.bilix.app.core.paging.ForwardPage
 import com.android.bilix.app.core.paging.ForwardPagingSource
 import com.android.bilix.app.core.paging.ForwardPagingSession
+import com.android.bilix.app.core.paging.hasSamePagesAs
 import kotlinx.coroutines.Job
 import androidx.lifecycle.viewModelScope
 import com.android.bilix.app.core.coroutines.AppScope
@@ -524,9 +525,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
                             _deleteSession.value = null
                         }
                         // 同一批页面只更新加载状态；新页即使内容相同也重新应用。
-                        if (previousPages == null || previousPages.size != pages.size ||
-                            pages.indices.any { previousPages[it] !== pages[it] }
-                        ) {
+                        if (!pages.hasSamePagesAs(previousPages)) {
                             appliedPages = pages
                             presentedHistory = pages.flatMap { it.items }
                                 .distinctBy { com.android.bilix.app.feature.list.resolveHistoryRenderKey(it) }

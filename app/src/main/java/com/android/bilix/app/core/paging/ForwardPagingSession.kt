@@ -69,3 +69,20 @@ internal class ForwardPagingSession<Key : Any, Item : Any>(
 
     fun retry() = presenter.retry()
 }
+
+internal fun <P : Any> List<P>.hasSamePagesAs(previous: List<P>?): Boolean =
+    previous != null && size == previous.size && indices.all { this[it] === previous[it] }
+
+/** 每个会话独享，只复用不可变分页快照的纯计算结果。 */
+internal class PageProjection<P : Any, R : Any>(private val transform: (List<P>) -> R) {
+    private var cached: Pair<List<P>, R>? = null
+
+    operator fun invoke(pages: List<P>): R {
+        cached?.let { (old, result) ->
+            if (pages.hasSamePagesAs(old)) return result
+        }
+        val result = transform(pages)
+        cached = pages to result
+        return result
+    }
+}

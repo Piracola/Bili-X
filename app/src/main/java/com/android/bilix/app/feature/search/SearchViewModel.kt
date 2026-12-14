@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.android.bilix.app.core.database.AppDatabase
 import com.android.bilix.app.core.database.entity.SearchHistory
+import com.android.bilix.app.core.paging.PageProjection
 import com.android.bilix.app.data.model.response.SearchArticleItem
 import com.android.bilix.app.data.model.response.SearchLiveUserItem
 import com.android.bilix.app.data.model.response.SearchPhotoItem
@@ -583,6 +584,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         com.android.bilix.app.core.util.AnalyticsHelper.logSearch(normalizedKeyword)
 
         val filters = _uiState.value
+        val mergedPages = PageProjection(::mergeSearchChunks)
         val session = SearchPagingSession(
             loadPage = { page -> loadSearchChunk(filters, page) },
             onChanged = { pages, loads ->
@@ -592,7 +594,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
                     val last = pages.lastOrNull()
                     val refresh = loads?.refresh
                     val append = loads?.append
-                    val merged = mergeSearchChunks(pages).copy(
+                    val merged = mergedPages(pages).copy(
                         query = normalizedKeyword,
                         isSearching = refresh is androidx.paging.LoadState.Loading,
                         isLoadingMore = append is androidx.paging.LoadState.Loading,
