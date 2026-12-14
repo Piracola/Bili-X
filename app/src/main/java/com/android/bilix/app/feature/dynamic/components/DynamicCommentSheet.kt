@@ -535,46 +535,25 @@ fun DynamicCommentSheet(
                                 }
 
                                 else -> {
-                                    items(
-                                        items = comments,
-                                        key = { it.rpid },
-                                        contentType = { DYNAMIC_COMMENT_ITEM_CONTENT_TYPE },
-                                    ) { reply ->
-                                        val actionCapabilities = resolveDynamicCommentActionCapabilities(
-                                            reply, dynamicAuthorMid, currentUserMid,
-                                        )
-                                        val resolvedBindings = menuCallbacks?.let { callbacks ->
-                                            resolveReplyMenuBindings(
-                                                item = reply,
-                                                currentMid = currentUserMid ?: 0L,
-                                                upMid = dynamicAuthorMid,
-                                                pinnedReplyIds = pinnedReplyIds,
-                                                callbacks = callbacks,
-                                            )
-                                        }
-                                        ReplyItemView(
-                                            modifier = dynamicCommentItemModifier(),
-                                            item = reply,
-                                            animateSupplementedSubReplies = true,
-                                            upMid = dynamicAuthorMid,
-                                            isPinned = resolvedBindings?.isPinned ?: (reply.rpid in pinnedReplyIds),
-                                            onClick = { onViewReplies(reply, 0L) },
-                                            onSubClick = onViewReplies,
-                                            onReplyClick = { onReply(reply) },
-                                            onLikeClick = { onLike(reply) },
-                                            isLiked = isDynamicCommentLiked(reply),
-                                            onHateClick = { onHate(reply) },
-                                            isHated = reply.action == 2,
-                                            onDeleteClick = if (actionCapabilities.canDelete) ({ onDelete(reply) }) else null,
-                                            onCheckFraudClick = resolvedBindings?.onCheckFraudClick,
-                                            onReportClick = resolvedBindings?.onReportClick ?: { reason -> onReport(reply, reason) },
-                                            canToggleTop = resolvedBindings?.canToggleTop ?: actionCapabilities.canToggleTop,
-                                            onToggleTopClick = resolvedBindings?.onToggleTopClick ?: { onToggleTop(reply) },
-                                            onUrlClick = onUrlClick,
-                                            onAvatarClick = { mid -> mid.toLongOrNull()?.let(onUserClick) },
-                                            onImagePreview = commentPreview::show,
-                                        )
-                                    }
+                                    dynamicInlineCommentItems(
+                                        isLoading = isLoading,
+                                        isLoadingMore = false,
+                                        comments = comments,
+                                        dynamicAuthorMid = dynamicAuthorMid,
+                                        currentUserMid = currentUserMid,
+                                        pinnedReplyIds = pinnedReplyIds,
+                                        menuCallbacks = menuCallbacks,
+                                        onViewReplies = onViewReplies,
+                                        onReply = onReply,
+                                        onLike = onLike,
+                                        onHate = onHate,
+                                        onDelete = onDelete,
+                                        onToggleTop = onToggleTop,
+                                        onReport = onReport,
+                                        onUserClick = onUserClick,
+                                        onUrlClick = onUrlClick,
+                                        onImagePreview = commentPreview::show,
+                                    )
                                     if (isLoadingMore) {
                                         item(key = "dynamic_comment_loading_more") {
                                             Box(
