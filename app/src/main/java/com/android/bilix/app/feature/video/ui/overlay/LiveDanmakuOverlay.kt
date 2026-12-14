@@ -42,7 +42,8 @@ import com.android.bilix.app.feature.video.danmaku.resolveDanmakuPinnedDurationM
 import com.android.bilix.app.feature.video.danmaku.resolveDanmakuScrollDurationMillis
 import com.android.bilix.app.feature.video.danmaku.resolveDanmakuTypeface
 import com.android.bilix.app.feature.video.danmaku.resolveDanmakuVisibleLineCount
-import com.android.bilix.app.feature.video.danmaku.shouldBlockDanmakuByRules
+import com.android.bilix.app.feature.video.danmaku.compileDanmakuBlockRules
+import com.android.bilix.app.feature.video.danmaku.shouldBlockDanmakuByMatchers
 import com.android.bilix.app.feature.video.danmaku.shouldDisplayStandardDanmaku
 import java.util.ArrayDeque
 import kotlinx.coroutines.delay
@@ -91,6 +92,22 @@ fun LiveDanmakuOverlay(
     val latestCaptureReady by rememberUpdatedState(onCaptureReady)
     val latestUserClick by rememberUpdatedState(onUserClick)
     val latestReport by rememberUpdatedState(onReport)
+    // 规则列表变化时才重新编译匹配器，每条弹幕复用同一份编译结果。
+    val blockRuleMatchers = remember(danmakuSettings.blockRules) {
+        compileDanmakuBlockRules(danmakuSettings.blockRules)
+    }
+    val latestBlockRuleMatchers by rememberUpdatedState(blockRuleMatchers)
+    val latestTypeFilter by rememberUpdatedState(
+        remember(danmakuSettings) {
+            DanmakuTypeFilterSettings(
+                allowScroll = danmakuSettings.allowScroll,
+                allowTop = danmakuSettings.allowTop,
+                allowBottom = danmakuSettings.allowBottom,
+                allowColorful = danmakuSettings.allowColorful,
+                allowSpecial = danmakuSettings.allowSpecial,
+            )
+        }
+    )
     var inViewport by remember { mutableStateOf(false) }
     val renderingActive = active && inViewport
     val effectiveInteractionEnabled = interactionEnabled && danmakuSettings.tapInteractionEnabled
@@ -375,22 +392,15 @@ fun LiveDanmakuOverlay(
     LaunchedEffect(danmakuFlow) {
         danmakuFlow.collect { item ->
             if (!latestRenderingActive) return@collect
-            val settings = latestDanmakuSettings
-            val typeFilter = DanmakuTypeFilterSettings(
-                allowScroll = settings.allowScroll,
-                allowTop = settings.allowTop,
-                allowBottom = settings.allowBottom,
-                allowColorful = settings.allowColorful,
-                allowSpecial = settings.allowSpecial
-            )
-            if (item.isSuperChat && !settings.allowSpecial) {
+            val typeFilter = latestTypeFilter
+            if (item.isSuperChat && !typeFilter.allowSpecial) {
                 return@collect
             }
             if (!item.isSuperChat && !shouldDisplayStandardDanmaku(item.mode, item.color, typeFilter)) {
                 return@collect
             }
             val userHash = item.uid.takeIf { it > 0L }?.toString().orEmpty()
-            if (shouldBlockDanmakuByRules(item.text, settings.blockRules, userHash)) {
+            if (shouldBlockDanmakuByMatchers(item.text, latestBlockRuleMatchers, userHash)) {
                 return@collect
             }
             val currentEngine = engine
