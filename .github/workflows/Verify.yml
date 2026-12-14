@@ -92,7 +92,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           ./gradlew :danmaku-engine:testDebugUnitTest --tests '*DrawOrderPolicyTest' \
-            :core-data:testDebugUnitTest --tests '*CommentRepositoryImagePayloadTest' \
+            :core-data:testDebugUnitTest --tests '*CommentRepositoryImagePayloadTest' --tests '*DanmakuByteCacheTest' \
             --max-workers=4 --continue --stacktrace
 
       - name: Upload rendering and data test reports
