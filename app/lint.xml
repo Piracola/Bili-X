@@ -43,7 +43,6 @@
         <ignore path="src/main/java/com/android/bilix/app/feature/bangumi/BangumiScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/category/CategoryScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/download/BatchDownloadDialog.kt" />
-        <ignore path="src/main/java/com/android/bilix/app/feature/download/DirectorySelectionDialog.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/download/DownloadListScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/download/DownloadQualityDialog.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/message/ChatScreen.kt" />
