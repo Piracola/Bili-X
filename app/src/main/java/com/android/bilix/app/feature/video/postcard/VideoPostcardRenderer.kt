@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.video.postcard
 
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -14,17 +13,15 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import androidx.core.content.FileProvider
 import com.android.bilix.app.core.util.Logger
+import com.android.bilix.app.feature.share.CardImageSpec
+import com.android.bilix.app.feature.share.saveCardImageToGallery
+import com.android.bilix.app.feature.share.writeCardShareFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -36,6 +33,15 @@ private const val POSTCARD_WIDTH_PX = 1200
 private const val POSTCARD_RELATIVE_PATH = "Pictures/BiliX/Postcards"
 private val POSTCARD_DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
 private val POSTCARD_FILE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+private val POSTCARD_IMAGE_SPEC = CardImageSpec(
+    logTag = POSTCARD_TAG,
+    galleryFileNamePrefix = "Postcard_",
+    galleryFileTimeFormat = POSTCARD_FILE_TIME_FORMAT,
+    galleryRelativePath = POSTCARD_RELATIVE_PATH,
+    galleryFailureMessage = "Failed to save postcard to gallery",
+    shareFilePrefix = "postcard_",
+    shareFailureMessage = "Failed to write share postcard file",
+)
 
 internal suspend fun renderVideoPostcardBitmap(
     context: Context,
@@ -68,59 +74,19 @@ internal suspend fun saveVideoPostcardToGallery(
         .trim()
         .ifEmpty { "Bili X" }
         .take(40)
-    val timePart = POSTCARD_FILE_TIME_FORMAT.format(
-        Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault())
+    saveCardImageToGallery(
+        context = context,
+        bitmap = bitmap,
+        spec = POSTCARD_IMAGE_SPEC.copy(galleryFileNamePrefix = "Postcard_${safeTitle}_"),
+        timestampMs = timestampMs,
     )
-    val fileName = "Postcard_${safeTitle}_$timePart.png"
-    val resolver = context.contentResolver
-    val values = ContentValues().apply {
-        put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-            put(MediaStore.Images.Media.RELATIVE_PATH, POSTCARD_RELATIVE_PATH)
-        }
-    }
-    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext null
-    try {
-        val wrote = resolver.openOutputStream(uri)?.use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        } ?: false
-        if (!wrote) {
-            resolver.delete(uri, null, null)
-            return@withContext null
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-        }
-        uri
-    } catch (error: Exception) {
-        Logger.e(POSTCARD_TAG, "Failed to save postcard to gallery", error)
-        runCatching { resolver.delete(uri, null, null) }
-        null
-    }
 }
 
 internal suspend fun writeVideoPostcardShareFile(
     context: Context,
     bitmap: Bitmap,
 ): Uri? = withContext(Dispatchers.IO) {
-    runCatching {
-        val dir = File(context.cacheDir, "shared_images").apply { mkdirs() }
-        dir.listFiles { f -> f.name.startsWith("postcard_") }
-            ?.sortedByDescending { it.lastModified() }
-            ?.drop(4)
-            ?.forEach { it.delete() }
-        val file = File.createTempFile("postcard_", ".png", dir)
-        FileOutputStream(file).use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        }
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }.onFailure {
-        Logger.e(POSTCARD_TAG, "Failed to write share postcard file", it)
-    }.getOrNull()
+    writeCardShareFile(context, bitmap, POSTCARD_IMAGE_SPEC)
 }
 
 private fun decodeSampledFrame(context: Context, uri: Uri, maxSidePx: Int): Bitmap? {
