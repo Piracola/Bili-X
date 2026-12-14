@@ -74,9 +74,9 @@ object DanmakuParser {
         
         // 统计信息
         if (totalParsed > 0) {
-            val times = standardList.map { it.showAtTime }
-            val minTime = times.minOrNull() ?: 0
-            val maxTime = times.maxOrNull() ?: 0
+            // 已按 showAtTime 升序排序，首尾即最小/最大
+            val minTime = standardList.firstOrNull()?.showAtTime ?: 0
+            val maxTime = standardList.lastOrNull()?.showAtTime ?: 0
             Log.w(TAG, " Parsed result: Standard=${standardList.size}, Advanced=${advancedList.size}, BAS=${basList.size} | Time: ${minTime}ms ~ ${maxTime}ms")
         } else {
             Log.w(TAG, " No danmakus parsed from Protobuf!")
