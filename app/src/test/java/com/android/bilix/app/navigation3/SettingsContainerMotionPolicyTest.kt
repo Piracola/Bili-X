@@ -255,12 +255,25 @@ class SettingsContainerMotionPolicyTest {
 
     @Test
     fun pushAndReturnUseDistinctContentFadeStages() {
-        assertEquals(0f, resolveSettingsContainerFrame(source, page, -0.8f, false).contentAlpha, 0.0001f)
-        assertEquals(0.5f, resolveSettingsContainerFrame(source, page, -0.7f, false).contentAlpha, 0.0001f)
-        assertEquals(1f, resolveSettingsContainerFrame(source, page, -0.6f, false).contentAlpha, 0.0001f)
-        assertEquals(0f, resolveSettingsContainerFrame(source, page, -0.4f, true).contentAlpha, 0.0001f)
-        assertEquals(0.5f, resolveSettingsContainerFrame(source, page, -0.3f, true).contentAlpha, 0.0001f)
-        assertEquals(1f, resolveSettingsContainerFrame(source, page, -0.2f, true).contentAlpha, 0.0001f)
+        fun alpha(open: Float, returning: Boolean) =
+            resolveSettingsContainerFrame(source, page, open - 1f, returning).contentAlpha
+
+        fun assertSmoothStage(start: Float, end: Float, returning: Boolean) {
+            val samples = (0..20).map { alpha(start + (end - start) * it / 20f, returning) }
+            assertEquals(0f, samples.first(), 0.0001f)
+            assertEquals(0.15625f, samples[5], 0.0001f)
+            assertEquals(0.5f, samples[10], 0.0001f)
+            assertEquals(0.84375f, samples[15], 0.0001f)
+            assertEquals(1f, samples.last(), 0.0001f)
+            assertTrue(samples.zipWithNext().all { (previous, next) -> next >= previous })
+        }
+
+        assertSmoothStage(0.22f, 0.50f, returning = false)
+        assertSmoothStage(0.45f, 0.75f, returning = true)
+        for (step in 0..100) {
+            val open = step / 100f
+            assertTrue(alpha(open, false) >= alpha(open, true))
+        }
     }
 
     @Test
