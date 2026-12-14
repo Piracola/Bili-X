@@ -283,6 +283,8 @@ android {
         }
         // 🔥 允许 Android 类在单元测试中返回默认值而非抛出异常
         unitTests.isReturnDefaultValues = true
+        // PlayerView 在构造时需要 Media3 的合并布局资源。
+        unitTests.isIncludeAndroidResources = true
     }
 
     lint {
