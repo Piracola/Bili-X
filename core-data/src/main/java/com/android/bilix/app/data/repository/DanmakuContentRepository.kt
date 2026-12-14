@@ -283,17 +283,15 @@ object DanmakuContentRepository {
         metadataSegmentCount: Int? = null
     ): List<ByteArray> = withContext(Dispatchers.IO) {
         val segmentCount = resolveSegmentCount(durationMs, metadataSegmentCount)
+        val semaphore = Semaphore(MAX_SEGMENT_PARALLELISM)
 
-        data class SegmentResult(val index: Int, val bytes: ByteArray)
-
-        // 并发获取分段，限制并发度避免过载
-        val segmentResults = coroutineScope {
-            val semaphore = Semaphore(MAX_SEGMENT_PARALLELISM)
+        // awaitAll 按传入顺序返回，传入顺序即段号升序，因此无需再排序。
+        val segments: List<ByteArray?> = coroutineScope {
             (1..segmentCount).map { index ->
                 async {
                     semaphore.withPermit {
                         try {
-                            getDanmakuSegment(cid, index)?.let { SegmentResult(index, it) }
+                            getDanmakuSegment(cid, index)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -305,9 +303,6 @@ object DanmakuContentRepository {
             }.awaitAll()
         }
 
-        segmentResults
-            .filterNotNull()
-            .sortedBy { it.index }
-            .map { it.bytes }
+        segments.filterNotNull()
     }
 }
