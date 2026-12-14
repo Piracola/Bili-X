@@ -127,11 +127,14 @@ class InboxViewModel : ViewModel() {
         return mergeReadAck(entry, _uiState.value.entries[key]?.item?.ack_seqno ?: 0L)
     }
 
-    private fun rememberSessionUsers(items: List<SessionItem>): ImmutableMap<Long, UserBasicInfo> =
-        items.mapNotNull { item ->
-            val user = InboxUserInfoResolver.sessionUserInfo(item) ?: return@mapNotNull null
-            MessageUserInfoLoader.remember(user)?.let { item.talker_id to it }
-        }.toMap().toImmutableMap()
+    private fun rememberSessionUsers(items: List<SessionItem>): ImmutableMap<Long, UserBasicInfo> {
+        val users = persistentMapOf<Long, UserBasicInfo>().builder()
+        for (item in items) {
+            val user = InboxUserInfoResolver.sessionUserInfo(item) ?: continue
+            users[item.talker_id] = MessageUserInfoLoader.remember(user) ?: continue
+        }
+        return users.build()
+    }
 
     fun openFolder(session: SessionItem): Boolean {
         val folder = entry(session)?.folderPage ?: return false
@@ -224,8 +227,9 @@ class InboxViewModel : ViewModel() {
                 }
                 _uiState.update { state ->
                     val entries = (state.entries + incoming).toImmutableMap()
-                    val orderedKeys = (state.sessions.map(InboxSessionPaginationPolicy::resolveSessionKey) + incoming.keys).distinct()
-                    val items = orderedKeys.mapNotNull { entries[it]?.item }.toImmutableList()
+                    val keys = state.sessions.mapTo(LinkedHashSet(), InboxSessionPaginationPolicy::resolveSessionKey)
+                    keys.addAll(incoming.keys)
+                    val items = keys.mapNotNull { entries[it]?.item }.toImmutableList()
                     state.copy(
                         isLoadingMore = false, sessions = items, entries = entries,
                         userInfoMap = rememberSessionUsers(items),

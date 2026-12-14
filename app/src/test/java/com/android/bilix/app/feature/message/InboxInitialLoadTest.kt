@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InboxInitialLoadTest {
@@ -93,8 +94,65 @@ class InboxInitialLoadTest {
         assertFalse(model.uiState.value.isRefreshing)
     }
 
-    private fun page(mid: Long) = ImSessionPage(
-        sessions = listOf(ImSession(key = mid.toString(), id = byteArrayOf(1), item = SessionItem(talker_id = mid))),
-        pagination = byteArrayOf(), hasMore = false, menu = emptyList(), outside = emptyList(),
+    @Test
+    fun `load more keeps a repeated session at its original position with the newer value`() = runTest(dispatcher) {
+        coEvery { MessageRepository.getMessageCenterUnread() } returns Result.success(MessageCenterUnread(0, 0, 0, 0, 0))
+        coEvery { MessageImRepository.sessions(any(), any()) } returns Result.success(
+            pageOf(listOf(session(10, unread = 1), session(20, unread = 2)), pagination = byteArrayOf(7), hasMore = true)
+        )
+        val model = InboxViewModel().also { store.put("inbox", it) }
+        runCurrent()
+        assertEquals(listOf(10L, 20L), model.uiState.value.sessions.map { it.talker_id })
+
+        // 10 重复出现且排在末位，30 是新会话。
+        coEvery { MessageImRepository.sessions(any(), any()) } returns Result.success(
+            pageOf(listOf(session(30, unread = 3), session(10, unread = 9)), pagination = byteArrayOf(8), hasMore = true)
+        )
+        model.loadMoreSessions()
+        runCurrent()
+
+        assertEquals(listOf(10L, 20L, 30L), model.uiState.value.sessions.map { it.talker_id })
+        assertEquals(9, model.uiState.value.sessions.first().unread_count)
+        assertEquals(9, model.uiState.value.entries["10_1"]?.item?.unread_count)
+        assertEquals(2, model.uiState.value.entries["20_1"]?.item?.unread_count)
+        assertFalse(model.uiState.value.isLoadingMore)
+    }
+
+    @Test
+    fun `load more has more depends on the opaque cursor advancing`() = runTest(dispatcher) {
+        coEvery { MessageRepository.getMessageCenterUnread() } returns Result.success(MessageCenterUnread(0, 0, 0, 0, 0))
+        coEvery { MessageImRepository.sessions(any(), any()) } returns Result.success(
+            pageOf(listOf(session(10)), pagination = byteArrayOf(7), hasMore = true)
+        )
+        val model = InboxViewModel().also { store.put("inbox", it) }
+        runCurrent()
+        assertTrue(model.uiState.value.hasMore)
+
+        val cursors = mutableListOf<ByteArray>()
+        coEvery { MessageImRepository.sessions(any(), capture(cursors)) } returns Result.success(
+            pageOf(listOf(session(20)), pagination = byteArrayOf(8), hasMore = true)
+        )
+        model.loadMoreSessions()
+        runCurrent()
+        assertTrue(cursors.single().contentEquals(byteArrayOf(7)))
+        assertTrue(model.uiState.value.hasMore)
+
+        coEvery { MessageImRepository.sessions(any(), capture(cursors)) } returns Result.success(
+            pageOf(listOf(session(30)), pagination = byteArrayOf(8), hasMore = true)
+        )
+        model.loadMoreSessions()
+        runCurrent()
+        assertTrue(cursors.last().contentEquals(byteArrayOf(8)))
+        assertFalse(model.uiState.value.hasMore)
+    }
+
+    private fun page(mid: Long) = pageOf(listOf(session(mid)), byteArrayOf(), hasMore = false)
+
+    private fun session(mid: Long, unread: Int = 0) = ImSession(
+        key = mid.toString(), id = byteArrayOf(1), item = SessionItem(talker_id = mid, unread_count = unread),
+    )
+
+    private fun pageOf(sessions: List<ImSession>, pagination: ByteArray, hasMore: Boolean) = ImSessionPage(
+        sessions = sessions, pagination = pagination, hasMore = hasMore, menu = emptyList(), outside = emptyList(),
     )
 }
