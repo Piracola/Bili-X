@@ -650,37 +650,56 @@ private fun ListenVideoPage(
                 modifier = modifier
             )
 
-            ListenVideoSection.ALBUMS -> ListenVideoAlbumPage(
-                albums = filteredAlbums,
+            ListenVideoSection.ALBUMS -> ListenVideoIndexedEntityPage(
+                entities = filteredAlbums,
                 filterQuery = filterQuery,
+                filteredEmptyTitle = "没有找到与“${filterQuery.trim()}”匹配的专辑",
+                emptyTitle = "收藏夹中还没有视频合集",
                 onClearFilter = onClearFilter,
                 layout = layout,
-                isIndexing = state.isIndexing,
-                indexedCount = state.indexedFolderCount,
-                totalCount = state.totalFolderCount,
-                failedFolderCount = state.failedFolderIds.size,
-                indexErrorMessage = state.error,
+                state = state,
                 onRetryIndex = onRetryIndex,
-                onSelected = onAlbumSelected,
-                onQuickPlay = onAlbumQuickPlay,
-                modifier = modifier
-            )
+                key = ListenVideoAlbum::seasonId,
+                contentType = "album_card",
+                modifier = modifier,
+            ) { album, alignTitleLines ->
+                MusicEntityCard(
+                    title = album.title,
+                    subtitle = album.artistName.ifBlank { "${album.trackCount} 首 · 专辑" },
+                    coverUrl = album.coverUrl,
+                    fallbackIcon = Icons.Filled.Album,
+                    onClick = { onAlbumSelected(album) },
+                    onQuickPlay = { onAlbumQuickPlay(album) },
+                    alignTitleLines = alignTitleLines,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-            ListenVideoSection.ARTISTS -> ListenVideoArtistPage(
-                artists = filteredArtists,
+            ListenVideoSection.ARTISTS -> ListenVideoIndexedEntityPage(
+                entities = filteredArtists,
                 filterQuery = filterQuery,
+                filteredEmptyTitle = "没有找到与“${filterQuery.trim()}”匹配的 UP 主或曲目",
+                emptyTitle = "收藏夹中还没有可识别的 UP 主",
                 onClearFilter = onClearFilter,
                 layout = layout,
-                isIndexing = state.isIndexing,
-                indexedCount = state.indexedFolderCount,
-                totalCount = state.totalFolderCount,
-                failedFolderCount = state.failedFolderIds.size,
-                indexErrorMessage = state.error,
+                state = state,
                 onRetryIndex = onRetryIndex,
-                onSelected = onArtistSelected,
-                onQuickPlay = onArtistQuickPlay,
-                modifier = modifier
-            )
+                key = ListenVideoArtist::mid,
+                contentType = "artist_card",
+                modifier = modifier,
+            ) { artist, alignTitleLines ->
+                MusicEntityCard(
+                    title = artist.name,
+                    subtitle = "${artist.tracks.size} 首 · 歌手",
+                    coverUrl = artist.avatarUrl,
+                    fallbackIcon = Icons.Filled.Person,
+                    circularCover = true,
+                    onClick = { onArtistSelected(artist) },
+                    onQuickPlay = { onArtistQuickPlay(artist) },
+                    alignTitleLines = alignTitleLines,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
@@ -751,32 +770,32 @@ private fun ListenVideoPlaylistPage(
 }
 
 @Composable
-private fun ListenVideoAlbumPage(
-    albums: List<ListenVideoAlbum>,
+private fun <T : Any> ListenVideoIndexedEntityPage(
+    entities: List<T>,
     filterQuery: String,
+    filteredEmptyTitle: String,
+    emptyTitle: String,
     onClearFilter: () -> Unit,
     layout: ListenVideoLayout,
-    isIndexing: Boolean,
-    indexedCount: Int,
-    totalCount: Int,
-    failedFolderCount: Int,
-    indexErrorMessage: String?,
+    state: ListenVideoUiState,
     onRetryIndex: () -> Unit,
-    onSelected: (ListenVideoAlbum) -> Unit,
-    onQuickPlay: (ListenVideoAlbum) -> Unit,
-    modifier: Modifier = Modifier
+    key: (T) -> Any,
+    contentType: String,
+    modifier: Modifier = Modifier,
+    card: @Composable (entity: T, alignTitleLines: Boolean) -> Unit
 ) {
-    if (albums.isEmpty() && !isIndexing) {
+    val failedFolderCount = state.failedFolderIds.size
+    if (entities.isEmpty() && !state.isIndexing) {
         if (filterQuery.isNotBlank()) {
             ListenVideoMessage(
-                title = "没有找到与“${filterQuery.trim()}”匹配的专辑",
+                title = filteredEmptyTitle,
                 actionLabel = "清空筛选",
                 onAction = onClearFilter,
                 modifier = modifier
             )
         } else {
             ListenVideoMessage(
-                title = if (failedFolderCount > 0) (indexErrorMessage ?: "部分收藏夹索引失败") else "收藏夹中还没有视频合集",
+                title = if (failedFolderCount > 0) (state.error ?: "部分收藏夹索引失败") else emptyTitle,
                 actionLabel = if (failedFolderCount > 0) "重试" else null,
                 onAction = onRetryIndex,
                 modifier = modifier
@@ -785,10 +804,10 @@ private fun ListenVideoAlbumPage(
         return
     }
     Column(modifier = modifier) {
-        ListenVideoIndexProgress(isIndexing, indexedCount, totalCount)
-        if (!isIndexing && failedFolderCount > 0) {
+        ListenVideoIndexProgress(state.isIndexing, state.indexedFolderCount, state.totalFolderCount)
+        if (!state.isIndexing && failedFolderCount > 0) {
             ListenVideoIndexFailureBanner(
-                message = indexErrorMessage ?: "$failedFolderCount 个收藏夹暂时无法索引",
+                message = state.error ?: "$failedFolderCount 个收藏夹暂时无法索引",
                 onRetry = onRetryIndex
             )
         }
@@ -800,17 +819,8 @@ private fun ListenVideoAlbumPage(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                items(albums, key = ListenVideoAlbum::seasonId, contentType = { "album_card" }) { album ->
-                    MusicEntityCard(
-                        title = album.title,
-                        subtitle = album.artistName.ifBlank { "${album.trackCount} 首 · 专辑" },
-                        coverUrl = album.coverUrl,
-                        fallbackIcon = Icons.Filled.Album,
-                        onClick = { onSelected(album) },
-                        onQuickPlay = { onQuickPlay(album) },
-                        alignTitleLines = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                items(entities, key = key, contentType = { contentType }) { entity ->
+                    card(entity, true)
                 }
             }
         } else {
@@ -819,103 +829,8 @@ private fun ListenVideoAlbumPage(
                 contentPadding = libraryContentPadding(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(albums, key = ListenVideoAlbum::seasonId, contentType = { "album_card" }) { album ->
-                    MusicEntityCard(
-                        title = album.title,
-                        subtitle = album.artistName.ifBlank { "${album.trackCount} 首 · 专辑" },
-                        coverUrl = album.coverUrl,
-                        fallbackIcon = Icons.Filled.Album,
-                        onClick = { onSelected(album) },
-                        onQuickPlay = { onQuickPlay(album) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ListenVideoArtistPage(
-    artists: List<ListenVideoArtist>,
-    filterQuery: String,
-    onClearFilter: () -> Unit,
-    layout: ListenVideoLayout,
-    isIndexing: Boolean,
-    indexedCount: Int,
-    totalCount: Int,
-    failedFolderCount: Int,
-    indexErrorMessage: String?,
-    onRetryIndex: () -> Unit,
-    onSelected: (ListenVideoArtist) -> Unit,
-    onQuickPlay: (ListenVideoArtist) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    if (artists.isEmpty() && !isIndexing) {
-        if (filterQuery.isNotBlank()) {
-            ListenVideoMessage(
-                title = "没有找到与“${filterQuery.trim()}”匹配的 UP 主或曲目",
-                actionLabel = "清空筛选",
-                onAction = onClearFilter,
-                modifier = modifier
-            )
-        } else {
-            ListenVideoMessage(
-                title = if (failedFolderCount > 0) (indexErrorMessage ?: "部分收藏夹索引失败") else "收藏夹中还没有可识别的 UP 主",
-                actionLabel = if (failedFolderCount > 0) "重试" else null,
-                onAction = onRetryIndex,
-                modifier = modifier
-            )
-        }
-        return
-    }
-    Column(modifier = modifier) {
-        ListenVideoIndexProgress(isIndexing, indexedCount, totalCount)
-        if (!isIndexing && failedFolderCount > 0) {
-            ListenVideoIndexFailureBanner(
-                message = indexErrorMessage ?: "$failedFolderCount 个收藏夹暂时无法索引",
-                onRetry = onRetryIndex
-            )
-        }
-        if (layout == ListenVideoLayout.WIDE_GRID) {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(220.dp),
-                modifier = Modifier.weight(1f),
-                contentPadding = libraryContentPadding(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                items(artists, key = ListenVideoArtist::mid, contentType = { "artist_card" }) { artist ->
-                    MusicEntityCard(
-                        title = artist.name,
-                        subtitle = "${artist.tracks.size} 首 · 歌手",
-                        coverUrl = artist.avatarUrl,
-                        fallbackIcon = Icons.Filled.Person,
-                        circularCover = true,
-                        onClick = { onSelected(artist) },
-                        onQuickPlay = { onQuickPlay(artist) },
-                        alignTitleLines = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = libraryContentPadding(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(artists, key = ListenVideoArtist::mid, contentType = { "artist_card" }) { artist ->
-                    MusicEntityCard(
-                        title = artist.name,
-                        subtitle = "${artist.tracks.size} 首 · 歌手",
-                        coverUrl = artist.avatarUrl,
-                        fallbackIcon = Icons.Filled.Person,
-                        circularCover = true,
-                        onClick = { onSelected(artist) },
-                        onQuickPlay = { onQuickPlay(artist) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                items(entities, key = key, contentType = { contentType }) { entity ->
+                    card(entity, false)
                 }
             }
         }
