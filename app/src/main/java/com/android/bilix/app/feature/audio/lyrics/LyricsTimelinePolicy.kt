@@ -68,6 +68,7 @@ internal fun resolveActiveLyricIndex(
         }
     }
     for (index in candidate downTo 0) {
+        if (index < candidate && !document.hasUnfinishedLineThrough(index, adjustedPosition)) break
         val line = document.lines[index]
         if (adjustedPosition >= line.startTimeMs && adjustedPosition < line.endTimeMs) {
             return index

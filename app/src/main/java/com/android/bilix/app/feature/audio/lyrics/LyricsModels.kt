@@ -44,6 +44,17 @@ internal data class LyricDocument(
     val manuallySelected: Boolean = false,
     val fetchedAtMs: Long = 0L
 ) {
+    private val prefixMaxEndTimeMs: LongArray by lazy {
+        var running = Long.MIN_VALUE
+        LongArray(lines.size) { index ->
+            running = maxOf(running, lines[index].endTimeMs)
+            running
+        }
+    }
+
+    fun hasUnfinishedLineThrough(index: Int, positionMs: Long): Boolean =
+        prefixMaxEndTimeMs[index] > positionMs
+
     fun withOffset(offsetMs: Long): LyricDocument {
         return copy(offsetMs = offsetMs.coerceIn(-LYRIC_OFFSET_LIMIT_MS, LYRIC_OFFSET_LIMIT_MS))
     }
