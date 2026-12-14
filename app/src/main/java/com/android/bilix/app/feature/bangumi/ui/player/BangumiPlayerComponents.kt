@@ -2,17 +2,12 @@ package com.android.bilix.app.feature.bangumi.ui.player
 
 import com.android.bilix.app.core.plugin.BuiltinPluginIds
 
-import com.android.bilix.app.core.ui.AppSurfaceTokens
-
 import com.android.bilix.app.core.ui.MediaContrastPalette
 
 import com.android.bilix.app.core.ui.AppContentColors
 
 import com.android.bilix.app.feature.video.ui.overlay.NextWatchOverlay
 import com.android.bilix.app.feature.video.usecase.togglePlayerPlaybackFromUserAction
-import com.android.bilix.app.core.ui.components.AppIcon
-import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 
 import android.app.Activity
 import android.os.SystemClock
@@ -24,11 +19,9 @@ import android.media.AudioManager
 import android.view.Surface
 import android.view.View
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -36,23 +29,19 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 // 🌈 Material Icons Extended - 亮度图标
-import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.filled.BrightnessLow
 import com.android.bilix.app.core.ui.icons.filled.BrightnessMedium
 import com.android.bilix.app.core.ui.icons.filled.BrightnessHigh
-import com.android.bilix.app.core.ui.icons.outlined.Check
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -81,7 +70,6 @@ import com.android.bilix.app.feature.video.danmaku.rememberPlayerDanmakuTargetFr
 import com.android.bilix.app.feature.video.danmaku.shouldUseIndependentDanmakuSurface
 import com.android.bilix.app.danmaku.engine.DanmakuRenderView
 import com.android.bilix.app.core.ui.rememberAppPlayerChromeProfile
-import com.android.bilix.app.core.ui.components.AppSurface
 import com.android.bilix.app.feature.video.ui.components.AnimatedGesturePercentText
 import com.android.bilix.app.feature.video.ui.components.SponsorSkipButton
 import com.android.bilix.app.feature.video.ui.components.VideoAspectRatio
@@ -1205,106 +1193,8 @@ fun BangumiMiniProgressBar(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth((if (isDragging) dragProgress else progress).coerceIn(0f, 1f))
-                    .background(AppContentColors.accent())
+                .background(AppContentColors.accent())
             )
-        }
-    }
-}
-
-/**
- * 番剧画质选择菜单
- */
-@Composable
-fun BangumiQualityMenu(
-    qualities: List<String>,
-    qualityIds: List<Int>,
-    currentQualityId: Int,
-    onQualitySelected: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    fun getQualityTag(qn: Int): String? {
-        return when (qn) {
-            127, 126, 125, 120, 116, 112 -> "大会员"
-            else -> null
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { onDismiss() },
-        contentAlignment = Alignment.Center
-    ) {
-        AppSurface(
-            modifier = Modifier
-                .widthIn(min = 200.dp, max = 280.dp)
-                .clip(AppShapes.container(ContainerLevel.Card))
-                .clickable(enabled = false) {},
-            color = AppSurfaceTokens.cardContainer(),
-            shape = AppShapes.container(ContainerLevel.Card),) {
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                AppText(
-                    text = "画质选择",
-                    color = AppContentColors.primaryText(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                )
-                AppHorizontalDivider(color = AppSurfaceTokens.divider())
-
-                qualities.forEachIndexed { index, quality ->
-                    val qn = qualityIds.getOrNull(index) ?: 0
-                    val isSelected = qn == currentQualityId
-                    val tag = getQualityTag(qn)
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onQualitySelected(qn) }
-                            .background(if (isSelected) AppContentColors.accent().copy(alpha = 0.15f) else Color.Transparent)
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AppText(
-                            text = quality,
-                            color = if (isSelected) AppContentColors.link() else AppContentColors.primaryText(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                        )
-
-                        if (tag != null) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            AppSurface(
-                                color = AppContentColors.accent(),
-                                shape = AppShapes.container(ContainerLevel.Tag)
-                            ) {
-                                AppText(
-                                    text = tag,
-                                    color = AppContentColors.onAccent(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.weight(1f))
-
-                        if (isSelected) {
-                            AppIcon(
-                                Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = AppContentColors.accent(),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }
