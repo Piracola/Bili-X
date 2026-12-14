@@ -57,8 +57,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -2827,61 +2825,6 @@ internal fun shouldEmitMd3ColorPickerSelectionHaptic(
 ): Boolean {
     return lastFeedbackAtMs <= 0L || nowMs - lastFeedbackAtMs >= minIntervalMs
 }
-
-private data class Md3ColorPickerSliderPositions(
-    val hue: Float,
-    val saturation: Float,
-    val brightness: Float
-)
-
-private fun resolveMd3ColorPickerSliderPositions(color: Color): Md3ColorPickerSliderPositions {
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-    return Md3ColorPickerSliderPositions(
-        hue = (hsv[0] / 360f).coerceIn(0f, 1f),
-        saturation = hsv[1].coerceIn(0f, 1f),
-        brightness = hsv[2].coerceIn(0f, 1f)
-    )
-}
-
-@Composable
-private fun Md3ColorPickerSliderFrame(
-    position: Float,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val layout = resolveMd3ColorPickerSliderLayout()
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(layout.frameHeight)
-    ) {
-        val thumbDiameter = layout.thumbRadius * 2
-        val thumbTravelWidth = if (maxWidth > thumbDiameter) maxWidth - thumbDiameter else 0.dp
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = layout.horizontalPadding)
-                .fillMaxWidth()
-                .height(layout.trackHeight)
-        ) {
-            content()
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .offset(x = thumbTravelWidth * position.coerceIn(0f, 1f))
-                .size(thumbDiameter)
-                .background(Color.White, CircleShape)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
-                    shape = CircleShape
-                )
-        )
-    }
-}
-
 
 internal fun restartApp(context: android.content.Context) {
     val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
