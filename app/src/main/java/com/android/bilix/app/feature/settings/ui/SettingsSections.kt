@@ -119,7 +119,6 @@ internal data class SettingsDetailEntry(
 internal data class SettingsRootCategoryActions(
     val onAppearanceClick: () -> Unit,
     val onHomeClick: () -> Unit,
-    val onPlaybackClick: () -> Unit,
     val onBottomBarClick: () -> Unit,
     val onPermissionClick: () -> Unit,
     val onSpacePrivacyClick: () -> Unit,
@@ -139,8 +138,6 @@ internal data class SettingsRootCategoryActions(
     val onGithubClick: () -> Unit,
     val onTelegramClick: () -> Unit,
     val onTelegramGroupClick: () -> Unit = {},
-    val onTwitterClick: () -> Unit,
-    val onDonateClick: () -> Unit,
     val onDisclaimerClick: () -> Unit,
     val onLicenseClick: () -> Unit,
     val onVerificationClick: () -> Unit,
@@ -164,15 +161,6 @@ internal data class SettingsRootCategoryActions(
     val onEasterEggChange: (Boolean) -> Unit,
     val onAutoCheckUpdateChange: (Boolean) -> Unit,
     val onAppUpdateChannelChange: (com.android.bilix.app.core.store.SettingsManager.AppUpdateChannel) -> Unit,
-    val onFeedSourcesChange: (List<com.android.bilix.app.core.store.SettingsManager.FeedSource>) -> Unit,
-    val onIncrementalTimelineRefreshChange: (Boolean) -> Unit,
-    val onDynamicImagePreviewTextVisibleChange: (Boolean) -> Unit,
-    val onDynamicCommentPreviewVisibleChange: (Boolean) -> Unit,
-    val onDynamicDetailImageLayoutChange: (com.android.bilix.app.core.store.SettingsManager.DynamicDetailImageLayout) -> Unit,
-    val onDynamicTopBarCollapseOnScrollChange: (Boolean) -> Unit,
-    val onDynamicFeedLayoutModeChange: (com.android.bilix.app.core.store.SettingsManager.DynamicFeedLayoutMode) -> Unit,
-    val onDynamicTabVisibilityChange: (String) -> Unit,
-    val onDynamicTabOrderChange: (List<String>) -> Unit,
 )
 
 internal data class SettingsRootCategoryState(
@@ -204,15 +192,6 @@ internal data class SettingsRootCategoryState(
     val buildFingerprintSubtitle: String,
     val versionClickCount: Int,
     val versionClickThreshold: Int,
-    val feedSources: List<com.android.bilix.app.core.store.SettingsManager.FeedSource>,
-    val incrementalTimelineRefreshEnabled: Boolean,
-    val dynamicImagePreviewTextVisible: Boolean,
-    val dynamicCommentPreviewVisible: Boolean,
-    val dynamicDetailImageLayout: com.android.bilix.app.core.store.SettingsManager.DynamicDetailImageLayout,
-    val dynamicTopBarCollapseOnScroll: Boolean,
-    val dynamicFeedLayoutMode: com.android.bilix.app.core.store.SettingsManager.DynamicFeedLayoutMode,
-    val dynamicVisibleTabIds: Set<String>,
-    val dynamicTabOrder: List<String>,
 )
 
 @Composable
@@ -434,20 +413,12 @@ internal fun SettingsRootCategoryContent(
             SettingsRootCategory.COMMENTS_CONTENT,
             SettingsRootCategory.MESSAGE_NOTIFICATION,
             SettingsRootCategory.VIDEO_DECODER,
-            SettingsRootCategory.ANIMATION_HAPTICS -> Unit
-            SettingsRootCategory.PLAYER_DIAGNOSTICS -> {
-                SettingsDetailGroup(title = "应用日志") {
-                    DiagnosticsSection(
-                        crashTrackingEnabled = state.crashTrackingEnabled,
-                        analyticsEnabled = state.analyticsEnabled,
-                        enhancedDiagnosticLoggingEnabled = state.enhancedDiagnosticLoggingEnabled,
-                        onCrashTrackingChange = actions.onCrashTrackingChange,
-                        onAnalyticsChange = actions.onAnalyticsChange,
-                        onEnhancedDiagnosticLoggingChange = actions.onEnhancedDiagnosticLoggingChange,
-                        onExportLogsClick = actions.onExportLogsClick,
-                    )
-                }
-            }
+            SettingsRootCategory.ANIMATION_HAPTICS,
+            SettingsRootCategory.PLAYER_DIAGNOSTICS,
+            SettingsRootCategory.APPEARANCE_INTERACTION,
+            SettingsRootCategory.CONTENT_PLAYBACK,
+            SettingsRootCategory.PRIVACY_STORAGE,
+            SettingsRootCategory.GAMEPAD_CONTROL -> Unit
             SettingsRootCategory.APPEARANCE_THEME -> {
                 SettingsRootCategoryEntranceSection {
                     SettingsDetailGroup(title = "显示样式") {
@@ -564,183 +535,6 @@ internal fun SettingsRootCategoryContent(
                     }
                 }
             }
-            SettingsRootCategory.APPEARANCE_INTERACTION -> {
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "显示与交互") {
-                        SettingsDetailEntrySection(
-                            entries = listOf(
-                                SettingsDetailEntry(
-                                    target = SettingsSearchTarget.INTERFACE_THEME,
-                                    title = settingsDestinationCopy(SettingsSearchTarget.APPEARANCE).title,
-                                    value = settingsDestinationCopy(SettingsSearchTarget.APPEARANCE).summary,
-                                    openFocus = SettingsSceneDetailFocus(
-                                        SettingsSearchTarget.APPEARANCE,
-                                        SettingsSearchFocusIds.APPEARANCE_THEME,
-                                    ),
-                                    onClick = actions.onAppearanceClick
-                                )
-                            )
-                        )
-                    }
-                }
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "导航") {
-                        SettingsDetailEntrySection(
-                            entries = listOf(
-                                SettingsDetailEntry(
-                                    target = SettingsSearchTarget.NAVIGATION,
-                                    title = settingsDestinationCopy(SettingsSearchTarget.BOTTOM_BAR).title,
-                                    value = settingsDestinationCopy(SettingsSearchTarget.BOTTOM_BAR).summary,
-                                    openFocus = SettingsSceneDetailFocus(
-                                        SettingsSearchTarget.BOTTOM_BAR,
-                                        SettingsSearchFocusIds.BOTTOM_BAR_START,
-                                    ),
-                                    onClick = actions.onBottomBarClick
-                                )
-                            )
-                        )
-                    }
-                }
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "全屏与手势") {
-                        SettingsDetailEntrySection(
-                            entries = listOf(
-                                SettingsDetailEntry(
-                                    target = SettingsSearchTarget.FULLSCREEN_GESTURE,
-                                    title = settingsDestinationCopy(SettingsSearchTarget.FULLSCREEN_GESTURE).title,
-                                    value = settingsDestinationCopy(SettingsSearchTarget.FULLSCREEN_GESTURE).summary,
-                                    openFocus = SettingsSceneDetailFocus(
-                                        SettingsSearchTarget.PLAYBACK,
-                                        SettingsSearchFocusIds.PLAYBACK_FULLSCREEN,
-                                    ),
-                                    onClick = actions.onPlaybackClick
-                                )
-                            )
-                        )
-                    }
-                }
-            }
-            SettingsRootCategory.CONTENT_PLAYBACK -> {
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "首页展示") {
-                        SettingsDetailEntrySection(
-                            entries = listOf(
-                                SettingsDetailEntry(
-                                    target = SettingsSearchTarget.HOME_FEED,
-                                    title = settingsDestinationCopy(SettingsSearchTarget.HOME_FEED).title,
-                                    value = settingsDestinationCopy(SettingsSearchTarget.HOME_FEED).summary,
-                                    openFocus = SettingsSceneDetailFocus(
-                                        SettingsSearchTarget.HOME_FEED,
-                                        SettingsSearchFocusIds.HOME_OVERVIEW,
-                                    ),
-                                    onClick = actions.onHomeClick
-                                )
-                            )
-                        )
-                    }
-                }
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "推荐流与动态") {
-                        FeedApiSection(
-                            feedSources = state.feedSources,
-                            onFeedSourcesChange = actions.onFeedSourcesChange,
-                            incrementalTimelineRefreshEnabled = state.incrementalTimelineRefreshEnabled,
-                            onIncrementalTimelineRefreshChange = actions.onIncrementalTimelineRefreshChange,
-                            dynamicImagePreviewTextVisible = state.dynamicImagePreviewTextVisible,
-                            onDynamicImagePreviewTextVisibleChange = actions.onDynamicImagePreviewTextVisibleChange,
-                            dynamicCommentPreviewVisible = state.dynamicCommentPreviewVisible,
-                            onDynamicCommentPreviewVisibleChange = actions.onDynamicCommentPreviewVisibleChange,
-                            dynamicDetailImageLayout = state.dynamicDetailImageLayout,
-                            onDynamicDetailImageLayoutChange = actions.onDynamicDetailImageLayoutChange,
-                            dynamicTopBarCollapseOnScroll = state.dynamicTopBarCollapseOnScroll,
-                            onDynamicTopBarCollapseOnScrollChange =
-                                actions.onDynamicTopBarCollapseOnScrollChange,
-                            dynamicFeedLayoutMode = state.dynamicFeedLayoutMode,
-                            onDynamicFeedLayoutModeChange = actions.onDynamicFeedLayoutModeChange,
-                            dynamicVisibleTabIds = state.dynamicVisibleTabIds,
-                            onDynamicTabVisibilityChange = actions.onDynamicTabVisibilityChange,
-                            dynamicTabOrder = state.dynamicTabOrder,
-                            onDynamicTabOrderChange = actions.onDynamicTabOrderChange,
-                        )
-                    }
-                }
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "画质与播放") {
-                        SettingsDetailEntrySection(
-                            entries = listOf(
-                                SettingsDetailEntry(
-                                    target = SettingsSearchTarget.PLAYBACK_QUALITY,
-                                    title = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).title,
-                                    value = settingsDestinationCopy(SettingsSearchTarget.PLAYBACK).summary,
-                                    openFocus = SettingsSceneDetailFocus(
-                                        SettingsSearchTarget.PLAYBACK,
-                                        SettingsSearchFocusIds.PLAYBACK_NETWORK,
-                                    ),
-                                    onClick = actions.onPlaybackClick
-                                )
-                            )
-                        )
-                    }
-                }
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "互动") {
-                        SettingsDetailEntrySection(
-                            entries = listOf(
-                                SettingsDetailEntry(
-                                    target = SettingsSearchTarget.INTERACTION_COMMENT,
-                                    title = settingsDestinationCopy(SettingsSearchTarget.INTERACTION_COMMENT).title,
-                                    value = settingsDestinationCopy(SettingsSearchTarget.INTERACTION_COMMENT).summary,
-                                    openFocus = SettingsSceneDetailFocus(
-                                        SettingsSearchTarget.PLAYBACK,
-                                        SettingsSearchFocusIds.PLAYBACK_COMMENTS,
-                                    ),
-                                    onClick = actions.onPlaybackClick
-                                )
-                            )
-                        )
-                    }
-                }
-            }
-            SettingsRootCategory.PRIVACY_STORAGE -> {
-                SettingsRootCategoryEntranceSection {
-                    SettingsDetailGroup(title = "同步与存储") {
-                        DataStorageSection(
-                            customDownloadPath = state.customDownloadPath,
-                            customImageSavePath = state.customImageSavePath,
-                            cacheSize = state.cacheSize,
-                            onSettingsShareClick = actions.onSettingsShareClick,
-                            onWebDavBackupClick = actions.onWebDavBackupClick,
-                            onDownloadPathClick = actions.onDownloadPathClick,
-                            onImageSavePathClick = actions.onImageSavePathClick,
-                            onClearCacheClick = actions.onClearCacheClick,
-                            autoCacheClearInterval = state.autoCacheClearInterval,
-                            autoCacheClearThresholdGb = state.autoCacheClearThresholdGb,
-                            onAutoCacheClearIntervalChange = actions.onAutoCacheClearIntervalChange,
-                            onAutoCacheClearThresholdChange = actions.onAutoCacheClearThresholdChange,
-                        )
-                    }
-                }
-                SettingsRootCategoryEntranceSection {
-                    PrivacySection(
-                        privacyModeEnabled = state.privacyModeEnabled,
-                        searchSuggestionsEnabled = state.searchSuggestionsEnabled,
-                        privacyContentAuthenticationEnabled = state.privacyContentAuthenticationEnabled,
-                        crashTrackingEnabled = state.crashTrackingEnabled,
-                        analyticsEnabled = state.analyticsEnabled,
-                        onPrivacyModeChange = actions.onPrivacyModeChange,
-                        onSearchSuggestionsChange = actions.onSearchSuggestionsChange,
-                        onPrivacyContentAuthenticationChange = actions.onPrivacyContentAuthenticationChange,
-                        onCrashTrackingChange = actions.onCrashTrackingChange,
-                        onAnalyticsChange = actions.onAnalyticsChange,
-                        onPermissionClick = actions.onPermissionClick,
-                        onSpacePrivacyClick = actions.onSpacePrivacyClick,
-                        onLoginActivityClick = actions.onLoginActivityClick,
-                        onMessageNotificationClick = actions.onMessageNotificationClick,
-                        onBlockedListClick = actions.onBlockedListClick,
-                        onCommentFraudHistoryClick = actions.onCommentFraudHistoryClick
-                    )
-                }
-            }
             SettingsRootCategory.SYSTEM_ABOUT -> {
                 SettingsAboutCategoryContent(
                     actions = actions,
@@ -748,14 +542,6 @@ internal fun SettingsRootCategoryContent(
                     onHeaderAppearanceClick = onAboutHeaderAppearanceClick,
                     onHeroHeightChanged = onAboutHeroHeightChanged,
                 )
-            }
-            SettingsRootCategory.GAMEPAD_CONTROL -> {
-                SettingsRootCategoryEntranceSection {
-                    com.android.bilix.app.feature.settings.GamepadControlSettingsBody(
-                        showMasterSwitch = true,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
             }
         }
     }

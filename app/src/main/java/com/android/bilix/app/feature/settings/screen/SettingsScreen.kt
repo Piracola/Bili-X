@@ -44,8 +44,6 @@ import kotlinx.coroutines.launch
 import com.android.bilix.app.core.ui.animation.EntranceGroup
 import com.android.bilix.app.core.ui.animation.entrance
 import com.android.bilix.app.feature.download.DownloadManager
-import com.android.bilix.app.feature.dynamic.defaultDynamicTabVisibleIds
-import com.android.bilix.app.feature.dynamic.resolveDynamicVisibleTabIdsAfterToggle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.feature.settings.screen.CommentFraudHistoryScreen
 
@@ -57,7 +55,6 @@ fun SettingsScreen(
     onOpenSourceLicensesClick: () -> Unit,
     onAppearanceClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
-    onPlaybackClick: () -> Unit = {},
     onPermissionClick: () -> Unit = {},
     onSpacePrivacyClick: () -> Unit = {},
     onLoginActivityClick: () -> Unit = {},
@@ -154,29 +151,10 @@ fun SettingsScreen(
         .collectAsStateWithLifecycle(
             initialValue = SettingsManager.DEFAULT_AUTO_CACHE_CLEAR_THRESHOLD_GB
         )
-    val feedSources by remember(context) { SettingsManager.getFeedSources(context) }.collectAsStateWithLifecycle(
-        initialValue = remember(context) { SettingsManager.getFeedSourcesSync(context) }
-    )
     val autoCheckUpdateEnabled by remember(context) { SettingsManager.getAutoCheckAppUpdate(context) }
         .collectAsStateWithLifecycle(initialValue = true)
     val appUpdateChannel by remember(context) { SettingsManager.getAppUpdateChannel(context) }
         .collectAsStateWithLifecycle(initialValue = SettingsManager.AppUpdateChannel.STABLE)
-    val incrementalTimelineRefreshEnabled by remember(context) { SettingsManager.getIncrementalTimelineRefresh(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val dynamicVisibleTabIds by remember(context) { SettingsManager.getDynamicTabVisibleTabs(context) }
-        .collectAsStateWithLifecycle(initialValue = defaultDynamicTabVisibleIds)
-    val dynamicTabOrder by remember(context) { SettingsManager.getDynamicTabOrder(context) }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val dynamicImagePreviewTextVisible by remember(context) { SettingsManager.getDynamicImagePreviewTextVisible(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
-    val dynamicCommentPreviewVisible by remember(context) { com.android.bilix.app.core.store.home.DynamicSettingsStore.observeCommentPreviewVisible(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val dynamicDetailImageLayout by remember(context) { SettingsManager.getDynamicDetailImageLayout(context) }
-        .collectAsStateWithLifecycle(initialValue = SettingsManager.peekDynamicDetailImageLayout(context))
-    val dynamicTopBarCollapseOnScroll by remember(context) { SettingsManager.getDynamicTopBarCollapseOnScroll(context) }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val dynamicFeedLayoutMode by remember(context) { SettingsManager.getDynamicFeedLayoutMode(context) }
-        .collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.SettingsManager.DynamicFeedLayoutMode.WATERFALL)
 
     // Local UI State
     var showCacheDialog by remember { mutableStateOf(false) }
@@ -356,7 +334,6 @@ fun SettingsScreen(
     val onExportLogsAction: () -> Unit = { showLogExportDialog = true }
     val onTelegramClick: () -> Unit = { uriHandler.openUri(OFFICIAL_TELEGRAM_CHANNEL_URL) }
     val onTelegramGroupClick: () -> Unit = { uriHandler.openUri(OFFICIAL_TELEGRAM_GROUP_URL) }
-    val onTwitterClick: () -> Unit = { uriHandler.openUri("https://x.com/YangY_0x00") }
     val onGithubClick: () -> Unit = { uriHandler.openUri(OFFICIAL_GITHUB_URL) }
     val onVerificationClick: () -> Unit = {
         uriHandler.openUri(
@@ -699,7 +676,6 @@ fun SettingsScreen(
                     val rootCategoryActions = SettingsRootCategoryActions(
                         onAppearanceClick = onAppearanceClick,
                         onHomeClick = onHomeClick,
-                        onPlaybackClick = onPlaybackClick,
                         onBottomBarClick = onNavigateToBottomBarSettings,
                         onPermissionClick = onPermissionClick,
                         onSpacePrivacyClick = onSpacePrivacyClick,
@@ -725,8 +701,6 @@ fun SettingsScreen(
                         onGithubClick = onGithubClick,
                         onTelegramClick = onTelegramClick,
                         onTelegramGroupClick = onTelegramGroupClick,
-                        onTwitterClick = onTwitterClick,
-                        onDonateClick = { showDonateDialog = true },
                         onDisclaimerClick = onDisclaimerClick,
                         onLicenseClick = onOpenSourceLicensesClick,
                         onVerificationClick = onVerificationClick,
@@ -750,63 +724,6 @@ fun SettingsScreen(
                         onEasterEggChange = onEasterEggChange,
                         onAutoCheckUpdateChange = onAutoCheckUpdateChange,
                         onAppUpdateChannelChange = onAppUpdateChannelChange,
-                        onFeedSourcesChange = { sources ->
-                            scope.launch {
-                                SettingsManager.setFeedSources(context, sources)
-                                android.widget.Toast.makeText(
-                                    context,
-                                    context.getString(
-                                        R.string.settings_feed_api_changed,
-                                        com.android.bilix.app.feature.settings.localizedFeedSourcesSummary(context, sources),
-                                    ),
-                                    android.widget.Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        },
-                        onIncrementalTimelineRefreshChange = { enabled ->
-                            scope.launch {
-                                SettingsManager.setIncrementalTimelineRefresh(context, enabled)
-                            }
-                        },
-                        onDynamicImagePreviewTextVisibleChange = { visible ->
-                            scope.launch {
-                                SettingsManager.setDynamicImagePreviewTextVisible(context, visible)
-                            }
-                        },
-                        onDynamicCommentPreviewVisibleChange = { visible ->
-                            scope.launch {
-                                com.android.bilix.app.core.store.home.DynamicSettingsStore
-                                    .setCommentPreviewVisible(context, visible)
-                            }
-                        },
-                        onDynamicDetailImageLayoutChange = { layout ->
-                            scope.launch {
-                                SettingsManager.setDynamicDetailImageLayout(context, layout)
-                            }
-                        },
-                        onDynamicTopBarCollapseOnScrollChange = { enabled ->
-                            scope.launch {
-                                SettingsManager.setDynamicTopBarCollapseOnScroll(context, enabled)
-                            }
-                        },
-                        onDynamicFeedLayoutModeChange = { mode ->
-                            scope.launch {
-                                SettingsManager.setDynamicFeedLayoutMode(context, mode)
-                            }
-                        },
-                        onDynamicTabVisibilityChange = { tabId ->
-                            scope.launch {
-                                SettingsManager.setDynamicTabVisibleTabs(
-                                    context,
-                                    resolveDynamicVisibleTabIdsAfterToggle(dynamicVisibleTabIds, tabId)
-                                )
-                            }
-                        },
-                        onDynamicTabOrderChange = { order ->
-                            scope.launch {
-                                SettingsManager.setDynamicTabOrder(context, order)
-                            }
-                        },
                     )
                     val rootCategoryState = SettingsRootCategoryState(
                         privacyModeEnabled = privacyModeEnabled,
@@ -837,15 +754,6 @@ fun SettingsScreen(
                         buildFingerprintSubtitle = buildFingerprintSubtitle,
                         versionClickCount = versionClickCount,
                         versionClickThreshold = versionClickThreshold,
-                        feedSources = feedSources,
-                        incrementalTimelineRefreshEnabled = incrementalTimelineRefreshEnabled,
-                        dynamicImagePreviewTextVisible = dynamicImagePreviewTextVisible,
-                        dynamicCommentPreviewVisible = dynamicCommentPreviewVisible,
-                        dynamicDetailImageLayout = dynamicDetailImageLayout,
-                        dynamicTopBarCollapseOnScroll = dynamicTopBarCollapseOnScroll,
-                        dynamicFeedLayoutMode = dynamicFeedLayoutMode,
-                        dynamicVisibleTabIds = dynamicVisibleTabIds,
-                        dynamicTabOrder = dynamicTabOrder,
                     )
                     MobileSettingsNavLayout(
                         destination = destination,

@@ -77,7 +77,6 @@ internal fun RenderAppSettingsNavigationDestination(
                     onOpenSourceLicensesClick = { onPushKey(BiliPaiNavKey.OpenSourceLicenses) },
                     onAppearanceClick = { onPushKey(BiliPaiNavKey.AppearanceSettings) },
                     onHomeClick = { onPushKey(BiliPaiNavKey.HomeSettings) },
-                    onPlaybackClick = { onPushKey(BiliPaiNavKey.PlaybackSettings) },
                     onPermissionClick = { onPushKey(BiliPaiNavKey.PermissionSettings) },
                     onSpacePrivacyClick = { onPushKey(BiliPaiNavKey.SpacePrivacySettings) },
                     onLoginActivityClick = { onPushKey(BiliPaiNavKey.LoginActivitySettings) },
