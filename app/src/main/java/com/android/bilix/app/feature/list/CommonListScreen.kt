@@ -57,7 +57,7 @@ import com.android.bilix.app.core.ui.blur.unifiedBlur
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.Job
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
@@ -779,37 +779,23 @@ fun CommonListScreen(
         favoriteCategoryGridState,
         historyPagerGridStates
     ) {
-        {
+        derivedStateOf<CommonListScrollState> {
             when {
                 favoriteViewModel != null && favoriteSection != FavoriteSection.VIDEO ->
                     CommonListScrollState.Grid(favoriteCategoryGridState)
                 favoriteViewModel != null && isSearchDestination && !isSubscribedBrowse ->
                     CommonListScrollState.Grid(primaryGridState)
                 isSubscribedBrowse -> CommonListScrollState.List(subscribedFolderListState)
-                // 视频 Tab 是收藏夹卡片列表；不要再跟已废弃的 HorizontalPager 网格状态。
                 favoriteViewModel != null -> CommonListScrollState.List(favoriteFolderListState)
-                historyViewModel != null -> {
-                    historyPagerGridStates[historyPagerState.currentPage]?.let(CommonListScrollState::Grid)
-                        ?: CommonListScrollState.Grid(primaryGridState)
-                }
+                historyViewModel != null -> CommonListScrollState.Grid(
+                    historyPagerGridStates[historyPagerState.currentPage] ?: primaryGridState
+                )
                 else -> CommonListScrollState.Grid(primaryGridState)
             }
         }
     }
     LaunchedEffect(activeCommonListScrollState) {
-        snapshotFlow {
-            when (val scrollState = activeCommonListScrollState()) {
-                is CommonListScrollState.Grid -> Pair(
-                    scrollState.state.firstVisibleItemIndex,
-                    scrollState.state.firstVisibleItemScrollOffset
-                )
-                is CommonListScrollState.List -> Pair(
-                    scrollState.state.firstVisibleItemIndex,
-                    scrollState.state.firstVisibleItemScrollOffset
-                )
-            }
-        }
-            .distinctUntilChanged()
+        snapshotFlow { activeCommonListScrollState.value.position() }
             .collect { (firstVisibleItem, scrollOffset) ->
                 val listCollapseMode = homeSettings.commonListHeaderCollapseMode
                 if (firstVisibleItem == 0 && scrollOffset < 100) {
@@ -842,23 +828,16 @@ fun CommonListScreen(
 
     val shouldShowBackToTop by remember(activeCommonListScrollState) {
         derivedStateOf {
-            when (val scrollState = activeCommonListScrollState()) {
-                is CommonListScrollState.Grid -> shouldShowCommonListBackToTop(
-                    firstVisibleItemIndex = scrollState.state.firstVisibleItemIndex,
-                    firstVisibleItemScrollOffset = scrollState.state.firstVisibleItemScrollOffset
-                )
-                is CommonListScrollState.List -> shouldShowCommonListBackToTop(
-                    firstVisibleItemIndex = scrollState.state.firstVisibleItemIndex,
-                    firstVisibleItemScrollOffset = scrollState.state.firstVisibleItemScrollOffset
-                )
-            }
+            val scroll = activeCommonListScrollState.value
+            shouldShowCommonListBackToTop(scroll.index, scroll.offset)
         }
     }
 
+    val currentScrollState by rememberUpdatedState(activeCommonListScrollState)
     suspend fun scrollCommonListToTop() {
-        when (val scrollState = activeCommonListScrollState()) {
-            is CommonListScrollState.Grid -> scrollState.state.animateScrollToTop()
-            is CommonListScrollState.List -> scrollState.state.animateScrollToTop()
+        when (val scroll = currentScrollState.value) {
+            is CommonListScrollState.Grid -> scroll.state.animateScrollToTop()
+            is CommonListScrollState.List -> scroll.state.animateScrollToTop()
         }
     }
 
@@ -1023,32 +1002,15 @@ fun CommonListScreen(
         }
     }
     val isCommonListAtTop by remember(activeCommonListScrollState) {
-        derivedStateOf {
-            when (val scrollState = activeCommonListScrollState()) {
-                is CommonListScrollState.Grid ->
-                    scrollState.state.firstVisibleItemIndex == 0 &&
-                        scrollState.state.firstVisibleItemScrollOffset == 0
-                is CommonListScrollState.List ->
-                    scrollState.state.firstVisibleItemIndex == 0 &&
-                        scrollState.state.firstVisibleItemScrollOffset == 0
-            }
-        }
+        derivedStateOf { activeCommonListScrollState.value.run { index == 0 && offset == 0 } }
     }
     val bottomBarScrollHideConnection =
         com.android.bilix.app.core.ui.rememberBottomBarScrollHideConnection(
             chromeScrollOffset = bottomBarChromeScrollOffset,
             autoHideEnabled = shouldAutoHideBottomBar,
             isAtTop = {
-                when (val scrollState = activeCommonListScrollState()) {
-                    is CommonListScrollState.Grid ->
-                        scrollState.state.firstVisibleItemIndex == 0 &&
-                            scrollState.state.firstVisibleItemScrollOffset <
-                            com.android.bilix.app.core.ui.BottomBarScrollHideTopRevealPx
-                    is CommonListScrollState.List ->
-                        scrollState.state.firstVisibleItemIndex == 0 &&
-                            scrollState.state.firstVisibleItemScrollOffset <
-                            com.android.bilix.app.core.ui.BottomBarScrollHideTopRevealPx
-                }
+                val scroll = activeCommonListScrollState.value
+                scroll.index == 0 && scroll.offset < com.android.bilix.app.core.ui.BottomBarScrollHideTopRevealPx
             },
             isActivePage = isCurrentPage,
             onVisibilityIntent = { setBottomBarVisible(it == com.android.bilix.app.core.ui.BottomBarScrollHideIntent.SHOW) },
@@ -1061,12 +1023,7 @@ fun CommonListScreen(
     }
 
     val isCommonListScrollInProgress by remember(activeCommonListScrollState) {
-        derivedStateOf {
-            when (val scrollState = activeCommonListScrollState()) {
-                is CommonListScrollState.Grid -> scrollState.state.isScrollInProgress
-                is CommonListScrollState.List -> scrollState.state.isScrollInProgress
-            }
-        }
+        derivedStateOf { activeCommonListScrollState.value.scrolling }
     }
     // 与推荐页共用「列表正在滑」信号，驱动底栏搜索胶囊展开/收起。
     val globalFeedScrollInProgress = com.android.bilix.app.feature.home.LocalHomeFeedScrollInProgress.current
@@ -1120,40 +1077,26 @@ fun CommonListScreen(
         favoritePagerGridStates.size,
         activeCommonListScrollState,
     ) {
+        // 手势期间由 nestedScroll 跟手。停止后再读取位置，避免每帧采集随后丢弃的坐标。
         snapshotFlow {
-            when (val scrollState = activeCommonListScrollState()) {
-                is CommonListScrollState.Grid -> Triple(
-                    scrollState.state.firstVisibleItemIndex,
-                    scrollState.state.firstVisibleItemScrollOffset,
-                    scrollState.state.isScrollInProgress,
-                )
-                is CommonListScrollState.List -> Triple(
-                    scrollState.state.firstVisibleItemIndex,
-                    scrollState.state.firstVisibleItemScrollOffset,
-                    scrollState.state.isScrollInProgress,
-                )
-            }
-        }
-            .distinctUntilChanged()
-            .collect { (firstVisibleItemIndex, firstVisibleItemScrollOffset, isScrollInProgress) ->
-                // 手势期间由 nestedScroll 保持跟手；停止后以 Lazy 列表的真实位置校正，
-                // 避免部分 Scaffold 实现未把 pre-scroll 继续传给外层时顶栏永久停在展开态。
-                if (!isScrollInProgress) {
-                    val targetOffsetPx = resolveCommonListHeaderOffsetForSettledContent(
-                        firstVisibleItemIndex = firstVisibleItemIndex,
-                        firstVisibleItemScrollOffset = firstVisibleItemScrollOffset,
-                        maxCollapsePx = commonListHeaderMaxCollapsePx,
-                        currentOffsetPx = commonListHeaderOffsetPx,
-                        lastScrollDeltaYPx = headerScrollDirection[0],
-                        mode = if (supportsCollapsibleCommonListHeader) {
-                            commonListHeaderCollapseMode
-                        } else {
-                            CommonListHeaderCollapseMode.ALWAYS_VISIBLE
-                        }
-                    )
-                    animateCommonListHeaderOffsetTo(targetOffsetPx)
+            val scroll = activeCommonListScrollState.value
+            if (scroll.scrolling) null else scroll.position()
+        }.collect { position ->
+            val (index, offset) = position ?: return@collect
+            val targetOffsetPx = resolveCommonListHeaderOffsetForSettledContent(
+                firstVisibleItemIndex = index,
+                firstVisibleItemScrollOffset = offset,
+                maxCollapsePx = commonListHeaderMaxCollapsePx,
+                currentOffsetPx = commonListHeaderOffsetPx,
+                lastScrollDeltaYPx = headerScrollDirection[0],
+                mode = if (supportsCollapsibleCommonListHeader) {
+                    commonListHeaderCollapseMode
+                } else {
+                    CommonListHeaderCollapseMode.ALWAYS_VISIBLE
                 }
-            }
+            )
+            animateCommonListHeaderOffsetTo(targetOffsetPx)
+        }
     }
     val commonListHeaderScrollConnection = remember(
         commonListHeaderCollapseMode,
@@ -3835,8 +3778,23 @@ private fun FavoriteSubscribedFolderList(
 }
 
 private sealed interface CommonListScrollState {
-    data class Grid(val state: androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState) : CommonListScrollState
-    data class List(val state: androidx.compose.foundation.lazy.LazyListState) : CommonListScrollState
+    val index: Int
+    val offset: Int
+    val scrolling: Boolean
+
+    fun position() = index to offset
+
+    class Grid(val state: androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState) : CommonListScrollState {
+        override val index get() = state.firstVisibleItemIndex
+        override val offset get() = state.firstVisibleItemScrollOffset
+        override val scrolling get() = state.isScrollInProgress
+    }
+
+    class List(val state: androidx.compose.foundation.lazy.LazyListState) : CommonListScrollState {
+        override val index get() = state.firstVisibleItemIndex
+        override val offset get() = state.firstVisibleItemScrollOffset
+        override val scrolling get() = state.isScrollInProgress
+    }
 }
 
 @Composable
