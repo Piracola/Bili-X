@@ -81,16 +81,34 @@ internal inline fun <T> buildDanmakuDensityValues(
     stepSeconds: Int = ((durationSeconds / 240).coerceIn(2L, 10L)).toInt(),
     selector: (T) -> Long,
 ): List<Float> {
-    if (durationSeconds <= 0L || stepSeconds <= 0) return emptyList()
-    val bucketCount = ((durationSeconds + stepSeconds - 1L) / stepSeconds).toInt().coerceAtLeast(1)
-    val counts = FloatArray(bucketCount)
-    for (item in items) {
-        val positionMs = selector(item)
-        if (positionMs < 0L) continue
-        val index = (positionMs / 1000L / stepSeconds).toInt()
-        if (index < bucketCount) counts[index] += 1f
+    val buckets = DanmakuDensityBuckets(durationSeconds, stepSeconds)
+    buckets.addAll(items, selector)
+    return buckets.values()
+}
+
+/** 弹幕密度分桶累加器。[durationSeconds] 或 [stepSeconds] 非法时桶数为 0，累加与取值均为空。 */
+internal class DanmakuDensityBuckets(
+    durationSeconds: Long,
+    private val stepSeconds: Int
+) {
+    private val counts: FloatArray = if (durationSeconds <= 0L || stepSeconds <= 0) {
+        FloatArray(0)
+    } else {
+        FloatArray(((durationSeconds + stepSeconds - 1L) / stepSeconds).toInt().coerceAtLeast(1))
     }
-    return counts.toList()
+
+    inline fun <T> addAll(items: List<T>, selector: (T) -> Long) = synchronized(this) {
+        val bucketCount = counts.size
+        if (bucketCount == 0) return@synchronized
+        for (item in items) {
+            val positionMs = selector(item)
+            if (positionMs < 0L) continue
+            val index = (positionMs / 1000L / stepSeconds).toInt()
+            if (index < bucketCount) counts[index] += 1f
+        }
+    }
+
+    fun values(): List<Float> = synchronized(this) { counts.toList() }
 }
 
 fun buildPbpRidgeSamples(

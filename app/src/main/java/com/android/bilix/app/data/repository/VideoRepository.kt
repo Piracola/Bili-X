@@ -17,7 +17,7 @@ import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.core.util.NetworkUtils
 import com.android.bilix.app.data.model.response.*
 import com.android.bilix.app.feature.video.progress.PbpProgressData
-import com.android.bilix.app.feature.video.progress.buildDanmakuDensityValues
+import com.android.bilix.app.feature.video.progress.DanmakuDensityBuckets
 import com.android.bilix.app.feature.video.progress.parsePbpProgressData
 import com.android.bilix.app.feature.video.subtitle.SubtitleCue
 import com.android.bilix.app.feature.video.subtitle.normalizeBilibiliSubtitleUrl
@@ -1849,23 +1849,22 @@ object VideoRepository {
                 )
             }
             val stepSeconds = (durationSeconds / 240).coerceIn(2L, 10L).toInt()
-            val segments = DanmakuRepository.getDanmakuSegments(
+            val buckets = DanmakuDensityBuckets(durationSeconds, stepSeconds)
+            val disabledFlags = DanmakuContentRepository.mapDanmakuSegments(
                 cid = cid,
                 durationMs = durationSeconds * 1000L
-            )
-            if (segments.isEmpty()) {
+            ) { _, bytes ->
+                val parsed = com.android.bilix.app.danmaku.parser.DanmakuParser.parseSegmentForDensity(bytes)
+                buckets.addAll(parsed.standardList) { it.showAtTime }
+                parsed.serverDisabled
+            }
+            if (disabledFlags.isEmpty()) {
                 return@withContext Result.failure(IllegalStateException("弹幕分段为空"))
             }
-            val parsed = com.android.bilix.app.danmaku.parser.DanmakuParser.parseProtobuf(segments)
-            if (parsed.serverDisabled) {
+            if (true in disabledFlags) {
                 return@withContext Result.failure(IllegalStateException("UP主已关闭该视频弹幕"))
             }
-            val values = buildDanmakuDensityValues(
-                items = parsed.standardList,
-                durationSeconds = durationSeconds,
-                stepSeconds = stepSeconds,
-                selector = { it.showAtTime },
-            )
+            val values = buckets.values()
             if (values.all { it == 0f }) {
                 return@withContext Result.failure(IllegalStateException("该视频弹幕密度为零"))
             }

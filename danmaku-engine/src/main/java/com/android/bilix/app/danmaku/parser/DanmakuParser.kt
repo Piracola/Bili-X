@@ -30,7 +30,14 @@ object DanmakuParser {
      * @param segments Protobuf 分段数据列表
      * @return ParsedDanmaku (标准弹幕 + 高级弹幕)
      */
-    fun parseProtobuf(segments: List<ByteArray>): ParsedDanmaku {
+    fun parseProtobuf(segments: List<ByteArray>): ParsedDanmaku =
+        parseProtobuf(segments, sortForPlayback = true)
+
+    /** 时间桶只依赖标准弹幕时间，保留与播放路径一致的脚本回退和服务端状态。 */
+    fun parseSegmentForDensity(segment: ByteArray): ParsedDanmaku =
+        parseProtobuf(listOf(segment), sortForPlayback = false)
+
+    private fun parseProtobuf(segments: List<ByteArray>, sortForPlayback: Boolean): ParsedDanmaku {
         val standardList = mutableListOf<DanmakuItem>()
         val advancedList = mutableListOf<AdvancedDanmakuData>()
         val basList = mutableListOf<BasDanmaku>()
@@ -67,11 +74,20 @@ object DanmakuParser {
             }
         }
         
+        val result = ParsedDanmaku(
+            standardList = standardList,
+            advancedList = advancedList,
+            serverDisabled = serverDisabled,
+            basList = basList,
+            failedSegmentCount = failedSegmentCount
+        )
+        if (!sortForPlayback) return result
+
         //  [关键] 按时间排序 - DanmakuRenderEngine 需要有序数据
         standardList.sortBy { it.showAtTime }
         advancedList.sortBy { it.startTimeMs }
         basList.sortBy { it.startTimeMs }
-        
+
         // 统计信息
         if (totalParsed > 0) {
             // 已按 showAtTime 升序排序，首尾即最小/最大
@@ -81,14 +97,8 @@ object DanmakuParser {
         } else {
             Log.w(TAG, " No danmakus parsed from Protobuf!")
         }
-        
-        return ParsedDanmaku(
-            standardList = standardList,
-            advancedList = advancedList,
-            serverDisabled = serverDisabled,
-            basList = basList,
-            failedSegmentCount = failedSegmentCount
-        )
+
+        return result
     }
 
     /** Parse an already decoded element without copying its protobuf content again. */

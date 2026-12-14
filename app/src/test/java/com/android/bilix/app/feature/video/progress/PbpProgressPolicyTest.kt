@@ -143,6 +143,50 @@ class PbpProgressPolicyTest {
             buildDanmakuDensityValues(positions.map(::TimedPosition), durationSeconds = 6L) { it.positionMs }
         )
     }
+
+    @Test
+    fun danmakuDensityBuckets_matchesBuildDanmakuDensityValuesAcrossShuffledSegments() {
+        // 10s 视频、3s 一桶 -> 4 个桶，最后一桶覆盖 [9s,12s)。
+        val buckets = DanmakuDensityBuckets(durationSeconds = 10L, stepSeconds = 3)
+        val shuffled = listOf(9_999L, 0L, 3_000L, 3_000L)
+        val outOfBounds = listOf(12_000L, -5L, 60_000L, 6_011L)
+        val empty = emptyList<Long>()
+        val tail = listOf(2_999L, 1_000L)
+
+        buckets.addAll(shuffled.map(::TimedPosition)) { it.positionMs }
+        buckets.addAll(outOfBounds) { it }
+        buckets.addAll(empty) { it }
+        buckets.addAll(tail) { it }
+
+        val expected = listOf(3f, 2f, 1f, 1f)
+        assertEquals(expected, buckets.values())
+
+        val allPositions = shuffled + outOfBounds + empty + tail
+        assertEquals(
+            expected,
+            buildDanmakuDensityValues(allPositions, durationSeconds = 10L, stepSeconds = 3)
+        )
+        assertEquals(
+            expected,
+            buildDanmakuDensityValues(allPositions.map(::TimedPosition), durationSeconds = 10L, stepSeconds = 3) {
+                it.positionMs
+            }
+        )
+    }
+
+    @Test
+    fun danmakuDensityBuckets_matchesBuildDanmakuDensityValuesForNonDivisibleTailBucket() {
+        // 11s 视频、4s 一桶 -> 3 个桶，末桶覆盖 [8s,12s)，12s 处越界应丢弃。
+        val buckets = DanmakuDensityBuckets(durationSeconds = 11L, stepSeconds = 4)
+        val positions = listOf(11_000L, 8_000L, 7_999L, 12_000L, 10_999L)
+        buckets.addAll(positions) { it }
+
+        assertEquals(listOf(0f, 1f, 3f), buckets.values())
+        assertEquals(
+            listOf(0f, 1f, 3f),
+            buildDanmakuDensityValues(positions, durationSeconds = 11L, stepSeconds = 4)
+        )
+    }
 }
 
 private data class TimedPosition(val positionMs: Long)
