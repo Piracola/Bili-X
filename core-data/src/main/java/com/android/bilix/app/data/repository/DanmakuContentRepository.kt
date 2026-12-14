@@ -271,27 +271,53 @@ object DanmakuContentRepository {
         durationMs: Long,
         metadataSegmentCount: Int? = null
     ): List<ByteArray> = withContext(Dispatchers.IO) {
-        val segmentCount = resolveSegmentCount(durationMs, metadataSegmentCount)
+        mapDanmakuSegments(cid, durationMs, metadataSegmentCount) { _, bytes -> bytes }
+    }
+
+    /**
+     * 并发拉取整支视频的所有分段，并在同一并发许可内把每段字节交给 [transform]。
+     * [transform] 收到原始 1 基段号与原字节，其异常向上传播；下载失败的分段按原逻辑跳过。
+     */
+    suspend fun <T : Any> mapDanmakuSegments(
+        cid: Long,
+        durationMs: Long,
+        metadataSegmentCount: Int? = null,
+        transform: (Int, ByteArray) -> T
+    ): List<T> = withContext(Dispatchers.IO) {
+        mapDanmakuSegmentResults(
+            segmentCount = resolveSegmentCount(durationMs, metadataSegmentCount),
+            load = { index -> getDanmakuSegment(cid, index) },
+            transform = transform,
+        )
+    }
+
+    /** 纯加载与映射，不涉及 cid 与缓存；仅供测试直接驱动。 */
+    internal suspend fun <T : Any> mapDanmakuSegmentResults(
+        segmentCount: Int,
+        load: suspend (Int) -> ByteArray?,
+        transform: (Int, ByteArray) -> T
+    ): List<T> {
         val semaphore = Semaphore(MAX_SEGMENT_PARALLELISM)
 
         // awaitAll 按传入顺序返回，传入顺序即段号升序，因此无需再排序。
-        val segments: List<ByteArray?> = coroutineScope {
+        val results: List<T?> = coroutineScope {
             (1..segmentCount).map { index ->
                 async {
                     semaphore.withPermit {
-                        try {
-                            getDanmakuSegment(cid, index)
+                        val bytes = try {
+                            load(index)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
                             android.util.Log.w("DanmakuRepo", "Segment $index failed: ${e.message}")
                             null
                         }
+                        bytes?.let { transform(index, it) }
                     }
                 }
             }.awaitAll()
         }
 
-        segments.filterNotNull()
+        return results.filterNotNull()
     }
 }
