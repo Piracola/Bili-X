@@ -72,11 +72,20 @@ fun buildDanmakuDensityValues(
     positionsMs: List<Long>,
     durationSeconds: Long,
     stepSeconds: Int = ((durationSeconds / 240).coerceIn(2L, 10L)).toInt(),
+): List<Float> = buildDanmakuDensityValues(positionsMs, durationSeconds, stepSeconds) { it }
+
+/** 直接按 [selector] 读取时间戳，避免整集弹幕的时间戳中间列表与 Long 装箱。 */
+internal inline fun <T> buildDanmakuDensityValues(
+    items: List<T>,
+    durationSeconds: Long,
+    stepSeconds: Int = ((durationSeconds / 240).coerceIn(2L, 10L)).toInt(),
+    selector: (T) -> Long,
 ): List<Float> {
     if (durationSeconds <= 0L || stepSeconds <= 0) return emptyList()
     val bucketCount = ((durationSeconds + stepSeconds - 1L) / stepSeconds).toInt().coerceAtLeast(1)
     val counts = FloatArray(bucketCount)
-    for (positionMs in positionsMs) {
+    for (item in items) {
+        val positionMs = selector(item)
         if (positionMs < 0L) continue
         val index = (positionMs / 1000L / stepSeconds).toInt()
         if (index < bucketCount) counts[index] += 1f

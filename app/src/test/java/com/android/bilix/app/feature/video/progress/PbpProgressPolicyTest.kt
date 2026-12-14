@@ -132,4 +132,17 @@ class PbpProgressPolicyTest {
         assertTrue(buildDanmakuDensityValues(emptyList(), durationSeconds = 0L).isEmpty())
         assertTrue(buildDanmakuDensityValues(emptyList(), durationSeconds = 100L, stepSeconds = 0).isEmpty())
     }
+
+    @Test
+    fun buildDanmakuDensityValues_selectorMatchesTimestampListBuckets() {
+        val positions = listOf(-1L, 0L, 1_999L, 2_000L, 5_000L, 5_999L, 6_000L)
+        val expected = listOf(2f, 1f, 2f)
+        assertEquals(expected, buildDanmakuDensityValues(positions, durationSeconds = 6L))
+        assertEquals(
+            expected,
+            buildDanmakuDensityValues(positions.map(::TimedPosition), durationSeconds = 6L) { it.positionMs }
+        )
+    }
 }
+
+private data class TimedPosition(val positionMs: Long)

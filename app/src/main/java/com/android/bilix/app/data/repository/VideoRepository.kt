@@ -1861,9 +1861,10 @@ object VideoRepository {
                 return@withContext Result.failure(IllegalStateException("UP主已关闭该视频弹幕"))
             }
             val values = buildDanmakuDensityValues(
-                positionsMs = parsed.standardList.map { it.showAtTime },
+                items = parsed.standardList,
                 durationSeconds = durationSeconds,
-                stepSeconds = stepSeconds
+                stepSeconds = stepSeconds,
+                selector = { it.showAtTime },
             )
             if (values.all { it == 0f }) {
                 return@withContext Result.failure(IllegalStateException("该视频弹幕密度为零"))
