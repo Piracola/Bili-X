@@ -2,6 +2,7 @@ package com.android.bilix.app.feature.video.share
 
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
+import com.android.bilix.app.core.util.writeToNewMediaStoreUri
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -883,21 +884,12 @@ private suspend fun saveVideoShareCardToGallery(
             values,
         ) ?: return@withContext false
         try {
-            resolver.openInputStream(cardFile.uri)?.use { input ->
-                resolver.openOutputStream(targetUri)?.use { output ->
-                    input.copyTo(output)
-                } ?: return@withContext false
-            } ?: return@withContext false
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                values.clear()
-                values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
-                resolver.update(targetUri, values, null, null)
+            writeToNewMediaStoreUri(resolver, targetUri) {
+                resolver.openInputStream(cardFile.uri)
             }
-            true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            runCatching { resolver.delete(targetUri, null, null) }
             false
         }
     }
