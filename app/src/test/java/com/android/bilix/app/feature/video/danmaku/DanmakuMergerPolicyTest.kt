@@ -10,6 +10,25 @@ import kotlin.test.assertTrue
 class DanmakuMergerPolicyTest {
 
     @Test
+    fun merge_appliesSuppressionPerWindowAndPreservesGroupOrderAtEqualTimes() {
+        fun item(content: String, time: Long) = DanmakuItem().apply {
+            text = content
+            showAtTime = time
+        }
+        val first = item("A", 0L)
+        val second = item("A", 1L)
+        val unique = item("B", 10L)
+        val last = item("A", 10L)
+        val source = listOf(first, second, unique, last)
+
+        val originals = DanmakuMerger.merge(source, intervalMs = 1L, mergeIntoSingle = false).first
+        assertEquals(listOf(first, second, last, unique), originals)
+        assertTrue(originals[0] === first && originals[1] === second)
+        assertEquals(listOf(last, unique), DanmakuMerger.merge(source, intervalMs = 1L, suppressThreshold = 2).first)
+        assertEquals(listOf(unique), DanmakuMerger.merge(source, intervalMs = 1L, suppressThreshold = 1).first)
+    }
+
+    @Test
     fun merge_repeatedDanmakuStaysStandardAndDoesNotCreateYellowAdvancedDanmaku() {
         val items = List(5) { index ->
             DanmakuItem().apply {

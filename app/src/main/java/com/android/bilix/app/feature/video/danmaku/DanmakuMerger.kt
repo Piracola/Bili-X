@@ -34,53 +34,36 @@ object DanmakuMerger {
         val normalizedSuppressThreshold = suppressThreshold.coerceAtLeast(0)
 
         val standardList = mutableListOf<DanmakuItem>()
-        
-        // 1. 分离 TextData 和其他数据
-        val textDanmakus = mutableListOf<DanmakuItem>()
-        
-        textDanmakus.addAll(list)
-        
-        // 2. 对 TextData 按内容分组
-        val groupedByContent = textDanmakus.groupBy { it.text }
-        
         var mergedCount = 0
-        
-        groupedByContent.forEach { (text, items) ->
+        for (items in list.groupBy { it.text }.values) {
+            // 只出现一次的文本不参与抑制。
             if (items.size == 1) {
-                // 没有重复的，保持为标准弹幕
-                standardList.add(items[0])
-            } else {
-                // 对同一内容的弹幕进行时间聚类
-                var currentBatch = mutableListOf<DanmakuItem>()
+                standardList.add(items.first())
+                continue
+            }
 
-                for (item in items) {
-                    if (currentBatch.isEmpty()) {
-                        currentBatch.add(item)
+            var start = 0
+            while (start < items.size) {
+                val first = items[start]
+                var end = start + 1
+                while (end < items.size && items[end].showAtTime - first.showAtTime <= intervalMs) {
+                    end++
+                }
+                val count = end - start
+                mergedCount += count - 1
+                if (normalizedSuppressThreshold == 0 || count < normalizedSuppressThreshold) {
+                    if (mergeIntoSingle && count > 1) {
+                        val likes = (start until end).sumOf { items[it].likeCount }
+                        standardList.add(combineBatch(first, count, likes, normalizedCountThreshold))
                     } else {
-                        val firstItem = currentBatch.first()
-                        if (item.showAtTime - firstItem.showAtTime <= intervalMs) {
-                            currentBatch.add(item)
-                        } else {
-                            // 结算上一批
-                            processBatch(currentBatch, standardList, normalizedCountThreshold, normalizedSuppressThreshold, mergeIntoSingle)
-                            if (currentBatch.size > 1) mergedCount += (currentBatch.size - 1)
-                            
-                            // 开启新的一批
-                            currentBatch = mutableListOf()
-                            currentBatch.add(item)
-                        }
+                        for (index in start until end) standardList.add(items[index])
                     }
                 }
-                
-                // 结算最后一批
-                if (currentBatch.isNotEmpty()) {
-                    processBatch(currentBatch, standardList, normalizedCountThreshold, normalizedSuppressThreshold, mergeIntoSingle)
-                    if (currentBatch.size > 1) mergedCount += (currentBatch.size - 1)
-                }
+                start = end
             }
         }
-        
-        // 3. 重新按时间排序
+
+        // 同时弹幕保持按文本首次出现的组序。
         standardList.sortBy { it.showAtTime }
 
         Log.d(TAG, "Merged result: ${standardList.size} standard. Reduced $mergedCount items.")
@@ -88,43 +71,15 @@ object DanmakuMerger {
         return Pair(standardList, emptyList())
     }
     
-    /**
-     * 处理一批重复弹幕
-     */
-    private fun processBatch(
-        batch: List<DanmakuItem>,
-        standardOut: MutableList<DanmakuItem>,
+    private fun combineBatch(
+        base: DanmakuItem,
+        count: Int,
+        likes: Long,
         countThreshold: Int,
-        suppressThreshold: Int = 0,
-        mergeIntoSingle: Boolean = true,
-    ) {
-        if (batch.isEmpty()) return
-        if (suppressThreshold > 0 && batch.size >= suppressThreshold) {
-            return
-        }
-        
-        if (batch.size == 1) {
-            standardOut.add(batch[0])
-        } else if (!mergeIntoSingle) {
-            standardOut.addAll(batch)
-        } else {
-            // 继续以标准弹幕形式存在，但带上 xN 标记，不再升级为中央黄色高级弹幕。
-            standardOut.add(combineBatch(batch, countThreshold))
-        }
-    }
-    /**
-     * 将一批 TextData 合并为一个
-     */
-    private fun combineBatch(batch: List<DanmakuItem>, countThreshold: Int): DanmakuItem {
-        if (batch.size == 1) return batch[0]
-        
-        // 取第一个作为基准
-        val base = batch[0]
-        val count = batch.size
-        
+    ): DanmakuItem {
         val mergedText = base.copy().also { it.duplicateCount = count }
         mergedText.mergedOriginalText = base.mergedOriginalText ?: base.text
-        mergedText.likeCount = batch.sumOf { it.likeCount }
+        mergedText.likeCount = likes
         mergedText.text = if (count >= countThreshold) {
             "${base.text} x$count"
         } else {
