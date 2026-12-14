@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.space
 import androidx.paging.LoadState
 import androidx.paging.PagingConfig
 import com.android.bilix.app.core.paging.ForwardPagingSession
+import com.android.bilix.app.core.paging.PageProjection
 import com.android.bilix.app.core.store.TokenManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -179,6 +180,65 @@ class SpaceViewModel(
         val resolvedPage: Int
     )
 
+    private inner class SpaceContributionPager<T : Any>(
+        private val itemKey: (T) -> Long,
+        private val errorMessage: String,
+        private val loadPage: suspend (Long, Int) -> SpaceContributionPage<T>,
+        private val applyUpdate: SpaceUiState.Success.(
+            items: List<T>?, last: SpaceContributionPage<T>?, hasMore: Boolean, loading: Boolean,
+        ) -> SpaceUiState.Success,
+    ) {
+        var session: ForwardPagingSession<Int, SpaceContributionPage<T>>? = null
+        private var job: Job? = null
+
+        fun reset() {
+            job?.cancel()
+            session = null
+        }
+
+        fun load(refresh: Boolean, cancelProbe: () -> Unit = {}) {
+            if (_uiState.value !is SpaceUiState.Success) return
+            cancelProbe()
+            val pending = session
+            if (!refresh && pending != null) {
+                pending.appendOrRetry()
+                return
+            }
+            job?.cancel()
+            val requestMid = currentMid
+            val generation = activeSpaceLoadGeneration
+            val identity = contributionAccount
+            val projectedItems = PageProjection<SpaceContributionPage<T>, List<T>> { pages ->
+                pages.flatMap { it.items }
+            }
+            lateinit var next: ForwardPagingSession<Int, SpaceContributionPage<T>>
+            next = ForwardPagingSession(
+                config = PagingConfig(pageSize = 1, initialLoadSize = 1, prefetchDistance = 1, enablePlaceholders = false),
+                sourceFactory = {
+                    spaceContributionPagingSource<T>(itemKey) { number -> loadPage(requestMid, number) }
+                },
+                onChanged = { pages, states ->
+                    if (session === next && identity == TokenManager.accountIdentity.value &&
+                        shouldApplySpaceLoadResult(requestMid, currentMid, generation, activeSpaceLoadGeneration) && states != null
+                    ) {
+                        val failure = (states.refresh as? LoadState.Error)?.error ?: (states.append as? LoadState.Error)?.error
+                        val ready = states.refresh is LoadState.NotLoading && pages.isNotEmpty()
+                        val loading = states.refresh is LoadState.Loading || states.append is LoadState.Loading
+                        val items = if (ready) projectedItems(pages) else null
+                        _uiState.update { state ->
+                            if (state !is SpaceUiState.Success) return@update state
+                            val applied = state.applyUpdate(items, pages.lastOrNull(), !states.append.endOfPaginationReached, loading)
+                            if (loading) applied.markTabLoading(SpaceMainTab.CONTRIBUTION) else
+                                applied.markTabResult(SpaceMainTab.CONTRIBUTION, error = failure?.let { it.message ?: errorMessage })
+                        }
+                    }
+                }
+            )
+            session = next
+            job = viewModelScope.launch { next.run() }
+        }
+    }
+
     private val spaceApi = NetworkModule.spaceApi
     
     private val _uiState = MutableStateFlow<SpaceUiState>(SpaceUiState.Loading)
@@ -221,12 +281,53 @@ class SpaceViewModel(
     private var activeSpaceLoadGeneration: Long = 0
     private var activeSpaceLoadJob: Job? = null
     private var activeSpaceSupplementalJob: Job? = null
-    private var activeSpaceArticleJob: Job? = null
     private var activeSpaceOpusJob: Job? = null
-    private var activeSpaceAudioJob: Job? = null
-    private var audioPagingSession: ForwardPagingSession<Int, SpaceContributionPage<SpaceAudioItem>>? = null
-    private var articlePagingSession: ForwardPagingSession<Int, SpaceContributionPage<SpaceArticleItem>>? = null
     private var contributionAccount = TokenManager.accountIdentity.value
+    private val audioContributionPager = SpaceContributionPager<SpaceAudioItem>(
+        itemKey = { it.id },
+        errorMessage = "音频加载失败",
+        loadPage = { mid, number ->
+            val response = checkNotNull(fetchSpaceAudioList(mid, number)) { "音频加载失败" }
+            check(response.code == 0) { "音频加载失败：${response.code}" }
+            val data = checkNotNull(response.data) { "音频内容响应不完整" }
+            val items = data.data.orEmpty()
+            val more = if (data.pageCount > 0) number < data.pageCount else
+                (number.toLong() * SPACE_AUDIO_PAGE_SIZE_CONST < data.totalSize || items.size >= SPACE_AUDIO_PAGE_SIZE_CONST)
+            SpaceContributionPage(number, items, data.totalSize, more)
+        },
+        applyUpdate = { items, last, more, loading ->
+            copy(
+                audios = items ?: audios,
+                totalAudios = if (items == null || last == null) totalAudios else maxOf(last.total, items.size),
+                audioPage = last?.number ?: audioPage,
+                hasMoreAudios = more,
+                isLoadingAudios = loading,
+            )
+        },
+    )
+    private val articleContributionPager = SpaceContributionPager<SpaceArticleItem>(
+        itemKey = { it.id },
+        errorMessage = "专栏加载失败",
+        loadPage = { mid, number ->
+            val response = checkNotNull(fetchSpaceArticleList(mid, number)) { "专栏加载失败" }
+            check(response.code == 0) { "专栏加载失败：${response.code}" }
+            val data = checkNotNull(response.data) { "专栏内容响应不完整" }
+            SpaceContributionPage(number, data.lists, data.total, data.has_more, data.offset)
+        },
+        applyUpdate = { items, last, more, loading ->
+            copy(
+                articles = items ?: articles,
+                totalArticles = if (items == null || last == null) totalArticles else maxOf(last.total, items.size),
+                articlePage = last?.number ?: articlePage,
+                hasMoreArticles = more,
+                isLoadingArticles = loading,
+                articleOffset = last?.offset ?: articleOffset,
+                contributionTabs = ensureSpaceContributionTabsForAvailableContent(
+                    contributionTabs, hasArticles = (items ?: articles).isNotEmpty(),
+                ),
+            )
+        },
+    )
     private var activeSpaceCheeseJob: Job? = null
     private var activeSpaceDynamicJob: Job? = null
     private var activeSpaceSearchJob: Job? = null
@@ -337,11 +438,9 @@ class SpaceViewModel(
         wbiKeysDeferred = null
         collectionArchiveJobs.values.toList().forEach { it.cancel() }
         collectionArchiveJobs.clear()
-        activeSpaceArticleJob?.cancel()
         activeSpaceOpusJob?.cancel()
-        activeSpaceAudioJob?.cancel()
-        articlePagingSession = null
-        audioPagingSession = null
+        articleContributionPager.reset()
+        audioContributionPager.reset()
         activeSpaceCheeseJob?.cancel()
         activeSpaceDynamicJob?.cancel()
         activeSpaceWatchHistoryJob?.cancel()
@@ -2549,12 +2648,10 @@ class SpaceViewModel(
         val identity = TokenManager.accountIdentity.value
         if (identity == contributionAccount) return
         contributionAccount = identity
-        activeSpaceAudioJob?.cancel()
-        activeSpaceArticleJob?.cancel()
+        audioContributionPager.reset()
+        articleContributionPager.reset()
         activeSpaceOpusJob?.cancel()
         activeSpaceDynamicJob?.cancel()
-        audioPagingSession = null
-        articlePagingSession = null
         videoPagingJob?.cancel()
         videoPagingSession = null
         _uiState.update { state ->
@@ -2570,115 +2667,17 @@ class SpaceViewModel(
 
     fun loadSpaceAudios(refresh: Boolean = false) {
         ensureContributionAccount()
-        if (_uiState.value !is SpaceUiState.Success) return
-        if (!refresh && audioPagingSession != null) {
-            audioPagingSession?.appendOrRetry()
-            return
-        }
-        activeSpaceAudioJob?.cancel()
-        val requestMid = currentMid
-        val generation = activeSpaceLoadGeneration
-        val identity = contributionAccount
-        lateinit var session: ForwardPagingSession<Int, SpaceContributionPage<SpaceAudioItem>>
-        session = ForwardPagingSession(
-            config = PagingConfig(pageSize = 1, initialLoadSize = 1, prefetchDistance = 1, enablePlaceholders = false),
-            sourceFactory = {
-                spaceContributionPagingSource<SpaceAudioItem>(itemKey = { it.id }) { number ->
-                    val response = checkNotNull(fetchSpaceAudioList(requestMid, number)) { "音频加载失败" }
-                    check(response.code == 0) { "音频加载失败：${response.code}" }
-                    val data = checkNotNull(response.data) { "音频内容响应不完整" }
-                    val items = data.data.orEmpty()
-                    val more = if (data.pageCount > 0) number < data.pageCount else
-                        (number.toLong() * SPACE_AUDIO_PAGE_SIZE_CONST < data.totalSize || items.size >= SPACE_AUDIO_PAGE_SIZE_CONST)
-                    SpaceContributionPage(number, items, data.totalSize, more)
-                }
-            },
-            onChanged = { pages, states ->
-                if (audioPagingSession === session && identity == TokenManager.accountIdentity.value &&
-                    shouldApplySpaceLoadResult(requestMid, currentMid, generation, activeSpaceLoadGeneration) && states != null
-                ) {
-                    val failure = (states.refresh as? LoadState.Error)?.error ?: (states.append as? LoadState.Error)?.error
-                    val ready = states.refresh is LoadState.NotLoading && pages.isNotEmpty()
-                    val loading = states.refresh is LoadState.Loading || states.append is LoadState.Loading
-                    _uiState.update { state ->
-                        val latest = state as? SpaceUiState.Success
-                        if (latest == null) state else {
-                            val items = if (ready) pages.flatMap { it.items } else latest.audios
-                            val next = latest.copy(
-                                audios = items,
-                                totalAudios = if (ready) maxOf(pages.last().total, items.size) else latest.totalAudios,
-                                audioPage = pages.lastOrNull()?.number ?: latest.audioPage,
-                                hasMoreAudios = !states.append.endOfPaginationReached,
-                                isLoadingAudios = loading,
-                            )
-                            if (loading) next.markTabLoading(SpaceMainTab.CONTRIBUTION) else
-                                next.markTabResult(SpaceMainTab.CONTRIBUTION, error = failure?.let { it.message ?: "音频加载失败" })
-                        }
-                    }
-                }
-            }
-        )
-        audioPagingSession = session
-        activeSpaceAudioJob = viewModelScope.launch { session.run() }
+        audioContributionPager.load(refresh)
     }
 
     fun loadSpaceArticles(refresh: Boolean = false) {
         ensureContributionAccount()
-        if (_uiState.value !is SpaceUiState.Success) return
-        activeSpaceArticleProbeJob?.cancel()
-        if (!refresh && articlePagingSession != null) {
-            articlePagingSession?.appendOrRetry()
-            return
-        }
-        activeSpaceArticleJob?.cancel()
-        val requestMid = currentMid
-        val generation = activeSpaceLoadGeneration
-        val identity = contributionAccount
-        lateinit var session: ForwardPagingSession<Int, SpaceContributionPage<SpaceArticleItem>>
-        session = ForwardPagingSession(
-            config = PagingConfig(pageSize = 1, initialLoadSize = 1, prefetchDistance = 1, enablePlaceholders = false),
-            sourceFactory = {
-                spaceContributionPagingSource<SpaceArticleItem>(itemKey = { it.id }) { number ->
-                    val response = checkNotNull(fetchSpaceArticleList(requestMid, number)) { "专栏加载失败" }
-                    check(response.code == 0) { "专栏加载失败：${response.code}" }
-                    val data = checkNotNull(response.data) { "专栏内容响应不完整" }
-                    SpaceContributionPage(number, data.lists, data.total, data.has_more, data.offset)
-                }
-            },
-            onChanged = { pages, states ->
-                if (articlePagingSession === session && identity == TokenManager.accountIdentity.value &&
-                    shouldApplySpaceLoadResult(requestMid, currentMid, generation, activeSpaceLoadGeneration) && states != null
-                ) {
-                    val failure = (states.refresh as? LoadState.Error)?.error ?: (states.append as? LoadState.Error)?.error
-                    val ready = states.refresh is LoadState.NotLoading && pages.isNotEmpty()
-                    val loading = states.refresh is LoadState.Loading || states.append is LoadState.Loading
-                    _uiState.update { state ->
-                        val latest = state as? SpaceUiState.Success
-                        if (latest == null) state else {
-                            val items = if (ready) pages.flatMap { it.items } else latest.articles
-                            val next = latest.copy(
-                                articles = items,
-                                totalArticles = if (ready) maxOf(pages.last().total, items.size) else latest.totalArticles,
-                                articlePage = pages.lastOrNull()?.number ?: latest.articlePage,
-                                hasMoreArticles = !states.append.endOfPaginationReached,
-                                isLoadingArticles = loading,
-                                articleOffset = pages.lastOrNull()?.offset ?: latest.articleOffset,
-                                contributionTabs = ensureSpaceContributionTabsForAvailableContent(latest.contributionTabs, hasArticles = items.isNotEmpty()),
-                            )
-                            if (loading) next.markTabLoading(SpaceMainTab.CONTRIBUTION) else
-                                next.markTabResult(SpaceMainTab.CONTRIBUTION, error = failure?.let { it.message ?: "专栏加载失败" })
-                        }
-                    }
-                }
-            }
-        )
-        articlePagingSession = session
-        activeSpaceArticleJob = viewModelScope.launch { session.run() }
+        articleContributionPager.load(refresh) { activeSpaceArticleProbeJob?.cancel() }
     }
 
     private fun probeSpaceArticles(mid: Long, requestGeneration: Long) {
         val current = _uiState.value as? SpaceUiState.Success ?: return
-        if (articlePagingSession != null || current.contributionTabs.any { it.subTab == SpaceSubTab.ARTICLE }) return
+        if (articleContributionPager.session != null || current.contributionTabs.any { it.subTab == SpaceSubTab.ARTICLE }) return
         activeSpaceArticleProbeJob = viewModelScope.launch {
             val response = fetchSpaceArticleList(mid, page = 1, pageSize = 1) ?: return@launch
             if (!shouldApplySpaceLoadResult(mid, currentMid, requestGeneration, activeSpaceLoadGeneration)) return@launch
