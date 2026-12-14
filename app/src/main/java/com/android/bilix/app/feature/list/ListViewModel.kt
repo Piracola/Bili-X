@@ -289,7 +289,6 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
     override fun onAccountChanged() {
         startupLoadsActivated = false
         browsingSessionStarted = false
-        recapSnapshots.clear()
         historySearchQuery = ""
         historyPagingJob?.cancel()
         historyPagingSession = null
@@ -311,7 +310,6 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
     }
 
 
-    internal val recapSnapshots = mutableMapOf<PersonalRecapWindow, HistoryRecapSnapshot>()
     private var historySearchQuery: String = ""
     private var historyListType: String? = null
     

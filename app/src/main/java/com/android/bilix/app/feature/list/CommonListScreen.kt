@@ -250,7 +250,6 @@ fun CommonListScreen(
     onBack: () -> Unit,
     onVideoClick: (String, Long, String, Boolean) -> Unit,
     onUpClick: ((Long) -> Unit)? = null,
-    onRecapUpsClick: ((PersonalRecapWindow, PersonalVideoRecapStats) -> Unit)? = null,
     onOpenPersonalRecap: (() -> Unit)? = null,
     onCollectionClick: ((FavoriteCollectionRoute) -> Unit)? = null,
     onFavoriteFolderClick: ((Long, Long, String, String) -> Unit)? = null,
@@ -372,8 +371,6 @@ fun CommonListScreen(
         historyViewModel?.setPageActive(isCurrentPage)
         onDispose { historyViewModel?.setPageActive(false) }
     }
-    // 折叠选择属于历史页浏览状态，不随回顾 Lazy item 离开视口、搜索或批量管理而重置。
-    var personalRecapExpanded by rememberSaveable(accountIdentity) { mutableStateOf(false) }
     val personalRecapEnabled: Boolean? = if (historyViewModel != null) {
         remember(context) { SettingsManager.getSubscriptionRecapEnabled(context) }
             .collectAsStateWithLifecycle(initialValue = null).value
@@ -1500,24 +1497,11 @@ fun CommonListScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        if (personalRecapEnabled == true) {
-                                            if (onOpenPersonalRecap != null) {
-                                                HistoryRecapEntryBanner(
-                                                    onClick = onOpenPersonalRecap,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
-                                            } else {
-                                                HistoryRecapCard(
-                                                    refreshToken = state.items,
-                                                    active = isCurrentPage && !state.isLoading,
-                                                    onUpClick = onUpClick,
-                                                    expanded = personalRecapExpanded,
-                                                    onExpandedChange = { personalRecapExpanded = it },
-                                                    snapshotCache = historyViewModel.recapSnapshots,
-                                                    onShowAllUps = onRecapUpsClick,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
-                                            }
+                                        if (personalRecapEnabled == true && onOpenPersonalRecap != null) {
+                                            HistoryRecapEntryBanner(
+                                                onClick = onOpenPersonalRecap,
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
                                         }
                                         val activeMemory = historyMemoryPick
                                         if (activeMemory != null && !memoryDismissed) {

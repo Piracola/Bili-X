@@ -4282,14 +4282,6 @@ fun AppNavigation(
                         isSearchDestination = historySearchKey != null,
                         onOpenSearchDestination = null,
                         listScopedSearchChannel = historyListScopedSearchChannel.takeIf { isBottomPagerHosted },
-                        onRecapUpsClick = { window, stats ->
-                            pushNavigation3Key(
-                                BiliPaiNavKey.PersonalRecapUps(
-                                    window = window,
-                                    stats = stats.copy(watchTimestampsMs = emptyList()),
-                                )
-                            )
-                        },
                         onOpenPersonalRecap = {
                             pushNavigation3Key(BiliPaiNavKey.PersonalRecap)
                         },
