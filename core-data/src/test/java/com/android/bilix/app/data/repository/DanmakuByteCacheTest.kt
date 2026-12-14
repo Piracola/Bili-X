@@ -1,5 +1,6 @@
 package com.android.bilix.app.data.repository
 
+import kotlinx.coroutines.Job
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -86,6 +87,24 @@ class DanmakuByteCacheTest {
         assertTrue(freshGeneration != staleGeneration)
         cache.putIfGeneration("first", byteArrayOf(3), freshGeneration)
         assertEquals(1 to 1L, cache.snapshot())
+    }
+
+    @Test
+    fun cancelledLoaderCannotOverwriteSameKeyOrEvictUnrelatedEntry() {
+        val cache = DanmakuByteCache<String>(initialCapacity = 3, maxCount = 2, maxBytes = 16)
+        val fresh = byteArrayOf(1, 2)
+        cache.putIfGeneration("same", fresh, 0L)
+        val unrelated = byteArrayOf(3, 4, 5, 6)
+        cache.putIfGeneration("unrelated", unrelated, 0L)
+        assertEquals(2 to 6L, cache.snapshot())
+
+        val cancelledLoader = Job().apply { cancel() }
+        // 覆盖 same 本会移除旧值并因 13 字节超预算而淘汰 unrelated；取消的加载不得改动缓存。
+        cache.putIfGeneration("same", ByteArray(13), 0L, cancelledLoader)
+
+        assertSame(fresh, cache.get("same"))
+        assertSame(unrelated, cache.get("unrelated"))
+        assertEquals(2 to 6L, cache.snapshot())
     }
 
     @Test

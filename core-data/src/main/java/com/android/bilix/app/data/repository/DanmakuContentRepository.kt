@@ -4,9 +4,11 @@ import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.TokenManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -46,8 +48,9 @@ internal class DanmakuByteCache<K>(
         generation
     }
 
-    fun putIfGeneration(key: K, value: ByteArray, expectedGeneration: Long) {
+    fun putIfGeneration(key: K, value: ByteArray, expectedGeneration: Long, loaderJob: Job? = null) {
         synchronized(entries) {
+            if (loaderJob?.isActive == false) return
             val entrySize = value.size.toLong()
             if (entrySize > maxBytes) return
             if (generation != expectedGeneration) return
@@ -236,6 +239,7 @@ object DanmakuContentRepository {
 
         danmakuSegmentRequests.getOrLoad(cacheKey) {
             val expectedGeneration = danmakuSegmentCache.generationOnMiss(cacheKey) { return@getOrLoad it }
+            val loaderJob = currentCoroutineContext()[Job]
 
             val bytes = try {
                 api.getDanmakuSeg(oid = cid, segmentIndex = segmentIndex).bytes()
@@ -249,7 +253,7 @@ object DanmakuContentRepository {
             // Reserve null for fetch failures so playback can retry those segments.
 
             if (cacheKey.authenticated == !TokenManager.sessDataCache.isNullOrBlank()) {
-                danmakuSegmentCache.putIfGeneration(cacheKey, bytes, expectedGeneration)
+                danmakuSegmentCache.putIfGeneration(cacheKey, bytes, expectedGeneration, loaderJob)
             }
             bytes
         }
