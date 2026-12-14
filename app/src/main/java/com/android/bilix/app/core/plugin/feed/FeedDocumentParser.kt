@@ -69,6 +69,7 @@ private fun parseRss(root: Element, sourceId: String, fallbackTitle: String, sou
                 ?: item.childText("link")
             val html = item.childText("encoded").ifBlank { item.childText("description") }
             val summarySource = item.childText("description").ifBlank { html }
+            val preview = parseFeedSummaryAndImage(summarySource, html, link, item.mediaImageUrl())
             ParsedFeedItem(
                 id = item.childText("guid").ifBlank { link }.ifBlank { item.childText("title") },
                 sourceId = sourceId,
@@ -77,9 +78,9 @@ private fun parseRss(root: Element, sourceId: String, fallbackTitle: String, sou
                 link = link,
                 author = item.childText("author").ifBlank { item.childText("creator") },
                 publishedEpochSec = parseFeedTime(item.childText("pubDate").ifBlank { item.childText("date") }),
-                summary = feedPlainText(summarySource),
+                summary = preview.plainText,
                 htmlContent = html,
-                imageUrl = resolveFeedUrl(item.mediaImageUrl(), link) ?: firstHtmlImage(html, link),
+                imageUrl = preview.imageUrl,
             ).withAllocatedCover()
         }
     return ParsedFeed(title = title, items = items)
@@ -94,6 +95,7 @@ private fun parseAtom(root: Element, sourceId: String, fallbackTitle: String, so
                 ?: entry.atomLink()
             val html = entry.childHtml("content").ifBlank { entry.childHtml("summary") }
             val summarySource = entry.childHtml("summary").ifBlank { html }
+            val preview = parseFeedSummaryAndImage(summarySource, html, link, entry.mediaImageUrl())
             ParsedFeedItem(
                 id = entry.childText("id").ifBlank { link }.ifBlank { entry.childText("title") },
                 sourceId = sourceId,
@@ -106,9 +108,9 @@ private fun parseAtom(root: Element, sourceId: String, fallbackTitle: String, so
                 publishedEpochSec = parseFeedTime(
                     entry.childText("published").ifBlank { entry.childText("updated") }
                 ),
-                summary = feedPlainText(summarySource),
+                summary = preview.plainText,
                 htmlContent = html,
-                imageUrl = resolveFeedUrl(entry.mediaImageUrl(), link) ?: firstHtmlImage(html, link),
+                imageUrl = preview.imageUrl,
             ).withAllocatedCover()
         }
     return ParsedFeed(title = title, items = items)
@@ -201,23 +203,6 @@ private fun Element.mediaImageUrl(): String? {
         ) return url
     }
     return null
-}
-
-private fun firstHtmlImage(html: String, baseUrl: String): String? {
-    if (html.isBlank()) return null
-    val doc = org.jsoup.Jsoup.parseBodyFragment(html, baseUrl)
-    return doc.select("img").firstNotNullOfOrNull { img ->
-        val candidate = sequenceOf("data-src", "data-original", "data-lazy-src", "src")
-            .mapNotNull { resolveFeedUrl(img.attr(it), baseUrl) }
-            .firstOrNull()
-            ?: img.attr("srcset").substringBefore(',').trim().substringBefore(' ')
-                .let { resolveFeedUrl(it, baseUrl) }
-            ?: return@firstNotNullOfOrNull null
-        val w = img.attr("width").toIntOrNull()
-        val h = img.attr("height").toIntOrNull()
-        val tooSmall = (w != null && w in 1..48) || (h != null && h in 1..48)
-        if (tooSmall || isLikelyFeedAvatarOrBadgeUrl(candidate)) null else candidate
-    }
 }
 
 internal fun isLikelyFeedAvatarOrBadgeUrl(url: String): Boolean {

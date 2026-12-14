@@ -28,6 +28,32 @@ fun parseFeedArticle(html: String, baseUrl: String?): ParsedFeedArticle {
     )
 }
 
+internal data class ParsedFeedSummary(val plainText: String, val imageUrl: String?)
+
+internal fun parseFeedSummaryAndImage(
+    summary: String,
+    html: String,
+    baseUrl: String,
+    mediaUrl: String?,
+): ParsedFeedSummary {
+    val body = Jsoup.parseBodyFragment(summary).body()
+    val cover = resolveFeedUrl(mediaUrl, baseUrl) ?: when {
+        html.isBlank() -> null
+        summary == html -> firstFeedBodyImage(body, baseUrl)
+        else -> firstFeedBodyImage(Jsoup.parseBodyFragment(html, baseUrl).body(), baseUrl)
+    }
+    return ParsedFeedSummary(feedBlocksToPlainText(parseFeedHtml(body, null)), cover)
+}
+
+private fun firstFeedBodyImage(body: Element, baseUrl: String): String? =
+    body.select("img").firstNotNullOfOrNull { img ->
+        val candidate = feedImageSource(img, baseUrl) ?: return@firstNotNullOfOrNull null
+        val width = img.attr("width").toIntOrNull()
+        val height = img.attr("height").toIntOrNull()
+        val tooSmall = (width != null && width in 1..48) || (height != null && height in 1..48)
+        if (tooSmall || isLikelyFeedAvatarOrBadgeUrl(candidate)) null else candidate
+    }
+
 private fun feedBlocksToPlainText(blocks: List<FeedBlock>): String = blocks
     .joinToString(" ") { block ->
         when (block) {
@@ -203,13 +229,14 @@ private fun trimInlines(input: List<FeedInline>): List<FeedInline> {
     return output.filter { when (it) { is FeedInline.Text -> it.text.isNotEmpty(); is FeedInline.Link -> it.text.isNotEmpty() } }
 }
 
-private fun imageBlock(node: Element, baseUrl: String?, caption: String = ""): FeedBlock.Image? {
-    val source = sequenceOf("data-src", "data-original", "data-lazy-src", "src")
+private fun feedImageSource(node: Element, baseUrl: String?): String? =
+    sequenceOf("data-src", "data-original", "data-lazy-src", "src")
         .mapNotNull { resolveFeedUrl(node.attr(it), baseUrl) }.firstOrNull()
         ?: node.attr("srcset").substringBefore(',').trim().substringBefore(' ')
             .let { resolveFeedUrl(it, baseUrl) }
-    return source?.let { FeedBlock.Image(it, node.attr("alt"), caption) }
-}
+
+private fun imageBlock(node: Element, baseUrl: String?, caption: String = ""): FeedBlock.Image? =
+    feedImageSource(node, baseUrl)?.let { FeedBlock.Image(it, node.attr("alt"), caption) }
 
 private fun tableBlock(table: Element, baseUrl: String?): FeedBlock.Table? {
     val rows = table.select("tr").mapNotNull { row ->

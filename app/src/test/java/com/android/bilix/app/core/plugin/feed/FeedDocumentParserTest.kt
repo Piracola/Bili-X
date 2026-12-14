@@ -432,5 +432,131 @@ class FeedDocumentParserTest {
         assertFalse(isLikelyFeedAvatarOrBadgeUrl("https://example.com/real-cover.jpg"))
     }
 
+    @Test
+    fun `rss description keeps summary and body from one source while resolving relative cover`() {
+        val item = parseFeedDocument(
+            xml = """
+                <rss version="2.0">
+                  <channel>
+                    <title>订阅</title>
+                    <item>
+                      <title>文章</title>
+                      <link>https://example.com/posts/one</link>
+                      <description><![CDATA[
+                        <p>摘要<strong>正文</strong></p>
+                        <img src="https://example.com/favicon.ico">
+                        <img src="https://www.gravatar.com/avatar/abc">
+                        <img src="/avatar.png" width="32" height="32">
+                        <img src="images/cover.jpg">
+                      ]]></description>
+                    </item>
+                  </channel>
+                </rss>
+            """.trimIndent(),
+            sourceId = "s",
+            sourceTitle = "订阅",
+            sourceUrl = "https://example.com/feed.xml",
+        ).items.single()
+
+        assertEquals("摘要正文", item.summary)
+        assertEquals(feedPlainText(item.htmlContent), item.summary)
+        assertEquals("https://example.com/posts/images/cover.jpg", item.imageUrl)
+        assertEquals(
+            listOf(
+                "https://example.com/favicon.ico",
+                "https://www.gravatar.com/avatar/abc",
+                "https://example.com/avatar.png",
+                "https://example.com/posts/images/cover.jpg",
+            ),
+            parseFeedHtml(item.htmlContent, item.link)
+                .filterIsInstance<FeedBlock.Image>()
+                .map { it.url },
+        )
+    }
+
+    @Test
+    fun `atom summary stays distinct from content body`() {
+        val item = parseFeedDocument(
+            xml = """
+                <feed xmlns="http://www.w3.org/2005/Atom">
+                  <title>Atom 源</title>
+                  <entry>
+                    <id>atom-2</id>
+                    <title>条目</title>
+                    <link href="https://example.com/atom"/>
+                    <summary type="html"><![CDATA[<p>摘要<strong>文本</strong></p>]]></summary>
+                    <content type="html"><![CDATA[<p>正文<em>内容</em></p>]]></content>
+                  </entry>
+                </feed>
+            """.trimIndent(),
+            sourceId = "atom",
+            sourceTitle = "备用",
+        ).items.single()
+
+        assertEquals("摘要文本", item.summary)
+        assertEquals("正文内容", feedPlainText(item.htmlContent))
+        assertTrue(item.htmlContent.contains("正文"))
+        assertFalse(item.htmlContent.contains("摘要"))
+    }
+
+    @Test
+    fun `media thumbnails and image content take priority over body images in rss and atom`() {
+        val rss = parseFeedDocument(
+            xml = """
+                <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+                  <channel>
+                    <title>RSS 源</title>
+                    <item>
+                      <title>缩略图</title>
+                      <link>https://example.com/rss/thumb</link>
+                      <description><![CDATA[<img src="https://example.com/rss-body.jpg">]]></description>
+                      <media:thumbnail url="/rss-media.jpg"/>
+                    </item>
+                    <item>
+                      <title>媒体内容</title>
+                      <link>https://example.com/rss/content</link>
+                      <description><![CDATA[<img src="https://example.com/rss-body-2.jpg">]]></description>
+                      <media:content url="https://example.com/rss-media-content.jpg" medium="image"/>
+                    </item>
+                  </channel>
+                </rss>
+            """.trimIndent(),
+            sourceId = "rss",
+            sourceTitle = "RSS 源",
+        )
+        val atom = parseFeedDocument(
+            xml = """
+                <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+                  <title>Atom 源</title>
+                  <entry>
+                    <id>thumb</id>
+                    <title>缩略图</title>
+                    <link href="https://example.com/atom/thumb"/>
+                    <content type="html"><![CDATA[<img src="https://example.com/atom-body.jpg">]]></content>
+                    <media:thumbnail url="https://example.com/atom-media.jpg"/>
+                  </entry>
+                  <entry>
+                    <id>content</id>
+                    <title>媒体内容</title>
+                    <link href="https://example.com/atom/content"/>
+                    <content type="html"><![CDATA[<img src="https://example.com/atom-body-2.jpg">]]></content>
+                    <media:content url="https://example.com/atom-media-content.jpg" medium="image"/>
+                  </entry>
+                </feed>
+            """.trimIndent(),
+            sourceId = "atom",
+            sourceTitle = "Atom 源",
+        )
+
+        assertEquals(
+            listOf("https://example.com/rss-media.jpg", "https://example.com/rss-media-content.jpg"),
+            rss.items.map { it.imageUrl },
+        )
+        assertEquals(
+            listOf("https://example.com/atom-media.jpg", "https://example.com/atom-media-content.jpg"),
+            atom.items.map { it.imageUrl },
+        )
+    }
+
     private fun sourceIdEpoch(): Long = parseFeedTime("2026-09-22T08:00:00Z")!!
 }
