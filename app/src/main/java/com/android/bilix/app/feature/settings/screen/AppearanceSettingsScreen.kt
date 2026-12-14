@@ -1012,7 +1012,7 @@ private fun AppearanceSettingsContent(
                                 )
                                 val seedOptions = remember { resolveSeedPaletteStyleOptions() }
                                 AppPreferenceDivider()
-                                ThemePresetChoiceSetting(
+                                SettingsSingleChoicePreference(
                                     icon = rememberSettingsSemanticIcon(SettingsIconRole.SEED_PALETTE),
                                     title = context.getString(R.string.appearance_theme_palette_title),
                                     subtitle = context.getString(R.string.appearance_seed_palette_current, themeConfiguration.seedPaletteStyle.label, resolveSeedPaletteStyleDescription(themeConfiguration.seedPaletteStyle)),
@@ -1042,7 +1042,7 @@ private fun AppearanceSettingsContent(
                                     }
 
                                     AppPreferenceDivider()
-                                    ThemePresetChoiceSetting(
+                                    SettingsSingleChoicePreference(
                                         icon = rememberSettingsSemanticIcon(SettingsIconRole.COLOR_STYLE),
                                         title = context.getString(R.string.appearance_color_style_title),
                                         subtitle = resolveColorStyleSubtitle(themeConfiguration.colorStyle),
@@ -1061,7 +1061,7 @@ private fun AppearanceSettingsContent(
                                 }
                                 if (shouldShowColorSpecControl(themeConfiguration.seedPaletteStyle)) {
                                     AppPreferenceDivider()
-                                    ThemePresetChoiceSetting(
+                                    SettingsSingleChoicePreference(
                                         icon = rememberSettingsSemanticIcon(SettingsIconRole.COLOR_SPEC),
                                         title = context.getString(R.string.appearance_color_spec_title),
                                         subtitle = resolveSelectedColorSpecSubtitle(themeConfiguration.colorSpec, themeConfiguration.colorStyle, themeConfiguration.seedPaletteStyle),
@@ -1074,7 +1074,7 @@ private fun AppearanceSettingsContent(
                                 }
                                 if (!themeConfiguration.seedPaletteStyle.enabled) {
                                     AppPreferenceDivider()
-                                    ThemePresetChoiceSetting(
+                                    SettingsSingleChoicePreference(
                                         icon = rememberSettingsVector(R.drawable.ph_sun_dim_24, R.drawable.ms_brightness_medium_24),
                                         title = context.getString(R.string.appearance_color_contrast_title),
                                         subtitle = resolveColorContrastSubtitle(themeConfiguration.colorContrast),
@@ -2909,29 +2909,6 @@ fun ColorPreviewItem(
             color = AppContentColors.secondaryText()
         )
     }
-}
-
-@Composable
-private fun <T> ThemePresetChoiceSetting(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    selectedValue: T,
-    options: List<AppSegmentOption<T>>,
-    onSelectionChange: (T) -> Unit,
-    iconTint: Color,
-    subtitle: String? = null,
-    optionLeading: (@Composable (T) -> Unit)? = null,
-) {
-    SettingsSingleChoicePreference(
-        title = title,
-        subtitle = subtitle,
-        options = options,
-        selectedValue = selectedValue,
-        icon = icon,
-        iconTint = iconTint,
-        optionLeading = optionLeading,
-        onSelectionChange = onSelectionChange,
-    )
 }
 
 private const val DEFAULT_APP_DPI_OVERRIDE_PERCENT = 100
