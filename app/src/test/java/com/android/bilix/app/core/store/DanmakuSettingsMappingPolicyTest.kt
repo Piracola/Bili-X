@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DanmakuSettingsMappingPolicyTest {
@@ -421,6 +422,39 @@ class DanmakuSettingsMappingPolicyTest {
         assertEquals(mapped.lineHeight, engineDefaults.lineHeight)
         assertEquals(mapped.scrollDurationSeconds, engineDefaults.scrollDurationSeconds)
         assertEquals(mapped.staticDurationSeconds, engineDefaults.staticDurationSeconds)
+    }
+
+    @Test
+    fun previousBlockRules_areReusedOnlyWhileRawTextIsUnchanged() {
+        val blockRulesKey = stringPreferencesKey("danmaku_block_rules")
+        val opacityKey = floatPreferencesKey("danmaku_opacity")
+        val prefs = mutablePreferencesOf(
+            blockRulesKey to "剧透\n广告",
+            opacityKey to 0.5f
+        )
+
+        val previous = SettingsManager.mapDanmakuSettingsFromPreferences(prefs, portraitScope)
+        assertEquals(listOf("剧透", "广告"), previous.blockRules)
+
+        prefs[opacityKey] = 0.7f
+        val reused = SettingsManager.mapDanmakuSettingsFromPreferences(
+            preferences = prefs,
+            scope = portraitScope,
+            previous = previous
+        )
+        assertSame(previous.blockRules, reused.blockRules)
+        assertEquals("剧透\n广告", reused.blockRulesRaw)
+        assertEquals(0.7f, reused.opacity)
+
+        prefs[blockRulesKey] = "剧透\n广告\n测试"
+        val redecoded = SettingsManager.mapDanmakuSettingsFromPreferences(
+            preferences = prefs,
+            scope = portraitScope,
+            previous = reused
+        )
+        assertEquals("剧透\n广告\n测试", redecoded.blockRulesRaw)
+        assertEquals(listOf("剧透", "广告", "测试"), redecoded.blockRules)
+        assertEquals(0.7f, redecoded.opacity)
     }
 
     @Suppress("UNCHECKED_CAST")

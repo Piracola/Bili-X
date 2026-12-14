@@ -5067,16 +5067,22 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return preferences[scopeKey] ?: preferences[legacyKey] ?: defaultValue
     }
 
+    private fun readDanmakuBlockRulesRaw(
+        preferences: Preferences,
+        scope: DanmakuSettingsScope
+    ): String = readScopedDanmakuPreference(
+        preferences = preferences,
+        scopeKey = keyDanmakuBlockRules(scope),
+        legacyKey = KEY_DANMAKU_BLOCK_RULES,
+        defaultValue = ""
+    )
+
     internal fun mapDanmakuSettingsFromPreferences(
         preferences: Preferences,
-        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
+        scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT,
+        previous: DanmakuSettings? = null
     ): DanmakuSettings {
-        val blockRulesRaw = readScopedDanmakuPreference(
-            preferences = preferences,
-            scopeKey = keyDanmakuBlockRules(scope),
-            legacyKey = KEY_DANMAKU_BLOCK_RULES,
-            defaultValue = ""
-        )
+        val blockRulesRaw = readDanmakuBlockRulesRaw(preferences, scope)
         return DanmakuSettings(
             enabled = readSharedDanmakuPreference(
                 preferences = preferences,
@@ -5240,7 +5246,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 )
             ),
             blockRulesRaw = blockRulesRaw,
-            blockRules = parseDanmakuBlockRules(blockRulesRaw)
+            blockRules = if (previous?.blockRulesRaw == blockRulesRaw) previous.blockRules
+                else parseDanmakuBlockRules(blockRulesRaw)
         )
     }
 
@@ -5248,9 +5255,15 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
     ): Flow<DanmakuSettings> {
-        return context.settingsDataStore.data
-            .map { preferences -> mapDanmakuSettingsFromPreferences(preferences, scope) }
-            .distinctUntilChanged()
+        return flow {
+            // DataStore 的无关写入也会重发整份 Preferences；屏蔽规则原文没变时不重复解码。
+            var previous: DanmakuSettings? = null
+            context.settingsDataStore.data.collect { preferences ->
+                val settings = mapDanmakuSettingsFromPreferences(preferences, scope, previous)
+                previous = settings
+                emit(settings)
+            }
+        }.distinctUntilChanged()
     }
     
     // 弹幕开关
@@ -5545,14 +5558,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context: Context,
         scope: DanmakuSettingsScope = DanmakuSettingsScope.PORTRAIT
     ): Flow<String> = context.settingsDataStore.data
-        .map { preferences ->
-            readScopedDanmakuPreference(
-                preferences = preferences,
-                scopeKey = keyDanmakuBlockRules(scope),
-                legacyKey = KEY_DANMAKU_BLOCK_RULES,
-                defaultValue = ""
-            )
-        }
+        .map { preferences -> readDanmakuBlockRulesRaw(preferences, scope) }
 
     suspend fun setDanmakuBlockRulesRaw(
         context: Context,
