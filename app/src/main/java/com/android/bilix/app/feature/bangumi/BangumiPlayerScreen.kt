@@ -1787,19 +1787,11 @@ fun BangumiPlayerScreen(
                 .sortedByDescending { it.first }
                 .ifEmpty { listOf(successState.quality to "${successState.quality}P") }
         }
-        val downloadTasks by DownloadManager.tasks.collectAsStateWithLifecycle()
-        val downloadedIds = remember(downloadTasks) {
-            downloadTasks.values
-                .filter { !it.isFailed && !it.isAudioOnly }
-                .map { "${it.bvid}#${it.cid}" }
-                .toSet()
-        }
         BatchDownloadDialog(
             title = detail.title,
             candidates = candidates,
             qualityOptions = qualityOptions,
             currentQuality = successState.quality,
-            downloadedIds = downloadedIds,
             onConfirm = { quality, options, selected ->
                 viewModel.downloadEpisodesBatch(quality, options, selected)
                 showCourseBatchDialog = false

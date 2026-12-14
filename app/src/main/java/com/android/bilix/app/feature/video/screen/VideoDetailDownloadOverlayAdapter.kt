@@ -34,7 +34,6 @@ internal fun VideoDetailDownloadOverlayAdapter(
     // 下载选项菜单 & 画质选择
     val showDownloadDialog by viewModel.showDownloadDialog.collectAsStateWithLifecycle()
     val successForDownload = uiState as? VideoPlaybackUiState.Success
-    val downloadTasks by com.android.bilix.app.feature.download.DownloadManager.tasks.collectAsStateWithLifecycle()
 
     // 本地状态控制画质选择弹窗
     var showQualitySelection by remember { mutableStateOf(false) }
@@ -311,12 +310,6 @@ internal fun VideoDetailDownloadOverlayAdapter(
             isLoadingCandidates = false
         }
         val batchDownloadCandidates = loadedCandidates.candidates
-        val downloadedCandidateIds = remember(downloadTasks) {
-            downloadTasks.values
-                .filter { !it.isFailed && !it.isAudioOnly }
-                .map { "${it.bvid}#${it.cid}" }
-                .toSet()
-        }
         val sortedQualityOptions = successForDownload.qualityIds
             .zip(successForDownload.qualityLabels)
             .sortedByDescending { it.first }
@@ -333,7 +326,6 @@ internal fun VideoDetailDownloadOverlayAdapter(
             },
             qualityOptions = sortedQualityOptions,
             currentQuality = highestQuality,
-            downloadedIds = downloadedCandidateIds,
             groupPartsByVideo = true,
             onConfirm = { quality, options, selectedCandidates ->
                 viewModel.downloadBatchWithQuality(

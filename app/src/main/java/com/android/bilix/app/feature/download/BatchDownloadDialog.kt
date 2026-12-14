@@ -35,6 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +55,22 @@ import com.android.bilix.app.core.ui.components.AppLiquidAwareSearchField
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.core.util.PinyinUtils
 
+@Composable
+internal fun rememberDownloadedVideoIds(): Set<String> {
+    val tasks = DownloadManager.tasks.collectAsStateWithLifecycle()
+    // 下载进度变化时，只有“已存在”的视频集合改变才需要更新选择面板。
+    val ids by remember(tasks) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            buildSet<String> {
+                for (task in tasks.value.values) {
+                    if (!task.isFailed && !task.isAudioOnly) add("${task.bvid}#${task.cid}")
+                }
+            }
+        }
+    }
+    return ids
+}
+
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun BatchDownloadDialog(
@@ -59,7 +78,7 @@ internal fun BatchDownloadDialog(
     candidates: List<BatchDownloadCandidate>,
     qualityOptions: List<Pair<Int, String>>,
     currentQuality: Int,
-    downloadedIds: Set<String>,
+    downloadedIds: Set<String> = rememberDownloadedVideoIds(),
     onConfirm: (Int, DownloadOptions, List<BatchDownloadCandidate>) -> Unit,
     onDismiss: () -> Unit,
     isLoadingCandidates: Boolean = false,

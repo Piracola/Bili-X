@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.components.AppText
@@ -130,10 +129,6 @@ internal fun FeedBatchDownloadModalHost(
                 }
             }
         } else {
-            val tasks by DownloadManager.tasks.collectAsStateWithLifecycle()
-            val existingIds = remember(tasks) {
-                tasks.values.filter { !it.isFailed && !it.isAudioOnly }.map { "${it.bvid}#${it.cid}" }.toSet()
-            }
             val collectionInfo = loaded.collectionInfo
             val collectionSeason = collectionInfo?.ugc_season
             val collectionEpisodeCount = collectionSeason?.sections.orEmpty().sumOf { it.episodes.size }
@@ -166,7 +161,6 @@ internal fun FeedBatchDownloadModalHost(
                 candidates = dialogCandidates,
                 qualityOptions = loaded.qualities,
                 currentQuality = loaded.preferredQuality,
-                downloadedIds = existingIds,
                 isLoadingCandidates = isExpandingCollection,
                 failedExpansionCount = expandedCollectionResult?.failedBvids?.size ?: 0,
                 onRetryExpansion = ::expandCollection,
@@ -628,10 +622,7 @@ internal fun DownloadGroupSupplementModalHost(
     if (submitting) {
         BatchDownloadQueueingDialog()
     } else if (targetGroup != null) {
-        val tasks by DownloadManager.tasks.collectAsStateWithLifecycle()
-        val existingIds = remember(tasks) {
-            tasks.values.filter { !it.isFailed && !it.isAudioOnly }.map { "${it.bvid}#${it.cid}" }.toSet()
-        }
+        val existingIds = rememberDownloadedVideoIds()
         var loadResult by remember(targetGroup.groupKey) {
             mutableStateOf<Result<GroupSupplementInput>?>(null)
         }
