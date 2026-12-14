@@ -1282,6 +1282,39 @@ fun DownloadListScreen(
         }
     }
 
+    fun deleteTasksAfterDialogExit(ids: Collection<String>, wholeGroup: Boolean) {
+        actionScope.launch {
+            withContext(NonCancellable) {
+                var failed = 0
+                try {
+                    delay(deleteDialogExitDelayMs)
+                    for (id in ids) {
+                        if (!wholeGroup && DownloadManager.tasks.value[id]?.isComplete != true) continue
+                        try {
+                            DownloadManager.removeTask(id)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            val target = if (wholeGroup) "group part" else "cache task"
+                            android.util.Log.e("DownloadList", "Failed to delete $target $id", error)
+                            failed++
+                        }
+                    }
+                    if (!wholeGroup && failed == 0) exitSelection()
+                    val message = when {
+                        wholeGroup && failed == 0 -> "已删除全部分P缓存"
+                        wholeGroup -> "$failed 个分P删除失败，请重试"
+                        failed == 0 -> "已删除所选缓存"
+                        else -> "$failed 项删除失败，请重试"
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                } finally {
+                    if (!wholeGroup) deletingBatch = false
+                }
+            }
+        }
+    }
+
     if (pendingBatchDeleteIds.isNotEmpty()) {
         AppAlertDialog(
             onDismissRequest = { pendingBatchDeleteIds = emptySet() },
@@ -1295,35 +1328,7 @@ fun DownloadListScreen(
                     val idsToDelete = pendingBatchDeleteIds.toSet()
                     pendingBatchDeleteIds = emptySet()
                     deletingBatch = true
-                    actionScope.launch {
-                        // 批量删除直接处理全部选中项，不依赖可见卡片的消散回调。
-                        withContext(NonCancellable) {
-                            var failedCount = 0
-                            try {
-                                delay(deleteDialogExitDelayMs)
-                                idsToDelete.forEach { id ->
-                                    if (DownloadManager.tasks.value[id]?.isComplete == true) {
-                                        try {
-                                            DownloadManager.removeTask(id)
-                                        } catch (cancelled: CancellationException) {
-                                            throw cancelled
-                                        } catch (error: Exception) {
-                                            android.util.Log.e("DownloadList", "Failed to delete cache task $id", error)
-                                            failedCount++
-                                        }
-                                    }
-                                }
-                                if (failedCount == 0) exitSelection()
-                                Toast.makeText(
-                                    context,
-                                    if (failedCount == 0) "已删除所选缓存" else "$failedCount 项删除失败，请重试",
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            } finally {
-                                deletingBatch = false
-                            }
-                        }
-                    }
+                    deleteTasksAfterDialogExit(idsToDelete, wholeGroup = false)
                 }) {
                     AppText("删除", color = AppContentColors.error())
                 }
@@ -1419,27 +1424,7 @@ fun DownloadListScreen(
                     onClick = {
                         val ids = groupToDelete.tasks.map { it.id }
                         pendingDeleteGroup = null
-                        actionScope.launch {
-                            withContext(NonCancellable) {
-                                delay(deleteDialogExitDelayMs)
-                                var failed = 0
-                                ids.forEach { id ->
-                                    try {
-                                        DownloadManager.removeTask(id)
-                                    } catch (cancelled: CancellationException) {
-                                        throw cancelled
-                                    } catch (error: Exception) {
-                                        android.util.Log.e("DownloadList", "Failed to delete group part $id", error)
-                                        failed++
-                                    }
-                                }
-                                Toast.makeText(
-                                    context,
-                                    if (failed == 0) "已删除全部分P缓存" else "$failed 个分P删除失败，请重试",
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            }
-                        }
+                        deleteTasksAfterDialogExit(ids, wholeGroup = true)
                     },
                     modifier = Modifier.appElasticPress(),
                 ) {
