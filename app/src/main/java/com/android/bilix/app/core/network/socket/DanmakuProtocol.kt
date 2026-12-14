@@ -1,6 +1,7 @@
 package com.android.bilix.app.core.network.socket
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.brotli.dec.BrotliInputStream
 import java.io.ByteArrayInputStream
@@ -102,7 +103,10 @@ object DanmakuProtocol {
      * 解码数据包 (Server -> Client)
      * 支持递归解压 (Brotli/Zlib)
      */
-    suspend fun decode(data: ByteArray): List<Packet> = withContext(Dispatchers.Default) {
+    suspend fun decode(
+        data: ByteArray,
+        dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    ): List<Packet> = withContext(dispatcher) {
         if (!shouldAcceptLiveDanmakuFrame(data.size) || data.size < HEAD_LENGTH) {
             return@withContext emptyList()
         }

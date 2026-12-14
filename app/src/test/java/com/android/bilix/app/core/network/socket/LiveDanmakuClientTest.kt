@@ -50,9 +50,10 @@ class LiveDanmakuClientTest {
             assertTrue(socket.sent.tryReceive().isFailure)
             socket.reply(8, "{\"code\":0}")
             assertEquals(2, withTimeout(5_000) { socket.sent.receive() }.operation)
-            // Callback takes the lifecycle lock after authentication finishes scheduling its timer.
-            socket.bytes(byteArrayOf())
-            f.scheduler.advanceTimeBy(30_000)
+            f.scheduler.advanceTimeBy(29_999)
+            f.scheduler.runCurrent()
+            assertTrue(socket.sent.tryReceive().isFailure)
+            f.scheduler.advanceTimeBy(1)
             f.scheduler.runCurrent()
             assertEquals(2, socket.sent.tryReceive().getOrThrow().operation)
         }
@@ -245,7 +246,7 @@ class LiveDanmakuClientTest {
         val client = LiveDanmakuClient(scope, { scheduler.currentTime }, object : WebSocket.Factory {
             override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket =
                 FakeSocket(request, listener).also { sockets.add(it) }
-        }, dispatcher)
+        }, workerDispatcher = dispatcher, decodeDispatcher = dispatcher)
 
         init {
             scope.launch(UnconfinedTestDispatcher(scheduler)) { client.messageFlow.collect { messages.send(it) } }
@@ -261,7 +262,6 @@ class LiveDanmakuClientTest {
             assertEquals(7, withTimeout(5_000) { socket.sent.receive() }.operation)
             socket.reply(8, "{\"code\":0}")
             assertEquals(2, withTimeout(5_000) { socket.sent.receive() }.operation)
-            socket.bytes(byteArrayOf()) // Wait for the auth handler to release the lifecycle lock.
         }
 
         override fun close() {

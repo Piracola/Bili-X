@@ -33,7 +33,8 @@ class LiveDanmakuClient(
     private val scope: CoroutineScope,
     private val clockMs: () -> Long = { SystemClock.elapsedRealtime() },
     private val webSocketFactory: WebSocket.Factory = NetworkModule.okHttpClient,
-    private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val decodeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val TAG = "LiveDanmakuClient"
     // OkHttp callbacks, decoder and UI calls can run on different threads. All lifecycle
@@ -271,7 +272,7 @@ class LiveDanmakuClient(
             for (frame in incomingFrames) {
                 if (!synchronized(connectionLock) { activeConnection === frame.connection }) continue
                 try {
-                    val packets = DanmakuProtocol.decode(frame.data)
+                    val packets = DanmakuProtocol.decode(frame.data, decodeDispatcher)
                     synchronized(connectionLock) {
                         for (packet in packets) {
                             if (activeConnection !== frame.connection) break
