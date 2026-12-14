@@ -105,4 +105,61 @@ class FeedArticleExtractorTest {
         assertNull(extractArticleBody("x".repeat(2 * 1024 * 1024 + 1)))
         assertNull(extractArticleBody("<body>" + "<span>x</span>".repeat(20_001) + "</body>"))
     }
+
+    @Test
+    fun `relative image contributes alt to reading blocks only`() {
+        val html = """
+            <article><p>正文第一段。</p>
+            <img src="../photo.jpg" alt="配图说明">
+            <p>正文第二段。</p></article>
+        """.trimIndent()
+        val baseUrl = "https://example.com/posts/one"
+
+        val article = parseFeedArticle(html, baseUrl)
+        assertEquals(feedPlainText(html), article.plainText)
+        assertEquals(parseFeedHtml(html, baseUrl), article.blocks)
+        assertEquals("正文第一段。 正文第二段。", article.plainText)
+        assertEquals(
+            FeedBlock.Image("https://example.com/photo.jpg", "配图说明"),
+            article.blocks.filterIsInstance<FeedBlock.Image>().single(),
+        )
+    }
+
+    @Test
+    fun `parsed article handles empty content like legacy parsers`() {
+        val baseUrl = "https://example.com/posts/one"
+        for (html in listOf("", "   ", "<p> </p>")) {
+            val article = parseFeedArticle(html, baseUrl)
+            assertEquals(feedPlainText(html), article.plainText)
+            assertEquals(parseFeedHtml(html, baseUrl), article.blocks)
+            assertEquals("", article.plainText)
+            assertTrue(article.blocks.isEmpty())
+        }
+    }
+
+    @Test
+    fun `parsed article preserves lists and tables like legacy parsers`() {
+        val html = """
+            <ul><li>列表项甲</li></ul>
+            <ol><li>列表项乙</li></ol>
+            <table><tr><th>列一</th></tr><tr><td>值一</td></tr></table>
+        """.trimIndent()
+        val baseUrl = "https://example.com/posts/one"
+
+        val article = parseFeedArticle(html, baseUrl)
+        assertEquals(feedPlainText(html), article.plainText)
+        assertEquals(parseFeedHtml(html, baseUrl), article.blocks)
+        assertEquals(
+            listOf(listOf(FeedInline.Text("列表项甲"))),
+            article.blocks.filterIsInstance<FeedBlock.BulletList>().single().items,
+        )
+        assertEquals(
+            listOf(listOf(FeedInline.Text("列表项乙"))),
+            article.blocks.filterIsInstance<FeedBlock.NumberedList>().single().items,
+        )
+        val table = article.blocks.filterIsInstance<FeedBlock.Table>().single()
+        assertEquals(listOf(listOf(FeedInline.Text("列一"))), table.headers)
+        assertEquals(listOf(listOf(FeedInline.Text("值一"))), table.rows.single())
+        assertEquals("列表项甲 列表项乙 列一 值一", article.plainText)
+    }
 }

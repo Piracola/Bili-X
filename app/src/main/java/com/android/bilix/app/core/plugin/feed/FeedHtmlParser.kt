@@ -7,10 +7,28 @@ import org.jsoup.nodes.TextNode
 import java.net.URI
 
 private val htmlWhitespace = Regex("[\\t\\r\\n ]+")
+private val plainWhitespace = Regex("\\s+")
 private val ignoredTags = setOf("script", "style", "noscript", "nav", "header", "footer", "aside", "form")
 private val boundaryTags = setOf("p", "div", "section", "article", "figure", "li")
 
-fun feedPlainText(html: String): String = parseFeedHtml(html)
+fun feedPlainText(html: String): String = feedBlocksToPlainText(parseFeedHtml(html))
+
+data class ParsedFeedArticle(val plainText: String, val blocks: List<FeedBlock>)
+
+/**
+ * 同一份正文只做一次 Jsoup DOM 解析，再对同一 body 走两遍只读遍历：
+ * 无 baseUrl 那遍保持 feedPlainText 的原语义，带 baseUrl 那遍供渲染。
+ * DOM 不带 baseUri，两遍都只认显式 baseUrl 参数，避免 baseUri 泄漏进纯文本。
+ */
+fun parseFeedArticle(html: String, baseUrl: String?): ParsedFeedArticle {
+    val body = Jsoup.parseBodyFragment(html).body()
+    return ParsedFeedArticle(
+        plainText = feedBlocksToPlainText(parseFeedHtml(body, null)),
+        blocks = parseFeedHtml(body, baseUrl),
+    )
+}
+
+private fun feedBlocksToPlainText(blocks: List<FeedBlock>): String = blocks
     .joinToString(" ") { block ->
         when (block) {
             is FeedBlock.Heading -> plain(block.inlines)
@@ -26,7 +44,7 @@ fun feedPlainText(html: String): String = parseFeedHtml(html)
                 .flatten()
                 .joinToString(" ", transform = ::plain)
         }
-    }.replace(Regex("\\s+"), " ").trim()
+    }.replace(plainWhitespace, " ").trim()
 
 fun parseFeedHtml(html: String, baseUrl: String? = null): List<FeedBlock> =
     parseFeedHtml(Jsoup.parseBodyFragment(html, baseUrl.orEmpty()).body(), baseUrl)

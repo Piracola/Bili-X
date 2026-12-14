@@ -178,7 +178,7 @@ import com.android.bilix.app.core.plugin.feed.isHttpFeedUrl
 import com.android.bilix.app.core.plugin.feed.fetchArticleHtml
 import com.android.bilix.app.core.plugin.feed.loadEnabledFeedSources
 import com.android.bilix.app.core.plugin.feed.loadFeedSources
-import com.android.bilix.app.core.plugin.feed.parseFeedHtml
+import com.android.bilix.app.core.plugin.feed.parseFeedArticle
 import com.android.bilix.app.core.plugin.feed.resolveSubscriptionCandidate
 import com.android.bilix.app.core.plugin.feed.stabilizeFeedOrder
 import com.android.bilix.app.core.plugin.feed.feedPlainText
@@ -2081,14 +2081,14 @@ private fun SubscriptionArticleScreen(
         key2 = item.link,
     ) {
         value = withContext(Dispatchers.Default) {
-            val plain = feedPlainText(articleHtml)
-            val parsedBlocks = parseFeedHtml(articleHtml, item.link).ifEmpty {
+            val parsed = parseFeedArticle(articleHtml, item.link)
+            val parsedBlocks = parsed.blocks.ifEmpty {
                 listOf(FeedBlock.Paragraph(listOf(FeedInline.Text(initialSummary))))
             }
             ParsedArticleContent(
                 blocks = parsedBlocks,
-                plainText = plain,
-                estimatedMinutes = estimateReadingMinutes(plain.length),
+                plainText = parsed.plainText,
+                estimatedMinutes = estimateReadingMinutes(parsed.plainText.length),
                 parsed = true,
             )
         }
