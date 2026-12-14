@@ -3004,15 +3004,6 @@ interface MessageApi {
     @POST("https://api.vc.bilibili.com/x/bplus/im/report/add")
     suspend fun reportPrivateMessage(@FieldMap fields: Map<String, String>): SimpleApiResponse
 
-    // 获取未读私信数
-    @GET("session_svr/v1/session_svr/single_unread")
-    suspend fun getUnreadCount(
-        @Query("unread_type") unreadType: Int = 0,
-        @Query("show_unfollow_list") showUnfollowList: Int = 1,
-        @Query("show_dustbin") showDustbin: Int = 1,
-        @Query("mobi_app") mobiApp: String = "web"
-    ): com.android.bilix.app.data.model.response.MessageUnreadResponse
-
     @GET("https://api.bilibili.com/x/msgfeed/unread")
     suspend fun getFeedUnread(
         @Query("build") build: Int = 0,
@@ -3224,19 +3215,6 @@ interface MessageApi {
         @retrofit2.http.Field("csrf_token") csrfToken: String
     ): com.android.bilix.app.data.model.response.SimpleApiResponse
 
-    @retrofit2.http.FormUrlEncoded
-    @retrofit2.http.POST("session_svr/v1/session_svr/batch_update_dustbin_ack")
-    suspend fun batchUpdateDustbinAck(
-        @retrofit2.http.Field("csrf") csrf: String,
-        @retrofit2.http.Field("csrf_token") csrfToken: String
-    ): com.android.bilix.app.data.model.response.SimpleApiResponse
-
-    @retrofit2.http.FormUrlEncoded
-    @retrofit2.http.POST("session_svr/v1/session_svr/batch_rm_dustbin")
-    suspend fun batchRemoveDustbin(
-        @retrofit2.http.Field("csrf") csrf: String,
-        @retrofit2.http.Field("csrf_token") csrfToken: String
-    ): com.android.bilix.app.data.model.response.SimpleApiResponse
 }
 
 object NetworkModule {

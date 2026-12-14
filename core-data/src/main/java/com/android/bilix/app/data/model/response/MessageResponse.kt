@@ -13,17 +13,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-// 未读私信数
-
-@Serializable
-data class MessageUnreadResponse(
-    val code: Int = 0,
-    val message: String = "",
-    val msg: String = "",
-    val ttl: Int = 1,
-    val data: MessageUnreadData? = null
-)
-
 @Serializable
 data class MessageUnreadData(
     val unfollow_unread: Int = 0,    // 未读未关注用户私信数

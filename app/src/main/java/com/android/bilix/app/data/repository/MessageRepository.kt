@@ -128,30 +128,6 @@ object MessageRepository {
         }
     }
     
-    /**
-     * 获取未读私信数量
-     */
-    suspend fun getUnreadCount(): Result<MessageUnreadData> = withContext(Dispatchers.IO) {
-        try {
-            val response = api.getUnreadCount()
-            
-            if (response.code == 0 && response.data != null) {
-                val checkedResponseData = requireNotNull(response.data)
-                Result.success(checkedResponseData)
-            } else {
-                val errorMsg = when (response.code) {
-                    -101 -> "请先登录"
-                    else -> response.message.ifEmpty { "获取未读数失败 (${response.code})" }
-                }
-                Result.failure(Exception(errorMsg))
-            }
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            android.util.Log.e("MessageRepo", "getUnreadCount exception: ${e.message}", e)
-            Result.failure(e)
-        }
-    }
-
     suspend fun getFeedUnread(): Result<MessageFeedUnreadData> = withContext(Dispatchers.IO) {
         try {
             val response = api.getFeedUnread()
@@ -574,39 +550,6 @@ object MessageRepository {
         }
     }
 
-    suspend fun markDustbinRead(): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            val csrf = requireCsrf().getOrElse { return@withContext Result.failure(it) }
-            val response = api.batchUpdateDustbinAck(csrf = csrf, csrfToken = csrf)
-            if (response.code == 0) {
-                notifyReadStateChanged()
-                Result.success(Unit)
-            } else {
-                Result.failure(Exception(response.message.ifEmpty { "拦截会话已读失败 (${response.code})" }))
-            }
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            android.util.Log.e("MessageRepo", "markDustbinRead exception: ${e.message}", e)
-            Result.failure(e)
-        }
-    }
-
-    suspend fun clearDustbinSessions(): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            val csrf = requireCsrf().getOrElse { return@withContext Result.failure(it) }
-            val response = api.batchRemoveDustbin(csrf = csrf, csrfToken = csrf)
-            if (response.code == 0) {
-                Result.success(Unit)
-            } else {
-                Result.failure(Exception(response.message.ifEmpty { "清空拦截会话失败 (${response.code})" }))
-            }
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            android.util.Log.e("MessageRepo", "clearDustbinSessions exception: ${e.message}", e)
-            Result.failure(e)
-        }
-    }
-    
     /**
      * 发送文字私信
      * @param receiverId 接收者ID
