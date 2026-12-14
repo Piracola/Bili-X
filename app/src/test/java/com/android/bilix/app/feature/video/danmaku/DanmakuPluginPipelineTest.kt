@@ -9,6 +9,9 @@ import com.android.bilix.app.core.plugin.json.JsonPluginManager
 import com.android.bilix.app.core.plugin.json.JsonRulePlugin
 import com.android.bilix.app.core.plugin.json.LoadedJsonPlugin
 import com.android.bilix.app.core.plugin.json.Rule
+import com.android.bilix.app.core.store.ContentFilterRules
+import com.android.bilix.app.core.store.ContentFilterScope
+import com.android.bilix.app.core.store.ContentFilterSnapshot
 import com.android.bilix.app.danmaku.engine.DanmakuItem
 import com.android.bilix.app.danmaku.parser.AdvancedDanmakuData
 import com.android.bilix.app.danmaku.parser.bas.BasDanmaku
@@ -46,13 +49,15 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], manifest = Config.NONE, application = Application::class)
 class DanmakuPluginPipelineTest {
     private lateinit var manager: DanmakuManager
+    private val rules = MutableStateFlow<ContentFilterSnapshot?>(null)
     private var nativePlugins: List<DanmakuPluginApi> = emptyList()
     private lateinit var jsonPlugins: MutableStateFlow<List<LoadedJsonPlugin>>
     private lateinit var previousJsonPlugins: List<LoadedJsonPlugin>
 
     @Before
     fun setUp() {
-        mockkObject(PluginManager)
+        mockkObject(PluginManager, ContentFilterRules)
+        every { ContentFilterRules.current } returns rules
         every { PluginManager.getEnabledDanmakuPlugins() } answers { nativePlugins }
         every { PluginManager.danmakuPluginUpdateToken } returns MutableStateFlow(0L)
         @Suppress("UNCHECKED_CAST")
@@ -73,7 +78,7 @@ class DanmakuPluginPipelineTest {
     fun tearDown() {
         manager.release()
         jsonPlugins.value = previousJsonPlugins
-        unmockkObject(PluginManager)
+        unmockkObject(PluginManager, ContentFilterRules)
     }
 
     @Test
@@ -94,7 +99,14 @@ class DanmakuPluginPipelineTest {
     }
 
     @Test
-    fun realNativeKeywordFilterStopsItemsBeforeLaterPluginsCanRewriteThem() {
+    fun sharedAndLegacyKeywordsStopItemsBeforePluginsCanRewriteThem() {
+        rules.value = ContentFilterSnapshot(
+            keywords = listOf("剧透"),
+            scopes = setOf(ContentFilterScope.DANMAKU),
+            keywordFilteringEnabled = true,
+            legacyDanmakuKeywords = listOf("高能"),
+            danmakuFilteringEnabled = true,
+        )
         nativePlugins = listOf(
             DanmakuEnhancePlugin(),
             plugin(filter = { it.copy(content = "安全内容") })
@@ -104,6 +116,9 @@ class DanmakuPluginPipelineTest {
         assertTrue(result.second.isEmpty())
         assertTrue(filterBas(listOf(bas("包含剧透"))).isEmpty())
         assertEquals("安全内容", pipeline(listOf(standard("普通弹幕"))).first.single().text)
+
+        rules.value = ContentFilterSnapshot()
+        assertEquals("安全内容", pipeline(listOf(standard("包含剧透"))).first.single().text)
     }
 
     @Test
