@@ -2867,63 +2867,52 @@ suspend fun saveMotionPhotoToGallery(
     videoUrl: String
 ): Boolean {
     return withContext(Dispatchers.IO) {
+        var videoCache: File? = null
         try {
-            // 1. 下载实况视频 MP4 数据——直接落盘临时文件，避免把上百 MB 视频整体读进 Java 堆
-            val videoConn = java.net.URL(videoUrl).openConnection() as java.net.HttpURLConnection
-            videoConn.setRequestProperty("Referer", "https://www.bilibili.com/")
-            videoConn.setRequestProperty("User-Agent", BROWSER_USER_AGENT)
-            videoConn.connect()
-            if (videoConn.responseCode !in 200..299) {
-                Log.e("ImagePreview", "Failed to download live video: ${videoConn.responseCode}")
-                return@withContext false
+            fun openConnection(url: String) = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                setRequestProperty("Referer", "https://www.bilibili.com/")
+                setRequestProperty("User-Agent", BROWSER_USER_AGENT)
             }
-            val tempVideoFile = File.createTempFile("motion_photo_video_", ".mp4", context.cacheDir)
-            var videoSize = 0L
-            try {
-                videoConn.inputStream.use { input ->
-                    tempVideoFile.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
-                }
-                videoSize = tempVideoFile.length()
-                if (videoSize <= 0L) {
-                    tempVideoFile.delete()
-                    Log.e("ImagePreview", "Live video download produced an empty file")
+
+            val videoConn = openConnection(videoUrl)
+            val tempVideoFile = try {
+                if (videoConn.responseCode !in 200..299) {
+                    Log.e("ImagePreview", "Failed to download live video: ${videoConn.responseCode}")
                     return@withContext false
                 }
-            } catch (e: Exception) {
-                tempVideoFile.delete()
-                throw e
+                File.createTempFile("motion_photo_video_", ".mp4", context.cacheDir).also { file ->
+                    videoCache = file
+                    videoConn.inputStream.use { input ->
+                        file.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
+                    }
+                }
             } finally {
                 videoConn.disconnect()
             }
+            val videoSize = tempVideoFile.length()
+            if (videoSize <= 0L) {
+                Log.e("ImagePreview", "Live video download produced an empty file")
+                return@withContext false
+            }
 
-            // 2. 下载并转码静态图片为标准 JPEG
-            val imageConn = java.net.URL(normalizeImageUrl(imageUrl)).openConnection() as java.net.HttpURLConnection
-            imageConn.setRequestProperty("Referer", "https://www.bilibili.com/")
-            imageConn.setRequestProperty("User-Agent", BROWSER_USER_AGENT)
-            imageConn.connect()
-            if (imageConn.responseCode !in 200..299) {
+            val imageConn = openConnection(normalizeImageUrl(imageUrl))
+            val bitmap = try {
+                if (imageConn.responseCode !in 200..299) {
+                    Log.e("ImagePreview", "Failed to download image: ${imageConn.responseCode}")
+                    return@withContext false
+                }
+                imageConn.inputStream.use { android.graphics.BitmapFactory.decodeStream(it) }
+            } finally {
                 imageConn.disconnect()
-                tempVideoFile.delete()
-                Log.e("ImagePreview", "Failed to download image: ${imageConn.responseCode}")
-                return@withContext false
-            }
-            val bitmap = imageConn.inputStream.use { android.graphics.BitmapFactory.decodeStream(it) }
-            imageConn.disconnect()
-            if (bitmap == null) {
-                tempVideoFile.delete()
-                return@withContext false
-            }
+            } ?: return@withContext false
 
-            val rawJpegStream = java.io.ByteArrayOutputStream()
-            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, rawJpegStream)
-            val rawJpegBytes = rawJpegStream.toByteArray()
-
-            // 3. 通过 tempFile 和 ExifInterface 注入标准 EXIF APP1（确保系统相册优先识别为标准相机实况照片）
-            var jpegWithExif = rawJpegBytes
-            try {
+            // 直接压入临时文件，只有 EXIF 写入失败时才需要内存中的原始 JPEG。
+            val jpegWithExif = try {
                 val tempFile = File.createTempFile("motion_photo_temp_", ".jpg", context.cacheDir)
                 try {
-                    tempFile.outputStream().use { it.write(rawJpegBytes) }
+                    tempFile.outputStream().buffered().use { output ->
+                        check(bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, output))
+                    }
                     val exif = android.media.ExifInterface(tempFile.absolutePath)
                     exif.setAttribute(android.media.ExifInterface.TAG_MAKE, Build.MANUFACTURER)
                     exif.setAttribute(android.media.ExifInterface.TAG_MODEL, Build.MODEL)
@@ -2931,12 +2920,19 @@ suspend fun saveMotionPhotoToGallery(
                     exif.setAttribute(android.media.ExifInterface.TAG_DATETIME, now)
                     exif.setAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL, now)
                     exif.saveAttributes()
-                    jpegWithExif = tempFile.readBytes()
+                    tempFile.readBytes()
                 } finally {
                     tempFile.delete()
                 }
             } catch (e: Exception) {
-                Log.w("ImagePreview", "Failed to write EXIF attributes, fallback to raw JPEG", e)
+                Log.w("ImagePreview", "JPEG file encoding or EXIF update failed, retrying in memory", e)
+                val fallback = java.io.ByteArrayOutputStream()
+                if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, fallback)) {
+                    return@withContext false
+                }
+                fallback.toByteArray()
+            } finally {
+                bitmap.recycle()
             }
 
             // 4. 构建 Google / Android 官方 Motion Photo 1.0 标准 XMP 元数据（兼容 MicroVideo、小米 MiCamera 与新版 Container 规范）
@@ -3056,7 +3052,6 @@ suspend fun saveMotionPhotoToGallery(
                 saveStreamToCustomImageSaveDirectory(context, input, fileName, "image/jpeg")
             }
             if (savedToCustomDirectory) {
-                tempVideoFile.delete()
                 Log.d("ImagePreview", "Motion photo saved to custom directory: $fileName")
                 return@withContext true
             }
@@ -3119,10 +3114,7 @@ suspend fun saveMotionPhotoToGallery(
                 }
             }
 
-            val uri = insertedUri ?: run {
-                tempVideoFile.delete()
-                return@withContext false
-            }
+            val uri = insertedUri ?: return@withContext false
 
             val writeSuccess = runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { outputStream ->
@@ -3135,7 +3127,6 @@ suspend fun saveMotionPhotoToGallery(
             }.getOrDefault(false)
 
             if (!writeSuccess) {
-                tempVideoFile.delete()
                 try { context.contentResolver.delete(uri, null, null) } catch (_: Exception) {}
                 return@withContext false
             }
@@ -3177,12 +3168,13 @@ suspend fun saveMotionPhotoToGallery(
                 Log.w("ImagePreview", "MediaScanner scanFile failed", e)
             }
 
-            tempVideoFile.delete()
             Log.d("ImagePreview", "Motion photo saved successfully: $fileName, size: ${jpegSegmentSize + videoSize}")
             true
         } catch (e: Exception) {
             Log.e("ImagePreview", "Error saving motion photo", e)
             false
+        } finally {
+            videoCache?.delete()
         }
     }
 }
