@@ -416,46 +416,22 @@ private suspend fun enqueueBangumiBatchDownload(
     candidates: List<BatchDownloadCandidate>,
 ): FeedBatchDownloadReport {
     val (qualityId, qualityLabel) = quality
-    val selected = candidates.filter { it.selected }.distinctBy { it.id }
-    val tasksToEnqueue = mutableListOf<DownloadTask>()
-    var skippedExisting = 0
-    val failures = mutableListOf<FeedDownloadFailure>()
-    selected.forEach { candidate ->
-        val ep = pgcContext.episodes.firstOrNull { item ->
-            item.cid == candidate.cid &&
-                (item.bvid.ifBlank { "ep${item.id}" } == candidate.bvid)
-        }
-        if (ep == null) {
-            failures += FeedDownloadFailure(candidate.label, "未匹配到剧集信息")
-            return@forEach
-        }
-        val existing = DownloadManager.getVideoTask(candidate.bvid, candidate.cid)
-        if (existing != null && !existing.isFailed) {
-            skippedExisting++
-            return@forEach
-        }
-        val task = resolveBangumiEpisodeDownloadTask(
+    return enqueueEpisodeDownloads(
+        selected = candidates.filter { it.selected }.distinctBy { it.id },
+        episodes = pgcContext.episodes,
+        unavailableReason = "未取得 $qualityLabel 的完整音视频流",
+    ) { candidate, episode ->
+        resolveBangumiEpisodeDownloadTask(
             detail = pgcContext.detail,
-            episode = ep,
+            episode = episode,
             episodeSortIndex = candidate.episodeSortIndex,
             episodeCount = candidate.episodeCount,
             requestedQuality = qualityId,
             isCourse = pgcContext.isCourse,
             options = options,
             requireExactQuality = true,
-        )
-        if (task == null) {
-            failures += FeedDownloadFailure(candidate.label, "未取得 $qualityLabel 的完整音视频流")
-        } else {
-            tasksToEnqueue += task.copy(groupKey = candidate.groupKey, groupTitle = candidate.groupTitle)
-        }
+        )?.copy(groupKey = candidate.groupKey, groupTitle = candidate.groupTitle)
     }
-    val (added, duplicates) = DownloadManager.addTasks(tasksToEnqueue)
-    skippedExisting += duplicates
-    return FeedBatchDownloadReport(
-        result = BatchDownloadQueueResult(added, skippedExisting, failures.size),
-        failures = failures,
-    )
 }
 
 private fun BatchDownloadCandidate.forSupplementGroup(group: DownloadListEntry.MultiPartGroup): BatchDownloadCandidate =

@@ -24,7 +24,7 @@ import com.android.bilix.app.feature.video.player.ExternalPlaylistSource
 import com.android.bilix.app.feature.video.player.PlaylistItem
 import com.android.bilix.app.feature.video.player.PlaylistManager
 import com.android.bilix.app.feature.download.BatchDownloadCandidate
-import com.android.bilix.app.feature.download.BatchDownloadQueueResult
+import com.android.bilix.app.feature.download.enqueueEpisodeDownloads
 import com.android.bilix.app.feature.download.DownloadManager
 import com.android.bilix.app.feature.download.DownloadOptions
 import com.android.bilix.app.feature.download.DownloadTask
@@ -1158,49 +1158,18 @@ class BangumiPlayerViewModel : BasePlayerViewModel() {
         val selected = candidates.filter { it.selected }
         if (selected.isEmpty()) return
         viewModelScope.launch {
-            val tasksToEnqueue = mutableListOf<DownloadTask>()
-            var skippedExisting = 0
-            var failed = 0
-            selected.forEach { candidate ->
-                val ep = episodes.firstOrNull { item ->
-                    item.cid == candidate.cid &&
-                        (item.bvid.ifBlank { "ep${item.id}" } == candidate.bvid)
-                }
-                if (ep == null) {
-                    failed++
-                    return@forEach
-                }
-                val existing = DownloadManager.getVideoTask(candidate.bvid, candidate.cid)
-                if (existing != null && !existing.isFailed) {
-                    skippedExisting++
-                    return@forEach
-                }
-                val task = buildEpisodeDownloadTask(
+            val report = enqueueEpisodeDownloads(selected, episodes) { candidate, episode ->
+                buildEpisodeDownloadTask(
                     state = state,
-                    episode = ep,
+                    episode = episode,
                     episodeSortIndex = candidate.episodeSortIndex,
                     episodeCount = candidate.episodeCount,
                     requestedQuality = qualityId,
                     options = options,
                     requireExactQuality = true,
                 )
-                if (task == null) {
-                    failed++
-                } else {
-                    tasksToEnqueue += task
-                }
             }
-            val (added, duplicates) = DownloadManager.addTasks(tasksToEnqueue)
-            skippedExisting += duplicates
-            _toastEvent.send(
-                summarizeBatchDownloadQueueResult(
-                    BatchDownloadQueueResult(
-                        addedCount = added,
-                        skippedExistingCount = skippedExisting,
-                        failedCount = failed,
-                    )
-                )
-            )
+            _toastEvent.send(summarizeBatchDownloadQueueResult(report.result))
         }
     }
 
