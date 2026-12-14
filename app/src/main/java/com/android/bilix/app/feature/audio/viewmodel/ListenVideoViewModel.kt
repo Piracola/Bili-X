@@ -58,6 +58,13 @@ internal data class ListenVideoUiState(
     val error: String? = null
 )
 
+private class ListenVideoIndexAggregate(
+    val resources: List<FavoriteData>,
+    val collectedFolders: List<FavFolder>,
+    val artists: List<ListenVideoArtist>,
+    val albums: List<ListenVideoAlbum>
+)
+
 internal class ListenVideoViewModel(
     private val dataSource: ListenVideoLibraryDataSource = BilibiliListenVideoLibraryDataSource(),
     private val currentMid: () -> Long = { TokenManager.midCache ?: 0L }
@@ -312,6 +319,25 @@ internal class ListenVideoViewModel(
         }
         indexJob = accountRequests.launch {
             val previousResources = indexedResources
+            var latestAggregate: ListenVideoIndexAggregate? = null
+            suspend fun mergeIndex(
+                existing: List<FavoriteData>,
+                incoming: List<FavoriteData>,
+                cached: ListenVideoIndexAggregate? = null,
+            ): ListenVideoIndexAggregate = withContext(ListenVideoComputeDispatcher.dispatcher) {
+                val folders = collectedFolders
+                val resources = (existing + incoming).distinctBy(FavoriteData::listenVideoIndexKey)
+                // 去重保留首次出现的资源；详情加载或收藏夹变更后仍需重算。
+                if (cached != null && cached.collectedFolders === folders &&
+                    cached.resources === existing && resources.size == existing.size
+                ) return@withContext cached
+                ListenVideoIndexAggregate(
+                    resources = resources,
+                    collectedFolders = folders,
+                    artists = mapListenVideoArtists(resources),
+                    albums = mapListenVideoAlbums(folders, resources),
+                )
+            }
             val result = loader.indexFolders(
                 folders = targets,
                 onFolderIndexed = { completed, total ->
@@ -324,31 +350,18 @@ internal class ListenVideoViewModel(
                     }
                 },
                 onResourcesIndexed = { resources ->
-                    val snapshot = withContext(ListenVideoComputeDispatcher.dispatcher) {
-                        val allResources = (previousResources + resources).distinctBy(FavoriteData::listenVideoIndexKey)
-                        Triple(
-                            allResources,
-                            mapListenVideoArtists(allResources),
-                            mapListenVideoAlbums(collectedFolders, allResources)
-                        )
-                    }
+                    val aggregate = mergeIndex(previousResources, resources)
+                    latestAggregate = aggregate
                     if (accountRequests.isCurrent(identity) && _uiState.value.generation == generation) {
-                        indexedResources = snapshot.first
-                        _uiState.update { it.copy(artists = snapshot.second, albums = snapshot.third) }
+                        indexedResources = aggregate.resources
+                        _uiState.update { it.copy(artists = aggregate.artists, albums = aggregate.albums) }
                     }
                 },
             )
             if (!accountRequests.isCurrent(identity) || _uiState.value.generation != generation) return@launch
-            val snapshot = withContext(ListenVideoComputeDispatcher.dispatcher) {
-                val resources = (indexedResources + result.resources).distinctBy(FavoriteData::listenVideoIndexKey)
-                Triple(
-                    resources,
-                    mapListenVideoAlbums(collectedFolders, resources),
-                    mapListenVideoArtists(resources)
-                )
-            }
+            val snapshot = mergeIndex(indexedResources, result.resources, latestAggregate)
             if (!accountRequests.isCurrent(identity) || _uiState.value.generation != generation) return@launch
-            indexedResources = snapshot.first
+            indexedResources = snapshot.resources
             targets.forEach { folder ->
                 if (folder.id !in result.failedFolderIds) {
                     indexedFolderIds += folder.id
@@ -363,8 +376,8 @@ internal class ListenVideoViewModel(
             _uiState.update {
                 it.copy(
                     isIndexing = false,
-                    albums = snapshot.second,
-                    artists = snapshot.third,
+                    albums = snapshot.albums,
+                    artists = snapshot.artists,
                     failedFolderIds = remainingFailedIds,
                     error = remainingFailedIds.takeIf(Set<Long>::isNotEmpty)?.let {
                         if (result.haltedByRiskControl) {
