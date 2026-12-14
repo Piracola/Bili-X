@@ -109,6 +109,7 @@ private class BasOverlayView(context: Context, private val player: Player) : Vie
     )
     private val painters = java.util.IdentityHashMap<BasDanmaku, BasScenePainter>()
     private val active = ArrayList<BasScenePainter>()
+    private val activeIdentities = java.util.IdentityHashMap<BasScenePainter, Boolean>()
     private var viewport: DanmakuViewport? = null
     private var opacity = 1f
     private var fontScale = 1f
@@ -152,10 +153,12 @@ private class BasOverlayView(context: Context, private val player: Player) : Vie
             active.add(painter)
         }
         if (painters.size > 64) {
+            for (index in active.indices) activeIdentities[active[index]] = true
             val iterator = painters.values.iterator()
             while (iterator.hasNext()) {
-                if (iterator.next() !in active) iterator.remove()
+                if (!activeIdentities.containsKey(iterator.next())) iterator.remove()
             }
+            activeIdentities.clear()
         }
         invalidate()
     }
@@ -259,6 +262,7 @@ private class BasOverlayView(context: Context, private val player: Player) : Vie
     fun clear() {
         pressed = null
         active.clear()
+        activeIdentities.clear()
         painters.clear()
     }
 }
