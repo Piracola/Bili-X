@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.video.ui.components
 
+import com.android.bilix.app.core.ui.resolveMatchedLiquidIndicatorGeometry
 import com.android.bilix.app.feature.video.viewmodel.CommentSortMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,11 +34,24 @@ class CommentSortFilterBarPolicyTest {
             )
         )
         assertEquals(
-            8,
+            5,
             resolveCommentSortDockViewportOverflowDp(
                 containerHeightDp = spec.heightDp,
                 indicatorHeightDp = spec.indicatorHeightDp,
             )
         )
+
+        val geometry = resolveMatchedLiquidIndicatorGeometry(
+            dockHeightDp = spec.heightDp.toFloat(),
+            indicatorHeightDp = spec.indicatorHeightDp.toFloat(),
+        )
+        assertEquals(48.75f, geometry.pressedHeightDp, 0.0001f)
+        assertEquals(1.625f, geometry.pressedScale, 0.0001f)
+        assertEquals(
+            8.75f,
+            geometry.pressedHeightDp - spec.heightDp.toFloat(),
+            0.0001f,
+        )
+        assertTrue(geometry.pressedHeightDp > spec.heightDp)
     }
 }

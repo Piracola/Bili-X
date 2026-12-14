@@ -4,6 +4,8 @@ import com.android.bilix.app.core.ui.components.resolveAppLiquidSegmentedControl
 import com.android.bilix.app.core.ui.components.resolveAppSegmentedLabelFontSizeSp
 import com.android.bilix.app.core.ui.components.resolveAppSegmentedLiquidGlassRequest
 import com.android.bilix.app.core.ui.components.shouldFillMaxWidthAppSegmentedControl
+import com.android.bilix.app.core.ui.resolveMatchedLiquidIndicatorGeometry
+import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -20,7 +22,7 @@ class AppSegmentedControlPolicyTest {
     }
 
     @Test
-    fun defaultSettingsIndicatorRenderPolicyMatchesCommentSortIndicator() {
+    fun defaultSettingsIndicatorUsesRoundedHeightAndLeavesRoomForPress() {
         val policy = resolveAppLiquidSegmentedControlSpec(
             itemCount = 2,
             hasExternalBackdrop = false,
@@ -28,10 +30,32 @@ class AppSegmentedControlPolicyTest {
 
         assertEquals(66, policy.itemWidthDp)
         assertEquals(44, policy.heightDp)
-        assertEquals(33, policy.indicatorHeightDp)
+        assertEquals(39, policy.indicatorHeightDp)
         assertEquals(15, policy.labelFontSizeSp)
         assertFalse(policy.liquidGlassEffectsEnabled)
         assertFalse(policy.tapPressRefractionEnabled)
+
+        val geometry = resolveMatchedLiquidIndicatorGeometry(
+            dockHeightDp = policy.heightDp.toFloat(),
+            indicatorHeightDp = policy.indicatorHeightDp.toFloat(),
+        )
+        assertEquals(53.625f, geometry.pressedHeightDp, 0.0001f)
+        assertEquals(1.375f, geometry.pressedScale, 0.0001f)
+        assertEquals(
+            9.625f,
+            geometry.pressedHeightDp - policy.heightDp.toFloat(),
+            0.0001f,
+        )
+        assertEquals(
+            4.8125f,
+            (geometry.pressedHeightDp - policy.heightDp.toFloat()) / 2f,
+            0.0001f,
+        )
+        assertEquals(
+            5,
+            ceil((geometry.pressedHeightDp - policy.heightDp.toFloat()) / 2f).toInt(),
+        )
+        assertTrue(geometry.pressedHeightDp > policy.heightDp)
     }
 
     @Test
