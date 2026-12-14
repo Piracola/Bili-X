@@ -130,9 +130,6 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.size.Scale
 import java.io.File
-import com.android.bilix.app.core.theme.DarkBackground
-import com.android.bilix.app.core.theme.DarkSurface
-import com.android.bilix.app.core.theme.DarkSurfaceVariant
 import com.android.bilix.app.core.theme.resolveAccessibleContainerColors
 import com.android.bilix.app.core.util.FormatUtils
 import com.android.bilix.app.core.util.PickGalleryVisualMedia
@@ -148,7 +145,6 @@ import com.android.bilix.app.feature.dynamic.components.ImagePreviewTextContent
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.resolveAppContentDialogLayoutPolicy
 import com.android.bilix.app.core.ui.AppModalBottomSheet
-import com.android.bilix.app.core.ui.components.AppPrimaryButton
 import com.android.bilix.app.core.ui.components.AppButton
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
 import com.android.bilix.app.core.ui.components.AppDropdownMenu
@@ -171,7 +167,6 @@ import com.android.bilix.app.feature.home.components.BiliPaiImmersiveTopBar
 import com.android.bilix.app.feature.home.components.shouldUseBiliPaiProgressiveTopBlur
 import com.android.bilix.app.core.ui.blur.ChromeBackdropSource
 import com.android.bilix.app.core.ui.blur.rememberChromeBackdropSource
-import com.android.bilix.app.core.ui.AppSplitLayout
 import com.android.bilix.app.core.ui.globalWallpaperAwareBackground
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
@@ -4529,120 +4524,6 @@ private fun Modifier.profileProgressiveBackdrop(chrome: ProfileProgressiveTopChr
     return then(chrome.source?.modifier ?: Modifier)
 }
 
-@Composable
-fun TabletProfileContent(
-    user: UserState,
-    onLogout: () -> Unit,
-    onAccountManageClick: () -> Unit = {},
-    onHistoryClick: () -> Unit,
-    showHistoryService: Boolean = true,
-    onFavoriteClick: () -> Unit,
-    favoriteFolderShortcuts: List<ProfileFavoriteFolderShortcut> = emptyList(),
-    onFavoriteFolderClick: (Long, Long, String) -> Unit = { _, _, _ -> },
-    onFollowingClick: () -> Unit,
-    onDownloadClick: () -> Unit,
-    onWatchLaterClick: () -> Unit,
-    onInboxClick: () -> Unit = {},
-    paddingValues: PaddingValues
-) {
-    val accountAction = rememberProfileAccountPopupAction(onAccountManageClick)
-    AppSplitLayout(
-        modifier = Modifier.fillMaxSize().padding(paddingValues),
-        primaryRatio = 0.4f,
-        primaryContent = {
-            // Left Pane: User Info & Stats & VIP
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Transparent)  // Transparent for immersive bg
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                UserInfoSection(user, centered = true)
-                Spacer(modifier = Modifier.height(24.dp))
-                UserStatsSection(user, onFollowingClick)
-                Spacer(modifier = Modifier.height(24.dp))
-                VipBannerSection(user)
-                Spacer(modifier = Modifier.weight(1f))
-            }
-        },
-        secondaryContent = {
-            // Right Pane: Services
-            // Glassy Background for Readability
-            // Detect theme via MaterialTheme properties
-            val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-            val glassContainerColor = if (isDarkTheme) Color.Black.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.5f)
-            val glassBorderColor = if (isDarkTheme) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.4f)
-            val contentColor = if (isDarkTheme) Color.White else Color.Black
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp) // Outer padding
-                    .clip(AppShapes.container(ContainerLevel.Floating))
-                    .background(glassContainerColor)
-                    .border(1.dp, glassBorderColor, AppShapes.container(ContainerLevel.Floating))
-                    .padding(24.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    AppText(
-                        text = "我的服务",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = contentColor,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-
-                    // Use new grid layout
-                    ServicesSection(
-                        onHistoryClick = onHistoryClick,
-                        showHistoryService = showHistoryService,
-                        onFavoriteClick = onFavoriteClick,
-                        favoriteFolderShortcuts = favoriteFolderShortcuts,
-                        onFavoriteFolderClick = onFavoriteFolderClick,
-                        onDownloadClick = onDownloadClick,
-                        onWatchLaterClick = onWatchLaterClick,
-                        onInboxClick = onInboxClick,
-                        onAccountManageClick = onAccountManageClick,
-                        isTablet = true, // Force tablet mode
-                        containerColor = Color.Transparent, // Grid items handle bg
-                        contentColor = contentColor,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        AppOutlinedButton(
-                            onClick = accountAction.onClick,
-                            modifier = Modifier.weight(1f).then(accountAction.modifier)
-                        ) {
-                            AppText("切换账号")
-                        }
-
-                        Spacer(modifier = Modifier.width(20.dp))
-
-                        AppButton(
-                            onClick = onLogout,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.8f),
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer
-                            ),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            AppText("退出登录")
-                        }
-                    }
-                }
-            }
-        }
-    )
-}
-
 // Imports moved to top
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4947,126 +4828,6 @@ private fun MobileProfileContent(
                 navigationIconContentColor = contentColor
             )
         )
-        }
-    }
-}
-
-@Composable
-fun GuestProfileContent(
-    onGoToLogin: () -> Unit,
-    onBack: () -> Unit,
-    onSettingsClick: () -> Unit
-) {
-    val loginIcon = rememberAppProfileAddIcon()
-    val lockIcon = rememberAppLockIcon()
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        DarkSurfaceVariant,
-                        DarkSurface,
-                        DarkBackground
-                    )
-                )
-            )
-    ) {
-        //  沉浸式顶部栏
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppIconButton(onClick = onBack) {
-                AppIcon(rememberAppBackIcon(), contentDescription = "Back", tint = Color.White)
-            }
-            ProfileNavigationIconButton(BiliPaiNavKey.Settings, onSettingsClick) {
-                AppIcon(rememberAppSettingsIcon(), contentDescription = "Settings", tint = Color.White)
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp)
-                .navigationBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // Logo - 使用 3D 蓝色图标
-            AppSurface(
-                shape = AppShapes.container(ContainerLevel.Floating),
-                shadowElevation = 16.dp,
-                modifier = Modifier.size(100.dp)
-            ) {
-                val logoContext = LocalContext.current
-                val logoRequest = remember(logoContext) {
-                    ImageRequest.Builder(logoContext)
-                        .data(com.android.bilix.app.R.mipmap.ic_launcher_3d)
-                        .size(256, 256)
-                        .crossfade(true)
-                        .build()
-                }
-                AsyncImage(
-                    model = logoRequest,
-                    contentDescription = "Bili X",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-
-            Spacer(modifier = Modifier.height(AppSpacingTokens.DoubleExtraLarge))
-
-            AppText(
-                text = "欢迎使用 Bili X",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            AppText(
-                text = "登录后享受完整的 B站 体验",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.6f),
-                modifier = Modifier.padding(top = AppSpacingTokens.Small)
-            )
-
-            Spacer(modifier = Modifier.height(AppSpacingTokens.TripleExtraLarge))
-
-            //  登录按钮 - 使用现代化渐变按钮
-            AppPrimaryButton(
-                text = "安全登录",
-                onClick = onGoToLogin,
-                leadingIcon = loginIcon,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            )
-
-            Spacer(modifier = Modifier.height(AppSpacingTokens.Large))
-
-            // 安全提示
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.alpha(0.5f)
-            ) {
-                AppIcon(
-                    lockIcon,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(AppSpacingTokens.ExtraSmall))
-                AppText(
-                    text = "支持扫码登录和网页登录",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White
-                )
-            }
         }
     }
 }
@@ -5602,48 +5363,6 @@ fun StatItem(
             color = if (useShadow) Color.White.copy(alpha = 0.9f) else labelColor, // Whiter label
             style = MaterialTheme.typography.bodySmall.copy(shadow = shadow) // Apply same shadow to label
         )
-    }
-}
-
-@Composable
-fun VipBannerSection(user: UserState) {
-    val colorScheme = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppSpacingTokens.Large, vertical = AppSpacingTokens.Medium)
-            .height(60.dp)
-            .clip(AppShapes.container(ContainerLevel.Chip))
-            .background(
-                colorScheme.tertiaryContainer
-            )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = AppSpacingTokens.Large),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                AppText(
-                    text = if (user.isVip) "尊贵的大会员" else "成为大会员",
-                    color = colorScheme.onTertiaryContainer,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleSmall
-                )
-                AppText(
-                    text = "硬币: ${user.coin}   B币: ${user.bcoin}",
-                    color = colorScheme.onTertiaryContainer,
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
-            AppText(
-                text = if (user.isVip) "续费 >" else "开通 >",
-                color = colorScheme.onTertiaryContainer,
-                style = MaterialTheme.typography.labelMedium
-            )
-        }
     }
 }
 
