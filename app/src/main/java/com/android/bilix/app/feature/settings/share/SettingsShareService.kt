@@ -264,44 +264,31 @@ class SettingsShareService(
                 val rawJson = context.contentResolver.openInputStream(uri)?.use { input ->
                     input.bufferedReader(Charsets.UTF_8).readText()
                 } ?: error("无法读取导入文件")
-                val profile = decodeProfile(rawJson)
-                val preview = resolveSettingsShareImportPreview(
-                    profile = profile,
-                    definitions = SettingsManager.getShareableSettingsEntryDefinitions()
-                )
-                SettingsShareImportSession(
-                    profile = profile,
-                    preview = preview,
-                    rawJson = rawJson
-                )
+                buildImportSession(rawJson)
             }
         }
 
     /** In-memory twin of [readImportSession] used by device transfer (no Uri involved). */
     suspend fun buildTransferImportSession(rawJson: String): Result<SettingsShareImportSession> =
         withContext(Dispatchers.IO) {
-            runCatching {
-                val profile = decodeProfile(rawJson)
-                SettingsShareImportSession(
-                    profile = profile,
-                    preview = resolveSettingsShareImportPreview(
-                        profile = profile,
-                        definitions = SettingsManager.getShareableSettingsEntryDefinitions()
-                    ),
-                    rawJson = rawJson
-                )
-            }
+            runCatching { buildImportSession(rawJson) }
         }
+
+    private fun buildImportSession(rawJson: String): SettingsShareImportSession {
+        val profile = decodeProfile(rawJson)
+        return SettingsShareImportSession(
+            profile = profile,
+            preview = resolveSettingsShareImportPreview(
+                profile = profile,
+                definitions = SettingsManager.getShareableSettingsEntryDefinitions()
+            ),
+            rawJson = rawJson
+        )
+    }
 
     override suspend fun applyImport(session: SettingsShareImportSession): Result<SettingsShareApplyResult> =
         withContext(Dispatchers.IO) {
-            runCatching {
-                val settings = flattenSettingsShareSections(session.profile.sections)
-                SettingsManager.applyShareableSettingsSnapshot(
-                    context = context,
-                    settings = settings
-                )
-            }
+            runCatching { applyProfile(session.profile) }
         }
 
     override suspend fun listSavedProfiles(): Result<List<SavedSettingsProfile>> =
@@ -351,13 +338,15 @@ class SettingsShareService(
             require(file.parentFile?.canonicalFile == savedProfilesDirectory.canonicalFile) {
                 "无效的配置文件"
             }
-            val saved = decodeProfile(file.readText(Charsets.UTF_8))
-            SettingsManager.applyShareableSettingsSnapshot(
-                context = context,
-                settings = flattenSettingsShareSections(saved.sections),
-            )
+            applyProfile(decodeProfile(file.readText(Charsets.UTF_8)))
         }
     }
+
+    private suspend fun applyProfile(profile: SettingsShareProfile): SettingsShareApplyResult =
+        SettingsManager.applyShareableSettingsSnapshot(
+            context = context,
+            settings = flattenSettingsShareSections(profile.sections)
+        )
 
     private fun decodeProfile(rawJson: String): SettingsShareProfile {
         return json.decodeFromString(SettingsShareProfile.serializer(), rawJson)
