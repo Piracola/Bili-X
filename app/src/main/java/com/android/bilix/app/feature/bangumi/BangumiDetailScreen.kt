@@ -343,6 +343,74 @@ private fun FlowRowScope.BangumiResumePlayButton(
     }
 }
 
+@Composable
+private fun BangumiJumpEpisodeDialog(
+    episodes: List<BangumiEpisode>,
+    onEpisodeClick: (BangumiEpisode) -> Unit,
+    onDismiss: () -> Unit,
+    imeSubmitEnabled: Boolean = false,
+    confirmAction: @Composable ((() -> Unit) -> Unit),
+    dismissAction: @Composable (() -> Unit),
+) {
+    var inputText by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val submitJump: () -> Unit = {
+        val epNumber = inputText.toIntOrNull()
+        val totalEpisodes = episodes.size
+        if (epNumber == null || epNumber < 1 || epNumber > totalEpisodes) {
+            errorMessage = "请输入 1-$totalEpisodes 之间的数字"
+        } else {
+            episodes.getOrNull(epNumber - 1)?.let(onEpisodeClick)
+            onDismiss()
+        }
+    }
+    AppAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { AppText("跳转到第几集") },
+        text = {
+            Column {
+                AppOutlinedTextField(
+                    value = inputText,
+                    onValueChange = {
+                        inputText = it.filter { char -> char.isDigit() }
+                        errorMessage = null
+                    },
+                    label = { AppText("集数 (1-${episodes.size})") },
+                    singleLine = true,
+                    keyboardOptions = if (imeSubmitEnabled) {
+                        KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Go,
+                        )
+                    } else {
+                        KeyboardOptions.Default
+                    },
+                    keyboardActions = if (imeSubmitEnabled) {
+                        KeyboardActions(
+                            onGo = { submitJump() },
+                            onDone = { submitJump() },
+                        )
+                    } else {
+                        KeyboardActions.Default
+                    },
+                    isError = errorMessage != null,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (errorMessage != null) {
+                    AppText(
+                        text = errorMessage!!,
+                        color = AppContentColors.error(),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = { confirmAction(submitJump) },
+        dismissButton = { dismissAction() },
+    )
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TabletBangumiDetailContent(
@@ -365,8 +433,6 @@ private fun TabletBangumiDetailContent(
 
     // 选集相关状态
     var showJumpDialog by remember { mutableStateOf(false) }
-    var jumpInputText by remember { mutableStateOf("") }
-    var jumpErrorMessage by remember { mutableStateOf<String?>(null) }
     var episodesDescending by remember(detail.seasonId) { mutableStateOf(false) }
     var selectedEpisodePage by remember(detail.seasonId, detail.episodes?.size) {
         mutableIntStateOf(0)
@@ -649,11 +715,7 @@ private fun TabletBangumiDetailContent(
                                     episodesDescending = !episodesDescending
                                     selectedEpisodePage = 0
                                 }) { AppText(if (episodesDescending) "倒序" else "正序") }
-                                AppTextButton(onClick = {
-                                    jumpInputText = ""
-                                    jumpErrorMessage = null
-                                    showJumpDialog = true
-                                }) { AppText("跳转") }
+                                AppTextButton(onClick = { showJumpDialog = true }) { AppText("跳转") }
                             }
                         }
                      }
@@ -758,49 +820,14 @@ private fun TabletBangumiDetailContent(
 
     // Dialogs (Shared logic)
     if (showJumpDialog && !detail.episodes.isNullOrEmpty()) {
-         AppAlertDialog(
-            onDismissRequest = { showJumpDialog = false },
-            title = { AppText("跳转到第几集") },
-            text = {
-                Column {
-                    AppOutlinedTextField(
-                        value = jumpInputText,
-                        onValueChange = {
-                            jumpInputText = it.filter { char -> char.isDigit() }
-                            jumpErrorMessage = null
-                        },
-                        label = { AppText("集数 (1-${detail.episodes.orEmpty().size})") },
-                        singleLine = true,
-                        isError = jumpErrorMessage != null,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (jumpErrorMessage != null) {
-                        AppText(
-                            text = jumpErrorMessage!!,
-                            color = AppContentColors.error(),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
-                }
+        BangumiJumpEpisodeDialog(
+            episodes = detail.episodes.orEmpty(),
+            onEpisodeClick = onEpisodeClick,
+            onDismiss = { showJumpDialog = false },
+            confirmAction = { submitJump ->
+                AppTextButton(onClick = submitJump) { AppText("跳转") }
             },
-            confirmButton = {
-                AppTextButton(
-                    onClick = {
-                        val epNumber = jumpInputText.toIntOrNull()
-                        if (epNumber == null || epNumber < 1 || epNumber > detail.episodes.orEmpty().size) {
-                            jumpErrorMessage = "请输入 1-${detail.episodes.orEmpty().size} 之间的数字"
-                        } else {
-                            val targetEpisode = detail.episodes.orEmpty().getOrNull(epNumber - 1)
-                            if (targetEpisode != null) {
-                                onEpisodeClick(targetEpisode)
-                            }
-                            showJumpDialog = false
-                        }
-                    }
-                ) { AppText("跳转") }
-            },
-            dismissButton = {
+            dismissAction = {
                 AppTextButton(onClick = { showJumpDialog = false }) { AppText("取消") }
             }
         )
@@ -845,8 +872,6 @@ private fun MobileBangumiDetailContent(
     //  选集相关状态（必须在函数顶层定义）
     var showEpisodeSheet by remember { mutableStateOf(false) }
     var showJumpDialog by remember { mutableStateOf(false) }
-    var jumpInputText by remember { mutableStateOf("") }
-    var jumpErrorMessage by remember { mutableStateOf<String?>(null) }
     var selectedPreviewPage by remember(detail.seasonId, detail.episodes?.size) {
         mutableIntStateOf(0)
     }
@@ -1221,8 +1246,6 @@ private fun MobileBangumiDetailContent(
                                 AppSurface(
                                     onClick = {
                                         previewHaptic(HapticType.LIGHT)
-                                        jumpInputText = ""
-                                        jumpErrorMessage = null
                                         showJumpDialog = true
                                     },
                                     color = Color.Transparent
@@ -1424,59 +1447,17 @@ private fun MobileBangumiDetailContent(
 
         //  快速跳转对话框（在 LazyColumn 外部）
         if (showJumpDialog && !detail.episodes.isNullOrEmpty()) {
-            val totalEpisodes = detail.episodes.orEmpty().size
-            val submitJump: () -> Unit = {
-                val epNumber = jumpInputText.toIntOrNull()
-                if (epNumber == null || epNumber < 1 || epNumber > totalEpisodes) {
-                    jumpErrorMessage = "请输入 1-$totalEpisodes 之间的数字"
-                } else {
-                    val targetEpisode = detail.episodes.orEmpty().getOrNull(epNumber - 1)
-                    if (targetEpisode != null) {
-                        onEpisodeClick(targetEpisode)
-                    }
-                    showJumpDialog = false
-                }
-            }
-            com.android.bilix.app.core.ui.AppAlertDialog(
-                onDismissRequest = { showJumpDialog = false },
-                title = { AppText("跳转到第几集") },
-                text = {
-                    Column {
-                        AppOutlinedTextField(
-                            value = jumpInputText,
-                            onValueChange = {
-                                jumpInputText = it.filter { char -> char.isDigit() }
-                                jumpErrorMessage = null
-                            },
-                            label = { AppText("集数 (1-$totalEpisodes)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Go,
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onGo = { submitJump() },
-                                onDone = { submitJump() },
-                            ),
-                            isError = jumpErrorMessage != null,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        if (jumpErrorMessage != null) {
-                            AppText(
-                                text = jumpErrorMessage!!,
-                                color = AppContentColors.error(),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(top = 4.dp)
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
+            BangumiJumpEpisodeDialog(
+                episodes = detail.episodes.orEmpty(),
+                onEpisodeClick = onEpisodeClick,
+                onDismiss = { showJumpDialog = false },
+                imeSubmitEnabled = true,
+                confirmAction = { submitJump ->
                     com.android.bilix.app.core.ui.AppDialogAction(onClick = submitJump) {
                         AppText("跳转")
                     }
                 },
-                dismissButton = {
+                dismissAction = {
                     com.android.bilix.app.core.ui.AppDialogAction(onClick = { showJumpDialog = false }) {
                         AppText("取消")
                     }
