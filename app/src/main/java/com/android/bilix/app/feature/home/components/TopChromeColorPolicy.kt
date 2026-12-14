@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 import androidx.compose.ui.graphics.luminance
@@ -45,13 +46,8 @@ internal fun resolveTopChromeFadeColor(
     }
     // 极亮或极暗的取色不能破坏主题原有的文字对比度。
     val fill = if (readable(tinted)) tinted else {
-        var low = 0f
-        var high = 1f
-        repeat(12) {
-            val fraction = (low + high) / 2f
-            if (readable(lerp(tinted, surface, fraction))) high = fraction else low = fraction
-        }
-        lerp(tinted, surface, high)
+        val fraction = minimumReadableFraction(0f) { readable(lerp(tinted, surface, it)) }
+        lerp(tinted, surface, fraction)
     }
     val protection = resolveWallpaperProtectionAlpha(
         band = readabilityBand ?: WallpaperLuminanceBand(0f, 0.5f, 1f),
@@ -61,5 +57,24 @@ internal fun resolveTopChromeFadeColor(
     )
     // 有模糊时让真实背景透色；单独渐隐仍保留消隐强度，但不再完全盖实。
     val minimum = if (blurred) 0.18f else 0.76f
-    return fill.copy(alpha = max(minimum, protection) * surfaceColor.alpha)
+    val base = max(minimum, protection)
+    // 亮度带只是灰阶近似：极端底色按实际合成结果复核，不达标才继续补足。
+    val initial = fill.copy(alpha = base * surfaceColor.alpha)
+    if (sampled == null) return initial
+    val background = sampled.copy(alpha = 1f)
+    if (readable(initial.compositeOver(background))) return initial
+    val alpha = minimumReadableFraction(base) {
+        readable(fill.copy(alpha = it * surfaceColor.alpha).compositeOver(background))
+    }
+    return fill.copy(alpha = alpha * surfaceColor.alpha)
+}
+
+private inline fun minimumReadableFraction(start: Float, readable: (Float) -> Boolean): Float {
+    var low = start
+    var high = 1f
+    repeat(12) {
+        val candidate = (low + high) / 2f
+        if (readable(candidate)) high = candidate else low = candidate
+    }
+    return high
 }
