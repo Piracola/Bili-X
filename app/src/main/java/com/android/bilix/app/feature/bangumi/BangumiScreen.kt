@@ -397,24 +397,6 @@ private fun BangumiHubScreen(
     }
 }
 
-/** Source-compatible bridge for callers that injected the former combined ViewModel. */
-@Deprecated("BangumiScreen now owns a dedicated lightweight hub state holder")
-@Composable
-fun BangumiScreen(
-    onBack: () -> Unit,
-    onBangumiClick: (Long) -> Unit,
-    onBangumiEpisodeClick: (Long, Long) -> Unit = { seasonId, _ -> onBangumiClick(seasonId) },
-    initialType: Int = 1,
-    @Suppress("UNUSED_PARAMETER") viewModel: BangumiViewModel,
-) {
-    BangumiScreen(
-        onBack = onBack,
-        onBangumiClick = onBangumiClick,
-        onBangumiEpisodeClick = onBangumiEpisodeClick,
-        initialType = initialType,
-    )
-}
-
 @Composable
 private fun BangumiSearchTopBar(
     query: String,
