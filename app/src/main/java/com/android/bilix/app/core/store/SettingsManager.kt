@@ -2266,11 +2266,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getNextWatchHintEnabled(context: Context): Flow<Boolean> =
-        getEndScreenNextPromptMode(context)
-            .map { shouldShowTopRightNextWatchOverlay(it, fallbackFromCountdown = false) }
-            .distinctUntilChanged()
-
     fun getCompletionKeepsakePromptEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_COMPLETION_KEEPSAKE_PROMPT_ENABLED] ?: true }
         .distinctUntilChanged()
@@ -3044,10 +3039,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .edit().putBoolean("show_continue_part_notice", value).apply()
     }
 
-    // 手势灵敏度 (0.5 ~ 2.0, 默认 1.0)
-    fun getGestureSensitivity(context: Context): Flow<Float> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_GESTURE_SENSITIVITY] ?: 1.0f }
-
     suspend fun setGestureSensitivity(context: Context, value: Float) {
         context.settingsDataStore.edit { preferences -> 
             preferences[KEY_GESTURE_SENSITIVITY] = value.coerceIn(0.5f, 2.0f) 
@@ -3174,10 +3165,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean(CACHE_KEY_LONG_PRESS_SPEED_LOCK_FEEDBACK_ENABLED, true)
     }
 
-    fun getLongPressSpeedLockHintShown(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_LONG_PRESS_SPEED_LOCK_HINT_SHOWN] ?: false }
-
     suspend fun setLongPressSpeedLockHintShown(context: Context, shown: Boolean) {
         context.getSharedPreferences(LONG_PRESS_SPEED_LOCK_CACHE_PREFS, Context.MODE_PRIVATE)
             .edit()
@@ -3194,10 +3181,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     /** 隐藏开关：是否在长按倍速浮层显示 ×。默认 false。不进入设置 UI。 */
-    fun getLongPressSpeedHintCloseEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED] ?: false }
-
     suspend fun setLongPressSpeedHintCloseEnabled(context: Context, enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED] = enabled
@@ -3323,10 +3306,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_TWO_FINGER_HORIZONTAL_SPEED_ENABLED] = updated.horizontalEnabled
         }
     }
-
-    fun getHiResLongPressCompatHintShown(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_HI_RES_LONG_PRESS_COMPAT_HINT_SHOWN] ?: false }
 
     suspend fun setHiResLongPressCompatHintShown(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
@@ -7941,9 +7920,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getLongPressSpeedSlideAdjustEnabled(context: Context): Flow<Boolean> =
-        getLongPressSpeedSlideMode(context).map { it != LongPressSpeedSlideMode.OFF }.distinctUntilChanged()
-
     suspend fun setLongPressSpeedSlideAdjustEnabled(context: Context, enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_LONG_PRESS_SPEED_SLIDE_ADJUST_ENABLED] = enabled
@@ -7984,11 +7960,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setFullscreenSwipeUpMoreEnabled(context: Context, enabled: Boolean) =
         context.writeBooleanSetting(KEY_FULLSCREEN_SWIPE_UP_MORE_ENABLED, enabled)
-
-    fun getEndScreenNextCountdownEnabled(context: Context): Flow<Boolean> =
-        getEndScreenNextPromptMode(context)
-            .map(::shouldShowBottomRightEndScreenCountdown)
-            .distinctUntilChanged()
 
     fun getPinchZoomSnapAndBadgeEnabled(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_PINCH_ZOOM_SNAP_AND_BADGE_ENABLED, default = true)
