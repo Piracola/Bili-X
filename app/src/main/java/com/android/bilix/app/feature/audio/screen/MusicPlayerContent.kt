@@ -2867,9 +2867,9 @@ private fun ImmersiveBottomQueueShelf(
                                 .fillMaxWidth()
                                 .zIndex(if (draggedKey == item.stableId) 1f else 0f)
                                 .graphicsLayer {
-                                    val info = queueListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.stableId }
-                                    translationY = if (draggedKey == item.stableId && info != null) {
-                                        dragCenter.floatValue - info.offset - info.size / 2f
+                                    translationY = if (draggedKey == item.stableId) {
+                                        queueListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.stableId }
+                                            ?.let { dragCenter.floatValue - it.offset - it.size / 2f } ?: 0f
                                     } else 0f
                                 }
                                 .clip(RoundedCornerShape(12.dp))
