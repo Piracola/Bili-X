@@ -14,8 +14,10 @@ import java.io.InputStream
 internal suspend fun writeToNewMediaStoreUri(
     resolver: ContentResolver,
     uri: Uri,
+    expectedLength: Long = -1,
     openSource: () -> InputStream?,
 ): Boolean = writeNewMediaEntry(
+    expectedLength = expectedLength,
     openSource = openSource,
     openOutput = { resolver.openOutputStream(uri) },
     publish = {
@@ -38,25 +40,14 @@ internal suspend fun writeNewMediaEntry(
     openOutput: () -> java.io.OutputStream?,
     publish: () -> Boolean,
     discard: () -> Unit,
+    expectedLength: Long = -1,
 ): Boolean {
     var saved = false
     try {
         val output = openOutput() ?: return false
         val written = output.use { sink ->
             val input = openSource() ?: return false
-            input.use { source ->
-                val buffer = ByteArray(64 * 1024)
-                var bytes = 0L
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val count = source.read(buffer)
-                    if (count < 0) break
-                    sink.write(buffer, 0, count)
-                    bytes += count
-                }
-                sink.flush()
-                bytes
-            }
+            input.use { source -> copyMediaStream(source, sink, expectedLength) }
         }
         if (written == 0L) return false
         currentCoroutineContext().ensureActive()
@@ -65,4 +56,25 @@ internal suspend fun writeNewMediaEntry(
     } finally {
         if (!saved) discard()
     }
+}
+
+internal suspend fun copyMediaStream(
+    source: InputStream,
+    sink: java.io.OutputStream,
+    expectedLength: Long,
+): Long {
+    val buffer = ByteArray(64 * 1024)
+    var bytes = 0L
+    while (true) {
+        currentCoroutineContext().ensureActive()
+        val count = source.read(buffer)
+        if (count < 0) break
+        sink.write(buffer, 0, count)
+        bytes += count
+    }
+    if (expectedLength >= 0 && bytes != expectedLength) {
+        throw java.io.IOException("Expected $expectedLength media bytes, received $bytes")
+    }
+    sink.flush()
+    return bytes
 }

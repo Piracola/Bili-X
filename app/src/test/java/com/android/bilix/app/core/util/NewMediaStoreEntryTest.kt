@@ -124,6 +124,24 @@ class NewMediaStoreEntryTest {
     }
 
     @Test
+    fun mismatchedLengthDiscardsBeforePublishing() = runTest {
+        for (expected in listOf(1L, 3L)) {
+            var discarded = false
+            val failure = runCatching {
+                writeNewMediaEntry(
+                    openSource = { byteArrayOf(1, 2).inputStream() },
+                    openOutput = { ByteArrayOutputStream() },
+                    publish = { error("不完整的数据不能发布") },
+                    discard = { discarded = true },
+                    expectedLength = expected,
+                )
+            }.exceptionOrNull()
+            assertTrue(failure is IOException)
+            assertTrue(discarded)
+        }
+    }
+
+    @Test
     fun writeFailureDiscardsWithoutPublishing() = runTest {
         var discarded = 0
         val failure = IOException("write failed")

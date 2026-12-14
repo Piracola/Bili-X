@@ -1259,51 +1259,24 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             _splashSaveState.value = WallpaperSaveState.Loading
             try {
                 val context = getApplication<Application>()
-                var finalUrl = url
-                if (finalUrl.startsWith("//")) {
-                    finalUrl = "https:$finalUrl"
-                } else if (finalUrl.startsWith("http://")) {
-                    finalUrl = finalUrl.replace("http://", "https://")
-                }
-
-                val request = okhttp3.Request.Builder().url(finalUrl).build()
-                val response = NetworkModule.okHttpClient.newCall(request).execute()
-
-                if (response.isSuccessful) {
-                    // Read bytes once
-                    val bytes = response.body.bytes()
-                    
-                    // 1. Save to internal splash directory
-                    val splashDir = File(context.filesDir, "splash")
-                    if (!splashDir.exists()) splashDir.mkdirs()
-                    val destFile = File(splashDir, "splash_bg_${System.currentTimeMillis()}.jpg")
-
-                    FileOutputStream(destFile).use { output ->
-                        output.write(bytes)
-                    }
-
-                    // 2. Update Settings
-                    val savedUri = Uri.fromFile(destFile).toString()
-                    SettingsManager.setSplashWallpaperUri(context, savedUri)
+                val result = downloadAndApplyWallpaper(
+                    url = url,
+                    directory = File(context.filesDir, "splash"),
+                    filePrefix = "splash_bg_",
+                    galleryFileName = "bili_splash_${System.currentTimeMillis()}.jpg",
+                    saveToGallery = saveToGallery,
+                    validateImage = false,
+                ) { file ->
+                    SettingsManager.setSplashWallpaperUri(context, Uri.fromFile(file).toString())
                     SettingsManager.setSplashEnabled(context, true)
                     mobileBias?.let { SettingsManager.setSplashAlignment(context, isTablet = false, bias = it) }
                     tabletBias?.let { SettingsManager.setSplashAlignment(context, isTablet = true, bias = it) }
                     mobileScale?.let { SettingsManager.setSplashScale(context, isTablet = false, scale = it) }
                     tabletScale?.let { SettingsManager.setSplashScale(context, isTablet = true, scale = it) }
-
-                    // 3. Save to Gallery if requested
-                    val gallerySaved = !saveToGallery || saveImageToGallery(
-                        context = context,
-                        fileName = "bili_splash_${System.currentTimeMillis()}.jpg",
-                    ) { bytes.inputStream() }
-
-                    val result = wallpaperSaveResult(gallerySaved)
-                    withContext(Dispatchers.Main.immediate) {
-                        _splashSaveState.value = result
-                        onComplete(result)
-                    }
-                } else {
-                    _splashSaveState.value = WallpaperSaveState.Error("下载失败: ${response.code}")
+                }
+                withContext(Dispatchers.Main.immediate) {
+                    _splashSaveState.value = result
+                    onComplete(result)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -1367,39 +1340,23 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         if (_splashSaveState.value is WallpaperSaveState.Loading) return
         _splashSaveState.value = WallpaperSaveState.Loading
         viewModelScope.launch(Dispatchers.IO) {
-            var pendingFile: File? = null
-            var committed = false
             try {
                 val context = getApplication<Application>()
-                val finalUrl = normalizeSplashWallpaperUrl(url)
-                val request = okhttp3.Request.Builder().url(finalUrl).build()
-                val bytes = NetworkModule.okHttpClient.newCall(request).execute().use { response ->
-                    check(response.isSuccessful) { "下载失败: ${response.code}" }
-                    response.body.bytes()
-                }
-                val directory = File(context.filesDir, "home_wallpaper")
-                check(directory.isDirectory || directory.mkdirs()) { "无法创建壁纸目录" }
-                val file = File.createTempFile("home_bg_", ".jpg", directory)
-                pendingFile = file
-                file.outputStream().use { it.write(bytes) }
-                val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                android.graphics.BitmapFactory.decodeFile(file.absolutePath, options)
-                check(options.outWidth > 0 && options.outHeight > 0) { "壁纸图片无效" }
-                val gallerySaved = !saveToGallery || saveImageToGallery(
-                    context = context,
-                    fileName = "bili_home_${System.currentTimeMillis()}.jpg",
-                ) { bytes.inputStream() }
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                withContext(kotlinx.coroutines.NonCancellable) {
+                val result = downloadAndApplyWallpaper(
+                    url = url,
+                    directory = File(context.filesDir, "home_wallpaper"),
+                    filePrefix = "home_bg_",
+                    galleryFileName = "bili_home_${System.currentTimeMillis()}.jpg",
+                    saveToGallery = saveToGallery,
+                    validateImage = true,
+                ) { file ->
                     SettingsManager.setHomeWallpaperSelection(context, HomeWallpaperSelection(
                         uri = Uri.fromFile(file).toString(),
                         mobileTransform = mobileTransform,
                         tabletTransform = tabletTransform,
                     ))
-                    committed = true
                 }
                 withContext(Dispatchers.Main.immediate) {
-                    val result = wallpaperSaveResult(gallerySaved)
                     _splashSaveState.value = result
                     onComplete(result)
                 }
@@ -1408,7 +1365,6 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             } catch (error: Exception) {
                 _splashSaveState.value = WallpaperSaveState.Error(error.message ?: "保存出错")
             } finally {
-                if (!committed) pendingFile?.delete()
                 if (_splashSaveState.value is WallpaperSaveState.Success) _splashSaveState.value = WallpaperSaveState.Idle
             }
         }
@@ -1525,6 +1481,67 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** 流式下载到目标目录的新文件，不覆盖旧壁纸；失败或取消时删除本次文件。 */
+    private suspend fun downloadWallpaperFile(
+        url: String,
+        directory: File,
+        filePrefix: String,
+        validateImage: Boolean,
+    ): File {
+        check(directory.isDirectory || directory.mkdirs()) { "无法创建壁纸目录" }
+        val file = File.createTempFile(filePrefix, ".jpg", directory)
+        try {
+            val request = okhttp3.Request.Builder().url(normalizeSplashWallpaperUrl(url)).build()
+            NetworkModule.okHttpClient.newCall(request).execute().use { response ->
+                check(response.isSuccessful) { "下载失败: ${response.code}" }
+                response.body.byteStream().use { input ->
+                    file.outputStream().use { output ->
+                        val bytes = com.android.bilix.app.core.util.copyMediaStream(input, output, response.body.contentLength())
+                        check(bytes > 0) { "壁纸图片为空" }
+                    }
+                }
+            }
+            if (validateImage) {
+                val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(file.absolutePath, options)
+                check(options.outWidth > 0 && options.outHeight > 0) { "壁纸图片无效" }
+            }
+            return file
+        } catch (error: Throwable) {
+            file.delete()
+            throw error
+        }
+    }
+
+    /** 设置写入可能分多步完成，开始写入后文件就可能被壁纸历史引用。 */
+    private suspend fun downloadAndApplyWallpaper(
+        url: String,
+        directory: File,
+        filePrefix: String,
+        galleryFileName: String,
+        saveToGallery: Boolean,
+        validateImage: Boolean,
+        apply: suspend (File) -> Unit,
+    ): WallpaperSaveState {
+        val context = getApplication<Application>()
+        val file = downloadWallpaperFile(url, directory, filePrefix, validateImage)
+        var applying = false
+        try {
+            val gallerySaved = !saveToGallery || saveImageToGallery(
+                context = context,
+                fileName = galleryFileName,
+            ) { file.inputStream() }
+            currentCoroutineContext().ensureActive()
+            withContext(kotlinx.coroutines.NonCancellable) {
+                applying = true
+                apply(file)
+            }
+            return wallpaperSaveResult(gallerySaved)
+        } finally {
+            if (!applying) file.delete()
+        }
+    }
+
     private fun wallpaperSaveResult(gallerySaved: Boolean): WallpaperSaveState =
         if (gallerySaved) WallpaperSaveState.Success else WallpaperSaveState.Error(GALLERY_SAVE_FAILED_MESSAGE)
 
@@ -1547,7 +1564,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     }
                 },
             ) ?: return false
-            writeToNewMediaStoreUri(resolver, uri, openSource)
+            writeToNewMediaStoreUri(resolver, uri, openSource = openSource)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
