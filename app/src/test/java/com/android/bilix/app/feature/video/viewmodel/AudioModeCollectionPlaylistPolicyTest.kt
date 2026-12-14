@@ -9,6 +9,8 @@ import com.android.bilix.app.data.model.response.UgcSeason
 import com.android.bilix.app.data.model.response.UgcSection
 import com.android.bilix.app.data.model.response.ViewInfo
 import com.android.bilix.app.feature.video.player.ExternalPlaylistSource
+import com.android.bilix.app.feature.video.player.PlaylistItem
+import com.android.bilix.app.feature.video.screen.buildAudioModeDisplayQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -177,14 +179,14 @@ class AudioModeCollectionPlaylistPolicyTest {
     @Test
     fun `appendRemainingSpaceItemsAfterAudioCollection appends only non-collection tail items when enabled`() {
         val collection = listOf(
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV1", 11L, "Ep1", "", "UP"),
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV2", 22L, "Ep2", "", "UP")
+            PlaylistItem("BV1", 11L, "Ep1", "", "UP"),
+            PlaylistItem("BV2", 22L, "Ep2", "", "UP")
         )
         val spaceUploads = listOf(
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV0", 0L, "Older", "", "UP"),
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV1", 0L, "Ep1", "", "UP"),
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV2", 0L, "Ep2", "", "UP"),
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV9", 0L, "Vlog", "", "UP")
+            PlaylistItem("BV0", 0L, "Older", "", "UP"),
+            PlaylistItem("BV1", 0L, "Ep1", "", "UP"),
+            PlaylistItem("BV2", 0L, "Ep2", "", "UP"),
+            PlaylistItem("BV9", 0L, "Vlog", "", "UP")
         )
 
         assertEquals(
@@ -210,8 +212,8 @@ class AudioModeCollectionPlaylistPolicyTest {
     @Test
     fun `buildAudioModeDisplayQueue expands multi-part sub-items inside external playlist`() {
         val playlist = listOf(
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV1", 0L, "合集视频", "c1", "UP1"),
-            com.android.bilix.app.feature.video.player.PlaylistItem("BV2", 0L, "另一视频", "c2", "UP2")
+            PlaylistItem("BV1", 0L, "合集视频", "c1", "UP1"),
+            PlaylistItem("BV2", 0L, "另一视频", "c2", "UP2")
         )
         val info = ViewInfo(
             bvid = "BV1",
@@ -225,7 +227,7 @@ class AudioModeCollectionPlaylistPolicyTest {
             )
         )
 
-        val display = com.android.bilix.app.feature.video.screen.buildAudioModeDisplayQueue(
+        val display = buildAudioModeDisplayQueue(
             playlist = playlist,
             playlistIndex = 0,
             info = info,
@@ -257,7 +259,7 @@ class AudioModeCollectionPlaylistPolicyTest {
             RelatedVideo(bvid = "BV2", cid = 22L, title = "推荐 2 再重复", owner = Owner(name = "UP2"))
         )
 
-        val display = com.android.bilix.app.feature.video.screen.buildAudioModeDisplayQueue(
+        val display = buildAudioModeDisplayQueue(
             playlist = emptyList(),
             playlistIndex = 0,
             info = info,
@@ -304,7 +306,7 @@ class AudioModeCollectionPlaylistPolicyTest {
             )
         }
 
-        val display = com.android.bilix.app.feature.video.screen.buildAudioModeDisplayQueue(
+        val display = buildAudioModeDisplayQueue(
             playlist = emptyList(),
             playlistIndex = 0,
             info = info,
@@ -333,7 +335,7 @@ class AudioModeCollectionPlaylistPolicyTest {
             owner = Owner(name = "UP")
         )
 
-        val display = com.android.bilix.app.feature.video.screen.buildAudioModeDisplayQueue(
+        val display = buildAudioModeDisplayQueue(
             playlist = emptyList(),
             playlistIndex = 0,
             info = info,
@@ -349,5 +351,91 @@ class AudioModeCollectionPlaylistPolicyTest {
         assertEquals("BV1" to 11L, display.entries[0].bvid to display.entries[0].cid)
         assertEquals(0, display.currentIndex)
         assertFalse(display.hasExpandedExternalSubItems)
+    }
+
+    @Test
+    fun `buildAudioModeDisplayQueue does not expand duplicate current bvid entries in external playlist`() {
+        val playlist = listOf(
+            PlaylistItem("BV1", 11L, "第一集", "c1", "UP1"),
+            PlaylistItem("BV1", 22L, "第二集", "c1", "UP1"),
+            PlaylistItem("BV1", 22L, "第二集 重复", "c1", "UP1"),
+            PlaylistItem("BV2", 33L, "其他视频", "c2", "UP2")
+        )
+        val info = ViewInfo(
+            bvid = "BV1",
+            cid = 22L,
+            title = "当前视频",
+            pic = "c1",
+            owner = Owner(name = "UP1"),
+            pages = listOf(
+                Page(cid = 11L, page = 1, part = "上集"),
+                Page(cid = 22L, page = 2, part = "下集")
+            )
+        )
+
+        val display = buildAudioModeDisplayQueue(
+            playlist = playlist,
+            playlistIndex = 2,
+            info = info,
+            displayTitle = "当前视频",
+            related = emptyList()
+        )
+
+        assertFalse(display.hasExpandedExternalSubItems)
+        assertEquals(4, display.items.size)
+        assertTrue(display.items.none { it.isSubItem })
+        assertEquals(
+            listOf("第一集", "第二集", "第二集 重复", "其他视频"),
+            display.items.map { it.title }
+        )
+        assertEquals(
+            listOf("video:BV1:11:0", "video:BV1:22:0", "video:BV1:22:1", "video:BV2:33:0"),
+            display.items.map { it.stableId }
+        )
+        assertEquals(display.items.size, display.items.map { it.stableId }.distinct().size)
+        assertEquals(listOf(0, 1, 2, 3), display.entries.map { it.playlistIndex })
+        assertEquals(
+            listOf("BV1" to 11L, "BV1" to 22L, "BV1" to 22L, "BV2" to 33L),
+            display.entries.map { it.bvid to it.cid }
+        )
+        assertTrue(display.entries.all { it.pageIndex == null })
+        assertEquals(2, display.currentIndex)
+    }
+
+    @Test
+    fun `buildAudioModeDisplayQueue badges use first matching page and skip unmatched or other bvid`() {
+        val playlist = listOf(
+            PlaylistItem("BV1", 22L, "当前重复分P", "c1", "UP1"),
+            PlaylistItem("BV1", 99L, "当前未命中", "c1", "UP1"),
+            PlaylistItem("BV2", 11L, "其他 bvid", "c2", "UP2")
+        )
+        val info = ViewInfo(
+            bvid = "BV1",
+            cid = 22L,
+            title = "当前视频",
+            pic = "c1",
+            owner = Owner(name = "UP1"),
+            pages = listOf(
+                Page(cid = 11L, page = 1, part = "上集"),
+                Page(cid = 22L, page = 2, part = "下集"),
+                Page(cid = 22L, page = 3, part = "重复下集")
+            )
+        )
+
+        val display = buildAudioModeDisplayQueue(
+            playlist = playlist,
+            playlistIndex = 0,
+            info = info,
+            displayTitle = "当前视频",
+            related = emptyList()
+        )
+
+        assertFalse(display.hasExpandedExternalSubItems)
+        assertEquals(
+            listOf("当前重复分P", "当前未命中", "其他 bvid"),
+            display.items.map { it.title }
+        )
+        assertEquals(listOf("P2", null, null), display.items.map { it.badgeText })
+        assertEquals(0, display.currentIndex)
     }
 }

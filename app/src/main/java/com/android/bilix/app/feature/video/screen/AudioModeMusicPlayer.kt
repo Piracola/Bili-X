@@ -213,7 +213,13 @@ internal fun buildAudioModeDisplayQueue(
         )
     }
 
-    val canExpandCurrentPages = info.pages.size > 1 && playlist.count { it.bvid == info.bvid } == 1
+    val currentBvidCount = if (info.pages.size > 1) playlist.count { it.bvid == info.bvid } else 0
+    val canExpandCurrentPages = currentBvidCount == 1
+    val pageNumberByCid = if (currentBvidCount > 1) {
+        buildMap<Long, Int> {
+            info.pages.forEachIndexed { index, page -> getOrPut(page.cid) { index + 1 } }
+        }
+    } else emptyMap()
     val occurrences = mutableMapOf<Pair<String, Long>, Int>()
     val items = ArrayList<MusicQueueItemUi>(playlist.size + if (canExpandCurrentPages) info.pages.size else 0)
     val entries = ArrayList<AudioModeDisplayQueueEntry>(playlist.size + if (canExpandCurrentPages) info.pages.size else 0)
@@ -254,11 +260,7 @@ internal fun buildAudioModeDisplayQueue(
             val occurrence = occurrences.getOrDefault(identity, 0)
             occurrences[identity] = occurrence + 1
             val displayPosition = items.size
-            val matchedPageNumber = if (item.bvid == info.bvid && info.pages.size > 1) {
-                info.pages.indexOfFirst { it.cid == item.cid }.takeIf { it >= 0 }?.plus(1)
-            } else {
-                null
-            }
+            val matchedPageNumber = if (item.bvid == info.bvid) pageNumberByCid[item.cid] else null
             items += MusicQueueItemUi(
                 stableId = "video:${item.bvid}:${item.cid}:$occurrence",
                 title = item.title,
