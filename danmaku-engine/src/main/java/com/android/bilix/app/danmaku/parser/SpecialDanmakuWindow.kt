@@ -64,19 +64,31 @@ class SpecialDanmakuWindow(sources: List<IndexedSpecialDanmakuSource> = emptyLis
         require(lookAheadMs > 0L)
         val start = positionMs.coerceAtLeast(0L)
         val end = saturatedAdd(start, lookAheadMs)
-        for (record in records) {
+
+        // 未知寿命的旧记录仍需探测。用首末候选约束后续加载与收集，区间内可能有空洞。
+        val size = records.size
+        var firstCandidate = size
+        var candidateEnd = 0
+        for (position in 0 until size) {
+            val record = records[position]
             if (record.entry.mode != 7 && record.entry.mode != 9) {
                 record.durationMs = standardDurationMs.coerceAtLeast(0L)
             }
-            if (record.entry.startTimeMs >= end || !overlaps(record, start)) record.parsed = null
+            if (record.entry.startTimeMs >= end || !overlaps(record, start)) {
+                record.parsed = null
+                continue
+            }
+            if (position < firstCandidate) firstCandidate = position
+            candidateEnd = position + 1
         }
 
-        var index = 0
-        while (index < records.size && records[index].entry.startTimeMs < end) {
+        currentCoroutineContext().ensureActive()
+        var index = firstCandidate
+        while (index < candidateEnd) {
             currentCoroutineContext().ensureActive()
             coroutineScope {
                 var pending = 0
-                while (index < records.size && records[index].entry.startTimeMs < end && pending < 4) {
+                while (index < candidateEnd && pending < 4) {
                     val record = records[index++]
                     if (record.parsed != null || !overlaps(record, start)) continue
                     pending++
@@ -84,12 +96,12 @@ class SpecialDanmakuWindow(sources: List<IndexedSpecialDanmakuSource> = emptyLis
                 }
             }
         }
+
         val standard = mutableListOf<DanmakuItem>()
         val advanced = mutableListOf<AdvancedDanmakuData>()
         val bas = mutableListOf<BasDanmaku>()
-        for (record in records) {
-            if (record.entry.startTimeMs >= end) break
-            val parsed = record.parsed ?: continue
+        for (position in firstCandidate until candidateEnd) {
+            val parsed = records[position].parsed ?: continue
             standard.addAll(parsed.standardList)
             advanced.addAll(parsed.advancedList)
             bas.addAll(parsed.basList)
