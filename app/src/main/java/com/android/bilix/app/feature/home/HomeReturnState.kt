@@ -54,6 +54,9 @@ internal class HomeReturnState(
         return true
     }
 
+    fun canRestore(anchor: HomeFeedScrollAnchor, generation: Long): Boolean =
+        !videoNavigationInProgress && navigationGeneration == generation && pendingAnchor === anchor
+
     fun consumeAnchor(anchor: HomeFeedScrollAnchor) {
         if (pendingAnchor === anchor) pendingAnchor = null
     }

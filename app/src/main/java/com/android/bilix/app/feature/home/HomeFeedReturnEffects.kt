@@ -4,6 +4,19 @@ import androidx.compose.runtime.*
 import com.android.bilix.app.feature.home.policy.*
 import kotlinx.coroutines.yield
 
+internal fun HomeFeedGridState.captureReturnAnchor(
+    category: HomeCategory,
+    popularSubCategory: PopularSubCategory,
+    header: HomeHeaderScrollState,
+) = captureHomeFeedScrollAnchor(
+    category = category,
+    popularSubCategory = popularSubCategory,
+    firstVisibleItemIndex = firstVisibleItemIndex,
+    firstVisibleItemScrollOffset = firstVisibleItemScrollOffset,
+    headerOffsetPx = header.offsetPx,
+    regularGrid = regularLayout,
+)
+
 @Composable
 internal fun HomeFeedReturnEffects(
     state: HomeReturnState,
@@ -13,29 +26,17 @@ internal fun HomeFeedReturnEffects(
     useRegularHomeGrid: Boolean,
     currentCategory: HomeCategory,
     popularSubCategory: PopularSubCategory,
-    gridStates: Map<HomeCategory, HomeFeedGridState>,
-    popularGridStates: Map<PopularSubCategory, HomeFeedGridState>,
+    gridFor: (HomeCategory, PopularSubCategory) -> HomeFeedGridState?,
 ) {
     // 详情/空间等覆盖首页期间 Pager 可能受导航过渡影响；返回后必须先由业务状态重新对齐。
     // 同时冻结 feed 滚动锚点：二级页返回后 contentPadding（底栏）与列表重测可能把视口“顶”下去一段。
     LaunchedEffect(isTopLevelActive, useRegularHomeGrid) {
         if (!isTopLevelActive) {
-            val gridState = if (currentCategory == HomeCategory.POPULAR) {
-                popularGridStates[popularSubCategory]
-            } else {
-                gridStates[currentCategory]
-            }
-            // Video clicks freeze the anchor synchronously before navigation starts. Do not replace
-            // that clean snapshot with coordinates sampled after shared-bounds has begun remeasuring.
-            if (gridState != null) {
-                state.freezeAnchorIfMissing(captureHomeFeedScrollAnchor(
-                    category = currentCategory,
-                    popularSubCategory = popularSubCategory,
-                    firstVisibleItemIndex = gridState.firstVisibleItemIndex,
-                    firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
-                    headerOffsetPx = headerScrollState.offsetPx,
-                    regularGrid = gridState.regularLayout,
-                ))
+            // 视频点击时已记录视口，避免再取一次转场重测中的坐标。
+            if (state.pendingAnchor == null) {
+                gridFor(currentCategory, popularSubCategory)
+                    ?.captureReturnAnchor(currentCategory, popularSubCategory, headerScrollState)
+                    ?.let(state::freezeAnchorIfMissing)
             }
             pagerCoordinator.hasSynced = false
             pagerCoordinator.lastDrivenCategory = null
@@ -43,11 +44,12 @@ internal fun HomeFeedReturnEffects(
         }
     }
 
+    val generation = state.navigationGeneration
     LaunchedEffect(
         isTopLevelActive,
         pagerCoordinator.hasSynced,
         state.pendingAnchor,
-        state.navigationGeneration,
+        generation,
         state.videoNavigationInProgress,
         useRegularHomeGrid,
     ) {
@@ -65,12 +67,8 @@ internal fun HomeFeedReturnEffects(
         val restoreAnchor = requireNotNull(anchor)
         // 等 Pager snap / 底栏 padding 落定后再校正，避免用过渡中的中间布局写回错误 offset。
         yield()
-        if (state.pendingAnchor !== restoreAnchor) return@LaunchedEffect
-        val gridState = if (restoreAnchor.category == HomeCategory.POPULAR) {
-            popularGridStates[restoreAnchor.popularSubCategory]
-        } else {
-            gridStates[restoreAnchor.category]
-        } ?: run {
+        if (!state.canRestore(restoreAnchor, generation)) return@LaunchedEffect
+        val gridState = gridFor(restoreAnchor.category, restoreAnchor.popularSubCategory) ?: run {
             state.consumeAnchor(restoreAnchor)
             return@LaunchedEffect
         }
@@ -87,7 +85,7 @@ internal fun HomeFeedReturnEffects(
                 restoreAnchor.firstVisibleItemScrollOffset
             )
         }
-        if (state.pendingAnchor !== restoreAnchor) return@LaunchedEffect
+        if (!state.canRestore(restoreAnchor, generation)) return@LaunchedEffect
         if (restorePlan.restoreHeader) {
             headerScrollState.setOffsetImmediately(restoreAnchor.headerOffsetPx)
         }

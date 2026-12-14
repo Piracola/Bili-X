@@ -71,6 +71,21 @@ class HomeReturnStateTest {
     }
 
     @Test
+    fun navigatingWithoutNewGridInvalidatesOldRestoreEvenIfTheAnchorIsRetained() {
+        val state = HomeReturnState()
+        val original = anchor(4)
+        state.freezeAnchorIfMissing(original)
+        val generation = state.navigationGeneration
+        assertTrue(state.canRestore(original, generation))
+        state.beginVideoNavigation()
+        assertFalse(state.canRestore(original, state.navigationGeneration))
+        state.onHomeVisibilityChanged(false)
+        state.onHomeVisibilityChanged(true)
+        assertFalse(state.canRestore(original, generation))
+        assertTrue(state.canRestore(original, state.navigationGeneration))
+    }
+
+    @Test
     fun aNewVideoDuringTheReturnWindowSuppressesOnlyTheOldCompletion() = runTest {
         val state = HomeReturnState()
         var completions = 0

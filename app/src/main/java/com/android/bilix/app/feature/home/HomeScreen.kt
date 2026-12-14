@@ -114,7 +114,6 @@ import com.android.bilix.app.feature.home.components.resolveHomeTopTabYOffsetDp
 import com.android.bilix.app.feature.home.components.resolveLiquidGlassTuning
 import com.android.bilix.app.feature.home.policy.BottomBarVisibilityIntent
 import com.android.bilix.app.feature.home.policy.HomeBottomBarScrollState
-import com.android.bilix.app.feature.home.policy.captureHomeFeedScrollAnchor
 import com.android.bilix.app.feature.home.policy.resolveHomeHeaderTransitionRunning
 import com.android.bilix.app.feature.home.policy.shouldReserveHomeBottomBarListPadding
 import com.android.bilix.app.feature.home.policy.reduceHomeBottomBarListScroll
@@ -352,6 +351,12 @@ internal fun HomeScreen(
     PopularSubCategory.entries.forEach { subCategory ->
         popularGridStates[subCategory] = rememberHomeFeedGridState(useRegularHomeGrid)
     }
+    val gridFor: (HomeCategory, PopularSubCategory) -> HomeFeedGridState? =
+        remember(gridStates, popularGridStates) {
+            { category, subCategory ->
+                if (category == HomeCategory.POPULAR) popularGridStates[subCategory] else gridStates[category]
+            }
+        }
     var liveScrollToTopRequestId by remember { mutableIntStateOf(0) }
     var bangumiScrollToTopRequestId by remember { mutableIntStateOf(0) }
     var partitionScrollToTopRequestId by remember { mutableIntStateOf(0) }
@@ -616,8 +621,7 @@ internal fun HomeScreen(
         useRegularHomeGrid = useRegularHomeGrid,
         currentCategory = currentCategory,
         popularSubCategory = popularSubCategory,
-        gridStates = gridStates,
-        popularGridStates = popularGridStates,
+        gridFor = gridFor,
     )
 
     // JSON 插件过滤提示
@@ -1327,11 +1331,7 @@ internal fun HomeScreen(
         }
 
         // 向下浏览时隐藏模式：监听滚动方向
-        val currentGridState = if (currentCategory == HomeCategory.POPULAR) {
-            popularGridStates[popularSubCategory]
-        } else {
-            gridStates[currentCategory]
-        } ?: return@LaunchedEffect
+        val currentGridState = gridFor(currentCategory, popularSubCategory) ?: return@LaunchedEffect
         var previousScrollState = HomeBottomBarScrollState(
             firstVisibleItem = currentGridState.firstVisibleItemIndex,
             scrollOffset = currentGridState.firstVisibleItemScrollOffset
@@ -1585,11 +1585,7 @@ internal fun HomeScreen(
     val bottomBarVisibleState = LocalSetBottomBarVisible.current
 
     // Global Scroll Offset for Liquid Glass
-    val activeGridState = if (currentCategory == HomeCategory.POPULAR) {
-        popularGridStates[popularSubCategory]
-    } else {
-        gridStates[currentCategory]
-    }
+    val activeGridState = gridFor(currentCategory, popularSubCategory)
 
     // 刷新会话（下拉中、请求中、回弹中）由各页面上报，顶栏滚动连接据此不反向收起。
     // 每页注册自己的读取器；邻页预加载、刷新完成或销毁不覆盖当前页。
@@ -1633,8 +1629,7 @@ internal fun HomeScreen(
             when {
                 category == null || shouldEmbedLivePageInHomeTopTab(category) ||
                     shouldEmbedBangumiPageInHomeTopTab(category) -> null
-                category == HomeCategory.POPULAR -> popularGridStates[popularSubCategory]
-                else -> gridStates[category]
+                else -> gridFor(category, popularSubCategory)
             }
         },
         subscriptionListState = subscriptionListState,
@@ -1693,8 +1688,8 @@ internal fun HomeScreen(
         feedNavigation,
         currentCategory,
         popularSubCategory,
-        gridStates,
-        popularGridStates
+        gridFor,
+        headerScrollState,
     ) {
         homeClick@{ request ->
             // 上一次详情转场未落位时忽略新的卡片点击：并发的第二次导航会让共享元素
@@ -1711,23 +1706,8 @@ internal fun HomeScreen(
                 latestOnCompanionVideoClick(request)
                 return@homeClick
             }
-            val activeGridState = if (currentCategory == HomeCategory.POPULAR) {
-                popularGridStates[popularSubCategory]
-            } else {
-                gridStates[currentCategory]
-            }
-            // Capture before changing chrome/navigation state. Shared-bounds can remeasure the
-            // underlying staggered grid as soon as navigation starts, which is too late for a clean anchor.
-            val anchor = activeGridState?.let { gridState ->
-                captureHomeFeedScrollAnchor(
-                    category = currentCategory,
-                    popularSubCategory = popularSubCategory,
-                    firstVisibleItemIndex = gridState.firstVisibleItemIndex,
-                    firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
-                    headerOffsetPx = headerScrollState.offsetPx,
-                    regularGrid = gridState.regularLayout,
-                )
-            }
+            val anchor = gridFor(currentCategory, popularSubCategory)
+                ?.captureReturnAnchor(currentCategory, popularSubCategory, headerScrollState)
             returnState.beginVideoNavigation(anchor)
             feedNavigation.onVideoClick(request)
         }
