@@ -54,6 +54,13 @@ class FavoriteResourceOrderPolicyTest {
         val original = listOf(item(1), item(2))
         assertEquals("", favoriteResourceOrderPayload(original, original))
         assertEquals("0:0:2:2", favoriteResourceOrderPayload(original, original.reversed()))
+        assertEquals(
+            "0:0:2:2,1:2:1:12",
+            favoriteResourceOrderPayload(
+                listOf(item(1), item(2), item(3), item(1, 12)),
+                listOf(item(2), item(1), item(1, 12), item(3)),
+            ),
+        )
     }
 
     @Test
