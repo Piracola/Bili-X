@@ -105,6 +105,7 @@ import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onSizeChanged
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import com.android.bilix.app.core.ui.components.AppDropdownMenuItem as DropdownMenuItem
@@ -260,6 +261,7 @@ import com.android.bilix.app.core.ui.transition.resolveVideoCardSharedTransition
 import com.android.bilix.app.core.ui.transition.videoCoverSharedElementKey
 import com.android.bilix.app.core.ui.transition.videoSharedElementBoundsTransformSpec
 import com.android.bilix.app.core.ui.transition.rememberNativeVideoCardSnapshotController
+import com.android.bilix.app.core.ui.transition.NativeVideoCardSnapshotController
 import com.android.bilix.app.core.ui.transition.shouldUseVideoCardShellSharedBounds
 import com.android.bilix.app.core.ui.transition.videoCardSourceAnchor
 import com.android.bilix.app.core.ui.transition.withMeasuredCoverDecodeSize
@@ -4815,6 +4817,96 @@ private fun Modifier.spaceVideoCoverSharedBounds(
     }
 }
 
+/** 三种空间视频卡共用的转场捕获状态：实测矩形、冻结像素控制器与静态封面请求。 */
+private class SpaceVideoCardTransitionCapture(
+    val nativeCardSnapshot: NativeVideoCardSnapshotController,
+    val stationaryCoverUrl: String,
+    val stationaryCoverRequest: ImageRequest,
+    val screenWidthPx: Float,
+    val screenHeightPx: Float,
+    val densityValue: Float,
+    val cardCornerRadiusDp: Int,
+    private val cardBoundsState: androidx.compose.runtime.MutableState<Rect?>,
+    private val coverBoundsState: androidx.compose.runtime.MutableState<Rect?>,
+) {
+    val cardBounds: Rect? get() = cardBoundsState.value
+    val coverBounds: Rect? get() = coverBoundsState.value
+    fun onCardBounds(coordinates: LayoutCoordinates) { cardBoundsState.value = coordinates.videoCardSourceBoundsInRoot() }
+    fun onCoverBounds(coordinates: LayoutCoordinates) { coverBoundsState.value = coordinates.videoCardSourceBoundsInRoot() }
+}
+
+@Composable
+private fun rememberSpaceVideoCardTransitionCapture(
+    snapshotKey: String,
+    coverUrl: String,
+    coverWidth: Int,
+    coverHeight: Int,
+): SpaceVideoCardTransitionCapture {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val screenWidthPx = remember(configuration.screenWidthDp, density) {
+        with(density) { configuration.screenWidthDp.dp.toPx() }
+    }
+    val screenHeightPx = remember(configuration.screenHeightDp, density) {
+        with(density) { configuration.screenHeightDp.dp.toPx() }
+    }
+    val stationaryCoverUrl = remember(coverUrl, coverWidth, coverHeight) {
+        FormatUtils.buildSizedImageUrl(coverUrl, width = coverWidth, height = coverHeight)
+    }
+    val stationaryCoverRequest = remember(stationaryCoverUrl) {
+        ImageRequest.Builder(context)
+            .data(stationaryCoverUrl)
+            .crossfade(false)
+            .memoryCacheKey(stationaryCoverUrl)
+            .diskCacheKey(stationaryCoverUrl)
+            .build()
+    }
+    return SpaceVideoCardTransitionCapture(
+        rememberNativeVideoCardSnapshotController(snapshotKey),
+        stationaryCoverUrl,
+        stationaryCoverRequest,
+        screenWidthPx,
+        screenHeightPx,
+        density.density,
+        AppShapes.containerCornerDp(ContainerLevel.Card).value.roundToInt(),
+        remember { mutableStateOf<Rect?>(null) },
+        remember { mutableStateOf<Rect?>(null) },
+    )
+}
+
+/** 卡片点击共用流程：防抖拦截 → 记录来源位置与冻结像素 → 继续导航。 */
+private fun spaceVideoCardSourceClick(
+    capture: SpaceVideoCardTransitionCapture,
+    sharedTransitionKey: String?,
+    sourceRoute: String?,
+    sourceLayout: VideoCardSourceLayout,
+    onClick: () -> Unit,
+    sourceChromeSnapshot: () -> VideoCardSourceChromeSnapshot,
+): () -> Unit = spaceCardClick@{
+    if (CardPositionManager.isVideoNavigationDebounceActive()) {
+        // 防抖窗口内的点击注定被导航层拒绝；不得覆写在飞转场的全局记录与冻结像素。
+        return@spaceCardClick
+    }
+    val bounds = capture.cardBounds ?: run {
+        onClick()
+        return@spaceCardClick
+    }
+    CardPositionManager.recordVideoCardPosition(
+        bvid = sharedTransitionKey.orEmpty(),
+        sourceRoute = sourceRoute,
+        bounds = bounds,
+        screenWidth = capture.screenWidthPx,
+        screenHeight = capture.screenHeightPx,
+        density = capture.densityValue,
+        sourceCornerDp = capture.cardCornerRadiusDp,
+        coverBounds = capture.coverBounds,
+        sourceLayout = sourceLayout,
+        sourceChromeSnapshot = sourceChromeSnapshot().withMeasuredCoverDecodeSize(capture.coverBounds),
+    )
+    capture.nativeCardSnapshot.captureThen(onClick)
+}
+
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun SpaceHomeVideoCard(
@@ -4829,7 +4921,6 @@ private fun SpaceHomeVideoCard(
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val sponsorStatusLabel = rememberSponsorFeedBadgeLabel(video.bvid)
     val locateHighlightColor by animateColorAsState(
         targetValue = if (isLocateHighlight) {
@@ -4840,33 +4931,13 @@ private fun SpaceHomeVideoCard(
         animationSpec = tween(120),
         label = "space-video-locate-highlight"
     )
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val screenWidthPx = remember(configuration.screenWidthDp, density) {
-        with(density) { configuration.screenWidthDp.dp.toPx() }
-    }
-    val screenHeightPx = remember(configuration.screenHeightDp, density) {
-        with(density) { configuration.screenHeightDp.dp.toPx() }
-    }
-    val densityValue = density.density
-    val sourceRoute = LocalVideoCardSharedElementSourceRoute.current
-    val nativeCardSnapshot = rememberNativeVideoCardSnapshotController(
-        sharedTransitionKey ?: video.pic,
+    val capture = rememberSpaceVideoCardTransitionCapture(
+        snapshotKey = sharedTransitionKey ?: video.pic,
+        coverUrl = video.pic,
+        coverWidth = 640,
+        coverHeight = 360,
     )
-    var cardBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var coverBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    val stationaryCoverUrl = remember(video.pic) {
-        FormatUtils.buildSizedImageUrl(video.pic, width = 640, height = 360)
-    }
-    val stationaryCoverRequest = remember(stationaryCoverUrl) {
-        ImageRequest.Builder(context)
-            .data(stationaryCoverUrl)
-            .crossfade(false)
-            .memoryCacheKey(stationaryCoverUrl)
-            .diskCacheKey(stationaryCoverUrl)
-            .build()
-    }
-    val cardCornerRadiusDp = AppShapes.containerCornerDp(ContainerLevel.Card).value.roundToInt()
+    val sourceRoute = LocalVideoCardSharedElementSourceRoute.current
     val coverShape = AppShapes.borderedMediaCover()
     // 封面叠字统一走首页/动态页同一样式来源（coverBadge + 1.15 封顶 + 轻阴影）。
     val coverOverlayTextStyle = rememberCoverOverlayTextStyle()
@@ -4909,31 +4980,12 @@ private fun SpaceHomeVideoCard(
         modifier = modifier
             .videoCardSourceAnchor(sharedTransitionKey.orEmpty(), coverShape, landingStyle = NavigationReturnLandingStyle.VIDEO_CARD)
             .border(width = 3.dp, color = locateHighlightColor, shape = coverShape)
-            .then(nativeCardSnapshot.modifier)
+            .then(capture.nativeCardSnapshot.modifier)
             .clip(coverShape)
-            .onGloballyPositioned { coordinates ->
-                cardBounds = coordinates.videoCardSourceBoundsInRoot()
-            }
-            .appActionClickable spaceCardClick@{
-                if (CardPositionManager.isVideoNavigationDebounceActive()) {
-                    // 防抖窗口内的点击注定被导航层拒绝；不得覆写在飞转场的全局记录与冻结像素。
-                    return@spaceCardClick
-                }
-                val bounds = cardBounds ?: run {
-                    onClick()
-                    return@spaceCardClick
-                }
-                CardPositionManager.recordVideoCardPosition(
-                    bvid = sharedTransitionKey.orEmpty(),
-                    sourceRoute = sourceRoute,
-                    bounds = bounds,
-                    screenWidth = screenWidthPx,
-                    screenHeight = screenHeightPx,
-                    density = densityValue,
-                    sourceCornerDp = cardCornerRadiusDp,
-                    coverBounds = coverBounds,
-                    sourceLayout = VideoCardSourceLayout.STACKED,
-                    sourceChromeSnapshot = VideoCardSourceChromeSnapshot(
+            .onGloballyPositioned { capture.onCardBounds(it) }
+            .appActionClickable(
+                onClick = spaceVideoCardSourceClick(capture, sharedTransitionKey, sourceRoute, VideoCardSourceLayout.STACKED, onClick) {
+                    VideoCardSourceChromeSnapshot(
                         title = video.title,
                         ownerName = video.author,
                         ownerFaceUrl = "",
@@ -4945,25 +4997,22 @@ private fun SpaceHomeVideoCard(
                                 publishTimeText = FormatUtils.formatPublishTime(video.created),
                                 showStatsInInfo = true,
                             ),
-                        coverUrl = stationaryCoverUrl,
-                        coverCacheKey = stationaryCoverUrl,
-                    ).withMeasuredCoverDecodeSize(coverBounds),
-                )
-                nativeCardSnapshot.captureThen(onClick)
-            }
+                        coverUrl = capture.stationaryCoverUrl,
+                        coverCacheKey = capture.stationaryCoverUrl,
+                    )
+                }
+            )
     ) {
         Box(
             modifier = coverModifier
-                .onGloballyPositioned { coordinates ->
-                    coverBounds = coordinates.videoCardSourceBoundsInRoot()
-                }
+                .onGloballyPositioned { capture.onCoverBounds(it) }
                 .fillMaxWidth()
                 .clip(coverShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             AsyncImage(
                 dimInDarkTheme = true,
-                model = stationaryCoverRequest,
+                model = capture.stationaryCoverRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -4974,7 +5023,7 @@ private fun SpaceHomeVideoCard(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .then(nativeCardSnapshot.coverOverlayModifier),
+                    .then(capture.nativeCardSnapshot.coverOverlayModifier),
             ) {
             VideoStatusBadges(
                 labels = video.statusLabels + listOfNotNull(sponsorStatusLabel),
@@ -5091,39 +5140,18 @@ private fun SpaceAggregateMediaCard(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null
 ) {
-    val context = LocalContext.current
     val sponsorStatusLabel = rememberSponsorFeedBadgeLabel(item.bvid)
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val screenWidthPx = remember(configuration.screenWidthDp, density) {
-        with(density) { configuration.screenWidthDp.dp.toPx() }
-    }
-    val screenHeightPx = remember(configuration.screenHeightDp, density) {
-        with(density) { configuration.screenHeightDp.dp.toPx() }
-    }
-    val densityValue = density.density
-    val sourceRoute = LocalVideoCardSharedElementSourceRoute.current
-    val nativeCardSnapshot = rememberNativeVideoCardSnapshotController(
-        sharedTransitionKey ?: item.cover,
+    val capture = rememberSpaceVideoCardTransitionCapture(
+        snapshotKey = sharedTransitionKey ?: item.cover,
+        coverUrl = item.cover,
+        coverWidth = 640,
+        coverHeight = 360,
     )
-    var cardBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var coverBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    val stationaryCoverUrl = remember(item.cover) {
-        FormatUtils.buildSizedImageUrl(item.cover, width = 640, height = 360)
-    }
-    val stationaryCoverRequest = remember(stationaryCoverUrl) {
-        ImageRequest.Builder(context)
-            .data(stationaryCoverUrl)
-            .crossfade(false)
-            .memoryCacheKey(stationaryCoverUrl)
-            .diskCacheKey(stationaryCoverUrl)
-            .build()
-    }
+    val sourceRoute = LocalVideoCardSharedElementSourceRoute.current
     val durationText = remember(item.length, item.duration) {
         resolveSpaceAggregateVideoLength(item)
     }
     val coverShape = AppShapes.mediaCover()
-    val cardCornerRadiusDp = AppShapes.containerCornerDp(ContainerLevel.Card).value.roundToInt()
     val coverModifier = Modifier.spaceVideoCoverSharedBounds(
         sharedTransitionKey = sharedTransitionKey,
         coverShape = coverShape,
@@ -5135,31 +5163,12 @@ private fun SpaceAggregateMediaCard(
         modifier = modifier
             .padding(horizontal = 8.dp)
             .videoCardSourceAnchor(sharedTransitionKey.orEmpty(), coverShape, landingStyle = NavigationReturnLandingStyle.VIDEO_CARD)
-            .then(nativeCardSnapshot.modifier)
+            .then(capture.nativeCardSnapshot.modifier)
             .clip(coverShape)
-            .onGloballyPositioned { coordinates ->
-                cardBounds = coordinates.videoCardSourceBoundsInRoot()
-            }
-            .appActionClickable spaceCardClick@{
-                if (CardPositionManager.isVideoNavigationDebounceActive()) {
-                    // 防抖窗口内的点击注定被导航层拒绝；不得覆写在飞转场的全局记录与冻结像素。
-                    return@spaceCardClick
-                }
-                val bounds = cardBounds ?: run {
-                    onClick()
-                    return@spaceCardClick
-                }
-                CardPositionManager.recordVideoCardPosition(
-                    bvid = sharedTransitionKey.orEmpty(),
-                    sourceRoute = sourceRoute,
-                    bounds = bounds,
-                    screenWidth = screenWidthPx,
-                    screenHeight = screenHeightPx,
-                    density = densityValue,
-                    sourceCornerDp = cardCornerRadiusDp,
-                    coverBounds = coverBounds,
-                    sourceLayout = VideoCardSourceLayout.STACKED,
-                    sourceChromeSnapshot = VideoCardSourceChromeSnapshot(
+            .onGloballyPositioned { capture.onCardBounds(it) }
+            .appActionClickable(
+                onClick = spaceVideoCardSourceClick(capture, sharedTransitionKey, sourceRoute, VideoCardSourceLayout.STACKED, onClick) {
+                    VideoCardSourceChromeSnapshot(
                         title = item.title,
                         ownerName = item.author,
                         ownerFaceUrl = "",
@@ -5171,18 +5180,15 @@ private fun SpaceAggregateMediaCard(
                                 publishTimeText = "",
                                 showStatsInInfo = true,
                             ),
-                        coverUrl = stationaryCoverUrl,
-                        coverCacheKey = stationaryCoverUrl,
-                    ).withMeasuredCoverDecodeSize(coverBounds),
-                )
-                nativeCardSnapshot.captureThen(onClick)
-            }
+                        coverUrl = capture.stationaryCoverUrl,
+                        coverCacheKey = capture.stationaryCoverUrl,
+                    )
+                }
+            )
     ) {
         Box(
             modifier = coverModifier
-                .onGloballyPositioned { coordinates ->
-                    coverBounds = coordinates.videoCardSourceBoundsInRoot()
-                }
+                .onGloballyPositioned { capture.onCoverBounds(it) }
                 .fillMaxWidth()
                 .height(118.dp)
                 .clip(coverShape)
@@ -5190,7 +5196,7 @@ private fun SpaceAggregateMediaCard(
         ) {
             AsyncImage(
                 dimInDarkTheme = true,
-                model = stationaryCoverRequest,
+                model = capture.stationaryCoverRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -5440,7 +5446,6 @@ private fun SpaceArchiveListItemRow(
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val locateHighlightColor by animateColorAsState(
         targetValue = if (isLocateHighlight) {
             AppContentColors.accent()
@@ -5450,27 +5455,13 @@ private fun SpaceArchiveListItemRow(
         animationSpec = tween(120),
         label = "space-video-locate-highlight"
     )
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val screenWidthPx = remember(configuration.screenWidthDp, density) {
-        with(density) { configuration.screenWidthDp.dp.toPx() }
-    }
-    val screenHeightPx = remember(configuration.screenHeightDp, density) {
-        with(density) { configuration.screenHeightDp.dp.toPx() }
-    }
-    val densityValue = density.density
+    val capture = rememberSpaceVideoCardTransitionCapture(
+        snapshotKey = sharedTransitionKey ?: title,
+        coverUrl = cover,
+        coverWidth = 560,
+        coverHeight = 350,
+    )
     val sourceRoute = LocalVideoCardSharedElementSourceRoute.current
-    val stationaryCoverUrl = remember(cover) {
-        FormatUtils.buildSizedImageUrl(cover, width = 560, height = 350)
-    }
-    val stationaryCoverRequest = remember(stationaryCoverUrl) {
-        ImageRequest.Builder(context)
-            .data(stationaryCoverUrl)
-            .crossfade(false)
-            .memoryCacheKey(stationaryCoverUrl)
-            .diskCacheKey(stationaryCoverUrl)
-            .build()
-    }
     val sharedTransitionSpeedSettings = LocalVideoSharedTransitionSpeedSettings.current
     val transitionAdaptiveInfo = com.android.bilix.app.core.ui.transition
         .LocalVideoTransitionAdaptiveInfo.current
@@ -5487,10 +5478,6 @@ private fun SpaceArchiveListItemRow(
             adaptiveInfo = transitionAdaptiveInfo,
         )
     }
-    var cardBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var coverBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    val cardCornerDp = AppShapes.containerCornerDp(ContainerLevel.Card)
-    val cardCornerRadiusDp = cardCornerDp.value.roundToInt()
     val sharedTransitionReady = sharedTransitionKey != null &&
         sharedTransitionScope != null &&
         animatedVisibilityScope != null
@@ -5499,9 +5486,6 @@ private fun SpaceArchiveListItemRow(
         transitionEnabled = sharedTransitionReady
     )
     val cardShellShape = AppShapes.container(ContainerLevel.Card)
-    val nativeCardSnapshot = rememberNativeVideoCardSnapshotController(
-        sharedTransitionKey ?: title,
-    )
 
     HorizontalVideoCardFrame(
         horizontalCoverMaxWidthDp = com.android.bilix.app.feature.home.components.cards.WIDE_LIST_COVER_MAX_WIDTH_DP,
@@ -5509,33 +5493,14 @@ private fun SpaceArchiveListItemRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .videoCardSourceAnchor(sharedTransitionKey.orEmpty(), cardShellShape, landingStyle = NavigationReturnLandingStyle.VIDEO_CARD)
-            .then(nativeCardSnapshot.modifier)
+            .then(capture.nativeCardSnapshot.modifier)
             .clip(cardShellShape)
             .background(AppSurfaceTokens.cardContainer())
             .border(width = 3.dp, color = locateHighlightColor, shape = cardShellShape)
-            .onGloballyPositioned { coordinates ->
-                cardBounds = coordinates.videoCardSourceBoundsInRoot()
-            }
-            .appActionClickable spaceCardClick@{
-                if (CardPositionManager.isVideoNavigationDebounceActive()) {
-                    // 防抖窗口内的点击注定被导航层拒绝；不得覆写在飞转场的全局记录与冻结像素。
-                    return@spaceCardClick
-                }
-                val bounds = cardBounds ?: run {
-                    onClick()
-                    return@spaceCardClick
-                }
-                CardPositionManager.recordVideoCardPosition(
-                    bvid = sharedTransitionKey.orEmpty(),
-                    sourceRoute = sourceRoute,
-                    bounds = bounds,
-                    screenWidth = screenWidthPx,
-                    screenHeight = screenHeightPx,
-                    density = densityValue,
-                    sourceCornerDp = cardCornerRadiusDp,
-                    coverBounds = coverBounds,
-                    sourceLayout = VideoCardSourceLayout.SIDE_BY_SIDE,
-                    sourceChromeSnapshot = VideoCardSourceChromeSnapshot(
+            .onGloballyPositioned { capture.onCardBounds(it) }
+            .appActionClickable(
+                onClick = spaceVideoCardSourceClick(capture, sharedTransitionKey, sourceRoute, VideoCardSourceLayout.SIDE_BY_SIDE, onClick) {
+                    VideoCardSourceChromeSnapshot(
                         title = title,
                         ownerName = "",
                         ownerFaceUrl = "",
@@ -5554,26 +5519,22 @@ private fun SpaceArchiveListItemRow(
                             showHistoryProgressBar = progressState?.showProgressBar == true,
                             historyProgressFraction = progressState?.progressFraction ?: 0f,
                         ),
-                        coverUrl = stationaryCoverUrl,
-                        coverCacheKey = stationaryCoverUrl,
-                    ).withMeasuredCoverDecodeSize(coverBounds),
-                )
-                nativeCardSnapshot.captureThen(onClick)
-            },
-        coverModifier = Modifier
-                .onGloballyPositioned { coordinates ->
-                    coverBounds = coordinates.videoCardSourceBoundsInRoot()
-                },
+                        coverUrl = capture.stationaryCoverUrl,
+                        coverCacheKey = capture.stationaryCoverUrl,
+                    )
+                }
+            ),
+        coverModifier = Modifier.onGloballyPositioned { capture.onCoverBounds(it) },
         coverContent = {
             AsyncImage(
                 dimInDarkTheme = true,
-                model = stationaryCoverRequest,
+                model = capture.stationaryCoverRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
         },
-        coverOverlayModifier = nativeCardSnapshot.coverOverlayModifier,
+        coverOverlayModifier = capture.nativeCardSnapshot.coverOverlayModifier,
         coverOverlayContent = {
             VideoStatusBadges(
                 labels = statusLabels,
