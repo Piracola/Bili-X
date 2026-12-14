@@ -498,11 +498,13 @@ internal fun resolveMd3TopTabItemWidthDp(
 ): Float {
     if (containerWidthDp <= 0f) return 96f
     val minWidth = resolveMd3TopTabMinItemWidthDp(labelMode)
-    val maxWidth = resolveMd3TopTabMaxItemWidthDp(labelMode)
-    if (visibleSlots >= 5) {
-        return (containerWidthDp / visibleSlots).coerceIn(minWidth, maxWidth)
+    val fittedWidth = containerWidthDp / visibleSlots.coerceAtLeast(1)
+    // 槽数与宽度共用同一可读下限，避免窄屏末项被截断。
+    return if (visibleSlots >= 5) {
+        fittedWidth.coerceIn(minWidth, resolveMd3TopTabMaxItemWidthDp(labelMode))
+    } else {
+        fittedWidth.coerceAtLeast(minWidth)
     }
-    return (containerWidthDp / visibleSlots.coerceAtLeast(1)).coerceAtLeast(minWidth.coerceAtLeast(88f))
 }
 
 internal fun resolveFixedHomeTopTabItemWidthDp(

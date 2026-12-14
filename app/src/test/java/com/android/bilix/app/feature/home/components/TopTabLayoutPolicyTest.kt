@@ -93,15 +93,23 @@ class TopTabLayoutPolicyTest {
             ),
             0.001f
         )
-        assertEquals(
-            80f,
-            resolveIosTopTabItemWidthDp(
-                containerWidthDp = 360f,
-                categoryCount = 5,
-                labelMode = 0
-            ),
-            0.001f
+        // 360dp minus 2dp content padding each side leaves 356dp for four
+        // icon+text slots: 89dp each. Five slots at 80dp would need 400dp and
+        // clip the row, so 89dp is the fit boundary, not 80dp.
+        val iosVisibleSlots = resolveIosTopTabLayoutVisibleSlots(
+            categoryCount = 5,
+            labelMode = 0,
+            containerWidthDp = 356f
         )
+        assertEquals(4, iosVisibleSlots)
+        val iosIconTextWidth = resolveIosTopTabItemWidthDp(
+            containerWidthDp = 360f,
+            categoryCount = 5,
+            labelMode = 0
+        )
+        assertEquals(89f, iosIconTextWidth, 0.001f)
+        assertEquals(360f, iosIconTextWidth * iosVisibleSlots + 4f, 0.001f)
+        assertTrue(iosIconTextWidth >= resolveMd3TopTabMinItemWidthDp(0))
     }
 
     @Test
@@ -592,40 +600,88 @@ class TopTabLayoutPolicyTest {
 
     @Test
     fun `narrow phones keep complete labels by reducing visible slots per mode`() {
-        assertEquals(
-            4,
-            resolveMd3TopTabLayoutVisibleSlots(
+        val containerWidthDp = 320f
+        val expectedSlots = mapOf(0 to 4, 1 to 5, 2 to 5)
+        expectedSlots.forEach { (labelMode, expected) ->
+            val visibleSlots = resolveMd3TopTabLayoutVisibleSlots(
                 categoryCount = 5,
-                labelMode = 0,
+                labelMode = labelMode,
                 showPartitionAction = false,
-                containerWidthDp = 320f
+                containerWidthDp = containerWidthDp
             )
-        )
-        assertEquals(
-            5,
-            resolveMd3TopTabLayoutVisibleSlots(
-                categoryCount = 5,
-                labelMode = 1,
-                showPartitionAction = false,
-                containerWidthDp = 320f
+            assertEquals(expected, visibleSlots)
+            val itemWidth = resolveMd3TopTabItemWidthDp(
+                containerWidthDp = containerWidthDp,
+                visibleSlots = visibleSlots,
+                labelMode = labelMode
             )
-        )
-        assertEquals(
-            5,
-            resolveMd3TopTabLayoutVisibleSlots(
-                categoryCount = 5,
-                labelMode = 2,
-                showPartitionAction = false,
-                containerWidthDp = 320f
+            assertTrue(
+                "labelMode=$labelMode itemWidth=$itemWidth must keep the mode floor",
+                itemWidth + 0.001f >= resolveMd3TopTabMinItemWidthDp(labelMode)
             )
+            assertTrue(
+                "labelMode=$labelMode slots=$visibleSlots must fit $containerWidthDp",
+                itemWidth * visibleSlots <= containerWidthDp + 0.001f
+            )
+        }
+    }
+
+    @Test
+    fun `narrow icon and text slots use the 80dp floor instead of a forced 88dp width`() {
+        val containerWidthDp = 320f
+        val visibleSlots = resolveMd3TopTabLayoutVisibleSlots(
+            categoryCount = 5,
+            labelMode = 0,
+            showPartitionAction = false,
+            containerWidthDp = containerWidthDp
         )
-        val iconTextWidth = resolveMd3TopTabItemWidthDp(
-            containerWidthDp = 320f,
-            visibleSlots = 4,
+        assertEquals(4, visibleSlots)
+        val itemWidth = resolveMd3TopTabItemWidthDp(
+            containerWidthDp = containerWidthDp,
+            visibleSlots = visibleSlots,
             labelMode = 0
         )
-        assertTrue(iconTextWidth >= resolveMd3TopTabMinItemWidthDp(0))
-        assertTrue(iconTextWidth * 4f <= 320f + 0.001f)
+        assertEquals(80f, itemWidth, 0.001f)
+        assertEquals(containerWidthDp, itemWidth * visibleSlots, 0.001f)
+    }
+
+    @Test
+    fun `narrow large font keeps four icon and text slots and still fits`() {
+        val containerWidthDp = 320f
+        val visibleSlots = resolveMd3TopTabLayoutVisibleSlots(
+            categoryCount = 6,
+            labelMode = 0,
+            showPartitionAction = false,
+            fontScale = 1.3f,
+            containerWidthDp = containerWidthDp
+        )
+        assertEquals(4, visibleSlots)
+        val itemWidth = resolveMd3TopTabItemWidthDp(
+            containerWidthDp = containerWidthDp,
+            visibleSlots = visibleSlots,
+            labelMode = 0
+        )
+        assertEquals(80f, itemWidth, 0.001f)
+        assertTrue(itemWidth * visibleSlots <= containerWidthDp + 0.001f)
+    }
+
+    @Test
+    fun `sparse slots keep wide layout at or above 88dp and shrink below it`() {
+        // At or above the old 88dp boundary the previous result is unchanged.
+        assertEquals(88f, resolveMd3TopTabItemWidthDp(352f, visibleSlots = 4, labelMode = 2), 0.001f)
+        assertEquals(120f, resolveMd3TopTabItemWidthDp(360f, visibleSlots = 3, labelMode = 2), 0.001f)
+        assertEquals(213.333f, resolveMd3TopTabItemWidthDp(640f, visibleSlots = 3, labelMode = 2), 0.001f)
+        // Below it, sparse slots shrink to the viewport instead of overflowing.
+        assertEquals(80f, resolveMd3TopTabItemWidthDp(320f, visibleSlots = 4, labelMode = 2), 0.001f)
+        assertEquals(75f, resolveMd3TopTabItemWidthDp(300f, visibleSlots = 4, labelMode = 2), 0.001f)
+        assertEquals(80f, resolveMd3TopTabItemWidthDp(240f, visibleSlots = 3, labelMode = 2), 0.001f)
+    }
+
+    @Test
+    fun `narrow slots never drop below the mode floor when the viewport cannot fit it`() {
+        assertEquals(80f, resolveMd3TopTabItemWidthDp(50f, visibleSlots = 1, labelMode = 0), 0.001f)
+        assertEquals(48f, resolveMd3TopTabItemWidthDp(40f, visibleSlots = 1, labelMode = 1), 0.001f)
+        assertEquals(64f, resolveMd3TopTabItemWidthDp(50f, visibleSlots = 1, labelMode = 2), 0.001f)
     }
 
     @Test
