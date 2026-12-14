@@ -82,12 +82,13 @@ internal fun Modifier.favoriteDragSelection(
                 val layout = state.layoutInfo
                 for (item in layout.visibleItemsInfo) {
                     val itemKey = item.key.toString()
-                    val slots = currentRows[itemKey] ?: listOf(currentResources[itemKey])
-                    val columns = if (itemKey in currentRows) currentColumns else 1
+                    val rowSlots = currentRows[itemKey]
+                    val columns = if (rowSlots != null) currentColumns else 1
                     val slotWidth = (item.size.width - currentSpacing * (columns - 1)) / columns
                     val bottom = item.offset.y + item.size.height
-                    slots.forEachIndexed { index, key ->
-                        if (key == null) return@forEachIndexed
+                    for (index in 0 until (rowSlots?.size ?: 1)) {
+                        val key = if (rowSlots == null) currentResources[itemKey] else rowSlots[index]
+                        if (key == null) continue
                         val visualIndex = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) columns - 1 - index else index
                         val left = item.offset.x + visualIndex * (slotWidth + currentSpacing)
                         val right = left + slotWidth
