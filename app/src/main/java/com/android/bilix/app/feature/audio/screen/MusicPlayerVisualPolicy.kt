@@ -55,16 +55,11 @@ internal fun resolveMusicSecondaryTransport(
 internal fun resolvePlayModeAfterShuffleToggle(mode: PlayMode): PlayMode =
     if (mode == PlayMode.SHUFFLE) PlayMode.SEQUENTIAL else PlayMode.SHUFFLE
 
-internal fun resolvePlayModeAfterRepeatToggle(mode: PlayMode): PlayMode = when (mode) {
+internal fun resolveRepeatModeAfterToggle(mode: PlayMode): PlayMode = when (mode) {
     PlayMode.SEQUENTIAL, PlayMode.SHUFFLE -> PlayMode.REPEAT_ONE
     PlayMode.REPEAT_ONE -> PlayMode.REPEAT_ALL
     PlayMode.REPEAT_ALL -> PlayMode.SEQUENTIAL
 }
-
-internal fun resolveRepeatModeAfterToggle(mode: PlayMode): PlayMode =
-    resolvePlayModeAfterRepeatToggle(
-        if (mode == PlayMode.SHUFFLE) PlayMode.REPEAT_ALL else mode
-    )
 
 internal fun resolveMusicLyricsBlurEnabled(
     sdkInt: Int,

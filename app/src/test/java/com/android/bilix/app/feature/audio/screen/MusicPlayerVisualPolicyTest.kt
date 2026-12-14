@@ -72,16 +72,22 @@ class MusicPlayerVisualPolicyTest {
     fun `shuffle and repeat toggles follow bbplayer icon actions`() {
         assertEquals(PlayMode.SHUFFLE, resolvePlayModeAfterShuffleToggle(PlayMode.SEQUENTIAL))
         assertEquals(PlayMode.SEQUENTIAL, resolvePlayModeAfterShuffleToggle(PlayMode.SHUFFLE))
-        assertEquals(PlayMode.REPEAT_ONE, resolvePlayModeAfterRepeatToggle(PlayMode.SEQUENTIAL))
-        assertEquals(PlayMode.REPEAT_ALL, resolvePlayModeAfterRepeatToggle(PlayMode.REPEAT_ONE))
-        assertEquals(PlayMode.SEQUENTIAL, resolvePlayModeAfterRepeatToggle(PlayMode.REPEAT_ALL))
-        assertEquals(PlayMode.REPEAT_ONE, resolvePlayModeAfterRepeatToggle(PlayMode.SHUFFLE))
+        assertEquals(PlayMode.REPEAT_ONE, resolveRepeatModeAfterToggle(PlayMode.SEQUENTIAL))
+        assertEquals(PlayMode.REPEAT_ALL, resolveRepeatModeAfterToggle(PlayMode.REPEAT_ONE))
+        assertEquals(PlayMode.SEQUENTIAL, resolveRepeatModeAfterToggle(PlayMode.REPEAT_ALL))
+        assertEquals(PlayMode.REPEAT_ONE, resolveRepeatModeAfterToggle(PlayMode.SHUFFLE))
         assertEquals(
             MusicSecondaryTransportState(shuffleEnabled = true, repeatGlyph = MusicRepeatGlyph.ONE),
             resolveMusicSecondaryTransport(PlayMode.REPEAT_ONE, shuffleEnabled = true)
         )
-        assertEquals(PlayMode.SEQUENTIAL, resolveRepeatModeAfterToggle(PlayMode.REPEAT_ALL))
-        assertEquals(PlayMode.REPEAT_ONE, resolveRepeatModeAfterToggle(PlayMode.SHUFFLE))
+        val afterShuffle = resolveRepeatModeAfterToggle(PlayMode.SHUFFLE)
+        val afterOne = resolveRepeatModeAfterToggle(afterShuffle)
+        assertEquals(PlayMode.REPEAT_ALL, afterOne)
+        assertEquals(PlayMode.SEQUENTIAL, resolveRepeatModeAfterToggle(afterOne))
+        assertEquals(
+            MusicSecondaryTransportState(shuffleEnabled = true, repeatGlyph = MusicRepeatGlyph.ONE),
+            resolveMusicSecondaryTransport(afterShuffle, shuffleEnabled = true),
+        )
     }
 
     @Test
