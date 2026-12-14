@@ -229,9 +229,13 @@ internal fun resolveDynamicOpusTextBlockRichDesc(
             emptySet<String>()
         } else {
             enrichedBlockNodes.mapNotNullTo(mutableSetOf<String>()) { blockNode ->
-                val hasMetadata = resolveDynamicEmojiIconUrl(blockNode.emoji) != null ||
-                    !blockNode.rid.isNullOrBlank() ||
-                    !blockNode.jump_url.isNullOrBlank()
+                val type = blockNode.type.trim().removePrefix("RICH_TEXT_NODE_TYPE_")
+                val hasMetadata = if (type.equals("AT", ignoreCase = true)) {
+                    resolveDynamicRichTextUserMid(blockNode) != null
+                } else {
+                    resolveDynamicEmojiIconUrl(blockNode.emoji) != null ||
+                        !blockNode.rid.isNullOrBlank() || !blockNode.jump_url.isNullOrBlank()
+                }
                 if (hasMetadata) resolveDynamicRichTextNodeToken(blockNode) else null
             }
         }

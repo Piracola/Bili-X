@@ -146,6 +146,88 @@ class DynamicMultipleMentionPolicyTest {
     }
 
     @Test
+    fun invalidDetailMentionRidStillUsesPreviewUserMid() {
+        listOf("0", "not-a-number").forEach { detailRid ->
+            val body = resolveDynamicOpusTextBlockRichDesc(
+                blockText = "谢谢@甲",
+                preferredDesc = DynamicDesc(
+                    rich_text_nodes = listOf(RichTextNode(type = "AT", text = "@甲", rid = "42")),
+                ),
+                blockRichTextNodes = listOf(
+                    RichTextNode(type = "TEXT", text = "谢谢"),
+                    RichTextNode(type = "AT", text = "@甲", rid = detailRid),
+                ),
+            ) ?: error("expected full body for detail rid $detailRid")
+
+            val annotated = buildDynamicRichTextAnnotatedString(body, Color.Blue, Color.Black)
+            val links = annotated.getLinkAnnotations(0, annotated.length)
+                .mapNotNull { (it.item as? LinkAnnotation.Clickable)?.tag }
+
+            assertEquals("谢谢@甲", annotated.text, "text for detail rid $detailRid")
+            assertEquals(listOf("USER:42"), links, "user link for detail rid $detailRid")
+            assertEquals(
+                DynamicRichTextLinkAction.User(42L),
+                resolveDynamicRichTextLinkAction(links.single()),
+            )
+        }
+    }
+
+    @Test
+    fun validDetailMentionRidTakesPriorityOverPreviewUserMid() {
+        val body = resolveDynamicOpusTextBlockRichDesc(
+            blockText = "谢谢@甲",
+            preferredDesc = DynamicDesc(
+                rich_text_nodes = listOf(RichTextNode(type = "AT", text = "@甲", rid = "42")),
+            ),
+            blockRichTextNodes = listOf(
+                RichTextNode(type = "TEXT", text = "谢谢"),
+                RichTextNode(type = "AT", text = "@甲", rid = "77"),
+            ),
+        ) ?: error("expected full body")
+
+        val annotated = buildDynamicRichTextAnnotatedString(body, Color.Blue, Color.Black)
+        val links = annotated.getLinkAnnotations(0, annotated.length)
+            .mapNotNull { (it.item as? LinkAnnotation.Clickable)?.tag }
+
+        assertEquals("谢谢@甲", annotated.text)
+        assertEquals(listOf("USER:77"), links)
+        assertEquals(
+            DynamicRichTextLinkAction.User(77L),
+            resolveDynamicRichTextLinkAction(links.single()),
+        )
+    }
+
+    @Test
+    fun detailMentionSpaceJumpLinkTakesPriorityOverPreviewUserMid() {
+        val body = resolveDynamicOpusTextBlockRichDesc(
+            blockText = "谢谢@甲",
+            preferredDesc = DynamicDesc(
+                rich_text_nodes = listOf(RichTextNode(type = "AT", text = "@甲", rid = "42")),
+            ),
+            blockRichTextNodes = listOf(
+                RichTextNode(type = "TEXT", text = "谢谢"),
+                RichTextNode(
+                    type = "AT",
+                    text = "@甲",
+                    rid = "",
+                    jump_url = "//space.bilibili.com/77",
+                ),
+            ),
+        ) ?: error("expected full body")
+
+        val annotated = buildDynamicRichTextAnnotatedString(body, Color.Blue, Color.Black)
+        val links = annotated.getLinkAnnotations(0, annotated.length)
+            .mapNotNull { (it.item as? LinkAnnotation.Clickable)?.tag }
+
+        assertEquals("谢谢@甲", annotated.text)
+        assertEquals(listOf("USER:77"), links)
+        assertEquals(
+            DynamicRichTextLinkAction.User(77L),
+            resolveDynamicRichTextLinkAction(links.single()),
+        )
+    }
+
+    @Test
     fun plainTextMentionFallbackIgnoresEmailAndUrlAtSigns() {
         val annotated = buildDynamicRichTextAnnotatedString(
             desc = DynamicDesc(text = "邮箱 foo@example.com，链接 https://example.com/@path，@真正用户"),
