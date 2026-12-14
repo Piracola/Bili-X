@@ -19,11 +19,11 @@ internal val frameDrawOrder = Comparator<DrawItem<DanmakuData>> { left, right ->
 
 /** Skip sorting an already ordered frame; equal keys preserve their collection order. */
 internal fun <T> sortOnlyIfOutOfOrder(items: MutableList<T>, comparator: Comparator<in T>) {
-    val iterator = items.iterator()
-    if (!iterator.hasNext()) return
-    var previous = iterator.next()
-    while (iterator.hasNext()) {
-        val current = iterator.next()
+    if (items.size < 2) return
+    val iterator = if (items is java.util.RandomAccess) null else items.iterator()
+    var previous = if (iterator == null) items[0] else iterator.next()
+    for (index in 1 until items.size) {
+        val current = if (iterator == null) items[index] else iterator.next()
         if (comparator.compare(previous, current) > 0) {
             items.sortWith(comparator)
             return

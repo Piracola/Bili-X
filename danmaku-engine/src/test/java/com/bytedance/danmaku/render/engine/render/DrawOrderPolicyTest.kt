@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import com.bytedance.danmaku.render.engine.control.DanmakuConfig
 import com.bytedance.danmaku.render.engine.data.DanmakuData
 import com.bytedance.danmaku.render.engine.render.draw.DrawItem
+import java.util.LinkedList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -79,5 +80,62 @@ class DrawOrderPolicyTest {
         val single = mutableListOf(Item(0, 0, 0, "only"))
         sortOnlyIfOutOfOrder(single, comparator)
         assertEquals("only", single.single().id)
+    }
+
+    @Test
+    fun linkedListUnsorted_matchesStableSort() {
+        val items = LinkedList<Item>(
+            listOf(
+                Item(2, 0, 0, "order"),
+                Item(1, 2, 0, "layer"),
+                Item(1, 1, 2, "late"),
+                Item(1, 1, 1, "equal-a"),
+                Item(1, 1, 1, "equal-b"),
+                Item(null, 0, 0, "null")
+            )
+        )
+        val expected = items.sortedWith(comparator)
+        sortOnlyIfOutOfOrder(items, comparator)
+        assertEquals(expected, items)
+    }
+
+    @Test
+    fun linkedListOrdered_preservesEqualKeyOrder() {
+        val items = LinkedList<Item>(
+            listOf(
+                Item(null, 0, 0, "null"),
+                Item(0, 1, 1, "a"),
+                Item(0, 1, 1, "b"),
+                Item(1, 0, 0, "last")
+            )
+        )
+        val expected = items.toList()
+        sortOnlyIfOutOfOrder(items, comparator)
+        assertEquals(expected, items)
+    }
+
+    @Test
+    fun nullableElementsOnLinkedList_matchStableSort() {
+        val nullableComparator = Comparator<Item?> { left, right ->
+            when {
+                left === right -> 0
+                left == null -> -1
+                right == null -> 1
+                else -> comparator.compare(left, right)
+            }
+        }
+        val items = LinkedList<Item?>(
+            listOf(
+                null,
+                Item(1, 0, 2, "order"),
+                Item(1, 0, 1, "equal-a"),
+                Item(1, 0, 1, "equal-b"),
+                Item(null, 0, 0, "null-order"),
+                null
+            )
+        )
+        val expected = items.sortedWith(nullableComparator)
+        sortOnlyIfOutOfOrder(items, nullableComparator)
+        assertEquals(expected, items)
     }
 }
