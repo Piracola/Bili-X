@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,7 @@ import com.android.bilix.app.feature.video.playback.audio.collectAudioStreamCand
 import com.android.bilix.app.feature.video.playback.audio.resolveAudioStreamSelection
 import com.android.bilix.app.feature.video.playback.audio.resolveRequestedAudioQuality
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -85,9 +87,9 @@ internal fun FeedBatchDownloadModalHost(
     groupTitleOverride: String? = null,
 ) {
     val scope = rememberCoroutineScope()
-    var submitting by remember { mutableStateOf(false) }
+    val submitting = remember { mutableStateOf(false) }
 
-    if (submitting) {
+    if (submitting.value) {
         BatchDownloadQueueingDialog()
     } else if (request != null) {
         var input by remember(request, groupKeyOverride, groupTitleOverride) {
@@ -156,6 +158,7 @@ internal fun FeedBatchDownloadModalHost(
                 ?: request.singleOrNull()?.title
                 ?: "已选 ${request.size} 个视频"
             val dialogCandidates = expandedCollectionResult?.candidates ?: loaded.candidates
+            val canExpand = collectionInfo != null && expandedCollectionResult == null && !isExpandingCollection
             BatchDownloadDialog(
                 title = resolvedTitle,
                 candidates = dialogCandidates,
@@ -165,11 +168,7 @@ internal fun FeedBatchDownloadModalHost(
                 failedExpansionCount = expandedCollectionResult?.failedBvids?.size ?: 0,
                 onRetryExpansion = ::expandCollection,
                 groupPartsByVideo = true,
-                collectionExpandLabel = if (
-                    collectionInfo != null &&
-                    expandedCollectionResult == null &&
-                    !isExpandingCollection
-                ) {
+                collectionExpandLabel = if (canExpand) {
                     val seasonName = collectionSeason?.title?.takeIf(String::isNotBlank)
                     if (seasonName != null) {
                         "展开合集《$seasonName》（共 $collectionEpisodeCount 集）"
@@ -179,37 +178,40 @@ internal fun FeedBatchDownloadModalHost(
                 } else {
                     null
                 },
-                onExpandCollection = if (
-                    collectionInfo != null &&
-                    expandedCollectionResult == null &&
-                    !isExpandingCollection
-                ) {
-                    ::expandCollection
-                } else {
-                    null
-                },
+                onExpandCollection = if (canExpand) ::expandCollection else null,
                 candidateLoadNotice = loaded.failures.takeIf { it.isNotEmpty() }
                     ?.let { "有 ${it.size} 个视频未能读取分 P，其余视频可继续下载。" },
                 onDismiss = onDismissRequest,
                 onConfirm = { qualityId, options, candidates ->
-                    if (!submitting) {
-                        submitting = true
-                        onDismissRequest()
+                    scope.submitBatch(submitting, onDismissRequest, onCompleted) {
                         val quality = loaded.qualities.first { it.first == qualityId }
-                        scope.launch {
-                            val queued = try {
-                                enqueueFeedBatchDownload(quality, options, candidates)
-                            } finally {
-                                submitting = false
-                            }
-                            val failures = loaded.failures + queued.failures
-                            val result = queued.result.copy(failedCount = failures.size)
-                            onCompleted(FeedBatchDownloadReport(result, failures))
-                        }
+                        val queued = enqueueFeedBatchDownload(quality, options, candidates)
+                        val failures = loaded.failures + queued.failures
+                        FeedBatchDownloadReport(queued.result.copy(failedCount = failures.size), failures)
                     }
                 },
             )
         }
+    }
+}
+
+// 宿主在请求清空后仍留在组合中，离开页面时随宿主取消。
+private fun CoroutineScope.submitBatch(
+    submitting: MutableState<Boolean>,
+    onDismiss: () -> Unit,
+    onCompleted: (FeedBatchDownloadReport) -> Unit,
+    enqueue: suspend () -> FeedBatchDownloadReport,
+) {
+    if (submitting.value) return
+    submitting.value = true
+    onDismiss()
+    launch {
+        val report = try {
+            enqueue()
+        } finally {
+            submitting.value = false
+        }
+        onCompleted(report)
     }
 }
 
@@ -617,9 +619,9 @@ internal fun DownloadGroupSupplementModalHost(
     onAllCached: (String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var submitting by remember { mutableStateOf(false) }
+    val submitting = remember { mutableStateOf(false) }
 
-    if (submitting) {
+    if (submitting.value) {
         BatchDownloadQueueingDialog()
     } else if (targetGroup != null) {
         val existingIds = rememberDownloadedVideoIds()
@@ -678,22 +680,13 @@ internal fun DownloadGroupSupplementModalHost(
                 groupPartsByVideo = true,
                 onDismiss = onDismissRequest,
                 onConfirm = { qualityId, options, candidates ->
-                    if (!submitting) {
-                        submitting = true
-                        onDismissRequest()
+                    scope.submitBatch(submitting, onDismissRequest, onCompleted) {
                         val quality = loaded.qualities.first { it.first == qualityId }
-                        scope.launch {
-                            val queued = try {
-                                val pgcContext = loaded.pgcContext
-                                if (pgcContext != null) {
-                                    enqueueBangumiBatchDownload(pgcContext, quality, options, candidates)
-                                } else {
-                                    enqueueFeedBatchDownload(quality, options, candidates)
-                                }
-                            } finally {
-                                submitting = false
-                            }
-                            onCompleted(queued)
+                        val pgcContext = loaded.pgcContext
+                        if (pgcContext != null) {
+                            enqueueBangumiBatchDownload(pgcContext, quality, options, candidates)
+                        } else {
+                            enqueueFeedBatchDownload(quality, options, candidates)
                         }
                     }
                 },
