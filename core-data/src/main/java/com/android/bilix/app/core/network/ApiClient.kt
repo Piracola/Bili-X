@@ -988,10 +988,6 @@ interface BilibiliApi {
         @retrofit2.http.Tag transportTrace: PlaybackTransportTrace? = null,
     ): PlayUrlResponse
     
-    //  HTML5 降级方案 (无 Referer 鉴权，仅 MP4 格式)
-    @GET("x/player/wbi/playurl")
-    suspend fun getPlayUrlHtml5(@QueryMap params: Map<String, String>): PlayUrlResponse
-    
     // 上报播放心跳（记录播放历史）
     @retrofit2.http.FormUrlEncoded
     @POST("x/click-interface/web/heartbeat")
@@ -1066,15 +1062,6 @@ interface BilibiliApi {
         @retrofit2.http.Field("state") state: Int,
         @retrofit2.http.Field("csrf") csrf: String
     ): SimpleApiResponse
-
-    @GET("x/copyright-music-publicity/bgm/recommend_list")
-    suspend fun getBgmRecommendList(
-        @Query("music_id") musicId: String,
-        @Query("aid") aid: Long,
-        @Query("cid") cid: Long,
-        @Query("pn") pn: Int = 1,
-        @Query("ps") ps: Int = 5
-    ): com.android.bilix.app.data.model.response.BgmRecommendListResponse
 
     // 音乐详情页与 PiliPlus 一致，取完整列表而非视频内发现音乐的分页窗口。
     @GET("x/copyright-music-publicity/bgm/recommend_list")
