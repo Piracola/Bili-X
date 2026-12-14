@@ -84,9 +84,8 @@ internal fun ThemeCustomColorPickerDialog(
         else -> AppSurfaceTokens.background().luminance() < 0.5f
     }
     val hostConfig = LocalAppThemeConfig.current
-    val previewUiStyle = LocalAppUiStyle.current
     val configuration = (previewConfiguration ?: ThemePreviewConfiguration(
-        uiStyle = previewUiStyle, liquidGlassEnabled = hostConfig.liquidGlassEnabled,
+        liquidGlassEnabled = hostConfig.liquidGlassEnabled,
     )).let { current ->
         current.copy(
             source = Md3ColorSource.CUSTOM,

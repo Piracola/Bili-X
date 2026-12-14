@@ -549,7 +549,6 @@ private fun AppearanceSettingsContent(
     )
     val wallpaperPreviewOverrides = themeConfiguration.wallpaperPaletteOverrides
     val palettePreviewConfiguration = ThemePreviewConfiguration(
-        uiStyle = LocalAppUiStyle.current,
         source = themeConfiguration.md3ColorSource,
         liquidGlassEnabled = effectiveLiquidGlassEnabled,
         amoledDarkTheme = themeConfiguration.darkThemeStyle == DarkThemeStyle.AMOLED,
