@@ -67,6 +67,7 @@ import com.android.bilix.app.core.util.HapticType
 import com.android.bilix.app.core.util.rememberHapticFeedback
 import com.android.bilix.app.data.model.response.BangumiDetail
 import com.android.bilix.app.data.model.response.BangumiEpisode
+import com.android.bilix.app.data.model.response.PugvUpInfo
 import com.android.bilix.app.core.util.LocalWindowSizeClass
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
@@ -250,6 +251,98 @@ private fun BangumiDetailActionRow(
     }
 }
 
+@Composable
+private fun BangumiUpInfoCard(
+    up: PugvUpInfo,
+    onUserClick: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clip(AppShapes.container(ContainerLevel.Card))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clickable(enabled = up.mid > 0L) { onUserClick(up.mid) }
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(
+            model = FormatUtils.fixImageUrl(up.avatar),
+            contentDescription = up.uname,
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape),
+            contentScale = ContentScale.Crop
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            AppText(
+                text = up.uname,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            val subText = if (up.follower > 0L) {
+                "${FormatUtils.formatStat(up.follower)}粉丝"
+            } else {
+                up.brief.orEmpty()
+            }
+            if (subText.isNotBlank()) {
+                AppText(
+                    text = subText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppContentColors.secondaryText(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlowRowScope.BangumiResumePlayButton(
+    detail: BangumiDetail,
+    targetEpisode: BangumiEpisode,
+    hasReview: Boolean,
+    actionButtonMinWidth: Dp,
+    onEpisodeClick: (BangumiEpisode) -> Unit
+) {
+    val isCourse = detail.seasonType == 10
+    AppButton(
+        onClick = { onEpisodeClick(targetEpisode) },
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        modifier = Modifier
+            .weight(1f)
+            .widthIn(min = actionButtonMinWidth)
+            .heightIn(min = 48.dp)
+            .then(if (hasReview) rememberSystemWindowControlNeighborModifier() else Modifier),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = resolveFilledButtonContainerColor(MaterialTheme.colorScheme),
+            contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme)
+        )
+    ) {
+        AppIcon(
+            Icons.Outlined.PlayArrow,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        val playLabel = if (isCourse) {
+            if ((detail.userStatus?.progress?.lastEpId ?: 0L) > 0L) "继续学习" else "开始学习"
+        } else {
+            if ((detail.userStatus?.progress?.lastEpId ?: 0L) > 0L) "继续观看" else "立即播放"
+        }
+        AppText(
+            text = playLabel,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TabletBangumiDetailContent(
@@ -385,48 +478,11 @@ private fun TabletBangumiDetailContent(
                 // UP 主信息（课堂/课程或合作视频）
                 detail.upInfo?.let { up ->
                     item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(AppShapes.container(ContainerLevel.Card))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                                .clickable(enabled = up.mid > 0L) { onUserClick(up.mid) }
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AsyncImage(
-                                model = FormatUtils.fixImageUrl(up.avatar),
-                                contentDescription = up.uname,
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                AppText(
-                                    text = up.uname,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                val subText = if (up.follower > 0L) {
-                                    "${FormatUtils.formatStat(up.follower)}粉丝"
-                                } else {
-                                    up.brief.orEmpty()
-                                }
-                                if (subText.isNotBlank()) {
-                                    AppText(
-                                        text = subText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = AppContentColors.secondaryText(),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
+                        BangumiUpInfoCard(
+                            up = up,
+                            onUserClick = onUserClick,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 
@@ -445,37 +501,13 @@ private fun TabletBangumiDetailContent(
                         modifier = Modifier.fillMaxWidth(),
                     ) { hasReview ->
                         if (targetEpisode != null) {
-                            AppButton(
-                                onClick = { onEpisodeClick(targetEpisode) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .widthIn(min = actionButtonMinWidth)
-                                    .heightIn(min = 48.dp)
-                                    .then(if (hasReview) rememberSystemWindowControlNeighborModifier() else Modifier),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = resolveFilledButtonContainerColor(MaterialTheme.colorScheme),
-                                    contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme)
-                                )
-                            ) {
-                                AppIcon(
-                                    Icons.Outlined.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                val playLabel = if (isCourse) {
-                                    if ((detail.userStatus?.progress?.lastEpId ?: 0L) > 0L) "继续学习" else "开始学习"
-                                } else {
-                                    if ((detail.userStatus?.progress?.lastEpId ?: 0L) > 0L) "继续观看" else "立即播放"
-                                }
-                                AppText(
-                                    text = playLabel,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                            BangumiResumePlayButton(
+                                detail = detail,
+                                targetEpisode = targetEpisode,
+                                hasReview = hasReview,
+                                actionButtonMinWidth = actionButtonMinWidth,
+                                onEpisodeClick = onEpisodeClick
+                            )
                         }
                         // Follow Button
                         AppButton(
@@ -960,49 +992,13 @@ private fun MobileBangumiDetailContent(
             // UP 主信息（课堂/课程或合作视频）
             detail.upInfo?.let { up ->
                 item {
-                    Row(
+                    BangumiUpInfoCard(
+                        up = up,
+                        onUserClick = onUserClick,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 6.dp)
-                            .clip(AppShapes.container(ContainerLevel.Card))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            .clickable(enabled = up.mid > 0L) { onUserClick(up.mid) }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AsyncImage(
-                            model = FormatUtils.fixImageUrl(up.avatar),
-                            contentDescription = up.uname,
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            AppText(
-                                text = up.uname,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            val subText = if (up.follower > 0L) {
-                                "${FormatUtils.formatStat(up.follower)}粉丝"
-                            } else {
-                                up.brief.orEmpty()
-                            }
-                            if (subText.isNotBlank()) {
-                                AppText(
-                                    text = subText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = AppContentColors.secondaryText(),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
+                    )
                 }
             }
 
@@ -1023,37 +1019,13 @@ private fun MobileBangumiDetailContent(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) { hasReview ->
                     if (targetEpisode != null) {
-                        AppButton(
-                            onClick = { onEpisodeClick(targetEpisode) },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .widthIn(min = actionButtonMinWidth)
-                                .heightIn(min = 48.dp)
-                                .then(if (hasReview) rememberSystemWindowControlNeighborModifier() else Modifier),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = resolveFilledButtonContainerColor(MaterialTheme.colorScheme),
-                                contentColor = resolveFilledButtonContentColor(MaterialTheme.colorScheme)
-                            )
-                        ) {
-                            AppIcon(
-                                Icons.Outlined.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            val playLabel = if (isCourse) {
-                                if ((detail.userStatus?.progress?.lastEpId ?: 0L) > 0L) "继续学习" else "开始学习"
-                            } else {
-                                if ((detail.userStatus?.progress?.lastEpId ?: 0L) > 0L) "继续观看" else "立即播放"
-                            }
-                            AppText(
-                                text = playLabel,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        BangumiResumePlayButton(
+                            detail = detail,
+                            targetEpisode = targetEpisode,
+                            hasReview = hasReview,
+                            actionButtonMinWidth = actionButtonMinWidth,
+                            onEpisodeClick = onEpisodeClick
+                        )
                     }
                     // 追番/收藏按钮
                     if (isFollowing) {
