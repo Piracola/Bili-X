@@ -15,8 +15,13 @@ import org.junit.Test
 class SearchChromePolicyTest {
 
     @Test
-    fun `search fields keep rounded corners instead of semicircular ends at any width`() {
+    fun `search fields stay a capsule with all four corners at half height at any width`() {
         val chrome = resolveAppTopChromePolicy()
+        assertEquals(
+            "The search field must keep the home top search container policy",
+            resolveHomeTopSearchContainerShape(chrome),
+            resolveSearchInputShape(chrome),
+        )
         val fields = listOf(
             resolveSearchInputShape(chrome) to resolveSearchChromeVisualSpec(chrome).inputHeightDp.toFloat(),
             resolveHomeTopSearchContainerShape(chrome) to resolveHomeTopSearchPillHeight(chrome).value,
@@ -25,19 +30,35 @@ class SearchChromePolicyTest {
             for (density in listOf(Density(1f), Density(2.75f))) {
                 for (direction in LayoutDirection.entries) {
                     val heightPx = heightDp * density.density
-                    val narrow = shape.createOutline(Size(200f * density.density, heightPx), direction, density) as Outline.Rounded
-                    val wide = shape.createOutline(Size(720f * density.density, heightPx), direction, density) as Outline.Rounded
-                    val corners = listOf(
-                        narrow.roundRect.topLeftCornerRadius,
-                        narrow.roundRect.topRightCornerRadius,
-                        narrow.roundRect.bottomLeftCornerRadius,
-                        narrow.roundRect.bottomRightCornerRadius,
-                    )
-                    for (corner in corners) {
-                        assertTrue("Search ends must not become a pill", corner.x > 0f && corner.x < heightPx / 2f)
-                        assertEquals(corner.x, corner.y, 0.001f)
+                    val halfHeightPx = heightPx / 2f
+                    val widths = listOf(200f, 720f)
+                    val outlines = widths.map { width ->
+                        shape.createOutline(
+                            Size(width * density.density, heightPx),
+                            direction,
+                            density,
+                        ) as Outline.Rounded
                     }
-                    assertEquals(narrow.roundRect.topLeftCornerRadius, wide.roundRect.topLeftCornerRadius)
+                    val cornersByWidth = outlines.map { outline ->
+                        listOf(
+                            outline.roundRect.topLeftCornerRadius,
+                            outline.roundRect.topRightCornerRadius,
+                            outline.roundRect.bottomLeftCornerRadius,
+                            outline.roundRect.bottomRightCornerRadius,
+                        )
+                    }
+                    for ((width, corners) in widths.zip(cornersByWidth)) {
+                        for (corner in corners) {
+                            assertEquals(
+                                "Search corners at ${width}dp must be half the height",
+                                halfHeightPx,
+                                corner.x,
+                                0.001f,
+                            )
+                            assertEquals(halfHeightPx, corner.y, 0.001f)
+                        }
+                    }
+                    assertEquals(cornersByWidth[0], cornersByWidth[1])
                 }
             }
         }
