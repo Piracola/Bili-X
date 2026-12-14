@@ -37,14 +37,25 @@ class BottomBarSurfaceColorPolicyTest {
     }
 
     @Test
-    fun `blur enabled follows blur style alpha`() {
+    fun `ordinary blur light tier follows design system alpha`() {
         val color = resolveBottomBarSurfaceColor(
             surfaceColor = Color.White,
             blurEnabled = true,
             blurIntensity = BlurIntensity.THIN
         )
 
-        assertEquals(0.4f, color.alpha, 0.001f)
+        assertEquals(0.15f, color.alpha, 0.001f)
+    }
+
+    @Test
+    fun `ordinary blur heavy tier follows design system alpha`() {
+        val color = resolveBottomBarSurfaceColor(
+            surfaceColor = Color.White,
+            blurEnabled = true,
+            blurIntensity = BlurIntensity.APPLE_DOCK
+        )
+
+        assertEquals(0.6f, color.alpha, 0.001f)
     }
 
     @Test
@@ -80,7 +91,17 @@ class BottomBarSurfaceColorPolicyTest {
     }
 
     @Test
-    fun `android native floating shell is translucent when ordinary blur is enabled`() {
+    fun `android native floating shell keeps independent glass fallback alpha`() {
+        val tuning = resolveAndroidNativeBottomBarTuning(
+            blurEnabled = true,
+            darkTheme = false
+        )
+
+        assertEquals(0.4f, tuning.shellSurfaceAlpha, 0.001f)
+    }
+
+    @Test
+    fun `android native floating shell follows ordinary light tier alpha when glass is off`() {
         val tuning = resolveAndroidNativeBottomBarTuning(
             blurEnabled = true,
             darkTheme = false
@@ -93,12 +114,11 @@ class BottomBarSurfaceColorPolicyTest {
             blurIntensity = BlurIntensity.THIN
         )
 
-        assertEquals(0.4f, tuning.shellSurfaceAlpha, 0.001f)
-        assertEquals(0.4f, color.alpha, 0.001f)
+        assertEquals(0.15f, color.alpha, 0.001f)
     }
 
     @Test
-    fun `android native floating shell follows ordinary blur intensity when glass is off`() {
+    fun `android native floating shell follows ordinary heavy tier alpha when glass is off`() {
         val tuning = resolveAndroidNativeBottomBarTuning(
             blurEnabled = true,
             darkTheme = false
