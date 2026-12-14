@@ -899,95 +899,48 @@ fun DynamicScreen(
                         activeDynamicBackdrop = dynamicDockBackdrop
                     }
                 }
-                //  根据布局模式选择不同布局
-                when (targetMode) {
-                    DynamicDisplayMode.SIDEBAR,
-                    DynamicDisplayMode.SIDEBAR_RIGHT,
-                    DynamicDisplayMode.DRAWER_LEFT,
-                    DynamicDisplayMode.DRAWER_RIGHT -> {
-                        val sidebarOnRight = targetMode.isRightAligned()
-                        @Composable
-                        fun UpPanelSidebar() {
-                            DynamicSidebar(
-                                chromeBackdrop = dynamicDockBackdrop,
-                                users = displayUsers,
-                                selectedUserId = selectedUserId.takeIf { isSelectedUserTabActive },
-                                selfUid = selfUid,
-                                isExpanded = isSidebarExpanded,
-                                userListState = sidebarUserListState,
-                                showLiveUsers = sidebarLiveUsersVisible,
-                                onToggleLiveUsers = viewModel::toggleSidebarLiveUsers,
-                                onLiveClick = onLiveClick,
-                                onUserClick = { userId ->
-                                    handleUserSelection(userId)
-                                    if (targetMode.isDrawer() && isSidebarExpanded) {
-                                        viewModel.toggleSidebar()
-                                    }
-                                },
-                                showHiddenUsers = showHiddenUsers,
-                                hiddenCount = hiddenUserIds.size,
-                                uplistUpdateMids = state.uplistUpdateMids,
-                                onToggleShowHidden = { viewModel.toggleShowHiddenUsers() },
-                                onTogglePin = { viewModel.togglePinUser(it) },
-                                onToggleHidden = { viewModel.toggleHiddenUser(it) },
-                                onToggleExpand = { viewModel.toggleSidebar() },
-                                topPadding = statusBarHeight,
-                                onBackClick = {
-                                    if (targetMode.isDrawer()) {
-                                        viewModel.toggleSidebar()
-                                    } else {
-                                        onBack()
-                                    }
+                // 侧边栏与横向模式共用同一份分页内容：只差顶部留白与回复互动状态回调。
+                @Composable
+                fun DynamicFeedPager(
+                    isHorizontalMode: Boolean,
+                    onLoadReplyInteractionStatus: ((oid: Long, type: Int, onLoaded: (com.android.bilix.app.data.model.response.ReplyInteractionData?) -> Unit) -> Unit)? = null,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                dynamicDockSource.modifier
+                            )
+                            .then(
+                                if (dynamicTopBarHazeState != null &&
+                                    com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current
+                                ) {
+                                    Modifier.hazeSourceCompat(state = dynamicTopBarHazeState)
+                                } else {
+                                    Modifier
                                 }
                             )
-                        }
-                        Row(
+                            .globalWallpaperAwareBackground(AppSurfaceTokens.background())
+                    ) {
+                        HorizontalPager(
+                            state = pagerState,
+                            userScrollEnabled = false,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(padding)
-                        ) {
-                        if (!sidebarOnRight && (!targetMode.isDrawer() || isSidebarExpanded)) {
-                            UpPanelSidebar()
-                        }
-
-                        // 内容区
-                        Box(modifier = Modifier.fillMaxSize().weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .then(
-                                        dynamicDockSource.modifier
-                                    )
-                                    .then(
-                                        if (dynamicTopBarHazeState != null &&
-                                            com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current
-                                        ) {
-                                            Modifier.hazeSourceCompat(state = dynamicTopBarHazeState)
-                                        } else {
-                                            Modifier
-                                        }
-                                    )
-                                    .globalWallpaperAwareBackground(AppSurfaceTokens.background())
-                            ) {
-                            HorizontalPager(
-                                state = pagerState,
-                                userScrollEnabled = false,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .verticalPriorityHorizontalPagerSwipe(pagerState),
-                                key = { page -> resolveDynamicPagerTabKey(visibleTabs, page) }
-                            ) { page ->
-                                val pageScrollBarAllowed = remember(pagerState, page) {
-                                    derivedStateOf {
-                                        pagerState.settledPage == page && !pagerState.isScrollInProgress
-                                    }
+                                .verticalPriorityHorizontalPagerSwipe(pagerState),
+                            key = { page -> resolveDynamicPagerTabKey(visibleTabs, page) }
+                        ) { page ->
+                            val pageScrollBarAllowed = remember(pagerState, page) {
+                                derivedStateOf {
+                                    pagerState.settledPage == page && !pagerState.isScrollInProgress
                                 }
-                                CompositionLocalProvider(
-                                    com.android.bilix.app.core.ui.components.LocalScrollBarAllowed provides (
-                                        com.android.bilix.app.core.ui.components.LocalScrollBarAllowed.current &&
-                                            pageScrollBarAllowed.value
-                                    )
-                                ) {
+                            }
+                            CompositionLocalProvider(
+                                com.android.bilix.app.core.ui.components.LocalScrollBarAllowed provides (
+                                    com.android.bilix.app.core.ui.components.LocalScrollBarAllowed.current &&
+                                        pageScrollBarAllowed.value
+                                )
+                            ) {
                                 val tab = visibleTabs.getOrNull(page) ?: return@CompositionLocalProvider
                                 val pageListState = requireNotNull(listStates[tab.logicalIndex])
                                 val pagePresentation = remember(
@@ -1030,9 +983,10 @@ fun DynamicScreen(
                                     "以下是之前的${tab.title}"
                                 }
                                 val pageListTopExtra = resolveDynamicListTopPaddingExtraDp(
-                                    isHorizontalMode = false,
+                                    isHorizontalMode = isHorizontalMode,
                                     actionDockCollapsed = dynamicTopActionsCollapsed,
                                     fontScale = density.fontScale,
+                                    shouldShowHorizontalUserList = shouldShowHorizontalUserList,
                                 ).dp
                                 // Overlay top bar (not Scaffold-padded) — anchor indicator under chrome.
                                 val dynamicRefreshIndicatorTopInset =
@@ -1102,15 +1056,71 @@ fun DynamicScreen(
                                             }
                                         },
                                         onManageAction = manageActionCallback,
+                                        onLoadReplyInteractionStatus = onLoadReplyInteractionStatus,
                                         likedDynamics = likedDynamics,
                                         likeOverrides = likeOverrides,
                                         feedLayoutMode = dynamicFeedLayoutMode,
                                         modifier = Modifier.nestedScroll(bottomBarScrollConnection)
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+                //  根据布局模式选择不同布局
+                when (targetMode) {
+                    DynamicDisplayMode.SIDEBAR,
+                    DynamicDisplayMode.SIDEBAR_RIGHT,
+                    DynamicDisplayMode.DRAWER_LEFT,
+                    DynamicDisplayMode.DRAWER_RIGHT -> {
+                        val sidebarOnRight = targetMode.isRightAligned()
+                        @Composable
+                        fun UpPanelSidebar() {
+                            DynamicSidebar(
+                                chromeBackdrop = dynamicDockBackdrop,
+                                users = displayUsers,
+                                selectedUserId = selectedUserId.takeIf { isSelectedUserTabActive },
+                                selfUid = selfUid,
+                                isExpanded = isSidebarExpanded,
+                                userListState = sidebarUserListState,
+                                showLiveUsers = sidebarLiveUsersVisible,
+                                onToggleLiveUsers = viewModel::toggleSidebarLiveUsers,
+                                onLiveClick = onLiveClick,
+                                onUserClick = { userId ->
+                                    handleUserSelection(userId)
+                                    if (targetMode.isDrawer() && isSidebarExpanded) {
+                                        viewModel.toggleSidebar()
+                                    }
+                                },
+                                showHiddenUsers = showHiddenUsers,
+                                hiddenCount = hiddenUserIds.size,
+                                uplistUpdateMids = state.uplistUpdateMids,
+                                onToggleShowHidden = { viewModel.toggleShowHiddenUsers() },
+                                onTogglePin = { viewModel.togglePinUser(it) },
+                                onToggleHidden = { viewModel.toggleHiddenUser(it) },
+                                onToggleExpand = { viewModel.toggleSidebar() },
+                                topPadding = statusBarHeight,
+                                onBackClick = {
+                                    if (targetMode.isDrawer()) {
+                                        viewModel.toggleSidebar()
+                                    } else {
+                                        onBack()
+                                    }
                                 }
-                            }
-                            }
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(padding)
+                        ) {
+                        if (!sidebarOnRight && (!targetMode.isDrawer() || isSidebarExpanded)) {
+                            UpPanelSidebar()
+                        }
+
+                        // 内容区
+                        Box(modifier = Modifier.fillMaxSize().weight(1f)) {
+                            DynamicFeedPager(isHorizontalMode = false)
 
                             // 顶栏（下滑折叠，回顶复现）
                             BottomBarMatchedDockVisibility(
@@ -1188,168 +1198,12 @@ fun DynamicScreen(
                 DynamicDisplayMode.HORIZONTAL -> {
                     // 横向模式（UP 主列表在顶部）
                     Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(
-                                    dynamicDockSource.modifier
-                                )
-                                .then(
-                                    if (dynamicTopBarHazeState != null &&
-                                        com.android.bilix.app.core.ui.blur.LocalChromeBackdropRecordingAllowed.current
-                                    ) {
-                                        Modifier.hazeSourceCompat(state = dynamicTopBarHazeState)
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .globalWallpaperAwareBackground(AppSurfaceTokens.background())
-                        ) {
-                        HorizontalPager(
-                            state = pagerState,
-                            userScrollEnabled = false,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalPriorityHorizontalPagerSwipe(pagerState),
-                            key = { page -> resolveDynamicPagerTabKey(visibleTabs, page) }
-                        ) { page ->
-                            val pageScrollBarAllowed = remember(pagerState, page) {
-                                derivedStateOf {
-                                    pagerState.settledPage == page && !pagerState.isScrollInProgress
-                                }
-                            }
-                            CompositionLocalProvider(
-                                com.android.bilix.app.core.ui.components.LocalScrollBarAllowed provides (
-                                    com.android.bilix.app.core.ui.components.LocalScrollBarAllowed.current &&
-                                        pageScrollBarAllowed.value
-                                )
-                            ) {
-                            val tab = visibleTabs.getOrNull(page) ?: return@CompositionLocalProvider
-                            val pageListState = requireNotNull(listStates[tab.logicalIndex])
-                            val pagePresentation = remember(
-                                state,
-                                tab.logicalIndex,
-                                selectedUserId,
-                            ) {
-                                resolveDynamicPagePresentation(state, tab.logicalIndex, selectedUserId)
-                            }
-                            val pageFilteredItems = remember(
-                                pagePresentation.items,
-                                feedFilterState,
-                                selectedFollowGroupMembers,
-                            ) {
-                                filterDynamicFeedItems(
-                                    items = pagePresentation.items,
-                                    filter = feedFilterState,
-                                    selectedGroupMemberMids = selectedFollowGroupMembers,
-                                )
-                            }
-                            LaunchedEffect(pagePresentation.items, feedFilterState) {
-                                if (feedFilterState.hasTypeFilter) {
-                                    recordFilteredDynamicFeedTypeHits(pagePresentation.items, feedFilterState)
-                                }
-                            }
-                            val pageDividerIndex = remember(pagePresentation, pageFilteredItems) {
-                                if (pagePresentation.isSelectedUserFeed) {
-                                    -1
-                                } else {
-                                    resolveOldContentDividerIndex(
-                                        displayKeys = pageFilteredItems.map(::dynamicFeedItemKey),
-                                        boundaryKey = pagePresentation.incrementalRefreshBoundaryKey,
-                                        showDivider = pagePresentation.incrementalPrependedCount > 0
-                                    )
-                                }
-                            }
-                            val pageDividerLabel = if (tab.logicalIndex == 0) {
-                                "以下是之前的动态"
-                            } else {
-                                "以下是之前的${tab.title}"
-                            }
-                            val pageListTopExtra = resolveDynamicListTopPaddingExtraDp(
-                                isHorizontalMode = true,
-                                actionDockCollapsed = dynamicTopActionsCollapsed,
-                                fontScale = density.fontScale,
-                                shouldShowHorizontalUserList = shouldShowHorizontalUserList,
-                            ).dp
-                            val dynamicRefreshIndicatorTopInset =
-                                statusBarHeight + pageListTopExtra
-                            val pagePullRefreshState = rememberPullToRefreshState()
-                            AdaptivePullToRefreshBox(
-                                isRefreshing = isRefreshing && tab.logicalIndex == activeSelectedTab,
-                                onRefresh = { viewModel.refresh(tab.logicalIndex) },
-                                state = pagePullRefreshState,
-                                indicatorTopInset = dynamicRefreshIndicatorTopInset,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                DynamicList(
-                                    state = state,
-                                    activeLoading = pagePresentation.isLoading,
-                                    activeError = pagePresentation.error,
-                                    onRetry = { viewModel.retryDynamicFeed(tab.logicalIndex) },
-                                    hasMore = pagePresentation.hasMore,
-                                    isSelectedUserTabActive = pagePresentation.isSelectedUserFeed,
-                                    selectedUserId = selectedUserId,
-                                    selectedUserName = selectedUserName,
-                                    logicalTab = tab.logicalIndex,
-                                    onOpenSelectedUser = {
-                                        selectedUserId?.takeIf { it > 0L }?.let(onUserClick)
-                                    },
-                                    filteredItems = pageFilteredItems,
-                                    listState = pageListState,
-                                    statusBarHeight = statusBarHeight,
-                                    topPaddingExtra = pageListTopExtra,
-                                    bottomPadding = dynamicListBottomPadding,
-                                    oldContentDividerIndex = pageDividerIndex,
-                                    oldContentDividerLabel = pageDividerLabel,
-                                    onVideoClick = onVideoClick,
-                                    onBangumiClick = onBangumiClick,
-                                    onArticleClick = onArticleClick,
-                                    onDynamicDetailClick = onDynamicDetailClick,
-                                    onUnfoldRelatedClick = unfoldRelatedDynamics,
-                                    onUserClick = onUserClick,
-                                    onTopicClick = onTopicClick,
-                                    onTopicKeywordClick = onTopicKeywordClick,
-                                    onLiveClick = onLiveClick,
-                                    onMusicClick = onMusicClick,
-                                    onCollectionClick = onCollectionClick,
-                                    onCourseClick = onCourseClick,
-                                    onOpenLink = onOpenLink,
-                                    onSaveDynamicClick = onSaveDynamicClick ?: saveDynamicFallback,
-                                    onShareToMessageClick = onShareToMessageClick ?: { pendingMessageShare = it },
-                                    onCheckDynamicClick = checkDynamicFallback,
-                                    onReserveClick = viewModel::toggleDynamicReserve,
-                                    onLoginClick = onLoginClick,
-                                    gifImageLoader = gifImageLoader,
-                                    onCommentClick = onDynamicDetailClick,
-                                    onRepostClick = { showRepostDialog = it },
-                                    onLikeClick = { dynamicId ->
-                                        viewModel.likeDynamic(dynamicId) { _, msg ->
-                                            showFeedback(msg)
-                                        }
-                                    },
-                                    onWatchLaterClick = { aid ->
-                                        viewModel.addToWatchLater(aid) { _, msg ->
-                                            showFeedback(msg)
-                                        }
-                                    },
-                                    onDeleteClick = { action ->
-                                        viewModel.deleteDynamic(action) { _, msg ->
-                                            showFeedback(msg)
-                                        }
-                                    },
-                                    onManageAction = manageActionCallback,
-                                    onLoadReplyInteractionStatus = { oid, type, onLoaded ->
-                                        viewModel.loadReplyInteractionStatus(oid, type, onLoaded)
-                                    },
-                                    likedDynamics = likedDynamics,
-                                    likeOverrides = likeOverrides,
-                                    feedLayoutMode = dynamicFeedLayoutMode,
-                                    modifier = Modifier.nestedScroll(bottomBarScrollConnection)
-                                )
-                            }
-                            }
-                        }
-                        }
+                        DynamicFeedPager(
+                            isHorizontalMode = true,
+                            onLoadReplyInteractionStatus = { oid, type, onLoaded ->
+                                viewModel.loadReplyInteractionStatus(oid, type, onLoaded)
+                            },
+                        )
 
                         // 顶部区域：顶栏 + 横向用户列表
                         Column(
