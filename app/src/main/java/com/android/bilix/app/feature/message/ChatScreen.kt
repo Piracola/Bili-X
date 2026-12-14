@@ -152,6 +152,10 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 private const val MESSAGE_LARGE_VIDEO_COVER_ASPECT_RATIO = 4f / 3f
+private val CHAT_EMOTE_PATTERN = "\\[([^\\[\\]]+)\\]".toRegex()
+private val CHAT_URL_PATTERN = "(https?://[\\w\\-._~:/?#\\[\\]@!$&'()*+,;=%]+)".toRegex()
+private data class RichContentMatch(val range: IntRange, val isUrl: Boolean, val value: String)
+
 private val CHAT_INPUT_DOCK_HEIGHT = AppSpacingTokens.TripleExtraLarge + AppSpacingTokens.Small
 private val CHAT_INPUT_VERTICAL_PADDING = AppSpacingTokens.Small
 private val CHAT_MESSAGE_LIST_BOTTOM_PADDING = CHAT_INPUT_DOCK_HEIGHT +
@@ -1590,89 +1594,60 @@ fun RichMessageText(
     onLinkClick: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
+    // 用于检测点击位置
+    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
-    // 构建表情映射 (text -> EmoteInfo)
-    val emoteMap = remember(emoteInfos) {
-        emoteInfos.associateBy { it.text }
-    }
+    // 扫描所有特殊内容 (表情和URL)，按位置排序
+    val richContent = remember(text, emoteInfos, linkColor) {
+        val matches = mutableListOf<RichContentMatch>()
+        CHAT_EMOTE_PATTERN.findAll(text).mapTo(matches) { RichContentMatch(it.range, false, it.value) }
+        val keys = matches.mapTo(hashSetOf()) { it.value }
+        CHAT_URL_PATTERN.findAll(text).mapTo(matches) { RichContentMatch(it.range, true, it.value) }
+        if (matches.isEmpty()) return@remember null
+        matches.sortBy { it.range.first }
 
-    // 匹配模式
-    val emotePattern = remember { "\\[([^\\[\\]]+)\\]".toRegex() }
-    val urlPattern = remember {
-        "(https?://[\\w\\-._~:/?#\\[\\]@!$&'()*+,;=%]+)".toRegex()
-    }
-
-    // 扫描所有特殊内容 (表情和URL)
-    data class ContentMatch(val range: IntRange, val type: String, val value: String)
-
-    val allMatches = remember(text) {
-        val matches = mutableListOf<ContentMatch>()
-
-        // 收集表情
-        emotePattern.findAll(text).forEach { match ->
-            matches.add(ContentMatch(match.range, "emote", match.value))
+        val emoteMap = if (keys.isEmpty()) emptyMap() else {
+            emoteInfos.asSequence().filter { it.text in keys }.associateBy { it.text }
         }
 
-        // 收集 URL
-        urlPattern.findAll(text).forEach { match ->
-            matches.add(ContentMatch(match.range, "url", match.value))
-        }
+        val annotated = buildAnnotatedString {
+            var lastEnd = 0
 
-        // 按位置排序
-        matches.sortedBy { it.range.first }
-    }
+            matches.forEach { match ->
+                // 添加前面的普通文本
+                if (match.range.first > lastEnd) {
+                    append(text.substring(lastEnd, match.range.first))
+                }
 
-    // 如果没有特殊内容，直接显示文本
-    if (allMatches.isEmpty()) {
-        AppText(text = text, color = color, style = style, fontSize = fontSize)
-        return
-    }
+                when {
+                    match.isUrl -> {
+                        // 添加链接样式和注解
+                        pushStringAnnotation(tag = "URL", annotation = match.value)
+                        withStyle(SpanStyle(
+                            color = linkColor,
+                            textDecoration = TextDecoration.Underline
+                        )) {
+                            append(match.value)
+                        }
+                        pop()
+                    }
+                    // 最后一条的 url 为空时回退成普通文本
+                    emoteMap[match.value]?.url.isNullOrEmpty() -> append(match.value)
+                    else -> appendInlineContent(match.value, match.value)
+                }
 
-    // 构建 AnnotatedString
-    val annotatedString = buildAnnotatedString {
-        var lastEnd = 0
-
-        allMatches.forEach { match ->
-            // 添加前面的普通文本
-            if (match.range.first > lastEnd) {
-                append(text.substring(lastEnd, match.range.first))
+                lastEnd = match.range.last + 1
             }
 
-            when (match.type) {
-                "emote" -> {
-                    val emote = emoteMap[match.value]
-                    if (emote != null && emote.url.isNotEmpty()) {
-                        appendInlineContent(match.value, match.value)
-                    } else {
-                        append(match.value)
-                    }
-                }
-                "url" -> {
-                    // 添加链接样式和注解
-                    pushStringAnnotation(tag = "URL", annotation = match.value)
-                    withStyle(SpanStyle(
-                        color = linkColor,
-                        textDecoration = TextDecoration.Underline
-                    )) {
-                        append(match.value)
-                    }
-                    pop()
-                }
+            // 添加剩余文本
+            if (lastEnd < text.length) {
+                append(text.substring(lastEnd))
             }
-
-            lastEnd = match.range.last + 1
         }
 
-        // 添加剩余文本
-        if (lastEnd < text.length) {
-            append(text.substring(lastEnd))
-        }
-    }
-
-    // 构建 InlineContent 映射 (表情图片)
-    val inlineContentMap = remember(emoteInfos) {
-        emoteInfos.filter { it.url.isNotEmpty() }.associate { emote ->
-            emote.text to InlineTextContent(
+        // 只为这条消息里实际出现的表情创建图片
+        annotated to emoteMap.filterValues { it.url.isNotEmpty() }.mapValues { (_, emote) ->
+            InlineTextContent(
                 placeholder = Placeholder(
                     width = 1.4.em,
                     height = 1.4.em,
@@ -1689,8 +1664,11 @@ fun RichMessageText(
         }
     }
 
-    // 用于检测点击位置
-    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    if (richContent == null) {
+        AppText(text = text, color = color, style = style, fontSize = fontSize)
+        return
+    }
+    val (annotatedString, inlineContentMap) = richContent
 
     AppText(
         text = annotatedString,
@@ -1699,7 +1677,7 @@ fun RichMessageText(
         fontSize = fontSize,
         inlineContent = inlineContentMap,
         onTextLayout = { layoutResult = it },
-        modifier = Modifier.pointerInput(Unit) {
+        modifier = Modifier.pointerInput(annotatedString) {
             detectTapGestures { offset ->
                 layoutResult?.let { layout ->
                     val position = layout.getOffsetForPosition(offset)
