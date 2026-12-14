@@ -32,7 +32,6 @@ import com.android.bilix.app.core.ui.components.AppContentStateAction
 import com.android.bilix.app.core.ui.components.AppContentStatePresentation
 import com.android.bilix.app.core.ui.components.AppErrorState
 import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.AppTextButton
 import com.android.bilix.app.core.ui.components.KeepScrollableTabSelectionVisible
 import com.android.bilix.app.core.ui.components.liquidDockScrollViewport
 import com.android.bilix.app.navigation.animatePagerSelection
@@ -76,7 +75,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -120,9 +118,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
-import com.android.bilix.app.core.ui.videoCardTitleMaxLines
 import com.android.bilix.app.feature.home.components.cards.HorizontalVideoCardFrame
-import com.android.bilix.app.core.ui.videoCardTitleOverflow
 import com.android.bilix.app.core.ui.OfficialVerifyAvatarBadge
 import com.android.bilix.app.core.ui.UserAvatarCornerMarkBadge
 import com.android.bilix.app.core.ui.resolveUserAvatarCornerMark
@@ -137,9 +133,6 @@ import com.android.bilix.app.core.ui.rememberBackToTopButtonEnabled
 import com.android.bilix.app.core.ui.rememberAppChevronDownIcon
 import com.android.bilix.app.core.ui.resolveOfficialVerifyBadge
 import com.android.bilix.app.core.ui.components.UserLevelBadge
-import com.android.bilix.app.core.ui.components.UpBadgeName
-import com.android.bilix.app.feature.home.components.cards.VideoCardCoverDurationText
-import com.android.bilix.app.feature.home.components.cards.HorizontalVideoStatRow
 import com.android.bilix.app.feature.home.resolveHomeFeedCardLayout
 import com.android.bilix.app.feature.home.resolveReturnAnimationSuppressionDurationMs
 import com.android.bilix.app.core.store.HomeDurationStyle
@@ -175,7 +168,6 @@ import com.android.bilix.app.core.ui.blur.hazeSourceCompat
 import com.android.bilix.app.core.ui.blur.unifiedBlur
 import com.android.bilix.app.core.ui.motion.continuityTween
 import com.android.bilix.app.core.util.LocalWindowSizeClass
-import com.android.bilix.app.data.model.response.HotItem
 import com.android.bilix.app.data.model.response.SearchArticleItem
 import com.android.bilix.app.data.model.response.SearchLiveUserItem
 import com.android.bilix.app.data.model.response.SearchPhotoItem
@@ -189,13 +181,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.bilix.app.core.ui.AdaptiveLoadingIndicator
-
-private val SearchVideoCardBottomScrimBrush = Brush.verticalGradient(
-    colors = listOf(
-        Color.Transparent,
-        Color.Black.copy(alpha = 0.6f),
-    )
-)
 
 internal fun shouldShowSearchHotSection(
     hotItemCount: Int,
@@ -1906,209 +1891,6 @@ private class SearchTopBarCallbacks(
 )
 
 /**
- *  快捷分类入口
- */
-@Composable
-fun QuickCategory(
-    emoji: String,
-    label: String,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .appActionClickable { onClick() }
-            .heightIn(min = 48.dp)
-            .padding(8.dp)
-    ) {
-        AppText(text = emoji, style = MaterialTheme.typography.headlineSmall)
-        AppText(text = label, style = MaterialTheme.typography.bodySmall, color = AppContentColors.primaryText())
-    }
-}
-
-// 📱 搜索模块组件提取 (用于平板适配)
-
-/**
- * 💎 搜索发现 / 推荐板块
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun SearchDiscoverySection(
-    title: String,
-    list: List<String>,
-    onItemClick: (String) -> Unit,
-    onRefresh: () -> Unit
-) {
-    Column {
-        //  搜索发现 / 个性化推荐
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppText(
-                    "💎",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                AppText(
-                    title, //  使用动态标题
-                    style = MaterialTheme.typography.titleMedium,
-                    color = AppContentColors.primaryText()
-                )
-            }
-
-            // 刷新按钮
-            AppTextButton(onClick = onRefresh) {
-                AppText(
-                    stringResource(R.string.search_shuffle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText()
-                )
-            }
-        }
-
-        // 动态发现内容
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            list.forEach { keyword -> //  使用动态列表
-                AppSurface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = AppShapes.container(ContainerLevel.Chip),
-                    modifier = Modifier.appActionClickable { onItemClick(keyword) }
-                ) {
-                    AppText(
-                        keyword,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AppContentColors.primaryText(),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-    }
-}
-
-/**
- * 🔥 热门搜索板块
- */
-@Composable
-fun SearchHotSection(
-    hotList: List<HotItem>,
-    hotSearchEnabled: Boolean,
-    hotColumns: Int = 2,
-    onToggleHotSearch: () -> Unit,
-    onItemClick: (String) -> Unit
-) {
-    val showHotBody = shouldShowSearchHotSection(
-        hotItemCount = hotList.size,
-        hotSearchEnabled = hotSearchEnabled
-    )
-    if (shouldShowSearchHotHeader(hotList.size, hotSearchEnabled)) {
-        Column {
-            //  热搜标题
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppText(
-                        "", // 🔥
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    AppText(
-                        stringResource(R.string.search_hot_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = AppContentColors.primaryText()
-                    )
-                }
-                AppSurface(
-                    onClick = onToggleHotSearch,
-                    shape = AppShapes.container(ContainerLevel.Card),
-                    color = if (hotSearchEnabled) {
-                        AppContentColors.accent().copy(alpha = 0.14f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-                    }
-                ) {
-                    AppText(
-                        text = stringResource(if (hotSearchEnabled) R.string.search_hot_on else R.string.search_hot_off),
-                        color = if (hotSearchEnabled) {
-                            AppContentColors.accent()
-                        } else {
-                            AppContentColors.secondaryText()
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (showHotBody) {
-                //  热搜列表 (动态布局)
-                val safeColumns = hotColumns.coerceAtLeast(1)
-                val displayList = hotList.take(20)
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    displayList.chunked(safeColumns).forEachIndexed { rowIndex, rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            rowItems.forEachIndexed { indexInRow, hotItem ->
-                                val globalIndex = rowIndex * safeColumns + indexInRow
-                                val isTop3 = globalIndex < 3
-
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .appActionClickable { onItemClick(hotItem.keyword) },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // 排名序号
-                                    AppText(
-                                        text = "${globalIndex + 1}",
-                                        style = com.android.bilix.app.core.ui.appCompactChipBaseTextStyle(),
-                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                        color = if (isTop3) AppContentColors.accent() else AppContentColors.secondaryText().copy(alpha = 0.5f),
-                                        modifier = Modifier.width(24.dp)
-                                    )
-
-                                    // 标题
-                                    AppText(
-                                        text = hotItem.show_name,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = AppContentColors.primaryText(),
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            // 如果不足一行，补空位占位
-                            if (rowItems.size < safeColumns) {
-                                Spacer(modifier = Modifier.weight((safeColumns - rowItems.size).toFloat()))
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-    }
-}
-
-/**
  * Search type tabs — same interaction model as home top tabs:
  * floating capsule follows [PagerState.currentPage] + [PagerState.currentPageOffsetFraction]
  * and can be interrupted mid-swipe / mid-animate.
@@ -2775,164 +2557,6 @@ private fun SearchResultText(
         maxLines = maxLines,
         overflow = overflow,
     )
-}
-
-/**
- *  搜索结果卡片 (显示发布时间)
- */
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-fun SearchResultCard(
-    video: VideoItem,
-    index: Int,
-    onClick: (String) -> Unit
-) {
-    val coverUrl = remember(video.bvid) {
-        FormatUtils.fixImageUrl(if (video.pic.startsWith("//")) "https:${video.pic}" else video.pic)
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.container(ContainerLevel.Card))
-            .appActionClickable { onClick(video.bvid) }
-            .padding(bottom = AppSpacingTokens.Small)
-    ) {
-        // 封面
-        val cardContext = LocalContext.current
-        val coverRequest = remember(cardContext, coverUrl) {
-            ImageRequest.Builder(cardContext)
-                .data(coverUrl)
-                .crossfade(150)
-                .size(480, 300)
-                .build()
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 10f)
-                .clip(AppShapes.mediaCover())
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            PageAwareAsyncImage(
-                dimInDarkTheme = true,
-                model = coverRequest,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-
-            // 底部渐变
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
-                    .align(Alignment.BottomCenter)
-                    .background(SearchVideoCardBottomScrimBrush)
-            )
-
-            VideoCardCoverDurationText(
-                text = FormatUtils.formatDuration(video.duration),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(8.dp),
-            )
-
-        }
-
-        Spacer(
-            modifier = Modifier.height(
-                AppSpacingTokens.Small
-            )
-        )
-
-        // 标题
-        SearchResultText(
-            text = video.title,
-            role = SearchResultTextRole.DENSE_TITLE,
-            minLines = 1,
-            maxLines = videoCardTitleMaxLines(),
-            overflow = videoCardTitleOverflow(),
-            fontWeight = FontWeight.Medium,
-            color = AppContentColors.primaryText(),
-            modifier = Modifier.padding(horizontal = 2.dp)
-        )
-
-        Spacer(
-            modifier = Modifier.height(
-                AppSpacingTokens.ExtraSmall
-            )
-        )
-        HorizontalVideoStatRow(
-            playText = FormatUtils.formatStat(video.stat.view.toLong()),
-            danmakuText = if (video.stat.danmaku > 0) {
-                FormatUtils.formatStat(video.stat.danmaku.toLong())
-            } else {
-                ""
-            },
-            modifier = Modifier.padding(horizontal = 2.dp),
-        )
-
-        Spacer(
-            modifier = Modifier.height(
-                AppSpacingTokens.ExtraSmall
-            )
-        )
-
-        // UP主 + 发布时间
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 2.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(
-                AppSpacingTokens.ExtraSmall
-            ),
-            verticalArrangement = Arrangement.spacedBy(
-                AppSpacingTokens.ExtraSmall
-            )
-        ) {
-            UpBadgeName(
-                name = video.owner.name,
-                leadingContent = if (
-                    com.android.bilix.app.core.ui.LocalUpBadgeVisibility.current.showAvatars &&
-                    video.owner.face.isNotBlank()
-                ) {
-                    {
-                        val ownerFaceRequest = remember(cardContext, video.owner.face) {
-                            ImageRequest.Builder(cardContext)
-                                .data(FormatUtils.fixImageUrl(video.owner.face))
-                                .size(72, 72)
-                                .crossfade(true)
-                                .build()
-                        }
-                        AsyncImage(
-                            model = ownerFaceRequest,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(12.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                } else null,
-                nameStyle = MaterialTheme.typography.labelSmall,
-                nameColor = AppContentColors.secondaryText(),
-                badgeTextColor = AppContentColors.secondaryText().copy(alpha = 0.85f),
-                badgeBorderColor = AppContentColors.secondaryText().copy(alpha = 0.35f),
-                maxLines = Int.MAX_VALUE,
-                overflow = TextOverflow.Visible,
-                modifier = Modifier.wrapContentWidth()
-            )
-
-            //  显示发布时间
-            if (video.pubdate > 0) {
-                SearchResultText(
-                    text = "· ${FormatUtils.formatPublishTime(video.pubdate)}",
-                    role = SearchResultTextRole.BADGE,
-                    color = AppContentColors.secondaryText()
-                )
-            }
-        }
-    }
 }
 
 /**
