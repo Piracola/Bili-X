@@ -21,6 +21,7 @@ import com.android.bilix.app.core.ui.ContainerLevel
 
 import android.animation.ValueAnimator
 import android.content.ContentValues
+import com.android.bilix.app.core.util.writeToNewMediaStoreUri
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -2801,21 +2802,7 @@ suspend fun saveImageToGallery(context: android.content.Context, imageUrl: Strin
             }
             val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
                 ?: return@withOriginalImageFile false
-            var saved = false
-            try {
-                val output = resolver.openOutputStream(uri) ?: return@withOriginalImageFile false
-                output.use { sink -> file.inputStream().use { it.copyTo(sink, 64 * 1024) } }
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    values.clear()
-                    values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                    check(resolver.update(uri, values, null, null) > 0)
-                }
-                saved = true
-                true
-            } finally {
-                if (!saved) resolver.delete(uri, null, null)
-            }
+            writeToNewMediaStoreUri(resolver, uri) { file.inputStream() }
         }
     } catch (error: kotlinx.coroutines.CancellationException) {
         throw error
@@ -3116,30 +3103,8 @@ suspend fun saveMotionPhotoToGallery(
 
             val uri = insertedUri ?: return@withContext false
 
-            val writeSuccess = runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                    openMotionPhotoStream().use { input ->
-                        input.copyTo(outputStream, 64 * 1024)
-                    }
-                    outputStream.flush()
-                }
-                true
-            }.getOrDefault(false)
-
-            if (!writeSuccess) {
-                try { context.contentResolver.delete(uri, null, null) } catch (_: Exception) {}
+            if (!writeToNewMediaStoreUri(context.contentResolver, uri) { openMotionPhotoStream() }) {
                 return@withContext false
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val finishValues = ContentValues().apply {
-                    put(MediaStore.Images.Media.IS_PENDING, 0)
-                }
-                try {
-                    context.contentResolver.update(uri, finishValues, null, null)
-                } catch (e: Exception) {
-                    Log.w("ImagePreview", "Failed to clear IS_PENDING", e)
-                }
             }
 
             // 9. 通知系统 MediaScanner 立即建立实况照片索引并触发实况解析
@@ -3170,6 +3135,8 @@ suspend fun saveMotionPhotoToGallery(
 
             Log.d("ImagePreview", "Motion photo saved successfully: $fileName, size: ${jpegSegmentSize + videoSize}")
             true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e("ImagePreview", "Error saving motion photo", e)
             false
@@ -3184,9 +3151,10 @@ suspend fun saveMotionPhotoToGallery(
  */
 suspend fun saveLivePhotoVideoToGallery(context: android.content.Context, videoUrl: String): Boolean {
     return withContext(Dispatchers.IO) {
+        var activeConnection: java.net.HttpURLConnection? = null
         try {
-            val url = java.net.URL(videoUrl)
-            val connection = url.openConnection() as java.net.HttpURLConnection
+            val connection = java.net.URL(videoUrl).openConnection() as java.net.HttpURLConnection
+            activeConnection = connection
             connection.setRequestProperty("Referer", "https://www.bilibili.com/")
             connection.setRequestProperty(
                 "User-Agent",
@@ -3214,31 +3182,22 @@ suspend fun saveLivePhotoVideoToGallery(context: android.content.Context, videoU
             val uri = context.contentResolver.insert(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                 contentValues
-            ) ?: run {
-                connection.inputStream.close()
-                connection.disconnect()
-                return@withContext false
-            }
+            ) ?: return@withContext false
 
             // 视频直接从下载流写入 MediaStore，避免把整段 MP4 读进 Java 堆。
-            connection.inputStream.use { input ->
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                    input.copyTo(outputStream, 64 * 1024)
-                }
-            }
-            connection.disconnect()
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                contentValues.clear()
-                contentValues.put(MediaStore.Video.Media.IS_PENDING, 0)
-                context.contentResolver.update(uri, contentValues, null, null)
+            if (!writeToNewMediaStoreUri(context.contentResolver, uri) { connection.inputStream }) {
+                return@withContext false
             }
 
             Log.d("ImagePreview", "Live photo video saved successfully: $fileName")
             true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e("ImagePreview", "Error saving live photo video", e)
             false
+        } finally {
+            activeConnection?.disconnect()
         }
     }
 }
