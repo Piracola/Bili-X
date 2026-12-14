@@ -84,6 +84,41 @@ class DownloadListQueryPolicyTest {
     }
 
     @Test
+    fun searchMatchesMultiWordQueryAcrossFields() {
+        val matching = sampleTask(
+            bvid = "BV1Kt9Coroutine",
+            title = "Kotlin 协程实战",
+            ownerName = "李沐老师",
+            episodeLabel = "第3讲 结构化并发",
+            groupTitle = "进阶课程合集",
+            qualityDesc = "4K 超清",
+        )
+        val unrelated = sampleTask(
+            bvid = "BV1Plain",
+            title = "无关内容",
+            ownerName = "其他UP",
+            qualityDesc = "720P",
+        )
+
+        assertTrue(
+            matchesDownloadTaskQuery(
+                matching,
+                "kotlin xcsz limu 第3讲 bv1kt 4k",
+            )
+        )
+        assertTrue(matchesDownloadTaskQuery(matching, "  进阶课程   xcsz   4K  "))
+        assertFalse(matchesDownloadTaskQuery(matching, "kotlin limu 720p"))
+        assertEquals(
+            listOf(matching.bvid),
+            filterAndSortDownloadTasks(
+                listOf(matching, unrelated),
+                "kotlin limu 4k",
+                DownloadListSortOrder.TITLE_ASC,
+            ).map { it.bvid },
+        )
+    }
+
+    @Test
     fun sortsByTimeSizeDurationTitleAndStatus() {
         val completedSmallOld = sampleTask(
             bvid = "BV1",

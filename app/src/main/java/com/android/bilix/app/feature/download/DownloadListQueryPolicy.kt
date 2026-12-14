@@ -51,11 +51,20 @@ internal fun resolveDownloadStatusSortRank(status: DownloadStatus): Int = when (
     DownloadStatus.COMPLETED -> 4
 }
 
+private val downloadTaskQuerySeparator = Regex("\\s+")
+
+private fun tokenizeDownloadTaskQuery(query: String): List<String> =
+    query.trim().split(downloadTaskQuerySeparator).filter { it.isNotEmpty() }
+
 internal fun matchesDownloadTaskQuery(
     task: DownloadTask,
     query: String,
+): Boolean = matchesDownloadTaskTokens(task, tokenizeDownloadTaskQuery(query))
+
+private fun matchesDownloadTaskTokens(
+    task: DownloadTask,
+    tokens: List<String>,
 ): Boolean {
-    val tokens = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     if (tokens.isEmpty()) return true
     return tokens.all { token -> matchesDownloadTaskToken(task, token) }
 }
@@ -86,7 +95,8 @@ internal fun filterAndSortDownloadTasks(
     val filtered = if (query.isBlank()) {
         tasks.toList()
     } else {
-        tasks.filter { matchesDownloadTaskQuery(it, query) }
+        val tokens = tokenizeDownloadTaskQuery(query)
+        tasks.filter { task -> matchesDownloadTaskTokens(task, tokens) }
     }
     if (filtered.size <= 1) return filtered
     return filtered.sortedWith(resolveDownloadTaskComparator(sortOrder))
