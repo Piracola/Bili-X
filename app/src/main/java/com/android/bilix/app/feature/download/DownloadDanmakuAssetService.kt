@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.download
 
+import com.android.bilix.app.data.repository.DanmakuContentRepository
 import com.android.bilix.app.data.repository.DanmakuRepository
 import com.android.bilix.app.data.repository.resolveDanmakuSegmentCount
 import kotlinx.coroutines.Dispatchers
@@ -9,6 +10,8 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.UUID
+import java.util.concurrent.ConcurrentLinkedQueue
 
 @Serializable
 internal data class LocalDanmakuManifest(
@@ -18,7 +21,8 @@ internal data class LocalDanmakuManifest(
     val durationMs: Long,
     val segmentPaths: List<String>,
     val standardSegmentCount: Int = 0,
-    val savedAt: Long
+    val savedAt: Long,
+    val missingStandardSegments: List<Int> = emptyList(),
 )
 
 internal data class LocalDanmakuSource(
@@ -26,12 +30,13 @@ internal data class LocalDanmakuSource(
     val specialSegmentPaths: List<String> = emptyList()
 ) {
     val totalFileCount: Int
-        get() = standardSegmentPaths.size + specialSegmentPaths.size
+        get() = standardSegmentPaths.count { it.isNotEmpty() } + specialSegmentPaths.size
 }
 
 internal data class DownloadDanmakuAssetResult(
     val segmentPaths: List<String>,
-    val metadataPath: String?
+    val metadataPath: String?,
+    val completed: DownloadAssetState? = null,
 )
 
 internal object DownloadDanmakuAssetService {
@@ -45,7 +50,29 @@ internal object DownloadDanmakuAssetService {
         taskDir: File,
         forceDownload: Boolean = false,
         updateState: (DownloadAssetState) -> Unit
-    ): DownloadDanmakuAssetResult = withContext(Dispatchers.IO) {
+    ): DownloadDanmakuAssetResult {
+        val created = ConcurrentLinkedQueue<File>()
+        val prefix = "${task.id}_${UUID.randomUUID()}"
+        val directory = File(taskDir, "danmaku")
+        return try {
+            withContext(Dispatchers.IO) {
+                if (forceDownload || task.options.includeDanmaku) directory.mkdirs()
+                downloadSegments(task, forceDownload, updateState) { suffix ->
+                    File(directory, "${prefix}_$suffix").also { created.add(it) }
+                }
+            }
+        } catch (failure: Throwable) {
+            created.forEach { file -> runCatching { file.delete() } }
+            throw failure
+        }
+    }
+
+    private suspend fun downloadSegments(
+        task: DownloadTask,
+        forceDownload: Boolean,
+        updateState: (DownloadAssetState) -> Unit,
+        destination: (String) -> File,
+    ): DownloadDanmakuAssetResult {
         if (!forceDownload && !task.options.includeDanmaku) {
             updateState(
                 DownloadAssetState(
@@ -53,7 +80,7 @@ internal object DownloadDanmakuAssetService {
                     status = DownloadAssetStatus.SKIPPED
                 )
             )
-            return@withContext DownloadDanmakuAssetResult(emptyList(), null)
+            return DownloadDanmakuAssetResult(emptyList(), null)
         }
 
         updateState(
@@ -69,24 +96,35 @@ internal object DownloadDanmakuAssetService {
         } else {
             null
         }
-        val standardSegments = DanmakuRepository.getDanmakuSegments(
+        val metadataCount = viewReply?.dmSge?.total?.toInt()
+        val expected = resolveDanmakuSegmentCount(durationMs, metadataCount)
+        val received = BooleanArray(expected)
+        val standardSegmentPaths = DanmakuContentRepository.mapDanmakuSegments(
             cid = task.cid,
             durationMs = durationMs,
-            metadataSegmentCount = viewReply?.dmSge?.total?.toInt()
-        )
-        val danmakuDir = File(taskDir, "danmaku").apply { mkdirs() }
-        val standardSegmentPaths = standardSegments.mapIndexed { index, bytes ->
-            val file = File(danmakuDir, "${task.id}_seg_${index + 1}.pb")
+            metadataSegmentCount = metadataCount
+        ) { index, bytes ->
+            val file = destination("seg_$index.pb")
             file.writeBytes(bytes)
+            received[index - 1] = true
             file.absolutePath
         }
         val specialSegmentPaths = viewReply?.specialDms.orEmpty().mapIndexedNotNull { index, url ->
-            val file = File(danmakuDir, "${task.id}_special_${index + 1}.pb")
-            DanmakuRepository.downloadSpecialDanmaku(url, file)
-                ?.takeIf { it > 0L }
-                ?.let { file.absolutePath }
+            val file = destination("special_${index + 1}.pb")
+            if ((DanmakuRepository.downloadSpecialDanmaku(url, file) ?: 0L) > 0L) {
+                file.absolutePath
+            } else {
+                file.delete()
+                null
+            }
         }
+        val missing = (1..expected).filterNot { received[it - 1] }
         val segmentPaths = standardSegmentPaths + specialSegmentPaths
+        if (forceDownload && task.localDanmakuSegmentPaths.isNotEmpty() &&
+            (missing.isNotEmpty() || specialSegmentPaths.size < viewReply?.specialDms.orEmpty().size)
+        ) {
+            throw java.io.IOException("弹幕分段下载不完整，已保留原缓存")
+        }
         if (segmentPaths.isEmpty()) {
             updateState(
                 DownloadAssetState(
@@ -95,11 +133,10 @@ internal object DownloadDanmakuAssetService {
                     errorMessage = "未获取到弹幕"
                 )
             )
-            return@withContext DownloadDanmakuAssetResult(emptyList(), null)
+            return DownloadDanmakuAssetResult(emptyList(), null)
         }
-        val totalBytes = standardSegments.sumOf { it.size.toLong() } +
-            specialSegmentPaths.sumOf { File(it).length() }
-        val manifestFile = File(danmakuDir, "${task.id}_manifest.json")
+        val totalBytes = segmentPaths.sumOf { File(it).length() }
+        val manifestFile = destination("manifest.json")
         manifestFile.writeText(
             json.encodeToString(
                 LocalDanmakuManifest(
@@ -109,13 +146,16 @@ internal object DownloadDanmakuAssetService {
                     durationMs = durationMs,
                     segmentPaths = segmentPaths,
                     standardSegmentCount = standardSegmentPaths.size,
+                    missingStandardSegments = missing,
                     savedAt = System.currentTimeMillis()
                 )
             )
         )
 
-        updateState(
-            DownloadAssetState(
+        return DownloadDanmakuAssetResult(
+            segmentPaths = segmentPaths,
+            metadataPath = manifestFile.absolutePath,
+            completed = DownloadAssetState(
                 kind = DownloadAssetKind.DANMAKU,
                 status = DownloadAssetStatus.COMPLETED,
                 totalBytes = totalBytes,
@@ -123,10 +163,6 @@ internal object DownloadDanmakuAssetService {
                 filePath = manifestFile.absolutePath,
                 segmentCount = segmentPaths.size
             )
-        )
-        DownloadDanmakuAssetResult(
-            segmentPaths = segmentPaths,
-            metadataPath = manifestFile.absolutePath
         )
     }
 
@@ -147,8 +183,15 @@ internal object DownloadDanmakuAssetService {
             )
         }
             .coerceIn(0, paths.size)
+        // The player indexes this list by time. Keep holes so later segments stay in their own windows.
+        val missing = manifest?.missingStandardSegments.orEmpty().toSet()
+        var next = 0
+        val standard = List(standardCount + missing.size) { index ->
+            if (index + 1 in missing || next >= standardCount) ""
+            else paths[next++].takeIf(::isReadableDanmakuFile).orEmpty()
+        }
         return LocalDanmakuSource(
-            standardSegmentPaths = paths.take(standardCount).filter(::isReadableDanmakuFile),
+            standardSegmentPaths = standard,
             specialSegmentPaths = paths.drop(standardCount).filter(::isReadableDanmakuFile)
         )
     }

@@ -184,7 +184,11 @@ object DownloadManager {
      * 为已缓存任务重新拉取并替换本地弹幕文件。
      * 仅在新弹幕分片写入成功后替换记录并清理多余旧分片，失败时保留原有本地弹幕。
      */
-    suspend fun refreshTaskDanmaku(taskId: String): Result<Int> {
+    suspend fun refreshTaskDanmaku(taskId: String): Result<Int> = withContext(Dispatchers.IO) {
+        transferLock(taskId).withLock { refreshLockedDanmaku(taskId) }
+    }
+
+    private suspend fun refreshLockedDanmaku(taskId: String): Result<Int> {
         val task = _tasks.value[taskId]
             ?: return Result.failure(IllegalStateException("缓存任务不存在"))
         if (!task.isComplete) {
@@ -193,38 +197,21 @@ object DownloadManager {
         if (task.cid <= 0L) {
             return Result.failure(IllegalStateException("缺少分P标识，无法更新弹幕"))
         }
-        val previousSegmentPaths = task.localDanmakuSegmentPaths
         return try {
-            val danmakuResult = DownloadDanmakuAssetService.download(
-                task = task,
-                taskDir = getTaskDir(task.id),
-                forceDownload = true,
-                updateState = { state ->
-                    updateTaskInMemory(task.id) { it.withAssetState(state) }
-                },
-            )
-            if (danmakuResult.segmentPaths.isEmpty()) {
+            val result = downloadAndStoreDanmaku(task, forceDownload = true)
+            if (result.segmentPaths.isEmpty()) {
                 return Result.failure(IllegalStateException("未获取到弹幕"))
             }
-            val nextPathSet = danmakuResult.segmentPaths.toSet()
-            previousSegmentPaths.forEach { oldPath ->
-                if (oldPath !in nextPathSet) {
-                    runCatching { File(oldPath).delete() }
-                }
-            }
-            updateTask(task.id) {
-                it.copy(
-                    options = it.options.copy(includeDanmaku = true),
-                    localDanmakuSegmentPaths = danmakuResult.segmentPaths,
-                    localDanmakuMetadataPath = danmakuResult.metadataPath,
-                )
-            }
-            Result.success(danmakuResult.segmentPaths.size)
+            Result.success(result.segmentPaths.size)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            updateAssetState(task.id, DownloadAssetKind.DANMAKU) {
-                it.copy(status = DownloadAssetStatus.FAILED, errorMessage = e.message ?: "弹幕更新失败")
+            if (task.localDanmakuSegmentPaths.isEmpty()) {
+                updateTask(task.id) { current ->
+                    if (current.createdAt != task.createdAt) current else current.withAssetState(
+                        DownloadAssetState(DownloadAssetKind.DANMAKU, DownloadAssetStatus.FAILED, errorMessage = e.message ?: "弹幕更新失败")
+                    )
+                }
             }
             Result.failure(e)
         }
@@ -283,49 +270,62 @@ object DownloadManager {
         subtitles: DownloadSubtitleAssetResult,
         enableSubtitles: Boolean = false,
         isCurrent: (DownloadTask) -> Boolean,
+    ): Boolean = installLocalAsset(
+        previous = previous,
+        kind = DownloadAssetKind.SUBTITLE,
+        isCurrent = isCurrent,
+        update = { task ->
+            val updated = subtitles.applyTo(task)
+            if (enableSubtitles) updated.copy(options = updated.options.copy(includeSubtitle = true))
+            else updated
+        },
+        restore = { task ->
+            if (task.localSubtitleManifestPath != subtitles.manifestPath) null else task.copy(
+                options = task.options.copy(includeSubtitle = previous.options.includeSubtitle),
+                localSubtitlePaths = previous.localSubtitlePaths,
+                localSubtitleManifestPath = previous.localSubtitleManifestPath,
+            )
+        },
+        deleteOld = {
+            DownloadSubtitleAssetService.deleteLocalFiles(previous.localSubtitlePaths, previous.localSubtitleManifestPath)
+        },
+        discard = { DownloadSubtitleAssetService.deleteLocalFiles(subtitles.trackPaths, subtitles.manifestPath) },
+    )
+
+    private suspend fun installLocalAsset(
+        previous: DownloadTask,
+        kind: DownloadAssetKind,
+        isCurrent: (DownloadTask) -> Boolean,
+        update: (DownloadTask) -> DownloadTask,
+        restore: (DownloadTask) -> DownloadTask?,
+        deleteOld: () -> Unit,
+        discard: () -> Unit,
     ): Boolean {
         var installed = false
         try {
             currentCoroutineContext().ensureActive()
-            return withContext(NonCancellable) {
-                installed = updateTaskInMemory(previous.id, checkPersistence = true) { task ->
-                    if (isCurrent(task)) {
-                        val updated = subtitles.applyTo(task)
-                        if (enableSubtitles) updated.copy(options = updated.options.copy(includeSubtitle = true))
-                        else updated
-                    } else {
-                        task
+            return withContext(Dispatchers.IO + NonCancellable) {
+                // Keep other writers from persisting paths that a failed installation will discard.
+                persistenceMutex.withLock {
+                    installed = updateTaskInMemory(previous.id, checkPersistence = true) { task ->
+                        if (isCurrent(task)) update(task) else task
                     }
-                }
-                if (!installed) return@withContext false
-                if (!saveTasks()) {
-                    updateTaskInMemory(previous.id) { task ->
-                        if (task.localSubtitleManifestPath == subtitles.manifestPath) {
-                            task.copy(
-                                options = task.options.copy(includeSubtitle = previous.options.includeSubtitle),
-                                localSubtitlePaths = previous.localSubtitlePaths,
-                                localSubtitleManifestPath = previous.localSubtitleManifestPath,
-                                assets = task.assets.filterNot { it.kind == DownloadAssetKind.SUBTITLE },
-                            ).let { restored ->
-                                previous.assetState(DownloadAssetKind.SUBTITLE)?.let(restored::withAssetState) ?: restored
-                            }
-                        } else {
-                            task
+                    if (!installed) return@withContext false
+                    if (!saveTasksLocked()) {
+                        updateTaskInMemory(previous.id) { task ->
+                            val restored = restore(task) ?: return@updateTaskInMemory task
+                            val clean = restored.copy(assets = restored.assets.filterNot { it.kind == kind })
+                            previous.assetState(kind)?.let(clean::withAssetState) ?: clean
                         }
+                        installed = false
+                        throw IOException(if (kind == DownloadAssetKind.SUBTITLE) "无法保存字幕缓存记录" else "无法保存弹幕缓存记录")
                     }
-                    installed = false
-                    throw IOException("无法保存字幕缓存记录")
                 }
-                DownloadSubtitleAssetService.deleteLocalFiles(
-                    previous.localSubtitlePaths,
-                    previous.localSubtitleManifestPath,
-                )
+                deleteOld()
                 true
             }
         } finally {
-            if (!installed) {
-                DownloadSubtitleAssetService.deleteLocalFiles(subtitles.trackPaths, subtitles.manifestPath)
-            }
+            if (!installed) discard()
         }
     }
 
@@ -826,6 +826,7 @@ object DownloadManager {
                 ?.let { deleteExportedFile(context, it) }
             deleteSupersededSubtitleExports(context, task.id, task.exportedSubtitleUris, emptyList())
             val taskDir = File(cleanupTargets.taskDirectoryPath)
+            File(taskDir, "danmaku").takeIf { it.isDirectory }?.delete()
             if (taskDir.exists() && taskDir.isDirectory && taskDir.listFiles().isNullOrEmpty()) {
                 taskDir.delete()
             }
@@ -940,24 +941,8 @@ object DownloadManager {
             com.android.bilix.app.core.util.Logger.w("DownloadManager", "⚠️ Cover download failed, will use network URL", e)
         }
 
-        var localDanmakuSegmentPaths = task.localDanmakuSegmentPaths
-        var localDanmakuMetadataPath = task.localDanmakuMetadataPath
         try {
-            val danmakuResult = DownloadDanmakuAssetService.download(
-                task = task,
-                taskDir = getTaskDir(task.id),
-                updateState = { state ->
-                    updateTaskInMemory(task.id) { it.withAssetState(state) }
-                }
-            )
-            localDanmakuSegmentPaths = danmakuResult.segmentPaths
-            localDanmakuMetadataPath = danmakuResult.metadataPath
-            updateTask(task.id) {
-                it.copy(
-                    localDanmakuSegmentPaths = localDanmakuSegmentPaths,
-                    localDanmakuMetadataPath = localDanmakuMetadataPath
-                )
-            }
+            downloadAndStoreDanmaku(task)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -1061,8 +1046,6 @@ object DownloadManager {
                 exportedAsSplitArchive = exportedAssets?.isSplitArchive == true,
                 exportedSubtitleUris = exportedAssets?.subtitleUris.orEmpty(),
                 fileSize = totalOutputSize,
-                localDanmakuSegmentPaths = localDanmakuSegmentPaths,
-                localDanmakuMetadataPath = localDanmakuMetadataPath,
                 sponsorSnapshot = downloadedSponsorSnapshot ?: it.sponsorSnapshot,
             ) 
         }
@@ -1369,6 +1352,56 @@ object DownloadManager {
             withContext(Dispatchers.IO + NonCancellable) { action() }
         }
 
+    private suspend fun downloadAndStoreDanmaku(
+        task: DownloadTask,
+        forceDownload: Boolean = false,
+    ): DownloadDanmakuAssetResult {
+        fun isCurrent(current: DownloadTask): Boolean = if (forceDownload) {
+            current.isComplete && current.createdAt == task.createdAt
+        } else {
+            current.workToken == task.workToken && isDownloadTaskActive(current)
+        }
+
+        val result = DownloadDanmakuAssetService.download(task, getTaskDir(task.id), forceDownload) { state ->
+            if (!forceDownload || task.localDanmakuSegmentPaths.isEmpty()) {
+                updateTaskInMemory(task.id) { if (isCurrent(it)) it.withAssetState(state) else it }
+            }
+        }
+        val completed = result.completed ?: return result
+        val installed = installLocalAsset(
+            previous = task,
+            kind = DownloadAssetKind.DANMAKU,
+            isCurrent = ::isCurrent,
+            update = { current ->
+                current.copy(
+                    options = if (forceDownload) current.options.copy(includeDanmaku = true) else current.options,
+                    localDanmakuSegmentPaths = result.segmentPaths,
+                    localDanmakuMetadataPath = result.metadataPath,
+                ).withAssetState(completed)
+            },
+            restore = { current ->
+                if (current.localDanmakuMetadataPath != result.metadataPath) null else current.copy(
+                    options = current.options.copy(includeDanmaku = task.options.includeDanmaku),
+                    localDanmakuSegmentPaths = task.localDanmakuSegmentPaths,
+                    localDanmakuMetadataPath = task.localDanmakuMetadataPath,
+                )
+            },
+            deleteOld = { deleteDanmakuFiles(task.localDanmakuSegmentPaths, task.localDanmakuMetadataPath) },
+            discard = { deleteDanmakuFiles(result.segmentPaths, result.metadataPath) },
+        )
+        if (!installed) {
+            if (forceDownload) throw IOException("缓存任务已删除")
+            throw CancellationException("下载任务已停止：${task.id}")
+        }
+        return result
+    }
+
+    private fun deleteDanmakuFiles(paths: List<String>, metadataPath: String?) {
+        for (path in paths + listOfNotNull(metadataPath)) {
+            if (path.isNotBlank()) runCatching { File(path).delete() }
+        }
+    }
+
     private suspend fun updateTask(
         taskId: String,
         update: (DownloadTask) -> DownloadTask
@@ -1570,30 +1603,32 @@ object DownloadManager {
     }
     
     private suspend fun saveTasks(): Boolean = withContext(Dispatchers.IO + NonCancellable) {
-        persistenceMutex.withLock {
+        persistenceMutex.withLock { saveTasksLocked() }
+    }
+
+    private fun saveTasksLocked(): Boolean {
+        return try {
+            val file = tasksFile ?: return false
+            // Read after acquiring the writer lock: queued saves cannot overwrite newer state.
+            val snapshot = _tasks.value
+            if (snapshot == lastPersistedTasks) return true
+            val content = json.encodeToString(snapshot.values.toList())
+            val parent = file.parentFile ?: return false
+            if (!parent.exists()) parent.mkdirs()
+            val atomicFile = AtomicFile(file)
+            val output = atomicFile.startWrite()
             try {
-                val file = tasksFile ?: return@withLock false
-                // Read after acquiring the writer lock: queued saves cannot overwrite newer state.
-                val snapshot = _tasks.value
-                if (snapshot == lastPersistedTasks) return@withLock true
-                val content = json.encodeToString(snapshot.values.toList())
-                val parent = file.parentFile ?: return@withLock false
-                if (!parent.exists()) parent.mkdirs()
-                val atomicFile = AtomicFile(file)
-                val output = atomicFile.startWrite()
-                try {
-                    output.write(content.toByteArray(Charsets.UTF_8))
-                    atomicFile.finishWrite(output)
-                } catch (failure: Throwable) {
-                    atomicFile.failWrite(output)
-                    throw failure
-                }
-                lastPersistedTasks = snapshot
-                true
-            } catch (e: Exception) {
-                com.android.bilix.app.core.util.Logger.e("DownloadManager", "Failed to save tasks", e)
-                false
+                output.write(content.toByteArray(Charsets.UTF_8))
+                atomicFile.finishWrite(output)
+            } catch (failure: Throwable) {
+                atomicFile.failWrite(output)
+                throw failure
             }
+            lastPersistedTasks = snapshot
+            true
+        } catch (e: Exception) {
+            com.android.bilix.app.core.util.Logger.e("DownloadManager", "Failed to save tasks", e)
+            false
         }
     }
 

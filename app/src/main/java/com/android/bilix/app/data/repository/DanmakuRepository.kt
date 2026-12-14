@@ -355,17 +355,6 @@ object DanmakuRepository {
             }
         }
 
-    /**
-     * 并发拉取整支视频的所有分段。
-     * Full-video loading is retained only for offline asset export. Playback uses single segments.
-     */
-    suspend fun getDanmakuSegments(
-        cid: Long,
-        durationMs: Long,
-        metadataSegmentCount: Int? = null
-    ): List<ByteArray> =
-        DanmakuContentRepository.getDanmakuSegments(cid, durationMs, metadataSegmentCount)
-
     /** Full export is user-requested offline download, not the playback loading path. */
     suspend fun downloadSpecialDanmaku(url: String, destination: File): Long? = withContext(Dispatchers.IO) {
         val resolvedUrl = if (url.startsWith("//")) "https:$url" else url
