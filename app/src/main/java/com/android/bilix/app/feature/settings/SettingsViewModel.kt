@@ -374,12 +374,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             SettingsManager.setAppIconStyle(context, iconStyle)
         }
     }
-    fun toggleDynamicColor(value: Boolean) { viewModelScope.launch { SettingsManager.setDynamicColor(context, value) } }
     fun setMd3ColorSource(source: Md3ColorSource) {
         viewModelScope.launch { SettingsManager.setMd3ColorSource(context, source) }
-    }
-    fun setMd3CustomColorHex(hex: String) {
-        viewModelScope.launch { SettingsManager.setMd3CustomColorHex(context, hex) }
     }
     fun applyMd3CustomColor(hex: String) {
         viewModelScope.launch { SettingsManager.applyMd3CustomColor(context, hex) }
@@ -414,14 +410,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
     fun setAppDpiOverridePercent(percent: Int) {
         viewModelScope.launch { SettingsManager.setAppDpiOverridePercent(context, percent) }
-    }
-    fun toggleBgPlay(value: Boolean) {
-        viewModelScope.launch {
-            SettingsManager.setMiniPlayerMode(
-                context,
-                if (value) SettingsManager.MiniPlayerMode.SYSTEM_PIP else SettingsManager.MiniPlayerMode.OFF
-            )
-        }
     }
     // 手势灵敏度和主题色
     fun setGestureSensitivity(value: Float) { viewModelScope.launch { SettingsManager.setGestureSensitivity(context, value) } }
@@ -507,18 +495,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     // 首页展示模式
     fun setDisplayMode(mode: Int) { 
         viewModelScope.launch { 
-            // 兼容旧的 shared preferences
-            context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-                .edit().putInt("display_mode", mode).apply()
-            // 触发 flow 更新 (如果需要，或者仅仅依赖 prefs 监听? 这里简化处理，假设 ViewModel 只负责写，读在 flow 中)
-            // 实际上这里的 flow 是基于 SettingsManager (DataStore) 的。
-            // 如果 display_mode 还是 SharedPreferences，我们需要一个 flow 来通过 DataStore 或者手动构建。
-            //为了简单统一，建议迁移到 SettingsManager。但为了不破坏 HomeScreen 读取，我们先保持 Prefs，
-            // 并在 SettingsManager 中增加对 display_mode 的支持 (或者直接在这里用 MutableStateFlow 桥接?)
-            // 鉴于 HomeScreen 可能直接读 Prefs，我们这里只需写 Prefs。
-            // 但为了 UI 响应，我们需要通知 UIState。
-            // 由于 SettingsManager 目前不管理 display_mode，我们需要添加它。
-            // 既然要 refactor，就彻底点。
             SettingsManager.setDisplayMode(context, mode)
         } 
     }

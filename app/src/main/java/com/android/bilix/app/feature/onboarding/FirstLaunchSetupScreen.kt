@@ -267,10 +267,6 @@ fun FirstLaunchSetupScreen(
                 } else {
                     SettingsManager.setThemeColorIndex(context, draft.themeColorIndex)
                 }
-                context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-                    .edit()
-                    .putInt("display_mode", draft.displayMode)
-                    .apply()
                 SettingsManager.setDisplayMode(context, draft.displayMode)
                 SettingsManager.setBottomBarFloating(context, draft.bottomBarFloating)
                 SettingsManager.setBottomBarLabelMode(context, draft.bottomBarLabelMode)
