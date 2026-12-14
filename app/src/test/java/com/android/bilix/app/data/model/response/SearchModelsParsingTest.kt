@@ -403,6 +403,56 @@ class SearchModelsParsingTest {
     }
 
     @Test
+    fun decodeLiveRoomSearchResponse_readsNumericRoomIdAndPagingThroughInterface() {
+        val payload = """
+            {
+              "code": 0,
+              "message": "0",
+              "data": {
+                "page": 1,
+                "pagesize": 20,
+                "numResults": 42,
+                "numPages": 3,
+                "result": [
+                  {
+                    "roomid": 5441,
+                    "uid": 322892,
+                    "title": "<em class='keyword'>主播</em>的直播间",
+                    "uname": "主播",
+                    "uface": "//i2.hdslb.com/face.jpg",
+                    "cover": "",
+                    "user_cover": "//i0.hdslb.com/cover.jpg",
+                    "online": 12000,
+                    "live_status": 1,
+                    "short_id": 0,
+                    "area_v2_name": "虚拟主播",
+                    "area_v2_parent_name": "虚拟",
+                    "tags": "直播"
+                  }
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val response: SearchPagedResponse<LiveRoomSearchItem> =
+            json.decodeFromString<LiveRoomSearchResponse>(payload)
+        val item = response.data?.result?.firstOrNull()?.cleanupFields()
+
+        assertEquals(0, response.code)
+        assertEquals("0", response.message)
+        assertEquals(1, response.data?.page)
+        assertEquals(20, response.data?.pagesize)
+        assertEquals(42, response.data?.numResults)
+        assertEquals(3, response.data?.numPages)
+        assertEquals(5441L, item?.roomid)
+        assertEquals(322892L, item?.uid)
+        assertEquals("主播的直播间", item?.title)
+        assertEquals("https://i0.hdslb.com/cover.jpg", item?.cover)
+        assertEquals(12000, item?.online)
+        assertEquals(1, item?.live_status)
+    }
+
+    @Test
     fun searchTypeFromValue_recognizesExtendedTypes() {
         assertEquals(SearchType.TOPIC, SearchType.fromValue("topic"))
         assertEquals(SearchType.PHOTO, SearchType.fromValue("photo"))
