@@ -120,24 +120,7 @@ internal fun mergeRicherOpusDetailContent(
         .toList()
     val mergedPics = (richestPics + drawPics)
         .distinctBy { it.url }
-    val candidateEmojiNodes = candidateItems.asSequence()
-        .flatMap { item ->
-            val content = item.modules.module_dynamic
-            val descNodes = content?.desc?.rich_text_nodes.orEmpty()
-            val summaryNodes = content?.major?.opus?.summary?.rich_text_nodes.orEmpty()
-            val blockNodes = content?.major?.opus?.contentBlocks.orEmpty().flatMap { block ->
-                when (block) {
-                    is OpusContentBlock.Text -> block.richTextNodes
-                    else -> emptyList()
-                }
-            }
-            (descNodes + summaryNodes + blockNodes).asSequence()
-        }
-        .filter(::containsDynamicRichTextMetadata)
-        .groupBy(::dynamicEmojiMetadataKey)
-        .values
-        .mapNotNull { nodes -> nodes.maxByOrNull(::dynamicRichTextMetadataScore) }
-        .toList()
+    val candidateEmojiNodes = collectDynamicMetadata(candidateItems, includeBlocks = true)
     val mergedSummary = if (candidateEmojiNodes.isNotEmpty()) {
         val s = if ((richestOpus.summary?.text?.length ?: 0) >= (baseOpus?.summary?.text?.length ?: 0)) {
             richestOpus.summary
@@ -298,19 +281,34 @@ internal fun mergeDynamicDetailContentWithSeedMedia(
     return detailContent.copy(major = mergedMajor)
 }
 
-/**
- * Dynamic feed payloads may expose emoji metadata in either `desc.rich_text_nodes` or
- * `major.opus.summary.rich_text_nodes`. The detail/opus body can retain only the shortcode,
- * so both documented preview sources must be carried into the full-body renderer.
- */
-internal fun collectDynamicDetailSeedEmojiNodes(item: DynamicItem): List<RichTextNode> {
-    val content = item.modules.module_dynamic ?: return emptyList()
-    return (content.desc?.rich_text_nodes.orEmpty() +
-        content.major?.opus?.summary?.rich_text_nodes.orEmpty())
-        .filter(::containsDynamicRichTextMetadata)
-        .groupBy(::dynamicEmojiMetadataKey)
-        .values
-        .mapNotNull { nodes -> nodes.maxByOrNull(::dynamicRichTextMetadataScore) }
+internal fun collectDynamicDetailSeedEmojiNodes(item: DynamicItem): List<RichTextNode> =
+    collectDynamicMetadata(listOf(item), includeBlocks = false)
+
+private fun collectDynamicMetadata(items: List<DynamicItem>, includeBlocks: Boolean): List<RichTextNode> {
+    val best = linkedMapOf<String, RichTextNode>()
+    fun collect(nodes: List<RichTextNode>) {
+        for (node in nodes) {
+            if (!containsDynamicRichTextMetadata(node)) continue
+            val key = dynamicEmojiMetadataKey(node)
+            val current = best[key]
+            if (current == null || dynamicRichTextMetadataScore(node) > dynamicRichTextMetadataScore(current)) {
+                best[key] = node
+            }
+        }
+    }
+
+    for (item in items) {
+        val content = item.modules.module_dynamic ?: continue
+        val opus = content.major?.opus
+        collect(content.desc?.rich_text_nodes.orEmpty())
+        collect(opus?.summary?.rich_text_nodes.orEmpty())
+        if (includeBlocks) {
+            opus?.contentBlocks?.forEach { block ->
+                if (block is OpusContentBlock.Text) collect(block.richTextNodes)
+            }
+        }
+    }
+    return best.values.toList()
 }
 
 internal fun mergeDynamicDetailRichTextNodes(
@@ -318,16 +316,19 @@ internal fun mergeDynamicDetailRichTextNodes(
     seedEmojiNodes: List<RichTextNode>,
 ): List<RichTextNode> {
     if (seedEmojiNodes.isEmpty()) return detailNodes
+    val firstIndex = hashMapOf<String, Int>()
+    detailNodes.forEachIndexed { index, node ->
+        if (containsDynamicRichTextMetadata(node)) firstIndex.putIfAbsent(dynamicEmojiMetadataKey(node), index)
+    }
     val merged = detailNodes.toMutableList()
-    seedEmojiNodes.forEach { seedNode ->
+    for (seedNode in seedEmojiNodes) {
         val key = dynamicEmojiMetadataKey(seedNode)
-        val existingIndex = merged.indexOfFirst { node ->
-            containsDynamicRichTextMetadata(node) && dynamicEmojiMetadataKey(node) == key
-        }
-        when {
-            existingIndex < 0 -> merged += seedNode
-            dynamicRichTextMetadataScore(seedNode) > dynamicRichTextMetadataScore(merged[existingIndex]) ->
-                merged[existingIndex] = seedNode
+        val index = firstIndex[key]
+        if (index == null) {
+            if (containsDynamicRichTextMetadata(seedNode)) firstIndex[key] = merged.size
+            merged += seedNode
+        } else if (dynamicRichTextMetadataScore(seedNode) > dynamicRichTextMetadataScore(merged[index])) {
+            merged[index] = seedNode
         }
     }
     return merged
@@ -359,11 +360,8 @@ private fun containsDynamicRichTextMetadata(node: RichTextNode): Boolean {
     }
 }
 
-private fun dynamicEmojiMetadataKey(node: RichTextNode): String = sequenceOf(
-    node.text,
-    node.orig_text,
-    node.emoji?.text.orEmpty(),
-).map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+private fun dynamicEmojiMetadataKey(node: RichTextNode): String =
+    node.text.trim().ifEmpty { node.orig_text.trim().ifEmpty { node.emoji?.text.orEmpty().trim() } }
 
 internal fun shouldFetchOpusDetailForDynamicDetail(item: DynamicItem): Boolean {
     val major = item.modules.module_dynamic?.major

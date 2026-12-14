@@ -767,4 +767,64 @@ class DynamicDetailFallbackPolicyTest {
         assertTrue(mergedDescNodes.any { it.text == "[豹富]" && it.emoji?.icon_url == "https://i0.hdslb.com/bfs/emote/baofu.png" })
         assertTrue(mergedSummaryNodes.any { it.text == "[豹富]" && it.emoji?.icon_url == "https://i0.hdslb.com/bfs/emote/baofu.png" })
     }
+
+    @Test
+    fun mergeDetailRichTextNodes_updatesOnlyFirstDuplicateDetailToken() {
+        val detailDuplicate = RichTextNode(type = "AT", text = "@甲")
+        val laterDetailDuplicate = RichTextNode(type = "AT", text = "@甲")
+        val seedMention = RichTextNode(type = "AT", text = "@甲", rid = "12345")
+
+        assertEquals(
+            listOf(seedMention, laterDetailDuplicate),
+            mergeDynamicDetailRichTextNodes(
+                detailNodes = listOf(detailDuplicate, laterDetailDuplicate),
+                seedEmojiNodes = listOf(seedMention),
+            ),
+        )
+    }
+
+    @Test
+    fun mergeDetailRichTextNodes_keepsDetailNodeWhenSeedScoreIsEqual() {
+        val detailMention = RichTextNode(
+            type = "AT",
+            text = "@甲",
+            jump_url = "//space.bilibili.com/1",
+        )
+        val seedMention = RichTextNode(
+            type = "AT",
+            text = "@甲",
+            jump_url = "//space.bilibili.com/2",
+        )
+
+        assertEquals(
+            listOf(detailMention),
+            mergeDynamicDetailRichTextNodes(
+                detailNodes = listOf(detailMention),
+                seedEmojiNodes = listOf(seedMention),
+            ),
+        )
+    }
+
+    @Test
+    fun mergeDetailRichTextNodes_appendsNewSeedNodesInSeedOrder() {
+        val detailNode = RichTextNode(type = "TEXT", text = "正文")
+        val firstSeed = RichTextNode(
+            type = "EMOJI",
+            text = "[豹富]",
+            emoji = EmojiInfo(icon_url = "https://i0.hdslb.com/bfs/emote/baofu.png"),
+        )
+        val secondSeed = RichTextNode(
+            type = "EMOJI",
+            text = "[笑哭]",
+            emoji = EmojiInfo(icon_url = "https://i0.hdslb.com/bfs/emote/laugh.png"),
+        )
+
+        assertEquals(
+            listOf(detailNode, firstSeed, secondSeed),
+            mergeDynamicDetailRichTextNodes(
+                detailNodes = listOf(detailNode),
+                seedEmojiNodes = listOf(firstSeed, secondSeed),
+            ),
+        )
+    }
 }
