@@ -343,23 +343,20 @@ open class TextDrawItem: DrawItem<TextData>() {
             // 描边保持单色，复用的画笔不能带上上一条弹幕的渐变。
             paint.shader = null
             val includeFontPadding = data?.includeFontPadding ?: config.text.includeFontPadding
+            paint.typeface = data?.typeface ?: config.text.typeface
+            paint.textSize = data?.textSize ?: config.text.size
+            val baseline = getBaseline(includeFontPadding, originY, paint)
             // draw stroke
             (data?.textStrokeWidth ?: config.text.strokeWidth).takeIf { it > 0 }?.let { width ->
                 paint.style = Paint.Style.STROKE
                 paint.color = scaleDanmakuColorRgb(data?.textStrokeColor ?: config.text.strokeColor, brightness)
-                paint.typeface = data?.typeface ?: config.text.typeface
-                paint.textSize = data?.textSize ?: config.text.size
                 paint.strokeWidth = width
-                val baseline = getBaseline(includeFontPadding, originY, paint)
                 canvas.drawText(text, textX, baseline, paint)
             }
             // draw drawText
             paint.style = Paint.Style.FILL
             paint.color = scaleDanmakuColorRgb(data?.textColor ?: config.text.color, brightness)
-            paint.typeface = data?.typeface ?: config.text.typeface
-            paint.textSize = data?.textSize ?: config.text.size
             paint.strokeWidth = 0f
-            val baseline = getBaseline(includeFontPadding, originY, paint)
             if (data?.isVipGradualColor == true && textWidth > 0f) {
                 if (vipGradient == null || vipGradientWidth != textWidth || vipGradientBrightness != brightness) {
                     val gradientColors = if (brightness >= 0.999f) {
