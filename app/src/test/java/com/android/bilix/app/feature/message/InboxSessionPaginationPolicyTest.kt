@@ -76,6 +76,112 @@ class InboxSessionPaginationPolicyTest {
     }
 
     @Test
+    fun mergePage_sortsAndDeduplicatesBothSidesBeforeMerging() {
+        val existing = listOf(
+            SessionItem(talker_id = 1L, session_type = 1, session_ts = 300L),
+            SessionItem(talker_id = 2L, session_type = 1, session_ts = 500L),
+            SessionItem(talker_id = 1L, session_type = 1, session_ts = 300L),
+        )
+        val incoming = listOf(
+            SessionItem(talker_id = 3L, session_type = 1, session_ts = 900L),
+            SessionItem(talker_id = 4L, session_type = 1, session_ts = 700L),
+            SessionItem(talker_id = 3L, session_type = 1, session_ts = 900L),
+            SessionItem(talker_id = 2L, session_type = 1, session_ts = 500L),
+        )
+
+        val result = InboxSessionPaginationPolicy.mergePage(
+            existing = existing,
+            incoming = incoming,
+            responseHasMore = true,
+            requestedEndTs = 0L
+        )
+
+        assertEquals(
+            listOf("3_1", "4_1"),
+            result.newSessions.map(InboxSessionPaginationPolicy::resolveSessionKey)
+        )
+        assertEquals(
+            listOf("3_1", "4_1", "2_1", "1_1"),
+            result.sessions.map(InboxSessionPaginationPolicy::resolveSessionKey)
+        )
+        assertTrue(result.hasMore)
+    }
+
+    @Test
+    fun mergePage_keepsExistingSessionWhenIncomingSharesItsKey() {
+        val existing = SessionItem(
+            talker_id = 1L,
+            session_type = 1,
+            session_ts = 100L,
+            unread_count = 5
+        )
+        val incoming = SessionItem(
+            talker_id = 1L,
+            session_type = 1,
+            session_ts = 200L,
+            unread_count = 0
+        )
+
+        val result = InboxSessionPaginationPolicy.mergePage(
+            existing = listOf(existing),
+            incoming = listOf(incoming),
+            responseHasMore = true,
+            requestedEndTs = 0L
+        )
+
+        assertEquals(listOf(existing), result.sessions)
+        assertTrue(result.newSessions.isEmpty())
+    }
+
+    @Test
+    fun mergePage_keepsExistingOrderWhenSessionsShareTheSameTimestamp() {
+        val existing = listOf(
+            SessionItem(talker_id = 1L, session_type = 1, session_ts = 100L),
+            SessionItem(talker_id = 2L, session_type = 1, session_ts = 100L),
+        )
+        val incoming = listOf(
+            SessionItem(talker_id = 3L, session_type = 1, session_ts = 100L),
+            SessionItem(talker_id = 4L, session_type = 1, session_ts = 100L),
+        )
+
+        val result = InboxSessionPaginationPolicy.mergePage(
+            existing = existing,
+            incoming = incoming,
+            responseHasMore = true,
+            requestedEndTs = 0L
+        )
+
+        assertEquals(
+            listOf("1_1", "2_1", "3_1", "4_1"),
+            result.sessions.map(InboxSessionPaginationPolicy::resolveSessionKey)
+        )
+    }
+
+    @Test
+    fun mergePage_usesRawIncomingTailForNextEndTs() {
+        val existing = listOf(SessionItem(talker_id = 1L, session_type = 1, session_ts = 50L))
+        val incoming = listOf(
+            SessionItem(talker_id = 2L, session_type = 1, session_ts = 100L),
+            SessionItem(talker_id = 3L, session_type = 1, session_ts = 900L),
+            SessionItem(talker_id = 4L, session_type = 1, session_ts = 500L),
+        )
+
+        val result = InboxSessionPaginationPolicy.mergePage(
+            existing = existing,
+            incoming = incoming,
+            responseHasMore = true,
+            requestedEndTs = 0L
+        )
+
+        assertEquals(499_999_999L, result.nextEndTs)
+        assertEquals(
+            listOf("3_1", "4_1", "2_1", "1_1"),
+            result.sessions.map(InboxSessionPaginationPolicy::resolveSessionKey)
+        )
+        assertTrue(result.hasMore)
+    }
+
+    @Test
     fun resolveSessionKey_usesMessageIdentityForInvalidTalkerSessions() {
         val first = SessionItem(
             talker_id = 0L,

@@ -50,10 +50,12 @@ internal object InboxSessionPaginationPolicy {
         sortSessions(sessions).distinctBy(::resolveSessionKey)
 
     fun sortSessions(sessions: List<SessionItem>): List<SessionItem> =
-        sessions.sortedWith(
-            compareByDescending<SessionItem> { it.top_ts }
-                .thenByDescending { it.session_ts }
-        )
+        sessions.sortedWith(sessionOrder)
+
+    private val sessionOrder: Comparator<SessionItem> =
+        compareByDescending<SessionItem> { it.top_ts }
+            .thenByDescending { it.session_ts }
+
 
     fun resolveNextEndTs(sessions: List<SessionItem>, requestedEndTs: Long = 0L): Long {
         val normalized = normalizeSessionEndTs(sessions.lastOrNull()?.session_ts ?: 0L)
@@ -75,9 +77,9 @@ internal object InboxSessionPaginationPolicy {
         requestedEndTs: Long,
         canRetryDuplicatePage: Boolean = true
     ): InboxSessionPageMergeResult {
-        val normalizedExisting = normalizeSessions(existing)
-        val existingKeys = normalizedExisting.map(::resolveSessionKey).toSet()
-        val newSessions = normalizeSessions(incoming).filter { resolveSessionKey(it) !in existingKeys }
+        val seen = HashSet<String>()
+        val sortedExisting = sortSessions(existing).filter { seen.add(resolveSessionKey(it)) }
+        val newSessions = sortSessions(incoming).filter { seen.add(resolveSessionKey(it)) }
         val nextEndTs = resolveNextEndTs(incoming, requestedEndTs)
         val canAdvanceCursor = nextEndTs > 0L && nextEndTs != requestedEndTs
         val isDuplicatePage = newSessions.isEmpty() && incoming.isNotEmpty()
@@ -90,7 +92,12 @@ internal object InboxSessionPaginationPolicy {
             (newSessions.isNotEmpty() || shouldRetry)
 
         return InboxSessionPageMergeResult(
-            sessions = normalizeSessions(normalizedExisting + newSessions),
+            sessions = when {
+                newSessions.isEmpty() -> sortedExisting
+                sortedExisting.isEmpty() -> newSessions
+                sessionOrder.compare(sortedExisting.last(), newSessions.first()) <= 0 -> sortedExisting + newSessions
+                else -> sortSessions(sortedExisting + newSessions)
+            },
             newSessions = newSessions,
             nextEndTs = nextEndTs,
             hasMore = hasMore,
