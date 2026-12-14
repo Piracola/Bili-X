@@ -4434,34 +4434,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // 顶部标签顺序配置
-    fun getTopTabOrder(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
-        val orderString = prefs[KEY_TOP_TAB_ORDER] ?: DEFAULT_TOP_TAB_ORDER
-        orderString.split(",").filter { it.isNotBlank() }
-    }
-
-    suspend fun setTopTabOrder(context: Context, order: List<String>) {
-        context.settingsDataStore.edit { prefs ->
-            prefs[KEY_TOP_TAB_ORDER] = order.joinToString(",")
-        }
-    }
-
     suspend fun setTopTabConfiguration(context: Context, order: List<String>, visible: Set<String>) {
         context.settingsDataStore.edit { prefs ->
             prefs[KEY_TOP_TAB_ORDER] = order.joinToString(",")
             prefs[KEY_TOP_TAB_VISIBLE_TABS] = visible.joinToString(",")
-        }
-    }
-
-    // 顶部标签可见项配置
-    fun getTopTabVisibleTabs(context: Context): Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->
-        val tabsString = prefs[KEY_TOP_TAB_VISIBLE_TABS] ?: DEFAULT_TOP_TAB_VISIBLE
-        tabsString.split(",").filter { it.isNotBlank() }.toSet()
-    }
-
-    suspend fun setTopTabVisibleTabs(context: Context, tabs: Set<String>) {
-        context.settingsDataStore.edit { prefs ->
-            prefs[KEY_TOP_TAB_VISIBLE_TABS] = tabs.joinToString(",")
         }
     }
 
@@ -4699,19 +4675,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setShowPgcTimeline(context: Context, value: Boolean) =
         context.writeBooleanSetting(KEY_SHOW_PGC_TIMELINE, value)
 
-    fun getHomeBarHideType(context: Context): Flow<HomeBarHideType> =
-        context.settingsDataStore.data.map { preferences ->
-            HomeBarHideType.fromValue(
-                preferences[KEY_HOME_BAR_HIDE_TYPE] ?: HomeBarHideType.SYNC.value
-            )
-        }
-
-    suspend fun setHomeBarHideType(context: Context, type: HomeBarHideType) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_BAR_HIDE_TYPE] = type.value
-        }
-    }
-
     fun getHeaderCollapseEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences ->
             preferences[KEY_HOME_HEADER_COLLAPSE_MODE]
@@ -4870,13 +4833,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             itemId to (parts[1].trim().toIntOrNull() ?: 0)
         }.toMap()
     }
-
-    // 获取底栏项目颜色配置
-    fun getBottomBarItemColors(context: Context): Flow<Map<String, Int>> = context.settingsDataStore.data
-        .map { preferences -> parseBottomBarItemColors(preferences[KEY_BOTTOM_BAR_ITEM_COLORS] ?: "") }
-
-    fun getBottomBarItemLabels(context: Context): Flow<Map<String, String>> =
-        NavigationSettingsStore.observeBottomBarItemLabels(context)
 
     suspend fun setBlurIntensity(context: Context, intensity: BlurIntensity) {
         context.settingsDataStore.edit { preferences -> 
@@ -7834,19 +7790,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return DataSaverState.get(context).active.value
     }
     
-    // 底栏顺序配置
-    // 默认顺序: HOME,DYNAMIC,HISTORY,PROFILE
-    fun getBottomBarOrder(context: Context): Flow<List<String>> = context.settingsDataStore.data.map { prefs ->
-        val orderString = prefs[KEY_BOTTOM_BAR_ORDER] ?: DEFAULT_BOTTOM_BAR_ORDER
-        orderString.split(",").filter { it.isNotBlank() }
-    }
-    
-    suspend fun setBottomBarOrder(context: Context, order: List<String>) {
-        context.settingsDataStore.edit { prefs ->
-            prefs[KEY_BOTTOM_BAR_ORDER] = order.joinToString(",")
-        }
-    }
-
     suspend fun setBottomBarConfiguration(context: Context, order: List<String>, visible: Set<String>) {
         context.settingsDataStore.edit { prefs ->
             prefs[KEY_BOTTOM_BAR_ORDER] = order.joinToString(",")
@@ -7854,45 +7797,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
     
-    // 底栏可见项配置
-    // 默认可见: HOME,DYNAMIC,HISTORY,PROFILE
-    // 可选项: HOME,DYNAMIC,HISTORY,PROFILE,FAVORITE,LIVE,WATCHLATER
-    fun getBottomBarVisibleTabs(context: Context): Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->
-        val tabsString = prefs[KEY_BOTTOM_BAR_VISIBLE_TABS] ?: DEFAULT_BOTTOM_BAR_VISIBLE_TABS
-        tabsString.split(",").filter { it.isNotBlank() }.toSet()
-    }
-    
-    suspend fun setBottomBarVisibleTabs(context: Context, tabs: Set<String>) {
-        context.settingsDataStore.edit { prefs ->
-            prefs[KEY_BOTTOM_BAR_VISIBLE_TABS] = tabs.joinToString(",")
-        }
-    }
-    
-
-    
-    /**
-     * 设置单个底栏项目的颜色索引
-     */
-    suspend fun setBottomBarItemColor(context: Context, itemId: String, colorIndex: Int) {
-        context.settingsDataStore.edit { prefs ->
-            val current = prefs[KEY_BOTTOM_BAR_ITEM_COLORS] ?: ""
-            val colorMap = if (current.isBlank()) {
-                mutableMapOf()
-            } else {
-                current.split(",")
-                    .filter { it.contains(":") }
-                    .associate { pair ->
-                        val (id, index) = pair.split(":")
-                        id to (index.toIntOrNull() ?: 0)
-                    }.toMutableMap()
-            }
-            val normalizedItemId = normalizeBottomBarColorItemId(itemId)
-            if (normalizedItemId.isBlank()) return@edit
-            colorMap[normalizedItemId] = colorIndex
-            prefs[KEY_BOTTOM_BAR_ITEM_COLORS] = colorMap.entries.joinToString(",") { "${it.key}:${it.value}" }
-        }
-    }
-
     suspend fun setBottomBarItemLabel(context: Context, itemId: String, label: String) =
         NavigationSettingsStore.setBottomBarItemLabel(context, itemId, label)
 
