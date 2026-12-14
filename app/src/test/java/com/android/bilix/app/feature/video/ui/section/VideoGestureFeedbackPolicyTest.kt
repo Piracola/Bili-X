@@ -14,9 +14,14 @@ import androidx.compose.ui.graphics.Color
 import com.android.bilix.app.feature.video.ui.components.GesturePercentTransitionDirection
 import com.android.bilix.app.feature.video.ui.components.resolveGesturePercentTransitionDirection
 import com.android.bilix.app.feature.video.ui.components.shouldTriggerGesturePercentHaptic
+import com.android.bilix.app.feature.video.ui.gesture.GestureLevelKind
+import com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle
+import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelIcon
+import com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class VideoGestureFeedbackPolicyTest {
@@ -37,117 +42,116 @@ class VideoGestureFeedbackPolicyTest {
     }
 
     @Test
-    fun `resolveGestureDisplayIcon maps brightness level for md3`() {
+    fun `resolveGestureLevelIcon maps brightness level for md3`() {
         assertEquals(
             Icons.Filled.BrightnessLow,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Brightness,
-                percent = 0.2f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Brightness,
+                percent = 0.2f
             )
         )
         assertEquals(
             Icons.Filled.BrightnessMedium,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Brightness,
-                percent = 0.52f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Brightness,
+                percent = 0.52f
             )
         )
         assertEquals(
             Icons.Filled.BrightnessHigh,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Brightness,
-                percent = 0.92f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Brightness,
+                percent = 0.92f
             )
         )
     }
 
     @Test
-    fun `resolveGestureDisplayIcon maps volume level for md3`() {
+    fun `resolveGestureLevelIcon maps volume level for md3`() {
         assertEquals(
             Icons.AutoMirrored.Filled.VolumeOff,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Volume,
-                percent = 0f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Volume,
+                percent = 0f
             )
         )
         assertEquals(
             Icons.AutoMirrored.Filled.VolumeMute,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Volume,
-                percent = 0.2f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Volume,
+                percent = 0.2f
             )
         )
         assertEquals(
             Icons.AutoMirrored.Filled.VolumeDown,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Volume,
-                percent = 0.5f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Volume,
+                percent = 0.5f
             )
         )
         assertEquals(
             Icons.AutoMirrored.Filled.VolumeUp,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Volume,
-                percent = 0.9f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Volume,
+                percent = 0.9f
             )
         )
     }
 
     @Test
-    fun `resolveGestureDisplayIcon maps miuix volume and brightness ladders`() {
+    fun `resolveGestureLevelIcon maps miuix volume and brightness ladders`() {
         assertEquals(
             Icons.AutoMirrored.Filled.VolumeOff,
-            resolveVolumeGestureIcon(
-                percent = 0f,
-                iconStyle = GestureLevelIconStyle.Miuix
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Miuix,
+                kind = GestureLevelKind.Volume,
+                percent = 0f
             )
         )
         assertEquals(
             Icons.AutoMirrored.Filled.VolumeUp,
-            resolveVolumeGestureIcon(
-                percent = 0.9f,
-                iconStyle = GestureLevelIconStyle.Miuix
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Miuix,
+                kind = GestureLevelKind.Volume,
+                percent = 0.9f
             )
         )
         assertEquals(
             Icons.Filled.Brightness4,
-            resolveBrightnessGestureIcon(
-                percent = 0.1f,
-                iconStyle = GestureLevelIconStyle.Miuix
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Miuix,
+                kind = GestureLevelKind.Brightness,
+                percent = 0.1f
             )
         )
         assertEquals(
             Icons.Filled.Brightness7,
-            resolveBrightnessGestureIcon(
-                percent = 0.9f,
-                iconStyle = GestureLevelIconStyle.Miuix
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Miuix,
+                kind = GestureLevelKind.Brightness,
+                percent = 0.9f
             )
         )
     }
 
     @Test
-    fun `resolveGestureDisplayIcon falls back for unsupported mode`() {
+    fun `only brightness and volume select a level overlay`() {
+        assertNull(resolveGestureLevelKind(VideoGestureMode.Seek))
+        assertEquals(GestureLevelKind.Brightness, resolveGestureLevelKind(VideoGestureMode.Brightness))
+        assertEquals(GestureLevelKind.Volume, resolveGestureLevelKind(VideoGestureMode.Volume))
         assertEquals(
             Icons.Filled.BrightnessHigh,
-            resolveGestureDisplayIcon(
-                mode = VideoGestureMode.Seek,
-                percent = 0.5f,
-                fallbackIcon = null,
-                iconStyle = GestureLevelIconStyle.Md3
+            resolveGestureLevelIcon(
+                style = GestureLevelOverlayStyle.Md3,
+                kind = GestureLevelKind.Brightness,
+                percent = 1f
             )
         )
     }

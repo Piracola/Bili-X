@@ -6,7 +6,6 @@ import android.os.Build
 import android.view.SurfaceView
 import android.view.TextureView
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.media3.common.PlaybackParameters
@@ -1016,72 +1015,6 @@ internal fun resolveGestureIndicatorLabel(mode: VideoGestureMode): String {
         VideoGestureMode.Volume -> "音量"
         else -> ""
     }
-}
-
-/**
- * @deprecated Prefer [com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle].
- * Kept as a thin bridge for older call sites during the overlay redesign.
- */
-enum class GestureLevelIconStyle {
-    SharedMaterial,
-    Md3,
-    Ios,
-    Miuix
-}
-
-private fun GestureLevelIconStyle.toOverlayStyle():
-    com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle {
-    return when (this) {
-        GestureLevelIconStyle.SharedMaterial,
-        GestureLevelIconStyle.Md3 ->
-            com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Md3
-        GestureLevelIconStyle.Ios ->
-            com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Ios
-        GestureLevelIconStyle.Miuix ->
-            com.android.bilix.app.feature.video.ui.gesture.GestureLevelOverlayStyle.Miuix
-    }
-}
-
-internal fun resolveGestureDisplayIcon(
-    mode: VideoGestureMode,
-    percent: Float,
-    fallbackIcon: ImageVector?,
-    iconStyle: GestureLevelIconStyle = GestureLevelIconStyle.Md3
-): ImageVector {
-    val kind = com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelKind(mode)
-        ?: return fallbackIcon
-            ?: com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelIcon(
-                style = iconStyle.toOverlayStyle(),
-                kind = com.android.bilix.app.feature.video.ui.gesture.GestureLevelKind.Brightness,
-                percent = 1f
-            )
-    return com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelIcon(
-        style = iconStyle.toOverlayStyle(),
-        kind = kind,
-        percent = percent
-    )
-}
-
-internal fun resolveVolumeGestureIcon(
-    percent: Float,
-    iconStyle: GestureLevelIconStyle
-): ImageVector {
-    return com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelIcon(
-        style = iconStyle.toOverlayStyle(),
-        kind = com.android.bilix.app.feature.video.ui.gesture.GestureLevelKind.Volume,
-        percent = percent
-    )
-}
-
-internal fun resolveBrightnessGestureIcon(
-    percent: Float,
-    iconStyle: GestureLevelIconStyle
-): ImageVector {
-    return com.android.bilix.app.feature.video.ui.gesture.resolveGestureLevelIcon(
-        style = iconStyle.toOverlayStyle(),
-        kind = com.android.bilix.app.feature.video.ui.gesture.GestureLevelKind.Brightness,
-        percent = percent
-    )
 }
 
 internal data class GestureLevelOverlayVisualPolicy(
