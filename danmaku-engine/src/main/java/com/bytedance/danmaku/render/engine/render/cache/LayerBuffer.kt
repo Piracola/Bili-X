@@ -31,6 +31,8 @@ class LayerBuffer(private val mConfig: DanmakuConfig,
 
     private val mBufferItems = LinkedList<DrawItem<DanmakuData>>()
 
+    fun isEmpty(): Boolean = mBufferItems.isEmpty()
+
     fun addItems(list: List<DrawItem<DanmakuData>>) {
         mBufferItems.addAll(list)
     }

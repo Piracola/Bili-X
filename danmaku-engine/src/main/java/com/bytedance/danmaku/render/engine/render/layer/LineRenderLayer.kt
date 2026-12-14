@@ -112,10 +112,12 @@ abstract class LineRenderLayer<L : BaseRenderLine> internal constructor(
     }
 
     override fun typesetting(playTime: Long, isPlaying: Boolean, configChanged: Boolean): Int {
-        buffer.forEach { item ->
-            val placed = place(playTime, item)
-            if (placed) controller.notifyEvent(Events.obtainEvent(EVENT_DANMAKU_SHOW, item.data))
-            placed
+        if (!buffer.isEmpty()) {
+            buffer.forEach { item ->
+                val placed = place(playTime, item)
+                if (placed) controller.notifyEvent(Events.obtainEvent(EVENT_DANMAKU_SHOW, item.data))
+                placed
+            }
         }
         var count = 0
         for (i in lines.indices) count += lines[i].typesetting(playTime, isPlaying, configChanged)
