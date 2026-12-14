@@ -155,11 +155,7 @@ class BottomBarScrollHideConnection(
             isAtTop = isAtTop(),
         )
         hideState.value = update.state
-        when (update.intent) {
-            BottomBarScrollHideIntent.SHOW -> onVisibilityIntent(BottomBarScrollHideIntent.SHOW)
-            BottomBarScrollHideIntent.HIDE -> onVisibilityIntent(BottomBarScrollHideIntent.HIDE)
-            null -> Unit
-        }
+        update.intent?.let(onVisibilityIntent)
         return Offset.Zero
     }
 

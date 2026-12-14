@@ -137,6 +137,10 @@ import com.android.bilix.app.feature.dynamic.components.isRightAligned
 import com.android.bilix.app.feature.dynamic.components.isDrawer
 import com.android.bilix.app.feature.dynamic.components.resolveDynamicReportReasons
 import com.android.bilix.app.feature.dynamic.components.RepostDialog
+import com.android.bilix.app.core.ui.BottomBarScrollHideIntent
+import com.android.bilix.app.core.ui.BottomBarScrollHideState
+import com.android.bilix.app.core.ui.BottomBarScrollHideTopRevealPx
+import com.android.bilix.app.core.ui.shouldAutoHideBottomBarOnScroll
 import com.android.bilix.app.feature.home.LocalHomeFeedScrollInProgress
 import com.android.bilix.app.feature.home.components.FeedRefreshDivider
 import com.android.bilix.app.feature.home.LocalHomeScrollOffset
@@ -555,7 +559,7 @@ fun DynamicScreen(
     val statusBarHeight = WindowInsets.statusBars.getTop(density).let { with(density) { it.toDp() } }
     val appNavigationSettings by remember(context) { SettingsManager.getAppNavigationSettings(context) }
         .collectAsStateWithLifecycle(initialValue = SettingsManager.getInitialAppNavigationSettings())
-    val shouldAutoCollapseBottomBar = shouldAutoCollapseDynamicBottomBar(
+    val shouldAutoCollapseBottomBar = shouldAutoHideBottomBarOnScroll(
         visibilityMode = appNavigationSettings.bottomBarVisibilityMode
     )
     // 底栏隐藏/复原若改变 contentPadding，会触发不等高卡片重排；平板与折叠屏上抽搐最明显。
@@ -569,16 +573,14 @@ fun DynamicScreen(
             videoCardTransitionClock.settleState !=
             com.android.bilix.app.core.ui.transition.VideoCardTransitionSettleState.Idle
         )
-    var stickyListBottomPadding by remember { mutableStateOf(liveListBottomPadding) }
+    var dynamicListBottomPadding by remember { mutableStateOf(liveListBottomPadding) }
     // 视频转场临时撤销导航底栏留白，不代表来源页的布局变化。
     // 两种材质都保留列表与悬浮按钮的原位置，涵盖详情停留、返回及手势取消。
     LaunchedEffect(liveListBottomPadding, isBottomBarVisibleForPadding, shouldAutoCollapseBottomBar, retainSourceBottomPadding) {
         if (!retainSourceBottomPadding && (!shouldAutoCollapseBottomBar || isBottomBarVisibleForPadding)) {
-            stickyListBottomPadding = liveListBottomPadding
+            dynamicListBottomPadding = liveListBottomPadding
         }
     }
-    val dynamicListBottomPadding =
-        if (shouldAutoCollapseBottomBar) stickyListBottomPadding else stickyListBottomPadding
 
     // GIF 图片加载器
     val gifImageLoader = context.imageLoader
@@ -764,7 +766,7 @@ fun DynamicScreen(
 
     // 瀑布流 lane 会切换首个可见 item，index 不适合判断方向；改用 nested-scroll 增量。
     val globalFeedScrollInProgress = LocalHomeFeedScrollInProgress.current
-    val bottomBarScrollState = remember { mutableStateOf(DynamicBottomBarScrollState()) }
+    val bottomBarScrollState = remember { mutableStateOf(BottomBarScrollHideState()) }
     val currentActiveListState by rememberUpdatedState(activeListState)
     val bottomBarScrollConnection = com.android.bilix.app.core.ui.rememberBottomBarScrollHideConnection(
         chromeScrollOffset = bottomBarChromeScrollOffset,
@@ -773,17 +775,10 @@ fun DynamicScreen(
             val listState = currentActiveListState
             listState != null &&
                 listState.firstVisibleItemIndex == 0 &&
-                listState.firstVisibleItemScrollOffset < DynamicBottomBarTopRevealPx
+                listState.firstVisibleItemScrollOffset < BottomBarScrollHideTopRevealPx
         },
         isActivePage = isCurrentPage,
-        onVisibilityIntent = { intent ->
-            when (intent) {
-                com.android.bilix.app.core.ui.BottomBarScrollHideIntent.SHOW ->
-                    setBottomBarVisible(true)
-                com.android.bilix.app.core.ui.BottomBarScrollHideIntent.HIDE ->
-                    setBottomBarVisible(false)
-            }
-        },
+        onVisibilityIntent = { setBottomBarVisible(it == BottomBarScrollHideIntent.SHOW) },
         hideState = bottomBarScrollState,
         feedScrollInProgress = globalFeedScrollInProgress,
     )
@@ -796,7 +791,7 @@ fun DynamicScreen(
         ) {
             setBottomBarVisible(true)
             bottomBarChromeScrollOffset.value = 0f
-            bottomBarScrollState.value = DynamicBottomBarScrollState()
+            bottomBarScrollState.value = BottomBarScrollHideState()
         }
     }
 
@@ -804,7 +799,7 @@ fun DynamicScreen(
         if (!shouldAutoCollapseBottomBar) {
             setBottomBarVisible(true)
             bottomBarChromeScrollOffset.value = 0f
-            bottomBarScrollState.value = DynamicBottomBarScrollState()
+            bottomBarScrollState.value = BottomBarScrollHideState()
         }
     }
 
@@ -841,7 +836,7 @@ fun DynamicScreen(
         onDispose {
             setBottomBarVisible(true)
             bottomBarChromeScrollOffset.value = 0f
-            bottomBarScrollState.value = DynamicBottomBarScrollState()
+            bottomBarScrollState.value = BottomBarScrollHideState()
         }
     }
 

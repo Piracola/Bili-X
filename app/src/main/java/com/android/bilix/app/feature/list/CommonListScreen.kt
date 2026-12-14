@@ -1051,14 +1051,7 @@ fun CommonListScreen(
                 }
             },
             isActivePage = isCurrentPage,
-            onVisibilityIntent = { intent ->
-                when (intent) {
-                    com.android.bilix.app.core.ui.BottomBarScrollHideIntent.SHOW ->
-                        setBottomBarVisible(true)
-                    com.android.bilix.app.core.ui.BottomBarScrollHideIntent.HIDE ->
-                        setBottomBarVisible(false)
-                }
-            },
+            onVisibilityIntent = { setBottomBarVisible(it == com.android.bilix.app.core.ui.BottomBarScrollHideIntent.SHOW) },
         )
     LaunchedEffect(shouldAutoHideBottomBar) {
         if (!shouldAutoHideBottomBar) {

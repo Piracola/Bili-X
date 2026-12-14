@@ -34,41 +34,24 @@ class BottomBarScrollHidePolicyTest {
         assertEquals(BottomBarScrollHideState(accumulatedY = 0f), update.state)
     }
 
+    private fun assertThreshold(delta: Float, intent: BottomBarScrollHideIntent) {
+        var state = BottomBarScrollHideState()
+        val updates = List(4) {
+            reduceBottomBarScrollHideDelta(state, delta, isAtTop = false, thresholdPx = 48f)
+                .also { state = it.state }
+        }
+        assertEquals(listOf(null, null, intent, null), updates.map { it.intent })
+        assertEquals(listOf(delta, 2 * delta, 0f, delta), updates.map { it.state.accumulatedY })
+    }
+
     @Test
     fun `sustained downward deltas hide bottom bar`() {
-        var state = BottomBarScrollHideState()
-        var intent: BottomBarScrollHideIntent? = null
-        repeat(4) {
-            val update = reduceBottomBarScrollHideDelta(
-                previousState = state,
-                deltaY = -20f,
-                isAtTop = false,
-                thresholdPx = 48f,
-            )
-            state = update.state
-            intent = update.intent
-        }
-
-        assertEquals(BottomBarScrollHideIntent.HIDE, intent)
-        assertEquals(BottomBarScrollHideState(accumulatedY = 0f), state)
+        assertThreshold(-20f, BottomBarScrollHideIntent.HIDE)
     }
 
     @Test
     fun `sustained upward deltas show bottom bar`() {
-        var state = BottomBarScrollHideState()
-        var intent: BottomBarScrollHideIntent? = null
-        repeat(4) {
-            val update = reduceBottomBarScrollHideDelta(
-                previousState = state,
-                deltaY = 20f,
-                isAtTop = false,
-                thresholdPx = 48f,
-            )
-            state = update.state
-            intent = update.intent
-        }
-
-        assertEquals(BottomBarScrollHideIntent.SHOW, intent)
+        assertThreshold(20f, BottomBarScrollHideIntent.SHOW)
     }
 
     @Test

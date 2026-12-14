@@ -1209,14 +1209,7 @@ fun WatchLaterScreen(
                     com.android.bilix.app.core.ui.BottomBarScrollHideTopRevealPx
             },
             isActivePage = isCurrentPage,
-            onVisibilityIntent = { intent ->
-                when (intent) {
-                    com.android.bilix.app.core.ui.BottomBarScrollHideIntent.SHOW ->
-                        setBottomBarVisible(true)
-                    com.android.bilix.app.core.ui.BottomBarScrollHideIntent.HIDE ->
-                        setBottomBarVisible(false)
-                }
-            },
+            onVisibilityIntent = { setBottomBarVisible(it == com.android.bilix.app.core.ui.BottomBarScrollHideIntent.SHOW) },
         )
     val isListScrollInProgress by remember(gridState) {
         derivedStateOf { gridState.isScrollInProgress }
