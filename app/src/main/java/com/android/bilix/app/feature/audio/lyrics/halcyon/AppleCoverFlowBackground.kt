@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -51,6 +52,50 @@ import kotlin.math.roundToInt
  *  - the animation clock freezes while the player surface is hidden (via [LocalPlayerSurfaceActive]).
  */
 private const val FRAME_INTERVAL_MS = 32L
+
+// 暗色流动帧的亮部保护边界（线性光亮度）：低于膝点的像素完全不动，高于膝点的部分连续压缩到上限以内。
+internal const val AppleFlowHighlightKnee = 0.06f
+private const val AppleFlowHighlightCeiling = 0.08f
+
+private const val APPLE_FLOW_LINEAR_TABLE_SIZE = 4096
+
+private fun appleFlowSrgbByteToLinear(value: Int): Float {
+    val encoded = value / 255f
+    return if (encoded <= 0.04045f) encoded / 12.92f else ((encoded + 0.055f) / 1.055f).pow(2.4f)
+}
+
+private fun appleFlowLinearToSrgbByte(linear: Float): Int {
+    val encoded = if (linear <= 0.0031308f) linear * 12.92f else 1.055f * linear.pow(1f / 2.4f) - 0.055f
+    return (encoded * 255f).roundToInt().coerceIn(0, 255)
+}
+
+// 一次性预计算（类加载时），逐像素只查表，不做幂运算。
+private val APPLE_FLOW_SRGB_TO_LINEAR = FloatArray(256) { appleFlowSrgbByteToLinear(it) }
+private val APPLE_FLOW_LINEAR_TO_SRGB = IntArray(APPLE_FLOW_LINEAR_TABLE_SIZE + 1) {
+    appleFlowLinearToSrgbByte(it.toFloat() / APPLE_FLOW_LINEAR_TABLE_SIZE)
+}
+
+private fun appleFlowEncodeLinear(linear: Float): Int =
+    APPLE_FLOW_LINEAR_TO_SRGB[(linear * APPLE_FLOW_LINEAR_TABLE_SIZE).roundToInt().coerceIn(0, APPLE_FLOW_LINEAR_TABLE_SIZE)]
+
+/** 线性光下等比例缩放 RGB，保留透明度。模糊和背景色采用相同的亮度上限。 */
+internal fun protectAppleFlowHighlights(argb: Int): Int {
+    val red = (argb ushr 16) and 0xff
+    val green = (argb ushr 8) and 0xff
+    val blue = argb and 0xff
+    val linearRed = APPLE_FLOW_SRGB_TO_LINEAR[red]
+    val linearGreen = APPLE_FLOW_SRGB_TO_LINEAR[green]
+    val linearBlue = APPLE_FLOW_SRGB_TO_LINEAR[blue]
+    val luminance = 0.2126f * linearRed + 0.7152f * linearGreen + 0.0722f * linearBlue
+    if (luminance <= AppleFlowHighlightKnee) return argb
+    val excess = luminance - AppleFlowHighlightKnee
+    val headroom = AppleFlowHighlightCeiling - AppleFlowHighlightKnee
+    val scale = (AppleFlowHighlightKnee + headroom * excess / (excess + headroom)) / luminance
+    return (argb and 0xff000000.toInt()) or
+        (appleFlowEncodeLinear(linearRed * scale) shl 16) or
+        (appleFlowEncodeLinear(linearGreen * scale) shl 8) or
+        appleFlowEncodeLinear(linearBlue * scale)
+}
 
 private class AppleFlowRenderWorkspace(viewportW: Int, viewportH: Int, densityDpi: Int) {
     private val downsample = appleFlowDownsampleFactor(densityDpi)
@@ -136,6 +181,7 @@ internal fun AppleCoverFlowBackground(
         washSecondary,
         speed,
         flowAnimating,
+        isDark,
     ) {
         val cover = sourceBitmap
         val w = viewportSize.width
@@ -150,7 +196,7 @@ internal fun AppleCoverFlowBackground(
             if (frameTimeMs == lastFrameTimeMs) return
             val next = withContext(Dispatchers.Default) {
                 workspace.createAppleFlowFrameBitmap(
-                    cover, frameTimeMs, normalizedBlur, washPrimary, washSecondary
+                    cover, frameTimeMs, normalizedBlur, washPrimary, washSecondary, isDark
                 ).asImageBitmap()
             }
             if (renderedSource !== cover) {
@@ -186,7 +232,10 @@ internal fun AppleCoverFlowBackground(
         )
     }
 
-    Box(modifier = modifier.background(fallbackColor).then(animationGate.modifier)) {
+    val readableFallback = remember(fallbackColor, isDark) {
+        if (isDark) Color(protectAppleFlowHighlights(fallbackColor.toArgb())) else fallbackColor
+    }
+    Box(modifier = modifier.background(readableFallback).then(animationGate.modifier)) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -244,6 +293,7 @@ private fun AppleFlowRenderWorkspace.createAppleFlowFrameBitmap(
     blur: Float,
     washPrimaryArgb: Int,
     washSecondaryArgb: Int,
+    isDark: Boolean,
 ): Bitmap {
     val w = frame.width
     val h = frame.height
@@ -279,7 +329,7 @@ private fun AppleFlowRenderWorkspace.createAppleFlowFrameBitmap(
     canvas.drawColor(washSecondaryArgb)
 
     val blurRadius = (((blur.coerceIn(30f, 100f) - 30f) / 70f) * 17f + 8f).roundToInt().coerceIn(8, 25)
-    blurBitmapInPlace(frame, blurRadius, this)
+    blurBitmapInPlace(frame, blurRadius, this, protectHighlights = isDark)
 
     // Center-crop the 1.3x overscan.
     val cropW = (w / 1.3f).roundToInt().coerceIn(1, w)
@@ -327,7 +377,12 @@ private fun drawFlowLayer(
 }
 
 /** Pure-CPU two-pass box blur over a small pixel array; cheap because the input frame is tiny. */
-private fun blurBitmapInPlace(bitmap: Bitmap, radius: Int, scratch: AppleFlowRenderWorkspace) {
+private fun blurBitmapInPlace(
+    bitmap: Bitmap,
+    radius: Int,
+    scratch: AppleFlowRenderWorkspace,
+    protectHighlights: Boolean,
+) {
     val r = radius
     val width = bitmap.width
     val height = bitmap.height
@@ -373,7 +428,9 @@ private fun blurBitmapInPlace(bitmap: Bitmap, radius: Int, scratch: AppleFlowRen
             blue += p and 0xff
         }
         for (y in 0 until height) {
-            pixels[y * width + x] = ((a / window) shl 24) or ((red / window) shl 16) or ((green / window) shl 8) or (blue / window)
+            val packed = ((a / window) shl 24) or ((red / window) shl 16) or ((green / window) shl 8) or (blue / window)
+            // 亮部保护并入垂直模糊的输出写入里，不额外扫描一遍帧。
+            pixels[y * width + x] = if (protectHighlights) protectAppleFlowHighlights(packed) else packed
             val outIdx = (y - r).coerceIn(0, height - 1) * width + x
             val inIdx = (y + r + 1).coerceIn(0, height - 1) * width + x
             val pOut = temp[outIdx]

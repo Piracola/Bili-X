@@ -402,14 +402,6 @@ internal fun resolveMusicPlayerAccentColor(primary: Color, inversePrimary: Color
         ?: Color.White
 }
 
-// Halcyon-style palette backdrop: keep the cover color readable under lyrics without
-// washing the page into flat grey. Lighter scrim than the old heavy black stack.
-internal val MusicArtworkScrimColors = listOf(
-    Color.Black.copy(alpha = 0.18f),
-    Color.Black.copy(alpha = 0.34f),
-    Color.Black.copy(alpha = 0.50f),
-)
-
 internal val LocalMusicPlaybackPositionState =
     staticCompositionLocalOf<androidx.compose.runtime.State<Long>?> { null }
 
