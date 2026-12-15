@@ -1198,52 +1198,15 @@ class LivePlayerViewModel : ViewModel() {
 
         val roomId = currentRoomId
         val reply = _replyTarget.value
-        _isSending.value = true
-        sendJob = viewModelScope.launch {
-            try {
-                val request = LiveDanmakuSendRequest(
-                    roomId = roomId,
-                    message = text,
-                    color = color,
-                    mode = mode,
-                    replyMid = reply?.uid ?: 0L,
-                    replyAttr = 0,
-                    replyUname = "",
-                    replayDmid = reply?.idStr.orEmpty()
-                )
-                val result = LiveRepository.sendDanmaku(request)
-                result.onSuccess {
-                    currentCoroutineContext().ensureActive()
-                    if (currentRoomId != roomId) return@onSuccess
-                    // 记录发送的弹幕（用于去重）
-                    recentSentDanmaku = text
-                    recentSentTime = System.currentTimeMillis()
-                    _replyTarget.update { if (it === reply) null else it }
-                    _events.tryEmit(LivePlayerEvent.DanmakuSent(text))
-
-                    // 发送成功，模拟一条本地弹幕立即上屏（沿用所选颜色与模式）
-                    val mid = com.android.bilix.app.core.store.TokenManager.midCache ?: 0L
-                    val item = LiveDanmakuItem(
-                        text = text,
-                        color = color,
-                        mode = mode,
-                        uid = mid,
-                        uname = "我",
-                        isSelf = true,
-                        replyToName = reply?.uname.orEmpty(),
-                        replyToUid = reply?.uid ?: 0L
-                    )
-                    emitOwnLiveChatItem(item)
-                }.onFailure { e ->
-                    if (e is CancellationException) throw e
-                    if (currentRoomId != roomId) return@onFailure
-                    android.util.Log.e("LivePlayer", "Send danmaku failed: ${e.message}")
-                    _events.tryEmit(LivePlayerEvent.Toast(e.message ?: "弹幕发送失败"))
-                }
-            } finally {
-                if (currentRoomId == roomId) _isSending.value = false
-            }
-        }
+        val request = LiveDanmakuSendRequest(
+            roomId = roomId,
+            message = text,
+            color = color,
+            mode = mode,
+            replyMid = reply?.uid ?: 0L,
+            replayDmid = reply?.idStr.orEmpty()
+        )
+        launchLiveDanmakuSend(request, reply)
     }
 
     fun sendEmoticon(item: LiveEmoticonItem) {
@@ -1256,37 +1219,54 @@ class LivePlayerViewModel : ViewModel() {
             _events.tryEmit(LivePlayerEvent.Toast(it.message ?: "表情无法发送"))
             return
         }
+        launchLiveDanmakuSend(request, reply.takeIf { item.dmType == 0 }, item)
+    }
+
+    private fun launchLiveDanmakuSend(
+        request: LiveDanmakuSendRequest,
+        reply: LiveDanmakuItem?,
+        emoticon: LiveEmoticonItem? = null,
+    ) {
+        val roomId = request.roomId
         _isSending.value = true
         sendJob = viewModelScope.launch {
             try {
                 LiveRepository.sendDanmaku(request).onSuccess {
                     currentCoroutineContext().ensureActive()
                     if (currentRoomId != roomId) return@onSuccess
-                    recentSentDanmaku = item.displayText
+                    val sentText = emoticon?.displayText ?: request.message
+                    recentSentDanmaku = sentText
                     recentSentTime = System.currentTimeMillis()
-                    if (item.dmType == 0) _replyTarget.update { if (it === reply) null else it }
-                    _events.tryEmit(LivePlayerEvent.EmoticonSent)
-                    val mid = com.android.bilix.app.core.store.TokenManager.midCache ?: 0L
+                    if (reply != null) _replyTarget.update { if (it === reply) null else it }
+                    _events.tryEmit(
+                        if (emoticon == null) LivePlayerEvent.DanmakuSent(sentText)
+                        else LivePlayerEvent.EmoticonSent
+                    )
+                    val standalone = emoticon?.takeIf { it.dmType == 1 }
                     emitOwnLiveChatItem(
                         LiveDanmakuItem(
-                            text = item.displayText,
-                            uid = mid,
+                            text = sentText,
+                            color = request.color,
+                            mode = request.mode,
+                            uid = TokenManager.midCache ?: 0L,
                             uname = "我",
                             isSelf = true,
-                            replyToName = if (item.dmType == 0) reply?.uname.orEmpty() else "",
-                            replyToUid = if (item.dmType == 0) reply?.uid ?: 0L else 0L,
-                            emoticon = item.messageEmote().takeIf { item.dmType == 1 },
-                            emoticonUrl = item.url.takeIf { item.dmType == 1 && it.isNotBlank() },
-                            inlineEmotes = if (item.dmType == 0) {
-                                item.messageEmote()?.let { mapOf(item.emoji to it) }.orEmpty()
+                            replyToName = reply?.uname.orEmpty(),
+                            replyToUid = reply?.uid ?: 0L,
+                            emoticon = standalone?.messageEmote(),
+                            emoticonUrl = standalone?.url?.takeIf { it.isNotBlank() },
+                            inlineEmotes = if (emoticon != null && emoticon.dmType == 0) {
+                                emoticon.messageEmote()?.let { mapOf(emoticon.emoji to it) }.orEmpty()
                             } else emptyMap(),
-                            dmType = item.dmType
+                            dmType = emoticon?.dmType ?: 0
                         )
                     )
                 }.onFailure { e ->
                     if (e is CancellationException) throw e
                     if (currentRoomId != roomId) return@onFailure
-                    _events.tryEmit(LivePlayerEvent.Toast(e.message ?: "表情发送失败"))
+                    val failureMessage = if (emoticon == null) "弹幕发送失败" else "表情发送失败"
+                    if (emoticon == null) android.util.Log.e("LivePlayer", "Send danmaku failed: ${e.message}")
+                    _events.tryEmit(LivePlayerEvent.Toast(e.message ?: failureMessage))
                 }
             } finally {
                 if (currentRoomId == roomId) _isSending.value = false
