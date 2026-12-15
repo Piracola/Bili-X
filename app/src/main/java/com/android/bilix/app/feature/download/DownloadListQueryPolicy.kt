@@ -93,13 +93,14 @@ internal fun filterAndSortDownloadTasks(
     sortOrder: DownloadListSortOrder,
 ): List<DownloadTask> {
     val filtered = if (query.isBlank()) {
-        tasks.toList()
+        tasks.toMutableList()
     } else {
         val tokens = tokenizeDownloadTaskQuery(query)
-        tasks.filter { task -> matchesDownloadTaskTokens(task, tokens) }
+        tasks.filterTo(mutableListOf<DownloadTask>()) { task -> matchesDownloadTaskTokens(task, tokens) }
     }
     if (filtered.size <= 1) return filtered
-    return filtered.sortedWith(resolveDownloadTaskComparator(sortOrder))
+    filtered.sortWith(resolveDownloadTaskComparator(sortOrder))
+    return filtered
 }
 
 private fun resolveDownloadTaskComparator(
@@ -264,7 +265,7 @@ internal fun buildDownloadListEntries(
 internal fun filterDownloadListEntries(
     entries: List<DownloadListEntry>,
     filterMode: DownloadListFilterMode,
-    allTasks: Collection<DownloadTask> = entries.flatMap { it.tasks },
+    allTasks: Collection<DownloadTask>? = null,
 ): List<DownloadListEntry> = when (filterMode) {
     DownloadListFilterMode.ALL -> entries
     DownloadListFilterMode.IN_PROGRESS -> entries.filter { entry ->
@@ -274,7 +275,9 @@ internal fun filterDownloadListEntries(
         entry.tasks.any { it.isComplete }
     }
     DownloadListFilterMode.GROUPS -> {
-        val countsByGroup = allTasks.groupingBy(::resolveDownloadGroupBucketKey).eachCount()
+        val groupTasks = allTasks?.asSequence()
+            ?: entries.asSequence().flatMap { entry -> entry.tasks.asSequence() }
+        val countsByGroup = groupTasks.groupingBy(::resolveDownloadGroupBucketKey).eachCount()
         entries.filter { entry ->
             entry is DownloadListEntry.MultiPartGroup || entry.tasks.any { task ->
                 val key = resolveDownloadGroupBucketKey(task)

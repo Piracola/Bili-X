@@ -8,6 +8,20 @@ import kotlin.test.assertTrue
 
 class DownloadListQueryPolicyTest {
 
+    @Test
+    fun sortingKeepsTheSourceOrderAndReturnsAnIndependentSnapshot() {
+        val older = sampleTask("BV1", title = "clip one", createdAt = 1L)
+        val newer = sampleTask("BV2", title = "clip two", createdAt = 2L)
+        val tasks = mutableListOf(older, newer)
+        for (query in listOf("", "clip")) {
+            val sorted = filterAndSortDownloadTasks(tasks, query, DownloadListSortOrder.RECENT_FIRST)
+            assertEquals(listOf(older, newer), tasks)
+            tasks.clear()
+            assertEquals(listOf(newer, older), sorted)
+            tasks.addAll(listOf(older, newer))
+        }
+    }
+
     private fun sampleTask(
         bvid: String,
         cid: Long = 1L,
