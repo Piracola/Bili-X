@@ -17,7 +17,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -65,7 +64,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -286,36 +284,6 @@ fun LoginBackground() {
                 .blur(72.dp)
                 .background(palette.accentGlow, CircleShape)
         )
-    }
-}
-
-@Composable
-fun GlassCard(
-    modifier: Modifier = Modifier,
-    shape: Shape = AppShapes.container(ContainerLevel.Floating),
-    content: @Composable BoxScope.() -> Unit
-) {
-    val palette = rememberLoginPalette()
-
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(palette.panelFill)
-            .border(1.dp, palette.panelStroke, shape)
-    ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            palette.primaryText.copy(alpha = if (com.android.bilix.app.core.ui.isAppInDarkTheme()) 0.05f else 0.35f),
-                            Color.Transparent,
-                        )
-                    )
-                )
-        )
-        content()
     }
 }
 
