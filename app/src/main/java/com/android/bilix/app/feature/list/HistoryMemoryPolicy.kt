@@ -6,6 +6,12 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
+private val PLAYABLE_HISTORY_BUSINESSES = setOf(
+    HistoryBusiness.ARCHIVE,
+    HistoryBusiness.PGC,
+    HistoryBusiness.CHEESE,
+)
+
 enum class HistoryMemoryKind {
     ON_THIS_DAY,
     REWATCH_GEM,
@@ -36,32 +42,36 @@ internal fun pickHistoryMemoryFromData(
 ): HistoryMemoryPick? {
     if (items.isEmpty()) return null
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-    val playableVideos = items.filter { item ->
+    var onThisDay: Pair<Int, HistoryData>? = null
+    val priority = compareByDescending<Pair<Int, HistoryData>> { it.second.progress == -1 }
+        .thenBy { it.first }
+    val rewatchPool = mutableListOf<Pair<Long, HistoryData>>()
+    for (item in items) {
         val bvid = item.history?.bvid.orEmpty()
         val business = HistoryBusiness.fromValue(item.history?.business.orEmpty())
-        bvid.isNotBlank() &&
-            item.view_at > 0L &&
-            business in setOf(HistoryBusiness.ARCHIVE, HistoryBusiness.PGC, HistoryBusiness.CHEESE)
+        if (
+            bvid.isBlank() ||
+            item.view_at <= 0L ||
+            business !in PLAYABLE_HISTORY_BUSINESSES
+        ) {
+            continue
+        }
+        val date = Instant.ofEpochSecond(item.view_at).atZone(zone).toLocalDate()
+        val yearsAgo = today.year - date.year
+        if (yearsAgo >= 1 && date.month == today.month && date.dayOfMonth == today.dayOfMonth) {
+            val candidate = yearsAgo to item
+            if (onThisDay == null || priority.compare(candidate, onThisDay) < 0) onThisDay = candidate
+        }
+        if (onThisDay != null) continue
+        val daysAgo = ChronoUnit.DAYS.between(date, today)
+        val completedOrDeep = item.progress == -1 ||
+            (item.duration > 0 && item.progress.toFloat() / item.duration.toFloat() >= 0.6f)
+        if (daysAgo >= 14L && completedOrDeep) {
+            rewatchPool += daysAgo to item
+        }
     }
-    if (playableVideos.isEmpty()) return null
 
     // 1. 优先「那年今日」
-    val onThisDay = playableVideos
-        .mapNotNull { item ->
-            val date = Instant.ofEpochSecond(item.view_at).atZone(zone).toLocalDate()
-            val yearsAgo = today.year - date.year
-            if (yearsAgo >= 1 && date.month == today.month && date.dayOfMonth == today.dayOfMonth) {
-                yearsAgo to item
-            } else {
-                null
-            }
-        }
-        .sortedWith(
-            compareByDescending<Pair<Int, HistoryData>> { it.second.progress == -1 }
-                .thenBy { it.first }
-        )
-        .firstOrNull()
-
     if (onThisDay != null) {
         val (yearsAgo, item) = onThisDay
         return item.toHistoryMemoryPick(
@@ -72,17 +82,6 @@ internal fun pickHistoryMemoryFromData(
     }
 
     // 2. 次选：14 天前完整看完（或观看 >= 60%）的久违重温
-    val rewatchPool = playableVideos.mapNotNull { item ->
-        val date = Instant.ofEpochSecond(item.view_at).atZone(zone).toLocalDate()
-        val daysAgo = ChronoUnit.DAYS.between(date, today)
-        val completedOrDeep = item.progress == -1 ||
-            (item.duration > 0 && item.progress.toFloat() / item.duration.toFloat() >= 0.6f)
-        if (daysAgo >= 14L && completedOrDeep) {
-            daysAgo to item
-        } else {
-            null
-        }
-    }
     if (rewatchPool.isEmpty()) return null
     val stableIndex = ((today.toEpochDay() % rewatchPool.size) + rewatchPool.size).toInt() % rewatchPool.size
     val (daysAgo, picked) = rewatchPool[stableIndex]

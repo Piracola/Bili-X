@@ -65,4 +65,56 @@ class HistoryMemoryPolicyTest {
         )
         assertNull(pickHistoryMemoryFromData(items, nowMs = nowMs, zone = utc))
     }
+
+    @Test
+    fun `pickHistoryMemoryFromData prefers completed on-this-day memory over closer unfinished one`() {
+        val items = listOf(
+            sampleVideo("BV_CLOSER_UNFINISHED", LocalDate.of(2025, 11, 26), progress = 30, duration = 600),
+            sampleVideo("BV_OLDER_COMPLETED", LocalDate.of(2024, 11, 26), progress = -1),
+        )
+        val pick = assertNotNull(pickHistoryMemoryFromData(items, nowMs = nowMs, zone = utc))
+        assertEquals(HistoryMemoryKind.ON_THIS_DAY, pick.kind)
+        assertEquals("BV_OLDER_COMPLETED", pick.bvid)
+        assertEquals("2 年前的今天", pick.badgeText)
+        assertEquals("那年今天完整看完了这部视频", pick.subtitle)
+    }
+
+    @Test
+    fun `pickHistoryMemoryFromData prefers closer year when on-this-day completion matches`() {
+        val items = listOf(
+            sampleVideo("BV_FAR", LocalDate.of(2023, 11, 26), progress = -1),
+            sampleVideo("BV_NEAR", LocalDate.of(2025, 11, 26), progress = -1),
+        )
+        val pick = assertNotNull(pickHistoryMemoryFromData(items, nowMs = nowMs, zone = utc))
+        assertEquals(HistoryMemoryKind.ON_THIS_DAY, pick.kind)
+        assertEquals("BV_NEAR", pick.bvid)
+        assertEquals("1 年前的今天", pick.badgeText)
+    }
+
+    @Test
+    fun `pickHistoryMemoryFromData keeps first on-this-day item for same year and completion`() {
+        val items = listOf(
+            sampleVideo("BV_FIRST", LocalDate.of(2024, 11, 26), progress = -1),
+            sampleVideo("BV_SECOND", LocalDate.of(2024, 11, 26), progress = -1),
+        )
+        val pick = assertNotNull(pickHistoryMemoryFromData(items, nowMs = nowMs, zone = utc))
+        assertEquals(HistoryMemoryKind.ON_THIS_DAY, pick.kind)
+        assertEquals("BV_FIRST", pick.bvid)
+    }
+
+    @Test
+    fun `pickHistoryMemoryFromData keeps rewatch gem stable for same date with multiple candidates`() {
+        val items = listOf(
+            sampleVideo("BV_GEM_A", LocalDate.of(2026, 10, 5), progress = -1),
+            sampleVideo("BV_GEM_B", LocalDate.of(2026, 9, 10), progress = 600, duration = 600),
+            sampleVideo("BV_GEM_C", LocalDate.of(2026, 8, 20), progress = -1),
+        )
+        val morning = LocalDate.of(2026, 11, 26).atTime(1, 0).toInstant(utc).toEpochMilli()
+        val night = LocalDate.of(2026, 11, 26).atTime(23, 0).toInstant(utc).toEpochMilli()
+        val first = assertNotNull(pickHistoryMemoryFromData(items, nowMs = morning, zone = utc))
+        val second = assertNotNull(pickHistoryMemoryFromData(items, nowMs = night, zone = utc))
+        assertEquals(HistoryMemoryKind.REWATCH_GEM, first.kind)
+        assertEquals("BV_GEM_C", first.bvid)
+        assertEquals(first.bvid, second.bvid)
+    }
 }
