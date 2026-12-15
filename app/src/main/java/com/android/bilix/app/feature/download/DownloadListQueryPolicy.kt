@@ -202,25 +202,26 @@ internal fun buildDownloadListEntries(
     if (!groupMultiPart || tasks.size <= 1) {
         return tasks.map(DownloadListEntry::Single)
     }
+    val bucketKeys = ArrayList<String?>(tasks.size)
     val groupedByBucket = LinkedHashMap<String, MutableList<DownloadTask>>()
     tasks.forEach { task ->
         val bucketKey = resolveDownloadGroupBucketKey(task)
+        bucketKeys.add(bucketKey)
         if (bucketKey != null) {
             groupedByBucket.getOrPut(bucketKey) { mutableListOf() }.add(task)
         }
     }
-    val emittedBuckets = HashSet<String>()
     val entries = ArrayList<DownloadListEntry>(tasks.size)
-    tasks.forEach { task ->
-        val bucketKey = resolveDownloadGroupBucketKey(task)
+    tasks.forEachIndexed { index, task ->
+        val bucketKey = bucketKeys[index]
         if (bucketKey == null) {
             entries.add(DownloadListEntry.Single(task))
-            return@forEach
+            return@forEachIndexed
         }
-        val bucket = groupedByBucket[bucketKey].orEmpty()
+        val bucket = groupedByBucket.remove(bucketKey) ?: return@forEachIndexed
         if (bucket.size <= 1) {
             entries.add(DownloadListEntry.Single(task))
-        } else if (emittedBuckets.add(bucketKey)) {
+        } else {
             val orderedParts = bucket.sortedWith(
                 compareBy<DownloadTask>(
                     { resolveOfflineEpisodeSortIndex(it) },
@@ -229,8 +230,11 @@ internal fun buildDownloadListEntries(
                     { it.id },
                 )
             )
-            val distinctBvids = orderedParts.map { it.bvid.trim() }.filter { it.isNotEmpty() }.distinct()
-            val isCollectionGroup = distinctBvids.size > 1 ||
+            val firstBvid = orderedParts.firstNotNullOfOrNull { it.bvid.trim().takeIf(String::isNotEmpty) }
+            val isCollectionGroup = orderedParts.any { part ->
+                val bvid = part.bvid.trim()
+                bvid.isNotEmpty() && bvid != firstBvid
+            } ||
                 bucketKey.startsWith("ugc:") ||
                 bucketKey.startsWith("course:") ||
                 bucketKey.startsWith("bangumi-audio:") ||

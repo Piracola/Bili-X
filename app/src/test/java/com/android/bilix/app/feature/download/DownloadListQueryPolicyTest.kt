@@ -304,6 +304,111 @@ class DownloadListQueryPolicyTest {
     }
 
     @Test
+    fun singleTaskStaysSingleWithGroupingEnabledOrDisabled() {
+        val only = sampleTask(
+            bvid = "BV_ONLY",
+            cid = 42L,
+            title = "只有一集 - P1 唯一",
+            episodeLabel = "P1 唯一",
+        )
+
+        assertEquals(
+            listOf(DownloadListEntry.Single(only)),
+            buildDownloadListEntries(listOf(only), groupMultiPart = true),
+        )
+        assertEquals(
+            listOf(DownloadListEntry.Single(only)),
+            buildDownloadListEntries(listOf(only), groupMultiPart = false),
+        )
+    }
+
+    @Test
+    fun mixedGroupsKeepFirstOccurrencePositionAndSortInterleavedPartsByEpisodeLabel() {
+        val leadingSingle = sampleTask("BV_LEAD", title = "置顶单集")
+        val middleSingle = sampleTask("BV_MIDDLE", title = "中间单集")
+        val trailingSingle = sampleTask("BV_TAIL", title = "尾部单集")
+        fun part(group: String, cid: Long, label: String, created: Long) =
+            sampleTask("BV_GROUP_$group", cid, "分组$group - $label", episodeLabel = label, createdAt = created)
+
+        val entries = buildDownloadListEntries(
+            listOf(
+                leadingSingle,
+                part("A", 103, "P3 收尾", 100),
+                middleSingle,
+                part("B", 202, "P2 下", 200),
+                part("A", 101, "P1 开场", 500),
+                trailingSingle,
+                part("B", 201, "P1 上", 600),
+                part("A", 102, "P2 中段", 300),
+            ),
+            groupMultiPart = true,
+        )
+
+        assertEquals(5, entries.size)
+        assertEquals(DownloadListEntry.Single(leadingSingle), entries[0])
+        val firstGroup = entries[1] as DownloadListEntry.MultiPartGroup
+        assertEquals("BV_GROUP_A", firstGroup.bvid)
+        assertEquals(listOf(101L, 102L, 103L), firstGroup.tasks.map { it.cid })
+        assertEquals("分P", firstGroup.groupTypeBadge)
+        assertFalse(firstGroup.isCollectionGroup)
+        assertEquals(DownloadListEntry.Single(middleSingle), entries[2])
+        val secondGroup = entries[3] as DownloadListEntry.MultiPartGroup
+        assertEquals("BV_GROUP_B", secondGroup.bvid)
+        assertEquals(listOf(201L, 202L), secondGroup.tasks.map { it.cid })
+        assertEquals("分P", secondGroup.groupTypeBadge)
+        assertEquals(DownloadListEntry.Single(trailingSingle), entries[4])
+    }
+
+    @Test
+    fun sameGroupKeyAcrossDifferentBvidsMarksCollectionWithoutCollectionPrefix() {
+        val second = sampleTask(
+            bvid = "BV_TWO",
+            cid = 22L,
+            title = "跨BV合集 - 第2集",
+            episodeLabel = "第2集",
+            episodeSortIndex = 2,
+            createdAt = 200L,
+        ).copy(groupKey = "shared:7")
+        val first = sampleTask(
+            bvid = "BV_ONE",
+            cid = 11L,
+            title = "跨BV合集 - 第1集",
+            episodeLabel = "第1集",
+            episodeSortIndex = 1,
+            createdAt = 100L,
+        ).copy(groupKey = "shared:7")
+
+        val entries = buildDownloadListEntries(listOf(second, first), groupMultiPart = true)
+
+        assertEquals(1, entries.size)
+        val group = entries.single() as DownloadListEntry.MultiPartGroup
+        assertEquals("shared:7", group.groupKey)
+        assertEquals("BV_ONE", group.bvid)
+        assertEquals(listOf("BV_ONE", "BV_TWO"), group.tasks.map { it.bvid })
+        assertEquals("合集", group.groupTypeBadge)
+        assertTrue(group.isCollectionGroup)
+    }
+
+    @Test
+    fun groupTypeBadgeChoosesAudioCourseAndEpisodeBeforeCollection() {
+        fun parts(bvid: String) = (1..2).map { index ->
+            sampleTask(bvid, index.toLong(), "第${index}集", episodeSortIndex = index)
+        }
+        val audio = parts("BV_AUDIO").map { it.copy(isAudioOnly = true) }
+        val course = parts("BV_COURSE").map { it.copy(isCourse = it.cid == 1L, pgcSeasonId = 88L) }
+        val episodes = parts("BV_PGC").map { it.copy(pgcSeasonId = 99L) }
+        val groups = buildDownloadListEntries(audio + course + episodes, groupMultiPart = true)
+            .filterIsInstance<DownloadListEntry.MultiPartGroup>()
+
+        assertEquals(3, groups.size)
+        assertEquals("音频", groups[0].groupTypeBadge)
+        assertEquals("课程", groups[1].groupTypeBadge)
+        assertEquals("剧集", groups[2].groupTypeBadge)
+        assertTrue(groups[1].isCollectionGroup)
+        assertTrue(groups[2].isCollectionGroup)
+    }
+
+    @Test
     fun groupFilterRetainsMatchingPartWhenGroupingIsDisabledAndSiblingIsOutsideSearch() {
         val first = sampleTask(bvid = "BVparts", cid = 1L, title = "导论")
         val second = sampleTask(bvid = first.bvid, cid = 2L, title = "进阶")
