@@ -252,3 +252,14 @@ object ProtoWire {
     private const val LOW_SURROGATE_END = 0xDFFF
 
 }
+
+internal fun List<ProtoWire.Field>.wireText(number: Int): String =
+    firstOrNull { it.number == number && it.wireType == ProtoWire.WIRE_LENGTH_DELIMITED }
+        ?.let(ProtoWire::stringValue).orEmpty()
+
+internal fun List<ProtoWire.Field>.wireInteger(number: Int): Long =
+    firstOrNull { it.number == number && it.wireType == ProtoWire.WIRE_VARINT }?.varint ?: 0L
+
+internal fun List<ProtoWire.Field>.wireMessage(number: Int): List<ProtoWire.Field> =
+    firstOrNull { it.number == number && it.wireType == ProtoWire.WIRE_LENGTH_DELIMITED }
+        ?.let { ProtoWire.parseFields(it.bytes) }.orEmpty()
