@@ -38,6 +38,8 @@ internal class CommentMessageFeed<T : Any>(
     val itemId: (T) -> Long,
     private val fetch: suspend (Long?, Long?) -> Result<CommentMessagePage<T>>,
     private val delete: suspend (Long) -> Result<Unit>,
+    private val deleteFailureText: String = "操作失败",
+    private val onFirstPageLoaded: (suspend (List<T>) -> Unit)? = null,
 ) {
     private val state = MutableStateFlow(CommentMessageState<T>())
     val uiState = state.asStateFlow()
@@ -78,6 +80,10 @@ internal class CommentMessageFeed<T : Any>(
             result.fold(
                 onSuccess = { page ->
                     val loaded = page.items.orEmpty().toImmutableList()
+                    if (onFirstPageLoaded != null) {
+                        onFirstPageLoaded.invoke(loaded)
+                        if (version != requestVersion || !requests.isCurrent()) return@launch
+                    }
                     state.update {
                         it.copy(
                             isLoading = false,
@@ -145,7 +151,7 @@ internal class CommentMessageFeed<T : Any>(
                     }
                 }.onFailure { error ->
                     if (error is CancellationException) throw error
-                    messages.trySend(error.message ?: "操作失败")
+                    messages.trySend(error.message ?: deleteFailureText)
                 }
             } finally {
                 state.update { it.copy(operationBusy = false) }
