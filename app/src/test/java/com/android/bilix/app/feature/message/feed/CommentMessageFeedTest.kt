@@ -51,7 +51,7 @@ class CommentMessageFeedTest {
         every { NetworkModule.messageApi } returns mockk(relaxed = true)
         mockkObject(TokenManager, MessageRepository)
         every { TokenManager.accountIdentity } returns identities
-        coEvery { MessageRepository.updateSystemNoticeCursor(any()) } returns Result.success(Unit)
+        coEvery { MessageRepository.updateSystemNoticeCursor(any(), any()) } returns Result.success(Unit)
     }
 
     private fun releaseSystemNoticeRepository() {
@@ -164,8 +164,8 @@ class CommentMessageFeedTest {
             assertEquals(listOf(1, 2), feed.uiState.value.items.map { it.id })
             assertTrue(feed.uiState.value.hasMore)
             assertFalse(feed.uiState.value.isLoading)
-            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(100L) }
-            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any()) }
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(100L, identities.value) }
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any(), identities.value) }
         } finally {
             releaseSystemNoticeRepository()
         }
@@ -191,7 +191,7 @@ class CommentMessageFeedTest {
             assertEquals(listOf(1, 2, 3), feed.uiState.value.items.map { it.id })
             assertTrue(feed.uiState.value.hasMore)
             assertFalse(feed.uiState.value.isLoadingMore)
-            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any()) }
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any(), identities.value) }
         } finally {
             releaseSystemNoticeRepository()
         }
@@ -267,7 +267,7 @@ class CommentMessageFeedTest {
                 if (cursor == null) Result.success(listOf(notice(1, 100), notice(2, 90)))
                 else Result.success(emptyList())
             }
-            coEvery { MessageRepository.updateSystemNoticeCursor(any()) } coAnswers {
+            coEvery { MessageRepository.updateSystemNoticeCursor(any(), any()) } coAnswers {
                 cursorUpdate.await()
                 Result.success(Unit)
             }
@@ -282,7 +282,7 @@ class CommentMessageFeedTest {
             assertNull(feed.uiState.value.error)
             assertNull(feed.uiState.value.loadMoreError)
             assertEquals(listOf<Long?>(null), calls)
-            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(100L) }
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(100L, identities.value) }
 
             cursorUpdate.complete(Unit)
             runCurrent()
@@ -295,7 +295,7 @@ class CommentMessageFeedTest {
             assertNull(feed.uiState.value.error)
             assertNull(feed.uiState.value.loadMoreError)
             assertEquals(listOf<Long?>(null), calls)
-            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any()) }
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any(), identities.value) }
         } finally {
             releaseSystemNoticeRepository()
         }
@@ -328,8 +328,8 @@ class CommentMessageFeedTest {
             runCurrent()
             assertEquals(listOf(1, 2), feed.uiState.value.items.map { it.id })
             assertFalse(feed.uiState.value.isRefreshing)
-            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(10L) }
-            coVerify(exactly = 0) { MessageRepository.updateSystemNoticeCursor(99L) }
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(10L, identities.value) }
+            coVerify(exactly = 0) { MessageRepository.updateSystemNoticeCursor(99L, identities.value) }
         } finally {
             releaseSystemNoticeRepository()
         }

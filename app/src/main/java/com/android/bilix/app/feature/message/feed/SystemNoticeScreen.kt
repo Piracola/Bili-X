@@ -51,8 +51,9 @@ import com.android.bilix.app.core.coroutines.AccountScopedRequests
 import com.android.bilix.app.core.store.TokenManager
 
 class SystemNoticeViewModel : ViewModel() {
+    private val requests = AccountScopedRequests(viewModelScope)
     internal val feed = CommentMessageFeed<SystemNoticeItem>(
-        requests = AccountScopedRequests(viewModelScope),
+        requests = requests,
         itemId = { it.id.toLong() },
         fetch = { id, _ ->
             MessageRepository.getSystemNotices(cursor = id).map { items ->
@@ -66,7 +67,7 @@ class SystemNoticeViewModel : ViewModel() {
         deleteFailureText = "删除通知失败",
         onFirstPageLoaded = { items ->
             items.firstOrNull()?.cursor?.takeIf { it > 0 }?.let {
-                MessageRepository.updateSystemNoticeCursor(it)
+                MessageRepository.updateSystemNoticeCursor(it, requests.identity)
             }
         },
     )

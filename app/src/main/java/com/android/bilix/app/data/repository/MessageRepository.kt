@@ -238,14 +238,20 @@ object MessageRepository {
             }
         }
 
-    suspend fun updateSystemNoticeCursor(cursor: Long): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun updateSystemNoticeCursor(
+        cursor: Long,
+        accountIdentity: AccountSessionIdentity,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            requireCurrentAccount(accountIdentity)
             val csrf = TokenManager.csrfCache
             if (csrf.isNullOrEmpty()) {
                 return@withContext Result.failure(Exception("请先登录"))
             }
 
+            requireCurrentAccount(accountIdentity)
             val response = api.updateSystemNoticeCursor(csrf = csrf, cursor = cursor)
+            requireCurrentAccount(accountIdentity)
             if (response.code == 0) {
                 notifyReadStateChanged()
                 Result.success(Unit)

@@ -379,6 +379,18 @@ class InboxInitialLoadTest {
         assertTrue(emitted.isEmpty())
     }
 
+    @Test
+    fun `stale notice cursor is cancelled before requesting a write`() = runTest(dispatcher) {
+        unmockkObject(MessageRepository)
+        every { TokenManager.csrfCache } returns null
+        identities.value = AccountSessionIdentity(1L, 2L)
+
+        assertCancelledByAccountChange {
+            MessageRepository.updateSystemNoticeCursor(100L, identity)
+        }
+        verify(exactly = 0) { TokenManager.csrfCache }
+    }
+
     private fun TestScope.collectRealReadEvents(): MutableList<MessageReadEvent> {
         val emitted = mutableListOf<MessageReadEvent>()
         backgroundScope.launch { MessageRepository.readEvents.collect { emitted += it } }
