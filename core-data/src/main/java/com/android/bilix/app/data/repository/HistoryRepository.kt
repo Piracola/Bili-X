@@ -4,8 +4,6 @@ import com.android.bilix.app.core.network.AccountCookieSession
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.data.model.response.HistoryData
 import com.android.bilix.app.data.model.response.HistoryCursor
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * 历史记录数据结果（包含列表和游标）
@@ -49,7 +47,7 @@ object HistoryRepository {
         val bvid: String,
         val cid: Long,
     )
-    private val playbackHistoryRequests = OnDemandRequestCache<PlaybackHistoryKey, Result<com.android.bilix.app.data.model.response.PlayerInfoData>>(
+    private val playbackHistoryRequests = OnDemandRequestCache<PlaybackHistoryKey, com.android.bilix.app.data.model.response.PlayerInfoData>(
         maxEntries = 4,
         maxAgeMs = 0L,
     )
@@ -66,28 +64,20 @@ object HistoryRepository {
 
     /** 进度使用观看记录账号实时读取，不复用取流账号或播放地址缓存。 */
     suspend fun getPlaybackHistory(bvid: String, cid: Long): Result<com.android.bilix.app.data.model.response.PlayerInfoData> =
-        withContext(Dispatchers.IO) {
-            try {
-                val account = com.android.bilix.app.core.network.purposeAccount(com.android.bilix.app.core.store.AccountPurpose.WATCH_HISTORY)
-                val session = account?.let(com.android.bilix.app.core.network.AccountCookieSession::from)
-                    ?: com.android.bilix.app.core.network.AccountCookieSession.main()
-                val normalizedBvid = bvid.trim()
-                val key = PlaybackHistoryKey(session.storageKey, normalizedBvid, cid)
-                playbackHistoryRequests.getOrLoad(key) {
-                    dataRequest {
-                        val keys = com.android.bilix.app.core.network.WbiKeyManager.getWbiKeys().getOrThrow()
-                        val params = com.android.bilix.app.core.network.WbiUtils.sign(
-                            mapOf("bvid" to normalizedBvid, "cid" to cid.toString()), keys.first, keys.second,
-                        )
-                        val response = api.getPlaybackHistory(params, session)
-                        if (response.code != 0) throw ContentRequestException(response.code, response.message)
-                        response.data ?: error("播放历史信息为空")
-                    }
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Result.failure(e)
+        dataRequest {
+            val account = com.android.bilix.app.core.network.purposeAccount(com.android.bilix.app.core.store.AccountPurpose.WATCH_HISTORY)
+            val session = account?.let(com.android.bilix.app.core.network.AccountCookieSession::from)
+                ?: com.android.bilix.app.core.network.AccountCookieSession.main()
+            val normalizedBvid = bvid.trim()
+            val key = PlaybackHistoryKey(session.storageKey, normalizedBvid, cid)
+            playbackHistoryRequests.getOrLoad(key) {
+                val keys = com.android.bilix.app.core.network.WbiKeyManager.getWbiKeys().getOrThrow()
+                val params = com.android.bilix.app.core.network.WbiUtils.sign(
+                    mapOf("bvid" to normalizedBvid, "cid" to cid.toString()), keys.first, keys.second,
+                )
+                val response = api.getPlaybackHistory(params, session)
+                if (response.code != 0) throw ContentRequestException(response.code, response.message)
+                response.data ?: error("播放历史信息为空")
             }
         }
 
@@ -104,130 +94,82 @@ object HistoryRepository {
         business: String? = null,
         type: String? = null,
         session: AccountCookieSession? = null,
-    ): Result<HistoryResult> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val cursorQuery = resolveHistoryCursorQuery(
-                    max = max,
-                    viewAt = viewAt,
-                    business = business
+    ): Result<HistoryResult> = dataRequest {
+        val failure = try {
+            val cursorQuery = resolveHistoryCursorQuery(
+                max = max,
+                viewAt = viewAt,
+                business = business
+            )
+            val typeQuery = type?.trim()?.takeIf { it.isNotEmpty() && !it.equals("all", ignoreCase = true) }
+            com.android.bilix.app.core.network.CoreDataLog.d(
+                "HistoryRepo",
+                "🔴 Fetching history: ps=$ps, max=${cursorQuery.max}, viewAt=${cursorQuery.viewAt}, business=${cursorQuery.business}, type=$typeQuery"
+            )
+            suspend fun fetchPage() = api.getHistoryList(
+                ps = ps,
+                max = cursorQuery.max,
+                viewAt = cursorQuery.viewAt,
+                business = cursorQuery.business,
+                type = typeQuery,
+                session = session,
+                cacheControl = session?.let { okhttp3.CacheControl.FORCE_NETWORK.toString() },
+            )
+            val response = if (session == null) {
+                fetchPage()
+            } else {
+                historyPageRequests.getOrLoad(
+                    HistoryPageKey(session.storageKey, ps, cursorQuery, typeQuery),
+                    ::fetchPage,
                 )
-                val typeQuery = type?.trim()?.takeIf { it.isNotEmpty() && !it.equals("all", ignoreCase = true) }
+            }
+            com.android.bilix.app.core.network.CoreDataLog.d("HistoryRepo", "🔴 Response code=${response.code}, items=${response.data?.list?.size ?: 0}")
+            if (response.code == 0) {
+                val list = response.data?.list ?: emptyList()
+                val cursor = response.data?.cursor
                 com.android.bilix.app.core.network.CoreDataLog.d(
                     "HistoryRepo",
-                    "🔴 Fetching history: ps=$ps, max=${cursorQuery.max}, viewAt=${cursorQuery.viewAt}, business=${cursorQuery.business}, type=$typeQuery"
+                    "🔴 Cursor: max=${cursor?.max}, view_at=${cursor?.view_at}, business=${cursor?.business}"
                 )
-                suspend fun fetchPage() = api.getHistoryList(
-                    ps = ps,
-                    max = cursorQuery.max,
-                    viewAt = cursorQuery.viewAt,
-                    business = cursorQuery.business,
-                    type = typeQuery,
-                    session = session,
-                    cacheControl = session?.let { okhttp3.CacheControl.FORCE_NETWORK.toString() },
-                )
-                val response = if (session == null) {
-                    fetchPage()
-                } else {
-                    historyPageRequests.getOrLoad(
-                        HistoryPageKey(session.storageKey, ps, cursorQuery, typeQuery),
-                        ::fetchPage,
-                    )
-                }
-                com.android.bilix.app.core.network.CoreDataLog.d("HistoryRepo", "🔴 Response code=${response.code}, items=${response.data?.list?.size ?: 0}")
-                
-                if (response.code == 0) {
-                    val list = response.data?.list ?: emptyList()
-                    val cursor = response.data?.cursor
-                    com.android.bilix.app.core.network.CoreDataLog.d(
-                        "HistoryRepo",
-                        "🔴 Cursor: max=${cursor?.max}, view_at=${cursor?.view_at}, business=${cursor?.business}"
-                    )
-                    Result.success(HistoryResult(list, cursor))
-                } else {
-                    Result.failure(Exception(response.message))
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                android.util.Log.e("HistoryRepo", " Error: ${e.message}")
-                Result.failure(e)
+                return@dataRequest HistoryResult(list, cursor)
             }
+            Exception(response.message)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.e("HistoryRepo", " Error: ${e.message}")
+            throw e
         }
+        throw failure
     }
 
     suspend fun searchHistory(page: Int, keyword: String): Result<HistoryResult> =
-        withContext(Dispatchers.IO) {
-            try {
-                val response = api.searchHistory(page = page, keyword = keyword.trim())
-                if (response.code == 0) {
-                    Result.success(
-                        HistoryResult(
-                            list = response.data?.list.orEmpty(),
-                            cursor = response.data?.cursor,
-                        )
-                    )
-                } else {
-                    Result.failure(ContentRequestException(response.code, response.message))
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Result.failure(e)
-            }
+        dataRequest {
+            val response = api.searchHistory(page = page, keyword = keyword.trim())
+            if (response.code != 0) throw ContentRequestException(response.code, response.message)
+            HistoryResult(
+                list = response.data?.list.orEmpty(),
+                cursor = response.data?.cursor,
+            )
         }
 
     suspend fun deleteHistoryItem(
         kid: String,
         csrf: String
-    ): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.deleteHistoryItem(kid = kid, csrf = csrf)
-                if (response.code == 0) {
-                    Result.success(Unit)
-                } else {
-                    Result.failure(ContentRequestException(response.code, response.message))
-                }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Result.failure(e)
-            }
-        }
+    ): Result<Unit> = dataRequest {
+        val response = api.deleteHistoryItem(kid = kid, csrf = csrf)
+        if (response.code != 0) throw ContentRequestException(response.code, response.message)
     }
 
-    suspend fun clearHistory(csrf: String): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.clearHistory(csrf = csrf)
-                if (response.code == 0) {
-                    Result.success(Unit)
-                } else {
-                    Result.failure(ContentRequestException(response.code, response.message))
-                }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Result.failure(e)
-            }
-        }
+    suspend fun clearHistory(csrf: String): Result<Unit> = dataRequest {
+        val response = api.clearHistory(csrf = csrf)
+        if (response.code != 0) throw ContentRequestException(response.code, response.message)
     }
 
-    suspend fun getHistoryPaused(): Result<Boolean> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.getHistoryShadow()
-                if (response.code == 0) {
-                    Result.success(response.data)
-                } else {
-                    Result.failure(ContentRequestException(response.code, response.message))
-                }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Result.failure(e)
-            }
-        }
+    suspend fun getHistoryPaused(): Result<Boolean> = dataRequest {
+        val response = api.getHistoryShadow()
+        if (response.code != 0) throw ContentRequestException(response.code, response.message)
+        response.data
     }
 
     suspend fun reportPlayback(
@@ -280,51 +222,27 @@ object HistoryRepository {
         if (response.code != 0) throw ContentRequestException(response.code, response.message)
     }
 
-    suspend fun reportArticleView(articleId: Long): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val context = com.android.bilix.app.core.network.NetworkModule.appContext
-                if (
-                    context != null &&
-                    com.android.bilix.app.core.network.CoreNetworkRuntime.config.isPrivacyModeEnabled(context)
-                ) {
-                    return@withContext Result.success(Unit)
-                }
-                val fields = buildArticleHistoryReportFields(
-                    articleId = articleId,
-                    csrf = com.android.bilix.app.core.store.TokenManager.csrfCache.orEmpty()
-                ) ?: return@withContext Result.success(Unit)
-                val response = api.reportHistory(fields)
-                if (response.code == 0) {
-                    Result.success(Unit)
-                } else {
-                    Result.failure(ContentRequestException(response.code, response.message))
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Result.failure(e)
-            }
+    suspend fun reportArticleView(articleId: Long): Result<Unit> = dataRequest {
+        val context = com.android.bilix.app.core.network.NetworkModule.appContext
+        if (
+            context != null &&
+            com.android.bilix.app.core.network.CoreNetworkRuntime.config.isPrivacyModeEnabled(context)
+        ) {
+            return@dataRequest
         }
+        val fields = buildArticleHistoryReportFields(
+            articleId = articleId,
+            csrf = com.android.bilix.app.core.store.TokenManager.csrfCache.orEmpty()
+        ) ?: return@dataRequest
+        val response = api.reportHistory(fields)
+        if (response.code != 0) throw ContentRequestException(response.code, response.message)
     }
 
     suspend fun setHistoryPaused(
         paused: Boolean,
         csrf: String
-    ): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.setHistoryShadow(shadowSwitch = paused, csrf = csrf)
-                if (response.code == 0) {
-                    Result.success(Unit)
-                } else {
-                    Result.failure(ContentRequestException(response.code, response.message))
-                }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Result.failure(e)
-            }
-        }
+    ): Result<Unit> = dataRequest {
+        val response = api.setHistoryShadow(shadowSwitch = paused, csrf = csrf)
+        if (response.code != 0) throw ContentRequestException(response.code, response.message)
     }
 }
