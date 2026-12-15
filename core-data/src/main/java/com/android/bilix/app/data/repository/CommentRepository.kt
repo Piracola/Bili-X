@@ -474,6 +474,10 @@ object CommentRepository {
         )
     }
 
+    private fun needsGrpcMainListRestFallback(page: Int, mode: Int, data: ReplyData?): Boolean =
+        shouldFallbackHotCommentReadOnEmptySuccess(page, mode, 0, data) ||
+            shouldFallbackCommentReadOnEmptyRenderableSuccess(0, data)
+
     suspend fun getCommentsForSubject(
         oid: Long,
         type: Int,
@@ -512,17 +516,7 @@ object CommentRepository {
                 if (grpcResult.isSuccess) {
                     commentReadRouteMemo.recordGrpcSuccess()
                     val grpcData = grpcResult.getOrNull()
-                    if (
-                        shouldFallbackHotCommentReadOnEmptySuccess(
-                            page = page,
-                            mode = mode,
-                            responseCode = 0,
-                            data = grpcData,
-                        ) || shouldFallbackCommentReadOnEmptyRenderableSuccess(
-                            responseCode = 0,
-                            data = grpcData,
-                        )
-                    ) {
+                    if (needsGrpcMainListRestFallback(page = page, mode = mode, data = grpcData)) {
                         CoreDataLog.w(
                             "CommentRepo",
                             "getComments gRPC fallback to REST: oid=$oid, type=$type, page=$page, mode=$mode, reason=empty-renderable-success"
@@ -705,8 +699,7 @@ object CommentRepository {
                 val missingCursor = data != null && !data.cursor.isEnd &&
                     data.mainListContinuation?.offset.isNullOrBlank()
                 val needsFirstPageFallback = page <= 1 && (missingCursor ||
-                    shouldFallbackHotCommentReadOnEmptySuccess(page, mode, 0, data) ||
-                    shouldFallbackCommentReadOnEmptyRenderableSuccess(0, data))
+                    needsGrpcMainListRestFallback(page, mode, data))
                 if (data != null && !needsFirstPageFallback) {
                     commentReadRouteMemo.recordGrpcSuccess()
                     requireAdvancingMobileCommentCursor(data, continuation)
