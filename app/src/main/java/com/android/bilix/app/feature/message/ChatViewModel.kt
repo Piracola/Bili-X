@@ -623,8 +623,8 @@ class ChatViewModel(
                 // 再用会话自身的 max_seqno 收口。
                 val detailMax = MessageRepository.getSessionMaxSeqno(talkerId, sessionType)
                 val targetSeqno = maxOf(seqno, detailMax)
-                if (targetSeqno <= lastReadSeqno) return@withLock
-                val result = MessageRepository.markAsRead(talkerId, sessionType, targetSeqno)
+                if (!accountRequests.isCurrent(requestedIdentity) || targetSeqno <= lastReadSeqno) return@withLock
+                val result = MessageRepository.markAsRead(talkerId, sessionType, targetSeqno, requestedIdentity)
                 if (!accountRequests.isCurrent(requestedIdentity)) return@withLock
                 result.onSuccess {
                     lastReadSeqno = maxOf(lastReadSeqno, targetSeqno)

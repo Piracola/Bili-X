@@ -42,6 +42,8 @@ class InboxInitialLoadTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = ViewModelStore()
     private val events = MutableSharedFlow<MessageReadEvent>(extraBufferCapacity = 1)
+    private val identity = AccountSessionIdentity(1L, 1L)
+    private val identities = MutableStateFlow(identity)
 
     @BeforeEach
     fun setUp() {
@@ -51,7 +53,7 @@ class InboxInitialLoadTest {
         every { NetworkModule.messageApi } returns mockk(relaxed = true)
         mockkObject(TokenManager, MessageRepository, MessageImRepository)
         every { MessageRepository.readEvents } returns events
-        every { TokenManager.accountIdentity } returns MutableStateFlow(AccountSessionIdentity(1, 1))
+        every { TokenManager.accountIdentity } returns identities
         coEvery { MessageImRepository.sessions(any(), any()) } returns Result.success(page(10))
     }
 
@@ -168,7 +170,14 @@ class InboxInitialLoadTest {
         val model = InboxViewModel().also { store.put("inbox", it) }
         runCurrent()
 
-        events.emit(MessageReadEvent.PrivateSession(talkerId = 10, sessionType = 1, ackSeqno = 20))
+        events.emit(
+            MessageReadEvent.PrivateSession(
+                talkerId = 10,
+                sessionType = 1,
+                ackSeqno = 20,
+                accountIdentity = identity,
+            )
+        )
         runCurrent()
 
         assertEquals(listOf("10_dm", "10_group"), model.uiState.value.sessions.map { it.identity_key })
@@ -195,14 +204,14 @@ class InboxInitialLoadTest {
         val model = InboxViewModel().also { store.put("inbox", it) }
         runCurrent()
 
-        events.emit(MessageReadEvent.PrivateSession(10, 1, 20))
+        events.emit(MessageReadEvent.PrivateSession(10, 1, 20, accountIdentity = identity))
         runCurrent()
         assertEquals(20L, model.uiState.value.sessions.single().ack_seqno)
         assertEquals(5, model.uiState.value.sessions.single().unread_count)
         assertEquals(1, model.uiState.value.feedUnreadData?.reply)
 
         coEvery { MessageRepository.getFeedUnread() } returns Result.success(MessageFeedUnreadData(reply = 4))
-        events.emit(MessageReadEvent.PrivateSession(10, 1, 15))
+        events.emit(MessageReadEvent.PrivateSession(10, 1, 15, accountIdentity = identity))
         runCurrent()
         assertEquals(20L, model.uiState.value.sessions.single().ack_seqno)
         assertEquals(5, model.uiState.value.sessions.single().unread_count)
@@ -223,14 +232,14 @@ class InboxInitialLoadTest {
         val model = InboxViewModel().also { store.put("inbox", it) }
         runCurrent()
 
-        events.emit(MessageReadEvent.PrivateSession(10, 1, 29))
+        events.emit(MessageReadEvent.PrivateSession(10, 1, 29, accountIdentity = identity))
         runCurrent()
         assertEquals(29L, model.uiState.value.sessions.single().ack_seqno)
         assertEquals(4, model.uiState.value.sessions.single().unread_count)
         assertEquals("4", model.uiState.value.entries["10_1"]?.unreadLabel)
         assertTrue(model.uiState.value.entries["10_1"]?.unreadDot == true)
 
-        events.emit(MessageReadEvent.PrivateSession(10, 1, 30))
+        events.emit(MessageReadEvent.PrivateSession(10, 1, 30, accountIdentity = identity))
         runCurrent()
         assertEquals(30L, model.uiState.value.sessions.single().ack_seqno)
         assertEquals(0, model.uiState.value.sessions.single().unread_count)
@@ -249,7 +258,7 @@ class InboxInitialLoadTest {
         val model = InboxViewModel().also { store.put("inbox", it) }
         runCurrent()
 
-        events.emit(MessageReadEvent.PrivateSession(10, 1, 30))
+        events.emit(MessageReadEvent.PrivateSession(10, 1, 30, accountIdentity = identity))
         runCurrent()
         assertEquals(30L, model.uiState.value.sessions.single().ack_seqno)
         assertEquals(0, model.uiState.value.sessions.single().unread_count)
@@ -273,6 +282,39 @@ class InboxInitialLoadTest {
         assertEquals(30L, model.uiState.value.entries["10_1"]?.item?.ack_seqno)
         assertEquals(0, model.uiState.value.entries["10_1"]?.item?.unread_count)
         assertEquals(1, model.uiState.value.entries["20_1"]?.item?.unread_count)
+    }
+
+    @Test
+    fun `old account read ack does not update the same contact in the new account`() =
+        verifyStaleAccountAck(AccountSessionIdentity(2L, 2L))
+
+    @Test
+    fun `old generation read ack does not update the same contact after account re-login`() =
+        verifyStaleAccountAck(AccountSessionIdentity(1L, 2L))
+
+    private fun verifyStaleAccountAck(newIdentity: AccountSessionIdentity) = runTest(dispatcher) {
+        coEvery { MessageRepository.getMessageCenterUnread() } returns Result.success(MessageCenterUnread(0, 0, 0, 0, 0))
+        coEvery { MessageRepository.getFeedUnread() } returns Result.success(MessageFeedUnreadData())
+        coEvery { MessageImRepository.sessions(any(), any()) } returns Result.success(
+            pageOf(
+                listOf(session(10, unread = 5, maxSeqno = 30, ackSeqno = 10)),
+                pagination = byteArrayOf(),
+                hasMore = false,
+            )
+        )
+        val model = InboxViewModel().also { store.put("inbox", it) }
+        runCurrent()
+
+        identities.value = newIdentity
+        runCurrent()
+        assertEquals(newIdentity, model.uiState.value.accountIdentity)
+
+        events.emit(MessageReadEvent.PrivateSession(10, 1, 30, accountIdentity = identity))
+        runCurrent()
+        assertEquals(10L, model.uiState.value.sessions.single().ack_seqno)
+        assertEquals(5, model.uiState.value.sessions.single().unread_count)
+        assertEquals(10L, model.uiState.value.entries["10_1"]?.item?.ack_seqno)
+        assertEquals(5, model.uiState.value.entries["10_1"]?.item?.unread_count)
     }
 
     private fun page(mid: Long) = pageOf(listOf(session(mid)), byteArrayOf(), hasMore = false)

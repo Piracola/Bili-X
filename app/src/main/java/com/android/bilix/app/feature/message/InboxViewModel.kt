@@ -81,7 +81,10 @@ class InboxViewModel : ViewModel() {
         loadSessions()
         viewModelScope.launch {
             MessageRepository.readEvents.collect { event ->
-                if (event is MessageReadEvent.PrivateSession) applyReadAck(event)
+                if (event is MessageReadEvent.PrivateSession) {
+                    if (!acceptsReadAck(event)) return@collect
+                    applyReadAck(event)
+                }
                 readStateJob?.cancel()
                 readStateJob = requests.launch {
                     val result = MessageRepository.getFeedUnread()
@@ -96,6 +99,12 @@ class InboxViewModel : ViewModel() {
     }
 
     fun entry(session: SessionItem): ImSession? = _uiState.value.entries[InboxSessionPaginationPolicy.resolveSessionKey(session)]
+
+    /** 迟到的旧账号回执不能改写当前账号与当前列表状态。 */
+    private fun acceptsReadAck(event: MessageReadEvent.PrivateSession): Boolean =
+        event.accountIdentity == requests.identity &&
+            requests.isCurrent(event.accountIdentity) &&
+            event.accountIdentity == _uiState.value.accountIdentity
 
     private fun applyReadAck(event: MessageReadEvent.PrivateSession) {
         _uiState.update { state ->

@@ -2,6 +2,7 @@
 package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.core.network.NetworkModule
+import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.*
 import kotlinx.coroutines.flow.first
@@ -49,6 +50,13 @@ object MessageRepository {
 
     internal suspend fun notifyReadStateChanged(event: MessageReadEvent = MessageReadEvent.Changed) {
         _readEvents.emit(event)
+    }
+
+    /** 账号已切换：整条已读链路作废，不能让旧账号的回执落进新账号状态。 */
+    private fun requireCurrentAccount(accountIdentity: AccountSessionIdentity) {
+        if (accountIdentity != TokenManager.accountIdentity.value) {
+            throw CancellationException("账号已切换")
+        }
     }
 
     
@@ -676,12 +684,17 @@ object MessageRepository {
     suspend fun markAsRead(
         talkerId: Long,
         sessionType: Int,
-        ackSeqno: Long
+        ackSeqno: Long,
+        accountIdentity: AccountSessionIdentity,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            requireCurrentAccount(accountIdentity)
             val grpc = MessageImRepository.updateAck(sessionType, talkerId, ackSeqno)
+            requireCurrentAccount(accountIdentity)
             if (grpc.isSuccess) {
-                notifyReadStateChanged(MessageReadEvent.PrivateSession(talkerId, sessionType, ackSeqno))
+                notifyReadStateChanged(
+                    MessageReadEvent.PrivateSession(talkerId, sessionType, ackSeqno, accountIdentity)
+                )
                 return@withContext Result.success(Unit)
             }
             com.android.bilix.app.core.util.Logger.w(
@@ -689,6 +702,7 @@ object MessageRepository {
                 "gRPC UpdateAck failed: ${grpc.exceptionOrNull()?.message}, fallback REST",
             )
 
+            requireCurrentAccount(accountIdentity)
             val csrf = TokenManager.csrfCache
             if (csrf.isNullOrEmpty()) {
                 return@withContext Result.failure(Exception("请先登录"))
@@ -702,8 +716,11 @@ object MessageRepository {
                 csrfToken = csrf
             )
             
+            requireCurrentAccount(accountIdentity)
             if (response.code == 0) {
-                notifyReadStateChanged(MessageReadEvent.PrivateSession(talkerId, sessionType, ackSeqno))
+                notifyReadStateChanged(
+                    MessageReadEvent.PrivateSession(talkerId, sessionType, ackSeqno, accountIdentity)
+                )
                 Result.success(Unit)
             } else {
                 Result.failure(Exception(response.message.ifEmpty { "标记已读失败" }))
