@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -108,6 +107,39 @@ enum class CommentSearchScope(val label: String) {
     CHARGED("充电评论"),
 }
 
+internal fun searchCommentEntries(
+    replies: List<ReplyItem>,
+    query: String,
+    scope: CommentSearchScope,
+    sortMode: CommentSearchSortMode,
+    upMid: Long,
+): List<CommentSearchEntry> {
+    val trimmedQuery = query.trim()
+    if (trimmedQuery.isEmpty()) return emptyList()
+    val upMidText = upMid.toString()
+    val matched = mutableListOf<CommentSearchEntry>()
+    fun collect(reply: ReplyItem, parent: ReplyItem?) {
+        if (scope == CommentSearchScope.UP_ONLY && reply.member.mid != upMidText) return
+        if (!reply.content.message.contains(trimmedQuery, ignoreCase = true) &&
+            !reply.member.uname.contains(trimmedQuery, ignoreCase = true)
+        ) return
+        if (scope == CommentSearchScope.CHARGED && resolveChargedReplyLabel(reply) == null) return
+        matched.add(CommentSearchEntry(reply, parent, isSubReply = parent != null))
+    }
+    for (root in replies) {
+        if (root.aiBotFolded || root.repeatedReplyFolded) continue
+        collect(root, null)
+        for (sub in root.replies.orEmpty()) {
+            if (!sub.aiBotFolded && !sub.repeatedReplyFolded) collect(sub, root)
+        }
+    }
+    when (sortMode) {
+        CommentSearchSortMode.HOT -> matched.sortByDescending { it.reply.like }
+        CommentSearchSortMode.TIME -> matched.sortByDescending { it.reply.ctime }
+    }
+    return matched
+}
+
 /**
  * 本视频评论区搜索抽屉
  * 支持在当前已加载的评论（包括主评论与楼中楼子评论）中快速模糊搜索关键字，
@@ -138,41 +170,14 @@ fun CommentSearchSheet(
     // 加载中和失败时也使用已补拉的部分结果；不丢弃已取得的楼中楼。
     val searchPool = if (fullSearchState.isReady || fullReplies.isNotEmpty()) fullReplies else replies
 
-    // 扁平化收集所有评论（主评论 + 二级子评论）
-    val allEntries = remember(searchPool) {
-        val list = mutableListOf<CommentSearchEntry>()
-        for (root in searchPool) {
-            if (root.aiBotFolded || root.repeatedReplyFolded) continue
-            list.add(CommentSearchEntry(reply = root, rootReply = null, isSubReply = false))
-            root.replies?.forEach { sub ->
-                if (sub.aiBotFolded || sub.repeatedReplyFolded) return@forEach
-                list.add(CommentSearchEntry(reply = sub, rootReply = root, isSubReply = true))
-            }
-        }
-        list
-    }
-
-    val filteredResults by remember(allEntries, searchQuery, searchScope, sortMode, upMid) {
-        derivedStateOf {
-            val query = searchQuery.trim()
-            if (query.isEmpty()) {
-                emptyList()
-            } else {
-                val matched = allEntries.filter { entry ->
-                    val messageMatches = entry.reply.content.message.contains(query, ignoreCase = true)
-                    val authorMatches = entry.reply.member.uname.contains(query, ignoreCase = true)
-                    val passesUpFilter = searchScope != CommentSearchScope.UP_ONLY ||
-                        entry.reply.member.mid == upMid.toString()
-                    val passesChargedFilter = searchScope != CommentSearchScope.CHARGED ||
-                        resolveChargedReplyLabel(entry.reply) != null
-                    (messageMatches || authorMatches) && passesUpFilter && passesChargedFilter
-                }
-                when (sortMode) {
-                    CommentSearchSortMode.HOT -> matched.sortedByDescending { it.reply.like }
-                    CommentSearchSortMode.TIME -> matched.sortedByDescending { it.reply.ctime }
-                }
-            }
-        }
+    val filteredResults = remember(searchPool, searchQuery, searchScope, sortMode, upMid) {
+        searchCommentEntries(
+            replies = searchPool,
+            query = searchQuery,
+            scope = searchScope,
+            sortMode = sortMode,
+            upMid = upMid,
+        )
     }
 
     val listState = rememberLazyListState()
