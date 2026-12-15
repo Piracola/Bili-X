@@ -347,41 +347,7 @@ internal fun HomeStyleSingleColumnVideoCard(
             )
         },
         supportingContent = {
-            if (compactPartition) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    if (publishTimeText.isNotBlank()) {
-                        AppText(
-                            text = publishTimeText + "  ",
-                            style = contentTypography.author,
-                            color = AppContentColors.secondaryText(),
-                            maxLines = 1,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                    }
-                    UpBadgeName(
-                        name = video.owner.name,
-                        leadingContent = if (com.android.bilix.app.core.ui.LocalUpBadgeVisibility.current.showAvatars && video.owner.face.isNotBlank()) {
-                            {
-                                AsyncImage(
-                                    model = ImageRequest.Builder(context).data(FormatUtils.fixImageUrl(
-                                        video.owner.face
-                                    )).crossfade(false).build(),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(16.dp).clip(CircleShape),
-                                )
-                            }
-                        } else null,
-                        nameStyle = contentTypography.author,
-                        nameColor = AppContentColors.secondaryText(),
-                        showUpBadge = showUpBadge,
-                        spacing = 2.dp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            } else Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 if (publishTimeText.isNotBlank()) {
                     AppText(
                         text = "$publishTimeText  ",
@@ -398,25 +364,14 @@ internal fun HomeStyleSingleColumnVideoCard(
                         video.owner.face.isNotBlank()
                     ) {
                         {
-                            AsyncImage(
-                                model = ImageRequest.Builder(context)
-                                    .data(FormatUtils.fixImageUrl(
-                                        video.owner.face
-                                    ))
-                                    .crossfade(false)
-                                    .build(),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                            )
+                            CardOwnerAvatar(context, video.owner.face, showBackground = !compactPartition)
                         }
                     } else {
                         null
                     },
-                    nameLeadingContent = if (isFollowing || video.isFollowed || video.recommendationReason.isNotBlank()) {
+                    nameLeadingContent = if (
+                        !compactPartition && (isFollowing || video.isFollowed || video.recommendationReason.isNotBlank())
+                    ) {
                         {
                             Row(
                                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
@@ -437,10 +392,8 @@ internal fun HomeStyleSingleColumnVideoCard(
                     },
                     nameStyle = contentTypography.author,
                     nameColor = AppContentColors.secondaryText(),
-                    badgeTextColor = AppContentColors.secondaryText().copy(alpha = 0.85f),
-                    badgeBorderColor = AppContentColors.secondaryText().copy(alpha = 0.35f),
                     showUpBadge = showUpBadge,
-                        spacing = 2.dp,
+                    spacing = 2.dp,
                     // The info column is a single horizontal-card row; keep the owner on one
                     // measured line so a long name cannot grow past the cover bounds.
                     maxLines = 1,
@@ -487,5 +440,34 @@ internal fun HomeStyleSingleColumnVideoCard(
             }
             else -> null
         },
+    )
+}
+
+@Composable
+private fun CardOwnerAvatar(
+    context: android.content.Context,
+    face: String,
+    showBackground: Boolean,
+) {
+    val request = remember(context, face) {
+        ImageRequest.Builder(context)
+            .data(FormatUtils.fixImageUrl(face))
+            .crossfade(false)
+            .build()
+    }
+    AsyncImage(
+        model = request,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(16.dp)
+            .clip(CircleShape)
+            .then(
+                if (showBackground) {
+                    Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                } else {
+                    Modifier
+                }
+            ),
     )
 }
