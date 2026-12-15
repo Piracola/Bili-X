@@ -169,14 +169,13 @@ class ChatViewModel(
                 if (!accountRequests.isCurrent(requestedIdentity)) return@withLock
                 var incoming = data.messages.orEmpty().reversed()
                 var emotes = data.e_infos.orEmpty()
-                val existingKeys = _uiState.value.messages.map(::chatMessageKey).toSet()
                 var gapCursor = data.min_seqno
-                var gapHasMore = data.has_more == 1
-                // On resume, fill the gap if more than one page arrived while the screen was away.
-                while (
-                    existingKeys.isNotEmpty() && incoming.isNotEmpty() && gapHasMore && gapCursor > 0L &&
-                    incoming.none { chatMessageKey(it) in existingKeys }
-                ) {
+                val existingKeys = if (data.has_more == 1 && incoming.isNotEmpty() && gapCursor > 0L) {
+                    _uiState.value.messages.mapTo(HashSet(), ::chatMessageKey)
+                } else emptySet()
+                // 已检查的页没有交集，继续补洞时只需查新取回的一页。
+                var page = incoming
+                while (existingKeys.isNotEmpty() && page.none { chatMessageKey(it) in existingKeys }) {
                     if (!accountRequests.isCurrent(requestedIdentity)) return@withLock
                     val gapPage = MessageRepository.getMessages(
                         talkerId = talkerId,
@@ -187,9 +186,9 @@ class ChatViewModel(
                     val older = gapPage.messages.orEmpty().reversed()
                     incoming = mergeChatMessages(older, incoming)
                     emotes = emotes + gapPage.e_infos.orEmpty()
-                    gapHasMore = older.isNotEmpty() && gapPage.has_more == 1 &&
-                        gapPage.min_seqno in 1L until gapCursor
+                    if (older.isEmpty() || gapPage.has_more != 1 || gapPage.min_seqno !in 1L until gapCursor) break
                     gapCursor = gapPage.min_seqno
+                    page = older
                 }
                 if (!accountRequests.isCurrent(requestedIdentity)) return@withLock
                 val previewsSnapshot = videoPreviewCache.toImmutableMap()
