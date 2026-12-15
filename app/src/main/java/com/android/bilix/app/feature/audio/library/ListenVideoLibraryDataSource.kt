@@ -100,7 +100,7 @@ internal class ListenVideoLibraryLoader(
 
     suspend fun loadFolder(
         mediaId: Long,
-        onPageLoaded: suspend (List<FavoriteData>) -> Unit = {},
+        onPageLoaded: (suspend (List<FavoriteData>) -> Unit)? = null,
     ): Result<List<FavoriteData>> {
         var lastRequestedPage = 1
         return loadResourcePages(onPageLoaded) { page ->
@@ -113,7 +113,7 @@ internal class ListenVideoLibraryLoader(
 
     suspend fun loadAlbum(
         seasonId: Long,
-        onPageLoaded: suspend (List<FavoriteData>) -> Unit = {},
+        onPageLoaded: (suspend (List<FavoriteData>) -> Unit)? = null,
     ): Result<List<FavoriteData>> {
         var lastRequestedPage = 1
         return loadResourcePages(onPageLoaded) { page ->
@@ -218,7 +218,7 @@ internal class ListenVideoLibraryLoader(
     }
 
     private suspend fun loadResourcePages(
-        onPageLoaded: suspend (List<FavoriteData>) -> Unit = {},
+        onPageLoaded: (suspend (List<FavoriteData>) -> Unit)? = null,
         request: suspend (Int) -> Result<FavoriteResourceData>
     ): Result<List<FavoriteData>> {
         return try {
@@ -231,7 +231,9 @@ internal class ListenVideoLibraryLoader(
                     val key = "${resource.type}:${resource.bvid.ifBlank { resource.bv_id }}:${resource.season_id}:${resource.id}"
                     resources[key] = resource
                 }
-                onPageLoaded(resources.values.toList())
+                if (onPageLoaded != null) {
+                    onPageLoaded(resources.values.toList())
+                }
                 if (response.has_more && resources.size == previousSize) {
                     error("列表分页没有新内容，已保留读取的曲目，请稍后重试")
                 }
