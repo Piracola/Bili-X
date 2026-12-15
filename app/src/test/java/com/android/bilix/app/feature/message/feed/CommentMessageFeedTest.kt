@@ -256,6 +256,52 @@ class CommentMessageFeedTest {
     }
 
     @Test
+    fun systemNoticeFirstPageDisplaysWhileCursorUpdateSuspendsAndDoesNotRegressAfterCompletion() = runTest(dispatcher) {
+        mockSystemNoticeRepository()
+        try {
+            val cursorUpdate = CompletableDeferred<Unit>()
+            val calls = mutableListOf<Long?>()
+            coEvery { MessageRepository.getSystemNotices(any()) } coAnswers {
+                val cursor = firstArg<Long?>()
+                calls.add(cursor)
+                if (cursor == null) Result.success(listOf(notice(1, 100), notice(2, 90)))
+                else Result.success(emptyList())
+            }
+            coEvery { MessageRepository.updateSystemNoticeCursor(any()) } coAnswers {
+                cursorUpdate.await()
+                Result.success(Unit)
+            }
+            val feed = SystemNoticeViewModel().also { store.put("systemNotice", it) }.feed
+            runCurrent()
+
+            assertEquals(listOf(1, 2), feed.uiState.value.items.map { it.id })
+            assertFalse(feed.uiState.value.isLoading)
+            assertFalse(feed.uiState.value.isRefreshing)
+            assertFalse(feed.uiState.value.isLoadingMore)
+            assertTrue(feed.uiState.value.hasMore)
+            assertNull(feed.uiState.value.error)
+            assertNull(feed.uiState.value.loadMoreError)
+            assertEquals(listOf<Long?>(null), calls)
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(100L) }
+
+            cursorUpdate.complete(Unit)
+            runCurrent()
+
+            assertEquals(listOf(1, 2), feed.uiState.value.items.map { it.id })
+            assertFalse(feed.uiState.value.isLoading)
+            assertFalse(feed.uiState.value.isRefreshing)
+            assertFalse(feed.uiState.value.isLoadingMore)
+            assertTrue(feed.uiState.value.hasMore)
+            assertNull(feed.uiState.value.error)
+            assertNull(feed.uiState.value.loadMoreError)
+            assertEquals(listOf<Long?>(null), calls)
+            coVerify(exactly = 1) { MessageRepository.updateSystemNoticeCursor(any()) }
+        } finally {
+            releaseSystemNoticeRepository()
+        }
+    }
+
+    @Test
     fun systemNoticeRefreshKeepsTheNewPageWhenTheOldPageArrivesLate() = runTest(dispatcher) {
         mockSystemNoticeRepository()
         try {

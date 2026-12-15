@@ -80,10 +80,6 @@ internal class CommentMessageFeed<T : Any>(
             result.fold(
                 onSuccess = { page ->
                     val loaded = page.items.orEmpty().toImmutableList()
-                    if (onFirstPageLoaded != null) {
-                        onFirstPageLoaded.invoke(loaded)
-                        if (version != requestVersion || !requests.isCurrent()) return@launch
-                    }
                     state.update {
                         it.copy(
                             isLoading = false,
@@ -92,6 +88,10 @@ internal class CommentMessageFeed<T : Any>(
                             cursor = page.cursor,
                             hasMore = page.cursor?.isEnd != true && loaded.isNotEmpty(),
                         )
+                    }
+                    if (onFirstPageLoaded != null) {
+                        if (version != requestVersion || !requests.isCurrent()) return@launch
+                        onFirstPageLoaded.invoke(loaded)
                     }
                 },
                 onFailure = { error ->
