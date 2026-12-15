@@ -10,6 +10,16 @@ import kotlin.test.assertEquals
 class FormatUtilsPublishTimePolicyTest {
 
     @Test
+    fun formatterReuseKeepsTheCurrentZoneAndYearBoundary() {
+        val published = Instant.parse("2025-12-31T23:00:00Z").epochSecond
+        val now = Instant.parse("2026-01-10T12:00:00Z").toEpochMilli()
+        for (locale in listOf(Locale.US, Locale.CHINA, Locale.US)) {
+            assertEquals("2025-12-31", FormatUtils.formatPublishTime(published, now, ZoneId.of("UTC"), locale))
+            assertEquals("01-01", FormatUtils.formatPublishTime(published, now, ZoneId.of("Asia/Shanghai"), locale))
+        }
+    }
+
+    @Test
     fun formatPrecisePublishTime_usesProvidedTimeZoneAndLocale() {
         assertEquals(
             "1970-01-01 08:30",

@@ -11,6 +11,17 @@ object FormatUtils {
     private val detailedCommentTimeFormatter =
         java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
 
+    private class PublishTimeFormatters(val locale: Locale) {
+        val time = java.time.format.DateTimeFormatter.ofPattern("HH:mm", locale)
+        val monthDay = java.time.format.DateTimeFormatter.ofPattern("MM-dd", locale)
+        val fullDate = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd", locale)
+    }
+
+    @Volatile private var lastFormatters: PublishTimeFormatters? = null
+
+    private fun publishTimeFormatters(locale: Locale): PublishTimeFormatters =
+        lastFormatters?.takeIf { it.locale == locale } ?: PublishTimeFormatters(locale).also { lastFormatters = it }
+
     /**
      * 将数字格式化为 B站风格 (例如: 1.2万)
      */
@@ -141,17 +152,14 @@ object FormatUtils {
             .between(published.toLocalDate(), now.toLocalDate())
             .coerceAtLeast(0L)
         if (elapsedDays == 1L) {
-            val time = java.time.format.DateTimeFormatter
-                .ofPattern("HH:mm", locale)
-                .format(published)
+            val time = publishTimeFormatters(locale).time.format(published)
             return "昨天 $time"
         }
         if (elapsedDays < 4L) return "${elapsedDays}天前"
 
-        val pattern = if (published.year == now.year) "MM-dd" else "yyyy-MM-dd"
-        return java.time.format.DateTimeFormatter
-            .ofPattern(pattern, locale)
-            .format(published)
+        val formatters = publishTimeFormatters(locale)
+        val formatter = if (published.year == now.year) formatters.monthDay else formatters.fullDate
+        return formatter.format(published)
     }
 
     /**
