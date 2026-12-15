@@ -30,11 +30,15 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** A single outward release, overlapping the existing spring's return rather than queued after it. */
-internal fun videoCardLandingReleaseSpec(releaseDp: Float): KeyframesSpec<Float> = keyframes {
+internal fun videoCardLandingReleaseSpec(
+    releaseDp: Float,
+    sourceLayout: VideoCardSourceLayout,
+): KeyframesSpec<Float> = keyframes {
     durationMillis = 300
+    val peakMillis = if (sourceLayout == VideoCardSourceLayout.SIDE_BY_SIDE) 230 else 190
     0f at 0
     0f at 100 using AppMotionEasing.M1Standard
-    releaseDp at 190 using AppMotionEasing.M1Standard
+    releaseDp at peakMillis using AppMotionEasing.M1Standard
     0f at 300
 }
 
@@ -131,12 +135,13 @@ internal fun Modifier.videoCardLandingFeedback(
             }
             if (compressionDp > 0f && landingFeedback.claim(event, background.value.sourceKeyProvider())) {
                 handledEvent = event
-                val motion = resolveVideoCardLandingMotion(event.sourceLayout)
+                val sourceLayout = event.sourceLayout
+                val motion = resolveVideoCardLandingMotion(sourceLayout)
                 val releaseDp = resolveVideoCardLandingReleaseDp(
                     widthPx = layer.size.width.toFloat(),
                     heightPx = layer.size.height.toFloat(),
                     density = density,
-                    sourceLayout = event.sourceLayout,
+                    sourceLayout = sourceLayout,
                 )
                 // Start together on the frame clock. A newer event cancels this job, so the
                 // outward response cannot survive its owning return or restart independently.
@@ -159,7 +164,7 @@ internal fun Modifier.videoCardLandingFeedback(
                         launch {
                             edgeRelease.animateTo(
                                 targetValue = 0f,
-                                animationSpec = videoCardLandingReleaseSpec(releaseDp),
+                                animationSpec = videoCardLandingReleaseSpec(releaseDp, sourceLayout),
                             )
                         }
                     }

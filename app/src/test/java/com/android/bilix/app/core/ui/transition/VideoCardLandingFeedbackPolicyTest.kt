@@ -83,7 +83,7 @@ class VideoCardLandingFeedbackPolicyTest {
             val compression = resolveVideoCardLandingEdgeCompressionDp(width, height, 1f, layout)
             val release = resolveVideoCardLandingReleaseDp(width, height, 1f, layout)
             val releaseAnimation = TargetBasedAnimation(
-                animationSpec = videoCardLandingReleaseSpec(release),
+                animationSpec = videoCardLandingReleaseSpec(release, layout),
                 typeConverter = Float.VectorConverter,
                 initialValue = 0f,
                 targetValue = 0f,
