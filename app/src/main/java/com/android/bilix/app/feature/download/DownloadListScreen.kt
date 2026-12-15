@@ -283,6 +283,41 @@ fun DownloadListScreen(
             }
         }
     }
+    fun pauseGroup(group: DownloadListEntry.MultiPartGroup) {
+        actionScope.launch {
+            group.tasks.forEach { if (shouldPauseAllInclude(it)) DownloadManager.pauseDownload(it.id) }
+        }
+    }
+    fun resumeGroup(group: DownloadListEntry.MultiPartGroup) {
+        actionScope.launch {
+            group.tasks.forEach { if (shouldContinueAllInclude(it)) DownloadManager.startDownload(it.id) }
+        }
+    }
+    fun retryGroup(group: DownloadListEntry.MultiPartGroup) {
+        actionScope.launch {
+            DownloadManager.retryFailedTasks(group.tasks.mapNotNull { if (it.isFailed) it.id else null })
+        }
+    }
+    fun prioritizeDownloadTask(task: DownloadTask) {
+        actionScope.launch {
+            if (DownloadManager.prioritizeTask(task.id)) {
+                Toast.makeText(context, "已设为优先下载", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    fun openPlaybackTarget(task: DownloadTask, target: DownloadTaskClickTarget?) {
+        when (target) {
+            DownloadTaskClickTarget.OfflinePlayer -> onOfflineVideoClick(task.id)
+            DownloadTaskClickTarget.OnlinePlayer -> {
+                Toast.makeText(context, "本地文件不可用，已切换在线播放", Toast.LENGTH_SHORT).show()
+                onVideoClick(task.bvid)
+            }
+            null -> Unit
+        }
+    }
+    fun openPart(part: DownloadTask) {
+        openPlaybackTarget(part, resolveDownloadTaskClickTarget(part, isNetworkAvailable))
+    }
     val completedTaskIds = remember(completedTasks, dissolvingTaskIds) {
         completedTasks.mapNotNullTo(linkedSetOf()) { task ->
             task.id.takeUnless { it in dissolvingTaskIds }
@@ -795,8 +830,6 @@ fun DownloadListScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
-                val entryKeys = displayEntries.map { it.key }
                 if (selectionMode) {
                     item(
                         key = "batch_management",
@@ -991,20 +1024,10 @@ fun DownloadListScreen(
                                         DownloadTaskClickTarget.OnlinePlayer -> BiliPaiNavKey.VideoDetail(task.bvid)
                                         null -> null
                                     }
-                                    fun openPlayback(target: DownloadTaskClickTarget?) {
-                                        when (target) {
-                                            DownloadTaskClickTarget.OfflinePlayer -> onOfflineVideoClick(task.id)
-                                            DownloadTaskClickTarget.OnlinePlayer -> {
-                                                Toast.makeText(context, "本地文件不可用，已切换在线播放", Toast.LENGTH_SHORT).show()
-                                                onVideoClick(task.bvid)
-                                            }
-                                            null -> Unit
-                                        }
-                                    }
                                     CompositionLocalProvider(LocalNavigationControlMotionGroup provides playbackMotionGroup) {
                                         val playback = rememberSystemWindowNavigationControl(
                                             navigationTarget, AppShapes.container(ContainerLevel.Card),
-                                        ) { openPlayback(playbackTarget) }
+                                        ) { openPlaybackTarget(task, playbackTarget) }
                                         DownloadTaskItem(
                                             task = task,
                                             modifier = playback.modifier.then(if (alignRows) Modifier.fillMaxHeight() else Modifier),
@@ -1023,7 +1046,7 @@ fun DownloadListScreen(
                                                             resolveDownloadTaskClickTarget(task, isNetworkAvailable)
                                                         }
                                                         if (currentTarget == playbackTarget) playback.onClick()
-                                                        else openPlayback(currentTarget)
+                                                        else openPlaybackTarget(task, currentTarget)
                                                     }
                                                 }
                                             },
@@ -1059,13 +1082,7 @@ fun DownloadListScreen(
                                                 null
                                             },
                                             onShowTaskDetail = { inspectingDetailTask = task },
-                                            onPrioritize = {
-                                                actionScope.launch {
-                                                    if (DownloadManager.prioritizeTask(task.id)) {
-                                                        Toast.makeText(context, "已设为优先下载", Toast.LENGTH_SHORT).show()
-                                                    }
-                                                }
-                                            },
+                                            onPrioritize = { prioritizeDownloadTask(task) },
                                             onDelete = {
                                                 if (deletingTaskId == null) pendingDeleteTask = task
                                             },
@@ -1122,50 +1139,17 @@ fun DownloadListScreen(
                                     onOpenOriginalVideo = { onVideoClick(entry.bvid) },
                                     onRefreshGroupDanmaku = { refreshDanmakuForTasks(entry.tasks) },
                                     onRefreshGroupSubtitle = { refreshSubtitleForTasks(entry.tasks) },
-                                    onPauseGroup = {
-                                        actionScope.launch {
-                                            entry.tasks.filter(::shouldPauseAllInclude).forEach {
-                                                DownloadManager.pauseDownload(it.id)
-                                            }
-                                        }
-                                    },
-                                    onResumeGroup = {
-                                        actionScope.launch {
-                                            entry.tasks.filter(::shouldContinueAllInclude).forEach {
-                                                DownloadManager.startDownload(it.id)
-                                            }
-                                        }
-                                    },
-                                    onRetryFailedGroup = {
-                                        actionScope.launch {
-                                            DownloadManager.retryFailedTasks(
-                                                entry.tasks.filter { it.isFailed }.map { it.id }
-                                            )
-                                        }
-                                    },
+                                    onPauseGroup = { pauseGroup(entry) },
+                                    onResumeGroup = { resumeGroup(entry) },
+                                    onRetryFailedGroup = { retryGroup(entry) },
                                     onSupplementGroup = { supplementTargetGroup = entry },
                                     onDeleteGroup = { pendingDeleteGroup = entry },
-                                    onPartClick = { part ->
-                                        when (resolveDownloadTaskClickTarget(part, isNetworkAvailable)) {
-                                            DownloadTaskClickTarget.OfflinePlayer -> onOfflineVideoClick(part.id)
-                                            DownloadTaskClickTarget.OnlinePlayer -> {
-                                                Toast.makeText(context, "本地文件不可用，已切换在线播放", Toast.LENGTH_SHORT).show()
-                                                onVideoClick(part.bvid)
-                                            }
-                                            null -> Unit
-                                        }
-                                    },
+                                    onPartClick = ::openPart,
                                     onPartOpenOriginalVideo = { part ->
                                         if (part.bvid.isNotBlank()) onVideoClick(part.bvid)
                                     },
                                     onPartPauseResume = ::handlePauseResumeTask,
-                                    onPartPrioritize = { part ->
-                                        actionScope.launch {
-                                            if (DownloadManager.prioritizeTask(part.id)) {
-                                                Toast.makeText(context, "已设为优先下载", Toast.LENGTH_SHORT).show()
-                                            }
-                                        }
-                                    },
+                                    onPartPrioritize = ::prioritizeDownloadTask,
                                     onPartShowErrorDetail = { part -> inspectingFailureTask = part },
                                     onPartShowTaskDetail = { part -> inspectingDetailTask = part },
                                     onPartRefreshDanmaku = { part -> refreshDanmakuForTasks(listOf(part)) },
@@ -1193,6 +1177,8 @@ fun DownloadListScreen(
                         renderEntry(index, videoListItemModifier())
                     }
                 } else {
+                    // 键表在懒容器作用域内按当前数据重算，分页追加后不会沿用上一轮的旧键。
+                    val entryKeys = displayEntries.map { it.key }
                     com.android.bilix.app.feature.home.resolveHomeFeedAlignedRows(displayEntries.size, columns)
                         .forEach { row ->
                             item(
@@ -1341,7 +1327,7 @@ fun DownloadListScreen(
     }
 
     activeSheetGroupKey?.let { targetKey ->
-        val sheetGroup = displayEntries.filterIsInstance<DownloadListEntry.MultiPartGroup>()
+        val sheetGroup = displayEntries.asSequence().filterIsInstance<DownloadListEntry.MultiPartGroup>()
             .firstOrNull { it.groupKey == targetKey }
         if (sheetGroup == null) {
             activeSheetGroupKey = null
@@ -1355,49 +1341,16 @@ fun DownloadListScreen(
                 onOpenOriginalVideo = { onVideoClick(sheetGroup.bvid) },
                 onRefreshGroupDanmaku = { refreshDanmakuForTasks(sheetGroup.tasks) },
                 onRefreshGroupSubtitle = { refreshSubtitleForTasks(sheetGroup.tasks) },
-                onPauseGroup = {
-                    actionScope.launch {
-                        sheetGroup.tasks.filter(::shouldPauseAllInclude).forEach {
-                            DownloadManager.pauseDownload(it.id)
-                        }
-                    }
-                },
-                onResumeGroup = {
-                    actionScope.launch {
-                        sheetGroup.tasks.filter(::shouldContinueAllInclude).forEach {
-                            DownloadManager.startDownload(it.id)
-                        }
-                    }
-                },
-                onRetryFailedGroup = {
-                    actionScope.launch {
-                        DownloadManager.retryFailedTasks(
-                            sheetGroup.tasks.filter { it.isFailed }.map { it.id }
-                        )
-                    }
-                },
+                onPauseGroup = { pauseGroup(sheetGroup) },
+                onResumeGroup = { resumeGroup(sheetGroup) },
+                onRetryFailedGroup = { retryGroup(sheetGroup) },
                 onSupplementGroup = { supplementTargetGroup = sheetGroup },
-                onPartClick = { part ->
-                    when (resolveDownloadTaskClickTarget(part, isNetworkAvailable)) {
-                        DownloadTaskClickTarget.OfflinePlayer -> onOfflineVideoClick(part.id)
-                        DownloadTaskClickTarget.OnlinePlayer -> {
-                            Toast.makeText(context, "本地文件不可用，已切换在线播放", Toast.LENGTH_SHORT).show()
-                            onVideoClick(part.bvid)
-                        }
-                        null -> Unit
-                    }
-                },
+                onPartClick = ::openPart,
                 onPartOpenOriginalVideo = { part ->
                     if (part.bvid.isNotBlank()) onVideoClick(part.bvid)
                 },
                 onPartPauseResume = ::handlePauseResumeTask,
-                onPartPrioritize = { part ->
-                    actionScope.launch {
-                        if (DownloadManager.prioritizeTask(part.id)) {
-                            Toast.makeText(context, "已设为优先下载", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                },
+                onPartPrioritize = ::prioritizeDownloadTask,
                 onPartShowErrorDetail = { part -> inspectingFailureTask = part },
                 onPartShowTaskDetail = { part -> inspectingDetailTask = part },
                 onPartRefreshDanmaku = { part -> refreshDanmakuForTasks(listOf(part)) },

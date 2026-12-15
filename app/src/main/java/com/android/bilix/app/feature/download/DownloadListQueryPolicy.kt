@@ -219,11 +219,11 @@ internal fun buildDownloadListEntries(
             entries.add(DownloadListEntry.Single(task))
             return@forEachIndexed
         }
-        val bucket = groupedByBucket.remove(bucketKey) ?: return@forEachIndexed
-        if (bucket.size <= 1) {
+        val orderedParts = groupedByBucket.remove(bucketKey) ?: return@forEachIndexed
+        if (orderedParts.size <= 1) {
             entries.add(DownloadListEntry.Single(task))
         } else {
-            val orderedParts = bucket.sortedWith(
+            orderedParts.sortWith(
                 compareBy<DownloadTask>(
                     { resolveOfflineEpisodeSortIndex(it) },
                     { it.createdAt },
