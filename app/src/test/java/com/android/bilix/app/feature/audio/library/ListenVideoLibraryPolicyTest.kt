@@ -120,6 +120,87 @@ class ListenVideoLibraryPolicyTest {
     }
 
     @Test
+    fun `playback selection excludes blank bvid tracks`() {
+        val tracks = listOf(
+            track("", "Blank"),
+            track("   ", "Whitespace"),
+            track("BV1", "Valid")
+        )
+
+        val selection = resolveListenVideoPlaybackSelection(tracks, clickedBvid = "BV1")
+
+        assertEquals(listOf("BV1"), selection.items.map { it.bvid })
+        assertEquals(1, selection.items.size)
+        assertEquals(0, selection.startIndex)
+        assertEquals("Valid", selection.items.single().title)
+        assertEquals(70L, selection.items.single().cid)
+        assertEquals("cover-BV1", selection.items.single().cover)
+        assertEquals("Artist", selection.items.single().owner)
+        assertEquals("face", selection.items.single().ownerFace)
+        assertEquals(180L, selection.items.single().duration)
+    }
+
+    @Test
+    fun `playback selection keeps first track when duplicate bvid appears`() {
+        val first = track("BV1", "Song A")
+        val duplicate = track("BV1", "Duplicate").copy(
+            cid = 99L,
+            coverUrl = "cover-duplicate",
+            durationMs = 240_000L,
+            artistName = "Other",
+            artistAvatarUrl = "other-face"
+        )
+
+        val selection = resolveListenVideoPlaybackSelection(
+            listOf(first, duplicate),
+            clickedBvid = "BV1"
+        )
+
+        assertEquals(listOf("BV1"), selection.items.map { it.bvid })
+        assertEquals(1, selection.items.size)
+        assertEquals(0, selection.startIndex)
+        assertEquals(70L, selection.items.single().cid)
+        assertEquals("Song A", selection.items.single().title)
+        assertEquals("cover-BV1", selection.items.single().cover)
+        assertEquals("Artist", selection.items.single().owner)
+        assertEquals("face", selection.items.single().ownerFace)
+        assertEquals(180L, selection.items.single().duration)
+    }
+
+    @Test
+    fun `playback selection falls back to first item when clicked target is missing`() {
+        val tracks = listOf(
+            track("BV1", "Song A"),
+            track("BV2", "Song B")
+        )
+
+        val selection = resolveListenVideoPlaybackSelection(tracks, clickedBvid = "BV9")
+
+        assertEquals(listOf("BV1", "BV2"), selection.items.map { it.bvid })
+        assertEquals(0, selection.startIndex)
+        assertEquals(
+            0,
+            resolveListenVideoPlaybackSelection(tracks, clickedBvid = "").startIndex
+        )
+    }
+
+    @Test
+    fun `playback selection returns negative start when all tracks are invalid`() {
+        val tracks = listOf(
+            track("", "Blank"),
+            track("   ", "Whitespace")
+        )
+
+        val selection = resolveListenVideoPlaybackSelection(tracks, clickedBvid = "BV1")
+        val emptySelection = resolveListenVideoPlaybackSelection(emptyList(), clickedBvid = "BV1")
+
+        assertTrue(selection.items.isEmpty())
+        assertEquals(-1, selection.startIndex)
+        assertTrue(emptySelection.items.isEmpty())
+        assertEquals(-1, emptySelection.startIndex)
+    }
+
+    @Test
     fun `local keyword filters match playlists albums and artists case-insensitively`() {
         val playlists = listOf(
             ListenVideoPlaylist(1L, "Lo-Fi Study", "", 10, FavFolderSource.OWNED),

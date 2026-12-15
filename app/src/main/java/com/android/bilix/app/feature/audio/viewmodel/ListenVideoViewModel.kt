@@ -18,7 +18,7 @@ import com.android.bilix.app.feature.audio.library.listenVideoIndexKey
 import com.android.bilix.app.feature.audio.library.mapListenVideoAlbums
 import com.android.bilix.app.feature.audio.library.mapListenVideoArtists
 import com.android.bilix.app.feature.audio.library.mapListenVideoPlaylists
-import com.android.bilix.app.feature.audio.library.toListenVideoTrackOrNull
+import com.android.bilix.app.feature.audio.library.mapListenVideoTracks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -414,9 +414,7 @@ internal class ListenVideoViewModel(
             val resources = result.getOrNull().orEmpty()
             val detailSnapshot = withContext(ListenVideoComputeDispatcher.dispatcher) {
                 val mergedResources = (indexedResources + resources).distinctBy(FavoriteData::listenVideoIndexKey)
-                val tracks = resources
-                    .mapNotNull(FavoriteData::toListenVideoTrackOrNull)
-                    .distinctBy(ListenVideoTrack::bvid)
+                val tracks = mapListenVideoTracks(resources)
                 Triple(
                     mergedResources,
                     tracks,

@@ -6,8 +6,8 @@ import com.android.bilix.app.feature.audio.library.BilibiliListenVideoLibraryDat
 import com.android.bilix.app.feature.audio.library.ListenVideoLibraryDataSource
 import com.android.bilix.app.feature.audio.library.ListenVideoLibraryLoader
 import com.android.bilix.app.feature.audio.library.ListenVideoTrack
+import com.android.bilix.app.feature.audio.library.mapListenVideoTracks
 import com.android.bilix.app.feature.audio.library.resolveListenVideoPlaybackSelection
-import com.android.bilix.app.feature.audio.library.toListenVideoTrackOrNull
 import com.android.bilix.app.feature.video.player.ExternalPlaylistSource
 import com.android.bilix.app.feature.video.player.PlaylistManager
 import com.android.bilix.app.feature.video.player.PlaylistSession
@@ -59,7 +59,7 @@ internal class ListenVideoCollectionViewModel(
             try {
                 val publish: suspend (List<com.android.bilix.app.data.model.response.FavoriteData>) -> Unit = { resources ->
                     val tracks = withContext(Dispatchers.Default) {
-                        resources.mapNotNull { it.toListenVideoTrackOrNull() }.distinctBy { it.bvid }
+                        mapListenVideoTracks(resources)
                     }
                     if (tracks.isNotEmpty()) {
                         val selection = withContext(Dispatchers.Default) {

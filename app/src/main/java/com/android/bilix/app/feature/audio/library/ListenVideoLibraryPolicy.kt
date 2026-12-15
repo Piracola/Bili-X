@@ -78,9 +78,7 @@ internal fun FavoriteData.toListenVideoTrackOrNull(): ListenVideoTrack? {
 }
 
 internal fun mapListenVideoArtists(resources: List<FavoriteData>): List<ListenVideoArtist> {
-    return resources
-        .mapNotNull(FavoriteData::toListenVideoTrackOrNull)
-        .distinctBy(ListenVideoTrack::bvid)
+    return mapListenVideoTracks(resources)
         .groupBy(ListenVideoTrack::artistId)
         .map { (mid, tracks) ->
             val first = tracks.first()
@@ -94,30 +92,48 @@ internal fun mapListenVideoArtists(resources: List<FavoriteData>): List<ListenVi
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 }
 
+internal fun mapListenVideoTracks(resources: List<FavoriteData>): List<ListenVideoTrack> {
+    return buildList {
+        val seenBvids = HashSet<String>()
+        for (resource in resources) {
+            val track = resource.toListenVideoTrackOrNull() ?: continue
+            if (seenBvids.add(track.bvid)) {
+                add(track)
+            }
+        }
+    }
+}
+
 internal fun resolveListenVideoPlaybackSelection(
     tracks: List<ListenVideoTrack>,
     clickedBvid: String
 ): ListenVideoPlaybackSelection {
-    val playableTracks = tracks
-        .filter { it.bvid.isNotBlank() }
-        .distinctBy(ListenVideoTrack::bvid)
-    val items = playableTracks.map { track ->
-        PlaylistItem(
-            bvid = track.bvid,
-            cid = track.cid,
-            title = track.title,
-            cover = track.coverUrl,
-            owner = track.artistName,
-            ownerFace = track.artistAvatarUrl,
-            duration = track.durationMs / 1_000L
-        )
+    var clickedIndex = -1
+    val items = buildList {
+        val seenBvids = HashSet<String>()
+        for (track in tracks) {
+            if (track.bvid.isBlank() || !seenBvids.add(track.bvid)) continue
+            if (clickedIndex < 0 && track.bvid == clickedBvid) {
+                clickedIndex = size
+            }
+            add(
+                PlaylistItem(
+                    bvid = track.bvid,
+                    cid = track.cid,
+                    title = track.title,
+                    cover = track.coverUrl,
+                    owner = track.artistName,
+                    ownerFace = track.artistAvatarUrl,
+                    duration = track.durationMs / 1_000L
+                )
+            )
+        }
     }
-    val clickedIndex = playableTracks.indexOfFirst { it.bvid == clickedBvid }
     return ListenVideoPlaybackSelection(
         items = items,
         startIndex = when {
-            items.isEmpty() -> -1
             clickedIndex >= 0 -> clickedIndex
+            items.isEmpty() -> -1
             else -> 0
         }
     )
