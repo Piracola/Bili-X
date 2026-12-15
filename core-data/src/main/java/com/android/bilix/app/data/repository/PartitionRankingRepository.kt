@@ -6,9 +6,6 @@ import com.android.bilix.app.core.network.WbiUtils
 import com.android.bilix.app.data.model.response.Owner
 import com.android.bilix.app.data.model.response.Stat
 import com.android.bilix.app.data.model.response.VideoItem
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -16,23 +13,17 @@ import kotlinx.serialization.json.contentOrNull
 
 /** 分区剧集榜单使用独立接口；只返回完整榜单，不伪造分页。 */
 object PartitionRankingRepository {
-    suspend fun getSeasonRanking(seasonType: Int): Result<List<VideoItem>> = withContext(Dispatchers.IO) {
-        try {
-            com.android.bilix.app.core.network.BuvidManager.ensureBuvid3()
-            val keys = WbiKeyManager.getWbiKeys().getOrElse { throw it }
-            val params = WbiUtils.sign(
-                params = mapOf("day" to "3", "season_type" to seasonType.toString()),
-                imgKey = keys.first,
-                subKey = keys.second,
-            )
-            val response = if (seasonType == 1) NetworkModule.api.getPgcRanking(params)
-                else NetworkModule.api.getPgcSeasonRanking(params)
-            Result.success(decodePartitionSeasonRanking(response))
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Result.failure(error)
-        }
+    suspend fun getSeasonRanking(seasonType: Int): Result<List<VideoItem>> = dataRequest {
+        com.android.bilix.app.core.network.BuvidManager.ensureBuvid3()
+        val keys = WbiKeyManager.getWbiKeys().getOrElse { throw it }
+        val params = WbiUtils.sign(
+            params = mapOf("day" to "3", "season_type" to seasonType.toString()),
+            imgKey = keys.first,
+            subKey = keys.second,
+        )
+        val response = if (seasonType == 1) NetworkModule.api.getPgcRanking(params)
+            else NetworkModule.api.getPgcSeasonRanking(params)
+        decodePartitionSeasonRanking(response)
     }
 }
 
