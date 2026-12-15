@@ -119,42 +119,15 @@ fun HomeBangumiTabPage(
             // 顶部避让放进列表，让内容滚动到首页顶栏下方参与渐进模糊与纯色模糊采样。
             Box(Modifier.fillMaxSize().clipToBounds()) {
                 BangumiHubContent(
+                    viewModel = viewModel,
                     state = state,
                     channelPagerState = channelPager,
-                    onPrepareChannel = viewModel::prepareHomeChannel,
                     onBangumiClick = onBangumiClick,
                     onEpisodeClick = onBangumiEpisodeClick,
-                    onRefreshHome = { viewModel.refreshHome() },
-                    onRefreshHomeFollows = viewModel::refreshHomeFollows,
-                    onLoadMoreHomeRecommendations = viewModel::loadMoreHomeRecommendations,
-                    onLoadMoreHomeFollows = viewModel::loadMoreHomeFollows,
-                    onRetryTimeline = viewModel::retryTimeline,
-                    onOpenIndex = viewModel::openIndex,
-                    onOpenFollow = {
-                        if (onOpenFavoritePgc != null) onOpenFavoritePgc(state.channel)
-                        else viewModel.openFollowManager()
-                    },
-                    onIndexCategorySelected = viewModel::selectIndexCategory,
-                    onIndexFilterSelected = viewModel::selectIndexFilter,
-                    onToggleFiltersExpanded = viewModel::toggleIndexFiltersExpanded,
-                    onRetryIndexConditions = viewModel::retryIndexConditions,
-                    onRetryIndexResults = viewModel::retryIndexResults,
-                    onLoadMoreIndexResults = viewModel::loadMoreIndexResults,
-                    onFollowStatusSelected = viewModel::selectFollowStatus,
-                    onRefreshFollow = viewModel::refreshFollowManager,
-                    onLoadMoreFollow = viewModel::loadMoreFollowManager,
-                    onToggleFollowSelection = viewModel::toggleFollowSelection,
-                    onSelectAllFollow = viewModel::selectAllFollowItems,
-                    onClearFollowSelection = viewModel::clearFollowSelection,
-                    onMoveSelectedFollow = viewModel::moveSelectedFollowItems,
-                    onMoveSingleFollow = viewModel::updateSingleFollowItem,
-                    onUnfollowSingle = viewModel::unfollowSingleItem,
-                    onSearchCategorySelected = viewModel::selectSearchCategory,
-                    onLoadMoreSearch = viewModel::loadMoreSearch,
+                    onOpenFavoritePgc = onOpenFavoritePgc,
                     scrollToTopRequestId = scrollToTopRequestId,
                     listBottomPadding = contentPadding.calculateBottomPadding(),
                     listTopPadding = homeTopPadding + channelHeight,
-                    tabBackdrop = null,
                 )
             }
         }

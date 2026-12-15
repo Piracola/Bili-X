@@ -335,38 +335,12 @@ private fun BangumiHubScreen(
                         .padding(top = if (chromeActive) 0.dp else listTopPadding).clipToBounds(),
                 ) {
                     BangumiHubContent(
+                        viewModel = viewModel,
                         state = state,
                         channelPagerState = channelPager,
-                        onPrepareChannel = viewModel::prepareHomeChannel,
                         onBangumiClick = onBangumiClick,
                         onEpisodeClick = onBangumiEpisodeClick,
-                        onRefreshHome = { viewModel.refreshHome() },
-                        onRefreshHomeFollows = viewModel::refreshHomeFollows,
-                        onLoadMoreHomeRecommendations = viewModel::loadMoreHomeRecommendations,
-                        onLoadMoreHomeFollows = viewModel::loadMoreHomeFollows,
-                        onRetryTimeline = viewModel::retryTimeline,
-                        onOpenIndex = viewModel::openIndex,
-                        onOpenFollow = {
-                            if (onOpenFavoritePgc != null) onOpenFavoritePgc(state.channel)
-                            else viewModel.openFollowManager()
-                        },
-                        onIndexCategorySelected = viewModel::selectIndexCategory,
-                        onIndexFilterSelected = viewModel::selectIndexFilter,
-                        onToggleFiltersExpanded = viewModel::toggleIndexFiltersExpanded,
-                        onRetryIndexConditions = viewModel::retryIndexConditions,
-                        onRetryIndexResults = viewModel::retryIndexResults,
-                        onLoadMoreIndexResults = viewModel::loadMoreIndexResults,
-                        onFollowStatusSelected = viewModel::selectFollowStatus,
-                        onRefreshFollow = viewModel::refreshFollowManager,
-                        onLoadMoreFollow = viewModel::loadMoreFollowManager,
-                        onToggleFollowSelection = viewModel::toggleFollowSelection,
-                        onSelectAllFollow = viewModel::selectAllFollowItems,
-                        onClearFollowSelection = viewModel::clearFollowSelection,
-                        onMoveSelectedFollow = viewModel::moveSelectedFollowItems,
-                        onMoveSingleFollow = viewModel::updateSingleFollowItem,
-                        onUnfollowSingle = viewModel::unfollowSingleItem,
-                        onSearchCategorySelected = viewModel::selectSearchCategory,
-                        onLoadMoreSearch = viewModel::loadMoreSearch,
+                        onOpenFavoritePgc = onOpenFavoritePgc,
                         onHomeScrollChanged = { index, offset ->
                             homeScrollIndex = index
                             homeScrollOffset = offset
@@ -374,7 +348,6 @@ private fun BangumiHubScreen(
                         scrollToTopRequestId = scrollToTopRequestId,
                         listBottomPadding = bangumiListBottomPadding,
                         listTopPadding = if (chromeActive) listTopPadding else 0.dp,
-                        tabBackdrop = null,
                         showFollowStatusTabs = false,
                     )
                 }

@@ -162,35 +162,12 @@ internal fun rememberBangumiChannelPagerState(
 
 @Composable
 internal fun BangumiHubContent(
+    viewModel: BangumiHubViewModel,
     state: BangumiHubUiState,
     onBangumiClick: (Long) -> Unit,
     onEpisodeClick: (Long, Long) -> Unit,
     channelPagerState: PagerState,
-    onPrepareChannel: (BangumiChannel) -> Unit,
-    onRefreshHome: () -> Unit,
-    onRefreshHomeFollows: () -> Unit,
-    onLoadMoreHomeRecommendations: () -> Unit,
-    onLoadMoreHomeFollows: () -> Unit,
-    onRetryTimeline: () -> Unit,
-    onOpenIndex: () -> Unit,
-    onOpenFollow: () -> Unit,
-    onIndexCategorySelected: (BangumiIndexCategory) -> Unit,
-    onIndexFilterSelected: (BangumiIndexFilterGroupUi, BangumiIndexChoice) -> Unit,
-    onToggleFiltersExpanded: () -> Unit,
-    onRetryIndexConditions: () -> Unit,
-    onRetryIndexResults: () -> Unit,
-    onLoadMoreIndexResults: () -> Unit,
-    onFollowStatusSelected: (BangumiFollowStatus) -> Unit,
-    onRefreshFollow: () -> Unit,
-    onLoadMoreFollow: () -> Unit,
-    onToggleFollowSelection: (Long) -> Unit,
-    onSelectAllFollow: () -> Unit,
-    onClearFollowSelection: () -> Unit,
-    onMoveSelectedFollow: (BangumiFollowStatus) -> Unit,
-    onMoveSingleFollow: (Long, BangumiFollowStatus) -> Unit,
-    onUnfollowSingle: (Long) -> Unit,
-    onSearchCategorySelected: (BangumiIndexCategory) -> Unit,
-    onLoadMoreSearch: () -> Unit,
+    onOpenFavoritePgc: ((BangumiChannel) -> Unit)?,
     onHomeScrollChanged: ((firstVisibleIndex: Int, scrollOffset: Int) -> Unit)? = null,
     scrollToTopRequestId: Int = 0,
     listBottomPadding: Dp = 24.dp,
@@ -259,7 +236,7 @@ internal fun BangumiHubContent(
             ) { page ->
                 val channel = channels[page]
                 LaunchedEffect(channel, state.accountGeneration, state.channel, pageWorkActive) {
-                    if (pageWorkActive && channel == state.channel) onPrepareChannel(channel)
+                    if (pageWorkActive && channel == state.channel) viewModel.prepareHomeChannel(channel)
                 }
                 homePageState.SaveableStateProvider(channel.name) {
                     BangumiHomeContent(
@@ -270,13 +247,18 @@ internal fun BangumiHubContent(
                         showPgcTimeline = state.showPgcTimeline && channel == BangumiChannel.BANGUMI,
                         onBangumiClick = onBangumiClick,
                         onEpisodeClick = onEpisodeClick,
-                        onRefreshFollows = { if (channel == state.channel) onRefreshHomeFollows() },
-                        onRefresh = { if (channel == state.channel) onRefreshHome() },
-                        onLoadMoreRecommendations = { if (channel == state.channel) onLoadMoreHomeRecommendations() },
-                        onLoadMoreFollows = { if (channel == state.channel) onLoadMoreHomeFollows() },
-                        onRetryTimeline = { if (channel == state.channel) onRetryTimeline() },
-                        onOpenIndex = { if (channel == state.channel) onOpenIndex() },
-                        onOpenFollow = { if (channel == state.channel) onOpenFollow() },
+                        onRefreshFollows = { if (channel == state.channel) viewModel.refreshHomeFollows() },
+                        onRefresh = { if (channel == state.channel) viewModel.refreshHome() },
+                        onLoadMoreRecommendations = { if (channel == state.channel) viewModel.loadMoreHomeRecommendations() },
+                        onLoadMoreFollows = { if (channel == state.channel) viewModel.loadMoreHomeFollows() },
+                        onRetryTimeline = { if (channel == state.channel) viewModel.retryTimeline() },
+                        onOpenIndex = { if (channel == state.channel) viewModel.openIndex() },
+                        onOpenFollow = {
+                            if (channel == state.channel) {
+                                if (onOpenFavoritePgc != null) onOpenFavoritePgc(state.channel)
+                                else viewModel.openFollowManager()
+                            }
+                        },
                         onPreviewCover = onPreviewCover,
                         listBottomPadding = listBottomPadding,
                         listTopPadding = listTopPadding,
@@ -295,11 +277,11 @@ internal fun BangumiHubContent(
                     state = state.indexStates[category] ?: BangumiIndexState(),
                     gridState = indexGridStates.getOrPut(category.name) { LazyGridState() },
                     pageActive = pageWorkActive && active,
-                    onFilterSelected = { group, choice -> if (active) onIndexFilterSelected(group, choice) },
-                    onToggleExpanded = { if (active) onToggleFiltersExpanded() },
-                    onRetryConditions = { if (active) onRetryIndexConditions() },
-                    onRetryResults = { if (active) onRetryIndexResults() },
-                    onLoadMore = { if (active) onLoadMoreIndexResults() },
+                    onFilterSelected = { group, choice -> if (active) viewModel.selectIndexFilter(group, choice) },
+                    onToggleExpanded = { if (active) viewModel.toggleIndexFiltersExpanded() },
+                    onRetryConditions = { if (active) viewModel.retryIndexConditions() },
+                    onRetryResults = { if (active) viewModel.retryIndexResults() },
+                    onLoadMore = { if (active) viewModel.loadMoreIndexResults() },
                     onBangumiClick = onBangumiClick,
                     onPreviewCover = onPreviewCover,
                     listBottomPadding = listBottomPadding,
@@ -310,7 +292,7 @@ internal fun BangumiHubContent(
                 indexPage(categories.single(), listTopPadding)
             } else {
                 val pager = rememberPagerState(initialPage = categories.indexOf(activeCategory)) { categories.size }
-                val latestCategorySelected by rememberUpdatedState(onIndexCategorySelected)
+                val latestCategorySelected by rememberUpdatedState(viewModel::selectIndexCategory)
                 val scope = rememberCoroutineScope()
                 LaunchedEffect(pager, pageWorkActive) {
                     if (!pageWorkActive) return@LaunchedEffect
@@ -359,16 +341,16 @@ internal fun BangumiHubContent(
             status = state.followStatus,
             state = state.followStates[state.channel to state.followStatus] ?: BangumiFollowManagerState(),
             gridState = followGridStates.getOrPut("${state.channel.name}:${state.followStatus.name}") { LazyGridState() },
-            onStatusSelected = onFollowStatusSelected,
-            onRefresh = onRefreshFollow,
-            onLoadMore = onLoadMoreFollow,
+            onStatusSelected = viewModel::selectFollowStatus,
+            onRefresh = viewModel::refreshFollowManager,
+            onLoadMore = viewModel::loadMoreFollowManager,
             onBangumiClick = onBangumiClick,
-            onToggleSelection = onToggleFollowSelection,
-            onSelectAll = onSelectAllFollow,
-            onClearSelection = onClearFollowSelection,
-            onMoveSelected = onMoveSelectedFollow,
-            onMoveSingle = onMoveSingleFollow,
-            onUnfollowSingle = onUnfollowSingle,
+            onToggleSelection = viewModel::toggleFollowSelection,
+            onSelectAll = viewModel::selectAllFollowItems,
+            onClearSelection = viewModel::clearFollowSelection,
+            onMoveSelected = viewModel::moveSelectedFollowItems,
+            onMoveSingle = viewModel::updateSingleFollowItem,
+            onUnfollowSingle = viewModel::unfollowSingleItem,
             listBottomPadding = listBottomPadding,
             listTopPadding = listTopPadding,
             tabBackdrop = tabBackdrop,
@@ -379,9 +361,9 @@ internal fun BangumiHubContent(
             channel = state.channel,
             state = state.search,
             gridState = searchGridState,
-            onCategorySelected = onSearchCategorySelected,
+            onCategorySelected = viewModel::selectSearchCategory,
             onBangumiClick = onBangumiClick,
-            onLoadMore = onLoadMoreSearch,
+            onLoadMore = viewModel::loadMoreSearch,
             onPreviewCover = onPreviewCover,
             listBottomPadding = listBottomPadding,
             listTopPadding = listTopPadding,
