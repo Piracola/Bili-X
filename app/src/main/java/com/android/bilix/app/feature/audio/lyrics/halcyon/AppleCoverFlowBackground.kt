@@ -5,6 +5,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.PorterDuff
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -51,24 +52,15 @@ import kotlin.math.roundToInt
  */
 private const val FRAME_INTERVAL_MS = 32L
 
-/** Reuse the pixel buffers and transform matrix between renders on the same worker. */
-private class AppleFlowBlurScratch {
-    var pixels = IntArray(0)
-    var temp = IntArray(0)
+private class AppleFlowRenderWorkspace(viewportW: Int, viewportH: Int, densityDpi: Int) {
+    private val downsample = appleFlowDownsampleFactor(densityDpi)
+    private fun frameSize(px: Int) = ((px * 1.3f) / downsample).roundToInt().coerceAtLeast(1)
+    val frame = Bitmap.createBitmap(frameSize(viewportW), frameSize(viewportH), Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(frame)
+    val pixels = IntArray(frame.width * frame.height)
+    val temp = IntArray(pixels.size)
     val matrix = Matrix()
-
-    fun ensure(size: Int) {
-        if (pixels.size < size) pixels = IntArray(size)
-        if (temp.size < size) temp = IntArray(size)
-    }
-}
-
-private val appleFlowBlurScratch = object : ThreadLocal<AppleFlowBlurScratch>() {
-    override fun initialValue(): AppleFlowBlurScratch = AppleFlowBlurScratch()
-}
-
-private val appleFlowPaint = object : ThreadLocal<Paint>() {
-    override fun initialValue(): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         isFilterBitmap = true
         colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(2.5f) })
     }
@@ -151,13 +143,14 @@ internal fun AppleCoverFlowBackground(
         if (cover == null || w <= 0 || h <= 0) {
             return@LaunchedEffect
         }
+        val workspace = withContext(Dispatchers.Default) { AppleFlowRenderWorkspace(w, h, densityDpi) }
         var lastFrameTimeMs: Long? = null
         suspend fun renderCurrentPhaseFrame() {
             val frameTimeMs = (scaledAppleFlowTimeMs(phaseClock[0], speed) / FRAME_INTERVAL_MS) * FRAME_INTERVAL_MS
             if (frameTimeMs == lastFrameTimeMs) return
             val next = withContext(Dispatchers.Default) {
-                createAppleFlowFrameBitmap(
-                    cover, w, h, frameTimeMs, densityDpi, normalizedBlur, washPrimary, washSecondary
+                workspace.createAppleFlowFrameBitmap(
+                    cover, frameTimeMs, normalizedBlur, washPrimary, washSecondary
                 ).asImageBitmap()
             }
             if (renderedSource !== cover) {
@@ -245,21 +238,16 @@ private fun appleFlowDownsampleFactor(densityDpi: Int): Float = if (densityDpi >
 /**
  * Renders one flow frame into a tiny bitmap. All heavy work is confined to this ~1/16-scale canvas.
  */
-internal fun createAppleFlowFrameBitmap(
+private fun AppleFlowRenderWorkspace.createAppleFlowFrameBitmap(
     cover: Bitmap,
-    viewportW: Int,
-    viewportH: Int,
     timeMs: Long,
-    densityDpi: Int,
     blur: Float,
     washPrimaryArgb: Int,
-    washSecondaryArgb: Int
+    washSecondaryArgb: Int,
 ): Bitmap {
-    val downsample = appleFlowDownsampleFactor(densityDpi)
-    val w = ((viewportW * 1.3f) / downsample).roundToInt().coerceAtLeast(1)
-    val h = ((viewportH * 1.3f) / downsample).roundToInt().coerceAtLeast(1)
-    val frame = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(frame)
+    val w = frame.width
+    val h = frame.height
+    canvas.drawColor(0, PorterDuff.Mode.CLEAR)
 
     // Oversize the drawn cover so rotation never exposes canvas edges; the excess is cropped later.
     val diagonal = (max(w, h) * 1.3f).roundToInt().coerceAtLeast(1).toFloat()
@@ -269,10 +257,6 @@ internal fun createAppleFlowFrameBitmap(
     val rotatePivot = diagonal / 2f
     val centerX = w / 2f
     val centerY = h / 2f
-
-    val paint = appleFlowPaint.get()!!
-    val scratch = appleFlowBlurScratch.get()!!
-    val matrix = scratch.matrix
 
     val rot = (timeMs % 70_000L) / 70_000f * 360f
     drawFlowLayer(
@@ -295,20 +279,20 @@ internal fun createAppleFlowFrameBitmap(
     canvas.drawColor(washSecondaryArgb)
 
     val blurRadius = (((blur.coerceIn(30f, 100f) - 30f) / 70f) * 17f + 8f).roundToInt().coerceIn(8, 25)
-    blurBitmapInPlace(frame, blurRadius, scratch)
+    blurBitmapInPlace(frame, blurRadius, this)
 
     // Center-crop the 1.3x overscan.
     val cropW = (w / 1.3f).roundToInt().coerceIn(1, w)
     val cropH = (h / 1.3f).roundToInt().coerceIn(1, h)
-    val result = Bitmap.createBitmap(
+    val cropped = Bitmap.createBitmap(
         frame,
         (w - cropW) / 2,
         (h - cropH) / 2,
         cropW,
         cropH
     )
-    if (result !== frame) frame.recycle()
-    return result
+    if (cropped !== frame) return cropped
+    return checkNotNull(frame.copy(Bitmap.Config.ARGB_8888, frame.isMutable))
 }
 
 private fun drawFlowLayer(
@@ -343,14 +327,12 @@ private fun drawFlowLayer(
 }
 
 /** Pure-CPU two-pass box blur over a small pixel array; cheap because the input frame is tiny. */
-private fun blurBitmapInPlace(bitmap: Bitmap, radius: Int, scratch: AppleFlowBlurScratch) {
+private fun blurBitmapInPlace(bitmap: Bitmap, radius: Int, scratch: AppleFlowRenderWorkspace) {
     val r = radius
     val width = bitmap.width
     val height = bitmap.height
     if (width <= 1 || height <= 1) return
 
-    val pixelCount = width * height
-    scratch.ensure(pixelCount)
     val pixels = scratch.pixels
     bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
     val window = r * 2 + 1
