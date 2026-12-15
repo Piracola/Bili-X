@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.settingsDataStore
 import com.android.bilix.app.core.util.Logger
+import com.android.bilix.app.data.model.response.VideoItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
@@ -58,6 +59,15 @@ object ExternalPlaylistRepository {
         val durationSec: Long = 0L,
         /** 搜索结果中的 aid，收藏到 B 站收藏夹时使用；旧断点可能为 0。 */
         val aid: Long = 0L,
+    )
+
+    fun toMatchedVideo(video: VideoItem): MatchedVideo = MatchedVideo(
+        bvid = video.bvid,
+        title = video.title,
+        cover = video.pic,
+        author = video.owner.name,
+        durationSec = video.duration.toLong(),
+        aid = video.id,
     )
 
     data class MatchOutcome(
@@ -447,14 +457,7 @@ object ExternalPlaylistRepository {
                     track.durationMs > 0L &&
                     kotlin.math.abs(candidate.duration.toLong() - track.durationMs / 1000L) <= DURATION_TOLERANCE_SEC
             }?.let {
-                MatchedVideo(
-                    bvid = it.bvid,
-                    title = it.title,
-                    cover = it.pic,
-                    author = it.owner.name,
-                    durationSec = it.duration.toLong(),
-                    aid = it.id,
-                )
+                toMatchedVideo(it)
             }
         }.getOrNull()
         MatchOutcome(track, video)

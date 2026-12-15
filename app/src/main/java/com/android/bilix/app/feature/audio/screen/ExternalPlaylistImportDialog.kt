@@ -698,14 +698,7 @@ fun ExternalPlaylistImportDialog(
                                                 SearchRepository.search(keyword = manualKeyword)
                                                     .onSuccess { (items, _) ->
                                                         manualResults = items.take(8).map {
-                                                            ExternalPlaylistRepository.MatchedVideo(
-                                                                bvid = it.bvid,
-                                                                title = it.title,
-                                                                cover = it.pic,
-                                                                author = it.owner.name,
-                                                                durationSec = it.duration.toLong(),
-                                                                aid = it.id,
-                                                            )
+                                                            ExternalPlaylistRepository.toMatchedVideo(it)
                                                         }
                                                     }
                                                 manualSearching = false
