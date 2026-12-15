@@ -66,8 +66,9 @@ internal suspend fun renderShareImages(context: Context, document: ShareImageDoc
         val text = SpannableString(block.text)
         block.emotes.forEach { (key, url) ->
             if (key.isEmpty()) return@forEach
-            val emote = image(url) ?: return@forEach
             var start = block.text.indexOf(key)
+            if (start < 0) return@forEach
+            val emote = image(url) ?: return@forEach
             while (start >= 0) {
                 val drawable = BitmapDrawable(context.resources, emote).apply { setBounds(0, 0, 52, 52) }
                 text.setSpan(ImageSpan(drawable, ImageSpan.ALIGN_BASELINE), start, start + key.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
