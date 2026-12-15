@@ -123,4 +123,120 @@ class CollectionDetailPagingSourceTest {
         assertEquals((1L..7L).toSet(), allIds.toSet())
         assertEquals(7, allIds.size)
     }
+
+    @Test fun randomBrowseFailedBatchRetryKeepsSeenCleanAndMetadata() = runTest {
+        var pageLoads = 0
+        var failOnce = true
+        val source = collectionDetailPagingSource(
+            ordinaryFavorite = true,
+            oldestFirst = false,
+            randomBrowse = true,
+            randomBatchPageCount = 3,
+            random = Random(5),
+        ) { number ->
+            pageLoads += 1
+            if (failOnce && pageLoads == 3) {
+                failOnce = false
+                error("随机批次中途失败")
+            }
+            CollectionDetailServerPage(
+                items = listOf(video(number)),
+                hasMore = true,
+                info = FavoriteInfo(media_count = 60),
+                invalidCount = number,
+            )
+        }
+        assertTrue(source.load(params()) is PagingSource.LoadResult.Error)
+        val retried = source.load(params()) as PagingSource.LoadResult.Page<CollectionDetailPageKey, CollectionDetailPageChunk>
+        val page = retried.data.single().page
+        assertEquals((1L..3L).toSet(), page.items.map { it.id }.toSet())
+        assertEquals(3, page.items.size)
+        assertEquals(60, page.info?.media_count)
+        assertEquals(6, page.invalidCount)
+        assertNull(retried.nextKey)
+    }
+
+    @Test fun favoriteRandomAllFailedBatchRetryKeepsSeenCleanAndMetadata() = runTest {
+        var slotLoads = 0
+        var failOnce = true
+        val source = favoriteRandomAllPagingSource(
+            randomBatchPageCount = 3,
+            random = Random(8),
+            loadFolders = { listOf(10L to 3, 20L to 4, 30L to 5) },
+            loadSlot = { slot ->
+                slotLoads += 1
+                if (failOnce && slotLoads == 3) {
+                    failOnce = false
+                    error("跨夹批次中途失败")
+                }
+                val id = slot.mediaId.toInt() * 10 + slot.pageNumber
+                CollectionDetailServerPage(
+                    items = listOf(video(id)),
+                    hasMore = false,
+                    invalidCount = 1,
+                )
+            },
+        )
+        assertTrue(source.load(params()) is PagingSource.LoadResult.Error)
+        val retried = source.load(params()) as PagingSource.LoadResult.Page<CollectionDetailPageKey, CollectionDetailPageChunk>
+        val page = retried.data.single().page
+        assertEquals(setOf(101L, 201L, 301L), page.items.map { it.id }.toSet())
+        assertEquals(3, page.items.size)
+        assertEquals(12, page.info?.media_count)
+        assertEquals(3, page.invalidCount)
+        assertNull(retried.nextKey)
+    }
+
+    @Test fun randomBrowseEmptyPagesDoNotUseBatchQuotaAndAggregateInvalidCount() = runTest {
+        val source = collectionDetailPagingSource(
+            ordinaryFavorite = true,
+            oldestFirst = false,
+            randomBrowse = true,
+            randomBatchPageCount = 2,
+            random = Random(9),
+        ) { number ->
+            if (number == 1) {
+                CollectionDetailServerPage(
+                    items = listOf(video(1)),
+                    hasMore = true,
+                    info = FavoriteInfo(media_count = 80),
+                    invalidCount = 2,
+                )
+            } else {
+                CollectionDetailServerPage(
+                    items = emptyList(),
+                    hasMore = true,
+                    invalidCount = 1,
+                )
+            }
+        }
+        val first = source.load(params()) as PagingSource.LoadResult.Page<CollectionDetailPageKey, CollectionDetailPageChunk>
+        val page = first.data.single().page
+        assertEquals(listOf(1L), page.items.map { it.id })
+        assertEquals(80, page.info?.media_count)
+        assertEquals(5, page.invalidCount)
+        assertNull(first.nextKey)
+    }
+
+    @Test fun randomBrowseDuplicateOnlyPagesDoNotUseBatchQuota() = runTest {
+        var pageLoads = 0
+        val source = collectionDetailPagingSource(
+            ordinaryFavorite = true,
+            oldestFirst = false,
+            randomBrowse = true,
+            randomBatchPageCount = 2,
+            random = Random(11),
+        ) { number ->
+            pageLoads += 1
+            CollectionDetailServerPage(
+                items = listOf(video(if (pageLoads <= 3) 1 else 2)),
+                hasMore = true,
+                info = if (number == 1) FavoriteInfo(media_count = 80) else null,
+            )
+        }
+        val first = source.load(params()) as PagingSource.LoadResult.Page<CollectionDetailPageKey, CollectionDetailPageChunk>
+        val page = first.data.single().page
+        assertEquals(setOf(1L, 2L), page.items.map { it.id }.toSet())
+        assertEquals(2, page.items.size)
+    }
 }
