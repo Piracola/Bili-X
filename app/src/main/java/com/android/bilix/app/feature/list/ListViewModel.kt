@@ -297,6 +297,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
         historyEdits.clear()
         historyCleared = false
         historyClearInProgress = false
+        _historyEditRevision.value++
         _isLoadingMoreState.value = false
         _hasMoreState.value = true
         _historyItemsMap.clear()
@@ -327,6 +328,9 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
     private var historyCleared = false
     private var historyClearInProgress = false
     private var historyClearRevision = 0L
+
+    private val _historyEditRevision = MutableStateFlow(0L)
+    val historyEditRevision = _historyEditRevision.asStateFlow()
 
     //  暴露加载更多状态
     private val _isLoadingMoreState = MutableStateFlow(false)
@@ -553,6 +557,15 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
 
     override suspend fun fetchItems(): List<VideoItem> = _uiState.value.items
 
+    internal fun pickVisibleMemory(candidates: List<com.android.bilix.app.data.model.response.HistoryData>): HistoryMemoryPick? {
+        if (historyCleared || !accountRequests.isCurrent()) return null
+        val original = pickHistoryMemoryFromData(candidates) ?: return null
+        if (!historyEdits.hides(original.bvid, original.viewAtSec)) return original
+        return pickHistoryMemoryFromData(
+            candidates.filterNot { historyEdits.hides(it.history?.bvid.orEmpty(), it.view_at) }
+        )
+    }
+
     fun loadMore(retry: Boolean = false) {
         if (historyCleared || historyClearInProgress || !accountRequests.isCurrent()) return
         if (retry) historyPagingSession?.retry() else historyPagingSession?.append()
@@ -574,6 +587,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
         val targets = renderKeys.mapNotNull { _historyItemsByRenderKey[it] }
         if (targets.isEmpty()) return
         val batch = historyEdits.hide(targets)
+        _historyEditRevision.value++
         publishHistoryItems()
         AppScope.ioScope.launch {
             try {
@@ -583,6 +597,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
                 withContext(Dispatchers.Main.immediate) {
                     if (!isSessionCurrent()) return@withContext
                     historyEdits.restore(batch, succeeded)
+                    _historyEditRevision.value++
                     publishHistoryItems()
                     val message = if (succeeded.size == batch.size) {
                         if (succeeded.size == 1) "已删除历史记录" else "已删除 ${succeeded.size} 条历史记录"
@@ -595,6 +610,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
                 withContext(Dispatchers.Main.immediate) {
                     if (!isSessionCurrent()) return@withContext
                     historyEdits.restore(batch)
+                    _historyEditRevision.value++
                     publishHistoryItems()
                     android.widget.Toast.makeText(getApplication(), "删除历史失败: ${error.message ?: "请稍后重试"}", android.widget.Toast.LENGTH_SHORT).show()
                 }
@@ -682,6 +698,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
         _isHistoryManagementBusyState.value = true
         _deleteSession.value = null
         historyCleared = true
+        _historyEditRevision.value++
         _uiState.update { it.copy(isLoading = false, error = null, loadMoreError = null) }
         publishHistoryItems()
         _hasMoreState.value = false
@@ -690,6 +707,7 @@ class HistoryViewModel(application: Application) : BaseListViewModel(application
 
     private fun restoreHistoryClearSnapshot(snapshot: HistoryClearSnapshot) {
         historyCleared = snapshot.cleared
+        _historyEditRevision.value++
         publishHistoryItems()
         _hasMoreState.value = snapshot.hasMore
     }

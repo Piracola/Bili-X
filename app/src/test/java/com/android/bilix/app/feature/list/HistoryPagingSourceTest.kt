@@ -45,7 +45,11 @@ class HistoryPagingSourceTest {
         val edits = HistoryPresentationEdits()
         val batch = edits.hide(listOf(one, two))
         assertEquals(listOf(three), edits.visible(listOf(one, two, three)))
+        assertTrue(edits.hides(" BV2 ", 100))
+        assertFalse(edits.hides("BV2", 101))
         edits.restore(batch, succeeded = setOf("BV1"))
+        assertTrue(edits.hides("BV1", 100))
+        assertFalse(edits.hides("BV2", 100))
         assertEquals(listOf(two, three), edits.visible(listOf(one, two, three)))
     }
 

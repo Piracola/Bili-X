@@ -61,5 +61,13 @@ internal class HistoryPresentationEdits {
         previous == null || item.videoItem.view_at > previous.videoItem.view_at
     }
 
+    /** 原始候选沿用同一隐藏规则：bvid 去空格命中已删除记录，且观看时间不晚于它。 */
+    fun hides(bvid: String, viewAt: Long): Boolean {
+        val key = bvid.trim()
+        if (key.isEmpty()) return false
+        val previous = removed[key] ?: return false
+        return viewAt <= previous.videoItem.view_at
+    }
+
     fun clear() = removed.clear()
 }

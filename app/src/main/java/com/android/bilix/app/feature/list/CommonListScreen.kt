@@ -1476,22 +1476,22 @@ fun CommonListScreen(
                                 !isSearchDestination && searchQuery.isBlank() && !isHistoryBatchMode
                             ) {
                                 {
-                                    var historyMemoryPick by remember(historyViewModel, state.items.size) {
-                                        mutableStateOf<HistoryMemoryPick?>(null)
+                                    var memoryDismissed by rememberSaveable(accountIdentity) { mutableStateOf(false) }
+                                    var candidates by remember(historyViewModel, accountIdentity, state.items.isNotEmpty()) {
+                                        mutableStateOf(emptyList<com.android.bilix.app.data.model.response.HistoryData>())
                                     }
-                                    var memoryDismissed by rememberSaveable { mutableStateOf(false) }
-                                    LaunchedEffect(historyViewModel, isCurrentPage, state.items.isNotEmpty()) {
+                                    val revision by historyViewModel.historyEditRevision.collectAsStateWithLifecycle()
+                                    LaunchedEffect(historyViewModel, accountIdentity, isCurrentPage, state.items.isNotEmpty()) {
                                         if (!isCurrentPage || memoryDismissed || state.items.isEmpty()) return@LaunchedEffect
                                         try {
-                                            val recent = fetchPersonalVideoRecapHistory(
-                                                windowStartMs = 0L,
-                                                maxPages = 5,
-                                            )
-                                            historyMemoryPick = pickHistoryMemoryFromData(recent)
+                                            val recent = fetchPersonalVideoRecapHistory(windowStartMs = 0L, maxPages = 5)
+                                            if (accountIdentity == com.android.bilix.app.core.store.TokenManager.accountIdentity.value) {
+                                                candidates = recent
+                                            }
                                         } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                             throw cancelled
                                         } catch (_: Exception) {
-                                            // 拾遗加载失败静默降级，不影响历史列表浏览。
+                                            // 拾遗加载失败不影响历史浏览。
                                         }
                                     }
                                     Column(
@@ -1504,7 +1504,9 @@ fun CommonListScreen(
                                                 modifier = Modifier.fillMaxWidth(),
                                             )
                                         }
-                                        val activeMemory = historyMemoryPick
+                                        val activeMemory = remember(candidates, revision, accountIdentity) {
+                                            historyViewModel.pickVisibleMemory(candidates)
+                                        }
                                         if (activeMemory != null && !memoryDismissed) {
                                             HistoryMemoryCard(
                                                 pick = activeMemory,
