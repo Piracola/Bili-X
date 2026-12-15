@@ -78,7 +78,7 @@ object ArticleRepository {
         }.onFailure { if (it is CancellationException) throw it }
     }
 
-    suspend fun getCollection(collectionId: Long): Result<com.android.bilix.app.data.model.response.ArticleCollectionData> = articleRequest {
+    suspend fun getCollection(collectionId: Long): Result<com.android.bilix.app.data.model.response.ArticleCollectionData> = dataRequest {
         require(collectionId > 0L) { "文集编号无效" }
         val response = articleApi.getCollection(collectionId)
         check(response.code == 0) { response.message.ifBlank { "文集加载失败" } }
@@ -86,7 +86,7 @@ object ArticleRepository {
     }
 
     suspend fun getArticleInfo(articleId: Long): Result<com.android.bilix.app.data.model.response.ArticleInfoData> =
-        articleRequest {
+        dataRequest {
             val response = articleApi.getArticleInfo(signWithWbi(mapOf(
                 "id" to articleId.toString(), "mobi_app" to "pc", "from" to "web",
                 "gaia_source" to "main_web",
@@ -95,14 +95,14 @@ object ArticleRepository {
             requireNotNull(response.data) { "互动信息暂不可用" }
         }
 
-    suspend fun setFavorite(articleId: Long, favorite: Boolean): Result<Unit> = articleRequest {
+    suspend fun setFavorite(articleId: Long, favorite: Boolean): Result<Unit> = dataRequest {
         val csrf = requireArticleCsrf()
         val response = if (favorite) articleApi.addFavorite(articleId, csrf)
             else articleApi.removeFavorite(articleId, csrf)
         check(response.code == 0) { response.message.ifBlank { "收藏失败，请重试" } }
     }
 
-    suspend fun setLike(article: ArticleDetailUiModel, liked: Boolean): Result<Unit> = articleRequest {
+    suspend fun setLike(article: ArticleDetailUiModel, liked: Boolean): Result<Unit> = dataRequest {
         val csrf = requireArticleCsrf()
         val response = if (article.dynamicId.isNotBlank()) {
             NetworkModule.dynamicApi.likeDynamic(
@@ -118,16 +118,6 @@ object ArticleRepository {
     private fun requireArticleCsrf(): String =
         com.android.bilix.app.core.store.TokenManager.csrfCache
             ?.takeIf { it.isNotBlank() } ?: error("请先登录")
-
-    private suspend fun <T> articleRequest(block: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {
-        try {
-            Result.success(block())
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            Result.failure(error)
-        }
-    }
 
     private suspend fun fetchPublicNoteArticle(articleId: Long): ArticleDetailUiModel? {
         val response = try {

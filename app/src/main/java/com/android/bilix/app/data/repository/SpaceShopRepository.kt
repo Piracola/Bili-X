@@ -4,9 +4,6 @@ import android.net.Uri
 import com.android.bilix.app.core.network.AppSignUtils
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.TokenManager
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
 internal data class SpaceShopProduct(
@@ -19,23 +16,20 @@ internal data class SpaceShopPage(
 
 /** 首批商品由接口提供，后续浏览通过小店网页承接。 */
 internal object SpaceShopRepository {
-    suspend fun load(mid: Long): Result<SpaceShopPage> = withContext(Dispatchers.IO) {
-        try {
-            val params = mutableMapOf(
-                "actionKey" to "appkey", "build" to "8430300", "mVersion" to "309",
-                "mallVersion" to "8430300", "statistics" to """{"appId":1,"platform":3,"version":"8.43.0","abtest":""}""", "appkey" to AppSignUtils.ANDROID_APP_KEY,
-            )
-            TokenManager.accessTokenCache?.takeIf { it.isNotBlank() }?.let { params["access_key"] = it }
-            val response = NetworkModule.spaceApi.getSpaceShop(AppSignUtils.signForAndroidApi(params), buildJsonObject {
-                put("from", "cps_productTab_$mid"); put("searchAfter", 0)
-                put("msource", "cps_productTab_$mid"); put("pageSize", 8); put("upMid", mid.toString())
-            })
-            require(response["code"]?.jsonPrimitive?.intOrNull == 0) {
-                response["message"]?.jsonPrimitive?.contentOrNull ?: "小店加载失败"
-            }
-            Result.success(parseSpaceShopPage(response["data"] as? JsonObject ?: error("小店响应缺少数据")))
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { Result.failure(error) }
+    suspend fun load(mid: Long): Result<SpaceShopPage> = dataRequest {
+        val params = mutableMapOf(
+            "actionKey" to "appkey", "build" to "8430300", "mVersion" to "309",
+            "mallVersion" to "8430300", "statistics" to """{"appId":1,"platform":3,"version":"8.43.0","abtest":""}""", "appkey" to AppSignUtils.ANDROID_APP_KEY,
+        )
+        TokenManager.accessTokenCache?.takeIf { it.isNotBlank() }?.let { params["access_key"] = it }
+        val response = NetworkModule.spaceApi.getSpaceShop(AppSignUtils.signForAndroidApi(params), buildJsonObject {
+            put("from", "cps_productTab_$mid"); put("searchAfter", 0)
+            put("msource", "cps_productTab_$mid"); put("pageSize", 8); put("upMid", mid.toString())
+        })
+        require(response["code"]?.jsonPrimitive?.intOrNull == 0) {
+            response["message"]?.jsonPrimitive?.contentOrNull ?: "小店加载失败"
+        }
+        parseSpaceShopPage(response["data"] as? JsonObject ?: error("小店响应缺少数据"))
     }
 }
 

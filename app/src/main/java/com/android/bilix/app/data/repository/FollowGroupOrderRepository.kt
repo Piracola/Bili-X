@@ -4,9 +4,6 @@ import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.RelationTagItem
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 internal fun followGroupOrderFields(ids: List<Long>, csrf: String): Map<String, String> {
     require(ids.isNotEmpty() && ids.all { it > 0L } && ids.distinct().size == ids.size) { "分组顺序无效" }
@@ -23,12 +20,6 @@ internal object FollowGroupOrderRepository {
         "SESSDATA=$session; bili_jct=$csrf; DedeUserID=${identity.mid}" to csrf
     }
 
-    private suspend fun <T> request(block: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {
-        try { Result.success(block()) }
-        catch (error: CancellationException) { throw error }
-        catch (error: Exception) { Result.failure(error) }
-    }
-
     private suspend fun fetch(cookie: String): List<RelationTagItem> {
         val response = NetworkModule.api.getSortableFollowGroups(cookie)
         check(response.code == 0) { response.message.ifBlank { "读取关注分组失败（${response.code}）" } }
@@ -37,11 +28,11 @@ internal object FollowGroupOrderRepository {
         return groups
     }
 
-    suspend fun load(identity: AccountSessionIdentity): Result<List<RelationTagItem>> = request {
+    suspend fun load(identity: AccountSessionIdentity): Result<List<RelationTagItem>> = dataRequest {
         fetch(credentials(identity).first)
     }
 
-    suspend fun save(identity: AccountSessionIdentity, originalIds: List<Long>, orderedIds: List<Long>): Result<Unit> = request {
+    suspend fun save(identity: AccountSessionIdentity, originalIds: List<Long>, orderedIds: List<Long>): Result<Unit> = dataRequest {
         val (cookie, csrf) = credentials(identity)
         val fields = followGroupOrderFields(orderedIds, csrf)
         require(originalIds.size == orderedIds.size && originalIds.toSet() == orderedIds.toSet()) { "分组集合已变化，请重新读取" }

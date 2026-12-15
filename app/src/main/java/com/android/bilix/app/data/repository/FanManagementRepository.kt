@@ -3,11 +3,8 @@ package com.android.bilix.app.data.repository
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.core.store.TokenManager
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.withContext
 
 internal data class FanRemoved(val identity: AccountSessionIdentity, val mid: Long)
 
@@ -31,13 +28,7 @@ internal object FanManagementRepository {
         "SESSDATA=$session; bili_jct=$csrf; DedeUserID=${identity.mid}" to csrf
     }
 
-    private suspend fun <T> request(block: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {
-        try { Result.success(block()) }
-        catch (error: CancellationException) { throw error }
-        catch (error: Exception) { Result.failure(error) }
-    }
-
-    suspend fun isFan(identity: AccountSessionIdentity, mid: Long): Result<Boolean> = request {
+    suspend fun isFan(identity: AccountSessionIdentity, mid: Long): Result<Boolean> = dataRequest {
         val (cookie, _) = credentials(identity)
         val response = NetworkModule.api.getFanRelationship(mid, cookie)
         check(response.code == 0) { response.message.ifBlank { "读取粉丝关系失败（${response.code}）" } }
@@ -50,7 +41,7 @@ internal object FanManagementRepository {
             return Result.failure(IllegalStateException("正在移除该粉丝，请稍候"))
         }
         try {
-            val result = request {
+            val result = dataRequest {
                 val (cookie, csrf) = credentials(identity)
                 val fields = fanRemovalFields(requireNotNull(identity.mid), mid, csrf)
                 val response = NetworkModule.api.removeAccountFan(fields, cookie)

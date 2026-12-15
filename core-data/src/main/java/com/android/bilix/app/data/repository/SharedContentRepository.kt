@@ -107,7 +107,7 @@ object SharedContentRepository {
     }
 }
 
-internal suspend fun <T> dataRequest(block: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {
+suspend fun <T> dataRequest(block: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {
     try {
         Result.success(block())
     } catch (cancelled: CancellationException) {
