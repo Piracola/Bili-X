@@ -12,8 +12,21 @@ internal fun UgcEpisode.publishTimestamp(): Long? =
 internal fun List<UgcEpisode>.inPublishOrder(): List<UgcEpisode> =
     sortedBy { it.publishTimestamp() ?: Long.MAX_VALUE }
 
-internal fun UgcSeason.episodesInPublishOrder(): List<UgcEpisode> =
-    sections.flatMap { it.episodes }.inPublishOrder()
+internal fun UgcSeason.episodesInPublishOrder(): List<UgcEpisode> {
+    val episodes = ArrayList<UgcEpisode>()
+    var ordered = true
+    var previous = Long.MIN_VALUE
+    for (section in sections) {
+        for (episode in section.episodes) {
+            val timestamp = episode.publishTimestamp() ?: Long.MAX_VALUE
+            if (timestamp < previous) ordered = false
+            previous = timestamp
+            episodes.add(episode)
+        }
+    }
+    if (!ordered) episodes.sortWith(compareBy { it.publishTimestamp() ?: Long.MAX_VALUE })
+    return episodes
+}
 
 /** Shared by displayed episode order, lookahead, autoplay, and explicit previous/next. */
 internal object PiliPlaybackOrder {

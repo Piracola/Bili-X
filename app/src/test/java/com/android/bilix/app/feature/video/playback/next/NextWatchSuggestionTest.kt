@@ -137,4 +137,96 @@ class NextWatchSuggestionTest {
         }
     }
 
+    @Test fun seasonEpisodesInPublishOrderSortsAcrossSectionsAndMatchesListOrder() {
+        val late = episode("BV-late", pubdate = 300L)
+        val early = episode("BV-early", pubdate = 100L)
+        val middle = episode("BV-middle", ctime = 200L)
+        val season = UgcSeason(sections = listOf(
+            UgcSection(episodes = listOf(late, early)),
+            UgcSection(episodes = listOf(middle, episode("BV-early-copy", pubdate = 100L))),
+        ))
+        val untouched = season.sections.map { it.copy(episodes = it.episodes.toList()) }
+
+        val ordered = season.episodesInPublishOrder()
+
+        assertEquals(
+            listOf("BV-early", "BV-early-copy", "BV-middle", "BV-late"),
+            ordered.map { it.bvid },
+        )
+        assertEquals(season.sections.flatMap { it.episodes }.inPublishOrder(), ordered)
+        assertEquals(untouched, season.sections)
+    }
+
+    @Test fun seasonEpisodesInPublishOrderIsStableForEqualTimestamps() {
+        val first = episode("BV-equal-one", pubdate = 100L)
+        val second = episode("BV-equal-two", ctime = 100L)
+        val third = UgcEpisode(
+            bvid = "BV-equal-three",
+            arc = UgcEpisodeArc(pubdate = 100L, ctime = 50L),
+        )
+        val later = episode("BV-later", pubdate = 200L)
+        val season = UgcSeason(sections = listOf(
+            UgcSection(episodes = listOf(later, first)),
+            UgcSection(episodes = listOf(second, third)),
+        ))
+        val untouched = season.sections.map { it.copy(episodes = it.episodes.toList()) }
+
+        val ordered = season.episodesInPublishOrder()
+
+        assertEquals(
+            listOf("BV-equal-one", "BV-equal-two", "BV-equal-three", "BV-later"),
+            ordered.map { it.bvid },
+        )
+        assertEquals(ordered, season.episodesInPublishOrder())
+        assertEquals(season.sections.flatMap { it.episodes }.inPublishOrder(), ordered)
+        assertEquals(untouched, season.sections)
+    }
+
+    @Test fun seasonEpisodesInPublishOrderPlacesMissingTimestampsLastInOriginalOrder() {
+        val noArc = UgcEpisode(bvid = "BV-no-arc")
+        val zeroArc = episode("BV-zero-arc")
+        val negative = episode("BV-negative", pubdate = -5L, ctime = -10L)
+        val timed = episode("BV-timed", pubdate = 50L)
+        val season = UgcSeason(sections = listOf(
+            UgcSection(episodes = listOf(noArc, timed)),
+            UgcSection(episodes = listOf(zeroArc, negative)),
+        ))
+        val untouched = season.sections.map { it.copy(episodes = it.episodes.toList()) }
+
+        val ordered = season.episodesInPublishOrder()
+
+        assertEquals(
+            listOf("BV-timed", "BV-no-arc", "BV-zero-arc", "BV-negative"),
+            ordered.map { it.bvid },
+        )
+        assertEquals(season.sections.flatMap { it.episodes }.inPublishOrder(), ordered)
+        assertEquals(untouched, season.sections)
+    }
+
+    @Test fun seasonEpisodesInPublishOrderKeepsAlreadyOrderedSeasonAndInput() {
+        val first = episode("BV-first", pubdate = 100L)
+        val second = episode("BV-second", ctime = 100L)
+        val third = episode("BV-third", pubdate = 200L)
+        val noTime = UgcEpisode(bvid = "BV-no-time")
+        val season = UgcSeason(sections = listOf(
+            UgcSection(episodes = listOf(first, second)),
+            UgcSection(episodes = listOf(third, noTime)),
+        ))
+        val untouchedSections = season.sections.toList()
+        val untouchedEpisodes = season.sections.map { it.episodes.toList() }
+
+        val ordered = season.episodesInPublishOrder()
+
+        assertEquals(listOf(first, second, third, noTime), ordered)
+        assertEquals(season.sections.flatMap { it.episodes }.inPublishOrder(), ordered)
+        assertEquals(untouchedEpisodes, season.sections.map { it.episodes })
+        assertEquals(untouchedSections, season.sections)
+    }
+
+    private fun episode(
+        bvid: String,
+        pubdate: Long = 0L,
+        ctime: Long = 0L,
+    ): UgcEpisode = UgcEpisode(bvid = bvid, arc = UgcEpisodeArc(pubdate = pubdate, ctime = ctime))
+
 }
