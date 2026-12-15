@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.Collections
 
 data class TodayWatchDislikedVideoSnapshot(
     val bvid: String,
@@ -117,6 +118,8 @@ object TodayWatchFeedbackStore {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
+    private var cachedRaw: String? = null
+    private var cachedSnapshot: TodayWatchFeedbackSnapshot? = null
 
     fun getSnapshot(context: Context): TodayWatchFeedbackSnapshot {
         return synchronized(lock) {
@@ -124,43 +127,58 @@ object TodayWatchFeedbackStore {
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getString(KEY_PAYLOAD, null)
                 .orEmpty()
-            if (raw.isBlank()) return@synchronized TodayWatchFeedbackSnapshot()
+            if (raw.isBlank()) {
+                clearCache()
+                return@synchronized TodayWatchFeedbackSnapshot()
+            }
 
-            runCatching {
-                json.decodeFromString<TodayWatchFeedbackPayload>(raw)
-            }.map { payload ->
+            val cached = cachedSnapshot
+            if (cached != null && cachedRaw == raw) return@synchronized cached
+            clearCache()
+
+            val snapshot = runCatching {
+                val payload = json.decodeFromString<TodayWatchFeedbackPayload>(raw)
                 TodayWatchFeedbackSnapshot(
-                    dislikedBvids = payload.dislikedBvids
-                        .filter { it.isNotBlank() }
-                        .takeLast(MAX_DISLIKED_BVIDS)
-                        .toSet(),
-                    dislikedCreatorMids = payload.dislikedCreatorMids
-                        .filter { it > 0L }
-                        .takeLast(MAX_DISLIKED_CREATORS)
-                        .toSet(),
-                    dislikedKeywords = payload.dislikedKeywords
-                        .map { it.trim().lowercase() }
-                        .filter { it.isNotBlank() }
-                        .takeLast(MAX_DISLIKED_KEYWORDS)
-                        .toSet(),
-                    recentDislikedVideos = payload.recentDislikedVideos
-                        .mapNotNull { item ->
-                            val bvid = item.bvid.trim()
-                            if (bvid.isBlank()) {
-                                null
-                            } else {
-                                TodayWatchDislikedVideoSnapshot(
-                                    bvid = bvid,
-                                    title = item.title.trim(),
-                                    creatorName = item.creatorName.trim(),
-                                    creatorMid = item.creatorMid,
-                                    dislikedAtMillis = item.dislikedAtMillis
-                                )
+                    dislikedBvids = Collections.unmodifiableSet(
+                        payload.dislikedBvids
+                            .filter { it.isNotBlank() }
+                            .takeLast(MAX_DISLIKED_BVIDS).toSet()
+                    ),
+                    dislikedCreatorMids = Collections.unmodifiableSet(
+                        payload.dislikedCreatorMids
+                            .filter { it > 0L }
+                            .takeLast(MAX_DISLIKED_CREATORS).toSet()
+                    ),
+                    dislikedKeywords = Collections.unmodifiableSet(
+                        payload.dislikedKeywords
+                            .map { it.trim().lowercase() }
+                            .filter { it.isNotBlank() }
+                            .takeLast(MAX_DISLIKED_KEYWORDS).toSet()
+                    ),
+                    recentDislikedVideos = Collections.unmodifiableList(
+                        payload.recentDislikedVideos
+                            .mapNotNull { item ->
+                                val bvid = item.bvid.trim()
+                                if (bvid.isBlank()) {
+                                    null
+                                } else {
+                                    TodayWatchDislikedVideoSnapshot(
+                                        bvid = bvid,
+                                        title = item.title.trim(),
+                                        creatorName = item.creatorName.trim(),
+                                        creatorMid = item.creatorMid,
+                                        dislikedAtMillis = item.dislikedAtMillis
+                                    )
+                                }
                             }
-                        }
-                        .takeLast(MAX_RECENT_DISLIKED_VIDEOS)
+                            .takeLast(MAX_RECENT_DISLIKED_VIDEOS)
+                    )
                 )
-            }.getOrDefault(TodayWatchFeedbackSnapshot())
+            }.getOrNull() ?: return@synchronized TodayWatchFeedbackSnapshot()
+
+            cachedRaw = raw
+            cachedSnapshot = snapshot
+            snapshot
         }
     }
 
@@ -196,6 +214,7 @@ object TodayWatchFeedbackStore {
                 .edit()
                 .putString(KEY_PAYLOAD, raw)
                 .apply()
+            clearCache()
         }
     }
 
@@ -206,6 +225,12 @@ object TodayWatchFeedbackStore {
                 .edit()
                 .remove(KEY_PAYLOAD)
                 .apply()
+            clearCache()
         }
+    }
+
+    private fun clearCache() {
+        cachedRaw = null
+        cachedSnapshot = null
     }
 }

@@ -1,7 +1,15 @@
 package com.android.bilix.app.core.store
 
+import android.content.Context
+import android.content.SharedPreferences
+import io.mockk.Runs
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class TodayWatchFeedbackStoreTest {
@@ -109,5 +117,161 @@ class TodayWatchFeedbackStoreTest {
         val afterVideoUndo = afterKeywordUndo.withoutDislikedVideo("BV1")
         assertTrue(afterVideoUndo.dislikedBvids.isEmpty())
         assertTrue(afterVideoUndo.recentDislikedVideos.isEmpty())
+    }
+
+    @Test
+    fun getSnapshot_reusesSnapshotWhileRawPayloadIsUnchanged() {
+        val environment = mockStoreEnvironment()
+        val snapshot = sampleSnapshot()
+        TodayWatchFeedbackStore.saveSnapshot(environment.context, snapshot)
+
+        val first = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        val second = TodayWatchFeedbackStore.getSnapshot(environment.context)
+
+        assertEquals(snapshot, first)
+        assertSame(first, second)
+    }
+
+    @Test
+    fun getSnapshot_reloadsWhenExternalOverrideChangesRawPayload() {
+        val environment = mockStoreEnvironment()
+        TodayWatchFeedbackStore.saveSnapshot(environment.context, sampleSnapshot())
+        val cached = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        val key = environment.entries.keys.single()
+
+        environment.preferences.edit()
+            .putString(key, EXTERNAL_OVERRIDE_RAW)
+            .apply()
+
+        val reloaded = TodayWatchFeedbackStore.getSnapshot(environment.context)
+
+        assertEquals(overriddenSnapshot(), reloaded)
+        assertNotSame(cached, reloaded)
+    }
+
+    @Test
+    fun getSnapshot_isolatesDataAfterClear() {
+        val environment = mockStoreEnvironment()
+        TodayWatchFeedbackStore.saveSnapshot(environment.context, sampleSnapshot())
+        val cached = TodayWatchFeedbackStore.getSnapshot(environment.context)
+
+        TodayWatchFeedbackStore.clear(environment.context)
+
+        assertTrue(environment.entries.isEmpty())
+        val cleared = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        assertEquals(TodayWatchFeedbackSnapshot(), cleared)
+        assertTrue(cleared.dislikedBvids.isEmpty())
+        assertTrue(cleared.dislikedCreatorMids.isEmpty())
+        assertTrue(cleared.dislikedKeywords.isEmpty())
+        assertTrue(cleared.recentDislikedVideos.isEmpty())
+
+        val nextSnapshot = sampleSnapshot(bvid = "BV2")
+        TodayWatchFeedbackStore.saveSnapshot(environment.context, nextSnapshot)
+        val reloaded = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        assertEquals(nextSnapshot, reloaded)
+        assertTrue(cached.dislikedBvids.intersect(reloaded.dislikedBvids).isEmpty())
+    }
+
+    @Test
+    fun getSnapshot_isolatesDataAfterMalformedRawInput() {
+        val environment = mockStoreEnvironment()
+        TodayWatchFeedbackStore.saveSnapshot(environment.context, sampleSnapshot())
+        val cached = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        val key = environment.entries.keys.single()
+
+        environment.preferences.edit()
+            .putString(key, "{not-json")
+            .apply()
+
+        val malformed = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        assertEquals(TodayWatchFeedbackSnapshot(), malformed)
+        assertTrue(malformed.dislikedBvids.isEmpty())
+        assertNotSame(cached, malformed)
+
+        environment.preferences.edit()
+            .putString(key, EXTERNAL_OVERRIDE_RAW)
+            .apply()
+        val recovered = TodayWatchFeedbackStore.getSnapshot(environment.context)
+        assertEquals(overriddenSnapshot(), recovered)
+        assertTrue(recovered.dislikedBvids.intersect(cached.dislikedBvids).isEmpty())
+
+        environment.preferences.edit()
+            .putString(key, "[1,2,3]")
+            .apply()
+        assertEquals(TodayWatchFeedbackSnapshot(), TodayWatchFeedbackStore.getSnapshot(environment.context))
+
+        environment.preferences.edit()
+            .putString(key, "   ")
+            .apply()
+        assertEquals(TodayWatchFeedbackSnapshot(), TodayWatchFeedbackStore.getSnapshot(environment.context))
+    }
+
+    private fun sampleSnapshot(bvid: String = "BV1") = TodayWatchFeedbackSnapshot(
+        dislikedBvids = setOf(bvid),
+        dislikedCreatorMids = setOf(42L),
+        dislikedKeywords = setOf("吵闹"),
+        recentDislikedVideos = listOf(
+            TodayWatchDislikedVideoSnapshot(
+                bvid = bvid,
+                title = "原标题",
+                creatorName = "原UP",
+                creatorMid = 42L,
+                dislikedAtMillis = 100L
+            )
+        )
+    )
+
+    private fun overriddenSnapshot() = TodayWatchFeedbackSnapshot(
+        dislikedBvids = setOf("BV9"),
+        dislikedCreatorMids = setOf(77L),
+        dislikedKeywords = setOf("外部覆盖"),
+        recentDislikedVideos = listOf(
+            TodayWatchDislikedVideoSnapshot(
+                bvid = "BV9",
+                title = "外部视频",
+                creatorName = "外部UP",
+                creatorMid = 77L,
+                dislikedAtMillis = 900_000L
+            )
+        )
+    )
+
+    private fun mockStoreEnvironment(): MockStoreEnvironment {
+        val entries = mutableMapOf<String, String?>()
+        val editor = mockk<SharedPreferences.Editor>()
+        every { editor.putString(any(), any()) } answers {
+            entries[firstArg<String>()] = secondArg<String?>()
+            editor
+        }
+        every { editor.remove(any()) } answers {
+            entries.remove(firstArg<String>())
+            editor
+        }
+        every { editor.clear() } answers {
+            entries.clear()
+            editor
+        }
+        every { editor.apply() } just Runs
+
+        val preferences = mockk<SharedPreferences>()
+        every { preferences.getString(any(), any()) } answers {
+            entries[firstArg<String>()] ?: secondArg<String?>()
+        }
+        every { preferences.edit() } returns editor
+
+        val context = mockk<Context>()
+        every { context.getSharedPreferences(any(), any()) } returns preferences
+        return MockStoreEnvironment(context, preferences, entries)
+    }
+
+    private class MockStoreEnvironment(
+        val context: Context,
+        val preferences: SharedPreferences,
+        val entries: MutableMap<String, String?>
+    )
+
+    private companion object {
+        const val EXTERNAL_OVERRIDE_RAW =
+            """{"dislikedBvids":["BV9"],"dislikedCreatorMids":[77],"dislikedKeywords":["外部覆盖"],"recentDislikedVideos":[{"bvid":"BV9","title":"外部视频","creatorName":"外部UP","creatorMid":77,"dislikedAtMillis":900000}]}"""
     }
 }
