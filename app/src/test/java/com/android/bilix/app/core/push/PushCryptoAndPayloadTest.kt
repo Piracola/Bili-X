@@ -71,8 +71,11 @@ class PushCryptoAndPayloadTest {
         )
         assertEquals(PushDecodeResult.Rejected("decryption_failed"), wrongKeyResult)
 
+        // 替换首字符可确保实际密文字节改变，避免随机尾部恰好和替换值相同。
+        val ciphertext = envelope.ciphertextBase64
+        val replacement = if (ciphertext.first() == 'A') 'B' else 'A'
         val tamperedEnvelope = envelope.copy(
-            ciphertextBase64 = envelope.ciphertextBase64.dropLast(2) + "AA",
+            ciphertextBase64 = replacement + ciphertext.drop(1),
         )
         val tamperedBytes = PushPayloadParser.encodeEncryptedEnvelopeJson(tamperedEnvelope)
             .toByteArray(Charsets.UTF_8)
