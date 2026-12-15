@@ -62,15 +62,3 @@ fun AudioQualitySelectionMenu(
         }
     }
 }
-
-@Composable
-fun AudioQualitySelectionMenuDialog(
-    options: List<AudioQualityOption>, requestedAudioQuality: Int,
-    onAudioQualitySelected: (Int) -> Unit, onDismiss: () -> Unit,
-    placement: PlayerListPopupPlacement = PlayerListPopupPlacement.CENTER,
-    anchorBounds: IntRect? = null,
-    selectedAudioQuality: Int = requestedAudioQuality,
-) = AudioQualitySelectionMenu(
-    options, requestedAudioQuality, onAudioQualitySelected, onDismiss, placement, anchorBounds,
-    selectedAudioQuality
-)
