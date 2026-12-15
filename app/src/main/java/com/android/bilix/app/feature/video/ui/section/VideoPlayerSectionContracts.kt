@@ -171,7 +171,6 @@ internal data class VideoPlayerSectionActions(
     val onExternalPlaylistClick: () -> Unit = {},
     val onSubtitleDisplayModePreferenceOverrideChange: (SubtitleDisplayMode) -> Unit = {},
     val onSubtitleTrackSelected: (String) -> Unit = {},
-    val onLikeDanmaku: (Long) -> Unit = {},
     val onLikeDanmakuToggle: (dmid: Long, like: Boolean) -> Unit = { _, _ -> },
     val likedDanmakuIds: kotlinx.coroutines.flow.StateFlow<Set<Long>> =
         kotlinx.coroutines.flow.MutableStateFlow(emptySet()),

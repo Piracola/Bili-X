@@ -806,7 +806,6 @@ internal fun VideoDetailScreenStateHolder(
                 viewModel.showCommentInputDialog()
             },
             markVideoNotInterested = viewModel::markVideoNotInterested,
-            likeDanmaku = { viewModel.likeDanmaku(it) },
             likeDanmakuToggle = { dmid, like -> viewModel.likeDanmaku(dmid, like) },
             likedDanmakuIds = viewModel.likedDanmakuIds,
             reportDanmaku = { dmid, reason -> viewModel.reportDanmaku(dmid, reason) },

@@ -64,7 +64,6 @@ internal data class VideoDetailPlaybackActions(
     val openRootCommentComposer: () -> Unit,
     val replyTo: (ReplyItem) -> Unit,
     val markVideoNotInterested: () -> Unit,
-    val likeDanmaku: (Long) -> Unit = {},
     val likeDanmakuToggle: (dmid: Long, like: Boolean) -> Unit = { _, _ -> },
     val likedDanmakuIds: kotlinx.coroutines.flow.StateFlow<Set<Long>> =
         kotlinx.coroutines.flow.MutableStateFlow(emptySet()),

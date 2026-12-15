@@ -627,7 +627,6 @@ internal fun TabletVideoLayout(
                                     onPlayModeClick = onPlayModeClick,
                                     onSubtitleTrackSelected = playbackActions.selectSubtitleTrack,
                                     onDanmakuInputClick = playbackActions.showDanmakuSendDialog,
-                                    onLikeDanmaku = playbackActions.likeDanmaku,
                                     onLikeDanmakuToggle = playbackActions.likeDanmakuToggle,
                                     likedDanmakuIds = playbackActions.likedDanmakuIds,
                                     onReportDanmaku = playbackActions.reportDanmaku,
