@@ -23,18 +23,21 @@ internal fun resolveWallpaperCardTint(
     val source = Hct.fromInt(wallpaperColor.toArgb())
     // 深色表面降低相对色度，暖色壁纸保留暗色调，避免低明度下形成浓重棕橙色块。
     // 浅色路径保持现有色度与明度；原生和玻璃分别约束深色表面的色度上限。
-    val chroma = if (dark) {
-        (source.chroma * 0.35).coerceAtMost(if (frostedGlassEnabled) 12.0 else 16.0)
-    } else {
-        source.chroma.coerceAtMost(if (frostedGlassEnabled) 28.0 else 36.0)
-    }
+    val lightChroma = source.chroma.coerceAtMost(if (frostedGlassEnabled) 28.0 else 36.0)
+    val lightTone = if (frostedGlassEnabled) 92.0 + source.tone * 0.035 else 88.0 + source.tone * 0.08
     val desiredTone = when {
-        dark && frostedGlassEnabled -> 12.0 + source.tone * 0.035
-        frostedGlassEnabled -> 92.0 + source.tone * 0.035
-        dark -> 18.0 + source.tone * 0.06
-        else -> 88.0 + source.tone * 0.08
+        !dark -> lightTone
+        frostedGlassEnabled -> 12.0 + source.tone * 0.035
+        else -> 18.0 + source.tone * 0.06
     }
-    val surfaceChroma = minOf(chroma, maxChroma)
+    val surfaceChroma = if (dark) {
+        val target = minOf(source.chroma * 0.35, if (frostedGlassEnabled) 12.0 else 16.0, maxChroma)
+        // 浅色在 sRGB 高明度端可能达不到请求色度。仅对彩色壁纸按实际可达色度限幅。
+        if (maxChroma.isFinite() || target <= 6.0) target else {
+            val achievable = Hct.from(source.hue, lightChroma, lightTone).chroma
+            minOf(target, (achievable * 0.8).coerceAtLeast(6.0))
+        }
+    } else minOf(lightChroma, maxChroma)
     fun colorAt(tone: Double) = Color(Hct.from(source.hue, surfaceChroma, tone).toInt())
     // 为色点插值和 8 位颜色量化留少量余量，避免滚动中恰好跌破文字对比度要求。
     val minimumContrast = ACCESSIBLE_TEXT_MIN_CONTRAST + 0.1f
