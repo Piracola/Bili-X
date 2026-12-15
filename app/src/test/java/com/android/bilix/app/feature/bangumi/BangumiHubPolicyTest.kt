@@ -8,6 +8,8 @@ import com.android.bilix.app.data.model.response.BangumiSearchItem
 import com.android.bilix.app.data.model.response.TimelineDay
 import com.android.bilix.app.data.model.response.TimelineEpisode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -216,5 +218,127 @@ class BangumiHubPolicyTest {
             listOf(2, 3),
             mergeBangumiPagedItems(listOf(1), listOf(2, 2, 3), reset = true) { it },
         )
+    }
+
+    @Test
+    fun `paged failure keeps page and retry clears the error before reloading`() {
+        val current = BangumiPagedState(
+            items = listOf("a", "b"),
+            page = 3,
+            hasMore = false,
+            isRefreshing = true,
+        )
+
+        val failed = current.failed("加载失败")
+
+        assertEquals(listOf("a", "b"), failed.items)
+        assertEquals(3, failed.page)
+        assertFalse(failed.hasMore)
+        assertFalse(failed.isLoading)
+        assertFalse(failed.isRefreshing)
+        assertFalse(failed.isLoadingMore)
+        assertEquals("加载失败", failed.error)
+
+        val retrying = failed.loading(reset = true)
+
+        assertTrue(retrying.isRefreshing)
+        assertFalse(retrying.isLoading)
+        assertEquals(listOf("a", "b"), retrying.items)
+        assertEquals(3, retrying.page)
+        assertNull(retrying.error)
+
+        val retried = retrying.loaded(
+            page = BangumiPage(items = listOf("c"), page = 1, hasMore = true),
+            reset = true,
+            keyOf = { it },
+        )
+
+        assertEquals(listOf("c"), retried.items)
+        assertEquals(1, retried.page)
+        assertTrue(retried.hasMore)
+        assertNull(retried.error)
+    }
+
+    @Test
+    fun `paged refresh keeps old items while loading`() {
+        val current = BangumiPagedState(
+            items = listOf("a", "b"),
+            page = 2,
+            hasMore = false,
+            isLoadingMore = true,
+            error = "旧错误",
+        )
+
+        val refreshing = current.loading(reset = true)
+
+        assertEquals(listOf("a", "b"), refreshing.items)
+        assertEquals(2, refreshing.page)
+        assertTrue(refreshing.isRefreshing)
+        assertFalse(refreshing.isLoading)
+        assertFalse(refreshing.isLoadingMore)
+        assertNull(refreshing.error)
+    }
+
+    @Test
+    fun `paged success replaces on reset and de-duplicates appended pages`() {
+        val refreshing = BangumiPagedState(
+            items = listOf("old-1", "old-2"),
+            page = 1,
+            hasMore = true,
+            isRefreshing = true,
+            error = "旧错误",
+        )
+
+        val replaced = refreshing.loaded(
+            page = BangumiPage(items = listOf("a", "b", "b"), page = 1, hasMore = false),
+            reset = true,
+            keyOf = { it },
+        )
+
+        assertEquals(listOf("a", "b"), replaced.items)
+        assertEquals(1, replaced.page)
+        assertFalse(replaced.hasMore)
+        assertFalse(replaced.isRefreshing)
+        assertNull(replaced.error)
+
+        val appended = replaced.copy(page = 1, hasMore = true, isLoadingMore = true).loaded(
+            page = BangumiPage(items = listOf("b", "c", "c", "d"), page = 2, hasMore = true),
+            reset = false,
+            keyOf = { it },
+        )
+
+        assertEquals(listOf("a", "b", "c", "d"), appended.items)
+        assertEquals(2, appended.page)
+        assertTrue(appended.hasMore)
+        assertFalse(appended.isLoadingMore)
+        assertNull(appended.error)
+    }
+
+    @Test
+    fun `paged empty state shows first screen loading and failure error`() {
+        val initial = BangumiPagedState<String>(error = "旧错误")
+
+        val loading = initial.loading(reset = true)
+
+        assertTrue(loading.isLoading)
+        assertFalse(loading.isRefreshing)
+        assertFalse(loading.isLoadingMore)
+        assertTrue(loading.items.isEmpty())
+        assertNull(loading.error)
+
+        val failed = loading.failed("加载失败")
+
+        assertFalse(failed.isLoading)
+        assertFalse(failed.isRefreshing)
+        assertFalse(failed.isLoadingMore)
+        assertEquals(0, failed.page)
+        assertTrue(failed.items.isEmpty())
+        assertEquals("加载失败", failed.error)
+
+        val emptyError = failed.failed(null)
+
+        assertNull(emptyError.error)
+        assertFalse(emptyError.isLoading)
+        assertEquals(0, emptyError.page)
     }
 }

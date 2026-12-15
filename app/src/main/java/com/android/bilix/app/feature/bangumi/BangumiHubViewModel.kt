@@ -32,20 +32,20 @@ data class BangumiPagedState<T>(
     val error: String? = null,
 )
 
-private class BangumiPage<T>(
+internal class BangumiPage<T>(
     val items: List<T>,
     val page: Int,
     val hasMore: Boolean,
 )
 
-private fun <T> BangumiPagedState<T>.loading(reset: Boolean): BangumiPagedState<T> = copy(
+internal fun <T> BangumiPagedState<T>.loading(reset: Boolean): BangumiPagedState<T> = copy(
     isLoading = reset && items.isEmpty(),
     isRefreshing = reset && items.isNotEmpty(),
     isLoadingMore = !reset,
     error = null,
 )
 
-private fun <T> BangumiPagedState<T>.loaded(
+internal fun <T> BangumiPagedState<T>.loaded(
     page: BangumiPage<T>,
     reset: Boolean,
     keyOf: (T) -> Any,
@@ -55,7 +55,7 @@ private fun <T> BangumiPagedState<T>.loaded(
     hasMore = page.hasMore,
 )
 
-private fun <T> BangumiPagedState<T>.failed(message: String?): BangumiPagedState<T> = copy(
+internal fun <T> BangumiPagedState<T>.failed(message: String?): BangumiPagedState<T> = copy(
     isLoading = false,
     isRefreshing = false,
     isLoadingMore = false,
