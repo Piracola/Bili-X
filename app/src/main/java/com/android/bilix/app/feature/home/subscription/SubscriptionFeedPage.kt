@@ -198,6 +198,8 @@ import com.android.bilix.app.feature.home.LocalHomeWallpaperIsStatic
 import com.android.bilix.app.feature.home.resolveHomeCardWallpaperSurfaceMode
 import com.android.bilix.app.feature.home.resolveHomeWallpaperBackdropAppearance
 import com.android.bilix.app.feature.home.resolveHomeWallpaperUri
+import com.android.bilix.app.feature.home.components.cards.interpolateWallpaperColor
+import com.android.bilix.app.feature.home.components.cards.resolveWallpaperCardTint
 import com.android.bilix.app.core.ui.AppShapes
 import top.yukonga.miuix.kmp.blur.Backdrop as MiuixBackdrop
 import top.yukonga.miuix.kmp.blur.blur
@@ -1478,6 +1480,9 @@ private fun SubscriptionFeedCard(
     val screenHeightDp = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
     val viewportHeightPx = with(LocalDensity.current) { screenHeightDp.dp.toPx() }
     val cardCoordinates = remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    val wallpaperTintCache = remember(baseColor, frostedGlassEnabled) {
+        WallpaperTintCache(baseColor, frostedGlassEnabled)
+    }
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
@@ -1511,17 +1516,12 @@ private fun SubscriptionFeedCard(
                             val yFraction = if (coordinates != null && coordinates.isAttached && viewportHeightPx > 0f) {
                                 (coordinates.positionInRoot().y / viewportHeightPx).coerceIn(0f, 1f)
                             } else 0.5f
-                            com.android.bilix.app.feature.home.components.cards.resolveVideoCardAmbientDrawSpec(
-                                wallpaperPalette = palette,
-                                yFraction = yFraction,
-                                coverTint = null,
-                                wallpaperTintEnabled = palette != null,
-                                isDarkTheme = frost.isDarkCardTheme,
-                                defaultContainerColor = baseColor,
-                                defaultBorderColor = Color.White,
-                                frostedGlassEnabled = frostedGlassEnabled,
-                                dynamicTintEnabled = dynamicTintEnabled,
-                            ).containerColor
+                            if (palette != null) {
+                                val wallpaperColor = interpolateWallpaperColor(palette, yFraction)
+                                wallpaperTintCache.resolve(wallpaperColor)
+                            } else {
+                                baseColor
+                            }
                         } else frost.containerColor
                         drawRect(color)
                     }
@@ -1674,7 +1674,21 @@ private fun SubscriptionFeedCard(
     }
 }
 
+private class WallpaperTintCache(private val baseColor: Color, private val glass: Boolean) {
+    private var lastInput = Color.Unspecified
+    private var lastOutput = Color.Unspecified
+
+    fun resolve(input: Color): Color {
+        if (input != lastInput || lastOutput == Color.Unspecified) {
+            lastOutput = resolveWallpaperCardTint(input, baseColor, glass)
+            lastInput = input
+        }
+        return lastOutput
+    }
+}
+
 /** 订阅卡片与回顾卡共用的壁纸毛玻璃外观（与首页 VideoCard 实时毛玻璃同参数）。 */
+
 @Immutable
 private class SubscriptionCardFrost(
     val useRealtimeFrosted: Boolean,
