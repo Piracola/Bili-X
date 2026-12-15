@@ -283,15 +283,19 @@ fun DownloadListScreen(
             }
         }
     }
-    val completedTaskIds = remember(allTaskList, dissolvingTaskIds) {
-        allTaskList.filter { it.isComplete && it.id !in dissolvingTaskIds }.map { it.id }.toSet()
+    val completedTaskIds = remember(completedTasks, dissolvingTaskIds) {
+        completedTasks.mapNotNullTo(linkedSetOf()) { task ->
+            task.id.takeUnless { it in dissolvingTaskIds }
+        }
     }
-    val visibleCompletedTaskIds = remember(displayEntries, dissolvingTaskIds) {
-        displayEntries
-            .flatMap { it.tasks }
-            .filter { it.isComplete && it.id !in dissolvingTaskIds }
-            .map { it.id }
-            .toSet()
+    val visibleCompletedTaskIds = remember(displayEntries, completedTaskIds) {
+        buildSet {
+            for (entry in displayEntries) {
+                for (task in entry.tasks) {
+                    if (task.id in completedTaskIds) add(task.id)
+                }
+            }
+        }
     }
     val selectedCompletedIds = remember(selectedTaskIds, completedTaskIds) {
         selectedTaskIds.intersect(completedTaskIds)
@@ -417,9 +421,8 @@ fun DownloadListScreen(
                             val unexportedCompletedCount = if (downloadExportTreeUri.isNullOrBlank()) {
                                 0
                             } else {
-                                allTaskList.count {
-                                    it.isComplete &&
-                                        !it.hasCompleteExport &&
+                                completedTasks.count {
+                                    !it.hasCompleteExport &&
                                         !it.filePath.isNullOrBlank()
                                 }
                             }
@@ -522,7 +525,7 @@ fun DownloadListScreen(
                                                 )
                                             )
                                         }
-                                        if (!downloadExportTreeUri.isNullOrBlank() && allTaskList.any { it.isComplete }) {
+                                        if (!downloadExportTreeUri.isNullOrBlank() && completedTasks.isNotEmpty()) {
                                             add(
                                                 AppWindowAction(
                                                     label = when {
@@ -1221,11 +1224,9 @@ fun DownloadListScreen(
                     val audioStorageBytes = remember(allTaskList) {
                         allTaskList.filter { it.isAudioOnly }.sumOf { resolveDownloadTaskSortSizeBytes(it) }
                     }
-                    val completedTotalCount = remember(allTaskList) {
-                        allTaskList.count { it.isComplete }
-                    }
-                    val exportedCompletedCount = remember(allTaskList) {
-                        allTaskList.count { it.isComplete && it.hasCompleteExport }
+                    val completedTotalCount = completedTasks.size
+                    val exportedCompletedCount = remember(completedTasks) {
+                        completedTasks.count { it.hasCompleteExport }
                     }
                     val videoStorageBytes = (totalStorageBytes - audioStorageBytes).coerceAtLeast(0L)
                     val storageSummary = buildString {
