@@ -5,6 +5,7 @@ import com.android.bilix.app.data.model.response.BangumiIndexConditionData
 import com.android.bilix.app.data.model.response.BangumiSearchItem
 import com.android.bilix.app.data.model.response.TimelineDay
 import com.android.bilix.app.data.model.response.TimelineEpisode
+import com.android.bilix.app.data.repository.mergeSearchPageResults
 
 private val bangumiYearRangeLabel = Regex("""^(\d{4})\s*[-–~至]\s*(\d{4})(年?)$""")
 
@@ -304,4 +305,4 @@ fun <T, K> mergeBangumiPagedItems(
     incoming: List<T>,
     reset: Boolean,
     keyOf: (T) -> K,
-): List<T> = (if (reset) incoming else existing + incoming).distinctBy(keyOf)
+): List<T> = if (reset) incoming.distinctBy(keyOf) else mergeSearchPageResults(existing, incoming, keyOf)

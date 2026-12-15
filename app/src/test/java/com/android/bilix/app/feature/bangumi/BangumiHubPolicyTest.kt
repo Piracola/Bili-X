@@ -205,6 +205,10 @@ class BangumiHubPolicyTest {
     @Test
     fun `pagination de-duplicates and reset drops old page`() {
         assertEquals(
+            listOf("a1", "b1", "c1"),
+            mergeBangumiPagedItems(listOf("a1", "a2", "b1"), listOf("b2", "c1", "c2"), reset = false) { it.first() },
+        )
+        assertEquals(
             listOf(1, 2, 3),
             mergeBangumiPagedItems(listOf(1, 2), listOf(2, 3), reset = false) { it },
         )
