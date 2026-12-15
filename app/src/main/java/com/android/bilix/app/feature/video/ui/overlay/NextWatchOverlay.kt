@@ -110,10 +110,10 @@ internal fun BoxScope.NextWatchOverlay(
                 if (suggestion != null && !isNextWatchWindow(duration, position)) {
                     dismissed = true
                 }
-                if (inWindow && suggestion == null) suggestion = latestResolve()
-                if (inWindow && suggestion != null && latestResolve() != suggestion) {
-                    // Queue, mode or exclusions changed: retire this offer instead of swapping its card.
-                    dismissed = true
+                if (inWindow) {
+                    val next = latestResolve()
+                    if (suggestion == null) suggestion = next
+                    else if (next != suggestion) dismissed = true
                 }
                 visible = inWindow && !dismissed && suggestion != null
                 val sleepMs = resolveNextWatchPollDelayMs(
