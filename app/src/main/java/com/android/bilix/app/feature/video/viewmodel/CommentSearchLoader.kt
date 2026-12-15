@@ -3,6 +3,8 @@ package com.android.bilix.app.feature.video.viewmodel
 import com.android.bilix.app.data.model.response.CommentMainListContinuation
 import com.android.bilix.app.data.model.response.ReplyData
 import com.android.bilix.app.data.model.response.ReplyItem
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -10,11 +12,10 @@ import kotlinx.coroutines.ensureActive
 internal data class CommentSearchLoadResult(
     val replies: List<ReplyItem>,
     val totalCount: Int,
+    val loadedCount: Int,
     val isComplete: Boolean,
     val error: String? = null,
-) {
-    val loadedCount: Int get() = replies.sumOf { 1 + it.replies.orEmpty().size }
-}
+)
 
 /** 有界、顺序拉取根评论及每楼回复；上限和异常都保留部分结果，不冒充完整结果。 */
 internal suspend fun loadCommentSearchReplies(
@@ -23,11 +24,33 @@ internal suspend fun loadCommentSearchReplies(
     loadThread: suspend (Long, String?) -> Result<ReplyData>,
     onProgress: (CommentSearchLoadResult) -> Unit = {},
 ): CommentSearchLoadResult {
-    val roots = linkedMapOf<Long, ReplyItem>()
+    val roots = persistentListOf<ReplyItem>().builder()
+    val rootIndex = HashMap<Long, Int>()
     var totalCount = 0
+    var loadedCount = 0
     var requests = 0
     fun snapshot(complete: Boolean = false, error: String? = null) =
-        CommentSearchLoadResult(roots.values.toList(), totalCount, complete, error)
+        CommentSearchLoadResult(roots.build(), totalCount, loadedCount, complete, error)
+
+    // 重复 rpid 保留首次出现的位置，值取最后一次。
+    fun put(
+        list: PersistentList.Builder<ReplyItem>,
+        index: MutableMap<Long, Int>,
+        item: ReplyItem,
+    ): ReplyItem? {
+        val at = index[item.rpid]
+        if (at != null) return list.set(at, item)
+        index[item.rpid] = list.size
+        list.add(item)
+        return null
+    }
+
+    fun putRoot(item: ReplyItem) {
+        val previous = put(roots, rootIndex, item)
+        loadedCount += if (previous == null) 1 + item.replies.orEmpty().size
+        else item.replies.orEmpty().size - previous.replies.orEmpty().size
+    }
+
     try {
         var page = 1
         var continuation: CommentMainListContinuation? = null
@@ -38,9 +61,11 @@ internal suspend fun loadCommentSearchReplies(
             val data = loadMain(page, continuation).getOrThrow()
             currentCoroutineContext().ensureActive()
             totalCount = maxOf(totalCount, data.getAllCount())
-            val batch = if (page == 1) data.collectTopReplies() + data.hots.orEmpty() + data.replies.orEmpty()
-                else data.replies.orEmpty()
-            batch.forEach { roots[it.rpid] = it }
+            if (page == 1) {
+                data.collectTopReplies().forEach(::putRoot)
+                data.hots.orEmpty().forEach(::putRoot)
+            }
+            data.replies.orEmpty().forEach(::putRoot)
             onProgress(snapshot())
             if (data.cursor.isEnd) break
             val next = requireNotNull(data.mainListContinuation) { "主评论缺少后续游标" }
@@ -48,18 +73,25 @@ internal suspend fun loadCommentSearchReplies(
             continuation = next
             page++
         }
-        for (root in roots.values.toList()) {
+        for (position in 0 until roots.size) {
+            val root = roots[position]
             if (maxOf(root.count, root.rcount, root.replies.orEmpty().size) <= 0) continue
+            val children = persistentListOf<ReplyItem>().builder()
+            val childIndex = HashMap<Long, Int>()
+            root.replies.orEmpty().forEach { put(children, childIndex, it) }
+            var counted = root.replies.orEmpty().size
             var offset: String? = null
-            val children = root.replies.orEmpty().associateByTo(linkedMapOf()) { it.rpid }
             while (true) {
                 currentCoroutineContext().ensureActive()
                 if (requests >= maxRequests) return snapshot()
                 requests++
                 val data = loadThread(root.rpid, offset).getOrThrow()
                 currentCoroutineContext().ensureActive()
-                data.replies.orEmpty().forEach { children[it.rpid] = it }
-                roots[root.rpid] = root.copy(replies = children.values.toList())
+                data.replies.orEmpty().forEach { put(children, childIndex, it) }
+                val merged = children.build()
+                loadedCount += merged.size - counted
+                counted = merged.size
+                roots[position] = root.copy(replies = merged)
                 onProgress(snapshot())
                 if (data.cursor.isEnd) break
                 val next = data.grpcNextOffset.takeIf { it.isNotBlank() }
