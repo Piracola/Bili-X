@@ -6,6 +6,7 @@ import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.data.model.response.LiveMatchContest
 import com.android.bilix.app.data.model.response.LiveMatchSeason
 import com.android.bilix.app.data.model.response.LiveMatchGame
+import com.android.bilix.app.data.repository.mergeSearchPageResults
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -148,7 +149,11 @@ internal class LiveMatchViewModel : ViewModel() {
                 page = nextPage
                 mutableState.update {
                     it.copy(
-                        contests = (if (reset) data.contests else it.contests + data.contests).distinctBy { match -> match.id },
+                        contests = mergeSearchPageResults(
+                            existing = if (reset) emptyList() else it.contests,
+                            incoming = data.contests,
+                            keySelector = { match -> match.id },
+                        ),
                         loading = false,
                         loadingMore = false,
                         hasMore = data.page.total?.let { total -> nextPage.toLong() * data.page.size < total }

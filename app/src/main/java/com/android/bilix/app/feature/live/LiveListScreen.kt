@@ -95,6 +95,7 @@ import com.android.bilix.app.core.util.animateScrollWhileActive
 import com.android.bilix.app.core.util.responsiveContentWidth
 import com.android.bilix.app.data.model.response.LiveAreaParent
 import com.android.bilix.app.data.repository.LiveRepository
+import com.android.bilix.app.data.repository.mergeSearchPageResults
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -401,11 +402,7 @@ class LiveListViewModel(application: Application) : AndroidViewModel(application
             val mapped = snapshot.rooms.map { it.toLiveRoomItem() }
             val followMapped = snapshot.followRooms.map { it.toLiveRoomItem() }
             _uiState.update { current ->
-                val mergedRooms = if (append) {
-                    (current.contentItems + mapped).distinctBy { it.roomId }
-                } else {
-                    mapped.distinctBy { it.roomId }
-                }
+                val mergedRooms = mergeLiveRoomContent(current.contentItems, mapped, append)
                 val areaEntries = when {
                     snapshot.areaEntries.isNotEmpty() -> snapshot.areaEntries
                     !append -> current.areaEntries
@@ -471,11 +468,7 @@ class LiveListViewModel(application: Application) : AndroidViewModel(application
                 if (!requests.succeed(request)) return@fold
                 val mapped = snapshot.items.map { it.toLiveRoomItem() }
                 _uiState.update { current ->
-                    val mergedRooms = if (append) {
-                        (current.contentItems + mapped).distinctBy { it.roomId }
-                    } else {
-                        mapped.distinctBy { it.roomId }
-                    }
+                    val mergedRooms = mergeLiveRoomContent(current.contentItems, mapped, append)
                     current.copy(
                         contentItems = mergedRooms,
                         followItems = if (!append) mapped else current.followItems,
@@ -535,11 +528,7 @@ class LiveListViewModel(application: Application) : AndroidViewModel(application
                 if (!requests.succeed(request)) return@fold
                 val mapped = snapshot.rooms.map { it.toLiveRoomItem() }
                 _uiState.update { current ->
-                    val merged = if (append) {
-                        (current.contentItems + mapped).distinctBy { it.roomId }
-                    } else {
-                        mapped.distinctBy { it.roomId }
-                    }
+                    val merged = mergeLiveRoomContent(current.contentItems, mapped, append)
                     current.copy(
                         contentItems = merged,
                         sortTags = if (snapshot.sortTags.isNotEmpty()) snapshot.sortTags else current.sortTags,
@@ -581,6 +570,16 @@ private fun com.android.bilix.app.data.model.response.LiveRoom.toLiveRoomItem():
         areaName = areaName,
         feedback = feedback,
     )
+
+private fun mergeLiveRoomContent(
+    existing: List<LiveRoomItem>,
+    mapped: List<LiveRoomItem>,
+    append: Boolean,
+): List<LiveRoomItem> = if (append) {
+    mergeSearchPageResults(existing, mapped) { it.roomId }
+} else {
+    mapped.distinctBy { it.roomId }
+}
 
 @Composable
 internal fun LiveListScreen(
