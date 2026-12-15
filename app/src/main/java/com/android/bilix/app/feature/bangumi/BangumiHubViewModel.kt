@@ -32,6 +32,36 @@ data class BangumiPagedState<T>(
     val error: String? = null,
 )
 
+private class BangumiPage<T>(
+    val items: List<T>,
+    val page: Int,
+    val hasMore: Boolean,
+)
+
+private fun <T> BangumiPagedState<T>.loading(reset: Boolean): BangumiPagedState<T> = copy(
+    isLoading = reset && items.isEmpty(),
+    isRefreshing = reset && items.isNotEmpty(),
+    isLoadingMore = !reset,
+    error = null,
+)
+
+private fun <T> BangumiPagedState<T>.loaded(
+    page: BangumiPage<T>,
+    reset: Boolean,
+    keyOf: (T) -> Any,
+): BangumiPagedState<T> = BangumiPagedState(
+    items = mergeBangumiPagedItems(items, page.items, reset, keyOf),
+    page = page.page,
+    hasMore = page.hasMore,
+)
+
+private fun <T> BangumiPagedState<T>.failed(message: String?): BangumiPagedState<T> = copy(
+    isLoading = false,
+    isRefreshing = false,
+    isLoadingMore = false,
+    error = message,
+)
+
 @Immutable
 data class BangumiTimelineHubState(
     val days: List<TimelineDay> = emptyList(),
@@ -422,8 +452,7 @@ class BangumiHubViewModel : ViewModel() {
     fun search(query: String) {
         val normalized = query.trim()
         if (normalized.isEmpty()) return
-        val currentSearch = _uiState.value.search
-        val category = currentSearch.category
+        val category = _uiState.value.search.category
         searchJob?.cancel()
         _uiState.update {
             it.copy(
@@ -433,98 +462,49 @@ class BangumiHubViewModel : ViewModel() {
                 ),
             )
         }
-        searchJob = accountRequests.launch {
-            val identity = accountRequests.identity
-            val result = BangumiRepository.searchBangumi(
-                keyword = normalized,
-                seasonType = resolveBangumiSearchSeasonType(category),
-                page = 1,
-            )
-            coroutineContext.ensureActive()
-            if (!accountRequests.isCurrent(identity)) return@launch
-            result.fold(
-                onSuccess = { data ->
-                    val latest = _uiState.value.search
-                    if (latest.query != normalized || latest.category != category) return@fold
-                    _uiState.update {
-                        it.copy(
-                            search = it.search.copy(
-                                results = BangumiPagedState(
-                                    items = filterBangumiSearchItems(
-                                        items = data.result.orEmpty(),
-                                        category = category,
-                                    ).distinctBy(::resolveBangumiSearchItemBusinessKey),
-                                    page = data.page.coerceAtLeast(1),
-                                    hasMore = data.page < data.numPages,
-                                ),
-                            ),
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    val latest = _uiState.value.search
-                    if (latest.query != normalized || latest.category != category) return@fold
-                    _uiState.update {
-                        it.copy(search = it.search.copy(results = BangumiPagedState(error = error.message ?: "搜索失败")))
-                    }
-                },
-            )
-        }
+        loadSearchResults(category, normalized, reset = true)
     }
 
     fun loadMoreSearch() {
         val current = _uiState.value.search
-        val results = current.results
-        if (!results.hasMore || results.isLoading || results.isLoadingMore || current.query.isBlank()) return
-        val nextPage = results.page + 1
-        val category = current.category
-        _uiState.update {
-            it.copy(search = it.search.copy(results = results.copy(isLoadingMore = true, error = null)))
-        }
-        searchJob = accountRequests.launch {
-            val identity = accountRequests.identity
-            val result = BangumiRepository.searchBangumi(
-                keyword = current.query,
-                seasonType = resolveBangumiSearchSeasonType(category),
-                page = nextPage,
-            )
-            coroutineContext.ensureActive()
-            if (!accountRequests.isCurrent(identity)) return@launch
-            result.fold(
-                onSuccess = { data ->
-                    val latest = _uiState.value.search
-                    if (latest.query != current.query || latest.category != category) return@fold
-                    _uiState.update { state ->
-                        val existing = state.search.results.items
-                        state.copy(
-                            search = state.search.copy(
-                                results = state.search.results.copy(
-                                    items = mergeBangumiPagedItems(
-                                        existing = existing,
-                                        incoming = filterBangumiSearchItems(
-                                            items = data.result.orEmpty(),
-                                            category = category,
-                                        ),
-                                        reset = false,
-                                        keyOf = ::resolveBangumiSearchItemBusinessKey,
-                                    ),
-                                    page = nextPage,
-                                    hasMore = data.page < data.numPages,
-                                    isLoadingMore = false,
-                                ),
-                            ),
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    val latest = _uiState.value.search
-                    if (latest.query != current.query || latest.category != category) return@fold
-                    _uiState.update {
-                        it.copy(search = it.search.copy(results = it.search.results.copy(isLoadingMore = false, error = error.message)))
-                    }
-                },
-            )
-        }
+        if (current.query.isBlank()) return
+        loadSearchResults(current.category, current.query, reset = false)
+    }
+
+    private fun loadSearchResults(
+        category: BangumiIndexCategory,
+        query: String,
+        reset: Boolean,
+    ) {
+        loadPaged<BangumiSearchHubState, BangumiSearchItem>(
+            current = _uiState.value.search.results,
+            reset = reset,
+            accountScoped = true,
+            failureMessage = if (reset) "搜索失败" else null,
+            keyOf = ::resolveBangumiSearchItemBusinessKey,
+            cancelPrevious = {},
+            track = { searchJob = it },
+            update = { transform -> _uiState.update { it.copy(search = transform(it.search)) } },
+            read = { it.results },
+            write = { search, results -> search.copy(results = results) },
+            stillValid = {
+                val latest = _uiState.value.search
+                latest.query == query && latest.category == category
+            },
+            fetch = { page ->
+                BangumiRepository.searchBangumi(
+                    keyword = query,
+                    seasonType = resolveBangumiSearchSeasonType(category),
+                    page = page,
+                ).map { data ->
+                    BangumiPage(
+                        items = filterBangumiSearchItems(data.result.orEmpty(), category),
+                        page = if (reset) data.page.coerceAtLeast(1) else page,
+                        hasMore = data.page < data.numPages,
+                    )
+                }
+            },
+        )
     }
 
     fun consumeBack(): Boolean {
@@ -569,120 +549,122 @@ class BangumiHubViewModel : ViewModel() {
         }
     }
 
-    private fun loadHomeRecommendations(channel: BangumiChannel, reset: Boolean) {
-        val current = homeState(channel).recommendations
-        if (!reset && (!current.hasMore || current.isLoadingMore || current.isLoading || current.isRefreshing)) return
-        if (reset && current.isRefreshing) return
-        val nextPage = if (reset) 1 else current.page + 1
-        val jobKey = "recommendations_${channel.name}"
-        if (reset) homeJobs[jobKey]?.cancel()
-        updateHomeState(channel) { home ->
-            home.copy(
-                recommendations = current.copy(
-                    isLoading = reset && current.items.isEmpty(),
-                    isRefreshing = reset && current.items.isNotEmpty(),
-                    isLoadingMore = !reset,
-                    error = null,
-                ),
-            )
+    /**
+     * 五个分页列表（推荐、关注、索引、追番管理、搜索）共用的加载流程：
+     * 守卫 → 取消旧任务 → 置加载态 → 请求 → 合并去重 / 记录失败。
+     */
+    private fun <S, T> loadPaged(
+        current: BangumiPagedState<T>,
+        reset: Boolean,
+        accountScoped: Boolean,
+        failureMessage: String?,
+        keyOf: (T) -> Any,
+        cancelPrevious: () -> Unit,
+        track: (Job) -> Unit,
+        update: ((S) -> S) -> Unit,
+        read: (S) -> BangumiPagedState<T>,
+        write: (S, BangumiPagedState<T>) -> S,
+        fetch: suspend (Int) -> Result<BangumiPage<T>>,
+        skipWhileRefreshing: Boolean = false,
+        stillValid: () -> Boolean = { true },
+        onStart: (S) -> S = { it },
+        onLoaded: (S) -> S = { it },
+    ) {
+        if (reset) {
+            if (skipWhileRefreshing && current.isRefreshing) return
+        } else if (!current.hasMore || current.isLoading || current.isRefreshing || current.isLoadingMore) {
+            return
         }
-        homeJobs[jobKey] = viewModelScope.launch {
-            val result = BangumiRepository.getBangumiIndexPage(
-                seasonType = 1,
-                indexType = if (channel == BangumiChannel.CINEMA) 102 else null,
-                type = 1,
-                page = nextPage,
-                pageSize = 20,
-                params = DEFAULT_HOME_INDEX_PARAMS,
-            )
-            coroutineContext.ensureActive()
+        val nextPage = if (reset) 1 else current.page + 1
+        if (reset) cancelPrevious()
+        update { container -> write(onStart(container), read(container).loading(reset)) }
+
+        fun settle(result: Result<BangumiPage<T>>) {
             result.fold(
-                onSuccess = { data ->
-                    updateHomeState(channel) { home ->
-                        val previous = if (reset) emptyList() else home.recommendations.items
-                        home.copy(
-                            recommendations = BangumiPagedState(
-                                items = mergeBangumiPagedItems(previous, data.list.orEmpty(), reset = false) {
-                                    resolveBangumiIndexItemBusinessKey(it)
-                                },
-                                page = nextPage,
-                                hasMore = data.hasNext == 1,
-                            ),
-                        )
-                    }
+                onSuccess = { page ->
+                    if (!stillValid()) return@fold
+                    update { container -> onLoaded(write(container, read(container).loaded(page, reset, keyOf))) }
                 },
                 onFailure = { error ->
-                    updateHomeState(channel) { home ->
-                        home.copy(
-                            recommendations = home.recommendations.copy(
-                                isLoading = false,
-                                isRefreshing = false,
-                                isLoadingMore = false,
-                                error = error.message ?: "加载推荐失败",
-                            ),
-                        )
-                    }
+                    if (!stillValid()) return@fold
+                    update { container -> write(container, read(container).failed(error.message ?: failureMessage)) }
                 },
             )
         }
+
+        track(
+            if (accountScoped) {
+                accountRequests.launch {
+                    val identity = accountRequests.identity
+                    val result = fetch(nextPage)
+                    coroutineContext.ensureActive()
+                    if (!accountRequests.isCurrent(identity)) return@launch
+                    settle(result)
+                }
+            } else {
+                viewModelScope.launch {
+                    val result = fetch(nextPage)
+                    coroutineContext.ensureActive()
+                    settle(result)
+                }
+            },
+        )
+    }
+
+    private fun loadHomeRecommendations(channel: BangumiChannel, reset: Boolean) {
+        val jobKey = "recommendations_${channel.name}"
+        loadPaged<BangumiHomeState, BangumiItem>(
+            current = homeState(channel).recommendations,
+            reset = reset,
+            accountScoped = false,
+            skipWhileRefreshing = true,
+            failureMessage = "加载推荐失败",
+            keyOf = ::resolveBangumiIndexItemBusinessKey,
+            cancelPrevious = { homeJobs[jobKey]?.cancel() },
+            track = { homeJobs[jobKey] = it },
+            update = { transform -> updateHomeState(channel, transform) },
+            read = { it.recommendations },
+            write = { home, recommendations -> home.copy(recommendations = recommendations) },
+            fetch = { page ->
+                BangumiRepository.getBangumiIndexPage(
+                    seasonType = 1,
+                    indexType = if (channel == BangumiChannel.CINEMA) 102 else null,
+                    type = 1,
+                    page = page,
+                    pageSize = 20,
+                    params = DEFAULT_HOME_INDEX_PARAMS,
+                ).map { data -> BangumiPage(data.list.orEmpty(), page, data.hasNext == 1) }
+            },
+        )
     }
 
     private fun loadHomeFollows(channel: BangumiChannel, reset: Boolean) {
         if (!_uiState.value.isLoggedIn || !accountRequests.isCurrent()) return
-        val current = homeState(channel).follows
-        if (!reset && (!current.hasMore || current.isLoadingMore || current.isLoading || current.isRefreshing)) return
-        if (reset && current.isRefreshing) return
-        val nextPage = if (reset) 1 else current.page + 1
         val jobKey = "follows_${channel.name}"
-        if (reset) homeJobs[jobKey]?.cancel()
-        updateHomeState(channel) { home ->
-            home.copy(
-                follows = current.copy(
-                    isLoading = reset && current.items.isEmpty(),
-                    isRefreshing = reset && current.items.isNotEmpty(),
-                    isLoadingMore = !reset,
-                    error = null,
-                ),
-            )
-        }
-        homeJobs[jobKey] = accountRequests.launch {
-            val identity = accountRequests.identity
-            val result = BangumiRepository.getMyFollowBangumi(
-                type = channel.followType,
-                page = nextPage,
-            )
-            coroutineContext.ensureActive()
-            if (!accountRequests.isCurrent(identity)) return@launch
-            result.fold(
-                onSuccess = { data ->
-                    updateHomeState(channel) { home ->
-                        val previous = if (reset) emptyList() else home.follows.items
-                        home.copy(
-                            follows = BangumiPagedState(
-                                items = mergeBangumiPagedItems(previous, data.list.orEmpty(), reset = false) {
-                                    resolveMyFollowItemBusinessKey(it)
-                                },
-                                page = nextPage,
-                                hasMore = data.hasNextPage(nextPage),
-                            ),
-                            followTotal = data.total ?: home.followTotal.takeUnless { reset },
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    updateHomeState(channel) { home ->
-                        home.copy(
-                            follows = home.follows.copy(
-                                isLoading = false,
-                                isRefreshing = false,
-                                isLoadingMore = false,
-                                error = error.message ?: "加载追番失败",
-                            ),
-                        )
-                    }
-                },
-            )
-        }
+        var total: Int? = null
+        loadPaged<BangumiHomeState, FollowBangumiItem>(
+            current = homeState(channel).follows,
+            reset = reset,
+            accountScoped = true,
+            skipWhileRefreshing = true,
+            failureMessage = "加载追番失败",
+            keyOf = ::resolveMyFollowItemBusinessKey,
+            cancelPrevious = { homeJobs[jobKey]?.cancel() },
+            track = { homeJobs[jobKey] = it },
+            update = { transform -> updateHomeState(channel, transform) },
+            read = { it.follows },
+            write = { home, follows -> home.copy(follows = follows) },
+            onLoaded = { home -> home.copy(followTotal = total ?: home.followTotal.takeUnless { reset }) },
+            fetch = { page ->
+                BangumiRepository.getMyFollowBangumi(
+                    type = channel.followType,
+                    page = page,
+                ).map { data ->
+                    total = data.total
+                    BangumiPage(data.list.orEmpty(), page, data.hasNextPage(page))
+                }
+            },
+        )
     }
 
     private fun loadTimeline(channel: BangumiChannel) {
@@ -772,58 +754,27 @@ class BangumiHubViewModel : ViewModel() {
     private fun loadIndexResults(category: BangumiIndexCategory, reset: Boolean) {
         val current = indexState(category)
         if (current.conditions.isEmpty()) return
-        val results = current.results
-        if (!reset && (!results.hasMore || results.isLoadingMore || results.isLoading || results.isRefreshing)) return
-        val nextPage = if (reset) 1 else results.page + 1
-        if (reset) indexJobs[category]?.cancel()
-        updateIndexState(category) {
-            it.copy(
-                results = results.copy(
-                    isLoading = reset && results.items.isEmpty(),
-                    isRefreshing = reset && results.items.isNotEmpty(),
-                    isLoadingMore = !reset,
-                    error = null,
-                ),
-            )
-        }
-        indexJobs[category] = viewModelScope.launch {
-            val result = BangumiRepository.getBangumiIndexPage(
-                seasonType = category.seasonType,
-                indexType = category.indexType,
-                type = 0,
-                page = nextPage,
-                params = current.selectedParams,
-            )
-            coroutineContext.ensureActive()
-            result.fold(
-                onSuccess = { data ->
-                    updateIndexState(category) { state ->
-                        val previous = if (reset) emptyList() else state.results.items
-                        state.copy(
-                            results = BangumiPagedState(
-                                items = mergeBangumiPagedItems(previous, data.list.orEmpty(), reset = false) {
-                                    resolveBangumiIndexItemBusinessKey(it)
-                                },
-                                page = nextPage,
-                                hasMore = data.hasNext == 1,
-                            ),
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    updateIndexState(category) {
-                        it.copy(
-                            results = it.results.copy(
-                                isLoading = false,
-                                isRefreshing = false,
-                                isLoadingMore = false,
-                                error = error.message ?: "加载索引失败",
-                            ),
-                        )
-                    }
-                },
-            )
-        }
+        loadPaged<BangumiIndexState, BangumiItem>(
+            current = current.results,
+            reset = reset,
+            accountScoped = false,
+            failureMessage = "加载索引失败",
+            keyOf = ::resolveBangumiIndexItemBusinessKey,
+            cancelPrevious = { indexJobs[category]?.cancel() },
+            track = { indexJobs[category] = it },
+            update = { transform -> updateIndexState(category, transform) },
+            read = { it.results },
+            write = { state, results -> state.copy(results = results) },
+            fetch = { page ->
+                BangumiRepository.getBangumiIndexPage(
+                    seasonType = category.seasonType,
+                    indexType = category.indexType,
+                    type = 0,
+                    page = page,
+                    params = current.selectedParams,
+                ).map { data -> BangumiPage(data.list.orEmpty(), page, data.hasNext == 1) }
+            },
+        )
     }
 
     private fun ensureFollowLoaded(channel: BangumiChannel, status: BangumiFollowStatus) {
@@ -839,61 +790,32 @@ class BangumiHubViewModel : ViewModel() {
         if (!_uiState.value.isLoggedIn || !accountRequests.isCurrent()) return
         val key = channel to status
         val current = followState(key)
-        val content = current.content
         if (current.isMutating) return
-        if (!reset && (!content.hasMore || content.isLoadingMore || content.isLoading || content.isRefreshing)) return
-        val nextPage = if (reset) 1 else content.page + 1
-        if (reset) followJobs[key]?.cancel()
-        updateFollowState(key) {
-            it.copy(
-                content = content.copy(
-                    isLoading = reset && content.items.isEmpty(),
-                    isRefreshing = reset && content.items.isNotEmpty(),
-                    isLoadingMore = !reset,
-                    error = null,
-                ),
-                selectedIds = if (reset) emptySet() else it.selectedIds,
-                isSelecting = !reset && it.isSelecting,
-            )
-        }
-        followJobs[key] = accountRequests.launch {
-            val identity = accountRequests.identity
-            val result = BangumiRepository.getMyFollowBangumi(
-                type = channel.followType,
-                followStatus = status.value,
-                page = nextPage,
-            )
-            coroutineContext.ensureActive()
-            if (!accountRequests.isCurrent(identity)) return@launch
-            result.fold(
-                onSuccess = { data ->
-                    updateFollowState(key) { state ->
-                        val previous = if (reset) emptyList() else state.content.items
-                        state.copy(
-                            content = BangumiPagedState(
-                                items = mergeBangumiPagedItems(previous, data.list.orEmpty(), reset = false) {
-                                    resolveMyFollowItemBusinessKey(it)
-                                },
-                                page = nextPage,
-                                hasMore = data.hasNextPage(nextPage),
-                            ),
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    updateFollowState(key) {
-                        it.copy(
-                            content = it.content.copy(
-                                isLoading = false,
-                                isRefreshing = false,
-                                isLoadingMore = false,
-                                error = error.message ?: "加载追番列表失败",
-                            ),
-                        )
-                    }
-                },
-            )
-        }
+        loadPaged<BangumiFollowManagerState, FollowBangumiItem>(
+            current = current.content,
+            reset = reset,
+            accountScoped = true,
+            failureMessage = "加载追番列表失败",
+            keyOf = ::resolveMyFollowItemBusinessKey,
+            cancelPrevious = { followJobs[key]?.cancel() },
+            track = { followJobs[key] = it },
+            update = { transform -> updateFollowState(key, transform) },
+            read = { it.content },
+            write = { state, content -> state.copy(content = content) },
+            onStart = { state ->
+                state.copy(
+                    selectedIds = if (reset) emptySet() else state.selectedIds,
+                    isSelecting = !reset && state.isSelecting,
+                )
+            },
+            fetch = { page ->
+                BangumiRepository.getMyFollowBangumi(
+                    type = channel.followType,
+                    followStatus = status.value,
+                    page = page,
+                ).map { data -> BangumiPage(data.list.orEmpty(), page, data.hasNextPage(page)) }
+            },
+        )
     }
 
     private fun removeFollowItemsAfterMutation(
