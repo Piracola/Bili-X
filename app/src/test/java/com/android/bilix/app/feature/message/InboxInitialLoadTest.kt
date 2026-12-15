@@ -13,17 +13,23 @@ import com.android.bilix.app.data.repository.MessageImRepository
 import com.android.bilix.app.data.repository.MessageReadEvent
 import com.android.bilix.app.data.repository.MessageRepository
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
+import io.mockk.unmockkObject
+import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -315,6 +321,79 @@ class InboxInitialLoadTest {
         assertEquals(5, model.uiState.value.sessions.single().unread_count)
         assertEquals(10L, model.uiState.value.entries["10_1"]?.item?.ack_seqno)
         assertEquals(5, model.uiState.value.entries["10_1"]?.item?.unread_count)
+    }
+
+    @Test
+    fun `account changed before the call cancels markAsRead before any ack request`() = runTest(dispatcher) {
+        unmockkObject(MessageRepository)
+        val emitted = collectRealReadEvents()
+        every { TokenManager.csrfCache } returns null
+        coEvery { MessageImRepository.updateAck(any(), any(), any()) } returns Result.success(Unit)
+
+        identities.value = AccountSessionIdentity(2L, 2L)
+
+        assertCancelledByAccountChange {
+            MessageRepository.markAsRead(talkerId = 10, sessionType = 1, ackSeqno = 30, accountIdentity = identity)
+        }
+
+        coVerify(exactly = 0) { MessageImRepository.updateAck(any(), any(), any()) }
+        verify(exactly = 0) { TokenManager.csrfCache }
+        assertTrue(emitted.isEmpty())
+    }
+
+    @Test
+    fun `account changed while updateAck fails cancels markAsRead without falling back`() = runTest(dispatcher) {
+        unmockkObject(MessageRepository)
+        val emitted = collectRealReadEvents()
+        every { TokenManager.csrfCache } returns null
+        coEvery { MessageImRepository.updateAck(any(), any(), any()) } coAnswers {
+            identities.value = AccountSessionIdentity(2L, 2L)
+            Result.failure(IllegalStateException("gRPC 不可用"))
+        }
+
+        assertCancelledByAccountChange {
+            MessageRepository.markAsRead(talkerId = 10, sessionType = 1, ackSeqno = 30, accountIdentity = identity)
+        }
+
+        coVerify(exactly = 1) { MessageImRepository.updateAck(1, 10, 30) }
+        verify(exactly = 0) { TokenManager.csrfCache }
+        assertTrue(emitted.isEmpty())
+    }
+
+    @Test
+    fun `account changed while updateAck succeeds cannot emit a stale read event`() = runTest(dispatcher) {
+        unmockkObject(MessageRepository)
+        val emitted = collectRealReadEvents()
+        every { TokenManager.csrfCache } returns null
+        coEvery { MessageImRepository.updateAck(any(), any(), any()) } coAnswers {
+            identities.value = AccountSessionIdentity(2L, 2L)
+            Result.success(Unit)
+        }
+
+        assertCancelledByAccountChange {
+            MessageRepository.markAsRead(talkerId = 10, sessionType = 1, ackSeqno = 30, accountIdentity = identity)
+        }
+
+        coVerify(exactly = 1) { MessageImRepository.updateAck(1, 10, 30) }
+        verify(exactly = 0) { TokenManager.csrfCache }
+        assertTrue(emitted.isEmpty())
+    }
+
+    private fun TestScope.collectRealReadEvents(): MutableList<MessageReadEvent> {
+        val emitted = mutableListOf<MessageReadEvent>()
+        backgroundScope.launch { MessageRepository.readEvents.collect { emitted += it } }
+        runCurrent()
+        return emitted
+    }
+
+    private suspend fun assertCancelledByAccountChange(block: suspend () -> Result<Unit>) {
+        val error = try {
+            block()
+            null
+        } catch (e: Throwable) {
+            e
+        }
+        assertTrue(error is CancellationException, "账号变更必须传播 CancellationException，实际：$error")
     }
 
     private fun page(mid: Long) = pageOf(listOf(session(mid)), byteArrayOf(), hasMore = false)
