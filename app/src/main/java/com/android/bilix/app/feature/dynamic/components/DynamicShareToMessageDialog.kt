@@ -4,6 +4,7 @@ import com.android.bilix.app.core.ui.components.appActionClickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -83,7 +84,7 @@ internal fun DynamicShareToMessageDialog(
     onResult: (Boolean, String) -> Unit,
 ) {
     com.android.bilix.app.feature.share.ContentMessageShareSheet(
-        payload = com.android.bilix.app.feature.share.buildDynamicContentSharePayload(item),
+        payload = remember(item) { com.android.bilix.app.feature.share.buildDynamicContentSharePayload(item) },
         onDismiss = onDismiss,
         onSuccess = { onResult(true, "已分享给 $it 人") },
     )

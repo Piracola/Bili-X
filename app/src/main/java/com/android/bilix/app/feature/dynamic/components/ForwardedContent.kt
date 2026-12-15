@@ -95,8 +95,8 @@ fun ForwardedContent(
     var previewSourceAnchor by remember { mutableStateOf<ImagePreviewSourceAnchor?>(null) }
     val contentHasImages = content?.major?.draw?.items?.isNotEmpty() == true ||
         content?.major?.opus?.pics?.isNotEmpty() == true
-    val visibleDynamicDesc = content?.desc?.let { desc ->
-        resolveDynamicDescForImages(desc, hasImages = contentHasImages)
+    val visibleDynamicDesc = remember(content?.desc, contentHasImages) {
+        content?.desc?.let { resolveDynamicDescForImages(it, hasImages = contentHasImages) }
     }
     val visibleOpusSummaryDesc = remember(content?.major?.opus?.summary, content?.major?.opus?.pics) {
         val opus = content?.major?.opus ?: return@remember null
@@ -237,10 +237,9 @@ fun ForwardedContent(
         }
 
         // 原文字内容 - 使用 RichTextContent 支持表情；点空白文字打开原动态
-        val preferredDesc = resolvePreferredDynamicDesc(
-            primary = visibleDynamicDesc,
-            fallback = visibleOpusSummaryDesc
-        )
+        val preferredDesc = remember(visibleDynamicDesc, visibleOpusSummaryDesc) {
+            resolvePreferredDynamicDesc(primary = visibleDynamicDesc, fallback = visibleOpusSummaryDesc)
+        }
         val forwardedEmoteMap = remember(content?.desc, content?.major?.opus?.summary, preferredDesc) {
             buildMap {
                 putAll(collectDynamicEmojiUrlMap(content?.desc?.rich_text_nodes.orEmpty()))
