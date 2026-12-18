@@ -43,6 +43,7 @@ internal fun buildMedia3CastMediaItem(request: CastPluginMediaRequest): MediaIte
     val safeMime = request.contentType.trim().ifEmpty { MEDIA3_CAST_DEFAULT_MIME_TYPE }
     val metadata = MediaMetadata.Builder()
         .setTitle(safeTitle)
+        .setMediaType(MediaMetadata.MEDIA_TYPE_MOVIE)
         .apply {
             if (safeCreator != null) {
                 setArtist(safeCreator)

@@ -6,70 +6,70 @@ import org.junit.Test
 
 class GoogleCastPlaybackControllerTest {
 
-    private val maxAttempts = 20
+    private val timeoutMs = 10_000L
 
     @Test
-    fun `shouldKeepPolling when remote client exists and attempts below max`() {
+    fun `waits while remote playback is inactive and elapsed below timeout`() {
         assertTrue(
-            shouldKeepPollingForMediaStatus(
-                remoteClientExists = true,
-                missingMediaAttempts = 0,
-                maxAttempts = maxAttempts
+            shouldContinueWaitingForMedia3CastSession(
+                remotePlaybackActive = false,
+                elapsedMs = 0L,
+                timeoutMs = timeoutMs,
             )
         )
     }
 
     @Test
-    fun `shouldKeepPolling at last allowed attempt`() {
+    fun `waits at last moment before timeout`() {
         assertTrue(
-            shouldKeepPollingForMediaStatus(
-                remoteClientExists = true,
-                missingMediaAttempts = maxAttempts - 1,
-                maxAttempts = maxAttempts
+            shouldContinueWaitingForMedia3CastSession(
+                remotePlaybackActive = false,
+                elapsedMs = timeoutMs - 1L,
+                timeoutMs = timeoutMs,
             )
         )
     }
 
     @Test
-    fun `shouldStopPolling when attempts reach max`() {
+    fun `stops waiting when elapsed reaches timeout`() {
         assertFalse(
-            shouldKeepPollingForMediaStatus(
-                remoteClientExists = true,
-                missingMediaAttempts = maxAttempts,
-                maxAttempts = maxAttempts
+            shouldContinueWaitingForMedia3CastSession(
+                remotePlaybackActive = false,
+                elapsedMs = timeoutMs,
+                timeoutMs = timeoutMs,
             )
         )
     }
 
     @Test
-    fun `shouldStopPolling when attempts exceed max`() {
+    fun `stops waiting when elapsed exceeds timeout`() {
         assertFalse(
-            shouldKeepPollingForMediaStatus(
-                remoteClientExists = true,
-                missingMediaAttempts = maxAttempts + 5,
-                maxAttempts = maxAttempts
+            shouldContinueWaitingForMedia3CastSession(
+                remotePlaybackActive = false,
+                elapsedMs = timeoutMs + 2_500L,
+                timeoutMs = timeoutMs,
             )
         )
     }
 
     @Test
-    fun `shouldStopPolling when remote client is null regardless of attempts`() {
+    fun `stops waiting as soon as remote playback becomes active`() {
         assertFalse(
-            shouldKeepPollingForMediaStatus(
-                remoteClientExists = false,
-                missingMediaAttempts = 0,
-                maxAttempts = maxAttempts
+            shouldContinueWaitingForMedia3CastSession(
+                remotePlaybackActive = true,
+                elapsedMs = 0L,
+                timeoutMs = timeoutMs,
             )
         )
     }
 
     @Test
-    fun `shouldStopPolling when remote client is null even with low attempts`() {
+    fun `does not wait when session is already active early`() {
         assertFalse(
-            shouldKeepPollingForMediaStatus(
-                remoteClientExists = false,
-                missingMediaAttempts = 5,
-                maxAttempts = maxAttempts
+            shouldContinueWaitingForMedia3CastSession(
+                remotePlaybackActive = true,
+                elapsedMs = 500L,
+                timeoutMs = timeoutMs,
             )
         )
     }

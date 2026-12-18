@@ -95,7 +95,6 @@ class GoogleCastPlugin : BuiltinPlugin, CastPluginApi {
 
     override suspend fun onDisable() {
         Media3CastPlaybackController.release()
-        GoogleCastPlaybackController.detach()
         GoogleCastRouteManager.stopDiscovery()
         Logger.d(TAG, "Google Cast plugin disabled")
     }
