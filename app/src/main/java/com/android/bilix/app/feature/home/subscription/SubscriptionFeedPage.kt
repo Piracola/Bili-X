@@ -250,6 +250,105 @@ data class SubscriptionFeedToolbarState(
     val savedNotesCount: Int = 0,
 )
 
+/**
+ * 顶栏与页内工具栏共用的订阅操作：搜索开关、快速添加按钮和更多菜单。
+ * [menuRefreshProgress] 为 null 时菜单项只显示“正在刷新…”，页内工具栏的进度已在左侧标签显示；
+ * [showQuickAddMenuItem] 控制菜单里是否多一条“快速添加订阅”，顶栏已有独立按钮所以不重复。
+ */
+@Composable
+internal fun SubscriptionToolbarActions(
+    searchExpanded: Boolean,
+    onSearchToggle: () -> Unit,
+    onOpenQuickAdd: () -> Unit,
+    loading: Boolean,
+    menuRefreshProgress: Pair<Int, Int>?,
+    visibleUnreadCount: Int,
+    savedNotesCount: Int,
+    showQuickAddMenuItem: Boolean,
+    onRefresh: () -> Unit,
+    onMarkAllRead: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenPluginSettings: () -> Unit,
+) {
+    var moreMenuExpanded by remember { mutableStateOf(false) }
+    AppIconButton(onClick = onSearchToggle) {
+        AppIcon(
+            if (searchExpanded) Icons.Outlined.Close else Icons.Outlined.Search,
+            contentDescription = if (searchExpanded) "关闭搜索" else "搜索订阅文章",
+        )
+    }
+    AppIconButton(onClick = onOpenQuickAdd) {
+        AppIcon(Icons.Outlined.Add, contentDescription = "添加订阅")
+    }
+    AppGlassMenuAnchor(onOpen = { moreMenuExpanded = true }) {
+        AppIconButton(onClick = { moreMenuExpanded = true }) {
+            AppIcon(Icons.Default.MoreVert, contentDescription = "订阅菜单")
+        }
+        AppDropdownMenu(
+            expanded = moreMenuExpanded,
+            onDismissRequest = { moreMenuExpanded = false },
+        ) {
+            val progress = menuRefreshProgress
+            AppDropdownMenuItem(
+                text = {
+                    AppText(
+                        if (loading && progress != null && progress.second > 0) {
+                            "刷新中 ${progress.first.coerceAtMost(progress.second)}/${progress.second}"
+                        } else if (loading) {
+                            "正在刷新…"
+                        } else {
+                            "刷新订阅"
+                        }
+                    )
+                },
+                leadingIcon = { AppIcon(Icons.Outlined.Refresh, contentDescription = null) },
+                enabled = !loading,
+                onClick = {
+                    moreMenuExpanded = false
+                    onRefresh()
+                },
+            )
+            AppDropdownMenuItem(
+                text = { AppText("全部标为已读（$visibleUnreadCount）") },
+                leadingIcon = { AppIcon(Icons.Outlined.DoneAll, contentDescription = null) },
+                enabled = visibleUnreadCount > 0,
+                onClick = {
+                    moreMenuExpanded = false
+                    onMarkAllRead()
+                },
+            )
+            AppDropdownMenuItem(
+                text = {
+                    AppText(if (savedNotesCount > 0) "文章笔记（$savedNotesCount）" else "文章笔记")
+                },
+                leadingIcon = { AppIcon(Icons.Outlined.EditNote, contentDescription = null) },
+                onClick = {
+                    moreMenuExpanded = false
+                    onOpenNotes()
+                },
+            )
+            if (showQuickAddMenuItem) {
+                AppDropdownMenuItem(
+                    text = { AppText("快速添加订阅") },
+                    leadingIcon = { AppIcon(Icons.Outlined.Add, contentDescription = null) },
+                    onClick = {
+                        moreMenuExpanded = false
+                        onOpenQuickAdd()
+                    },
+                )
+            }
+            AppDropdownMenuItem(
+                text = { AppText("管理全部订阅源") },
+                leadingIcon = { AppIcon(Icons.Outlined.Extension, contentDescription = null) },
+                onClick = {
+                    moreMenuExpanded = false
+                    onOpenPluginSettings()
+                },
+            )
+        }
+    }
+}
+
 @Composable
 @OptIn(ExperimentalSharedTransitionApi::class)
 fun SubscriptionFeedPage(
@@ -970,7 +1069,6 @@ private fun SubscriptionFeedGrid(
             focusManager.clearFocus()
         }
     }
-    var moreMenuExpanded by remember { mutableStateOf(false) }
     var groupMenuExpanded by remember { mutableStateOf(false) }
     var sourceMenuExpanded by remember { mutableStateOf(false) }
 
@@ -1011,71 +1109,20 @@ private fun SubscriptionFeedGrid(
                             color = AppContentColors.secondaryText(),
                             modifier = Modifier.weight(1f),
                         )
-                        AppIconButton(onClick = { onSearchExpandedChange(!searchExpanded) }) {
-                            AppIcon(
-                                if (searchExpanded) Icons.Outlined.Close else Icons.Outlined.Search,
-                                contentDescription = if (searchExpanded) "关闭搜索" else "搜索订阅文章",
-                            )
-                        }
-                        AppIconButton(onClick = onOpenQuickAdd) {
-                            AppIcon(Icons.Outlined.Add, contentDescription = "添加订阅")
-                        }
-                        AppGlassMenuAnchor(onOpen = { moreMenuExpanded = true }) {
-                            AppIconButton(onClick = { moreMenuExpanded = true }) {
-                                AppIcon(Icons.Default.MoreVert, contentDescription = "订阅菜单")
-                            }
-                            AppDropdownMenu(
-                                expanded = moreMenuExpanded,
-                                onDismissRequest = { moreMenuExpanded = false },
-                            ) {
-                                AppDropdownMenuItem(
-                                    text = { AppText(if (loading) "正在刷新…" else "刷新订阅") },
-                                    leadingIcon = { AppIcon(Icons.Outlined.Refresh, contentDescription = null) },
-                                    enabled = !loading,
-                                    onClick = {
-                                        moreMenuExpanded = false
-                                        onRefresh()
-                                    },
-                                )
-                                AppDropdownMenuItem(
-                                    text = { AppText("全部标为已读（$visibleUnreadCount）") },
-                                    leadingIcon = { AppIcon(Icons.Outlined.DoneAll, contentDescription = null) },
-                                    enabled = visibleUnreadCount > 0,
-                                    onClick = {
-                                        moreMenuExpanded = false
-                                        onMarkAllRead()
-                                    },
-                                )
-                                AppDropdownMenuItem(
-                                    text = {
-                                        AppText(
-                                            if (savedNotesCount > 0) "文章笔记（$savedNotesCount）" else "文章笔记"
-                                        )
-                                    },
-                                    leadingIcon = { AppIcon(Icons.Outlined.EditNote, contentDescription = null) },
-                                    onClick = {
-                                        moreMenuExpanded = false
-                                        onOpenNotesSheet()
-                                    },
-                                )
-                                AppDropdownMenuItem(
-                                    text = { AppText("快速添加订阅") },
-                                    leadingIcon = { AppIcon(Icons.Outlined.Add, contentDescription = null) },
-                                    onClick = {
-                                        moreMenuExpanded = false
-                                        onOpenQuickAdd()
-                                    },
-                                )
-                                AppDropdownMenuItem(
-                                    text = { AppText("管理全部订阅源") },
-                                    leadingIcon = { AppIcon(Icons.Outlined.Extension, contentDescription = null) },
-                                    onClick = {
-                                        moreMenuExpanded = false
-                                        onOpenPluginSettings()
-                                    },
-                                )
-                            }
-                        }
+                        SubscriptionToolbarActions(
+                            searchExpanded = searchExpanded,
+                            onSearchToggle = { onSearchExpandedChange(!searchExpanded) },
+                            onOpenQuickAdd = onOpenQuickAdd,
+                            loading = loading,
+                            menuRefreshProgress = null,
+                            visibleUnreadCount = visibleUnreadCount,
+                            savedNotesCount = savedNotesCount,
+                            showQuickAddMenuItem = true,
+                            onRefresh = onRefresh,
+                            onMarkAllRead = onMarkAllRead,
+                            onOpenNotes = onOpenNotesSheet,
+                            onOpenPluginSettings = onOpenPluginSettings,
+                        )
                     }
                 }
                 Row(
