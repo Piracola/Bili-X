@@ -1,6 +1,9 @@
 package com.android.bilix.app.feature.dynamic
 
+import com.android.bilix.app.core.network.DynamicDeleteRequest
+import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.data.model.response.DynamicItem
+import kotlinx.coroutines.CancellationException
 
 data class DynamicDeleteAction(
     val dynamicId: String,
@@ -35,4 +38,33 @@ internal fun resolveDynamicDeleteAction(item: DynamicItem): DynamicDeleteAction?
         confirmText = deleteItem.modal?.confirm?.takeIf { it.isNotBlank() } ?: "删除",
         cancelText = deleteItem.modal?.cancel?.takeIf { it.isNotBlank() } ?: "取消"
     )
+}
+
+internal sealed interface DynamicDeleteResult {
+    data object Success : DynamicDeleteResult
+
+    data class Error(val message: String) : DynamicDeleteResult
+}
+
+internal suspend fun executeDynamicDelete(
+    action: DynamicDeleteAction,
+    csrf: String,
+): DynamicDeleteResult = try {
+    val response = NetworkModule.dynamicApi.deleteDynamic(
+        csrf = csrf,
+        body = DynamicDeleteRequest(
+            dyn_id_str = action.dynamicId,
+            dyn_type = action.dynType,
+            rid_str = action.rid,
+        ),
+    )
+    if (response.code == 0) {
+        DynamicDeleteResult.Success
+    } else {
+        DynamicDeleteResult.Error(response.message.ifBlank { "删除失败" })
+    }
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    DynamicDeleteResult.Error(e.message ?: "网络错误")
 }

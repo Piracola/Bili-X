@@ -20,7 +20,6 @@ import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.paging.PagingConfig
 import com.android.bilix.app.core.paging.ForwardPagingSession
-import com.android.bilix.app.core.network.DynamicDeleteRequest
 import com.android.bilix.app.core.network.DynamicTopRequest
 import com.android.bilix.app.core.network.DynamicVisibilityRequest
 import com.android.bilix.app.core.network.NetworkModule
@@ -3102,35 +3101,21 @@ class DynamicViewModel(application: Application) : AndroidViewModel(application)
 
     fun deleteDynamic(action: DynamicDeleteAction, onResult: (Boolean, String) -> Unit) {
         launchAccount {
-            try {
-                if (action.dynamicId.isBlank()) {
-                    onResult(false, "无法删除该动态")
-                    return@launchAccount
-                }
-                val csrf = com.android.bilix.app.core.store.TokenManager.csrfCache
-                if (csrf.isNullOrEmpty()) {
-                    onResult(false, "请先登录")
-                    return@launchAccount
-                }
-
-                val response = NetworkModule.dynamicApi.deleteDynamic(
-                    csrf = csrf,
-                    body = DynamicDeleteRequest(
-                        dyn_id_str = action.dynamicId,
-                        dyn_type = action.dynType,
-                        rid_str = action.rid
-                    )
-                )
-                if (response.code == 0) {
+            if (action.dynamicId.isBlank()) {
+                onResult(false, "无法删除该动态")
+                return@launchAccount
+            }
+            val csrf = com.android.bilix.app.core.store.TokenManager.csrfCache
+            if (csrf.isNullOrEmpty()) {
+                onResult(false, "请先登录")
+                return@launchAccount
+            }
+            when (val result = executeDynamicDelete(action, csrf)) {
+                DynamicDeleteResult.Success -> {
                     removeDynamicFromUiState(action.dynamicId)
                     onResult(true, "已删除动态")
-                } else {
-                    onResult(false, response.message.ifBlank { "删除失败" })
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                onResult(false, e.message ?: "网络错误")
+                is DynamicDeleteResult.Error -> onResult(false, result.message)
             }
         }
     }

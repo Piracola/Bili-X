@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.network.WbiUtils
 import com.android.bilix.app.core.network.getSpaceAggregate
-import com.android.bilix.app.core.network.DynamicDeleteRequest
 import com.android.bilix.app.core.store.AccountSessionStore
 import com.android.bilix.app.core.store.StoredAccountSession
 import com.android.bilix.app.core.store.TokenManager
@@ -29,6 +28,8 @@ import com.android.bilix.app.data.repository.FavoriteRepository
 import com.android.bilix.app.data.repository.BangumiRepository
 import com.android.bilix.app.data.repository.SessionRepository
 import com.android.bilix.app.feature.dynamic.DynamicDeleteAction
+import com.android.bilix.app.feature.dynamic.DynamicDeleteResult
+import com.android.bilix.app.feature.dynamic.executeDynamicDelete
 import com.android.bilix.app.feature.bangumi.MY_FOLLOW_TYPE_BANGUMI
 import com.android.bilix.app.feature.list.resolveFavoriteFolderMediaId
 import com.android.bilix.app.feature.home.UserState
@@ -816,38 +817,25 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     fun deleteProfileDynamic(action: DynamicDeleteAction, onResult: (Boolean, String) -> Unit) {
         val identity = accountRequests.identity
         accountRequests.launch {
-            try {
-                if (action.dynamicId.isBlank()) {
-                    onResult(false, "无法删除该动态")
-                    return@launch
-                }
-                val csrf = TokenManager.csrfCache
-                if (csrf.isNullOrBlank()) {
-                    onResult(false, "请先登录")
-                    return@launch
-                }
+            if (action.dynamicId.isBlank()) {
+                onResult(false, "无法删除该动态")
+                return@launch
+            }
+            val csrf = TokenManager.csrfCache
+            if (csrf.isNullOrBlank()) {
+                onResult(false, "请先登录")
+                return@launch
+            }
 
-                val response = NetworkModule.dynamicApi.deleteDynamic(
-                    csrf = csrf,
-                    body = DynamicDeleteRequest(
-                        dyn_id_str = action.dynamicId,
-                        dyn_type = action.dynType,
-                        rid_str = action.rid
-                    )
-                )
-                currentCoroutineContext().ensureActive()
-                if (!accountRequests.isCurrent(identity)) return@launch
-                if (response.code == 0) {
+            val result = executeDynamicDelete(action, csrf)
+            currentCoroutineContext().ensureActive()
+            if (!accountRequests.isCurrent(identity)) return@launch
+            when (result) {
+                DynamicDeleteResult.Success -> {
                     removeProfileDynamic(action.dynamicId)
                     onResult(true, "已删除动态")
-                } else {
-                    onResult(false, response.message.ifBlank { "删除失败" })
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (!accountRequests.isCurrent(identity)) return@launch
-                onResult(false, e.message ?: "网络错误")
+                is DynamicDeleteResult.Error -> onResult(false, result.message)
             }
         }
     }
