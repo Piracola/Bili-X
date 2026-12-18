@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -103,7 +105,7 @@ object DownloadManager {
     private var lastPersistedTasks: Map<String, DownloadTask>? = null
     
     // 下载任务状态
-    private val _tasks = MutableStateFlow<Map<String, DownloadTask>>(emptyMap())
+    private val _tasks = MutableStateFlow<Map<String, DownloadTask>>(persistentMapOf())
     val tasks: StateFlow<Map<String, DownloadTask>> = _tasks.asStateFlow()
     private val _isInitialized = MutableStateFlow(false)
     val isInitialized: StateFlow<Boolean> = _isInitialized.asStateFlow()
@@ -344,7 +346,7 @@ object DownloadManager {
                     telemetry.record(DownloadStage.QUEUE, DownloadOutcome.DUPLICATE)
                     return@withTaskControl false
                 }
-                if (_tasks.compareAndSet(current, current + (task.id to newTask))) break
+                if (_tasks.compareAndSet(current, current.toPersistentMap().put(task.id, newTask))) break
             }
             saveTasks()
             telemetry.record(DownloadStage.QUEUE, DownloadOutcome.ACCEPTED)
@@ -366,7 +368,7 @@ object DownloadManager {
             var existingCount = 0
             while (true) {
                 val current = _tasks.value
-                val next = current.toMutableMap()
+                val next = current.toPersistentMap().builder()
                 addedCount = 0
                 existingCount = 0
                 tasks.forEach { task ->
@@ -383,7 +385,7 @@ object DownloadManager {
                         addedCount++
                     }
                 }
-                if (_tasks.compareAndSet(current, next)) break
+                if (_tasks.compareAndSet(current, next.build())) break
             }
             if (addedCount > 0) {
                 saveTasks()
@@ -403,7 +405,7 @@ object DownloadManager {
             check(TokenManager.accountIdentity.value == account) { "账号已切换，请重新打开补全集数" }
             while (true) {
                 val current = _tasks.value
-                val next = regroupCompletedDownloadCandidates(current, group, candidates)
+                val next = regroupCompletedDownloadCandidates(current, group, candidates).toPersistentMap()
                 if (next == current) return@withTaskControl
                 if (_tasks.compareAndSet(current, next)) {
                     if (saveTasks()) return@withTaskControl
@@ -420,7 +422,7 @@ object DownloadManager {
                             } else {
                                 task
                             }
-                        }
+                        }.toPersistentMap()
                     }
                     throw IOException("无法保存分集归组")
                 }
@@ -467,7 +469,7 @@ object DownloadManager {
                         task
                     }
                 }
-                if (_tasks.compareAndSet(current, next)) {
+                if (_tasks.compareAndSet(current, next.toPersistentMap())) {
                     retriedCount = batchCount
                     break
                 }
@@ -643,11 +645,11 @@ object DownloadManager {
                     (wifiOnly && it.status == DownloadStatus.DOWNLOADING)
             }
             if (affected.isEmpty()) return emptyList()
-            val next = current.toMutableMap()
+            val next = current.toPersistentMap().builder()
             affected.forEach { task ->
                 next[task.id] = task.copy(status = DownloadStatus.QUEUED, workToken = null)
             }
-            if (_tasks.compareAndSet(current, next)) return affected.map { it.id }
+            if (_tasks.compareAndSet(current, next.build())) return affected.map { it.id }
         }
     }
 
@@ -775,7 +777,7 @@ object DownloadManager {
             var removedTask: DownloadTask? = null
             _tasks.update { current ->
                 removedTask = current[taskId]
-                current - taskId
+                current.toPersistentMap().remove(taskId)
             }
             saveTasks()
             DownloadWorker.cancel(context, taskId)
@@ -796,7 +798,11 @@ object DownloadManager {
             val failedTasks = _tasks.value.values.filter { it.status == DownloadStatus.FAILED }
             if (failedTasks.isEmpty()) return@withTaskControl 0
             val failedIds = failedTasks.map { it.id }.toSet()
-            _tasks.update { current -> current - failedIds }
+            _tasks.update { current ->
+                val remaining = current.toPersistentMap().builder()
+                for (id in failedIds) remaining.remove(id)
+                remaining.build()
+            }
             saveTasks()
             failedTasks.forEach { task ->
                 DownloadWorker.cancel(context, task.id)
@@ -1420,7 +1426,7 @@ object DownloadManager {
             val current = tasks[taskId] ?: return false
             val updated = sanitizeDownloadTask(update(current))
             shouldPersist = checkPersistence && shouldPersistDownloadTaskUpdate(current, updated)
-            if (updated == current) tasks else tasks + (taskId to updated)
+            if (updated == current) tasks else tasks.toPersistentMap().put(taskId, updated)
         }
         return shouldPersist
     }
@@ -1596,6 +1602,7 @@ object DownloadManager {
                 _tasks.value = list
                     .map(::normalizeRestoredDownloadTask)
                     .associateBy { it.id }
+                    .toPersistentMap()
             }
         } catch (e: Exception) {
             com.android.bilix.app.core.util.Logger.e("DownloadManager", "Failed to load tasks", e)
