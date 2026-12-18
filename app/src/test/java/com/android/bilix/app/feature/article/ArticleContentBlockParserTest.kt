@@ -195,6 +195,59 @@ class ArticleContentBlockParserTest {
     }
 
     @Test
+    fun `long html keeps blocks spans and images stable across multiple regex paths`() {
+        val html = """
+            <h2>标题一</h2>
+            <p>第一段<strong>重点</strong><span style="font-size:24px;color:#00FF00">绿色大字</span></p>
+            <p>中段<br/>换行<img data-src="//i0.hdslb.com/a.png" width="320" height="200">尾段</p>
+            <blockquote>引用<em>斜体</em></blockquote>
+            <p><img data-src="//i0.hdslb.com/b.png" width="640" height="360" /></p>
+        """.trimIndent()
+        val blocks = parseArticleContentBlocks(
+            structuredParagraphs = emptyList(),
+            htmlContent = html
+        )
+
+        assertEquals(
+            listOf(
+                ArticleContentBlock.Heading(text = "标题一"),
+                ArticleContentBlock.Paragraph(
+                    text = "第一段重点绿色大字",
+                    spans = listOf(
+                        ArticleTextSpan(text = "第一段"),
+                        ArticleTextSpan(text = "重点", bold = true),
+                        ArticleTextSpan(
+                            text = "绿色大字",
+                            fontSizeSp = 24,
+                            colorArgb = 0xFF00FF00L
+                        )
+                    )
+                ),
+                ArticleContentBlock.Paragraph(text = "中段\n换行"),
+                ArticleContentBlock.Image(
+                    url = "https://i0.hdslb.com/a.png",
+                    width = 320,
+                    height = 200
+                ),
+                ArticleContentBlock.Paragraph(text = "尾段"),
+                ArticleContentBlock.Quote(
+                    text = "引用斜体",
+                    spans = listOf(
+                        ArticleTextSpan(text = "引用"),
+                        ArticleTextSpan(text = "斜体", italic = true)
+                    )
+                ),
+                ArticleContentBlock.Image(
+                    url = "https://i0.hdslb.com/b.png",
+                    width = 640,
+                    height = 360
+                )
+            ),
+            blocks
+        )
+    }
+
+    @Test
     fun `parseArticleContentBlocks extracts line image paragraphs`() {
         val blocks = parseArticleContentBlocks(
             structuredParagraphs = listOf(

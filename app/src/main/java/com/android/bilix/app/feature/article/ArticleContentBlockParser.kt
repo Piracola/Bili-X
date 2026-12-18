@@ -95,6 +95,22 @@ internal fun parseArticleContentBlocks(
 
 private val articleContentJson = Json { ignoreUnknownKeys = true }
 
+private val htmlBlockRegex = Regex("""(?is)<(h[1-6]|p|pre|blockquote|li|figure)\b[^>]*>(.*?)</\1>|<img\b[^>]*>""")
+private val htmlImgRegex = Regex("""(?is)<img\b[^>]*>""")
+private val htmlSpanTagRegex = Regex("""(?is)<span\b[^>]*>""")
+private val htmlFontSizeRegex = Regex("""font-size\s*:\s*(\d+(?:\.\d+)?)\s*px""", RegexOption.IGNORE_CASE)
+private val htmlColorRegex = Regex("""(?:^|;)\s*color\s*:\s*([^;]+)""", RegexOption.IGNORE_CASE)
+private val htmlBrRegex = Regex("""(?is)<br\s*/?>""")
+private val htmlTagRegex = Regex("""(?is)<[^>]+>""")
+private val htmlAttributeRegexes = mapOf(
+    "style" to Regex("""(?is)\bstyle\s*=\s*["']([^"']+)["']"""),
+    "href" to Regex("""(?is)\bhref\s*=\s*["']([^"']+)["']"""),
+    "data-src" to Regex("""(?is)\bdata-src\s*=\s*["']([^"']+)["']"""),
+    "src" to Regex("""(?is)\bsrc\s*=\s*["']([^"']+)["']"""),
+    "width" to Regex("""(?is)\bwidth\s*=\s*["']([^"']+)["']"""),
+    "height" to Regex("""(?is)\bheight\s*=\s*["']([^"']+)["']"""),
+)
+
 private fun parseOpsFromContentJson(content: String?): List<JsonObject> {
     val rawContent = content?.trim().orEmpty()
     if (!rawContent.startsWith("{") && !rawContent.startsWith("[")) return emptyList()
@@ -393,8 +409,7 @@ private fun parseHtmlBlocks(htmlContent: String?): List<ArticleContentBlock> {
     if (htmlContent.trimStart().startsWith("{")) return emptyList()
 
     val blocks = mutableListOf<ArticleContentBlock>()
-    val blockRegex = Regex("""(?is)<(h[1-6]|p|pre|blockquote|li|figure)\b[^>]*>(.*?)</\1>|<img\b[^>]*>""")
-    blockRegex.findAll(htmlContent).forEach { match ->
+    htmlBlockRegex.findAll(htmlContent).forEach { match ->
         val tag = match.groupValues.getOrNull(1).orEmpty().lowercase()
         val content = if (tag.isBlank()) match.value else match.groupValues[2]
         when {
@@ -433,9 +448,8 @@ private fun parseHtmlInlineBlocks(
     kind: HtmlInlineKind
 ): List<ArticleContentBlock> {
     val result = mutableListOf<ArticleContentBlock>()
-    val imgRegex = Regex("""(?is)<img\b[^>]*>""")
     var lastIndex = 0
-    imgRegex.findAll(content).forEach { match ->
+    htmlImgRegex.findAll(content).forEach { match ->
         appendHtmlTextBlock(
             target = result,
             text = content.substring(lastIndex, match.range.first),
@@ -555,13 +569,13 @@ internal fun parseHtmlSpans(raw: String): List<ArticleTextSpan> {
                         it.fontSizeSp != null || it.colorArgb != null
                     }
                 } else {
-                    val tagHtml = Regex("""(?is)<span\b[^>]*>""").find(token)?.value ?: token
+                    val tagHtml = htmlSpanTagRegex.find(token)?.value ?: token
                     val styleAttr = extractHtmlAttribute(tagHtml, "style").orEmpty()
-                    val fontSize = Regex("""font-size\s*:\s*(\d+(?:\.\d+)?)\s*px""", RegexOption.IGNORE_CASE)
+                    val fontSize = htmlFontSizeRegex
                         .find(styleAttr)?.groupValues?.getOrNull(1)
                         ?.toFloatOrNull()?.toInt()
                         ?.takeIf { it in 8..64 }
-                    val color = Regex("""(?:^|;)\s*color\s*:\s*([^;]+)""", RegexOption.IGNORE_CASE)
+                    val color = htmlColorRegex
                         .find(styleAttr)?.groupValues?.getOrNull(1)?.trim()
                         ?.let(::parseArticleColor)
                     if (fontSize != null || color != null) {
@@ -747,7 +761,7 @@ private fun List<ArticleContentBlock>.mergeAdjacentListBlocks(): List<ArticleCon
 }
 
 private fun parseHtmlImage(rawBlock: String): ArticleContentBlock.Image? {
-    val imgTag = Regex("""(?is)<img\b[^>]*>""").find(rawBlock)?.value ?: rawBlock
+    val imgTag = htmlImgRegex.find(rawBlock)?.value ?: rawBlock
     val url = extractHtmlAttribute(imgTag, "data-src")
         ?: extractHtmlAttribute(imgTag, "src")
         ?: return null
@@ -759,15 +773,15 @@ private fun parseHtmlImage(rawBlock: String): ArticleContentBlock.Image? {
 }
 
 private fun extractHtmlAttribute(tag: String, name: String): String? {
-    val regex = Regex("""(?is)\b$name\s*=\s*["']([^"']+)["']""")
+    val regex = htmlAttributeRegexes.getValue(name)
     return regex.find(tag)?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
 }
 
 private fun cleanupHtmlText(raw: String): String {
     return decodeHtmlEntities(
         raw
-            .replace(Regex("""(?is)<br\s*/?>"""), "\n")
-            .replace(Regex("""(?is)<[^>]+>"""), "")
+            .replace(htmlBrRegex, "\n")
+            .replace(htmlTagRegex, "")
     ).trim()
 }
 

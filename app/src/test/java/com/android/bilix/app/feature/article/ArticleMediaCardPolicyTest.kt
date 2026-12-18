@@ -129,4 +129,29 @@ class ArticleMediaCardPolicyTest {
         assertNull(parseArticleOpsMediaCard(insert))
     }
 
+    @Test
+    fun `html media card parses attributes and targets with fixed literals`() {
+        val article = parseArticleHtmlMediaCard(
+            """<img CLASS="article-card card" AID="cv456" DATA-SRC="//i0.hdslb.com/article-card.jpg" WIDTH="720" HEIGHT="405" ALT="专栏卡片">"""
+        )!!
+        assertEquals("LINK_CARD_TYPE_OPUS", article.card.type)
+        assertEquals("456", article.card.oid)
+        assertEquals("专栏卡片", article.card.title)
+        assertEquals("https://i0.hdslb.com/article-card.jpg", article.card.cover)
+        assertEquals("https://www.bilibili.com/read/cv456", article.card.jumpUrl)
+        assertEquals(720, article.preview?.width)
+        assertEquals(405, article.preview?.height)
+
+        val video = parseArticleHtmlMediaCard(
+            """<img class="video-card card" bvid="BV1xx411c7mD" data-src="//i0.hdslb.com/video-card.jpg" data-url="" alt="" width="640" height="360">"""
+        )!!
+        assertEquals("LINK_CARD_TYPE_UGC", video.card.type)
+        assertEquals("BV1xx411c7mD", video.card.oid)
+        assertEquals("视频 BV1xx411c7mD", video.card.title)
+        assertEquals("https://i0.hdslb.com/video-card.jpg", video.card.cover)
+        assertEquals("https://www.bilibili.com/video/BV1xx411c7mD", video.card.jumpUrl)
+        assertEquals(640, video.preview?.width)
+        assertEquals(360, video.preview?.height)
+    }
+
 }

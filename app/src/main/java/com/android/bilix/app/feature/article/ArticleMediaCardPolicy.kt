@@ -6,6 +6,23 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+private val mediaCardAttributeRegexes = mapOf(
+    "class" to Regex("""(?is)\bclass\s*=\s*["']([^"']*)["']"""),
+    "aid" to Regex("""(?is)\baid\s*=\s*["']([^"']*)["']"""),
+    "data-id" to Regex("""(?is)\bdata-id\s*=\s*["']([^"']*)["']"""),
+    "data-aid" to Regex("""(?is)\bdata-aid\s*=\s*["']([^"']*)["']"""),
+    "data-article-id" to Regex("""(?is)\bdata-article-id\s*=\s*["']([^"']*)["']"""),
+    "bvid" to Regex("""(?is)\bbvid\s*=\s*["']([^"']*)["']"""),
+    "data-src" to Regex("""(?is)\bdata-src\s*=\s*["']([^"']*)["']"""),
+    "src" to Regex("""(?is)\bsrc\s*=\s*["']([^"']*)["']"""),
+    "alt" to Regex("""(?is)\balt\s*=\s*["']([^"']*)["']"""),
+    "data-url" to Regex("""(?is)\bdata-url\s*=\s*["']([^"']*)["']"""),
+    "width" to Regex("""(?is)\bwidth\s*=\s*["']([^"']*)["']"""),
+    "height" to Regex("""(?is)\bheight\s*=\s*["']([^"']*)["']"""),
+)
+private val classSeparatorRegex = Regex("\\s+")
+private val bvIdRegex = Regex("BV[a-zA-Z0-9]{10}")
+
 internal fun parseArticleOpsMediaCard(insert: JsonObject): ArticleContentBlock.MediaCard? {
     return listOf("article-card", "video-card", "live-card", "vote-card", "goods-card", "mall-card")
         .firstNotNullOfOrNull { kind ->
@@ -23,9 +40,9 @@ internal fun parseArticleOpsMediaCard(insert: JsonObject): ArticleContentBlock.M
 }
 
 internal fun parseArticleHtmlMediaCard(imageTag: String): ArticleContentBlock.MediaCard? {
-    fun attribute(name: String): String = Regex("""(?is)\b$name\s*=\s*["']([^"']*)["']""")
+    fun attribute(name: String): String = mediaCardAttributeRegexes.getValue(name)
         .find(imageTag)?.groupValues?.getOrNull(1).orEmpty()
-    val kind = attribute("class").split(Regex("\\s+")).firstOrNull { it.endsWith("-card") } ?: return null
+    val kind = attribute("class").split(classSeparatorRegex).firstOrNull { it.endsWith("-card") } ?: return null
     return articleMediaCard(kind,
         attribute("aid").ifBlank { attribute("data-id") }.ifBlank { attribute("data-aid") }.ifBlank { attribute("data-article-id") }.ifBlank { attribute("bvid") },
         attribute("data-src").ifBlank { attribute("src") }, attribute("alt"), attribute("data-url"),
@@ -52,7 +69,7 @@ private fun articleMediaCard(kind: String, id: String, cover: String, title: Str
     val target = normalizeArticleLink(targetUrl) ?: when (kind) {
         "article-card" -> positiveId?.let { "https://www.bilibili.com/read/cv$it" }
         "video-card" -> when {
-            Regex("BV[a-zA-Z0-9]{10}").matches(cleanedId) -> "https://www.bilibili.com/video/$cleanedId"
+            bvIdRegex.matches(cleanedId) -> "https://www.bilibili.com/video/$cleanedId"
             positiveId != null -> "https://www.bilibili.com/video/av$positiveId"
             else -> null
         }
