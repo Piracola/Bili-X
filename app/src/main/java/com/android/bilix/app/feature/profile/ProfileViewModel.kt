@@ -924,21 +924,28 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
      * 将选中的图片复制到应用私有目录，并更新设置
      */
     fun updateCustomBackground(
-        uri: Uri, 
+        uri: Uri,
         mobileTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
         tabletTransform: ProfileWallpaperTransform = ProfileWallpaperTransform()
     ) {
         viewModelScope.launch(Dispatchers.IO) {
+            var pendingFile: File? = null
+            var committed = false
             try {
                 val context = getApplication<Application>()
                 val wallpaper = importWallpaperMedia(context, uri, File(context.filesDir, "profile_wallpaper"))
-                SettingsManager.setProfileBgTransform(context, false, mobileTransform)
-                SettingsManager.setProfileBgTransform(context, true, tabletTransform)
-                applyProfileBackground(context, wallpaper, readProfileBackgroundUri())
+                pendingFile = wallpaper
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    SettingsManager.setProfileBgTransform(context, false, mobileTransform)
+                    SettingsManager.setProfileBgTransform(context, true, tabletTransform)
+                    applyProfileBackground(context, wallpaper, readProfileBackgroundUri()) { committed = true }
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 _events.trySend(error.message ?: "壁纸导入失败")
+            } finally {
+                if (!committed) pendingFile?.delete()
             }
         }
     }
@@ -1163,14 +1170,18 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         context: Application,
         file: File,
         previousUri: String,
+        onCommitted: () -> Unit = {},
     ) {
         val newUri = Uri.fromFile(file).toString()
         try {
             SettingsManager.setProfileBgUri(context, newUri)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Throwable) {
             file.delete()
             throw error
         }
+        onCommitted()
         val topPhoto = resolveProfileTopPhoto(newUri)
         _uiState.update { state ->
             when (state) {
