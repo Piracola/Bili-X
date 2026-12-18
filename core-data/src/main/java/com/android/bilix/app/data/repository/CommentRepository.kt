@@ -9,7 +9,6 @@ import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.core.network.BilibiliApi
 import com.android.bilix.app.core.network.BuvidManager
 import com.android.bilix.app.core.network.NetworkModule
-import com.android.bilix.app.core.network.WbiUtils
 import com.android.bilix.app.core.network.CoreDataLog
 import com.android.bilix.app.core.network.grpc.BiliGrpcException
 import com.android.bilix.app.data.model.CommentFraudStatus
@@ -120,16 +119,6 @@ object CommentRepository {
     private const val MAX_COMMENT_IMAGE_BYTES = 15L * 1024 * 1024
     private const val IMAGE_TOO_LARGE_MESSAGE = "图片过大（单张最大 15MB）"
 
-    private data class CachedCommentWbiKeys(
-        val keys: Pair<String, String>,
-        val timestampMs: Long,
-    )
-
-    // WBI Key 缓存（单次不可变快照，避免多线程 IO 并发读写撕裂）
-    @Volatile
-    private var cachedWbiKeys: CachedCommentWbiKeys? = null
-    private const val WBI_CACHE_DURATION = 1000 * 60 * 30 // 30分钟缓存
-
     private inline fun <T> Result<T>.rethrowCancellation(): Result<T> = onFailure { error ->
         if (error is kotlinx.coroutines.CancellationException) throw error
     }
@@ -141,70 +130,6 @@ object CommentRepository {
         @SerialName("img_height") val imgHeight: Int,
         @SerialName("img_size") val imgSize: Float
     )
-
-    /**
-     * 获取 WBI Keys（用于 WBI 签名）
-     */
-    private suspend fun getWbiKeysOrNull(navApi: BilibiliApi = api): Pair<String, String>? {
-        val currentCheck = System.currentTimeMillis()
-        val cached = cachedWbiKeys
-        if (cached != null && (currentCheck - cached.timestampMs < WBI_CACHE_DURATION)) {
-            return cached.keys
-        }
-        val fromManager = runCatching {
-            com.android.bilix.app.core.network.WbiKeyManager.getWbiKeys().getOrNull()
-        }.rethrowCancellation().getOrNull()
-        if (fromManager != null) {
-            cachedWbiKeys = CachedCommentWbiKeys(fromManager, currentCheck)
-            return fromManager
-        }
-        return runCatching { getWbiKeys(navApi) }.rethrowCancellation().getOrNull()
-    }
-
-    private suspend fun getWbiKeys(navApi: BilibiliApi = api): Pair<String, String> {
-        val currentCheck = System.currentTimeMillis()
-        val cached = cachedWbiKeys
-        if (cached != null && (currentCheck - cached.timestampMs < WBI_CACHE_DURATION)) {
-            return cached.keys
-        }
-
-        val fromManager = runCatching {
-            com.android.bilix.app.core.network.WbiKeyManager.getWbiKeys().getOrNull()
-        }.rethrowCancellation().getOrNull()
-        if (fromManager != null) {
-            cachedWbiKeys = CachedCommentWbiKeys(fromManager, currentCheck)
-            return fromManager
-        }
-
-        val maxRetries = 3
-        var lastError: Exception? = null
-        
-        for (attempt in 1..maxRetries) {
-            try {
-                val navResp = navApi.getNavInfo()
-                val wbiImg = navResp.data?.wbi_img
-                
-                if (wbiImg != null) {
-                    val imgKey = wbiImg.img_url.substringAfterLast("/").substringBefore(".")
-                    val subKey = wbiImg.sub_url.substringAfterLast("/").substringBefore(".")
-                    val resolved = Pair(imgKey, subKey)
-                    cachedWbiKeys = CachedCommentWbiKeys(resolved, System.currentTimeMillis())
-                    CoreDataLog.d("CommentRepo", " WBI Keys obtained successfully (attempt $attempt)")
-                    return resolved
-                }
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                throw cancelled
-            } catch (e: Exception) {
-                lastError = e
-                android.util.Log.w("CommentRepo", "getWbiKeys attempt $attempt failed: ${e.message}")
-                if (attempt < maxRetries) {
-                    kotlinx.coroutines.delay(200L * attempt) // 递增延迟
-                }
-            }
-        }
-        
-        throw Exception("Wbi Keys Error after $maxRetries attempts: ${lastError?.message}")
-    }
 
     private fun resolveReadApi(mode: CommentReadApiMode): BilibiliApi {
         return when (mode) {
