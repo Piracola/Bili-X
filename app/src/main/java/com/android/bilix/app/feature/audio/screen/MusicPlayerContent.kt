@@ -2133,115 +2133,30 @@ internal fun MusicPlayerContent(
 
 
     if (showThemeColorPicker) {
-        AppModalBottomSheet(onDismissRequest = { showThemeColorPicker = false }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AppText(
-                    text = "听视频背景主题色",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                AppText(
-                    text = "可跟随封面自动取色，或选择固定氛围主题色。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppContentColors.secondaryText(),
-                )
-                com.android.bilix.app.core.store.MusicThemeColorMode.entries.forEach { mode ->
-                    val selected = mode == themeColorMode
-                    val swatchColor = when (mode) {
-                        com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_COVER -> paletteAccent
-                        com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_APP_THEME -> appThemePrimary
-                        com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM -> customSeedColor
-                        else -> Color(mode.seedArgb ?: 0xFF2F7DFF)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
-                                else Color.Transparent
-                            )
-                            .clickable {
-                                settingsScope.launch {
-                                    com.android.bilix.app.core.store.AudioLyricsSettingsStore
-                                        .setThemeColorMode(context, mode)
-                                }
-                                if (mode != com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM) {
-                                    showThemeColorPicker = false
-                                }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .background(swatchColor)
-                                .border(
-                                    width = if (selected) 2.dp else 1.dp,
-                                    color = if (selected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outlineVariant,
-                                    shape = CircleShape,
-                                )
-                        )
-                        AppText(
-                            text = if (mode == com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM) {
-                                "${mode.label}（$customThemeColorHex）"
-                            } else {
-                                mode.label
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (selected) {
-                            AppText(
-                                text = "已选",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AppContentColors.accent(),
-                            )
-                        }
-                    }
+        MusicThemeColorPickerSheet(
+            selectedMode = themeColorMode,
+            paletteAccent = paletteAccent,
+            appThemePrimary = appThemePrimary,
+            customSeedColor = customSeedColor,
+            customThemeColorHex = customThemeColorHex,
+            onSelectMode = { mode ->
+                settingsScope.launch {
+                    com.android.bilix.app.core.store.AudioLyricsSettingsStore
+                        .setThemeColorMode(context, mode)
                 }
-                if (themeColorMode == com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM) {
-                    var hexInput by remember(customThemeColorHex) { mutableStateOf(customThemeColorHex) }
-                    val parsedValid = com.android.bilix.app.core.store.AudioLyricsSettingsStore
-                        .normalizeHexColor(hexInput) != null
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        com.android.bilix.app.core.ui.components.AppOutlinedTextField(
-                            value = hexInput,
-                            onValueChange = { hexInput = it.take(7) },
-                            label = { AppText("自定义色值 (#RRGGBB)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        com.android.bilix.app.core.ui.components.AppButton(
-                            onClick = {
-                                settingsScope.launch {
-                                    com.android.bilix.app.core.store.AudioLyricsSettingsStore
-                                        .setCustomThemeColorHex(context, hexInput)
-                                }
-                                showThemeColorPicker = false
-                            },
-                            enabled = parsedValid,
-                        ) {
-                            AppText("应用")
-                        }
-                    }
+                if (mode != com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM) {
+                    showThemeColorPicker = false
                 }
-            }
-        }
+            },
+            onApplyCustomHex = { hex ->
+                settingsScope.launch {
+                    com.android.bilix.app.core.store.AudioLyricsSettingsStore
+                        .setCustomThemeColorHex(context, hex)
+                }
+                showThemeColorPicker = false
+            },
+            onDismiss = { showThemeColorPicker = false },
+        )
     }
 
     if (showAudioBluetoothDialog) key(audioOutputDevice) {
@@ -2506,6 +2421,116 @@ internal fun MusicPlayerContent(
             )
         }
     }
+    }
+}
+
+@Composable
+private fun MusicThemeColorPickerSheet(
+    selectedMode: com.android.bilix.app.core.store.MusicThemeColorMode,
+    paletteAccent: Color,
+    appThemePrimary: Color,
+    customSeedColor: Color,
+    customThemeColorHex: String,
+    onSelectMode: (com.android.bilix.app.core.store.MusicThemeColorMode) -> Unit,
+    onApplyCustomHex: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AppModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppText(
+                text = "听视频背景主题色",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            AppText(
+                text = "可跟随封面自动取色，或选择固定氛围主题色。",
+                style = MaterialTheme.typography.bodySmall,
+                color = AppContentColors.secondaryText(),
+            )
+            com.android.bilix.app.core.store.MusicThemeColorMode.entries.forEach { mode ->
+                val selected = mode == selectedMode
+                val swatchColor = when (mode) {
+                    com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_COVER -> paletteAccent
+                    com.android.bilix.app.core.store.MusicThemeColorMode.FOLLOW_APP_THEME -> appThemePrimary
+                    com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM -> customSeedColor
+                    else -> Color(mode.seedArgb ?: 0xFF2F7DFF)
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+                            else Color.Transparent
+                        )
+                        .clickable {
+                            onSelectMode(mode)
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(swatchColor)
+                            .border(
+                                width = if (selected) 2.dp else 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant,
+                                shape = CircleShape,
+                            )
+                    )
+                    AppText(
+                        text = if (mode == com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM) {
+                            "${mode.label}（$customThemeColorHex）"
+                        } else {
+                            mode.label
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (selected) {
+                        AppText(
+                            text = "已选",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AppContentColors.accent(),
+                        )
+                    }
+                }
+            }
+            if (selectedMode == com.android.bilix.app.core.store.MusicThemeColorMode.CUSTOM) {
+                var hexInput by remember(customThemeColorHex) { mutableStateOf(customThemeColorHex) }
+                val parsedValid = com.android.bilix.app.core.store.AudioLyricsSettingsStore
+                    .normalizeHexColor(hexInput) != null
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    com.android.bilix.app.core.ui.components.AppOutlinedTextField(
+                        value = hexInput,
+                        onValueChange = { hexInput = it.take(7) },
+                        label = { AppText("自定义色值 (#RRGGBB)") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    com.android.bilix.app.core.ui.components.AppButton(
+                        onClick = { onApplyCustomHex(hexInput) },
+                        enabled = parsedValid,
+                    ) {
+                        AppText("应用")
+                    }
+                }
+            }
+        }
     }
 }
 
