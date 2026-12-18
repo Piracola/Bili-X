@@ -108,6 +108,7 @@ import top.yukonga.miuix.kmp.blur.Backdrop as MiuixBackdrop
 
 private const val SEARCH_HIGHLIGHT_START_TOKEN = "§hl§"
 private const val SEARCH_HIGHLIGHT_END_TOKEN = "§/hl§"
+private val SEARCH_EM_TAG_REGEX = Regex("<em[^>]*>")
 
 internal fun resolveSearchKeywordSectionToggleLabel(enabled: Boolean): String {
     return if (enabled) "隐藏" else "显示"
@@ -1265,7 +1266,7 @@ internal fun buildSuggestionAnnotatedString(
     val normalized = source
         .replace("<suggest_high_light>", SEARCH_HIGHLIGHT_START_TOKEN)
         .replace("</suggest_high_light>", SEARCH_HIGHLIGHT_END_TOKEN)
-        .replace(Regex("<em[^>]*>"), SEARCH_HIGHLIGHT_START_TOKEN)
+        .replace(SEARCH_EM_TAG_REGEX, SEARCH_HIGHLIGHT_START_TOKEN)
         .replace("</em>", SEARCH_HIGHLIGHT_END_TOKEN)
         .replace(SEARCH_HTML_TAG_REGEX, "")
 

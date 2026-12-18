@@ -1222,8 +1222,10 @@ private fun SearchPosterCard(
     }
 }
 
+private val bangumiSearchTitleTagRegex = Regex("<[^>]*>")
+
 private fun plainSearchTitle(item: BangumiSearchItem): String = item.orgTitle.ifBlank {
-    item.title.replace(Regex("<[^>]*>"), "")
+    item.title.replace(bangumiSearchTitleTagRegex, "")
 }
 
 @Composable

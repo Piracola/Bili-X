@@ -89,6 +89,8 @@ private const val TAG = "SponsorBlockPlugin"
 private const val SPONSOR_BLOCK_RECENT_COVER_ASPECT_RATIO = 16f / 10f
 private val PLUGIN_EVENT_TIME_FORMATTER: DateTimeFormatter =
     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+private val SPONSOR_COLOR_HEX_LOOSE_REGEX = Regex("^#[0-9a-fA-F]{6}$")
+private val SPONSOR_COLOR_HEX_UPPER_REGEX = Regex("^#[0-9A-F]{6}$")
 
 internal fun normalizeSponsorSegments(
     segments: List<SponsorSegment>
@@ -1240,7 +1242,7 @@ class SponsorBlockPlugin : BuiltinPlugin, PlayerPluginApi {
 
         colorDialogCategory?.let { setting ->
             val normalizedDraft = colorDraft.trim().uppercase()
-            val validDraft = normalizedDraft.isBlank() || Regex("^#[0-9A-F]{6}$").matches(normalizedDraft)
+            val validDraft = normalizedDraft.isBlank() || SPONSOR_COLOR_HEX_UPPER_REGEX.matches(normalizedDraft)
             val initialColor = remember(setting.category) {
                 Color(AndroidColor.parseColor(config.categoryColorHex[setting.category] ?: setting.defaultColorHex))
             }
@@ -1291,7 +1293,7 @@ class SponsorBlockPlugin : BuiltinPlugin, PlayerPluginApi {
                             onValueChange = {
                                 colorDraft = it
                                 val hex = it.trim()
-                                if (Regex("^#[0-9a-fA-F]{6}$").matches(hex)) {
+                                if (SPONSOR_COLOR_HEX_LOOSE_REGEX.matches(hex)) {
                                     previewColor = Color(AndroidColor.parseColor(hex))
                                 } else if (hex.isBlank()) {
                                     previewColor = Color(AndroidColor.parseColor(setting.defaultColorHex))
@@ -1321,7 +1323,7 @@ class SponsorBlockPlugin : BuiltinPlugin, PlayerPluginApi {
                 confirmButton = {
                     AppTextButton(onClick = {
                         val normalized = colorDraft.trim().uppercase()
-                        if (normalized.isNotBlank() && !Regex("^#[0-9A-F]{6}$").matches(normalized)) {
+                        if (normalized.isNotBlank() && !SPONSOR_COLOR_HEX_UPPER_REGEX.matches(normalized)) {
                             showNotificationToast("颜色格式应为 #RRGGBB")
                         } else {
                             val colors = if (normalized.isBlank() || normalized == setting.defaultColorHex.uppercase()) {
@@ -2148,7 +2150,7 @@ data class SponsorBlockConfig(
             categoryBehaviorRaw = migratedBehaviors,
             categoryColorHex = categoryColorHex.mapNotNull { (category, color) ->
                 color.takeIf { category in com.android.bilix.app.data.model.response.SponsorCategory.ALL_CATEGORIES &&
-                    Regex("^#[0-9a-fA-F]{6}$").matches(it) }?.let { category to it.uppercase() }
+                    SPONSOR_COLOR_HEX_LOOSE_REGEX.matches(it) }?.let { category to it.uppercase() }
             }.toMap(),
             minimumSegmentDurationSeconds = minimumSegmentDurationSeconds.coerceAtLeast(0f),
             serverBaseUrl = resolveSponsorBlockServerUrl(serverBaseUrl),
