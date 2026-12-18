@@ -4,6 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import com.android.bilix.app.core.util.IdUtils
 
+private val BANGUMI_RELEASE_YEAR_RANGE_REGEX = Regex("""^\[(.*?),(.*?)\)$""")
 
 // 番剧/影视响应模型
 
@@ -770,7 +771,7 @@ data class BangumiFilter(
             seasonType == BangumiType.VARIETY.value
         if (!shouldUseReleaseDate || year == "-1") return "-1"
 
-        val range = Regex("""^\[(.*?),(.*?)\)$""").matchEntire(year) ?: return "-1"
+        val range = BANGUMI_RELEASE_YEAR_RANGE_REGEX.matchEntire(year) ?: return "-1"
         val rawStart = range.groupValues[1].trim()
         val rawEnd = range.groupValues[2].trim()
         val start = rawStart.takeIf { it.isNotEmpty() }?.let { "$it-01-01 00:00:00" } ?: ""

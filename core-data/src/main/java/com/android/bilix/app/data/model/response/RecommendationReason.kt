@@ -24,6 +24,8 @@ internal fun recommendationReasonLabel(reason: String): String = reason.trim().t
 }.orEmpty()
 
 private val recommendationLikes = Regex("^([0-9]+(?:\\.[0-9]+)?)([千万亿]?)(?:点赞|赞)$")
+private val recommendationEpisodeIdRegex = Regex("(?:/ep|/bangumi/play/)([0-9]+)")
+private val recommendationDynamicIdRegex = Regex("""(?:t\.bilibili\.com/|/dynamic/|/opus/|/following/detail/)([0-9]+)""")
 
 /** Rounded server copy is only an approximate like count, never a replacement for exact stats. */
 internal fun parseRecommendationLikeCount(reason: String): Int? {
@@ -41,10 +43,10 @@ internal fun parseRecommendationLikeCount(reason: String): Int? {
 /** Only extract numeric native identities; arbitrary card URIs are never opened as video IDs. */
 internal fun recommendationEpisodeId(param: String, uri: String): Long =
     param.removePrefix("ep").toLongOrNull()?.takeIf { it > 0 }
-        ?: Regex("(?:/ep|/bangumi/play/)([0-9]+)").find(uri)?.groupValues?.get(1)
+        ?: recommendationEpisodeIdRegex.find(uri)?.groupValues?.get(1)
             ?.toLongOrNull()?.takeIf { it > 0 } ?: 0L
 
 internal fun recommendationDynamicId(param: String, uri: String): String =
     param.takeIf { it.isNotEmpty() && it.all(Char::isDigit) && it.any { char -> char != '0' } }
-        ?: Regex("""(?:t\.bilibili\.com/|/dynamic/|/opus/|/following/detail/)([0-9]+)""")
+        ?: recommendationDynamicIdRegex
             .find(uri)?.groupValues?.get(1)?.takeIf { it.any { char -> char != '0' } }.orEmpty()

@@ -4,6 +4,7 @@ import java.net.URLEncoder
 import java.security.MessageDigest
 
 object WbiUtils {
+    private val ILLEGAL_SIGN_CHARS_REGEX = Regex("[!'()*]")
     private val mixinKeyEncTab = intArrayOf(
         46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35, 27, 43, 5, 49,
         33, 9, 42, 19, 29, 28, 14, 39, 12, 38, 41, 13, 37, 48, 7, 16, 24, 55, 40,
@@ -21,7 +22,7 @@ object WbiUtils {
 
     //  过滤非法字符 (Bilibili 要求)
     private fun filterIllegalChars(value: String): String {
-        return value.replace(Regex("[!'()*]"), "")
+        return value.replace(ILLEGAL_SIGN_CHARS_REGEX, "")
     }
 
     // 标准化 URL 编码 (仅用于计算签名，不改变原始参数)

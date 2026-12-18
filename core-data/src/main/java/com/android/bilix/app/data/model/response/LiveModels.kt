@@ -252,10 +252,12 @@ data class WatchedShow(
     }
 }
 
+private val LIVE_VIEWER_COUNT_NUMBER_REGEX = Regex("""\d+(?:\.\d+)?""")
+
 private fun parseLiveViewerCountText(text: String): Int {
     val normalized = text.trim()
     if (normalized.isEmpty()) return 0
-    val numberText = Regex("""\d+(?:\.\d+)?""").find(normalized)?.value ?: return 0
+    val numberText = LIVE_VIEWER_COUNT_NUMBER_REGEX.find(normalized)?.value ?: return 0
     val multiplier = when {
         normalized.contains("亿") -> 100_000_000f
         normalized.contains("万") -> 10_000f

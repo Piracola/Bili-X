@@ -339,6 +339,8 @@ private fun DashAudio.isHiResAudioTrack(): Boolean {
     return (codec.isBlank() && id == 30251) || codec == "flac"
 }
 
+private val PCDN_IPV4_HOST_REGEX = Regex("^\\d{1,3}(?:\\.\\d{1,3}){3}$")
+
 /**
  * 判断是否是 PCDN 节点。
  *
@@ -361,7 +363,7 @@ internal fun isPcdnUrl(url: String): Boolean {
     pcdnHostSuffixes.forEach { if (lower.contains(it)) return true }
     val uri = runCatching { URI(url) }.getOrNull()
     val host = uri?.host ?: url.substringAfter("://", "").substringBefore("/").substringBefore(":")
-    if (host.matches(Regex("^\\d{1,3}(?:\\.\\d{1,3}){3}$"))) return true
+    if (host.matches(PCDN_IPV4_HOST_REGEX)) return true
     // 常规镜像也可能下发 :8082/:4483 的 bcache 地址；这些端口在部分网络不可达。
     return uri?.port?.let { it != -1 && it != 80 && it != 443 } == true
 }

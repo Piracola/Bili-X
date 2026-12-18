@@ -2,6 +2,11 @@ package com.android.bilix.app.data.repository
 
 /** Shared semantic version and prerelease ordering; independent version codes stay package-scoped. */
 object ReleaseVersionPolicy {
+    private val VERSION_REGEX = Regex(
+        pattern = """^(\d+(?:\.\d+)*)(?:[\s._-]*(alpha|beta|rc)[\s._-]*(\d+)?)?$""",
+        option = RegexOption.IGNORE_CASE
+    )
+
     fun normalizeVersion(version: String): String {
         return version
             .trim()
@@ -32,10 +37,7 @@ object ReleaseVersionPolicy {
 
     private fun parseComparableVersion(version: String): ParsedVersion {
         val normalized = normalizeVersion(version)
-        val match = Regex(
-            pattern = """^(\d+(?:\.\d+)*)(?:[\s._-]*(alpha|beta|rc)[\s._-]*(\d+)?)?$""",
-            option = RegexOption.IGNORE_CASE
-        ).matchEntire(normalized)
+        val match = VERSION_REGEX.matchEntire(normalized)
         if (match != null) {
             val numeric = parseVersionParts(match.groupValues[1])
             val qualifier = match.groupValues[2].lowercase()

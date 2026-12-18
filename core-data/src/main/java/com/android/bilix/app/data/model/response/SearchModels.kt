@@ -265,8 +265,10 @@ data class SearchVideoItem(
     }
 }
 
+private val SEARCH_TEXT_HTML_TAG_REGEX = Regex("<.*?>")
+
 fun cleanSearchText(raw: String): String {
-    return HtmlEntityUtils.unescape(raw.replace(Regex("<.*?>"), "")).trim()
+    return HtmlEntityUtils.unescape(raw.replace(SEARCH_TEXT_HTML_TAG_REGEX, "")).trim()
 }
 
 fun normalizeSearchImageUrl(raw: String): String {
