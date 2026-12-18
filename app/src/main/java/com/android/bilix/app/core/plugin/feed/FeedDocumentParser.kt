@@ -217,6 +217,8 @@ private fun Element.mediaImageUrl(): String? {
     return null
 }
 
+private val feedPixelUrlPattern = Regex("""(?:^|[/?&_=-])1x1(?:[.&_=-]|$)""")
+
 internal fun isLikelyFeedAvatarOrBadgeUrl(url: String): Boolean {
     val lower = url.lowercase()
     return lower.contains("avatars.githubusercontent.com") ||
@@ -225,7 +227,7 @@ internal fun isLikelyFeedAvatarOrBadgeUrl(url: String): Boolean {
         lower.contains("/emoji") ||
         lower.contains("favicon") ||
         lower.endsWith(".ico") ||
-        Regex("""(?:^|[/?&_=-])1x1(?:[.&_=-]|$)""").containsMatchIn(lower)
+        feedPixelUrlPattern.containsMatchIn(lower)
 }
 
 private fun Element.feedLocalName(): String {

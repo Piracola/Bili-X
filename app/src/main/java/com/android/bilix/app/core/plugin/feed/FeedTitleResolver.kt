@@ -25,7 +25,7 @@ internal fun discoverFeedUrlsFromHtml(html: String, baseUrl: String): List<Strin
         val document = Jsoup.parse(html, baseUrl)
         document.select("link[rel][href]")
             .filter { element ->
-                val relTokens = element.attr("rel").lowercase().split(Regex("\\s+"))
+                val relTokens = element.attr("rel").lowercase().split(feedWhitespace)
                 val type = element.attr("type").lowercase()
                 "alternate" in relTokens && (
                     type.contains("rss") ||
@@ -42,7 +42,7 @@ internal fun discoverFeedUrlsFromHtml(html: String, baseUrl: String): List<Strin
 internal fun chooseSubscriptionTitle(manualTitle: String, parsedTitle: String?, url: String): String {
     val address = url.trim()
     manualTitle.trim().takeIf { it.isNotEmpty() && it != address }?.let { return it }
-    parsedTitle?.trim()?.replace(Regex("\\s+"), " ")
+    parsedTitle?.trim()?.replace(feedWhitespace, " ")
         ?.takeIf { it.isNotEmpty() && it != address }?.let { return it }
     return runCatching {
         val uri = URI(address)
