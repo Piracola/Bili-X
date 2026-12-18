@@ -1267,7 +1267,7 @@ internal fun buildSuggestionAnnotatedString(
         .replace("</suggest_high_light>", SEARCH_HIGHLIGHT_END_TOKEN)
         .replace(Regex("<em[^>]*>"), SEARCH_HIGHLIGHT_START_TOKEN)
         .replace("</em>", SEARCH_HIGHLIGHT_END_TOKEN)
-        .replace(Regex("<.*?>"), "")
+        .replace(SEARCH_HTML_TAG_REGEX, "")
 
     if (!normalized.contains(SEARCH_HIGHLIGHT_START_TOKEN)) {
         return AnnotatedString(normalized.ifBlank { fallback })

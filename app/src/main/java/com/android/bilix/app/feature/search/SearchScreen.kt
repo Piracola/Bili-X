@@ -520,7 +520,6 @@ internal data class SearchHighlightedTextSegment(
 
 private val SEARCH_HIGHLIGHT_EM_REGEX =
     Regex("<em[^>]*>(.*?)</em>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-private val SEARCH_HTML_TAG_REGEX = Regex("<.*?>")
 
 internal fun resolveSearchHighlightedTextSegments(rawTitle: String): List<SearchHighlightedTextSegment> {
     if (rawTitle.isBlank()) return emptyList()
