@@ -1,248 +1,67 @@
 package com.android.bilix.app.feature.message.feed
 
 import com.android.bilix.app.core.ui.AppContentColors
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import com.android.bilix.app.core.ui.components.AppLazyColumn as LazyColumn
-import com.android.bilix.app.core.util.responsiveContentWidth
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.android.bilix.app.core.ui.components.AppIcon
 import androidx.compose.material3.MaterialTheme
-import com.android.bilix.app.core.ui.components.AppText
-import com.android.bilix.app.core.ui.components.appCombinedClickable
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.android.bilix.app.feature.message.*
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import android.widget.Toast
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.android.bilix.app.feature.message.MessageAppScaffold as AppScaffold
-import com.android.bilix.app.core.ui.AppTopBar
-import com.android.bilix.app.core.ui.AdaptivePullToRefreshBox
-import com.android.bilix.app.core.ui.rememberAppBackIcon
-import com.android.bilix.app.core.ui.components.AppIconButton
-import com.android.bilix.app.core.ui.components.LocalAppBulletinController
-import com.android.bilix.app.core.ui.components.showOrToast
-import com.android.bilix.app.data.model.response.MessageFeedLikeItem
-import com.android.bilix.app.data.repository.MessageRepository
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job
 import com.android.bilix.app.core.coroutines.AccountScopedRequests
 import com.android.bilix.app.core.store.TokenManager
-
-@Immutable
-data class LikeMeUiState(
-    val isLoading: Boolean = true,
-    val isRefreshing: Boolean = false,
-    val isLoadingMore: Boolean = false,
-    val latestItems: ImmutableList<MessageFeedLikeItem> = persistentListOf(),
-    val totalItems: ImmutableList<MessageFeedLikeItem> = persistentListOf(),
-    val cursor: Long? = null,
-    val cursorTime: Long? = null,
-    val hasMore: Boolean = false,
-    val error: String? = null,
-    val operationBusy: Boolean = false,
-    val loadMoreError: String? = null,
-)
-
-private fun mergeLikeItems(
-    existing: List<MessageFeedLikeItem>,
-    incoming: List<MessageFeedLikeItem>
-): ImmutableList<MessageFeedLikeItem> {
-    val seen = linkedSetOf<Long>()
-    return buildList {
-        (existing + incoming).forEach { item ->
-            if (seen.add(item.id)) add(item)
-        }
-    }.toImmutableList()
-}
+import com.android.bilix.app.core.ui.AppTopBar
+import com.android.bilix.app.core.ui.components.AppIcon
+import com.android.bilix.app.core.ui.components.AppIconButton
+import com.android.bilix.app.core.ui.components.AppText
+import com.android.bilix.app.core.ui.components.appCombinedClickable
+import com.android.bilix.app.core.ui.rememberAppBackIcon
+import com.android.bilix.app.data.model.response.MessageFeedLikeItem
+import com.android.bilix.app.data.repository.MessageRepository
+import com.android.bilix.app.feature.message.MessageAction
+import com.android.bilix.app.feature.message.MessageActionDialog
+import com.android.bilix.app.feature.message.MessageConfirmDialog
+import com.android.bilix.app.feature.message.messageSecondaryClick
 
 class LikeMeViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(LikeMeUiState())
-    val uiState: StateFlow<LikeMeUiState> = _uiState.asStateFlow()
-    private val _events = Channel<String>(Channel.BUFFERED)
-    val events: Flow<String> = _events.receiveAsFlow()
-    private val accountRequests = AccountScopedRequests(viewModelScope)
-    private var listJob: Job? = null
-    private var moreJob: Job? = null
-    private var requestVersion = 0L
-
-    init {
-        accountRequests.observe {
-            requestVersion++
-            _uiState.value = LikeMeUiState()
-            loadInitial()
-        }
-        loadInitial()
-    }
-
-    fun loadInitial() = reload(refreshing = false)
-
-    fun refresh() = reload(refreshing = true)
-
-    private fun reload(refreshing: Boolean) {
-        listJob?.cancel()
-        moreJob?.cancel()
-        val version = ++requestVersion
-        listJob = accountRequests.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = !refreshing || it.isLoading,
-                    isRefreshing = refreshing,
-                    isLoadingMore = false,
-                    error = null,
-                    loadMoreError = null,
-                )
-            }
-            MessageRepository.getLikeFeed().fold(
-                onSuccess = { data ->
-                    if (version != requestVersion || !accountRequests.isCurrent()) return@fold
-                    val latest = data.latest?.items.orEmpty().toImmutableList()
-                    val total = data.total?.items.orEmpty().toImmutableList()
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isRefreshing = false,
-                            latestItems = latest,
-                            totalItems = total,
-                            cursor = data.total?.cursor?.id,
-                            cursorTime = data.total?.cursor?.time,
-                            hasMore = data.total?.cursor?.isEnd != true && total.isNotEmpty()
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    if (error is CancellationException) throw error
-                    if (version != requestVersion || !accountRequests.isCurrent()) return@fold
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isRefreshing = false,
-                            error = error.message ?: if (refreshing) "刷新失败" else "加载失败",
-                        )
-                    }
+    internal val feed = CommentMessageFeed<MessageFeedLikeItem>(
+        requests = AccountScopedRequests(viewModelScope),
+        itemId = MessageFeedLikeItem::id,
+        fetch = { id, time ->
+            MessageRepository.getLikeFeed(cursor = id, cursorTime = time)
+                .map { data ->
+                    CommentMessagePage(
+                        cursor = data.total?.cursor,
+                        items = data.total?.items,
+                        secondaryItems = data.latest?.items,
+                    )
                 }
-            )
-        }
-    }
-
-    fun loadMore() {
-        val current = _uiState.value
-        if (current.isLoadingMore || current.isLoading || current.isRefreshing || !current.hasMore) return
-        val version = requestVersion
-        val requestCursor = current.cursor
-        val requestCursorTime = current.cursorTime
-        moreJob = accountRequests.launch {
-            _uiState.update { it.copy(isLoadingMore = true, loadMoreError = null) }
-            MessageRepository.getLikeFeed(cursor = requestCursor, cursorTime = requestCursorTime).fold(
-                onSuccess = { data ->
-                    if (version != requestVersion) return@fold
-                    _uiState.update { state ->
-                        state.copy(
-                            isLoadingMore = false,
-                            latestItems = mergeLikeItems(state.latestItems, data.latest?.items.orEmpty()),
-                            totalItems = mergeLikeItems(state.totalItems, data.total?.items.orEmpty()),
-                            cursor = data.total?.cursor?.id,
-                            cursorTime = data.total?.cursor?.time,
-                            hasMore = data.total?.cursor?.isEnd != true && !data.total?.items.isNullOrEmpty() && (data.total?.cursor?.id != requestCursor || data.total?.cursor?.time != requestCursorTime)
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    if (error is CancellationException) throw error
-                    if (version != requestVersion) return@fold
-                    _uiState.update { it.copy(isLoadingMore = false, loadMoreError = error.message ?: "加载更多失败") }
-                }
-            )
-        }
-    }
-
-    fun remove(id: Long, latest: Boolean) {
-        if (_uiState.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
-        accountRequests.launch {
-            try {
-                MessageRepository.deleteFeedItem(type = 0, id = id).onSuccess {
-                    _uiState.update { state ->
-                        state.copy(
-                            latestItems = if (latest) state.latestItems.filterNot { it.id == id }.toImmutableList() else state.latestItems,
-                            totalItems = if (latest) state.totalItems else state.totalItems.filterNot { it.id == id }.toImmutableList()
-                        )
-                    }
-                }.onFailure { error ->
-                    if (error is CancellationException) throw error
-                    _events.trySend(error.message ?: "操作失败")
-                }
-            } finally {
-                _uiState.update { it.copy(operationBusy = false) }
-            }
-        }
-    }
-
-    fun toggleNotice(item: MessageFeedLikeItem) {
-        if (_uiState.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
-        accountRequests.launch {
-            try {
-                val enableNotifications = item.noticeState == 1
-                MessageRepository.setLikeFeedNotice(id = item.id, enabled = enableNotifications).onSuccess {
-                    fun updateList(list: List<MessageFeedLikeItem>): ImmutableList<MessageFeedLikeItem> {
-                        return list.map {
-                            if (it.id == item.id) {
-                                it.copy(noticeState = if (enableNotifications) 0 else 1)
-                            } else {
-                                it
-                            }
-                        }.toImmutableList()
-                    }
-
-                    _uiState.update { state ->
-                        state.copy(
-                            latestItems = updateList(state.latestItems),
-                            totalItems = updateList(state.totalItems)
-                        )
-                    }
-                }.onFailure { error ->
-                    if (error is CancellationException) throw error
-                    _events.trySend(error.message ?: "操作失败")
-                }
-            } finally {
-                _uiState.update { it.copy(operationBusy = false) }
-            }
-        }
-    }
-
+        },
+        delete = { id -> MessageRepository.deleteFeedItem(type = 0, id = id) },
+        updateItemAction = { item ->
+            val enableNotifications = item.noticeState == 1
+            MessageRepository.setLikeFeedNotice(id = item.id, enabled = enableNotifications)
+                .map { item.copy(noticeState = if (enableNotifications) 0 else 1) }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -253,18 +72,7 @@ fun LikeMeScreen(
     onOpenSpace: (Long) -> Unit,
     viewModel: LikeMeViewModel = viewModel(key = "message_LikeMe_" + TokenManager.accountIdentity.collectAsStateWithLifecycle().value)
 ) {
-    val context = LocalContext.current
-    val bulletinController = com.android.bilix.app.core.ui.components.LocalAppBulletinController.current
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel, context, bulletinController) {
-        viewModel.events.collect { message ->
-            bulletinController.showOrToast(
-                context = context,
-                message = message,
-            )
-        }
-    }
-    val account by com.android.bilix.app.core.store.TokenManager.accountIdentity.collectAsStateWithLifecycle()
+    val account by TokenManager.accountIdentity.collectAsStateWithLifecycle()
     var detailId by rememberSaveable(account) { mutableLongStateOf(0L) }
     var detailLink by rememberSaveable(account) { mutableStateOf("") }
     if (detailId > 0L) {
@@ -272,9 +80,11 @@ fun LikeMeScreen(
             onBack = { detailId = 0L }, onOpenLink = onOpenLink, onOpenSpace = onOpenSpace)
         return
     }
-
-    AppScaffold(
-        blurContentReady = !uiState.isLoading,
+    val feed = viewModel.feed
+    CommentMessageList(
+        feed = feed,
+        keyPrefix = "like_me",
+        emptyText = "暂无点赞消息",
         topBar = {
             AppTopBar(
                 title = "收到的赞",
@@ -284,157 +94,82 @@ fun LikeMeScreen(
                     }
                 }
             )
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
-            // 骨架与真实卡片共用同一个 LazyColumn 与同一个 contentType：数据到达时
-            // LazyList 在原地替换 item（配合 animateItem 交叉淡入），不再整棵子树重建。
-            // Scaffold already pads out the top bar — indicator at box top (inset 0).
-            AdaptivePullToRefreshBox(
-                isRefreshing = uiState.isRefreshing,
-                onRefresh = viewModel::refresh,
-                indicatorTopInset = paddingValues.calculateTopPadding(),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().responsiveContentWidth(),
-                    contentPadding = PaddingValues(top = paddingValues.calculateTopPadding() + 10.dp, bottom = paddingValues.calculateBottomPadding() + 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    when {
-                        uiState.isLoading -> {
-                            items(
-                                count = MESSAGE_FEED_SKELETON_ITEM_COUNT,
-                                key = { index -> "like_me_skeleton_$index" },
-                                contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
-                            ) { index ->
-                                MessageFeedCardSkeleton(
-                                    slotIndex = index,
-                                    modifier = Modifier
-                                        .padding(horizontal = 16.dp)
-                                        .animateItem(),
-                                )
-                            }
-                        }
-
-                        uiState.error != null -> {
-                            item(key = "like_me_error") {
-                                MessageFeedError(
-                                    text = uiState.error ?: "加载失败",
-                                    onRetry = viewModel::loadInitial,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .fillParentMaxHeight(0.6f)
-                                )
-                            }
-                        }
-
-                        uiState.latestItems.isEmpty() && uiState.totalItems.isEmpty() -> {
-                            item(key = "like_me_empty") {
-                                MessageFeedEmpty(
-                                    text = "暂无点赞消息",
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .fillParentMaxHeight(0.6f)
-                                )
-                            }
-                        }
-
-                        else -> {
-                            if (uiState.latestItems.isNotEmpty()) {
-                                item(key = "like_me_latest_header") { MessageFeedSectionHeader("最新") }
-                                items(
-                                    items = uiState.latestItems,
-                                    key = { "latest_${it.id}" },
-                                    contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
-                                ) { item ->
-                                    LikeMeCard(
-                                        item = item,
-                                        modifier = Modifier
-                                            .padding(horizontal = 16.dp)
-                                            .animateItem(),
-                                        onClick = {
-                                            if (item.counts > 1) { detailId = item.id; detailLink = item.item?.nativeUri?.takeIf { it.contains("://") } ?: item.item?.uri.orEmpty() }
-                                            else item.item?.let { content ->
-                                                buildMessageFeedCommentNavigationLink(
-                                                    nativeUri = content.nativeUri,
-                                                    uri = content.uri,
-                                                    businessId = content.businessId,
-                                                    subjectId = content.subjectId,
-                                                    rootId = content.rootId,
-                                                    sourceId = content.sourceId,
-                                                    targetId = content.targetId,
-                                                    business = content.business
-                                                )?.let(onOpenLink)
-                                            }
-                                        },
-                                        onUserClick = {
-                                            item.users?.firstOrNull()?.mid?.takeIf { it > 0 }?.let(onOpenSpace)
-                                        },
-                                        onToggleNotice = { viewModel.toggleNotice(item) },
-                                        onRemove = { viewModel.remove(item.id, latest = true) }
-                                    )
+        },
+        sections = listOf(
+            CommentMessageSection(
+                keyPrefix = "latest",
+                title = "最新",
+                items = { it.secondaryItems },
+                card = { item, modifier ->
+                    LikeMeCard(
+                        item = item,
+                        modifier = modifier,
+                        onClick = {
+                            if (item.counts > 1) {
+                                detailId = item.id
+                                detailLink = item.item?.nativeUri?.takeIf { it.contains("://") } ?: item.item?.uri.orEmpty()
+                            } else {
+                                item.item?.let { content ->
+                                    buildMessageFeedCommentNavigationLink(
+                                        nativeUri = content.nativeUri,
+                                        uri = content.uri,
+                                        businessId = content.businessId,
+                                        subjectId = content.subjectId,
+                                        rootId = content.rootId,
+                                        sourceId = content.sourceId,
+                                        targetId = content.targetId,
+                                        business = content.business
+                                    )?.let(onOpenLink)
                                 }
                             }
-
-                            if (uiState.totalItems.isNotEmpty()) {
-                                item(key = "like_me_total_header") { MessageFeedSectionHeader("累计") }
-                                items(
-                                    items = uiState.totalItems,
-                                    key = { "total_${it.id}" },
-                                    contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
-                                ) { item ->
-                                    LikeMeCard(
-                                        item = item,
-                                        modifier = Modifier
-                                            .padding(horizontal = 16.dp)
-                                            .animateItem(),
-                                        onClick = {
-                                            if (item.counts > 1) { detailId = item.id; detailLink = item.item?.nativeUri?.takeIf { it.contains("://") } ?: item.item?.uri.orEmpty() }
-                                            else item.item?.let { content ->
-                                                buildMessageFeedCommentNavigationLink(
-                                                    nativeUri = content.nativeUri,
-                                                    uri = content.uri,
-                                                    businessId = content.businessId,
-                                                    subjectId = content.subjectId,
-                                                    rootId = content.rootId,
-                                                    sourceId = content.sourceId,
-                                                    targetId = content.targetId,
-                                                    business = content.business
-                                                )?.let(onOpenLink)
-                                            }
-                                        },
-                                        onUserClick = {
-                                            item.users?.firstOrNull()?.mid?.takeIf { it > 0 }?.let(onOpenSpace)
-                                        },
-                                        onToggleNotice = { viewModel.toggleNotice(item) },
-                                        onRemove = { viewModel.remove(item.id, latest = false) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (uiState.hasMore || uiState.isLoadingMore) {
-                        item(key = "like_me_load_more") {
-                            LaunchedEffect(uiState.cursor, uiState.cursorTime, uiState.loadMoreError) {
-                                if (uiState.loadMoreError == null) viewModel.loadMore()
-                            }
-                            uiState.loadMoreError?.let { AppText(it) }
-                            MessageFeedLoadMore(
-                                isLoadingMore = uiState.isLoadingMore,
-                                hasMore = uiState.hasMore,
-                                onLoadMore = viewModel::loadMore
-                            )
-                        }
-                    }
+                        },
+                        onUserClick = {
+                            item.users?.firstOrNull()?.mid?.takeIf { it > 0 }?.let(onOpenSpace)
+                        },
+                        onToggleNotice = { feed.updateItem(item) },
+                        onRemove = { feed.remove(item.id, secondary = true) }
+                    )
                 }
-            }
-        }
-    }
+            ),
+            CommentMessageSection(
+                keyPrefix = "total",
+                title = "累计",
+                items = { it.items },
+                card = { item, modifier ->
+                    LikeMeCard(
+                        item = item,
+                        modifier = modifier,
+                        onClick = {
+                            if (item.counts > 1) {
+                                detailId = item.id
+                                detailLink = item.item?.nativeUri?.takeIf { it.contains("://") } ?: item.item?.uri.orEmpty()
+                            } else {
+                                item.item?.let { content ->
+                                    buildMessageFeedCommentNavigationLink(
+                                        nativeUri = content.nativeUri,
+                                        uri = content.uri,
+                                        businessId = content.businessId,
+                                        subjectId = content.subjectId,
+                                        rootId = content.rootId,
+                                        sourceId = content.sourceId,
+                                        targetId = content.targetId,
+                                        business = content.business
+                                    )?.let(onOpenLink)
+                                }
+                            }
+                        },
+                        onUserClick = {
+                            item.users?.firstOrNull()?.mid?.takeIf { it > 0 }?.let(onOpenSpace)
+                        },
+                        onToggleNotice = { feed.updateItem(item) },
+                        onRemove = { feed.remove(item.id) }
+                    )
+                }
+            )
+        ),
+        contentVerticalPadding = 10.dp,
+        card = { _, _ -> }
+    )
 }
 
 @Composable

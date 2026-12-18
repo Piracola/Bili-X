@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 internal class CommentMessagePage<T>(
     val cursor: MessageFeedCursor?,
     val items: List<T>?,
+    val secondaryItems: List<T>? = null,
 )
 
 @Immutable
@@ -26,6 +27,7 @@ internal data class CommentMessageState<T>(
     val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
     val items: ImmutableList<T> = persistentListOf(),
+    val secondaryItems: ImmutableList<T> = persistentListOf(),
     val cursor: MessageFeedCursor? = null,
     val hasMore: Boolean = false,
     val error: String? = null,
@@ -40,6 +42,8 @@ internal class CommentMessageFeed<T : Any>(
     private val delete: suspend (Long) -> Result<Unit>,
     private val deleteFailureText: String = "操作失败",
     private val onFirstPageLoaded: (suspend (List<T>) -> Unit)? = null,
+    private val updateItemAction: (suspend (T) -> Result<T>)? = null,
+    private val updateFailureText: String = "操作失败",
 ) {
     private val state = MutableStateFlow(CommentMessageState<T>())
     val uiState = state.asStateFlow()
@@ -80,11 +84,13 @@ internal class CommentMessageFeed<T : Any>(
             result.fold(
                 onSuccess = { page ->
                     val loaded = page.items.orEmpty().toImmutableList()
+                    val secondaryLoaded = page.secondaryItems.orEmpty().toImmutableList()
                     state.update {
                         it.copy(
                             isLoading = false,
                             isRefreshing = false,
                             items = loaded,
+                            secondaryItems = secondaryLoaded,
                             cursor = page.cursor,
                             hasMore = page.cursor?.isEnd != true && loaded.isNotEmpty(),
                         )
@@ -123,9 +129,11 @@ internal class CommentMessageFeed<T : Any>(
                     val advanced = page.cursor?.id != cursor?.id || page.cursor?.time != cursor?.time
                     state.update {
                         val items = it.items.asSequence() + page.items.orEmpty().asSequence()
+                        val secondaryItems = it.secondaryItems.asSequence() + page.secondaryItems.orEmpty().asSequence()
                         it.copy(
                             isLoadingMore = false,
                             items = items.distinctBy(itemId).asIterable().toImmutableList(),
+                            secondaryItems = secondaryItems.distinctBy(itemId).asIterable().toImmutableList(),
                             cursor = page.cursor,
                             hasMore = page.cursor?.isEnd != true && !page.items.isNullOrEmpty() && advanced,
                         )
@@ -139,7 +147,7 @@ internal class CommentMessageFeed<T : Any>(
         }
     }
 
-    fun remove(id: Long) {
+    fun remove(id: Long, secondary: Boolean = false) {
         if (state.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
         requests.launch {
             try {
@@ -147,11 +155,39 @@ internal class CommentMessageFeed<T : Any>(
                 if (!requests.isCurrent()) return@launch
                 result.onSuccess {
                     state.update { latest ->
-                        latest.copy(items = latest.items.filterNot { itemId(it) == id }.toImmutableList())
+                        if (secondary) {
+                            latest.copy(secondaryItems = latest.secondaryItems.filterNot { itemId(it) == id }.toImmutableList())
+                        } else {
+                            latest.copy(items = latest.items.filterNot { itemId(it) == id }.toImmutableList())
+                        }
                     }
                 }.onFailure { error ->
                     if (error is CancellationException) throw error
                     messages.trySend(error.message ?: deleteFailureText)
+                }
+            } finally {
+                state.update { it.copy(operationBusy = false) }
+            }
+        }
+    }
+
+    fun updateItem(item: T) {
+        val action = updateItemAction ?: return
+        if (state.getAndUpdate { it.copy(operationBusy = true) }.operationBusy) return
+        requests.launch {
+            try {
+                val result = action(item)
+                if (!requests.isCurrent()) return@launch
+                result.onSuccess { updated ->
+                    state.update { latest ->
+                        latest.copy(
+                            items = latest.items.map { if (itemId(it) == itemId(updated)) updated else it }.toImmutableList(),
+                            secondaryItems = latest.secondaryItems.map { if (itemId(it) == itemId(updated)) updated else it }.toImmutableList(),
+                        )
+                    }
+                }.onFailure { error ->
+                    if (error is CancellationException) throw error
+                    messages.trySend(error.message ?: updateFailureText)
                 }
             } finally {
                 state.update { it.copy(operationBusy = false) }

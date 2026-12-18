@@ -241,10 +241,13 @@ internal fun MessageFeedLoadMore(
 }
 
 @Composable
-internal fun MessageFeedSectionHeader(text: String) {
+internal fun MessageFeedSectionHeader(
+    text: String,
+    modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+) {
     AppText(
         text = text,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = modifier,
         style = com.android.bilix.app.core.ui.appSectionLabelTextStyle(),
         color = AppContentColors.accent(),
         fontWeight = FontWeight.SemiBold

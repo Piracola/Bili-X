@@ -33,12 +33,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.feature.message.MessageAppScaffold as AppScaffold
 import com.android.bilix.app.core.ui.AdaptivePullToRefreshBox
 import com.android.bilix.app.core.ui.components.LocalAppBulletinController
 import com.android.bilix.app.core.ui.components.showOrToast
 import com.android.bilix.app.data.model.response.MessageFeedUser
+import kotlinx.collections.immutable.ImmutableList
+
+internal class CommentMessageSection<T : Any>(
+    val keyPrefix: String,
+    val title: String,
+    val items: (CommentMessageState<T>) -> ImmutableList<T>,
+    val card: @Composable (T, Modifier) -> Unit,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,11 +56,14 @@ internal fun <T : Any> CommentMessageList(
     keyPrefix: String,
     emptyText: String,
     topBar: @Composable () -> Unit,
+    sections: List<CommentMessageSection<T>>? = null,
+    contentVerticalPadding: Dp = 12.dp,
     card: @Composable (T, Modifier) -> Unit,
 ) {
     val context = LocalContext.current
     val bulletinController = LocalAppBulletinController.current
     val uiState by feed.uiState.collectAsStateWithLifecycle()
+    val contentEmpty = if (sections == null) uiState.items.isEmpty() else sections.all { it.items(uiState).isEmpty() }
     LaunchedEffect(feed, context, bulletinController) {
         feed.events.collect { message ->
             bulletinController.showOrToast(context = context, message = message)
@@ -76,8 +88,8 @@ internal fun <T : Any> CommentMessageList(
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = paddingValues.calculateTopPadding() + 12.dp,
-                        bottom = paddingValues.calculateBottomPadding() + 12.dp,
+                        top = paddingValues.calculateTopPadding() + contentVerticalPadding,
+                        bottom = paddingValues.calculateBottomPadding() + contentVerticalPadding,
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -107,7 +119,7 @@ internal fun <T : Any> CommentMessageList(
                             }
                         }
 
-                        uiState.items.isEmpty() -> {
+                        contentEmpty -> {
                             item(key = "${keyPrefix}_empty") {
                                 MessageFeedEmpty(
                                     text = emptyText,
@@ -119,12 +131,33 @@ internal fun <T : Any> CommentMessageList(
                         }
 
                         else -> {
-                            items(
-                                items = uiState.items,
-                                key = feed.itemId,
-                                contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
-                            ) { item ->
-                                card(item, Modifier.animateItem())
+                            if (sections != null) {
+                                sections.forEach { section ->
+                                    val sectionItems = section.items(uiState)
+                                    if (sectionItems.isNotEmpty()) {
+                                        item(key = "${keyPrefix}_${section.keyPrefix}_header") {
+                                            MessageFeedSectionHeader(
+                                                text = section.title,
+                                                modifier = Modifier.padding(vertical = 6.dp)
+                                            )
+                                        }
+                                        items(
+                                            items = sectionItems,
+                                            key = { item -> "${section.keyPrefix}_${feed.itemId(item)}" },
+                                            contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
+                                        ) { item ->
+                                            section.card(item, Modifier.animateItem())
+                                        }
+                                    }
+                                }
+                            } else {
+                                items(
+                                    items = uiState.items,
+                                    key = feed.itemId,
+                                    contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
+                                ) { item ->
+                                    card(item, Modifier.animateItem())
+                                }
                             }
                         }
                     }
