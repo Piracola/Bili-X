@@ -1185,14 +1185,17 @@ private fun mergeConsecutiveNoteRuns(runs: List<NoteStyleRun>): List<NoteStyleRu
     return merged
 }
 
+private val noteHtmlBlockRegex = Regex(
+    pattern = "<(p|li|h[1-6]|blockquote)[^>]*>(.*?)</\\1>",
+    options = setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+)
+private val noteHtmlLineBreakRegex = Regex("<br\\s*/?>", RegexOption.IGNORE_CASE)
+private val noteHtmlTagRegex = Regex("<[^>]+>")
+
 /** 解析 toHtml() 输出为有序段落（p/li），兼容 ul/ol 与 h1-h6 块。 */
 private fun parseNoteHtmlParagraphs(html: String): List<NoteHtmlParagraph> {
     val paragraphs = mutableListOf<NoteHtmlParagraph>()
-    val blockRegex = Regex(
-        pattern = "<(p|li|h[1-6]|blockquote)[^>]*>(.*?)</\\1>",
-        options = setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-    )
-    blockRegex.findAll(html).forEach { match ->
+    noteHtmlBlockRegex.findAll(html).forEach { match ->
         val tagName = match.groupValues[1].lowercase()
         paragraphs += NoteHtmlParagraph(
             html = match.groupValues[2],
@@ -1209,8 +1212,8 @@ private fun parseNoteHtmlParagraphs(html: String): List<NoteHtmlParagraph> {
 
 private fun decodeNoteHtmlText(html: String): String {
     return html
-        .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("<[^>]+>"), "")
+        .replace(noteHtmlLineBreakRegex, "\n")
+        .replace(noteHtmlTagRegex, "")
         .replace("&nbsp;", " ")
         .replace("&amp;", "&")
         .replace("&lt;", "<")

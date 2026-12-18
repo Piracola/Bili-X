@@ -2,11 +2,13 @@ package com.android.bilix.app.feature.article
 
 internal data class ArticleOutlineEntry(val blockIndex: Int, val title: String)
 
+private val articleOutlineWhitespace = Regex("\\s+")
+
 internal fun buildArticleOutline(blocks: List<ArticleContentBlock>): List<ArticleOutlineEntry> =
     blocks.mapIndexedNotNull { index, block ->
         val heading = block as? ArticleContentBlock.Heading ?: return@mapIndexedNotNull null
         val title = heading.text.ifBlank { heading.spans.joinToString("") { it.text } }
-            .replace(Regex("\\s+"), " ").trim()
+            .replace(articleOutlineWhitespace, " ").trim()
         title.takeIf { it.isNotBlank() }?.let { ArticleOutlineEntry(index, it) }
     }
 

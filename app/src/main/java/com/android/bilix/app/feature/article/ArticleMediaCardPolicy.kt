@@ -21,7 +21,7 @@ private val mediaCardAttributeRegexes = mapOf(
     "height" to Regex("""(?is)\bheight\s*=\s*["']([^"']*)["']"""),
 )
 private val classSeparatorRegex = Regex("\\s+")
-private val bvIdRegex = Regex("BV[a-zA-Z0-9]{10}")
+internal val bvIdRegex = Regex("BV[a-zA-Z0-9]{10}")
 
 internal fun parseArticleOpsMediaCard(insert: JsonObject): ArticleContentBlock.MediaCard? {
     return listOf("article-card", "video-card", "live-card", "vote-card", "goods-card", "mall-card")

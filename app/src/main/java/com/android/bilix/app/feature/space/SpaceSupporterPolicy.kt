@@ -32,10 +32,12 @@ internal fun resolveSpaceChargeGroup(block: SpaceElecBlock?): SpaceSupporterGrou
     )
 }
 
+private val spaceGuardLeadingCount = Regex("^\\d+")
+
 internal fun resolveSpaceGuardGroup(block: SpaceGuardBlock?): SpaceSupporterGroup? {
     if (block == null) return null
     // App 接口的 guard.count 类型不稳定，PiliPlus 从 desc（如 "320人加入了大航海"）取前导数字。
-    val count = Regex("^\\d+").find(block.desc)?.value?.toLongOrNull() ?: 0L
+    val count = spaceGuardLeadingCount.find(block.desc)?.value?.toLongOrNull() ?: 0L
     if (count <= 0L) return null
     return SpaceSupporterGroup(
         count = count,

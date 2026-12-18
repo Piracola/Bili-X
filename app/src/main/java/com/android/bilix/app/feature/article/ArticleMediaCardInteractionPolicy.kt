@@ -9,7 +9,7 @@ internal data class ArticleUnavailableTarget(val label: String, val url: String)
 /** 失效卡片不提供内容类型；保留内容号，由用户明确选择入口。 */
 internal fun resolveArticleUnavailableTargets(contentId: String): List<ArticleUnavailableTarget> {
     val id = contentId.trim()
-    if (Regex("BV[a-zA-Z0-9]{10}").matches(id)) {
+    if (bvIdRegex.matches(id)) {
         return listOf(ArticleUnavailableTarget("视频", "https://www.bilibili.com/video/$id"))
     }
     fun positiveNumber(value: String): Long? = value.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }

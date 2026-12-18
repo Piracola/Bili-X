@@ -166,7 +166,7 @@ object BilibiliNavigationTargetParser {
                     return BilibiliNavigationTarget.Article(it.toLong())
                 }
             }
-            Regex("rl([0-9]+)", RegexOption.IGNORE_CASE).matchEntire(normalizedInput)
+            rlReadlistPattern.matchEntire(normalizedInput)
                 ?.groupValues?.get(1)?.toLongOrNull()?.takeIf { it > 0L }?.let {
                     return BilibiliNavigationTarget.ArticleCollection(it)
                 }
@@ -443,6 +443,8 @@ object BilibiliNavigationTargetParser {
     }
 
     private val replyFragmentPattern = Regex("""reply(\d+)""", RegexOption.IGNORE_CASE)
+    private val rlReadlistPattern = Regex("rl([0-9]+)", RegexOption.IGNORE_CASE)
+    private val rlReadlistPrefix = Regex("^rl", RegexOption.IGNORE_CASE)
 
     /**
      * 赛事比赛详情链接：h5/match/data/detail 或 match/singledata，
@@ -507,7 +509,7 @@ object BilibiliNavigationTargetParser {
         }
         if (index < 0) return null
         val raw = pathSegments.getOrNull(index + 1) ?: queryMap["list_id"] ?: queryMap["id"] ?: return null
-        val value = raw.replace(Regex("^rl", RegexOption.IGNORE_CASE), "")
+        val value = raw.replace(rlReadlistPrefix, "")
         if (value.isEmpty() || !value.all(Char::isDigit)) return null
         return value.toLongOrNull()?.takeIf { it > 0L }?.let { BilibiliNavigationTarget.ArticleCollection(it) }
     }

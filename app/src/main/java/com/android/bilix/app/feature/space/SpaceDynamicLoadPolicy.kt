@@ -297,11 +297,13 @@ internal fun normalizeSpaceDynamicSearchQuery(query: String): String {
     return query.trim().lowercase()
 }
 
+private val dynamicSearchWhitespace = Regex("\\s+")
+
 internal fun normalizeSpaceDynamicSearchHaystack(text: String): String {
     // Keep CJK continuity; only collapse common whitespace so node joins still match.
     return text
         .replace('\u00A0', ' ')
-        .replace(Regex("\\s+"), " ")
+        .replace(dynamicSearchWhitespace, " ")
         .trim()
         .lowercase()
 }
