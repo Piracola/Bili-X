@@ -54,6 +54,8 @@ internal suspend fun importWallpaperImage(
     }
 }
 
+internal const val WALLPAPER_IMPORT_INVALID_MESSAGE = "图片为空、已损坏或格式不受支持，请选择其他图片"
+
 internal fun copyWallpaperImage(
     destinationDirectory: File,
     openSource: () -> InputStream?,
@@ -69,7 +71,7 @@ internal fun copyWallpaperImage(
             destination.outputStream().use { output -> input.copyTo(output) }
         }
         if (destination.length() == 0L || !validateImage(destination)) {
-            throw IOException("图片为空、已损坏或格式不受支持，请选择其他图片")
+            throw IOException(WALLPAPER_IMPORT_INVALID_MESSAGE)
         }
         return destination
     } catch (error: Throwable) {

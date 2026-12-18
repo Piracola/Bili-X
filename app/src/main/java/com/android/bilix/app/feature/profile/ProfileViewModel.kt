@@ -934,8 +934,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 val wallpaper = importWallpaperMedia(context, uri, File(context.filesDir, "profile_wallpaper"))
                 SettingsManager.setProfileBgTransform(context, false, mobileTransform)
                 SettingsManager.setProfileBgTransform(context, true, tabletTransform)
-                SettingsManager.setProfileBgUri(context, Uri.fromFile(wallpaper).toString())
-                loadProfile(force = true)
+                applyProfileBackground(context, wallpaper, readProfileBackgroundUri())
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -1144,10 +1143,6 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             val previousUri = readProfileBackgroundUri()
             SettingsManager.setProfileBgUri(context, null)
             SettingsManager.resetProfileBgTransform(context)
-            runCatching {
-                ownedWallpaperFile(context.filesDir, previousUri)?.delete()
-                File(context.filesDir, "images/profile_bg.jpg").delete()
-            }
             _uiState.update { state ->
                 when (state) {
                     is ProfileUiState.Success -> state.copy(user = state.user.copy(topPhoto = ""))
@@ -1155,8 +1150,40 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     else -> state
                 }
             }
+            runCatching {
+                ownedWallpaperFile(context.filesDir, previousUri)?.delete()
+                File(context.filesDir, "images/profile_bg.jpg").delete()
+            }
             loadProfile(force = true)
         }
+    }
+
+    /** 写入新背景并同步界面，再清理旧文件；写入设置失败时删除新文件。 */
+    private suspend fun applyProfileBackground(
+        context: Application,
+        file: File,
+        previousUri: String,
+    ) {
+        val newUri = Uri.fromFile(file).toString()
+        try {
+            SettingsManager.setProfileBgUri(context, newUri)
+        } catch (error: Throwable) {
+            file.delete()
+            throw error
+        }
+        val topPhoto = resolveProfileTopPhoto(newUri)
+        _uiState.update { state ->
+            when (state) {
+                is ProfileUiState.Success -> state.copy(user = state.user.copy(topPhoto = topPhoto))
+                is ProfileUiState.LoggedOut -> state.copy(topPhoto = topPhoto)
+                else -> state
+            }
+        }
+        runCatching {
+            ownedWallpaperFile(context.filesDir, previousUri)?.delete()
+            File(context.filesDir, "images/profile_bg.jpg").delete()
+        }
+        loadProfile(force = true)
     }
 
     /**
@@ -1183,10 +1210,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     saveToGallery = false,
                     validateImage = true,
                 ) { file ->
-                    val previousUri = readProfileBackgroundUri()
-                    SettingsManager.setProfileBgUri(context, Uri.fromFile(file).toString())
-                    runCatching { ownedWallpaperFile(context.filesDir, previousUri)?.delete() }
-                    loadProfile(force = true)
+                    applyProfileBackground(context, file, readProfileBackgroundUri())
                 }
                 withContext(Dispatchers.Main.immediate) {
                     _wallpaperSaveState.value = result
@@ -1410,6 +1434,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                         directory = context.cacheDir,
                         filePrefix = "article_wallpaper_",
                         validateImage = false,
+                        emptyErrorMessage = WALLPAPER_IMPORT_INVALID_MESSAGE,
                     )
                     downloadedFile = temporaryFile
                     Uri.fromFile(temporaryFile)
@@ -1454,6 +1479,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         directory: File,
         filePrefix: String,
         validateImage: Boolean,
+        emptyErrorMessage: String = "壁纸图片为空",
     ): File {
         check(directory.isDirectory || directory.mkdirs()) { "无法创建壁纸目录" }
         val file = File.createTempFile(filePrefix, ".jpg", directory)
@@ -1464,7 +1490,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 response.body.byteStream().use { input ->
                     file.outputStream().use { output ->
                         val bytes = com.android.bilix.app.core.util.copyMediaStream(input, output, response.body.contentLength())
-                        check(bytes > 0) { "壁纸图片为空" }
+                        check(bytes > 0) { emptyErrorMessage }
                     }
                 }
             }

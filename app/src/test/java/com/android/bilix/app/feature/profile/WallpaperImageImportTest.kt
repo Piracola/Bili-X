@@ -64,9 +64,20 @@ class WallpaperImageImportTest {
         try {
             val insideDir = File(root, "images").apply { mkdirs() }
             val inside = File(insideDir, "profile_bg_1.jpg").apply { writeBytes(byteArrayOf(1)) }
+            val spaced = File(insideDir, "壁纸 图.jpg").apply { writeBytes(byteArrayOf(1)) }
+            val sibling = File(root.parentFile, root.name + "-sibling").apply { mkdirs() }
+            val siblingFile = File(sibling, "profile_bg_1.jpg").apply { writeBytes(byteArrayOf(1)) }
             val outsideFile = File(outside, "profile_bg_1.jpg").apply { writeBytes(byteArrayOf(1)) }
+            val link = File(root, "link")
+            val linked = runCatching { Files.createSymbolicLink(link.toPath(), outside.toPath()) }.isSuccess
 
+            assertTrue(spaced.toURI().toString().contains("%"))
             assertEquals(inside.canonicalFile, ownedWallpaperFile(root, inside.toURI().toString())?.canonicalFile)
+            assertEquals(spaced.canonicalFile, ownedWallpaperFile(root, spaced.toURI().toString())?.canonicalFile)
+            assertNull(ownedWallpaperFile(root, siblingFile.toURI().toString()))
+            if (linked) {
+                assertNull(ownedWallpaperFile(root, File(link, "profile_bg_1.jpg").toURI().toString()))
+            }
             assertNull(ownedWallpaperFile(root, outsideFile.toURI().toString()))
             assertNull(ownedWallpaperFile(root, "https://example.com/a.jpg"))
             assertNull(ownedWallpaperFile(root, "content://media/1"))
@@ -77,6 +88,7 @@ class WallpaperImageImportTest {
         } finally {
             root.deleteRecursively()
             outside.deleteRecursively()
+            File(root.parentFile, root.name + "-sibling").deleteRecursively()
         }
     }
 
