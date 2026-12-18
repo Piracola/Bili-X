@@ -213,19 +213,23 @@ private fun cachedLyricsMatchQuery(document: LyricDocument, query: LyricQuery): 
     return lyricMatchCacheMetadata(query).all { (key, value) -> document.metadata[key] == value }
 }
 
+private val lyricQuotedTitleRegex = Regex("[《「『]([^》」』]+)[》」』]")
+private val lyricTrackNumberPrefixRegex = Regex("^(?:\\d{1,4}\\s*[.、·_－-]\\s*|\\d{1,4}\\s)+")
+private val lyricTitleDashSeparatorRegex = Regex("\\s*[-–—]\\s*")
+
 private fun automaticSearchQueries(query: LyricQuery): List<LyricQuery> {
-    val quotedTitle = Regex("[《「『]([^》」』]+)[》」』]")
+    val quotedTitle = lyricQuotedTitleRegex
         .find(query.title)
         ?.groupValues
         ?.getOrNull(1)
-    val extractedArtist = Regex("([\\p{L}\\p{N}·][\\p{L}\\p{N}· _-]{1,24})\\s*[《「『]")
+    val extractedArtist = quotedPerformer
         .find(query.title)
         ?.groupValues
         ?.getOrNull(1)
-    val withoutPrefix = query.title.replace(Regex("^(?:【[^】]*】|\\[[^]]*])+"), "").trim()
+    val withoutPrefix = query.title.replace(bracketedPrefix, "").trim()
     // 去掉文件名开头的音轨序号，如 "004.周杰伦-七里香" / "01 - 七里香"
     val withoutTrackNumber = withoutPrefix
-        .replace(Regex("^(?:\\d{1,4}\\s*[.、·_－-]\\s*|\\d{1,4}\\s)+"), "")
+        .replace(lyricTrackNumberPrefixRegex, "")
         .trim()
     val withoutVideoNoise = stripLyricVideoNoise(withoutTrackNumber).trim()
     val titleVariants = listOf(
@@ -244,7 +248,7 @@ private fun automaticSearchQueries(query: LyricQuery): List<LyricQuery> {
         .distinct()
     // "周杰伦-七里香" / "周杰伦 - 七里香"：把连字符两侧当作 歌手-歌名 拆出
     val dashSegments = withoutTrackNumber
-        .split(Regex("\\s*[-–—]\\s*"))
+        .split(lyricTitleDashSeparatorRegex)
         .map(String::trim)
         .filter { it.isNotEmpty() && it.length <= 30 }
     val generated = buildList {

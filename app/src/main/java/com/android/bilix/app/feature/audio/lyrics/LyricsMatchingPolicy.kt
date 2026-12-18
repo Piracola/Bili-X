@@ -124,8 +124,8 @@ private val quotedTitlePatterns = listOf(
 )
 private val titleSeparator = Regex("\\s+[-|｜]\\s+")
 private val artistSeparator = Regex("(?i)\\s*(?:[,，、/&+·;；]|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bfeaturing\\b|\\bwith\\b)\\s*")
-private val quotedPerformer = Regex("([\\p{L}\\p{N}·][\\p{L}\\p{N}· _-]{1,24})\\s*[《「『]")
-private val bracketedPrefix = Regex("^(?:【[^】]*】|\\[[^]]*])+")
+internal val quotedPerformer = Regex("([\\p{L}\\p{N}·][\\p{L}\\p{N}· _-]{1,24})\\s*[《「『]")
+internal val bracketedPrefix = Regex("^(?:【[^】]*】|\\[[^]]*])+")
 private val nonLetterOrDigit = Regex("[^\\p{L}\\p{N}]")
 
 private fun lyricTitleMatchVariants(value: String): List<String> {

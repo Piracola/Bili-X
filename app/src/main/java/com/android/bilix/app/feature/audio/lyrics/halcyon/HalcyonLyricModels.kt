@@ -99,11 +99,13 @@ private fun HalcyonLyricLine.preservesPrimaryOverlapWith(
     return currentText.isNotBlank() && currentText == nextText
 }
 
+internal val halcyonWhitespaceRegex = Regex("""\s+""")
+
 private fun HalcyonLyricLine.normalizedDuetText(): String =
     buildString {
         append(text)
         if (!backgroundText.isNullOrBlank()) append(backgroundText)
-    }.lowercase().replace(Regex("""\s+"""), "")
+    }.lowercase().replace(halcyonWhitespaceRegex, "")
 
 /** Ported Halcyon `currentLyricIndexAt` + leading-zero suppression. */
 internal const val LEADING_ZERO_LYRIC_SUPPRESSION_MS = 750L

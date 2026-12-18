@@ -956,8 +956,10 @@ internal fun assignRubySpansToWords(
     return result
 }
 
+private val appleMusicPhraseSegmentRegex = Regex("\\S+\\s*")
+
 private fun attachRubyBySyllables(words: List<LyricWord>, reading: String): List<String> {
-    val tokens = reading.trim().split(Regex("""\s+""")).filter { it.isNotBlank() }
+    val tokens = reading.trim().split(halcyonWhitespaceRegex).filter { it.isNotBlank() }
     if (tokens.isEmpty()) return List(words.size) { "" }
 
     val charToWord = mutableListOf<Int>()
@@ -1408,7 +1410,7 @@ private fun AppleMusicRenderWord.splitEnglishPhraseForAppleMusic(): List<AppleMu
     if (!sourceText.any { it in 'a'..'z' || it in 'A'..'Z' } || !sourceText.any(Char::isWhitespace)) {
         return listOf(this)
     }
-    val segments = Regex("\\S+\\s*").findAll(sourceText).map { it.value }.toList()
+    val segments = appleMusicPhraseSegmentRegex.findAll(sourceText).map { it.value }.toList()
     if (segments.size < 2) return listOf(this)
 
     val totalWeight = segments.sumOf { segment ->
