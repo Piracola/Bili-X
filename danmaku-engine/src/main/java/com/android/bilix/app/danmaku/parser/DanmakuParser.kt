@@ -23,6 +23,7 @@ import java.io.ByteArrayInputStream
 object DanmakuParser {
     
     private const val TAG = "DanmakuParser"
+    private val BAS_PATH_TOKEN_REGEX = Regex("[MLml]|-?\\d+(?:\\.\\d+)?")
     
     /**
      * 解析 Protobuf 弹幕数据 (推荐)
@@ -421,7 +422,7 @@ object DanmakuParser {
         var command = 'M'
         var isRelative = false
 
-        val tokens = Regex("[MLml]|-?\\d+(?:\\.\\d+)?")
+        val tokens = BAS_PATH_TOKEN_REGEX
             .findAll(raw)
             .map { it.value }
             .toList()
