@@ -7,6 +7,7 @@ import com.android.bilix.app.core.util.decodeUrlComponentCompat
 private val INVALID_FILE_NAME_CHARS = Regex("[\\\\/:*?\"<>|\\n\\r\\t]")
 private val MULTI_UNDERSCORE = Regex("_+")
 private val MULTI_SPACE = Regex("\\s+")
+private val MULTI_SLASH = Regex("/+")
 
 fun sanitizeLegacyCustomPath(customPath: String?, appScopedRoot: String): String? {
     if (customPath.isNullOrBlank()) return null
@@ -120,7 +121,7 @@ private fun sanitizeFileNamePart(value: String): String {
 private fun normalizePath(path: String): String {
     return path
         .replace('\\', '/')
-        .replace(Regex("/+"), "/")
+        .replace(MULTI_SLASH, "/")
         .trimEnd('/')
 }
 

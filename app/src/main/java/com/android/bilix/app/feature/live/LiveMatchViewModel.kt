@@ -33,8 +33,10 @@ internal data class LiveMatchUiState(
     val hasMore: Boolean = false,
 )
 
+private val liveMatchReplayBvidRegex = Regex("(?:^|/)BV[0-9A-Za-z]{10}(?=$|[/?#])")
+
 internal fun liveMatchPlaybackBvid(url: String): String? =
-    Regex("(?:^|/)BV[0-9A-Za-z]{10}(?=$|[/?#])").find(url)?.value?.substringAfterLast('/')
+    liveMatchReplayBvidRegex.find(url)?.value?.substringAfterLast('/')
 
 internal fun liveMatchImageUrl(url: String): String = when {
     url.startsWith("//") -> "https:$url"

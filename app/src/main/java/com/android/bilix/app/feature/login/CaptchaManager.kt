@@ -431,6 +431,7 @@ internal class GeetestJsBridge(
  */
 object RsaEncryption {
     private const val TAG = "RsaEncryption"
+    private val WHITESPACE_REGEX = Regex("\\s+")
     
     /**
      * 使用 RSA 公钥加密密码
@@ -449,7 +450,7 @@ object RsaEncryption {
             val keyStr = publicKey
                 .replace("-----BEGIN PUBLIC KEY-----", "")
                 .replace("-----END PUBLIC KEY-----", "")
-                .replace("\\s+".toRegex(), "")
+                .replace(WHITESPACE_REGEX, "")
             
             // 解码公钥
             val keyBytes = Base64.decode(keyStr, Base64.DEFAULT)

@@ -107,13 +107,15 @@ internal object MpvAnime4KShaderParser {
         Regex("""\b([A-Za-z_][A-Za-z0-9_]*)_(?:pos|size|pt|texOff|tex)\b""")
 }
 
+private val MPV_EXPRESSION_WHITESPACE_REGEX = Regex("\\s+")
+
 /** 执行 mpv shader 指令使用的逆波兰表达式。布尔结果用 0/1 表示。 */
 internal fun evaluateMpvShaderExpression(
     expression: String,
     sizes: Map<String, Anime4KTextureSize>
 ): Double {
     val stack = ArrayDeque<Double>()
-    expression.split(Regex("\\s+"))
+    expression.split(MPV_EXPRESSION_WHITESPACE_REGEX)
         .filter(String::isNotBlank)
         .forEach { token ->
             when (token) {

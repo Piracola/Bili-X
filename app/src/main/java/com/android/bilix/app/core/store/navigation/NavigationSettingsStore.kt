@@ -66,9 +66,11 @@ private fun normalizeBottomBarLabelItemId(rawId: String): String {
     }
 }
 
+private val NAVIGATION_LABEL_WHITESPACE_REGEX = Regex("\\s+")
+
 internal fun normalizeBottomBarCustomLabel(rawLabel: String): String = rawLabel
     .trim()
-    .replace(Regex("\\s+"), " ")
+    .replace(NAVIGATION_LABEL_WHITESPACE_REGEX, " ")
     .take(12)
 
 internal fun parseBottomBarItemLabels(raw: String): Map<String, String> {

@@ -45,6 +45,7 @@ import kotlin.coroutines.resumeWithException
  */
 private const val FOREGROUND_CAST_POLL_INTERVAL_MS = 1_000L
 private const val BACKGROUND_CAST_POLL_INTERVAL_MS = 5_000L
+private val CAST_MIME_TYPE_REGEX = Regex("[A-Za-z0-9.+_-]+/[A-Za-z0-9.+_-]+")
 
 internal fun resolveCastPlaybackPollIntervalMs(isInBackground: Boolean): Long =
     if (isInBackground) BACKGROUND_CAST_POLL_INTERVAL_MS else FOREGROUND_CAST_POLL_INTERVAL_MS
@@ -522,7 +523,7 @@ object SsdpCastClient {
         val escapedTitle = escapeXml(title.ifBlank { "Bili X Video" })
         val escapedCreator = escapeXml(creator.ifBlank { "Bili X" })
         val mimeType = contentType.substringBefore(';').trim()
-            .takeIf { it.matches(Regex("[A-Za-z0-9.+_-]+/[A-Za-z0-9.+_-]+")) }
+            .takeIf { it.matches(CAST_MIME_TYPE_REGEX) }
             ?: "video/mp4"
         return """
             <DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/"

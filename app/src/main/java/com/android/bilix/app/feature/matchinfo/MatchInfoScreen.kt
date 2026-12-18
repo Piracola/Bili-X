@@ -49,6 +49,7 @@ import com.android.bilix.app.data.model.response.MATCH_CONTEST_STATUS_FINISHED
 import com.android.bilix.app.data.model.response.MATCH_CONTEST_STATUS_LIVING
 import com.android.bilix.app.data.model.response.MATCH_CONTEST_STATUS_NOT_STARTED
 import com.android.bilix.app.data.model.response.resolveMatchContestLogoUrl
+import com.android.bilix.app.feature.live.liveMatchPlaybackBvid
 import com.android.bilix.app.feature.video.ui.components.VideoCommentSheetHost
 import com.android.bilix.app.feature.video.ui.components.commentThreadNavigationBlur
 import com.android.bilix.app.feature.video.viewmodel.VideoCommentViewModel
@@ -154,7 +155,7 @@ fun MatchInfoScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         onLiveClick = onLiveClick,
                         onPlaybackClick = { playback ->
-                            val bvid = matchPlaybackBvid(playback)
+                            val bvid = liveMatchPlaybackBvid(playback)
                             if (bvid != null) onVideoClick(bvid) else onOpenLink(playback)
                         },
                         onCommentsClick = { showComments = true },
@@ -288,7 +289,3 @@ private fun MatchTeamContent(team: MatchContestTeam?, modifier: Modifier = Modif
 private fun formatMatchTime(epochSeconds: Long, pattern: String): String =
     Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault())
         .format(DateTimeFormatter.ofPattern(pattern))
-
-/** 与 LiveMatchScreen 的回放解析一致：playback 链接里提取 BV 号跳原生视频页。 */
-private fun matchPlaybackBvid(url: String): String? =
-    Regex("(?:^|/)BV[0-9A-Za-z]{10}(?=$|[/?#])").find(url)?.value?.substringAfterLast('/')

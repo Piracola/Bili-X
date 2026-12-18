@@ -24,6 +24,8 @@ internal class BilibiliLoginQr(
         }
 }
 
+private val LOGIN_QR_KEY_REGEX = Regex("[0-9a-fA-F]{32}")
+
 internal fun parseBilibiliLoginQr(raw: String): BilibiliLoginQr? {
     if (raw.length > 4096) return null
     val url = raw.trim().toHttpUrlOrNull() ?: return null
@@ -39,6 +41,6 @@ internal fun parseBilibiliLoginQr(raw: String): BilibiliLoginQr? {
     val parameter = if (type == BilibiliLoginQrType.WEB) "qrcode_key" else "auth_code"
     val values = url.queryParameterValues(parameter)
     val key = values.singleOrNull() ?: return null
-    if (!key.matches(Regex("[0-9a-fA-F]{32}"))) return null
+    if (!key.matches(LOGIN_QR_KEY_REGEX)) return null
     return BilibiliLoginQr(type, key, usesAccountPage = url.host == "account.bilibili.com")
 }

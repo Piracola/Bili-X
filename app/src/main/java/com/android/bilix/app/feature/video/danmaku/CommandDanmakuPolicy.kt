@@ -473,9 +473,11 @@ private fun extractTextFromJson(rawJson: String): String? {
     }
 }
 
+private val COMMAND_TEXT_WHITESPACE_REGEX = Regex("\\s+")
+
 private fun sanitizeText(raw: String): String? {
     val normalized = raw.replace('\n', ' ')
-        .replace(Regex("\\s+"), " ")
+        .replace(COMMAND_TEXT_WHITESPACE_REGEX, " ")
         .trim()
 
     if (normalized.isEmpty()) return null
