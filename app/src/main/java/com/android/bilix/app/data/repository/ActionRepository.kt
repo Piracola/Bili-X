@@ -394,6 +394,20 @@ object ActionRepository {
         return this
     }
 
+    private suspend fun <T> runIoResult(
+        failureLogMessage: String,
+        block: suspend () -> Result<T>,
+    ): Result<T> = withContext(Dispatchers.IO) {
+        try {
+            block()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.e("ActionRepository", failureLogMessage, error)
+            Result.failure(error)
+        }
+    }
+
     suspend fun queryLikeStatus(aid: Long): Result<Boolean> {
         val session = interactionSession()
         val version = interactionCache.queryVersion(session, "like:$aid")
@@ -613,48 +627,42 @@ object ActionRepository {
         showSuccessFeedback: Boolean = true
     ): Result<Boolean> {
         val session = interactionSession()
-        return withContext(Dispatchers.IO) {
-            try {
-                if (session != interactionSession()) {
-                    return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                }
-                val csrf = TokenManager.csrfCache ?: ""
-                if (csrf.isEmpty()) {
-                    return@withContext Result.failure(Exception("请先登录"))
-                }
-                
-                // 如果没有指定收藏夹，需要先获取默认收藏夹
-                val targetFolderId = folderId ?: getDefaultFolderId()
-                if (session != interactionSession()) {
-                    return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                }
-                if (targetFolderId == null) {
-                    return@withContext Result.failure(Exception("无法获取收藏夹"))
-                }
+        return runIoResult("favoriteVideo failed") {
+            if (session != interactionSession()) {
+                return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
+            }
+            val csrf = TokenManager.csrfCache ?: ""
+            if (csrf.isEmpty()) {
+                return@runIoResult Result.failure(Exception("请先登录"))
+            }
 
-                val response = if (favorite) {
-                    api.dealFavorite(rid = aid, addIds = targetFolderId.toString(), delIds = "", csrf = csrf)
-                } else {
-                    api.dealFavorite(rid = aid, addIds = "", delIds = targetFolderId.toString(), csrf = csrf)
+            // 如果没有指定收藏夹，需要先获取默认收藏夹
+            val targetFolderId = folderId ?: getDefaultFolderId()
+            if (session != interactionSession()) {
+                return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
+            }
+            if (targetFolderId == null) {
+                return@runIoResult Result.failure(Exception("无法获取收藏夹"))
+            }
+
+            val response = if (favorite) {
+                api.dealFavorite(rid = aid, addIds = targetFolderId.toString(), delIds = "", csrf = csrf)
+            } else {
+                api.dealFavorite(rid = aid, addIds = "", delIds = targetFolderId.toString(), csrf = csrf)
+            }
+
+            if (response.code == 0) {
+                invalidateVideoRelation(aid = aid)
+                UserActionRepository.invalidateFolders(aid)
+                if (session != interactionSession()) {
+                    return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
                 }
-                
-                if (response.code == 0) {
-                    invalidateVideoRelation(aid = aid)
-                    UserActionRepository.invalidateFolders(aid)
-                    if (session != interactionSession()) {
-                        return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                    }
-                    if (favorite && showSuccessFeedback) {
-                        com.android.bilix.app.core.events.BrandSuccessEvents.favoriteSaved()
-                    }
-                    Result.success(favorite)
-                } else {
-                    Result.failure(Exception(response.message.ifEmpty { "操作失败: ${response.code}" }))
+                if (favorite && showSuccessFeedback) {
+                    com.android.bilix.app.core.events.BrandSuccessEvents.favoriteSaved()
                 }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                android.util.Log.e("ActionRepository", "favoriteVideo failed", e)
-                Result.failure(e)
+                Result.success(favorite)
+            } else {
+                Result.failure(Exception(response.message.ifEmpty { "操作失败: ${response.code}" }))
             }
         }
     }
@@ -672,50 +680,44 @@ object ActionRepository {
         subscribe: Boolean
     ): Result<Boolean> {
         val session = interactionSession()
-        return withContext(Dispatchers.IO) {
-            try {
-                if (seasonId <= 0L) {
-                    return@withContext Result.failure(Exception("合集 ID 无效"))
-                }
-                if (session != interactionSession()) {
-                    return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                }
-                val csrf = TokenManager.csrfCache ?: ""
-                if (csrf.isEmpty()) {
-                    return@withContext Result.failure(Exception("请先登录"))
-                }
-                val request = buildCollectionSubscriptionRequest(
-                    seasonId = seasonId,
-                    subscribe = subscribe,
-                    csrf = csrf
+        return runIoResult("setCollectionSubscription failed") {
+            if (seasonId <= 0L) {
+                return@runIoResult Result.failure(Exception("合集 ID 无效"))
+            }
+            if (session != interactionSession()) {
+                return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
+            }
+            val csrf = TokenManager.csrfCache ?: ""
+            if (csrf.isEmpty()) {
+                return@runIoResult Result.failure(Exception("请先登录"))
+            }
+            val request = buildCollectionSubscriptionRequest(
+                seasonId = seasonId,
+                subscribe = subscribe,
+                csrf = csrf
+            )
+            val response = if (subscribe) {
+                api.favoriteSeason(
+                    platform = request.platform,
+                    seasonId = request.seasonId,
+                    csrf = request.csrf
                 )
-                val response = if (subscribe) {
-                    api.favoriteSeason(
-                        platform = request.platform,
-                        seasonId = request.seasonId,
-                        csrf = request.csrf
-                    )
-                } else {
-                    api.unfavoriteSeason(
-                        platform = request.platform,
-                        seasonId = request.seasonId,
-                        csrf = request.csrf
-                    )
-                }
+            } else {
+                api.unfavoriteSeason(
+                    platform = request.platform,
+                    seasonId = request.seasonId,
+                    csrf = request.csrf
+                )
+            }
 
-                if (response.code == 0) {
-                    clearVideoRelationCache()
-                    if (session != interactionSession()) {
-                        return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                    }
-                    Result.success(subscribe)
-                } else {
-                    Result.failure(Exception(response.message.ifEmpty { "操作失败: ${response.code}" }))
+            if (response.code == 0) {
+                clearVideoRelationCache()
+                if (session != interactionSession()) {
+                    return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
                 }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                android.util.Log.e("ActionRepository", "setCollectionSubscription failed", e)
-                Result.failure(e)
+                Result.success(subscribe)
+            } else {
+                Result.failure(Exception(response.message.ifEmpty { "操作失败: ${response.code}" }))
             }
         }
     }
@@ -1085,47 +1087,41 @@ object ActionRepository {
      */
     suspend fun dislikeVideo(aid: Long, dislike: Boolean): Result<Boolean> {
         val session = interactionSession()
-        return withContext(Dispatchers.IO) {
-            try {
-                if (session != interactionSession()) {
-                    return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                }
-                val (sessData, csrf, accessKey) = synchronized(TokenManager) {
-                    Triple(
-                        TokenManager.sessDataCache,
-                        TokenManager.csrfCache.orEmpty(),
-                        TokenManager.accessTokenCache,
-                    )
-                }
-                if (sessData.isNullOrEmpty() || csrf.isEmpty()) {
-                    return@withContext Result.failure(Exception("请先登录"))
-                }
-                val dislikeAction = if (dislike) 0 else 1
-                val response = api.dislikeVideo(
-                    aid = aid,
-                    dislike = dislikeAction,
-                    csrf = csrf,
-                    accessKey = accessKey
+        return runIoResult("dislikeVideo failed") {
+            if (session != interactionSession()) {
+                return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
+            }
+            val (sessData, csrf, accessKey) = synchronized(TokenManager) {
+                Triple(
+                    TokenManager.sessDataCache,
+                    TokenManager.csrfCache.orEmpty(),
+                    TokenManager.accessTokenCache,
                 )
-                com.android.bilix.app.core.util.Logger.d("ActionRepository", " dislikeVideo: aid=$aid, dislike=$dislike, code=${response.code}")
+            }
+            if (sessData.isNullOrEmpty() || csrf.isEmpty()) {
+                return@runIoResult Result.failure(Exception("请先登录"))
+            }
+            val dislikeAction = if (dislike) 0 else 1
+            val response = api.dislikeVideo(
+                aid = aid,
+                dislike = dislikeAction,
+                csrf = csrf,
+                accessKey = accessKey
+            )
+            com.android.bilix.app.core.util.Logger.d("ActionRepository", " dislikeVideo: aid=$aid, dislike=$dislike, code=${response.code}")
 
-                when {
-                    response.code == 0 || response.code == 65007 || response.code == 65005 -> {
-                        invalidateVideoRelation(aid = aid)
-                        if (session != interactionSession()) {
-                            return@withContext Result.failure(IllegalStateException("交互账号已变更"))
-                        }
-                        Result.success(dislike)
+            when {
+                response.code == 0 || response.code == 65007 || response.code == 65005 -> {
+                    invalidateVideoRelation(aid = aid)
+                    if (session != interactionSession()) {
+                        return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
                     }
-                    response.code == -101 -> Result.failure(
-                        Exception("视频点踩需要 APP 鉴权，请先在登录页完成高画质（TV）鉴权登录")
-                    )
-                    else -> Result.failure(Exception(response.message.ifEmpty { "点踩失败: ${response.code}" }))
+                    Result.success(dislike)
                 }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                android.util.Log.e("ActionRepository", "dislikeVideo failed", e)
-                Result.failure(e)
+                response.code == -101 -> Result.failure(
+                    Exception("视频点踩需要 APP 鉴权，请先在登录页完成高画质（TV）鉴权登录")
+                )
+                else -> Result.failure(Exception(response.message.ifEmpty { "点踩失败: ${response.code}" }))
             }
         }
     }
@@ -1137,10 +1133,9 @@ object ActionRepository {
         val session = interactionSession()
         val version = if (alsoLike) interactionCache.beginOperation(session, "like:$aid") else null
         return try {
-            withContext(Dispatchers.IO) {
-            try {
+            runIoResult("coinVideo failed") {
                 if (session != interactionSession()) {
-                    return@withContext Result.failure(IllegalStateException("交互账号已变更"))
+                    return@runIoResult Result.failure(IllegalStateException("交互账号已变更"))
                 }
                 val selectLike = if (alsoLike) 1 else 0
                 val (accessToken, csrf) = synchronized(TokenManager) {
@@ -1169,7 +1164,7 @@ object ActionRepository {
                     )
                 } else {
                     if (csrf.isEmpty()) {
-                        return@withContext Result.failure(Exception("请先登录"))
+                        return@runIoResult Result.failure(Exception("请先登录"))
                     }
                     api.coinVideo(aid = aid, multiply = count, selectLike = selectLike, csrf = csrf)
                 }
@@ -1180,7 +1175,7 @@ object ActionRepository {
                         invalidateVideoRelation(aid = aid)
                         if (session != interactionSession() ||
                             (version != null && !interactionCache.publish(session, "like:$aid", true, version))) {
-                            return@withContext Result.failure(IllegalStateException("投币操作结果已过期"))
+                            return@runIoResult Result.failure(IllegalStateException("投币操作结果已过期"))
                         }
                         Result.success(true)
                     }
@@ -1192,11 +1187,6 @@ object ActionRepository {
                     -104 -> Result.failure(Exception("硬币余额不足"))
                     else -> Result.failure(Exception(response.message.ifEmpty { "投币失败: ${response.code}" }))
                 }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                android.util.Log.e("ActionRepository", "coinVideo failed", e)
-                Result.failure(e)
-            }
             }
         } finally {
             if (version != null) interactionCache.finishOperation(session, "like:$aid", version)
