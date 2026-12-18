@@ -2424,6 +2424,7 @@ internal fun MusicPlayerContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MusicThemeColorPickerSheet(
     selectedMode: com.android.bilix.app.core.store.MusicThemeColorMode,
