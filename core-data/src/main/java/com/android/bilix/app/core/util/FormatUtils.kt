@@ -15,6 +15,8 @@ object FormatUtils {
         val time = java.time.format.DateTimeFormatter.ofPattern("HH:mm", locale)
         val monthDay = java.time.format.DateTimeFormatter.ofPattern("MM-dd", locale)
         val fullDate = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd", locale)
+        val monthDayTime = java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm", locale)
+        val fullDateTime = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", locale)
     }
 
     @Volatile private var lastFormatters: PublishTimeFormatters? = null
@@ -194,13 +196,14 @@ object FormatUtils {
 
         val viewed = java.time.Instant.ofEpochSecond(timestampSeconds).atZone(zoneId)
         val now = java.time.Instant.ofEpochMilli(System.currentTimeMillis()).atZone(zoneId)
-        val clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm", locale).format(viewed)
+        val formatters = publishTimeFormatters(locale)
+        val clock = formatters.time.format(viewed)
         return when (viewed.toLocalDate()) {
             now.toLocalDate() -> "今天 $clock"
             now.toLocalDate().minusDays(1) -> "昨天 $clock"
             else -> {
-                val pattern = if (viewed.year == now.year) "MM-dd HH:mm" else "yyyy-MM-dd HH:mm"
-                java.time.format.DateTimeFormatter.ofPattern(pattern, locale).format(viewed)
+                val formatter = if (viewed.year == now.year) formatters.monthDayTime else formatters.fullDateTime
+                formatter.format(viewed)
             }
         }
     }
@@ -213,8 +216,17 @@ object FormatUtils {
     ): String {
         if (timestampSeconds <= 0) return ""
 
-        return SimpleDateFormat(pattern, locale).apply {
-            this.timeZone = timeZone
-        }.format(Date(timestampSeconds * 1000L))
+        return preciseTimeFormatter(pattern, locale, timeZone).format(Date(timestampSeconds * 1000L))
+    }
+
+    private val preciseTimeFormatterCache = ThreadLocal<MutableMap<String, SimpleDateFormat>>()
+
+    private fun preciseTimeFormatter(pattern: String, locale: Locale, timeZone: TimeZone): SimpleDateFormat {
+        val key = "$pattern|$locale|${timeZone.id}"
+        val cache = preciseTimeFormatterCache.get()
+            ?: mutableMapOf<String, SimpleDateFormat>().also { preciseTimeFormatterCache.set(it) }
+        return cache.getOrPut(key) {
+            SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }
+        }
     }
 }

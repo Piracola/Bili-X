@@ -32,6 +32,25 @@ class FormatUtilsPublishTimePolicyTest {
     }
 
     @Test
+    fun formatPrecisePublishTime_keepsTimeZoneAcrossCachedCalls() {
+        val timestampSeconds = 1_800L
+        val shanghai = TimeZone.getTimeZone("Asia/Shanghai")
+        val utc = TimeZone.getTimeZone("UTC")
+        assertEquals(
+            "1970-01-01 08:30",
+            FormatUtils.formatPrecisePublishTime(timestampSeconds, locale = Locale.US, timeZone = shanghai)
+        )
+        assertEquals(
+            "1970-01-01 00:30",
+            FormatUtils.formatPrecisePublishTime(timestampSeconds, locale = Locale.US, timeZone = utc)
+        )
+        assertEquals(
+            "1970-01-01 08:30",
+            FormatUtils.formatPrecisePublishTime(timestampSeconds, locale = Locale.US, timeZone = shanghai)
+        )
+    }
+
+    @Test
     fun formatPublishTime_usesPiliPlusRelativeTimeBoundaries() {
         val now = Instant.parse("2026-08-25T12:00:00Z")
         val cases = listOf(

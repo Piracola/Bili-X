@@ -151,8 +151,8 @@ internal fun resolvePublishTimeRowText(
         )
         // 相对值是日期形态（如 10-09 / 2026-10-09）时与精确时间重复，
         // 仅保留精确时间；真正的相对描述（3小时前/昨天 等）才双段拼接。
-        val relativeIsDateForm = Regex("^\\d{4}-\\d{1,2}-\\d{1,2}$").containsMatchIn(relativeText) ||
-            Regex("^\\d{1,2}-\\d{1,2}$").containsMatchIn(relativeText)
+        val relativeIsDateForm = PUBLISH_FULL_DATE_REGEX.containsMatchIn(relativeText) ||
+            PUBLISH_MONTH_DAY_REGEX.containsMatchIn(relativeText)
         if (relativeIsDateForm) {
             "发布时间 $preciseText"
         } else {
@@ -208,6 +208,9 @@ internal fun resolveDynamicPublishTimeRowText(
  * 优先使用接口下发的 honor_name;缺省时按 type 拼 B 站官方文案。
  */
 private val HONOR_NUMBER_SPACING_REGEX = Regex("第\\s*(\\d+)\\s*([期名])")
+private val HONOR_WEEKLY_NUMBER_REGEX = Regex("第\\s*(\\d+)\\s*期")
+private val PUBLISH_FULL_DATE_REGEX = Regex("^\\d{4}-\\d{1,2}-\\d{1,2}$")
+private val PUBLISH_MONTH_DAY_REGEX = Regex("^\\d{1,2}-\\d{1,2}$")
 
 internal fun resolveVideoHonorChipText(
     type: Int,
@@ -247,7 +250,7 @@ internal fun resolveVideoHonorJumpUrl(
             val number = weeklyRecommendNum.takeIf { it > 0 }
                 ?: (com.android.bilix.app.core.util.BilibiliNavigationTargetParser.parse(honorUrl)
                     as? com.android.bilix.app.core.util.BilibiliNavigationTarget.PopularFeed)?.weeklyNumber
-                ?: Regex("第\\s*(\\d+)\\s*期").find(honorText)
+                ?: HONOR_WEEKLY_NUMBER_REGEX.find(honorText)
                     ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
             "bilibili://popular/weekly" + (number?.let { "?number=$it" } ?: "")
         }
