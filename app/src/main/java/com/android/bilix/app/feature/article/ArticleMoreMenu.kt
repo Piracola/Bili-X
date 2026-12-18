@@ -1,8 +1,5 @@
 package com.android.bilix.app.feature.article
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -10,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import com.android.bilix.app.core.ui.rememberAppMoreIcon
 import com.android.bilix.app.core.ui.components.*
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 
 @Composable
 internal fun ArticleMoreMenu(
@@ -44,8 +42,7 @@ internal fun ArticleMoreMenu(
             })
             AppDropdownMenuItem(text = { AppText("复制链接") }, onClick = {
                 expanded = false
-                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                    .setPrimaryClip(ClipData.newPlainText("专栏链接", url))
+                copyPlainTextToClipboard(context, url, "专栏链接")
                 Toast.makeText(context, "已复制链接", Toast.LENGTH_SHORT).show()
             })
             AppDropdownMenuItem(text = { AppText("浏览器打开") }, onClick = {

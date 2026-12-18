@@ -2,9 +2,6 @@
 
 package com.android.bilix.app.feature.plugin.bpx
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -49,6 +46,7 @@ import com.android.bilix.app.core.plugin.bpx.BpxSandboxRuntime
 import com.android.bilix.app.core.plugin.bpx.BpxSheetDocument
 import com.android.bilix.app.core.plugin.bpx.InstalledBpxRecord
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.AppModalBottomSheet
 import com.android.bilix.app.core.ui.AppShapes
 import com.android.bilix.app.core.ui.ContainerLevel
@@ -312,8 +310,7 @@ fun BpxDetailCompanionStrip(
                                     AppTextButton(
                                         onClick = {
                                             if (!btn.copyText.isNullOrBlank()) {
-                                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                cm.setPrimaryClip(ClipData.newPlainText(btn.label, btn.copyText))
+                                                copyPlainTextToClipboard(context, btn.copyText, btn.label)
                                                 Toast.makeText(context, "已复制：${btn.label}", Toast.LENGTH_SHORT).show()
                                             } else if (!btn.openUri.isNullOrBlank()) {
                                                 runCatching {

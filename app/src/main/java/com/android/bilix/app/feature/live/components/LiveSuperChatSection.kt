@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.android.bilix.app.core.ui.common.AppSelectedTextAction
 import com.android.bilix.app.core.ui.common.AppSelectionContainer
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
@@ -25,8 +26,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.rememberCoroutineScope
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -269,13 +268,7 @@ internal fun LiveSuperChatCard(
               text = { AppText("复制 SC 信息") },
               onClick = {
                   menuExpanded = false
-                  val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
-                  clipboard.setPrimaryClip(
-                      ClipData.newPlainText(
-                          "SC 信息",
-                          item.superChatRawInfo.ifBlank { encodeLiveDanmakuInfo(item) },
-                      ),
-                  )
+                  copyPlainTextToClipboard(context, item.superChatRawInfo.ifBlank { encodeLiveDanmakuInfo(item) }, "SC 信息")
                   Toast.makeText(context, "已复制 SC 信息", Toast.LENGTH_SHORT).show()
               },
           )

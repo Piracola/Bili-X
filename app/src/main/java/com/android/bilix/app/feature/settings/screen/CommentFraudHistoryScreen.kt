@@ -4,9 +4,8 @@ import com.android.bilix.app.core.util.toUserFriendlyMessage
 
 import com.android.bilix.app.R
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -588,8 +587,7 @@ private fun DetailRow(
 }
 
 private fun copyText(context: Context, text: String) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("text", text))
+    copyPlainTextToClipboard(context, text, "text")
 }
 
 private fun generateBiliUrlScheme(record: CommentFraudRecord): String {

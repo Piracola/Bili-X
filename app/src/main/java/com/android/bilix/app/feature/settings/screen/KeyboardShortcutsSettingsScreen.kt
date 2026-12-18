@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.R
 import com.android.bilix.app.core.store.KeyboardShortcutStore
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppShapes
@@ -220,11 +221,7 @@ fun KeyboardShortcutsSettingsScreen(
                         AppOutlinedButton(
                             onClick = {
                                 val exported = exportCustomShortcutConfigText(overrides)
-                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
-                                    as android.content.ClipboardManager
-                                clipboard.setPrimaryClip(
-                                    android.content.ClipData.newPlainText("Bili X 快捷键配置", exported)
-                                )
+                                copyPlainTextToClipboard(context, exported, "Bili X 快捷键配置")
                                 android.widget.Toast.makeText(
                                     context,
                                     "已复制快捷键配置到剪贴板",

@@ -7,6 +7,7 @@ import com.android.bilix.app.core.player.rememberIsInMultiWindowPlaybackMode
 import com.android.bilix.app.core.player.withAppVideoDecoderDiagnostics
 import com.android.bilix.app.core.player.withAppVideoDecoderPreference
 
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.common.verticalPriorityHorizontalPagerSwipe
 import com.android.bilix.app.core.ui.components.appGlassMenuSource
 import com.android.bilix.app.core.ui.AppContentColors
@@ -20,8 +21,6 @@ import com.android.bilix.app.navigation.animatePagerSelection
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 import com.android.bilix.app.core.theme.resolveAccessibleContainerColors
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -598,8 +597,7 @@ private fun LiveRoomScreen(
 
     fun copyLiveUrl() {
         val liveUrl = "https://live.bilibili.com/$roomId"
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("直播间链接", liveUrl))
+        copyPlainTextToClipboard(context, liveUrl, "直播间链接")
         showLiveFeedback("已复制直播间链接")
     }
 

@@ -1,9 +1,6 @@
 package com.android.bilix.app.feature.settings
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -58,6 +55,7 @@ import com.android.bilix.app.core.store.SettingsManager
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppDialogAction
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.components.AppChoiceOption
 import com.android.bilix.app.core.ui.components.AppPreference
 import com.android.bilix.app.core.ui.components.AppPreferenceDivider
@@ -109,8 +107,7 @@ fun CustomPushSettingsScreen(onBack: () -> Unit) {
     }
 
     fun copyToClipboard(label: String, text: String) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+        copyPlainTextToClipboard(context, text, label)
         Toast.makeText(context, "已复制 $label", Toast.LENGTH_SHORT).show()
     }
 

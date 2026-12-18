@@ -2,9 +2,6 @@
 
 package com.android.bilix.app.feature.article
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -16,6 +13,7 @@ import com.android.bilix.app.core.ui.ImmersiveAppScaffold
 import com.android.bilix.app.core.ui.rememberAppBackIcon
 import com.android.bilix.app.core.ui.rememberAppMoreIcon
 import com.android.bilix.app.core.ui.components.*
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.util.responsiveContentWidth
 import com.android.bilix.app.data.model.response.ArticleCollectionInfo
 
@@ -53,8 +51,7 @@ internal fun ArticleCollectionScreen(
                             })
                             AppDropdownMenuItem(text = { AppText("复制链接") }, onClick = {
                                 showMenu = false
-                                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                    .setPrimaryClip(ClipData.newPlainText("文集链接", url))
+                                copyPlainTextToClipboard(context, url, "文集链接")
                                 Toast.makeText(context, "已复制链接", Toast.LENGTH_SHORT).show()
                             })
                             AppDropdownMenuItem(text = { AppText("浏览器打开") }, onClick = {

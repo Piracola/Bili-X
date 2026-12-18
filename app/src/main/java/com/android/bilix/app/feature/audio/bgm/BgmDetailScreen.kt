@@ -4,10 +4,8 @@ import com.android.bilix.app.core.ui.components.rememberContentImageDimFilter
 import com.android.bilix.app.core.ui.AppSurfaceTokens
 
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.provider.MediaStore
 import android.widget.Toast
@@ -297,7 +295,7 @@ private fun BgmInfoCard(
     val context = LocalContext.current
     var cover by rememberSaveable { mutableStateOf(false) }
     fun copy(text: String) {
-        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("音乐", text))
+        copyPlainTextToClipboard(context, text, "音乐")
         Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
     }
     AppSurface(modifier = modifier, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer) {

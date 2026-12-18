@@ -96,6 +96,7 @@ import com.android.bilix.app.core.util.hasCommentLocation
 
 import com.android.bilix.app.core.ui.common.TextSelectionBottomSheet
 import com.android.bilix.app.core.ui.common.TextSelectionPolicy
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import com.android.bilix.app.core.ui.common.detectTapWithSelectionFriendly
@@ -752,11 +753,7 @@ fun DynamicCardV2(
                                     icon = linkIcon,
                                     onClick = {
                                         val dynamicUrl = "https://t.bilibili.com/${item.id_str}"
-                                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
-                                            as android.content.ClipboardManager
-                                        clipboard.setPrimaryClip(
-                                            android.content.ClipData.newPlainText("动态链接", dynamicUrl)
-                                        )
+                                        copyPlainTextToClipboard(context, dynamicUrl, "动态链接")
                                         android.widget.Toast.makeText(
                                             context,
                                             "已复制链接",

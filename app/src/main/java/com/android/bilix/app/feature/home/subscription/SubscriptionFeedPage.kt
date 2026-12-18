@@ -36,6 +36,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import com.android.bilix.app.core.ui.components.appHorizontalScroll as horizontalScroll
 import com.android.bilix.app.core.ui.common.AppSelectionContainer as SelectionContainer
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -2881,8 +2882,7 @@ internal fun FeedReadingBlock(
             }
             AppIconButton(
                 onClick = {
-                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("代码", block.text))
+                    copyPlainTextToClipboard(context, block.text, "代码")
                     android.widget.Toast.makeText(context, "已复制代码", android.widget.Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.align(Alignment.TopEnd),
@@ -3342,8 +3342,7 @@ private fun inlinePlainText(inlines: List<FeedInline>): String {
 }
 
 private fun copyFeedText(context: android.content.Context, text: String) {
-    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("订阅正文", text))
+    copyPlainTextToClipboard(context, text, "订阅正文")
     android.widget.Toast.makeText(context, "已复制正文", android.widget.Toast.LENGTH_SHORT).show()
 }
 

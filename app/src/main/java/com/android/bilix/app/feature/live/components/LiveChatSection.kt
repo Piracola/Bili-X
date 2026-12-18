@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.live.components
 
 import com.android.bilix.app.core.ui.AppContentColors
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.components.AppIcon
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppHorizontalDivider
@@ -12,8 +13,6 @@ import androidx.compose.foundation.text.appendInlineContent
 import com.android.bilix.app.data.model.response.splitLiveMessageEmotes
 import com.android.bilix.app.data.model.response.LiveMessageEmote
 import androidx.compose.ui.platform.LocalDensity
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -466,13 +465,7 @@ private fun copyLiveDanmakuInfo(
     context: Context,
     item: LiveDanmakuItem
 ) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(
-        ClipData.newPlainText(
-            "直播弹幕信息",
-            encodeLiveDanmakuInfo(item)
-        )
-    )
+    copyPlainTextToClipboard(context, encodeLiveDanmakuInfo(item), "直播弹幕信息")
     Toast.makeText(context, "已复制弹幕信息", Toast.LENGTH_SHORT).show()
 }
 

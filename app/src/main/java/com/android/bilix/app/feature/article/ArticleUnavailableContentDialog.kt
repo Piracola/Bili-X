@@ -1,8 +1,5 @@
 package com.android.bilix.app.feature.article
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +14,7 @@ import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppDialogAction
 import com.android.bilix.app.core.ui.components.AppText
 import com.android.bilix.app.core.ui.components.AppTextButton
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.data.model.response.OpusLinkCard
 
 @Composable
@@ -49,8 +47,7 @@ internal fun ArticleUnavailableContentDialog(
                         }
                     }
                     AppTextButton(onClick = {
-                        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                            .setPrimaryClip(ClipData.newPlainText("内容号", contentId))
+                        copyPlainTextToClipboard(context, contentId, "内容号")
                         Toast.makeText(context, "已复制内容号", Toast.LENGTH_SHORT).show()
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { AppText("复制内容号", tapToCopyEnabled = false) }
                 }

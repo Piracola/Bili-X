@@ -2,9 +2,6 @@ package com.android.bilix.app.feature.aicu
 
 import com.android.bilix.app.core.ui.AppContentColors
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
@@ -15,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import com.android.bilix.app.core.ui.common.AppSelectionContainer as SelectionContainer
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.components.appVerticalScroll as verticalScroll
 import com.android.bilix.app.core.ui.icons.Icons
 import com.android.bilix.app.core.ui.icons.automirrored.outlined.ArrowBack
@@ -146,8 +144,7 @@ internal fun AicuRoute(
                 if (record.roomId.isNotBlank()) append("\n直播间: ${record.roomId}")
                 append("\n数据来自 Aicu，非实时且可能不完整")
             }
-            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                .setPrimaryClip(ClipData.newPlainText("查询记录", text))
+            copyPlainTextToClipboard(context, text, "查询记录")
         },
     )
 }

@@ -3,11 +3,9 @@ package com.android.bilix.app.feature.video.ui.components
 import com.android.bilix.app.core.ui.AppContentColors
 
 import com.android.bilix.app.core.ui.components.appSearchElasticPress
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.components.AppTextButton
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -355,9 +353,7 @@ fun DanmakuPoolSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    val clip = ClipData.newPlainText("danmaku", item.text.orEmpty())
-                                    clipboard.setPrimaryClip(clip)
+                                    copyPlainTextToClipboard(context, item.text.orEmpty(), "danmaku")
                                     Toast.makeText(context, "已复制弹幕内容", Toast.LENGTH_SHORT).show()
                                     selectedItemForAction = null
                                 }

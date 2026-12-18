@@ -34,7 +34,6 @@ import com.android.bilix.app.core.ui.components.AppHorizontalDivider
 import com.android.bilix.app.core.ui.AppSpacingTokens
 
 import android.app.Activity
-import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -221,6 +220,7 @@ import com.android.bilix.app.feature.space.resolveSpaceBannerAlignment
 import com.android.bilix.app.feature.space.resolveSpaceBannerColorFilter
 import com.android.bilix.app.feature.plugin.rememberSponsorFeedBadgeLabel
 import com.android.bilix.app.core.ui.common.contentTabPagerGestures
+import com.android.bilix.app.core.ui.common.copyPlainTextToClipboard
 import com.android.bilix.app.core.ui.common.rememberContentTabPager
 import com.android.bilix.app.core.ui.components.AppHorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -3986,11 +3986,7 @@ private fun ProfileDynamicCard(
                         onClick = {
                             showMoreMenu = false
                             val dynamicUrl = "https://t.bilibili.com/${item.id_str}"
-                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
-                                as android.content.ClipboardManager
-                            clipboard.setPrimaryClip(
-                                android.content.ClipData.newPlainText("动态链接", dynamicUrl)
-                            )
+                            copyPlainTextToClipboard(context, dynamicUrl, "动态链接")
                             Toast.makeText(context, "已复制链接", Toast.LENGTH_SHORT).show()
                         }
                     )
@@ -4316,8 +4312,7 @@ private fun ProfileEditAccountDialog(
                 }
                 ProfileAccountEditRow("签名", state.sign.ifBlank { "未设置" }, enabled = !isSaving, onClick = onEditSign)
                 ProfileAccountEditRow("UID", mid.toString(), onClick = {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("UID", mid.toString()))
+                    copyPlainTextToClipboard(context, mid.toString(), "UID")
                     Toast.makeText(context, "UID 已复制", Toast.LENGTH_SHORT).show()
                 })
                 listOf(
