@@ -130,6 +130,31 @@ class ArticleMediaCardPolicyTest {
     }
 
     @Test
+    fun `html media card falls back through identifier attributes and src`() {
+        val dataId = parseArticleHtmlMediaCard(
+            """<img class="article-card" data-id="cv901" src="//i0.hdslb.com/a.jpg" />"""
+        )!!
+        assertEquals("LINK_CARD_TYPE_OPUS", dataId.card.type)
+        assertEquals("901", dataId.card.oid)
+        assertEquals("https://www.bilibili.com/read/cv901", dataId.card.jumpUrl)
+        assertEquals("https://i0.hdslb.com/a.jpg", dataId.card.cover)
+
+        val dataAid = parseArticleHtmlMediaCard(
+            """<img class="video-card" data-aid="av555" src="//i0.hdslb.com/b.jpg" />"""
+        )!!
+        assertEquals("LINK_CARD_TYPE_UGC", dataAid.card.type)
+        assertEquals("555", dataAid.card.oid)
+        assertEquals("https://www.bilibili.com/video/av555", dataAid.card.jumpUrl)
+
+        val dataArticleId = parseArticleHtmlMediaCard(
+            """<img class="article-card" data-article-id="cv777" src="//i0.hdslb.com/c.jpg" />"""
+        )!!
+        assertEquals("777", dataArticleId.card.oid)
+        assertEquals("https://www.bilibili.com/read/cv777", dataArticleId.card.jumpUrl)
+        assertEquals("https://i0.hdslb.com/c.jpg", dataArticleId.card.cover)
+    }
+
+    @Test
     fun `html media card parses attributes and targets with fixed literals`() {
         val article = parseArticleHtmlMediaCard(
             """<img CLASS="article-card card" AID="cv456" DATA-SRC="//i0.hdslb.com/article-card.jpg" WIDTH="720" HEIGHT="405" ALT="专栏卡片">"""

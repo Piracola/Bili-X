@@ -51,6 +51,19 @@ class FormatUtilsPublishTimePolicyTest {
     }
 
     @Test
+    fun formatHistoryViewTime_formatsCrossYearTimestampInProvidedZone() {
+        assertEquals("", FormatUtils.formatHistoryViewTime(0L))
+        assertEquals(
+            "2000-01-01 07:59",
+            FormatUtils.formatHistoryViewTime(
+                timestampSeconds = Instant.parse("1999-12-31T23:59:00Z").epochSecond,
+                zoneId = ZoneId.of("Asia/Shanghai"),
+                locale = Locale.US
+            )
+        )
+    }
+
+    @Test
     fun formatPublishTime_usesPiliPlusRelativeTimeBoundaries() {
         val now = Instant.parse("2026-08-25T12:00:00Z")
         val cases = listOf(

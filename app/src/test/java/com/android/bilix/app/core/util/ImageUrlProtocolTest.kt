@@ -74,6 +74,30 @@ class ImageUrlProtocolTest {
     }
 
     @Test
+    fun `embedded protocol inside query stays unchanged`() {
+        assertEquals(
+            "https://i0.hdslb.com/bfs/archive/cover.jpg?redirect=http://example.com/a",
+            normalizeImageUrlProtocol("https://i0.hdslb.com/bfs/archive/cover.jpg?redirect=http://example.com/a"),
+        )
+    }
+
+    @Test
+    fun `uppercase protocol and whitespace boundaries stay predictable`() {
+        assertEquals(
+            "HTTP://i0.hdslb.com/bfs/archive/cover.jpg",
+            normalizeImageUrlProtocol("HTTP://i0.hdslb.com/bfs/archive/cover.jpg"),
+        )
+        assertEquals(
+            " http://i0.hdslb.com/bfs/archive/cover.jpg",
+            normalizeImageUrlProtocol(" http://i0.hdslb.com/bfs/archive/cover.jpg"),
+        )
+        assertEquals(
+            "https://i0.hdslb.com/bfs/archive/cover.jpg ",
+            normalizeImageUrlProtocol("http://i0.hdslb.com/bfs/archive/cover.jpg "),
+        )
+    }
+
+    @Test
     fun `helper does not trim input`() {
         assertEquals(
             " //i0.hdslb.com/bfs/archive/cover.jpg",

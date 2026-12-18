@@ -94,6 +94,19 @@ class ArticleContentBlockParserTest {
     }
 
     @Test
+    fun `uppercase html tags and style attributes stay supported`() {
+        val html = "<P>正文<SPAN STYLE=\"FONT-SIZE:20px;COLOR:#112233\">样式</SPAN></P><H2>标题</H2>"
+        val blocks = parseArticleContentBlocks(structuredParagraphs = emptyList(), htmlContent = html)
+        val paragraph = blocks.filterIsInstance<ArticleContentBlock.Paragraph>().single()
+        assertEquals("正文样式", paragraph.text)
+        val styled = paragraph.spans.single { it.text == "样式" }
+        assertEquals(20, styled.fontSizeSp)
+        assertEquals(0xFF112233L, styled.colorArgb)
+        val heading = blocks.filterIsInstance<ArticleContentBlock.Heading>().single()
+        assertEquals("标题", heading.text)
+    }
+
+    @Test
     fun `quill ops attributes become styled spans`() {
         val content = """
             {"ops":[
