@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.message
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.SessionItem
 
 data class UserBasicInfo(val mid: Long, val name: String, val face: String)
@@ -91,10 +92,6 @@ internal object InboxUserInfoResolver {
     private fun normalizeAvatarUrl(raw: String?): String {
         val value = raw.cleanValue()
         if (value.isEmpty()) return ""
-        return when {
-            value.startsWith("//") -> "https:$value"
-            value.startsWith("http://") -> value.replaceFirst("http://", "https://")
-            else -> value
-        }
+        return normalizeImageUrlProtocol(value)
     }
 }

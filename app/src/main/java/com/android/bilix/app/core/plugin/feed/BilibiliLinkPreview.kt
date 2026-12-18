@@ -3,6 +3,7 @@ package com.android.bilix.app.core.plugin.feed
 import com.android.bilix.app.core.util.BilibiliNavigationTarget
 import com.android.bilix.app.core.util.BilibiliNavigationTargetParser
 import com.android.bilix.app.core.util.isBilibiliHost
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -112,11 +113,7 @@ internal fun parseBilibiliLinkPreview(json: String): PublicLinkPreview? {
         .ifBlank { data.previewText("evaluate") }
     val cover = data.previewText("pic").ifBlank { data.previewText("user_cover") }
         .ifBlank { data.previewText("cover") }
-    val coverUrl = when {
-        cover.startsWith("//") -> "https:$cover"
-        cover.startsWith("http://") -> "https://" + cover.removePrefix("http://")
-        else -> cover
-    }
+    val coverUrl = normalizeImageUrlProtocol(cover)
     return PublicLinkPreview(
         title = title.take(200),
         description = Jsoup.parseBodyFragment(description).text().take(300),

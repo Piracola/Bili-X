@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.article
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -771,11 +772,7 @@ private fun cleanupHtmlText(raw: String): String {
 }
 
 private fun normalizeImageUrl(rawUrl: String): String {
-    return when {
-        rawUrl.startsWith("//") -> "https:$rawUrl"
-        rawUrl.startsWith("http://") -> rawUrl.replaceFirst("http://", "https://")
-        else -> rawUrl
-    }
+    return normalizeImageUrlProtocol(rawUrl)
 }
 
 internal fun normalizeArticleLink(raw: String?): String? {

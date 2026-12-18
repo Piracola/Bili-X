@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import com.android.bilix.app.core.util.BilibiliNavigationTarget
 import com.android.bilix.app.core.util.BilibiliNavigationTargetParser
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.DynamicDesc
 import com.android.bilix.app.data.model.response.DynamicItem
 import com.android.bilix.app.data.model.response.OpusContentBlock
@@ -1101,11 +1102,7 @@ private fun normalizeDynamicRichTextUrl(rawUrl: String?): String? {
 }
 
 private fun normalizeDynamicImageUrl(rawUrl: String): String {
-    return when {
-        rawUrl.startsWith("//") -> "https:$rawUrl"
-        rawUrl.startsWith("http://") -> rawUrl.replaceFirst("http://", "https://")
-        else -> rawUrl
-    }
+    return normalizeImageUrlProtocol(rawUrl)
 }
 
 private fun isDynamicRichTextInAppHost(url: String): Boolean {

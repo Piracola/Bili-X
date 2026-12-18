@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.personal
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.VideoItem
 import kotlin.random.Random
 
@@ -33,11 +34,7 @@ data class MealtimeGachaSession(
 internal fun VideoItem.toMealtimeGachaCandidate(): MealtimeGachaCandidate? {
     val cleanBvid = bvid.trim()
     if (cleanBvid.isEmpty()) return null
-    val normalizedCover = when {
-        pic.startsWith("//") -> "https:$pic"
-        pic.startsWith("http://") -> pic.replaceFirst("http://", "https://")
-        else -> pic
-    }
+    val normalizedCover = normalizeImageUrlProtocol(pic)
     return MealtimeGachaCandidate(
         bvid = cleanBvid,
         cid = cid,

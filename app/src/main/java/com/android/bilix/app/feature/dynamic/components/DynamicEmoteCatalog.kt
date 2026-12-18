@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.dynamic.components
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.EmotePackage
@@ -113,7 +114,7 @@ internal object DynamicEmoteCatalog {
                         val text = emote.text.trim()
                         val url = emote.url.trim()
                         if (text.isNotEmpty() && url.isNotEmpty()) {
-                            result.putIfAbsent(text, normalizeEmoteUrl(url))
+                            result.putIfAbsent(text, normalizeImageUrlProtocol(url))
                         }
                     }
                 }
@@ -134,14 +135,6 @@ internal object DynamicEmoteCatalog {
             error(response.message?.takeIf(String::isNotBlank) ?: "表情目录加载失败")
         }
         return response.data?.packages ?: response.data?.all_packages.orEmpty()
-    }
-
-    private fun normalizeEmoteUrl(rawUrl: String): String {
-        return when {
-            rawUrl.startsWith("//") -> "https:$rawUrl"
-            rawUrl.startsWith("http://") -> rawUrl.replaceFirst("http://", "https://")
-            else -> rawUrl
-        }
     }
 }
 

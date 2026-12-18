@@ -2,6 +2,7 @@ package com.android.bilix.app.data.repository
 
 import com.android.bilix.app.core.network.AppSignUtils
 import com.android.bilix.app.core.network.NetworkModule
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.SplashItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -120,10 +121,5 @@ internal fun mergeOfficialWallpaperCatalogs(vararg catalogs: List<SplashItem>): 
 }
 
 private fun normalizeWallpaperUrl(url: String): String {
-    val trimmed = url.trim()
-    return when {
-        trimmed.startsWith("//") -> "https:$trimmed"
-        trimmed.startsWith("http://") -> "https:" + trimmed.removePrefix("http:")
-        else -> trimmed
-    }
+    return normalizeImageUrlProtocol(url.trim())
 }

@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.dynamic.components
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.DynamicAdditional
 import com.android.bilix.app.data.model.response.DynamicAdditionalReserve
 import com.android.bilix.app.data.model.response.OpusLinkCard
@@ -215,11 +216,8 @@ internal fun resolveDynamicLinkCardVoteId(card: OpusLinkCard): Long? =
 internal fun OpusLinkCard.linkCardIdentity(): String =
     listOf(type, title, cover, description).joinToString("|") { it.trim() }
 
-private fun normalizeLinkCardCover(rawUrl: String): String = when {
-    rawUrl.startsWith("//") -> "https:$rawUrl"
-    rawUrl.startsWith("http://") -> rawUrl.replaceFirst("http://", "https://")
-    else -> rawUrl
-}
+private fun normalizeLinkCardCover(rawUrl: String): String =
+    normalizeImageUrlProtocol(rawUrl)
 
 data class DynamicReserveAction(
     val dynamicId: String,

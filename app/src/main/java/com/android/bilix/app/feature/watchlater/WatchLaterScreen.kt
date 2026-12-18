@@ -1,6 +1,7 @@
 package com.android.bilix.app.feature.watchlater
 
 import com.android.bilix.app.core.util.animateScrollToTop
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 
 import com.android.bilix.app.core.ui.transition.videoCardSourceAnchor
 import com.android.bilix.app.core.util.responsiveContentWidth
@@ -183,11 +184,7 @@ private fun formatNumber(num: Int): String {
 // 辅助函数：修复封面 URL 协议（B站API可能返回http或缺少协议的URL）
 private fun fixCoverUrl(url: String?): String {
     if (url.isNullOrEmpty()) return ""
-    return when {
-        url.startsWith("//") -> "https:$url"
-        url.startsWith("http://") -> url.replaceFirst("http://", "https://")
-        else -> url
-    }
+    return normalizeImageUrlProtocol(url)
 }
 
 private const val WATCH_LATER_DELETE_MAX_ATTEMPTS = 3

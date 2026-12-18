@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.personal
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.ZoneId
@@ -103,11 +104,8 @@ internal fun resolveVideoSeriesCompletionKeepsake(
     return null
 }
 
-private fun normalizeKeepsakeCover(raw: String): String = when {
-    raw.startsWith("//") -> "https:$raw"
-    raw.startsWith("http://") -> raw.replaceFirst("http://", "https://")
-    else -> raw
-}
+private fun normalizeKeepsakeCover(raw: String): String =
+    normalizeImageUrlProtocol(raw)
 
 internal fun filterCompletionKeepsakes(
     records: List<CompletionKeepsakeRecord>,

@@ -53,6 +53,7 @@ import coil3.request.target
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.common.ClipboardSafeEditText
 import com.android.bilix.app.core.ui.common.readPrimaryClipOrNull
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 
 internal fun resolveCommentEmoteTextColor(
     styleColor: Color,
@@ -340,13 +341,7 @@ private class CommentEmoteEditText(
             } else if (!requests.containsKey(url)) {
                 requests[url] = context.imageLoader.enqueue(
                     ImageRequest.Builder(context)
-                        .data(
-                            when {
-                                url.startsWith("//") -> "https:$url"
-                                url.startsWith("http://") -> "https:${url.removePrefix("http:")}"
-                                else -> url
-                            }
-                        )
+                        .data(normalizeImageUrlProtocol(url))
                         .size(emoteSizePx)
                         .target(onSuccess = success@{ image ->
                             if (!initialized) return@success

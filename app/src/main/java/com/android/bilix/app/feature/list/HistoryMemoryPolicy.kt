@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.list
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.HistoryBusiness
 import com.android.bilix.app.data.model.response.HistoryData
 import java.time.Instant
@@ -105,11 +106,7 @@ private fun HistoryData.toHistoryMemoryPick(
     subtitle: String,
 ): HistoryMemoryPick {
     val rawCover = cover.ifBlank { covers.firstOrNull().orEmpty() }
-    val normalizedCover = when {
-        rawCover.startsWith("//") -> "https:$rawCover"
-        rawCover.startsWith("http://") -> rawCover.replaceFirst("http://", "https://")
-        else -> rawCover
-    }
+    val normalizedCover = normalizeImageUrlProtocol(rawCover)
     return HistoryMemoryPick(
         kind = kind,
         badgeText = badgeText,

@@ -4,6 +4,7 @@ import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.network.OPUS_DETAIL_FEATURES
 import com.android.bilix.app.core.network.WbiUtils
 import com.android.bilix.app.core.util.FormatUtils
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.ArticleViewData
 import com.android.bilix.app.feature.article.ArticleContentBlock
 import com.android.bilix.app.feature.article.opusContentBlocksToArticleBlocks
@@ -214,10 +215,6 @@ object ArticleRepository {
     private fun String?.normalizeImageUrl(): String? {
         val value = this?.trim().orEmpty()
         if (value.isBlank()) return null
-        return when {
-            value.startsWith("//") -> "https:$value"
-            value.startsWith("http://") -> value.replaceFirst("http://", "https://")
-            else -> value
-        }
+        return normalizeImageUrlProtocol(value)
     }
 }

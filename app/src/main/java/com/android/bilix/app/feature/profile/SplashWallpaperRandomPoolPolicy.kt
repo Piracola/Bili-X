@@ -1,5 +1,6 @@
 package com.android.bilix.app.feature.profile
 
+import com.android.bilix.app.core.util.normalizeImageUrlProtocol
 import com.android.bilix.app.data.model.response.SplashItem
 
 internal const val ALPINE_PAGE_WALLPAPER_URI = "file:///android_asset/wallpapers/alpine_daylight.jpg"
@@ -12,13 +13,7 @@ enum class WallpaperPickerTarget {
 
 internal fun normalizeSplashWallpaperUrl(url: String?): String {
     if (url.isNullOrBlank()) return ""
-    var normalized = url.trim()
-    if (normalized.startsWith("//")) {
-        normalized = "https:$normalized"
-    } else if (normalized.startsWith("http://")) {
-        normalized = normalized.replaceFirst("http://", "https://")
-    }
-    return normalized
+    return normalizeImageUrlProtocol(url.trim())
 }
 
 internal fun isUserSelectedSplashWallpaperUri(uri: String?): Boolean {
