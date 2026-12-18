@@ -1,12 +1,14 @@
 package com.android.bilix.app.feature.profile
 
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WallpaperImageImportTest {
@@ -52,6 +54,29 @@ class WallpaperImageImportTest {
             assertEquals(0, directory.listFiles()!!.size)
         } finally {
             directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun ownedWallpaperFileOnlyReturnsFilesInsideAppFilesDir() {
+        val root = Files.createTempDirectory("wallpaper-root").toFile()
+        val outside = Files.createTempDirectory("wallpaper-outside").toFile()
+        try {
+            val insideDir = File(root, "images").apply { mkdirs() }
+            val inside = File(insideDir, "profile_bg_1.jpg").apply { writeBytes(byteArrayOf(1)) }
+            val outsideFile = File(outside, "profile_bg_1.jpg").apply { writeBytes(byteArrayOf(1)) }
+
+            assertEquals(inside.canonicalFile, ownedWallpaperFile(root, inside.toURI().toString())?.canonicalFile)
+            assertNull(ownedWallpaperFile(root, outsideFile.toURI().toString()))
+            assertNull(ownedWallpaperFile(root, "https://example.com/a.jpg"))
+            assertNull(ownedWallpaperFile(root, "content://media/1"))
+            assertNull(ownedWallpaperFile(root, null))
+            assertNull(ownedWallpaperFile(root, insideDir.toURI().toString()))
+            val traversal = root.toURI().toString().trimEnd('/') + "/../" + outside.name + "/profile_bg_1.jpg"
+            assertNull(ownedWallpaperFile(root, traversal))
+        } finally {
+            root.deleteRecursively()
+            outside.deleteRecursively()
         }
     }
 

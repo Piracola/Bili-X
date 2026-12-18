@@ -127,3 +127,13 @@ internal suspend fun importWallpaperMedia(
         throw error
     }
 }
+
+internal fun ownedWallpaperFile(filesDir: File, uri: String?): File? {
+    val raw = uri?.trim().orEmpty()
+    val parsed = runCatching { java.net.URI(raw) }.getOrNull() ?: return null
+    if (!parsed.scheme.equals("file", ignoreCase = true)) return null
+    val root = runCatching { filesDir.canonicalFile }.getOrNull() ?: return null
+    val candidate = runCatching { File(parsed).canonicalFile }.getOrNull() ?: return null
+    if (candidate.path == root.path || !candidate.path.startsWith(root.path + File.separator)) return null
+    return candidate.takeIf { it.isFile }
+}

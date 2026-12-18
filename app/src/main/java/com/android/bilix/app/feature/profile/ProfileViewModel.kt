@@ -68,7 +68,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 
 sealed class ProfileUiState {
     object Loading : ProfileUiState()
@@ -1142,9 +1141,11 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     fun clearCustomBackground() {
         viewModelScope.launch {
             val context = getApplication<Application>()
+            val previousUri = readProfileBackgroundUri()
             SettingsManager.setProfileBgUri(context, null)
             SettingsManager.resetProfileBgTransform(context)
             runCatching {
+                ownedWallpaperFile(context.filesDir, previousUri)?.delete()
                 File(context.filesDir, "images/profile_bg.jpg").delete()
             }
             _uiState.update { state ->
@@ -1163,7 +1164,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
      * 支持传入对齐参数
      */
     fun saveWallpaper(
-        url: String, 
+        url: String,
         mobileTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
         tabletTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
         onComplete: () -> Unit = {}
@@ -1171,42 +1172,25 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch(Dispatchers.IO) {
             _wallpaperSaveState.value = WallpaperSaveState.Loading
             try {
-                // 保存对齐设置
                 val context = getApplication<Application>()
                 SettingsManager.setProfileBgTransform(context, false, mobileTransform)
                 SettingsManager.setProfileBgTransform(context, true, tabletTransform)
-                
-                // 修复 URL 协议 (强制 HTTPS)
-                var finalUrl = url
-                if (finalUrl.startsWith("//")) {
-                    finalUrl = "https:$finalUrl"
-                } else if (finalUrl.startsWith("http://")) {
-                    finalUrl = finalUrl.replace("http://", "https://")
+                val result = downloadAndApplyWallpaper(
+                    url = url,
+                    directory = File(context.filesDir, "images"),
+                    filePrefix = "profile_bg_",
+                    galleryFileName = "bili_profile_${System.currentTimeMillis()}.jpg",
+                    saveToGallery = false,
+                    validateImage = true,
+                ) { file ->
+                    val previousUri = readProfileBackgroundUri()
+                    SettingsManager.setProfileBgUri(context, Uri.fromFile(file).toString())
+                    runCatching { ownedWallpaperFile(context.filesDir, previousUri)?.delete() }
+                    loadProfile(force = true)
                 }
-                
-                val request = okhttp3.Request.Builder().url(finalUrl).build()
-                val response = NetworkModule.okHttpClient.newCall(request).execute()
-                
-                if (response.isSuccessful) {
-                    val imagesDir = File(context.filesDir, "images")
-                    if (!imagesDir.exists()) imagesDir.mkdirs()
-                    val destFile = File(imagesDir, "profile_bg.jpg")
-                    
-                    FileOutputStream(destFile).use { output ->
-                        response.body.byteStream().copyTo(output)
-                    }
-                    
-                    val savedUri = Uri.fromFile(destFile).toString()
-                    SettingsManager.setProfileBgUri(context, savedUri)
-                    
-                    loadProfile(force = true) // 刷新
-                    
-                    withContext(Dispatchers.Main.immediate) {
-                        _wallpaperSaveState.value = WallpaperSaveState.Success
-                        onComplete()
-                    }
-                } else {
-                    _wallpaperSaveState.value = WallpaperSaveState.Error("下载失败: ${response.code}")
+                withContext(Dispatchers.Main.immediate) {
+                    _wallpaperSaveState.value = result
+                    onComplete()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -1214,9 +1198,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 e.printStackTrace()
                 _wallpaperSaveState.value = WallpaperSaveState.Error(e.message ?: "保存出错")
             } finally {
-                // Delay reset to allow UI to show success checkmark if needed, but for now we rely on onDismiss
                 if (_wallpaperSaveState.value is WallpaperSaveState.Success) {
-                     _wallpaperSaveState.value = WallpaperSaveState.Idle
+                    _wallpaperSaveState.value = WallpaperSaveState.Idle
                 }
             }
         }
@@ -1422,17 +1405,13 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 val source = if (isUserSelectedSplashWallpaperUri(url)) {
                     Uri.parse(url)
                 } else {
-                    val request = okhttp3.Request.Builder()
-                        .url(normalizeSplashWallpaperUrl(url))
-                        .build()
-                    val temporaryFile = File.createTempFile("article_wallpaper_", ".img", context.cacheDir)
+                    val temporaryFile = downloadWallpaperFile(
+                        url = url,
+                        directory = context.cacheDir,
+                        filePrefix = "article_wallpaper_",
+                        validateImage = false,
+                    )
                     downloadedFile = temporaryFile
-                    NetworkModule.okHttpClient.newCall(request).execute().use { response ->
-                        check(response.isSuccessful) { "下载失败: ${response.code}" }
-                        response.body.byteStream().use { input ->
-                            temporaryFile.outputStream().use { output -> input.copyTo(output) }
-                        }
-                    }
                     Uri.fromFile(temporaryFile)
                 }
                 val imported = importWallpaperImage(context, source, File(context.filesDir, "subscription_article_wallpaper"))
