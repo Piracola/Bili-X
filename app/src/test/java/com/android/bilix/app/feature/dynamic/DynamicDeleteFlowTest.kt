@@ -35,9 +35,9 @@ class DynamicDeleteFlowTest {
         val api = mockk<DynamicApi>()
         val captured = slot<DynamicDeleteRequest>()
         coEvery { api.deleteDynamic(csrf = "csrf", body = capture(captured)) } returns SimpleApiResponse(code = 0)
-        mockkObject(NetworkModule)
-        every { NetworkModule.dynamicApi } returns api
         try {
+            mockkObject(NetworkModule)
+            every { NetworkModule.dynamicApi } returns api
             assertEquals(DynamicDeleteResult.Success, executeDynamicDelete(action(), "csrf"))
             assertEquals("123", captured.captured.dyn_id_str)
             assertEquals(1, captured.captured.dyn_type)
@@ -52,9 +52,9 @@ class DynamicDeleteFlowTest {
         val api = mockk<DynamicApi>()
         coEvery { api.deleteDynamic(csrf = "csrf", body = any()) } returns
             SimpleApiResponse(code = -1, message = "")
-        mockkObject(NetworkModule)
-        every { NetworkModule.dynamicApi } returns api
         try {
+            mockkObject(NetworkModule)
+            every { NetworkModule.dynamicApi } returns api
             val result = executeDynamicDelete(action(), "csrf")
             assertEquals(DynamicDeleteResult.Error("删除失败"), result)
         } finally {
@@ -65,10 +65,10 @@ class DynamicDeleteFlowTest {
     @Test
     fun exceptionUsesMessageOrFallback() = runTest {
         val api = mockk<DynamicApi>()
-        coEvery { api.deleteDynamic(csrf = "csrf", body = any()) } throws IllegalStateException("")
-        mockkObject(NetworkModule)
-        every { NetworkModule.dynamicApi } returns api
+        coEvery { api.deleteDynamic(csrf = "csrf", body = any()) } throws IllegalStateException()
         try {
+            mockkObject(NetworkModule)
+            every { NetworkModule.dynamicApi } returns api
             assertEquals(DynamicDeleteResult.Error("网络错误"), executeDynamicDelete(action(), "csrf"))
         } finally {
             unmockkAll()
@@ -79,9 +79,9 @@ class DynamicDeleteFlowTest {
     fun cancellationIsRethrown() = runTest {
         val api = mockk<DynamicApi>()
         coEvery { api.deleteDynamic(csrf = "csrf", body = any()) } throws CancellationException("cancel")
-        mockkObject(NetworkModule)
-        every { NetworkModule.dynamicApi } returns api
         try {
+            mockkObject(NetworkModule)
+            every { NetworkModule.dynamicApi } returns api
             assertFailsWith<CancellationException> {
                 executeDynamicDelete(action(), "csrf")
             }

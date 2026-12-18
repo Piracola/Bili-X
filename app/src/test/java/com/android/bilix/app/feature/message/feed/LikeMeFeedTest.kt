@@ -81,8 +81,8 @@ class LikeMeFeedTest {
 
     @Test
     fun firstPageMapsBothBucketsAndLoadMoreMergesThemSeparately() = runTest(dispatcher) {
-        mockLikeMeRepository()
         try {
+            mockLikeMeRepository()
             val calls = mutableListOf<Pair<Long?, Long?>>()
             coEvery { MessageRepository.getLikeFeed(any(), any()) } coAnswers {
                 val id = firstArg<Long?>()
@@ -141,8 +141,8 @@ class LikeMeFeedTest {
 
     @Test
     fun removalOnlyAffectsTheSelectedSectionAndKeepsTypeZero() = runTest(dispatcher) {
-        mockLikeMeRepository()
         try {
+            mockLikeMeRepository()
             coEvery { MessageRepository.getLikeFeed(any(), any()) } returns Result.success(
                 likeData(latestIds = listOf(10L, 11L), totalIds = listOf(10L, 11L))
             )
@@ -171,8 +171,8 @@ class LikeMeFeedTest {
 
     @Test
     fun removalFailureKeepsBothSectionsAndEmitsError() = runTest(dispatcher) {
-        mockLikeMeRepository()
         try {
+            mockLikeMeRepository()
             coEvery { MessageRepository.getLikeFeed(any(), any()) } returns Result.success(
                 likeData(latestIds = listOf(10L), totalIds = listOf(10L))
             )
@@ -193,8 +193,8 @@ class LikeMeFeedTest {
 
     @Test
     fun noticeToggleUpdatesMatchingItemInBothSectionsAndCanToggleBack() = runTest(dispatcher) {
-        mockLikeMeRepository()
         try {
+            mockLikeMeRepository()
             coEvery { MessageRepository.getLikeFeed(any(), any()) } returns Result.success(
                 MessageFeedLikeData(
                     latest = MessageFeedLikeBucket(
@@ -232,8 +232,8 @@ class LikeMeFeedTest {
 
     @Test
     fun accountSwitchResetsBothBucketsAndReloads() = runTest(dispatcher) {
-        mockLikeMeRepository()
         try {
+            mockLikeMeRepository()
             var calls = 0
             coEvery { MessageRepository.getLikeFeed(any(), any()) } coAnswers {
                 calls++
