@@ -14,6 +14,9 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+private val AICU_UID_REGEX = Regex("[1-9]\\d{0,19}")
+private val aicuJson = Json { ignoreUnknownKeys = true }
+
 interface AicuDataSource {
     suspend fun query(query: AicuQuery, onQueuePosition: (Int?) -> Unit): AicuPage
 }
@@ -66,13 +69,13 @@ class AicuRepository internal constructor(private val client: OkHttpClient = bui
         val url = "https://online.aicu.cc/api/community/trending".toHttpUrl()
             .newBuilder().addQueryParameter("limit", safeLimit.toString()).build()
         return request(Request.Builder().url(url).build()) { response ->
-            val payload = Json { ignoreUnknownKeys = true }
+            val payload = aicuJson
                 .decodeFromString<AicuTrendingResponse>(readJson(response))
             if (payload.code != 0) throw AicuRequestException(
                 payload.message.ifBlank { "Aicu 热搜加载失败（${payload.code}）" }
             )
             payload.data?.hot_searches.orEmpty().filter {
-                it.uid.matches(Regex("[1-9]\\d{0,19}")) &&
+                it.uid.matches(AICU_UID_REGEX) &&
                     it.display_name.isNotBlank() && it.avatar.isNotBlank() &&
                     it.search_count >= 0 && it.hot_value >= 0 &&
                     it.trend in setOf("up", "down", "stable")

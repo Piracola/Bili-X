@@ -3,6 +3,7 @@ package com.android.bilix.app.feature.audio.screen
 import com.android.bilix.app.core.ui.AppContentColors
 import com.android.bilix.app.core.ui.AppAlertDialog
 import com.android.bilix.app.core.ui.components.appElasticPress
+import com.android.bilix.app.data.repository.PLAYLIST_LONG_NUMERIC_ID_REGEX
 
 
 import android.widget.Toast
@@ -388,7 +389,7 @@ fun ExternalPlaylistImportDialog(
                                     val parsed = ExternalPlaylistRepository.parsePlaylistInput(inputText)
                                     val sourceAndId = when {
                                         parsed != null -> parsed
-                                        inputText.trim().matches(Regex("\\d{4,}")) -> {
+                                        inputText.trim().matches(PLAYLIST_LONG_NUMERIC_ID_REGEX) -> {
                                             ExternalPlaylistRepository.Source.NETEASE to inputText.trim()
                                         }
                                         else -> null

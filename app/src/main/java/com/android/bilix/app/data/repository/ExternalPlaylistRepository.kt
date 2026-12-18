@@ -22,6 +22,9 @@ import kotlinx.serialization.json.longOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
+internal val PLAYLIST_LONG_NUMERIC_ID_REGEX = Regex("\\d{4,}")
+private val PLAYLIST_NUMERIC_ID_REGEX = Regex("\\d+")
+
 /** 外部歌单（网易云 / QQ 音乐）导入与匹配。 */
 object ExternalPlaylistRepository {
 
@@ -152,7 +155,7 @@ object ExternalPlaylistRepository {
                 extractId(text, listOf("dissid=", "id=", "/playlist/"))?.let { Source.QQ to it }
                     ?: text.filter(Char::isDigit).takeIf { it.isNotEmpty() }?.let { Source.QQ to it }
             }
-            text.matches(Regex("\\d{4,}")) -> null // 纯数字无法判断来源，交给调用方指定
+            text.matches(PLAYLIST_LONG_NUMERIC_ID_REGEX) -> null // 纯数字无法判断来源，交给调用方指定
             else -> null
         }
     }
@@ -231,7 +234,7 @@ object ExternalPlaylistRepository {
     }.onFailure { Logger.w("ExternalPlaylist", "fetch QQ playlist failed: ${it.message}") }
 
     private fun fetchNeteasePlaylist(id: String): Result<ExternalPlaylistMeta> = runCatching {
-        if (!id.matches(Regex("\\d+"))) {
+        if (!id.matches(PLAYLIST_NUMERIC_ID_REGEX)) {
             throw IllegalStateException("网易云歌单 id 格式不正确")
         }
         // 正常导入优先使用官方接口，只有失败时才访问备用镜像。

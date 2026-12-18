@@ -97,6 +97,7 @@ private val blockedUpShareJson = Json {
     ignoreUnknownKeys = true
     encodeDefaults = false
 }
+private val BLOCKED_UP_UID_LINE_REGEX = Regex("""(?m)^\s*UID:\s*(\d+)\s*$""")
 
 internal data class BlockedUpImportPlan(
     val itemsToInsert: List<BlockedUpImportItem>,
@@ -227,7 +228,7 @@ fun parseBlockedUpShareText(text: String): List<BlockedUpImportItem> {
         }
     }
 
-    return Regex("""(?m)^\s*UID:\s*(\d+)\s*$""")
+    return BLOCKED_UP_UID_LINE_REGEX
         .findAll(text)
         .mapNotNull { match ->
             val mid = match.groupValues.getOrNull(1)?.toLongOrNull() ?: return@mapNotNull null

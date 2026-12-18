@@ -10,6 +10,9 @@ import java.security.MessageDigest
 import java.util.zip.Inflater
 
 private const val MAX_BPX_SOURCE_BYTES = 128 * 1024
+private val BANNED_JS_GLOBALS_REGEX = Regex("\\b(eval|XMLHttpRequest|localStorage)\\b")
+private val BPX_MANIFEST_OBJECT_REGEX = Regex("manifest\\s*:\\s*\\{")
+private val BPX_MANIFEST_EXPORT_REGEX = Regex("export\\s+const\\s+manifest\\s*=\\s*\\{")
 
 object BpxOfflineCodec {
     private val json = Json { ignoreUnknownKeys = true }
@@ -100,7 +103,7 @@ object BpxOfflineCodec {
             }
         }
         if (format == "js") {
-            require(!Regex("\\b(eval|XMLHttpRequest|localStorage)\\b").containsMatchIn(source)) {
+            require(!BANNED_JS_GLOBALS_REGEX.containsMatchIn(source)) {
                 "脚本包含沙盒禁用的全局接口"
             }
         }
@@ -131,8 +134,8 @@ object BpxOfflineCodec {
     }
 
     private fun extractManifestJsonFromJs(source: String): String {
-        val match = Regex("manifest\\s*:\\s*\\{").find(source)
-            ?: Regex("export\\s+const\\s+manifest\\s*=\\s*\\{").find(source)
+        val match = BPX_MANIFEST_OBJECT_REGEX.find(source)
+            ?: BPX_MANIFEST_EXPORT_REGEX.find(source)
             ?: throw IllegalArgumentException("未找到 globalThis.BPX = { manifest: { ... } } 声明")
         val braceStart = source.indexOf('{', match.range.first)
         val rawObj = extractBalancedBlock(source, braceStart)
