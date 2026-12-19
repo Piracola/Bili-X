@@ -124,7 +124,6 @@ jobs:
       - name: Module unit tests (manual dispatch only)
         id: full_module_tests
         if: github.event_name == 'workflow_dispatch' && inputs.module_tests
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./gradlew :design-system:testDebugUnitTest :core-data:testDebugUnitTest :danmaku-engine:testDebugUnitTest :miuix-navigation:testDebugUnitTest :core-player:testDebugUnitTest :network-core:testDebugUnitTest :settings-core:testDebugUnitTest :plugin-sdk:testDebugUnitTest :ci-lint:test --max-workers=4 --continue --stacktrace
