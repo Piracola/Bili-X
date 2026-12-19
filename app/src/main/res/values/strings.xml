@@ -22,7 +22,6 @@
     <string name="keyboard_shortcuts_section_player">播放器快捷键</string>
     <string name="keyboard_shortcuts_player_note">进入播放画面后生效</string>
     <string name="keyboard_shortcut_player_play_pause">播放 / 暂停</string>
-    <string name="keyboard_shortcut_player_play_pause_keys">空格 / K</string>
     <string name="keyboard_shortcut_player_seek_short">快退 / 快进 5 秒</string>
     <string name="keyboard_shortcut_player_seek_short_keys">← / →</string>
     <string name="keyboard_shortcut_player_seek_long">快退 / 快进 10 秒</string>
@@ -31,25 +30,17 @@
     <string name="keyboard_shortcut_player_volume_keys">↑ / ↓</string>
     <string name="player_exit_fullscreen">退出全屏</string>
     <string name="keyboard_shortcut_player_fullscreen">全屏切换</string>
-    <string name="keyboard_shortcut_player_fullscreen_keys">F / Enter</string>
     <string name="keyboard_shortcut_player_mute">静音切换</string>
-    <string name="keyboard_shortcut_player_mute_keys">M</string>
     <string name="keyboard_shortcut_player_danmaku">弹幕开关</string>
-    <string name="keyboard_shortcut_player_danmaku_keys">D</string>
     <string name="keyboard_shortcut_player_like_coin_fav">点赞 / 投币 / 收藏</string>
-    <string name="keyboard_shortcut_player_like_coin_fav_keys">Q / W / E</string>
     <string name="keyboard_shortcut_player_screenshot">截图</string>
-    <string name="keyboard_shortcut_player_screenshot_keys">S</string>
     <string name="keyboard_shortcut_player_lock">播放锁定切换</string>
-    <string name="keyboard_shortcut_player_lock_keys">L</string>
     <string name="keyboard_shortcut_player_parts">上 / 下一个分 P</string>
-    <string name="keyboard_shortcut_player_parts_keys">[ / ]</string>
     <string name="keyboard_shortcut_player_percent">按百分比跳转进度</string>
     <string name="keyboard_shortcut_player_percent_keys">0–9</string>
     <string name="keyboard_shortcut_player_speed">切换 1x / 2x 倍速</string>
     <string name="keyboard_shortcut_player_speed_keys">Shift+1 / Shift+2</string>
     <string name="common_retry">重试</string>
-    <string name="common_delete">删除</string>
     <string name="common_clear">清空</string>
     <string name="search_history_clear_title">清空搜索历史？</string>
     <string name="search_history_clear_message">将删除全部搜索记录。</string>
@@ -59,7 +50,6 @@
     <string name="common_refresh">刷新</string>
 
     <string name="settings_title">设置</string>
-    <string name="playback_settings_title">播放设置</string>
     <string name="animation_effects_title">动效与反馈</string>
     <string name="icon_settings_title">应用图标</string>
     <string name="bottom_bar_management_title">导航设置</string>
@@ -96,7 +86,6 @@
     <string name="app_language_traditional_chinese_short">繁體</string>
     <string name="app_language_english">English</string>
     <string name="app_language_english_short">EN</string>
-    <string name="search_history_title">历史记录</string>
     <string name="space_title">空间</string>
     <string name="space_block_user">屏蔽 UP 主</string>
     <string name="space_unblock_user">解除屏蔽</string>
@@ -104,7 +93,6 @@
     <string name="dynamic_detail_load_failed">动态详情加载失败</string>
     <string name="bottom_nav_home">推荐</string>
     <string name="vertical_dock_expand">展开导航栏</string>
-    <string name="vertical_dock_collapse">收起导航栏</string>
     <string name="bottom_nav_dynamic">动态</string>
     <string name="bottom_nav_story">刷视频</string>
     <string name="bottom_nav_history">历史</string>
@@ -140,14 +128,6 @@
     <string name="home_today_watch_mode_relax">今晚轻松看</string>
     <string name="home_today_watch_mode_learn">深度学习看</string>
     <string name="sidebar_toggle">侧边栏</string>
-    <string name="settings_section_follow_author">关注作者</string>
-    <string name="settings_section_general">常规</string>
-    <string name="settings_section_privacy">隐私与安全</string>
-    <string name="settings_section_storage">数据与存储</string>
-    <string name="settings_section_developer">问题排查</string>
-    <string name="settings_section_feed">推荐流</string>
-    <string name="settings_section_about">关于</string>
-    <string name="settings_section_support">帮助与系统</string>
     <string name="settings_search_placeholder">搜索设置</string>
     <string name="settings_search_results_title">搜索结果</string>
     <string name="settings_search_empty_title">未找到匹配项</string>
@@ -165,11 +145,8 @@
     <!-- App Shortcuts -->
     <string name="shortcut_search_short">搜索</string>
     <string name="shortcut_search_long">搜索视频</string>
-    <string name="shortcut_dynamic_short">动态</string>
-    <string name="shortcut_dynamic_long">查看动态</string>
     <string name="shortcut_watch_later_short">稍后再看</string>
     <string name="shortcut_watch_later_long">打开稍后再看</string>
-    <string name="common_open">打开</string>
     <string name="shortcut_favorite_short">收藏</string>
     <string name="shortcut_favorite_long">我的收藏</string>
     <string name="shortcut_history_short">历史</string>
@@ -243,7 +220,6 @@
     <string name="settings_category_gamepad_summary">Xbox / PlayStation / Switch 手柄适配、提示栏与自定义键位</string>
     <string name="settings_category_support_title">帮助与关于</string>
     <string name="settings_category_support_summary">使用帮助、问题排查、更新和应用信息</string>
-    <string name="settings_category_select_hint">选择左侧分类以查看设置</string>
     <string name="tips_section_basics">基础技巧</string>
     <string name="tips_section_hidden">隐藏技巧</string>
     <string name="tips_section_advanced">进阶玩法</string>
@@ -329,8 +305,6 @@
     <string name="animation_motion_tier_enhanced_hint">动画幅度更大，层次更明显</string>
     <string name="animation_speed_fast">快速</string>
     <string name="animation_speed_standard">标准</string>
-    <string name="animation_speed_slow">慢速</string>
-    <string name="animation_speed_custom">自定</string>
     <string name="animation_back_style_none">无</string>
     <string name="animation_back_style_scale">缩放</string>
     <string name="animation_back_style_classic">经典</string>
@@ -437,7 +411,6 @@
     <string name="animation_foldable_unfold_diag_issue_healthy_desc">系统支持、门控、传感器与着色器均就绪；可点击下方“测试磨砂动效”直接验证屏幕渲染效果，或开合设备观察实时数值变化。</string>
     <string name="animation_drag_feedback_summary">统一控制按钮与胶囊的拖动形变，关闭后保留按压反馈</string>
     <string name="animation_haptic_summary">切换页面或完成操作时轻微振动</string>
-    <string name="animation_tap_copy_summary">点按正文文字即可复制</string>
     <string name="animation_reduced_motion_notice">系统已开启「减弱动效」，入场动画已自动关闭。</string>
     <string name="animation_card_transition_summary">从来源卡片或按钮连续展开和返回</string>
     <string name="animation_card_removal_dissolve_title">卡片移除粒子消散</string>
@@ -479,9 +452,6 @@
     <string name="animation_exit_direction_summary">仅缩放样式使用</string>
     <string name="animation_fullscreen_swipe_back_on">列表和设置页可从屏幕中间右滑返回</string>
     <string name="animation_fullscreen_swipe_back_off">使用屏幕边缘的系统返回手势</string>
-    <string name="animation_video_speed_summary">进出详情页的转场速度</string>
-    <string name="animation_custom_duration_title">自定义时长</string>
-    <string name="animation_custom_duration_summary">数值越大，视频转场越慢</string>
     <string name="animation_home_motion_title">首页动画强度</string>
     <string name="animation_home_motion_summary">此项只调整首页卡片，设置页动画独立控制。</string>
     <string name="animation_glass_section_title">液态玻璃与磨砂</string>
@@ -499,26 +469,17 @@
     <string name="animation_title_haptic_texture">触感质感</string>
     <string name="animation_title_tap_copy">点按文字复制</string>
     <string name="animation_title_card_transition">一镜到底动画</string>
-    <string name="animation_title_live_transition">用当前画面过渡</string>
-    <string name="animation_title_transition_blur">转场时模糊背景</string>
     <string name="animation_title_back_blur">返回时模糊背景</string>
     <string name="animation_title_fullscreen_swipe_back">页面内右滑返回</string>
-    <string name="animation_title_video_speed">视频转场速度</string>
     <string name="animation_title_skeleton">加载占位动画</string>
     <string name="animation_title_progressive_blur">顶栏渐进模糊</string>
     <string name="animation_title_progressive_fade">顶栏纯色渐变</string>
     <string name="preview_title_top_blur">顶栏渐进模糊</string>
     <string name="preview_title_long_press">长按临时加速</string>
     <string name="preview_title_card_entrance">首页卡片淡入</string>
-    <string name="preview_title_card_expand">一镜到底动画</string>
-    <string name="preview_title_live_frame">用当前画面过渡</string>
-    <string name="preview_title_transition_blur">转场时模糊背景</string>
     <string name="preview_summary_top_blur">页面内容经过顶栏时，背景呈现由上到下逐渐减弱的模糊，标题保持清晰。实际效果需 Android 13+；与顶栏磨砂互斥，开启此功能会关闭顶栏磨砂。</string>
     <string name="preview_summary_long_press">播放时按住画面，临时使用当前设置的 %1$s；松手恢复原来的播放速度。本演示以原速 1x 为例。</string>
     <string name="preview_summary_card_entrance">打开首页时，卡片按顺序淡入；关闭后直接显示。</string>
-    <string name="preview_summary_card_expand">点击视频卡片时，封面和标题从卡片位置平滑过渡到详情页；关闭后使用普通页面切换。</string>
-    <string name="preview_summary_live_frame">展开过程中保留当前播放画面；关闭后使用封面作为过渡画面。需开启一镜到底动画。示意画面无需加载视频。</string>
-    <string name="preview_summary_transition_blur">卡片展开或返回时，后方页面实时模糊，前景视频保持清晰；关闭后背景保持清晰。</string>
     <string name="preview_accessibility">查看%1$s的动画演示</string>
     <string name="preview_card_accessibility">查看卡片动画效果预览</string>
     <string name="preview_button">效果预览</string>
@@ -550,14 +511,6 @@
     <string name="animation_section_card">过渡动画</string>
     <string name="preview_caption_card_entrance_on">首页卡片依次淡入</string>
     <string name="preview_caption_card_entrance_off">首页卡片直接显示</string>
-    <string name="preview_caption_live_on">当前画面继续播放并参与过渡</string>
-    <string name="preview_caption_live_off">使用静态封面过渡</string>
-    <string name="preview_caption_transition_blur_on">后方页面模糊，前景保持清晰</string>
-    <string name="preview_caption_transition_blur_off">后方页面保持清晰</string>
-    <string name="preview_caption_card_step_1">点击首页卡片</string>
-    <string name="preview_caption_card_step_2">封面与标题展开</string>
-    <string name="preview_caption_card_step_3">进入详情页</string>
-    <string name="preview_caption_card_off">点击首页卡片，普通页面切换</string>
     <string name="common_reset_default">恢复默认</string>
     <string name="common_got_it">我知道了</string>
     <string name="settings_build_source_local">本地构建</string>
@@ -595,7 +548,6 @@
     <string name="settings_feed_api_web">网页端</string>
     <string name="settings_feed_api_mobile">手机端</string>
     <string name="settings_feed_api_desktop">PC 端</string>
-    <string name="settings_feed_api_merged">合并推荐</string>
     <string name="settings_feed_api_changed">已切换为%1$s，下拉刷新后生效</string>
     <string name="settings_donate_qr_description">打赏二维码</string>
     <string name="settings_donate_thanks">感谢您的支持！</string>
@@ -678,16 +630,11 @@
     <string name="search_failed">搜索失败</string>
     <string name="search_again">重新搜索</string>
     <string name="search_all_loaded_count">已加载全部 {0} 条结果</string>
-    <string name="search_shuffle">换一换</string>
-    <string name="search_hot_title">热门搜索</string>
-    <string name="search_hot_on">热搜开</string>
-    <string name="search_hot_off">热搜关</string>
     <string name="search_more_failed">加载更多失败</string>
     <string name="search_live_now">直播中</string>
     <string name="search_not_supported">暂不支持打开</string>
     <string name="search_zone_all_sections">全部分区</string>
     <string name="search_zone_unavailable">分区{0}</string>
-    <string name="search_user_type">用户类型</string>
 
     <!-- Notification settings -->
     <string name="notify_settings_title">消息通知</string>
@@ -731,7 +678,6 @@
     <string name="notify_resident_first_status">请先开启后台消息通知，再启用常驻后台</string>
     <string name="notify_permission_setup_status">请先在通知权限中开启通知，并确保通知渠道未被系统关闭</string>
     <string name="notify_section_send">发送通知</string>
-    <string name="notify_permission_title">发送通知</string>
     <string name="notify_permission_subtitle">点按检查授权；系统禁用通知时需前往设置</string>
 
     <!-- Notification setting names -->
@@ -784,9 +730,6 @@
     <string name="appearance_theme_color_palette_expand">当前 %1$s；点按展开预设色板</string>
     <string name="appearance_collapse">收起</string>
     <string name="appearance_expand">展开</string>
-    <string name="appearance_liquid_glass_title">液态玻璃效果</string>
-    <string name="appearance_color_source_title">主题颜色来源</string>
-    <string name="appearance_advanced_palette_title">高级配色</string>
 
     <!-- Appearance options -->
     <string name="appearance_option_default">默认</string>
@@ -865,8 +808,6 @@
     <string name="appearance_splash_choose_wallpaper">选择开屏壁纸</string>
     <string name="appearance_splash_wallpaper_set_summary">已设置壁纸，可从官方库或相册更换</string>
     <string name="appearance_splash_wallpaper_empty_summary">从官方壁纸库或相册选择</string>
-    <string name="appearance_search_splash_enabled_title">显示开屏壁纸</string>
-    <string name="appearance_search_splash_random_title">随机开屏壁纸</string>
 
     <!-- Startup animation choices -->
 
@@ -882,8 +823,6 @@
     <string name="home_settings_grid_wide_portrait_title">宽屏竖屏列数</string>
     <string name="home_settings_grid_wide_portrait_summary">平板与展开内屏的竖向窗口使用此值，与宽屏横屏分别保存；窄分屏使用窄屏列数</string>
     <string name="home_settings_grid_wide_landscape_summary">宽屏横向窗口使用此值，与宽屏竖屏分别保存；固定列数仍受可用内容宽度限制</string>
-    <string name="home_settings_grid_columns_adaptive">自适应（默认）；折叠屏外屏与窄屏独立记忆，可用双指缩放调整</string>
-    <string name="home_settings_grid_columns_fixed">宽屏固定 %1$d 列；折叠屏外屏与窄屏独立记忆</string>
     <string name="home_settings_grid_columns_auto">自动</string>
     <string name="home_settings_grid_columns_count">%1$d 列</string>
     <string name="home_settings_card_width_title">首页推荐卡片宽度</string>
@@ -896,10 +835,6 @@
     <string name="home_settings_card_width_ultra_wide">超宽</string>
     <string name="home_settings_pinch_columns_title">双指缩放调整列数</string>
     <string name="home_settings_pinch_columns_summary">在视频列表上双指捏合即可调节列数</string>
-    <string name="home_settings_search_display_style_title">展示样式</string>
-    <string name="home_settings_search_grid_columns_title">网格列数</string>
-    <string name="home_settings_search_card_width_title">首页推荐卡片宽度</string>
-    <string name="home_settings_search_pinch_columns_title">双指缩放调整列数</string>
     <string name="appearance_section_language">语言</string>
 
     <!-- Home card settings -->
@@ -911,8 +846,6 @@
     <string name="home_settings_card_ratio_official">等比铺满封面框，比例不同时居中裁切</string>
     <string name="home_settings_card_ratio_bilipai">介于 16:9 与 4:3 之间，居中铺满</string>
     <string name="home_settings_card_ratio_sync">（首页、搜索、相关推荐、历史、收藏和稍后再看等视频卡片同步）</string>
-    <string name="home_settings_search_full_card_title">完整显示标题</string>
-    <string name="home_settings_search_card_ratio_title">卡片封面比例</string>
 
     <string name="appearance_wallpaper_effect_off">关闭</string>
     <string name="appearance_wallpaper_effect_soft">柔和</string>
@@ -974,7 +907,6 @@
     <string name="appearance_feed_autoplay_off">默认只展示封面，点开后进入视频详情</string>
     <string name="appearance_pgc_timeline">番剧与影视页显示最近更新时间表</string>
     <string name="appearance_browse_gestures_section">浏览交互与手势</string>
-    <string name="appearance_home_header_scroll">向下滚动时收起搜索框和标签，点底栏「首页」回顶后重新出现</string>
     <string name="appearance_common_header_always">搜索、收藏、历史、稍后再看、我的点赞顶栏保持展开，与首页设置独立</string>
     <string name="appearance_common_header_reverse">搜索、收藏、历史、稍后再看、我的点赞向下浏览时折叠顶栏，反向上滑时恢复</string>
     <string name="appearance_common_header_top">搜索、收藏、历史、稍后再看、我的点赞向下浏览时折叠顶栏，仅回到顶部时恢复</string>
@@ -1012,7 +944,6 @@
     <string name="appearance_theme_contrast_issue_item">%1$s %2$.2f:1（目标 %3$.1f:1）</string>
     <string name="appearance_theme_contrast_explain">数值越高，文字和背景的区别越明显。背景图片可能影响实际效果。</string>
     <string name="appearance_theme_contrast_repair">修正可读性</string>
-    <string name="appearance_theme_restore_md3_palette">恢复 MD3 推荐配色</string>
     <string name="appearance_theme_restore_miuix_palette">恢复 Miuix 推荐配色</string>
     <string name="appearance_theme_restore_palette_summary">同时恢复浅色和深色默认色板，关闭高级配色；保留当前主题色、色彩风格和对比度。</string>
     <string name="appearance_theme_contrast_repair_summary">仅调整本模式的主要与次要文字，保留背景和强调色；其余不足的配对继续提示。</string>
@@ -1080,7 +1011,6 @@
     <string name="animation_progressive_renderer_miuix_description">现有方案，默认使用。</string>
     <string name="animation_progressive_renderer_android">Android 官方</string>
     <string name="animation_progressive_renderer_android_description">使用系统背景模糊；不支持时自动使用 Miuix。</string>
-    <string name="preview_blur_compare_button">对照预览</string>
     <string name="preview_blur_compare_title">渐进模糊对照</string>
     <string name="preview_blur_compare_summary">使用同一画面和当前模糊参数。拖动下方滑块可同步移动背景，预览不会修改已保存的设置。</string>
     <string name="preview_blur_compare_scroll">移动预览背景</string>
@@ -1098,8 +1028,6 @@
     <string name="icon_live_color_matched">桌面匹配</string>
     <string name="icon_live_color_follow_app">跟随应用主题色</string>
     <string name="icon_live_color_independent">独立调色</string>
-    <string name="icon_live_color_source">配色来源</string>
-    <string name="icon_live_color_preview_notice">桌面使用最接近的预置配色，可能有轻微色差。预览不会修改桌面，点击应用后生效。</string>
     <string name="icon_live_color_follow_summary">跟随应用设置中的系统壁纸、系统壁纸重新调色或自定义主题色。独立调色只改变图标，不改变应用配色。</string>
     <string name="icon_live_color_apply">应用到主图标</string>
     <string name="icon_live_color_exact_badge">主图标零色差</string>
@@ -1117,9 +1045,6 @@
     <string name="icon_live_color_applied_toast">已应用自定义应用图标</string>
     <string name="icon_palette_foreground">标志颜色</string>
     <string name="icon_palette_background">背景颜色</string>
-    <string name="icon_palette_auto_background">自动搭配背景</string>
-    <string name="icon_palette_auto_background_selected">自动搭配背景（已选）</string>
-    <string name="icon_live_color_target">调色对象</string>
     <string name="companion_resize">拖动调整双栏宽度，拖至边缘切换单栏</string>
     <string name="companion_restore_split">恢复双栏</string>
     <string name="companion_show_feed">仅显示首页</string>

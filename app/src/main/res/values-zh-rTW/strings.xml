@@ -16,7 +16,6 @@
     <string name="keyboard_shortcuts_section_player">播放器快捷鍵</string>
     <string name="keyboard_shortcuts_player_note">進入播放畫面後生效</string>
     <string name="keyboard_shortcut_player_play_pause">播放 / 暫停</string>
-    <string name="keyboard_shortcut_player_play_pause_keys">空白鍵 / K</string>
     <string name="keyboard_shortcut_player_seek_short">快退 / 快進 5 秒</string>
     <string name="keyboard_shortcut_player_seek_short_keys">← / →</string>
     <string name="keyboard_shortcut_player_seek_long">快退 / 快進 10 秒</string>
@@ -25,29 +24,20 @@
     <string name="keyboard_shortcut_player_volume_keys">↑ / ↓</string>
     <string name="player_exit_fullscreen">退出全螢幕</string>
     <string name="keyboard_shortcut_player_fullscreen">全螢幕切換</string>
-    <string name="keyboard_shortcut_player_fullscreen_keys">F / Enter</string>
     <string name="keyboard_shortcut_player_mute">靜音切換</string>
-    <string name="keyboard_shortcut_player_mute_keys">M</string>
     <string name="keyboard_shortcut_player_danmaku">彈幕開關</string>
-    <string name="keyboard_shortcut_player_danmaku_keys">D</string>
     <string name="keyboard_shortcut_player_like_coin_fav">點讚 / 投幣 / 收藏</string>
-    <string name="keyboard_shortcut_player_like_coin_fav_keys">Q / W / E</string>
     <string name="keyboard_shortcut_player_screenshot">截圖</string>
-    <string name="keyboard_shortcut_player_screenshot_keys">S</string>
     <string name="keyboard_shortcut_player_lock">播放鎖定切換</string>
-    <string name="keyboard_shortcut_player_lock_keys">L</string>
     <string name="keyboard_shortcut_player_parts">上 / 下一個分 P</string>
-    <string name="keyboard_shortcut_player_parts_keys">[ / ]</string>
     <string name="keyboard_shortcut_player_percent">按百分比跳轉進度</string>
     <string name="keyboard_shortcut_player_percent_keys">0–9</string>
     <string name="keyboard_shortcut_player_speed">切換 1x / 2x 倍速</string>
     <string name="keyboard_shortcut_player_speed_keys">Shift+1 / Shift+2</string>
     <string name="common_more">更多</string>
     <string name="common_retry">重試</string>
-    <string name="common_delete">刪除</string>
     <string name="common_clear">清空</string>
     <string name="vertical_dock_expand">展開導覽列</string>
-    <string name="vertical_dock_collapse">收起導覽列</string>
     <string name="search_history_clear_title">清空搜尋記錄？</string>
     <string name="search_history_clear_message">將刪除所有搜尋記錄。</string>
     <string name="common_search">搜尋</string>
@@ -56,7 +46,6 @@
     <string name="common_refresh">重新整理</string>
 
     <string name="settings_title">設定</string>
-    <string name="playback_settings_title">播放設定</string>
     <string name="animation_effects_title">動態效果與回饋</string>
     <string name="settings_category_appearance_title">介面外觀</string>
     <string name="settings_category_appearance_summary">主題、顏色、文字大小和圖示</string>
@@ -97,7 +86,6 @@
     <string name="app_language_traditional_chinese_short">繁體</string>
     <string name="app_language_english">English</string>
     <string name="app_language_english_short">EN</string>
-    <string name="search_history_title">歷史記錄</string>
     <string name="space_title">空間</string>
     <string name="space_block_user">封鎖 UP 主</string>
     <string name="space_unblock_user">解除封鎖</string>
@@ -139,14 +127,6 @@
     <string name="home_today_watch_mode_relax">今晚輕鬆看</string>
     <string name="home_today_watch_mode_learn">深度學習看</string>
     <string name="sidebar_toggle">側邊欄</string>
-    <string name="settings_section_follow_author">關注作者</string>
-    <string name="settings_section_general">常規</string>
-    <string name="settings_section_privacy">隱私與安全</string>
-    <string name="settings_section_storage">資料與儲存</string>
-    <string name="settings_section_developer">開發者選項</string>
-    <string name="settings_section_feed">推薦流</string>
-    <string name="settings_section_about">關於</string>
-    <string name="settings_section_support">幫助與系統</string>
     <string name="settings_search_placeholder">搜尋設定功能</string>
     <string name="settings_search_results_title">搜尋結果</string>
     <string name="settings_search_empty_title">未找到符合項目</string>
@@ -163,8 +143,6 @@
 
     <string name="shortcut_search_short">搜尋</string>
     <string name="shortcut_search_long">搜尋影片</string>
-    <string name="shortcut_dynamic_short">動態</string>
-    <string name="shortcut_dynamic_long">查看動態</string>
     <string name="shortcut_watch_later_short">稍後再看</string>
     <string name="shortcut_watch_later_long">開啟稍後再看</string>
     <string name="shortcut_favorite_short">收藏</string>
@@ -179,7 +157,6 @@
     <string name="animation_progressive_renderer_miuix_description">現有方案，預設使用。</string>
     <string name="animation_progressive_renderer_android">Android 官方</string>
     <string name="animation_progressive_renderer_android_description">使用系統背景模糊；不支援時自動使用 Miuix。</string>
-    <string name="preview_blur_compare_button">對照預覽</string>
     <string name="preview_blur_compare_title">漸進模糊對照</string>
     <string name="preview_blur_compare_summary">使用相同畫面和目前模糊參數。拖動下方滑桿可同步移動背景，預覽不會修改已儲存的設定。</string>
     <string name="preview_blur_compare_scroll">移動預覽背景</string>

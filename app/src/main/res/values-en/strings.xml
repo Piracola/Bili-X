@@ -19,7 +19,6 @@
     <string name="keyboard_shortcuts_section_player">Player shortcuts</string>
     <string name="keyboard_shortcuts_player_note">Active inside the playback screen</string>
     <string name="keyboard_shortcut_player_play_pause">Play / pause</string>
-    <string name="keyboard_shortcut_player_play_pause_keys">Space / K</string>
     <string name="keyboard_shortcut_player_seek_short">Seek back / forward 5s</string>
     <string name="keyboard_shortcut_player_seek_short_keys">← / →</string>
     <string name="keyboard_shortcut_player_seek_long">Seek back / forward 10s</string>
@@ -28,29 +27,20 @@
     <string name="keyboard_shortcut_player_volume_keys">↑ / ↓</string>
     <string name="player_exit_fullscreen">Exit fullscreen</string>
     <string name="keyboard_shortcut_player_fullscreen">Toggle fullscreen</string>
-    <string name="keyboard_shortcut_player_fullscreen_keys">F / Enter</string>
     <string name="keyboard_shortcut_player_mute">Toggle mute</string>
-    <string name="keyboard_shortcut_player_mute_keys">M</string>
     <string name="keyboard_shortcut_player_danmaku">Toggle danmaku</string>
-    <string name="keyboard_shortcut_player_danmaku_keys">D</string>
     <string name="keyboard_shortcut_player_like_coin_fav">Like / coin / favorite</string>
-    <string name="keyboard_shortcut_player_like_coin_fav_keys">Q / W / E</string>
     <string name="keyboard_shortcut_player_screenshot">Screenshot</string>
-    <string name="keyboard_shortcut_player_screenshot_keys">S</string>
     <string name="keyboard_shortcut_player_lock">Toggle playback lock</string>
-    <string name="keyboard_shortcut_player_lock_keys">L</string>
     <string name="keyboard_shortcut_player_parts">Previous / next part</string>
-    <string name="keyboard_shortcut_player_parts_keys">[ / ]</string>
     <string name="keyboard_shortcut_player_percent">Seek to percentage</string>
     <string name="keyboard_shortcut_player_percent_keys">0–9</string>
     <string name="keyboard_shortcut_player_speed">Switch 1x / 2x speed</string>
     <string name="keyboard_shortcut_player_speed_keys">Shift+1 / Shift+2</string>
     <string name="common_more">More</string>
     <string name="common_retry">Retry</string>
-    <string name="common_delete">Delete</string>
     <string name="common_clear">Clear</string>
     <string name="vertical_dock_expand">Expand navigation</string>
-    <string name="vertical_dock_collapse">Collapse navigation</string>
     <string name="search_history_clear_title">Clear search history?</string>
     <string name="search_history_clear_message">This will delete your entire search history.</string>
     <string name="common_search">Search</string>
@@ -59,7 +49,6 @@
     <string name="common_refresh">Refresh</string>
 
     <string name="settings_title">Settings</string>
-    <string name="playback_settings_title">Playback Settings</string>
     <string name="animation_effects_title">Motion &amp; Feedback</string>
     <string name="icon_settings_title">App Icon</string>
     <string name="bottom_bar_management_title">Navigation</string>
@@ -96,7 +85,6 @@
     <string name="app_language_traditional_chinese_short">TC</string>
     <string name="app_language_english">English</string>
     <string name="app_language_english_short">EN</string>
-    <string name="search_history_title">Search History</string>
     <string name="space_title">Space</string>
     <string name="space_block_user">Block Creator</string>
     <string name="space_unblock_user">Unblock</string>
@@ -138,14 +126,6 @@
     <string name="home_today_watch_mode_relax">Easy Tonight</string>
     <string name="home_today_watch_mode_learn">Deep Dive</string>
     <string name="sidebar_toggle">Sidebar</string>
-    <string name="settings_section_follow_author">Follow the Author</string>
-    <string name="settings_section_general">General</string>
-    <string name="settings_section_privacy">Privacy &amp; Security</string>
-    <string name="settings_section_storage">Data &amp; Storage</string>
-    <string name="settings_section_developer">Developer Options</string>
-    <string name="settings_section_feed">Feed</string>
-    <string name="settings_section_about">About</string>
-    <string name="settings_section_support">Help &amp; System</string>
     <string name="settings_search_placeholder">Search settings</string>
     <string name="settings_search_results_title">Search Results</string>
     <string name="settings_search_empty_title">No matches found</string>
@@ -162,8 +142,6 @@
 
     <string name="shortcut_search_short">Search</string>
     <string name="shortcut_search_long">Search Videos</string>
-    <string name="shortcut_dynamic_short">Dynamic</string>
-    <string name="shortcut_dynamic_long">View Dynamic</string>
     <string name="shortcut_favorite_short">Favorites</string>
     <string name="shortcut_favorite_long">My Favorites</string>
     <string name="shortcut_history_short">History</string>
@@ -171,7 +149,6 @@
 
     <string name="shortcut_watch_later_short">Watch Later</string>
     <string name="shortcut_watch_later_long">Open Watch Later</string>
-    <string name="common_open">Open</string>
     <string name="onboarding_notice_title">Usage Notice</string>
     <string name="onboarding_notice_review_intro">Review Bili X\'s open-source usage guidelines and official channels anytime.</string>
     <string name="onboarding_section_guidelines">Usage Guidelines</string>
@@ -240,7 +217,6 @@
     <string name="settings_category_gamepad_summary">Xbox, PlayStation &amp; Switch controllers, HUD toggle, and custom bindings</string>
     <string name="settings_category_support_title">Help &amp; About</string>
     <string name="settings_category_support_summary">Tips, troubleshooting, updates, and app information</string>
-    <string name="settings_category_select_hint">Choose a category on the left to view its settings</string>
     <string name="tips_section_basics">Getting Started</string>
     <string name="tips_section_hidden">Handy Shortcuts</string>
     <string name="tips_section_advanced">More Tips</string>
@@ -326,8 +302,6 @@
     <string name="animation_motion_tier_enhanced_hint">More pronounced motion with greater depth</string>
     <string name="animation_speed_fast">Fast</string>
     <string name="animation_speed_standard">Standard</string>
-    <string name="animation_speed_slow">Slow</string>
-    <string name="animation_speed_custom">Custom</string>
     <string name="animation_back_style_none">None</string>
     <string name="animation_back_style_scale">Scale</string>
     <string name="animation_back_style_classic">Classic</string>
@@ -434,7 +408,6 @@
     <string name="animation_foldable_unfold_diag_issue_healthy_desc">Support, gates, sensors, and shaders look healthy. Tap "Test Frost Pulse" to verify GPU rendering directly, or fold/unfold to watch live metrics.</string>
     <string name="animation_drag_feedback_summary">Controls drag deformation for buttons and pills. Press feedback remains when disabled.</string>
     <string name="animation_haptic_summary">Vibrates lightly when changing pages or completing an action</string>
-    <string name="animation_tap_copy_summary">Tap body text to copy it</string>
     <string name="animation_reduced_motion_notice">Reduce Motion is enabled by the system, so entrance animations are turned off.</string>
     <string name="animation_card_transition_summary">Open and return to the source card or button with a continuous transition.</string>
     <string name="animation_card_removal_dissolve_title">Card removal effect</string>
@@ -476,9 +449,6 @@
     <string name="animation_exit_direction_summary">Only used with the Scale style</string>
     <string name="animation_fullscreen_swipe_back_on">Swipe right from the middle of lists and settings pages to go back</string>
     <string name="animation_fullscreen_swipe_back_off">Use the system back gesture from the screen edge</string>
-    <string name="animation_video_speed_summary">Transition speed when opening or leaving a detail page</string>
-    <string name="animation_custom_duration_title">Custom duration</string>
-    <string name="animation_custom_duration_summary">Higher values make video transitions slower</string>
     <string name="animation_home_motion_title">Home animation intensity</string>
     <string name="animation_home_motion_summary">This only affects Home cards. Settings page animations are controlled separately.</string>
     <string name="animation_glass_section_title">Liquid Glass and blur</string>
@@ -496,26 +466,17 @@
     <string name="animation_title_haptic_texture">Haptic texture</string>
     <string name="animation_title_tap_copy">Tap text to copy</string>
     <string name="animation_title_card_transition">One-take animation</string>
-    <string name="animation_title_live_transition">Transition from current frame</string>
-    <string name="animation_title_transition_blur">Blur background during transitions</string>
     <string name="animation_title_back_blur">Blur background while returning</string>
     <string name="animation_title_fullscreen_swipe_back">Swipe back from anywhere</string>
-    <string name="animation_title_video_speed">Video transition speed</string>
     <string name="animation_title_skeleton">Loading placeholder animation</string>
     <string name="animation_title_progressive_blur">Progressive top bar blur</string>
     <string name="animation_title_progressive_fade">Progressive top bar fade</string>
     <string name="preview_title_top_blur">Progressive top bar blur</string>
     <string name="preview_title_long_press">Temporary speed boost</string>
     <string name="preview_title_card_entrance">Home card fade-in</string>
-    <string name="preview_title_card_expand">One-take animation</string>
-    <string name="preview_title_live_frame">Transition from current frame</string>
-    <string name="preview_title_transition_blur">Blur background during transitions</string>
     <string name="preview_summary_top_blur">As content passes behind the top bar, its background gradually becomes clearer from top to bottom while the title stays sharp. Requires Android 13+. This is mutually exclusive with top bar blur; enabling it turns top bar blur off.</string>
     <string name="preview_summary_long_press">Press and hold the video to temporarily use the current speed setting (%1$s), then release to restore the previous speed. This demo starts at 1x.</string>
     <string name="preview_summary_card_entrance">Cards fade in one at a time when Home opens. When disabled, they appear immediately.</string>
-    <string name="preview_summary_card_expand">Tap a video card to smoothly transition its cover and title into the detail page. When disabled, the standard page transition is used.</string>
-    <string name="preview_summary_live_frame">Keep the current video frame visible during expansion. When disabled, use the cover image for the transition. One-take animation must be enabled. The demo does not load a video.</string>
-    <string name="preview_summary_transition_blur">Blur the page behind the video while expanding or returning, keeping the video sharp. When disabled, the background stays clear.</string>
     <string name="preview_accessibility">Preview the %1$s animation</string>
     <string name="preview_card_accessibility">Preview card animations</string>
     <string name="preview_button">Preview</string>
@@ -547,14 +508,6 @@
     <string name="animation_section_card">Transition animations</string>
     <string name="preview_caption_card_entrance_on">Home cards fade in one at a time</string>
     <string name="preview_caption_card_entrance_off">Home cards appear immediately</string>
-    <string name="preview_caption_live_on">The current frame keeps playing through the transition</string>
-    <string name="preview_caption_live_off">Use a static cover for the transition</string>
-    <string name="preview_caption_transition_blur_on">The page behind is blurred while the foreground stays sharp</string>
-    <string name="preview_caption_transition_blur_off">The page behind stays clear</string>
-    <string name="preview_caption_card_step_1">Tap a Home card</string>
-    <string name="preview_caption_card_step_2">The cover and title expand</string>
-    <string name="preview_caption_card_step_3">The detail page opens</string>
-    <string name="preview_caption_card_off">Tap a Home card; use the standard page transition</string>
     <string name="common_reset_default">Restore defaults</string>
     <string name="common_got_it">Got it</string>
     <string name="settings_build_source_local">Local build</string>
@@ -592,7 +545,6 @@
     <string name="settings_feed_api_web">Web</string>
     <string name="settings_feed_api_mobile">Mobile</string>
     <string name="settings_feed_api_desktop">Desktop / PC</string>
-    <string name="settings_feed_api_merged">Merged</string>
     <string name="settings_feed_api_changed">Switched to %1$s. Pull to refresh to apply.</string>
     <string name="settings_donate_qr_description">Donation QR code</string>
     <string name="settings_donate_thanks">Thank you for your support!</string>
@@ -675,16 +627,11 @@
     <string name="search_failed">Search failed</string>
     <string name="search_again">Search again</string>
     <string name="search_all_loaded_count">All {0} results loaded</string>
-    <string name="search_shuffle">Refresh</string>
-    <string name="search_hot_title">Trending searches</string>
-    <string name="search_hot_on">Trending on</string>
-    <string name="search_hot_off">Trending off</string>
     <string name="search_more_failed">Could not load more</string>
     <string name="search_live_now">Live</string>
     <string name="search_not_supported">Opening this item is not supported</string>
     <string name="search_zone_all_sections">All categories</string>
     <string name="search_zone_unavailable">Category {0}</string>
-    <string name="search_user_type">User type</string>
 
     <!-- Notification settings -->
     <string name="notify_settings_title">Message notifications</string>
@@ -728,7 +675,6 @@
     <string name="notify_resident_first_status">Turn on Background notifications before enabling persistent background activity.</string>
     <string name="notify_permission_setup_status">Enable notification permission and make sure system notification channels are not turned off.</string>
     <string name="notify_section_send">Post notifications</string>
-    <string name="notify_permission_title">Post notifications</string>
     <string name="notify_permission_subtitle">Tap to check permission. If system notifications are disabled, open Settings.</string>
 
     <!-- Notification setting names -->
@@ -781,9 +727,6 @@
     <string name="appearance_theme_color_palette_expand">Current: %1$s. Tap to expand the preset palette.</string>
     <string name="appearance_collapse">Collapse</string>
     <string name="appearance_expand">Expand</string>
-    <string name="appearance_liquid_glass_title">Liquid Glass effects</string>
-    <string name="appearance_color_source_title">Theme color source</string>
-    <string name="appearance_advanced_palette_title">Advanced colors</string>
 
     <!-- Appearance options -->
     <string name="appearance_option_default">Default</string>
@@ -862,8 +805,6 @@
     <string name="appearance_splash_choose_wallpaper">Choose startup wallpaper</string>
     <string name="appearance_splash_wallpaper_set_summary">A wallpaper is set. Choose another from the official library or gallery.</string>
     <string name="appearance_splash_wallpaper_empty_summary">Choose from the official wallpaper library or gallery.</string>
-    <string name="appearance_search_splash_enabled_title">Show startup wallpaper</string>
-    <string name="appearance_search_splash_random_title">Random startup wallpaper</string>
 
     <!-- Startup animation choices -->
 
@@ -879,8 +820,6 @@
     <string name="home_settings_grid_wide_portrait_title">Wide portrait columns</string>
     <string name="home_settings_grid_wide_portrait_summary">Used for portrait tablet and unfolded windows, independently of landscape. Narrow split windows use the narrow setting.</string>
     <string name="home_settings_grid_wide_landscape_summary">Used for wide landscape windows, independently of portrait. Fixed counts remain limited by the available content width.</string>
-    <string name="home_settings_grid_columns_adaptive">Adaptive by default. Foldable cover screens and narrow windows save their own setting. Pinch to adjust.</string>
-    <string name="home_settings_grid_columns_fixed">Use %1$d columns on wide screens. Foldable cover screens and narrow windows save their own setting.</string>
     <string name="home_settings_grid_columns_auto">Automatic</string>
     <string name="home_settings_grid_columns_count">%1$d columns</string>
     <string name="home_settings_card_width_title">Home recommendation card width</string>
@@ -893,10 +832,6 @@
     <string name="home_settings_card_width_ultra_wide">Extra wide</string>
     <string name="home_settings_pinch_columns_title">Pinch to adjust columns</string>
     <string name="home_settings_pinch_columns_summary">Pinch with two fingers on a video list to change the number of columns.</string>
-    <string name="home_settings_search_display_style_title">Display layout</string>
-    <string name="home_settings_search_grid_columns_title">Default columns for wide windows</string>
-    <string name="home_settings_search_card_width_title">Recommendation card width</string>
-    <string name="home_settings_search_pinch_columns_title">Pinch to adjust columns</string>
     <string name="appearance_section_language">Language</string>
 
     <!-- Home card settings -->
@@ -908,8 +843,6 @@
     <string name="home_settings_card_ratio_official">Fill the frame without stretching. Different ratios are cropped from the center.</string>
     <string name="home_settings_card_ratio_bilipai">Fill a frame between 16:9 and 4:3 with a centered crop.</string>
     <string name="home_settings_card_ratio_sync">(Applies to video cards on Home, Search, Related, History, Favorites, and Watch Later.)</string>
-    <string name="home_settings_search_full_card_title">Show full titles</string>
-    <string name="home_settings_search_card_ratio_title">Card cover ratio</string>
 
     <string name="appearance_wallpaper_effect_off">Off</string>
     <string name="appearance_wallpaper_effect_soft">Soft blur</string>
@@ -972,7 +905,6 @@
     <string name="appearance_feed_autoplay_off">Show covers by default; open a video to view its details</string>
     <string name="appearance_pgc_timeline">Show the latest schedule on anime and film pages</string>
     <string name="appearance_browse_gestures_section">Browsing and gestures</string>
-    <string name="appearance_home_header_scroll">Hide search and tabs while scrolling down; tap Home in the bottom bar to return to the top and show them again</string>
     <string name="appearance_common_header_always">Keep headers expanded on Search, Saved, History, Watch Later, and Likes, independently of Home settings</string>
     <string name="appearance_common_header_reverse">Collapse headers while scrolling down on Search, Saved, History, Watch Later, and Likes; restore them when scrolling back up</string>
     <string name="appearance_common_header_top">Collapse headers while scrolling down on Search, Saved, History, Watch Later, and Likes; restore them only at the top</string>
@@ -1010,7 +942,6 @@
     <string name="appearance_theme_contrast_issue_item">%1$s %2$.2f:1（目标 %3$.1f:1）</string>
     <string name="appearance_theme_contrast_explain">数值越高，文字和背景的区别越明显。背景图片可能影响实际效果。</string>
     <string name="appearance_theme_contrast_repair">修正可读性</string>
-    <string name="appearance_theme_restore_md3_palette">Restore recommended MD3 colors</string>
     <string name="appearance_theme_restore_miuix_palette">Restore recommended Miuix colors</string>
     <string name="appearance_theme_restore_palette_summary">Restore the default light and dark palettes and turn off advanced colors. Keep the current theme color, palette style, and contrast.</string>
     <string name="appearance_theme_contrast_repair_summary">仅调整本模式的主要与次要文字，保留背景和强调色；其余不足的配对继续提示。</string>
@@ -1078,7 +1009,6 @@
     <string name="animation_progressive_renderer_miuix_description">The existing renderer, used by default.</string>
     <string name="animation_progressive_renderer_android">Android platform</string>
     <string name="animation_progressive_renderer_android_description">Uses system backdrop blur, with Miuix as a fallback when unavailable.</string>
-    <string name="preview_blur_compare_button">Compare previews</string>
     <string name="preview_blur_compare_title">Compare progressive blur</string>
     <string name="preview_blur_compare_summary">Both previews use the same scene and your current blur settings. Drag the slider to move both backgrounds. Saved settings remain unchanged.</string>
     <string name="preview_blur_compare_scroll">Move preview background</string>
@@ -1096,8 +1026,6 @@
     <string name="icon_live_color_matched">Home screen match</string>
     <string name="icon_live_color_follow_app">Follow app accent</string>
     <string name="icon_live_color_independent">Independent color</string>
-    <string name="icon_live_color_source">Color source</string>
-    <string name="icon_live_color_preview_notice">The home screen uses the nearest preset, so slight differences may occur. Previewing makes no changes until you apply.</string>
     <string name="icon_live_color_follow_summary">Follows the app accent from system wallpaper, regenerated wallpaper colors, or a custom theme color. Independent color changes only the icon.</string>
     <string name="icon_live_color_apply">Apply to app icon</string>
     <string name="icon_live_color_exact_badge">Exact icon match</string>
@@ -1115,9 +1043,6 @@
     <string name="icon_live_color_applied_toast">Custom app icon applied</string>
     <string name="icon_palette_foreground">Mark color</string>
     <string name="icon_palette_background">Background color</string>
-    <string name="icon_palette_auto_background">Automatic background</string>
-    <string name="icon_palette_auto_background_selected">Automatic background (selected)</string>
-    <string name="icon_live_color_target">Edit color</string>
     <string name="companion_resize">Drag to resize panes; drag to an edge for a single pane</string>
     <string name="companion_restore_split">Restore split view</string>
     <string name="companion_show_feed">Show feed only</string>
