@@ -2061,28 +2061,6 @@
     <issue
         id="ConfigurationScreenWidthHeight"
         message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
-        errorLine1="    val layoutPolicy = remember(configuration.screenWidthDp) {"
-        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/android/bilix/app/feature/video/ui/overlay/BottomRightControls.kt"
-            line="46"
-            column="33"/>
-    </issue>
-
-    <issue
-        id="ConfigurationScreenWidthHeight"
-        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
-        errorLine1="            widthDp = configuration.screenWidthDp"
-        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/android/bilix/app/feature/video/ui/overlay/BottomRightControls.kt"
-            line="48"
-            column="23"/>
-    </issue>
-
-    <issue
-        id="ConfigurationScreenWidthHeight"
-        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
         errorLine1="    val screenWidthPx = with(density) { configuration.screenWidthDp.dp.toPx() }"
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location

@@ -32064,7 +32064,6 @@ SPLcom/android/bilix/app/core/store/SettingsManager;->getCommentDisplaySettings(
 SPLcom/android/bilix/app/core/store/SettingsManager;->getDEFAULT_INITIAL_APP_THEME_CONFIG()Lcom/android/bilix/app/core/ui/AppThemeConfig;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getDataSaverModeSync(Landroid/content/Context;)Lcom/android/bilix/app/core/store/SettingsManager$DataSaverMode;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getDynamicImagePreviewTextVisible(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
-SPLcom/android/bilix/app/core/store/SettingsManager;->getFeedApiTypeSync(Landroid/content/Context;)Lcom/android/bilix/app/core/store/SettingsManager$FeedApiType;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getFullScreenSwipeBackEnabled(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getHomeFeedCardStyle(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
 SPLcom/android/bilix/app/core/store/SettingsManager;->getHomeSettings(Landroid/content/Context;)Lkotlinx/coroutines/flow/Flow;
@@ -32332,7 +32331,6 @@ SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->getMi
 SPLcom/android/bilix/app/core/store/navigation/NavigationSettingsStoreKt;->parseBottomBarItemLabels(Ljava/lang/String;)Ljava/util/Map;
 SPLcom/android/bilix/app/core/store/player/PlayerSettingsStore;-><clinit>()V
 SPLcom/android/bilix/app/core/store/player/PlayerSettingsStore;-><init>()V
-SPLcom/android/bilix/app/core/store/player/PlayerSettingsStore;->getKeyNativeMiuixPlayerPopups$app()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/store/player/PlayerSettingsStoreKt;-><clinit>()V
 SPLcom/android/bilix/app/core/store/player/PlayerSettingsStoreKt;->getLongPressSpeedPreferenceKey()Landroidx/datastore/preferences/core/Preferences$Key;
 SPLcom/android/bilix/app/core/subtitle/BiliSubtitlePolicyKt$$ExternalSyntheticLambda0;-><init>()V
