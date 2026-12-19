@@ -175,10 +175,7 @@
     <string name="shortcut_history_short">历史</string>
     <string name="shortcut_history_long">观看历史</string>
 
-    <string name="onboarding_disagree">我不同意</string>
-    <string name="onboarding_acknowledge">我已知晓</string>
     <string name="onboarding_notice_title">使用须知</string>
-    <string name="onboarding_notice_intro">进入应用前，请阅读并勾选以下使用约定。</string>
     <string name="onboarding_notice_review_intro">以下是 Bili X 的开源使用约定与官方渠道，方便随时查阅。</string>
     <string name="onboarding_section_guidelines">使用约定</string>
     <string name="onboarding_section_agreement">协议与隐私</string>

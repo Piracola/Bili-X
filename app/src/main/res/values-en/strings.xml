@@ -172,10 +172,7 @@
     <string name="shortcut_watch_later_short">Watch Later</string>
     <string name="shortcut_watch_later_long">Open Watch Later</string>
     <string name="common_open">Open</string>
-    <string name="onboarding_disagree">I Disagree</string>
-    <string name="onboarding_acknowledge">I Understand</string>
     <string name="onboarding_notice_title">Usage Notice</string>
-    <string name="onboarding_notice_intro">Please read and check each item below before entering the app.</string>
     <string name="onboarding_notice_review_intro">Review Bili X\'s open-source usage guidelines and official channels anytime.</string>
     <string name="onboarding_section_guidelines">Usage Guidelines</string>
     <string name="onboarding_section_agreement">Agreement &amp; Privacy</string>
