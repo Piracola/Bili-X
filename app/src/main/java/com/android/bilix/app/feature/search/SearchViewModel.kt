@@ -32,7 +32,6 @@ import com.android.bilix.app.data.repository.toggleSearchDurationSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -235,7 +234,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private var searchSuggestionsEnabled = true
     private var discoverSettingsLoaded = false
     private var discoverRequestVersion = 0L
-    private var suggestJob: Job? = null
+    private val suggestionsLoader = SearchSuggestionsLoader(viewModelScope)
     private val pagingSessions = mutableMapOf<SearchType, SearchPagingSession>()
     private val pagingGenerations = mutableMapOf<SearchType, Long>()
     private val pagingJobs = mutableMapOf<SearchType, Job>()
@@ -291,9 +290,21 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun onQueryChange(newQuery: String) {
-        if (newQuery.isBlank()) suggestJob?.cancel()
         _uiState.update { it.withEditedSearchQuery(newQuery) }
-        if (newQuery.isNotBlank()) loadSuggestions(newQuery)
+        if (newQuery.isBlank()) {
+            suggestionsLoader.cancel {
+                _uiState.update { it.copy(suggestions = emptyList()) }
+            }
+            return
+        }
+        suggestionsLoader.update(
+            rawQuery = newQuery,
+            clearBeforeLoading = false,
+            map = { tags -> tags.map { tag -> tag.toSearchSuggestionUiModel() }.take(SEARCH_SUGGEST_LIMIT) },
+            onSuggestions = { suggestions ->
+                _uiState.update { it.copy(suggestions = suggestions) }
+            },
+        )
     }
 
     fun toggleSearchHistoryRecording() {
@@ -309,8 +320,9 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     /** Hides the suggestion layer without leaving the search page. */
     fun dismissSuggestions() {
-        suggestJob?.cancel()
-        _uiState.update { it.copy(suggestions = emptyList()) }
+        suggestionsLoader.cancel {
+            _uiState.update { it.copy(suggestions = emptyList()) }
+        }
     }
 
     /**
@@ -318,7 +330,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
      * Does not clear history or filters; focus/keyboard is owned by the screen.
      */
     fun exitResultsToLanding() {
-        suggestJob?.cancel()
+        suggestionsLoader.cancel()
         pagingJobs.values.forEach { it.cancel() }
         pagingJobs.clear()
         pagingSessions.clear()
@@ -333,33 +345,6 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
                 isLoadingMore = false,
                 emptyStateReason = SearchEmptyStateReason.NONE
             )
-        }
-    }
-    
-    //  防抖加载搜索建议
-    private fun loadSuggestions(keyword: String) {
-        suggestJob?.cancel()
-        val trimmed = keyword.trim()
-        if (trimmed.isEmpty()) {
-            _uiState.update { it.copy(suggestions = emptyList()) }
-            return
-        }
-        suggestJob = viewModelScope.launch {
-            delay(300) // 防抖 300ms
-            val result = SearchRepository.getSuggest(trimmed)
-            result.onSuccess { suggestions ->
-                if (trimmed != _uiState.value.query.trim()) return@onSuccess
-                _uiState.update {
-                    it.copy(
-                        suggestions = suggestions
-                            .map { tag -> tag.toSearchSuggestionUiModel() }
-                            .take(8)
-                    )
-                }
-            }.onFailure {
-                if (trimmed != _uiState.value.query.trim()) return@onFailure
-                _uiState.update { it.copy(suggestions = emptyList()) }
-            }
         }
     }
     
@@ -530,6 +515,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     fun search(keyword: String, updateDraft: Boolean = true) {
         val normalizedKeyword = keyword.trim()
         if (normalizedKeyword.isBlank()) return
+        suggestionsLoader.cancel()
         com.android.bilix.app.core.performance.PerformanceCapture.recordDataEvent("search", "query_submitted")
 
         val context = getApplication<android.app.Application>()
@@ -910,5 +896,10 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
                 android.widget.Toast.makeText(getApplication(), e.message ?: "添加失败", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    override fun onCleared() {
+        suggestionsLoader.cancel()
+        super.onCleared()
     }
 }

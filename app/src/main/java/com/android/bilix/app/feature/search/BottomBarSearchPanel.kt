@@ -38,15 +38,12 @@ import com.android.bilix.app.core.ui.CommentWindowNavigation
 import com.android.bilix.app.core.ui.components.AppLiquidAwareSearchField
 import com.android.bilix.app.data.model.response.SearchSuggestTag
 import com.android.bilix.app.data.repository.SearchRepository
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
-internal const val BOTTOM_BAR_SUGGEST_DEBOUNCE_MS: Long = 300L
-internal const val BOTTOM_BAR_SUGGEST_LIMIT: Int = 8
+internal const val BOTTOM_BAR_SUGGEST_DEBOUNCE_MS: Long = SEARCH_SUGGEST_DEBOUNCE_MS
+internal const val BOTTOM_BAR_SUGGEST_LIMIT: Int = SEARCH_SUGGEST_LIMIT
 
 /** 纯映射：保留官方建议顺序，过滤空词，最多展示 8 条。 */
 internal fun List<SearchSuggestTag>.toBottomBarSuggestions(): List<SearchSuggestionUiModel> =
@@ -63,45 +60,30 @@ internal fun List<SearchSuggestTag>.toBottomBarSuggestions(): List<SearchSuggest
  * 上一次的联想甚至完全不刷新。
  */
 internal class BottomBarSearchPanelViewModel(
-    private val loadSuggest: suspend (String) -> Result<List<SearchSuggestTag>> = { keyword ->
+    loadSuggest: suspend (String) -> Result<List<SearchSuggestTag>> = { keyword ->
         SearchRepository.getSuggest(keyword)
     },
 ) : ViewModel() {
     private val _suggestions = MutableStateFlow<List<SearchSuggestionUiModel>>(emptyList())
     val suggestions: StateFlow<List<SearchSuggestionUiModel>> = _suggestions.asStateFlow()
 
-    private var suggestJob: Job? = null
-    private var generation: Long = 0L
+    private val loader = SearchSuggestionsLoader(viewModelScope, loadSuggest)
 
     fun updateQuery(rawQuery: String) {
-        val nextGeneration = ++generation
-        suggestJob?.cancel()
-        val trimmed = rawQuery.trim()
-        // 任何新输入都先清空旧结果：空词直接收起，非空词等防抖结果再显示。
-        _suggestions.value = emptyList()
-        if (trimmed.isEmpty()) return
-        suggestJob = viewModelScope.launch {
-            delay(BOTTOM_BAR_SUGGEST_DEBOUNCE_MS)
-            val result = loadSuggest(trimmed)
-            val stale = nextGeneration != generation
-            // 过期结果依旧不能覆盖较新输入的结果。
-            result.onSuccess { tags ->
-                if (!stale) _suggestions.value = tags.toBottomBarSuggestions()
-            }.onFailure {
-                if (!stale) _suggestions.value = emptyList()
-            }
-        }
+        loader.update(
+            rawQuery = rawQuery,
+            clearBeforeLoading = true,
+            map = { tags -> tags.toBottomBarSuggestions() },
+            onSuggestions = { _suggestions.value = it },
+        )
     }
 
     fun clear() {
-        generation++
-        suggestJob?.cancel()
-        _suggestions.value = emptyList()
+        loader.cancel { _suggestions.value = emptyList() }
     }
 
     override fun onCleared() {
-        generation++
-        suggestJob?.cancel()
+        loader.cancel()
         super.onCleared()
     }
 }
