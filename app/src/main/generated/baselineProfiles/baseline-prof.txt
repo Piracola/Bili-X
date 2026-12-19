@@ -76960,14 +76960,6 @@ PLcom/android/bilix/app/core/ui/wallpaper/GlobalWallpaperBackdropKt;->getLocalGl
 PLcom/android/bilix/app/core/ui/wallpaper/HomeWallpaperPresentationKt$$ExternalSyntheticLambda0;-><init>()V
 PLcom/android/bilix/app/core/ui/wallpaper/HomeWallpaperPresentationKt;-><clinit>()V
 PLcom/android/bilix/app/core/ui/wallpaper/HomeWallpaperPresentationKt;->getLocalHomeWallpaperSelection()Landroidx/compose/runtime/ProvidableCompositionLocal;
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;-><clinit>()V
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;-><init>(FFF)V
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;-><init>(FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;->equals(Ljava/lang/Object;)Z
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;->getOffsetX()F
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;->getOffsetY()F
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;->getScale()F
-PLcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransformPolicyKt;->sanitizeProfileWallpaperTransform(Lcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;)Lcom/android/bilix/app/core/ui/wallpaper/ProfileWallpaperTransform;
 PLcom/android/bilix/app/core/ui/wallpaper/WallpaperLuminanceBand;-><clinit>()V
 PLcom/android/bilix/app/core/ui/wallpaper/WallpaperLuminanceBand;-><init>(FFF)V
 PLcom/android/bilix/app/core/ui/wallpaper/WallpaperLuminanceBand;->getLow()F
