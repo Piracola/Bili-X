@@ -40,7 +40,6 @@ import com.android.bilix.app.core.ui.components.AppWindowActionMenu
 import com.android.bilix.app.core.store.AccountSessionIdentity
 import com.android.bilix.app.core.store.TokenManager
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -732,7 +731,6 @@ fun FollowingListScreen(
             scope.launch { snackbarHostState.showSnackbar(message) }
         }
     }
-    val pullRefreshState = rememberPullToRefreshState()
     val ownList = mid > 0L && mid == accountIdentity.mid
     var selectedGroupFilter by remember(mid, accountIdentity) { mutableStateOf<Long?>(null) }
     val selectedTag = selectedGroupFilter.takeIf { ownList }
@@ -961,7 +959,6 @@ fun FollowingListScreen(
                         AdaptivePullToRefreshBox(
                             isRefreshing = isPullRefreshing,
                             onRefresh = { if (!isPullRefreshing) refreshVisibleList() },
-                            state = pullRefreshState,
                             indicatorTopInset = padding.calculateTopPadding(),
                             modifier = Modifier.fillMaxSize()
                         ) {

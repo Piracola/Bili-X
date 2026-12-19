@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshState
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,9 +30,7 @@ import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState as rememberMiuixPu
 /**
  * @param indicatorTopInset Distance from this box's top to where the indicator
  * should sit — height of **overlaid** chrome only. Scaffold-padded bodies use 0.
- * Custom [indicator] slots must apply the same inset themselves (e.g. home).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdaptivePullToRefreshBox(
     isRefreshing: Boolean,
@@ -45,20 +39,12 @@ fun AdaptivePullToRefreshBox(
     contentPadding: PaddingValues = PaddingValues(),
     /**
      * Overlay chrome height above the visual content start. Applied to MIUIX
-     * [contentPadding] and the default Material indicator.
+     * [contentPadding].
      */
     indicatorTopInset: Dp = 0.dp,
-    state: PullToRefreshState = rememberPullToRefreshState(),
     contentAlignment: Alignment = Alignment.TopStart,
     /** Disable refresh gestures without discarding the list's composition state. */
     enabled: Boolean = true,
-    indicator: @Composable BoxScope.() -> Unit = {
-        AdaptivePullToRefreshDefaultIndicator(
-            isRefreshing = isRefreshing,
-            state = state,
-            indicatorTopInset = indicatorTopInset,
-        )
-    },
     /** Miuix 加载期间让列表继续滚动；完成后直接恢复下拉，不播放原生阻塞式完成动画。 */
     allowContentScrollWhileRefreshing: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
@@ -194,27 +180,4 @@ fun AdaptivePullToRefreshBox(
             }
         }
     }
-}
-
-/**
- * Default pull-to-refresh chrome for [AdaptivePullToRefreshBox]:
- * the official [PullToRefreshDefaults.Indicator] with circular progress.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun BoxScope.AdaptivePullToRefreshDefaultIndicator(
-    isRefreshing: Boolean,
-    state: PullToRefreshState,
-    indicatorTopInset: Dp = 0.dp,
-    modifier: Modifier = Modifier,
-) {
-    val indicatorModifier = modifier
-        .align(Alignment.TopCenter)
-        .padding(top = indicatorTopInset)
-    PullToRefreshDefaults.Indicator(
-        modifier = indicatorModifier,
-        isRefreshing = isRefreshing,
-        state = state,
-        color = AppContentColors.accent(),
-    )
 }

@@ -64,7 +64,6 @@ import com.android.bilix.app.feature.dynamic.components.DynamicPublishComposer
 import com.android.bilix.app.feature.dynamic.components.saveDynamicImageToGallery
 import com.android.bilix.app.feature.dynamic.components.DynamicShareToMessageDialog
 import androidx.compose.material3.surfaceColorAtElevation
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -992,11 +991,9 @@ fun DynamicScreen(
                                 // Overlay top bar (not Scaffold-padded) — anchor indicator under chrome.
                                 val dynamicRefreshIndicatorTopInset =
                                     statusBarHeight + pageListTopExtra
-                                val pagePullRefreshState = rememberPullToRefreshState()
                                 AdaptivePullToRefreshBox(
                                     isRefreshing = isRefreshing && tab.logicalIndex == activeSelectedTab,
                                     onRefresh = { viewModel.refresh(tab.logicalIndex) },
-                                    state = pagePullRefreshState,
                                     indicatorTopInset = dynamicRefreshIndicatorTopInset,
                                     modifier = Modifier.fillMaxSize()
                                 ) {

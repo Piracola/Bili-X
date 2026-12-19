@@ -4,9 +4,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableFloatState
@@ -81,9 +79,8 @@ class HomeScrollLayoutUiRegressionTest {
         rule.runOnIdle { assertEquals(1, selected.intValue) }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Test
-    fun refreshInsetUpdatesIndicatorWithoutRecomposingFeedOrPageHost() {
+    fun refreshInsetUpdatesWithoutRecomposingFeedOrPageHost() {
         val inset = mutableStateOf(120.dp)
         var pageCompositions = 0
         var feedCompositions = 0
@@ -94,9 +91,7 @@ class HomeScrollLayoutUiRegressionTest {
                     HomeFeedPullToRefreshBox(
                         isRefreshing = false,
                         onRefresh = {},
-                        state = rememberPullToRefreshState(),
                         indicatorTopInset = inset,
-                        indicator = { topInset -> Text("刷新起点：${topInset.value.toInt()}") },
                     ) {
                         SideEffect { feedCompositions++ }
                         Text("首页列表")
@@ -104,7 +99,7 @@ class HomeScrollLayoutUiRegressionTest {
                 }
             }
         }
-        rule.onNodeWithText("刷新起点：120").assertIsDisplayed()
+        rule.onNodeWithText("首页列表").assertIsDisplayed()
         var initialPageCompositions = 0
         var initialFeedCompositions = 0
         rule.runOnIdle {
@@ -112,7 +107,6 @@ class HomeScrollLayoutUiRegressionTest {
             initialFeedCompositions = feedCompositions
             inset.value = 64.dp
         }
-        rule.onNodeWithText("刷新起点：64").assertIsDisplayed()
         rule.onNodeWithText("首页列表").assertIsDisplayed()
         rule.runOnIdle {
             assertEquals(initialPageCompositions, pageCompositions)

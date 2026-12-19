@@ -35,7 +35,6 @@ import com.android.bilix.app.core.ui.ImmersiveAppScaffold as AppScaffold
 import com.android.bilix.app.core.util.responsiveContentWidth
 import com.android.bilix.app.core.ui.AppTopBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -60,7 +59,6 @@ fun SearchTrendingScreen(
     viewModel: SearchTrendingViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val pullRefreshState = rememberPullToRefreshState()
 
     AppScaffold(
         blurContentReady = !state.isLoading,
@@ -116,7 +114,6 @@ fun SearchTrendingScreen(
             else -> AdaptivePullToRefreshBox(
                 isRefreshing = state.isRefreshing,
                 onRefresh = viewModel::refresh,
-                state = pullRefreshState,
                 indicatorTopInset = paddingValues.calculateTopPadding(),
                 modifier = Modifier
                     .fillMaxSize()

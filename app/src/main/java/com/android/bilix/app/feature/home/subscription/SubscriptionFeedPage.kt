@@ -422,13 +422,10 @@ fun SubscriptionFeedPage(
     val scope = rememberCoroutineScope()
     // 提升到文章分支之外：文章打开导致刷新容器离场时也能把会话结束上报给顶栏。
     // 通过 snapshotFlow 订阅而非在组合阶段直读 distanceFraction，避免下拉每帧触发整页重组。
-    val pullRefreshState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
     val latestOnRefreshInteractionActiveChanged by rememberUpdatedState(onRefreshInteractionActiveChanged)
     val latestLoading by rememberUpdatedState(loading)
-    LaunchedEffect(pullRefreshState) {
-        snapshotFlow {
-            latestLoading || pullRefreshState.distanceFraction > 0f || pullRefreshState.isAnimating
-        }
+    LaunchedEffect(Unit) {
+        snapshotFlow { latestLoading }
             .distinctUntilChanged()
             .collect { active -> latestOnRefreshInteractionActiveChanged(active) }
     }
@@ -870,7 +867,6 @@ fun SubscriptionFeedPage(
                 AdaptivePullToRefreshBox(
                     isRefreshing = loading,
                     onRefresh = { reloadToken += 1 },
-                    state = pullRefreshState,
                     indicatorTopInset = contentPadding.calculateTopPadding(),
                     modifier = Modifier.fillMaxSize(),
                 ) {

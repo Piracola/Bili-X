@@ -37,8 +37,6 @@ import com.android.bilix.app.core.ui.components.AppHorizontalPager
 import com.android.bilix.app.navigation.animatePagerSelection
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,7 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.android.bilix.app.navigation3.LocalNavigationControlMotionGroup
 import com.android.bilix.app.navigation3.rememberNavigationControlMotionGroup
 import com.android.bilix.app.navigation3.rememberSystemWindowControlNeighborModifier
-import androidx.compose.ui.zIndex
 import androidx.compose.material3.DrawerValue
 import com.android.bilix.app.core.ui.components.AppModalNavigationDrawer
 import com.android.bilix.app.core.ui.components.AppButton
@@ -84,10 +81,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.android.bilix.app.core.ui.AppPullRefreshLoadingIndicator
 import com.android.bilix.app.core.ui.AppScaffold
-import com.android.bilix.app.core.ui.AppPullRefreshIndicatorStyle
-import com.android.bilix.app.core.ui.rememberAppPullRefreshProfile
 import com.android.bilix.app.core.ui.rememberAppSemanticVisualPolicy
 import com.android.bilix.app.core.ui.rememberAppTopChromePolicy
 
@@ -101,7 +95,6 @@ import com.android.bilix.app.core.plugin.skin.rememberUiSkinState
 //  从 components 包导入拆分后的组件
 import com.android.bilix.app.feature.home.components.BottomNavItem
 import com.android.bilix.app.feature.home.components.HomeHeader
-import com.android.bilix.app.feature.home.components.HomeRefreshIndicator
 import com.android.bilix.app.feature.home.components.HomeInteractionMotionBudget
 import com.android.bilix.app.feature.home.components.rememberHomeUiSkinDecoration
 import com.android.bilix.app.feature.home.components.resolveHomeInteractionMotionBudget
@@ -325,7 +318,6 @@ internal fun HomeScreen(
     val recommendOldContentAnchorBvid by viewModel.recommendOldContentAnchorBvid.collectAsStateWithLifecycle()
     val recommendOldContentStartIndex by viewModel.recommendOldContentStartIndex.collectAsStateWithLifecycle()
     val recommendOldContentRevealKey by viewModel.recommendOldContentRevealKey.collectAsStateWithLifecycle()
-// val pullRefreshState = rememberPullToRefreshState() // Moved inside HorizontalPager
     val context = LocalContext.current
     val benchmarkNativePager = if (BuildConfig.BUILD_TYPE.startsWith("benchmark")) {
         val activity = LocalActivity.current
@@ -811,10 +803,7 @@ internal fun HomeScreen(
     }.collectAsStateWithLifecycle(initialValue = com.android.bilix.app.core.store.HomeFeedCardStyle.CURRENT,
             context = kotlin.coroutines.EmptyCoroutineContext)
     val topChromePolicy = rememberAppTopChromePolicy()
-    val pullRefreshProfile = rememberAppPullRefreshProfile()
     val semanticVisualPolicy = rememberAppSemanticVisualPolicy()
-    val pullRefreshMotionStyle = pullRefreshProfile.motionStyle
-    val pullRefreshIndicatorStyle = pullRefreshProfile.indicatorStyle
 
 
     val refreshDeltaTipText = remember { mutableStateOf<String?>(null) }
@@ -2272,15 +2261,10 @@ internal fun HomeScreen(
                         }
                         val categoryState by categoryStateFlow.collectAsHomeFeedState(pageWork.collectUpdates)
 
-                        //  独立的 PullToRefreshState，避免所有页面共享一个状态导致冲突
-                        val pullRefreshState = rememberPullToRefreshState()
                         val isPageRefreshing = isRefreshing && currentCategory == category
                         val currentPageRefreshing by rememberUpdatedState(isPageRefreshing)
-                        val refreshInteractionProvider = remember(pullRefreshState) {
-                            {
-                                currentPageRefreshing || pullRefreshState.distanceFraction > 0f ||
-                                    pullRefreshState.isAnimating
-                            }
+                        val refreshInteractionProvider = remember {
+                            { currentPageRefreshing }
                         }
                         DisposableEffect(entry, refreshInteractionProvider) {
                             homeRefreshInteractionProviders[entry] = refreshInteractionProvider
@@ -2288,37 +2272,6 @@ internal fun HomeScreen(
                                 if (homeRefreshInteractionProviders[entry] === refreshInteractionProvider) {
                                     homeRefreshInteractionProviders.remove(entry)
                                 }
-                            }
-                        }
-                        val animatedDragOffsetFraction = rememberHomePullContentOffset(
-                            state = pullRefreshState,
-                            isRefreshing = isPageRefreshing,
-                            motionStyle = pullRefreshMotionStyle,
-                            indicatorStyle = pullRefreshIndicatorStyle,
-                            reduceMotion = systemReduceMotion ||
-                                !com.android.bilix.app.core.ui.LocalAppThemeConfig.current.uiEntranceAnimationEnabled,
-                            active = pageWork.visible &&
-                                ((pageWork.runActiveWork && homeVisualWorkActive) ||
-                                    pullRefreshState.distanceFraction > 0f ||
-                                    isPageRefreshing),
-                        )
-                        LaunchedEffect(pullRefreshState, isTopLevelActive) {
-                            if (!isTopLevelActive) return@LaunchedEffect
-                            snapshotFlow { pullRefreshState.distanceFraction > 0f }
-                                .distinctUntilChanged()
-                                .collect { pulling ->
-                                    if (pulling) recoverHomeInteractionGates()
-                                }
-                        }
-
-                        //  Defers calculation to graphicsLayer
-                        val calculateDragOffset: androidx.compose.ui.unit.Density.() -> Float = remember(
-                            animatedDragOffsetFraction,
-                            pullRefreshIndicatorStyle
-                        ) {
-                            {
-                                val maxPx = resolvePullContentMaxOffsetDp(pullRefreshIndicatorStyle).dp.toPx()
-                                maxPx * animatedDragOffsetFraction.value
                             }
                         }
 
@@ -2354,82 +2307,18 @@ internal fun HomeScreen(
                         HomeFeedPullToRefreshBox(
                             isRefreshing = isRefreshing && currentCategory == category,
                             onRefresh = refreshPage,
-                            state = pullRefreshState,
                             indicatorTopInset = embeddedPageTopPadding,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .nestedScroll(pullRecoveryNestedScroll),
-                             //  不同原生外观使用不同下拉刷新指示器，位移策略仍由 policy 统一控制。
-                             //  Custom indicators must include the same top inset as MIUIX contentPadding.
-                             indicator = { homeRefreshIndicatorTopInset ->
-                                when (pullRefreshIndicatorStyle) {
-                                    AppPullRefreshIndicatorStyle.MATERIAL_DEFAULT -> {
-                                        // Native MD3 pull-to-refresh indicator.
-                                        AppPullRefreshLoadingIndicator(
-                                            modifier = Modifier
-                                                .align(Alignment.TopCenter)
-                                                .padding(top = homeRefreshIndicatorTopInset),
-                                            isRefreshing = isPageRefreshing,
-                                            state = pullRefreshState
-                                        )
-                                    }
-                                    AppPullRefreshIndicatorStyle.MIUIX_NATIVE -> Unit
-                                    AppPullRefreshIndicatorStyle.MATERIAL_SCREENSHOT_HANDLE -> {
-                                        HomeScreenshotRefreshIndicator(
-                                            state = pullRefreshState,
-                                            isRefreshing = isPageRefreshing,
-                                            topInset = homeRefreshIndicatorTopInset,
-                                            calculateDragOffset = calculateDragOffset,
-                                        )
-                                    }
-                                    AppPullRefreshIndicatorStyle.CUPERTINO -> {
-                                        HomeRefreshIndicator(
-                                            state = pullRefreshState,
-                                            isRefreshing = isPageRefreshing,
-                                            modifier = Modifier
-                                                .align(Alignment.TopCenter)
-                                                .padding(top = homeRefreshIndicatorTopInset)
-                                                .zIndex(1f)
-                                                .graphicsLayer {
-                                                    val currentDragOffset = calculateDragOffset()
-                                                    val indicatorHeight = (
-                                                        AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Small
-                                                    ).toPx()
-                                                    val minGap = AppSpacingTokens.Small.toPx()
-                                                    translationY = resolvePullIndicatorTranslationY(
-                                                        dragOffsetPx = currentDragOffset,
-                                                        indicatorHeightPx = indicatorHeight,
-                                                        minGapPx = minGap,
-                                                        isRefreshing = isPageRefreshing
-                                                    )
-                                                }
-                                                .fillMaxWidth()
-                                        )
-                                    }
-                                }
-                             }
                         ) {
                              val skeletonAnimationGate = com.android.bilix.app.core.ui.rememberDecorativeAnimationGate(
                                  respectComponentMotion = false,
                              )
-                             // 内容容器应用下沉效果
                               Box(
                                   modifier = Modifier
                                       .fillMaxSize()
                                       .then(skeletonAnimationGate.modifier)
-                                      .zIndex(0f)
-                                       .graphicsLayer {
-                                           translationY = when (pullRefreshIndicatorStyle) {
-                                               AppPullRefreshIndicatorStyle.MIUIX_NATIVE -> 0f
-                                               AppPullRefreshIndicatorStyle.MATERIAL_DEFAULT ->
-                                                   resolveMd3PullContentOffsetPx(
-                                                       distanceFraction = pullRefreshState.distanceFraction,
-                                                       indicatorThresholdPx = PullToRefreshDefaults.PositionalThreshold.toPx(),
-                                                       gapPx = 12.dp.toPx(),
-                                                   )
-                                               else -> calculateDragOffset()
-                                           }
-                                       }
                                        .homeFeedPinchZoom(
                                            enabled = !isSingleColumnMode && homeSettings.gridColumnPinchEnabled,
                                            currentColumns = effectiveGridColumns,
@@ -3163,8 +3052,6 @@ internal fun HomeScreen(
     //  滚动方向（简化版 - 不再需要复杂检测，因为标签页只在顶部显示）
     val isScrollingUp = true  // 保留参数兼容性
 
-    //  PullToRefreshBox 自动处理下拉刷新逻辑
-
     // 特殊分类（ANIME, MOVIE等）不再在首页切换，直接导航到独立页面
 
     // 嵌入直播页由 LiveListViewModel 管理；返回只看实际可见页，不读取旧直播关注状态。
@@ -3178,8 +3065,6 @@ internal fun HomeScreen(
     }
 
 // Animation logic moved inside HorizontalPager where the active state exists
-
-    // 指示器位置逻辑也移入 graphicsLayer
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
