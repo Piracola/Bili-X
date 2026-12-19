@@ -10,6 +10,10 @@ on:
         description: '顺带跑一遍单测（基线本身有大量失败用例，仅作参考）'
         type: boolean
         default: false
+      android_tests:
+        description: '仅编译 :app androidTest 源码（用于验证需改 androidTest 的改动）'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +56,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./gradlew :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --max-workers=4 --stacktrace
+
+      - name: Compile :app androidTest sources (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch' && inputs.android_tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew :app:compileDebugAndroidTestKotlin --max-workers=4 --stacktrace
 
       - name: Enforce shared menus and run popup contract tests
         env:
