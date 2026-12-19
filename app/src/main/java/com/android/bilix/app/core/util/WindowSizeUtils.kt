@@ -227,17 +227,6 @@ val LocalAppWindowAdaptiveInfo = compositionLocalOf {
     AppWindowAdaptiveInfo(windowSizeClass = DefaultWindowSizeClass)
 }
 
-/**
- * Returns true only while the current activity is on a foldable's fully opened inner display.
- *
- * A window's width cannot distinguish an unfolded foldable from a tablet (or a large phone), and
- * it also changes while the activity rotates. A flat posture requires a reported folding feature.
- */
-@Composable
-fun rememberIsFlatFoldable(): Boolean {
-    return LocalAppWindowAdaptiveInfo.current.posture == AppFoldPosture.Flat
-}
-
 @OptIn(ExperimentalMediaQueryApi::class)
 @Composable
 fun rememberAppWindowAdaptiveInfo(
@@ -479,34 +468,6 @@ fun calculateWindowSizeClass(
 fun resolveSingleColumnFeedMaxWidth(): Dp = 840.dp
 
 /**
- * 📐 响应式值选择器
- * 根据当前窗口尺寸选择合适的值
- *
- * @param compact 紧凑模式值（手机）
- * @param medium 中等模式值（平板竖屏），默认使用 compact 值
- * @param expanded 展开模式值（平板横屏），默认使用 medium 值
- */
-@Composable
-fun <T> rememberResponsiveValue(
-    compact: T,
-    medium: T = compact,
-    expanded: T = medium,
-    large: T = expanded,
-    extraLarge: T = large,
-): T {
-    val windowSizeClass = LocalWindowSizeClass.current
-    return remember(windowSizeClass.widthSizeClass, compact, medium, expanded, large, extraLarge) {
-        when (windowSizeClass.widthSizeClass) {
-            WindowWidthSizeClass.Compact -> compact
-            WindowWidthSizeClass.Medium -> medium
-            WindowWidthSizeClass.Expanded -> expanded
-            WindowWidthSizeClass.Large -> large
-            WindowWidthSizeClass.ExtraLarge -> extraLarge
-        }
-    }
-}
-
-/**
  * 📊 计算自适应网格列数
  * 
  * @param minColumnWidth 最小列宽
@@ -535,22 +496,6 @@ fun resolveAdaptiveGridColumns(
 ): Int {
     val columns = (widthDp / minColumnWidth).toInt()
     return columns.coerceIn(1, maxColumns)
-}
-
-/**
- * 📐 计算分栏布局比例
- * 返回主内容区域占屏幕宽度的比例 (0.0 - 1.0)
- */
-@Composable
-fun rememberSplitLayoutRatio(): Float {
-    val windowSizeClass = LocalWindowSizeClass.current
-    return remember(windowSizeClass.widthSizeClass, windowSizeClass.widthDp) {
-        when {
-            !windowSizeClass.shouldUseSplitLayout -> 1f  // 不分栏，全宽
-            windowSizeClass.widthDp > 1200.dp -> 0.6f     // 超宽屏，主内容 60%
-            else -> 0.65f                                  // 平板横屏，主内容 65%
-        }
-    }
 }
 
 /**
@@ -693,66 +638,5 @@ fun Modifier.centeredContent(
         this.widthIn(max = maxWidth)
     } else {
         this
-    }
-}
-
-/**
- * 🖥️ 是否为平板横屏模式
- */
-@Composable
-fun isTabletLandscape(): Boolean {
-    val windowSizeClass = LocalWindowSizeClass.current
-    return windowSizeClass.isTablet && windowSizeClass.widthDp > windowSizeClass.heightDp
-}
-
-/**
- * 🖥️ 是否为平板竖屏模式
- */
-@Composable
-fun isTabletPortrait(): Boolean {
-    val windowSizeClass = LocalWindowSizeClass.current
-    return windowSizeClass.isTablet && windowSizeClass.widthDp <= windowSizeClass.heightDp
-}
-
-/**
- * 📊 计算图片网格列数
- * 专门用于动态/图片展示的网格布局
- * 
- * @param imageCount 图片数量
- */
-@Composable
-fun rememberImageGridColumns(imageCount: Int): Int {
-    val windowSizeClass = LocalWindowSizeClass.current
-    return remember(windowSizeClass.widthSizeClass, imageCount) {
-        when (windowSizeClass.widthSizeClass) {
-            WindowWidthSizeClass.Compact -> when {
-                imageCount == 1 -> 1
-                imageCount <= 4 -> 2
-                else -> 3
-            }
-            WindowWidthSizeClass.Medium -> when {
-                imageCount == 1 -> 1
-                imageCount <= 4 -> 2
-                else -> 3
-            }
-            WindowWidthSizeClass.Expanded -> when {
-                imageCount == 1 -> 1
-                imageCount <= 4 -> 2
-                imageCount <= 6 -> 3
-                else -> 4
-            }
-            WindowWidthSizeClass.Large -> when {
-                imageCount == 1 -> 1
-                imageCount <= 4 -> 2
-                imageCount <= 6 -> 3
-                else -> 4
-            }
-            WindowWidthSizeClass.ExtraLarge -> when {
-                imageCount == 1 -> 1
-                imageCount <= 4 -> 2
-                imageCount <= 6 -> 3
-                else -> 5
-            }
-        }
     }
 }

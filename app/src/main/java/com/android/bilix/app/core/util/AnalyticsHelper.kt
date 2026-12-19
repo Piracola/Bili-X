@@ -585,22 +585,6 @@ object AnalyticsHelper {
     }
     
     /**
-     * 记录番剧播放
-     */
-    fun logBangumiPlay(seasonId: String, episodeId: String, title: String) {
-        if (!isEnabled) return
-        try {
-            logAnalyticsEvent("bangumi_play") {
-                maybeLogAnalyticsParam("season_id") { param("season_id", seasonId) }
-                maybeLogAnalyticsParam("episode_id") { param("episode_id", episodeId) }
-                maybeLogAnalyticsParam("title") { param("title", title.take(100)) }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log bangumi play", e)
-        }
-    }
-    
-    /**
      * 记录设置变更 (用于了解用户偏好)
      */
     fun logSettingChange(settingName: String, value: String) {
@@ -638,23 +622,6 @@ object AnalyticsHelper {
     }
     
     /**
-     * 记录直播观看时长
-     */
-    fun logLiveWatchTime(roomId: Long, watchTimeSeconds: Long) {
-        if (!isEnabled) return
-        val watchBucket = (watchTimeSeconds / 15L) * 15L
-        if (shouldDropByRateLimit("live_watch_time", "$roomId:$watchBucket", minIntervalMs = 12_000L)) return
-        try {
-            logAnalyticsEvent("live_watch_time") {
-                maybeLogAnalyticsParam("room_id") { param("room_id", roomId.toString()) }
-                param("watch_time_sec", watchBucket)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log live watch time", e)
-        }
-    }
-    
-    /**
      * 记录视频播放错误 (Analytics 层面，用于统计)
      */
     fun logVideoError(errorType: String, stage: String, errorCode: Int? = null) {
@@ -673,23 +640,6 @@ object AnalyticsHelper {
         }
     }
 
-    /**
-     * 记录直播播放错误
-     */
-    fun logLiveError(roomId: Long, errorType: String) {
-        com.android.bilix.app.core.performance.ProcessExitContextRecorder.event("live_error")
-        if (!isEnabled) return
-        try {
-            logAnalyticsEvent("live_error") {
-                maybeLogAnalyticsParam("room_id") { param("room_id", roomId.toString()) }
-                param("error_type", errorType)
-            }
-            CrashReporter.setLastEvent("live_error")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log live error", e)
-        }
-    }
-    
     /**
      * 记录空降助手使用 (SponsorBlock)
      */
@@ -796,88 +746,6 @@ object AnalyticsHelper {
     }
     
     /**
-     * 记录后台播放使用
-     * @param videoId 视频 ID
-     * @param action 动作: "enter" / "exit"
-     */
-    fun logBackgroundPlay(videoId: String, action: String) {
-        if (!isEnabled) return
-        if (shouldDropByRateLimit("background_play", "$videoId:$action", minIntervalMs = 900L)) return
-        try {
-            logAnalyticsEvent("background_play") {
-                maybeLogAnalyticsParam("video_id") { param("video_id", videoId) }
-                param("action", action)
-            }
-            Logger.d(TAG, "🔊 Background play: $action")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log background play", e)
-        }
-    }
-    
-    /**
-     * 记录音频模式使用
-     * @param videoId 视频 ID
-     * @param enabled 是否开启
-     */
-    fun logAudioMode(videoId: String, enabled: Boolean) {
-        if (!isEnabled) return
-        if (shouldDropByRateLimit("audio_mode", "$videoId:$enabled", minIntervalMs = 900L)) return
-        try {
-            logAnalyticsEvent("audio_mode") {
-                maybeLogAnalyticsParam("video_id") { param("video_id", videoId) }
-                param("enabled", if (enabled) "true" else "false")
-            }
-            Logger.d(TAG, "🎵 Audio mode: ${if (enabled) "enabled" else "disabled"}")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log audio mode", e)
-        }
-    }
-    
-    /**
-     * 记录直播画质切换
-     * @param roomId 直播间 ID
-     * @param fromQuality 原画质
-     * @param toQuality 新画质
-     */
-    fun logLiveQualityChange(roomId: Long, fromQuality: Int, toQuality: Int) {
-        if (!isEnabled) return
-        try {
-            logAnalyticsEvent("live_quality_change") {
-                maybeLogAnalyticsParam("room_id") { param("room_id", roomId.toString()) }
-                param("from_quality", fromQuality.toLong())
-                param("to_quality", toQuality.toLong())
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log live quality change", e)
-        }
-    }
-    
-    /**
-     * 记录首页视频点击 (仅记录分区统计，不记录视频ID等隐私信息)
-     * @param tid 分区 ID
-     * @param tname 分区名称
-     * @param position 在列表中的位置
-     */
-    fun logVideoClick(
-        videoId: String,
-        title: String,
-        tid: Int? = null,
-        tname: String? = null,
-        position: Int? = null
-    ) {
-        if (!isEnabled) return
-        try {
-            logAnalyticsEvent("video_click") {
-                // 🔒 隐私保护：不记录 video_id 和 title
-                tname?.let { param("category_name", it) }
-                position?.let { param("list_position", it.toLong()) }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log video click", e)
-        }
-    }
-
-    /**
      * 记录“视频详情返回首页”动画性能
      */
     fun logHomeReturnAnimationPerformance(
@@ -954,22 +822,6 @@ object AnalyticsHelper {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to log backup action", e)
-        }
-    }
-
-    /**
-     * 记录插件或扩展操作（仅记录类型与动作，不含插件地址或规则内容）
-     */
-    fun logPluginAction(pluginType: String, action: String) {
-        if (!isEnabled) return
-        if (shouldDropByRateLimit("plugin_action", "$pluginType:$action", minIntervalMs = 700L)) return
-        try {
-            logAnalyticsEvent("plugin_action") {
-                param("plugin_type", pluginType.take(32))
-                param("action", action.take(32))
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to log plugin action", e)
         }
     }
 

@@ -54,9 +54,6 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
-// 扩展颜色定义
-private val LightSurfaceVariant = Color(0xFFF1F2F3)
-
 private fun createDarkColorScheme(primaryColor: Color) = darkColorScheme(
     primary = primaryColor,
     onPrimary = White,
@@ -585,10 +582,6 @@ private fun createLightColorScheme(primaryColor: Color) = lightColorScheme(
     surfaceTint = Color.Transparent
 )
 
-// 保留默认配色作为后备 (使用 iOS 系统蓝)
-private val DarkColorScheme = createDarkColorScheme(iOSSystemBlue)
-private val LightColorScheme = createLightColorScheme(iOSSystemBlue)
-
 @Composable
 @Suppress("DEPRECATION") // Broadcast is retained as an OEM fallback for wallpaper palette delivery.
 private fun rememberSystemWallpaperRefreshToken(
@@ -691,80 +684,6 @@ internal fun shouldRefreshSystemWallpaperPaletteOnResume(
 ): Boolean {
     val last = lastRefreshAtMs ?: return true
     return nowMs - last >= minIntervalMs
-}
-
-internal fun createMiuixAlignedColorScheme(
-    primaryColor: Color,
-    darkTheme: Boolean,
-    amoledDarkTheme: Boolean
-): ColorScheme {
-    return if (darkTheme) {
-        if (amoledDarkTheme) {
-            darkColorScheme(
-                primary = primaryColor,
-                onPrimary = White,
-                primaryContainer = primaryColor.copy(alpha = 0.32f),
-                onPrimaryContainer = primaryColor,
-                secondary = primaryColor.copy(alpha = 0.9f),
-                secondaryContainer = primaryColor.copy(alpha = 0.22f),
-                onSecondaryContainer = primaryColor,
-                background = Black,
-                surface = Black,
-                onSurface = Color(0xFFF2F2F2),
-                surfaceVariant = Color(0xFF121212),
-                onSurfaceVariant = Color(0xFF98989D),
-                surfaceContainer = Color(0xFF0D0D0D),
-                surfaceContainerHigh = Color(0xFF1A1A1A),
-                surfaceContainerHighest = Color(0xFF242424),
-                outline = Color(0xFF48484A),
-                outlineVariant = Color(0xFF262626),
-                // 显式透明：tonal elevation 表面不得被未调和的种子 primary 染色
-                surfaceTint = Color.Transparent
-            )
-        } else {
-            darkColorScheme(
-                primary = primaryColor,
-                onPrimary = White,
-                primaryContainer = primaryColor.copy(alpha = 0.3f),
-                onPrimaryContainer = primaryColor,
-                secondary = primaryColor.copy(alpha = 0.85f),
-                secondaryContainer = primaryColor.copy(alpha = 0.2f),
-                onSecondaryContainer = primaryColor,
-                background = Color(0xFF0D0D0D),
-                surface = Color(0xFF121212),
-                onSurface = Color(0xFFF2F2F2),
-                surfaceVariant = Color(0xFF242424),
-                onSurfaceVariant = Color(0xFF98989D),
-                surfaceContainer = Color(0xFF242424),
-                surfaceContainerHigh = Color(0xFF2C2C2E),
-                surfaceContainerHighest = Color(0xFF383838),
-                outline = Color(0xFF48484A),
-                outlineVariant = Color(0xFF3A3A3C),
-                surfaceTint = Color.Transparent
-            )
-        }
-    } else {
-        lightColorScheme(
-            primary = primaryColor,
-            onPrimary = White,
-            primaryContainer = primaryColor.copy(alpha = 0.15f),
-            onPrimaryContainer = primaryColor,
-            secondary = primaryColor.copy(alpha = 0.8f),
-            secondaryContainer = primaryColor.copy(alpha = 0.1f),
-            onSecondaryContainer = primaryColor,
-            background = Color(0xFFF7F7F7),
-            surface = White,
-            onSurface = Color(0xFF111111),
-            surfaceVariant = Color(0xFFF0F0F0),
-            onSurfaceVariant = Color(0xFF6C6C70),
-            surfaceContainer = Color(0xFFF2F2F7),
-            surfaceContainerHigh = Color(0xFFE8E8E8),
-            surfaceContainerHighest = Color(0xFFE5E5EA),
-            outline = Color(0xFFD1D1D6),
-            outlineVariant = Color(0xFFE5E5EA),
-            surfaceTint = Color.Transparent
-        )
-    }
 }
 
 @Composable

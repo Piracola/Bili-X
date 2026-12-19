@@ -809,7 +809,6 @@ sealed class VideoPlaybackUiState {
         val mediaSourceFailed: Boolean = false,
     ) : VideoPlaybackUiState() {
         val cdnCount: Int get() = allVideoUrls.size.coerceAtLeast(1)
-        val currentCdnLabel: String get() = "线路${currentCdnIndex + 1}"
     }
     
     data class Error(
@@ -1064,21 +1063,6 @@ internal fun shouldBlockPremiumQualitySwitchDuringCooldown(
     return requestedQualityId >= 112 &&
         !cacheContainsRequestedQuality &&
         appApiCooldownRemainingMs > 0L
-}
-
-internal fun formatQualitySwitchCooldownMessage(
-    requestedQualityLabel: String,
-    remainingMs: Long
-): String {
-    val totalSeconds = (remainingMs / 1000L).coerceAtLeast(1L)
-    val minutes = totalSeconds / 60L
-    val seconds = totalSeconds % 60L
-    val waitHint = if (minutes > 0L) {
-        "大约 ${minutes} 分 ${seconds} 秒后"
-    } else {
-        "大约 ${seconds} 秒后"
-    }
-    return "$requestedQualityLabel 当前受接口风控影响，暂时拿不到可切换轨道。请 $waitHint 再试，或切换网络后重试。"
 }
 
 internal fun shouldApplyPlayerInfoResult(
@@ -1934,8 +1918,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     //  SponsorBlock (via Plugin)
     private val _showSkipButton = MutableStateFlow(false)
     val showSkipButton = _showSkipButton.asStateFlow()
-    private val _currentSkipReason = MutableStateFlow<String?>( null)
-    val currentSkipReason = _currentSkipReason.asStateFlow()
     private val _currentSponsorSegment = MutableStateFlow<SponsorSegment?>(null)
     val currentSponsorSegment = _currentSponsorSegment.asStateFlow()
     private val _sponsorSkipUiState = MutableStateFlow(SponsorSkipUiState())
@@ -2135,7 +2117,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     private var isPortraitPlaybackSessionActive = false
     @Volatile
     private var isCommentInteractionActive = false
-    private val followStatusCheckInFlight = mutableSetOf<Long>()
     private var cachedFollowingSession: Any? = null
     private var cachedFollowingRevision: Long = -1L
     private var followingMidsRequest: Pair<Any, Long>? = null
@@ -3240,24 +3221,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     }
     
     /**
-     * 获取下一个视频的 BVID (用于导航)
-     * Side effect: Updates PlaylistManager index
-     */
-    fun getNextVideoId(): String? {
-        val nextItem = PlaylistManager.playNext()
-        return nextItem?.bvid
-    }
-
-    /**
-     * 获取上一个视频的 BVID (用于导航)
-     * Side effect: Updates PlaylistManager index
-     */
-    fun getPreviousVideoId(): String? {
-        val prevItem = PlaylistManager.playPrevious()
-        return prevItem?.bvid
-    }
-
-    /**
      *  自动播放推荐视频（使用 PlaylistManager）
      */
     /** Read-only lookahead. Explicit order/loop behavior matches the existing end coordinator. */
@@ -3732,10 +3695,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 playPreviousFromRecommendedQueue(ignoreSavedProgress = ignoreSavedProgress)
             }
         )
-    }
-
-    fun playPreviousRecommended(ignoreSavedProgress: Boolean = false): Boolean {
-        return playPreviousPageOrRecommended(ignoreSavedProgress = ignoreSavedProgress)
     }
 
     fun playNextAudioModeTrack(ignoreSavedProgress: Boolean = false): Boolean =
@@ -6151,10 +6110,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     private val mentionSearch = CommentMentionSearch(viewModelScope)
     val commentMentionSearchState = mentionSearch.state
     
-    fun setCommentInput(text: String) {
-        _commentInput.value = text
-    }
-    
     fun setReplyingTo(comment: com.android.bilix.app.data.model.response.ReplyItem?) {
         _replyingToComment.value = comment
     }
@@ -6601,56 +6556,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
         }
     }
     
-    /**
-     *  检查特定用户的关注状态
-     *  解决 loadFollowingMids 分页限制导致的状态不准问题
-     */
-    fun ensureFollowStatus(mid: Long, force: Boolean = false) {
-        if (mid == 0L) return
-
-        val current = _uiState.value as? VideoPlaybackUiState.Success ?: return
-        if (com.android.bilix.app.core.store.TokenManager.sessDataCache.isNullOrEmpty()) return
-        if (!force && mid == current.info.owner.mid && current.followStatusKnown) return
-
-        synchronized(followStatusCheckInFlight) {
-            if (!force && followStatusCheckInFlight.contains(mid)) return
-            followStatusCheckInFlight.add(mid)
-        }
-
-        val repository = com.android.bilix.app.data.repository.ActionRepository
-        val requestToken = currentLoadRequestToken
-        val session = repository.interactionSession()
-        val version = repository.followStatusVersion(mid)
-        val bvid = current.info.bvid
-        viewModelScope.launch {
-            try {
-                repository.queryFollowStatus(mid).onSuccess { following ->
-                    _uiState.update { state ->
-                        val success = state as? VideoPlaybackUiState.Success ?: return@update state
-                        if (currentLoadRequestToken != requestToken || success.info.bvid != bvid ||
-                            success.info.aid != current.info.aid || success.info.owner.mid != current.info.owner.mid ||
-                            repository.interactionSession() != session ||
-                            repository.followStatusVersion(mid) != version) return@update state
-                        val isOwner = success.info.owner.mid == mid
-                        success.copy(
-                            followingMids = if (following) success.followingMids + mid else success.followingMids - mid,
-                            isFollowing = if (isOwner) following else success.isFollowing,
-                            followStatusKnown = if (isOwner) true else success.followStatusKnown
-                        )
-                    }
-                }.onFailure { error ->
-                    Logger.e("PlayerVM", "Failed to check relation for mid=$mid", error)
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } finally {
-                synchronized(followStatusCheckInFlight) {
-                    followStatusCheckInFlight.remove(mid)
-                }
-            }
-        }
-    }
-
     //  异步加载关注列表（用于推荐视频的已关注标签）
     private fun loadFollowingMids() {
         val repository = com.android.bilix.app.data.repository.ActionRepository
@@ -9920,7 +9825,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                                 )
                                 _sponsorSkipUiState.value = nextUiState
                                 _showSkipButton.value = nextUiState.visible
-                                _currentSkipReason.value = action.label
                                 if (plugin is SponsorBlockSessionApi) {
                                     _currentSponsorSegment.value = plugin.getActiveSegment()
                                 }
@@ -10153,7 +10057,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
             )
             _sponsorSkipUiState.update { reduceSponsorSkipUiState(it, action) }
             _showSkipButton.value = _sponsorSkipUiState.value.visible
-            _currentSkipReason.value = action.label
         } else {
             clearSponsorSkipUi()
         }
@@ -10163,7 +10066,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
     private fun clearSponsorSkipUi() {
         _sponsorSkipUiState.update { reduceSponsorSkipUiState(it, SkipAction.None) }
         _showSkipButton.value = false
-        _currentSkipReason.value = null
         _currentSponsorSegment.value = null
     }
 
@@ -11047,33 +10949,6 @@ class VideoPlaybackViewModel(application: Application) : AndroidViewModel(applic
                 }
             }
             toast("线路检测完成")
-        }
-    }
-
-    fun restoreFromCache(cachedState: VideoPlaybackUiState.Success, startPosition: Long = -1L) {
-        relatedPlaybackPreparedToken = -1L
-        currentBvid = cachedState.info.bvid
-        currentCid = cachedState.info.cid
-        val restoredState = if (startPosition >= 0) {
-            cachedState.copy(startPosition = startPosition)
-        } else {
-            cachedState
-        }
-        _uiState.value = restoredState
-        _detailState.value = VideoDetailUiState(
-            requestBvid = restoredState.info.bvid,
-            requestCid = restoredState.info.cid,
-            requestToken = currentLoadRequestToken,
-            info = restoredState.info,
-            related = restoredState.related.toImmutableList(),
-            relatedLoadState = restoredState.relatedLoadState,
-            isLoggedIn = restoredState.isLoggedIn,
-            isVip = restoredState.isVip
-        )
-        publishSubjectSnapshot(restoredState)
-        restoreSponsorPlaybackState(restoredState)
-        if (restoredState.relatedLoadState == VideoPlaybackUiState.RelatedLoadState.LOADING) {
-            loadRelatedVideosForRequest(restoredState.info.bvid, currentLoadRequestToken)
         }
     }
 

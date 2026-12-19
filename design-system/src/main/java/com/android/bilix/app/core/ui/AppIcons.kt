@@ -381,9 +381,6 @@ fun rememberAppTvIcon(): ImageVector = resolveAppTvIcon()
 fun rememberAppLogoutIcon(): ImageVector = resolveAppLogoutIcon()
 
 @Composable
-fun rememberAppTimerIcon(): ImageVector = resolveAppTimerIcon()
-
-@Composable
 fun rememberAppMusicIcon(): ImageVector = resolveAppMusicIcon()
 
 @Composable
@@ -408,9 +405,6 @@ fun rememberAppSpeedIcon(): ImageVector = resolveAppSpeedIcon()
 fun rememberAppGestureTapIcon(): ImageVector = resolveAppGestureTapIcon()
 
 @Composable
-fun rememberAppWifiIcon(): ImageVector = resolveAppWifiIcon()
-
-@Composable
 fun rememberAppChevronForwardIcon(): ImageVector = resolveAppChevronForwardIcon()
 
 @Composable
@@ -424,9 +418,6 @@ fun rememberAppProfileAddIcon(): ImageVector = resolveAppProfileAddIcon()
 
 @Composable
 fun rememberAppLockIcon(): ImageVector = resolveAppLockIcon()
-
-@Composable
-fun rememberAppHomeIcon(): ImageVector = resolveAppHomeIcon()
 
 @Composable
 fun rememberAppDynamicIcon(): ImageVector = resolveAppDynamicIcon()
@@ -457,12 +448,6 @@ fun rememberAppVisibilityOffIcon(): ImageVector = resolveAppVisibilityOffIcon()
 
 @Composable
 fun rememberAppAnalyticsIcon(): ImageVector = resolveAppAnalyticsIcon()
-
-@Composable
-fun rememberAppInfoIcon(): ImageVector = resolveAppInfoIcon()
-
-@Composable
-fun rememberAppNotificationIcon(): ImageVector = resolveAppNotificationIcon()
 
 @Composable
 fun rememberAppSparklesIcon(): ImageVector = resolveAppSparklesIcon()

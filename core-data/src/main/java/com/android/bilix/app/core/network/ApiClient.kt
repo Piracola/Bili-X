@@ -260,12 +260,6 @@ interface BilibiliApi {
         @Query("photo") photo: Boolean = true
     ): UserCardResponse
 
-    @GET("x/web-interface/card")
-    suspend fun getUserCardRaw(
-        @Query("mid") mid: Long,
-        @Query("photo") photo: Boolean = true
-    ): okhttp3.ResponseBody
-
     @GET("x/note/list/archive")
     suspend fun getPrivateVideoNoteIds(
         @Query("oid") oid: Long,
@@ -540,13 +534,6 @@ interface BilibiliApi {
         @Query("csrf") csrf: String,
         @retrofit2.http.Body body: kotlinx.serialization.json.JsonObject,
         @retrofit2.http.Tag accountSession: AccountCookieSession? = null,
-    ): SimpleApiResponse
-
-    @retrofit2.http.FormUrlEncoded
-    @retrofit2.http.POST("x/article/favorites/del")
-    suspend fun deleteFavoriteArticle(
-        @retrofit2.http.Field("id") id: Long,
-        @retrofit2.http.Field("csrf") csrf: String,
     ): SimpleApiResponse
 
     @retrofit2.http.FormUrlEncoded
@@ -2287,9 +2274,6 @@ interface SpaceApi {
     @GET("https://api.live.bilibili.com/xlive/app-ucenter/v1/guard/MainGuardCardAll")
     suspend fun getMemberGuard(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.SpaceMemberGuardResponse
 
-    @GET("x/space/wbi/acc/info")
-    suspend fun getSpaceInfoRaw(@QueryMap params: Map<String, String>): okhttp3.ResponseBody
-    
     // 获取用户投稿视频列表 (需要 WBI 签名)
     @GET("x/space/wbi/arc/search")
     suspend fun getSpaceVideos(@QueryMap params: Map<String, String>): com.android.bilix.app.data.model.response.SpaceVideoResponse

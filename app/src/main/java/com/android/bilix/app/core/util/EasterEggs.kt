@@ -3,7 +3,6 @@
 package com.android.bilix.app.core.util
 
 import java.util.Calendar
-import kotlin.random.Random
 
 /**
  *  彩蛋管理器
@@ -142,36 +141,6 @@ object EasterEggs {
     
     fun getLikeMessage(): String = likeMessages.random()
     
-    // ⭐ 收藏趣味提示
-    private val favoriteMessages = listOf(
-        "收藏夹 +1 ⭐",
-        "等你有空慢慢看～",
-        "好视频值得收藏！",
-        "珍藏成功！🎁",
-        "记得回来看哦～"
-    )
-    
-    fun getFavoriteMessage(): String = favoriteMessages.random()
-    
-    // 🎰 幸运抽奖（低概率彩蛋）
-    private val luckyMessages = listOf(
-        " 今天你是欧皇！",
-        "🍀 四叶草保佑你！",
-        "🎯 恭喜触发隐藏彩蛋！",
-        "✨ 你被锦鲤附体了！",
-        "🎊 第 88888 位幸运用户！（并不）"
-    )
-    
-    /**
-     * 低概率触发幸运彩蛋
-     * @param probability 触发概率 (0.0 - 1.0)
-     */
-    fun tryLuckyMessage(probability: Float = 0.02f): String? {
-        return if (Random.nextFloat() < probability) {
-            luckyMessages.random()
-        } else null
-    }
-    
     // 🔍 搜索彩蛋关键词
     private val searchEasterEggs = mapOf(
         "bilipai" to "欢迎使用 Bili X！感谢你的支持 ",
@@ -193,64 +162,5 @@ object EasterEggs {
         return searchEasterEggs.entries.find { 
             lowerKeyword.contains(it.key) 
         }?.value
-    }
-    
-    // 😴 空状态趣味文案
-    private val emptyHistoryMessages = listOf(
-        "这里什么都没有... 快去看视频吧！",
-        "历史记录空空如也，是新用户吗？",
-        "还没看过视频？来探索新世界吧！"
-    )
-    
-    private val emptyFavoriteMessages = listOf(
-        "收藏夹空空的，等你来填满～",
-        "好视频值得收藏！加油！",
-        "快去发现值得收藏的内容吧！"
-    )
-    
-    private val emptySearchMessages = listOf(
-        "什么都没找到... 换个关键词试试？",
-        "搜索结果为空，要不试试其他的？",
-        "暂无相关内容，但相信你能找到的！"
-    )
-    
-    fun getEmptyHistoryMessage(): String = emptyHistoryMessages.random()
-    fun getEmptyFavoriteMessage(): String = emptyFavoriteMessages.random()
-    fun getEmptySearchMessage(): String = emptySearchMessages.random()
-    
-    // 👋 问候语（首页顶部）
-    fun getGreeting(): String {
-        val now = Calendar.getInstance()
-        val hour = now.get(Calendar.HOUR_OF_DAY)
-        
-        return when (hour) {
-            in 0..5 -> "夜深了，注意休息 "
-            in 6..8 -> "早上好！☀️"
-            in 9..11 -> "上午好！"
-            in 12..13 -> "中午好！该吃饭啦 🍚"
-            in 14..17 -> "下午好！"
-            in 18..22 -> "晚上好！🌃"
-            else -> "夜深了，注意休息 "
-        }
-    }
-    
-    //  Konami Code 彩蛋状态
-    private var konamiSequence = mutableListOf<String>()
-    private val konamiCode = listOf("up", "up", "down", "down", "left", "right", "left", "right")
-    
-    /**
-     * 输入 Konami 手势
-     * @return 是否触发成功
-     */
-    fun inputKonamiGesture(direction: String): Boolean {
-        konamiSequence.add(direction)
-        if (konamiSequence.size > konamiCode.size) {
-            konamiSequence.removeAt(0)
-        }
-        return konamiSequence == konamiCode
-    }
-    
-    fun resetKonamiSequence() {
-        konamiSequence.clear()
     }
 }

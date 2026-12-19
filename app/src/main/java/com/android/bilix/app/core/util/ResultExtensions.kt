@@ -7,32 +7,6 @@ package com.android.bilix.app.core.util
  */
 
 /**
- * Result 扩展：成功时执行 action
- */
-inline fun <T> Result<T>.onSuccessLog(tag: String, message: (T) -> String): Result<T> {
-    onSuccess { Logger.d(tag, " ${message(it)}") }
-    return this
-}
-
-/**
- * Result 扩展：失败时执行 action 并记录日志
- */
-inline fun <T> Result<T>.onFailureLog(tag: String, message: (Throwable) -> String = { it.message ?: "Unknown error" }): Result<T> {
-    onFailure { Logger.e(tag, " ${message(it)}") }
-    return this
-}
-
-/**
- * Result 扩展：转换为另一个类型
- */
-inline fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> {
-    return fold(
-        onSuccess = { Result.success(transform(it)) },
-        onFailure = { Result.failure(it) }
-    )
-}
-
-/**
  * Result 扩展：获取值或抛出带消息的异常
  */
 fun <T> Result<T>.getOrThrow(message: String): T {
@@ -52,7 +26,6 @@ object ApiErrorCodes {
     const val VIDEO_REVIEWING = 62004
     
     fun isLoginRequired(code: Int): Boolean = code == NOT_LOGIN
-    fun isRiskControlled(code: Int): Boolean = code == RISK_CONTROL
 }
 
 /**
