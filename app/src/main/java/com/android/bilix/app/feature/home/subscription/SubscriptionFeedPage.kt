@@ -365,7 +365,7 @@ fun SubscriptionFeedPage(
     onArticleOpenChanged: (Boolean) -> Unit = {},
     onArticleScrollInProgressChanged: (Boolean) -> Unit = {},
     onOpenPluginSettings: () -> Unit = {},
-    /** 下拉中、请求中、回弹中任一阶段为 true，供首页顶栏在刷新会话期间保持展开。 */
+    /** 订阅页刷新请求进行中（loading）为 true，供首页顶栏在刷新会话期间保持展开。 */
     onRefreshInteractionActiveChanged: (Boolean) -> Unit = {},
     pageActive: Boolean = true,
     externalToolbarEnabled: Boolean = false,

@@ -1576,7 +1576,7 @@ internal fun HomeScreen(
     // Global Scroll Offset for Liquid Glass
     val activeGridState = gridFor(currentCategory, popularSubCategory)
 
-    // 刷新会话（下拉中、请求中、回弹中）由各页面上报，顶栏滚动连接据此不反向收起。
+    // 刷新请求进行中由各页面上报（普通分栏 isRefreshing、订阅页 loading），顶栏滚动连接据此不反向收起。
     // 每页注册自己的读取器；邻页预加载、刷新完成或销毁不覆盖当前页。
     val homeRefreshInteractionProviders = remember {
         mutableStateMapOf<HomeTopTabEntry, () -> Boolean>()
