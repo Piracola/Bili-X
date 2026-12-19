@@ -106,193 +106,66 @@ data class HomeTopDpPair(
     val floating: Dp
 )
 
-/**
- * Edge controls retain the former dialog radii while their renderer is selected
- * through the shared top-chrome policy.
- */
-internal fun resolveHomeTopEdgeButtonCornerRadius(
-    chromePolicy: AppTopChromePolicy,
-): Dp = when (chromePolicy.tabPresentation) {
-    AppTopTabPresentation.MOVING_CAPSULE -> 0.dp
-    AppTopTabPresentation.MATERIAL_UNDERLINE -> 12.6.dp
-    AppTopTabPresentation.TONAL_CAPSULE -> 16.1.dp
-}
-
 internal fun resolveHomeTopPresetStyle(
     chromePolicy: AppTopChromePolicy,
     labelMode: Int
 ): HomeTopPresetStyle {
     val normalizedLabelMode = normalizeTopTabLabelMode(labelMode)
     val compactChrome = chromePolicy.compactChromeSpec
-    return when (chromePolicy.tabPresentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> {
-            HomeTopPresetStyle(
-                presentation = chromePolicy.tabPresentation,
-                indicatorStyle = TopTabIndicatorStyle.CAPSULE,
-                search = HomeTopSearchStyle(
-                    barHeight = compactChrome.primaryHeightDp.dp,
-                    revealDeadZone = 8.dp,
-                    rowHorizontalPadding = 14.dp,
-                    pillHeight = compactChrome.primaryHeightDp.dp,
-                    content = HomeTopSearchContentStyle(
-                        horizontalPadding = compactChrome.inputHorizontalPaddingDp.dp,
-                        iconTextGap = compactChrome.standardGapDp.dp
-                    )
-                ),
-                panel = HomeTopPanelStyle(
-                    useUnified = true,
-                    innerPadding = 4.dp,
-                    reservedContentBottomGap = 5.dp
-                ),
-                spacing = HomeTopSpacingStyle(
-                    edgeControlGap = 6.dp,
-                    searchToTabs = 2.dp,
-                    tabsToContent = 6.dp,
-                    searchCollapseExtra = 0.dp,
-                    continuousSlabOverlap = 0.dp
-                ),
-                tabs = HomeTopTabsStyle(
-                    horizontalPadding = HomeTopDpPair(docked = 0.dp, floating = 2.dp),
-                    rowHeight = HomeTopDpPair(
-                        docked = resolveHomeTopDockShellHeight(isFloatingStyle = false),
-                        floating = resolveHomeTopDockShellHeight(isFloatingStyle = true)
-                    ),
-                    md3VisualSpec = resolveMd3TopTabVisualSpec(
-                        false,
-                        AppTopTabPresentation.TONAL_CAPSULE,
-                        normalizedLabelMode
-                    )
-                ),
-                actions = HomeTopActionStyle(
-                    buttonSize = HomeTopDpPair(
-                        docked = resolveIosTopTabActionButtonSize(false),
-                        floating = resolveIosTopTabActionButtonSize(true)
-                    ),
-                    buttonCorner = HomeTopDpPair(
-                        docked = resolveIosTopTabActionButtonCorner(false),
-                        floating = resolveIosTopTabActionButtonCorner(true)
-                    ),
-                    iconSize = HomeTopDpPair(
-                        docked = resolveIosTopTabActionIconSize(false),
-                        floating = resolveIosTopTabActionIconSize(true)
-                    )
-                )
+    return HomeTopPresetStyle(
+        presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
+        indicatorStyle = TopTabIndicatorStyle.MATERIAL,
+        search = HomeTopSearchStyle(
+            barHeight = compactChrome.primaryHeightDp.dp,
+            revealDeadZone = 0.dp,
+            rowHorizontalPadding = 16.dp,
+            pillHeight = compactChrome.primaryHeightDp.dp,
+            content = HomeTopSearchContentStyle(
+                horizontalPadding = compactChrome.inputHorizontalPaddingDp.dp,
+                iconTextGap = compactChrome.standardGapDp.dp
             )
-        }
-        AppTopTabPresentation.TONAL_CAPSULE -> {
-            HomeTopPresetStyle(
-                // The home renderer routes this preset through its moving MD3 capsule,
-                // which can reuse the same liquid-glass indicator as the bottom bar.
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                indicatorStyle = TopTabIndicatorStyle.MATERIAL,
-                search = HomeTopSearchStyle(
-                    barHeight = compactChrome.primaryHeightDp.dp,
-                    revealDeadZone = 0.dp,
-                    rowHorizontalPadding = 14.dp,
-                    pillHeight = compactChrome.primaryHeightDp.dp,
-                    content = HomeTopSearchContentStyle(
-                        horizontalPadding = compactChrome.inputHorizontalPaddingDp.dp,
-                        iconTextGap = compactChrome.standardGapDp.dp
-                    )
-                ),
-                panel = HomeTopPanelStyle(
-                    useUnified = true,
-                    innerPadding = 4.dp,
-                    reservedContentBottomGap = 12.dp
-                ),
-                spacing = HomeTopSpacingStyle(
-                    edgeControlGap = 7.dp,
-                    searchToTabs = 2.dp,
-                    tabsToContent = 6.dp,
-                    searchCollapseExtra = 5.dp,
-                    continuousSlabOverlap = 20.dp
-                ),
-                tabs = HomeTopTabsStyle(
-                    horizontalPadding = HomeTopDpPair(docked = 0.dp, floating = 2.dp),
-                    rowHeight = HomeTopDpPair(
-                        docked = resolveHomeTopDockShellHeight(isFloatingStyle = false),
-                        floating = resolveHomeTopDockShellHeight(isFloatingStyle = true)
-                    ),
-                    md3VisualSpec = resolveMd3TopTabVisualSpec(
-                        false,
-                        AppTopTabPresentation.TONAL_CAPSULE,
-                        normalizedLabelMode
-                    )
-                ),
-                actions = HomeTopActionStyle(
-                    buttonSize = HomeTopDpPair(
-                        docked = resolveMd3TopTabActionButtonSize(false, AppTopTabPresentation.TONAL_CAPSULE),
-                        floating = resolveMd3TopTabActionButtonSize(true, AppTopTabPresentation.TONAL_CAPSULE)
-                    ),
-                    buttonCorner = HomeTopDpPair(
-                        docked = resolveMd3TopTabActionButtonCorner(false, AppTopTabPresentation.TONAL_CAPSULE),
-                        floating = resolveMd3TopTabActionButtonCorner(true, AppTopTabPresentation.TONAL_CAPSULE)
-                    ),
-                    iconSize = HomeTopDpPair(
-                        docked = resolveMd3TopTabActionIconSize(false, AppTopTabPresentation.TONAL_CAPSULE),
-                        floating = resolveMd3TopTabActionIconSize(true, AppTopTabPresentation.TONAL_CAPSULE)
-                    )
-                )
+        ),
+        panel = HomeTopPanelStyle(
+            useUnified = true,
+            // 面板上下留白收到 2dp：顶栏整块更紧，分栏行不再浮在空白里。
+            innerPadding = 2.dp,
+            reservedContentBottomGap = 0.dp
+        ),
+        spacing = HomeTopSpacingStyle(
+            edgeControlGap = 8.dp,
+            // 搜索行与分栏行之间不再留空档。
+            searchToTabs = 0.dp,
+            tabsToContent = 6.dp,
+            searchCollapseExtra = 5.dp,
+            continuousSlabOverlap = 0.dp
+        ),
+        tabs = HomeTopTabsStyle(
+            horizontalPadding = HomeTopDpPair(docked = 0.dp, floating = 2.dp),
+            // Align with resolveMd3TopTabVisualSpec used by the tab row.
+            rowHeight = HomeTopDpPair(
+                docked = resolveHomeTopDockShellHeight(isFloatingStyle = false),
+                floating = resolveHomeTopDockShellHeight(isFloatingStyle = true)
+            ),
+            md3VisualSpec = resolveMd3TopTabVisualSpec(
+                isFloatingStyle = false,
+                labelMode = normalizedLabelMode
             )
-        }
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> {
-            HomeTopPresetStyle(
-                presentation = chromePolicy.tabPresentation,
-                indicatorStyle = TopTabIndicatorStyle.MATERIAL,
-                search = HomeTopSearchStyle(
-                    barHeight = compactChrome.primaryHeightDp.dp,
-                    revealDeadZone = 0.dp,
-                    rowHorizontalPadding = 16.dp,
-                    pillHeight = compactChrome.primaryHeightDp.dp,
-                    content = HomeTopSearchContentStyle(
-                        horizontalPadding = compactChrome.inputHorizontalPaddingDp.dp,
-                        iconTextGap = compactChrome.standardGapDp.dp
-                    )
-                ),
-                panel = HomeTopPanelStyle(
-                    useUnified = true,
-                    // 面板上下留白收到 2dp：顶栏整块更紧，分栏行不再浮在空白里。
-                    innerPadding = 2.dp,
-                    reservedContentBottomGap = 0.dp
-                ),
-                spacing = HomeTopSpacingStyle(
-                    edgeControlGap = 8.dp,
-                    // 搜索行与分栏行之间不再留空档。
-                    searchToTabs = 0.dp,
-                    tabsToContent = 6.dp,
-                    searchCollapseExtra = 5.dp,
-                    continuousSlabOverlap = 0.dp
-                ),
-                tabs = HomeTopTabsStyle(
-                    horizontalPadding = HomeTopDpPair(docked = 0.dp, floating = 2.dp),
-                    // Align with resolveMd3TopTabVisualSpec used by the tab row.
-                    rowHeight = HomeTopDpPair(
-                        docked = resolveHomeTopDockShellHeight(isFloatingStyle = false),
-                        floating = resolveHomeTopDockShellHeight(isFloatingStyle = true)
-                    ),
-                    md3VisualSpec = resolveMd3TopTabVisualSpec(
-                        false,
-                        AppTopTabPresentation.MATERIAL_UNDERLINE,
-                        normalizedLabelMode
-                    )
-                ),
-                actions = HomeTopActionStyle(
-                    buttonSize = HomeTopDpPair(
-                        docked = resolveMd3TopTabActionButtonSize(false, AppTopTabPresentation.MATERIAL_UNDERLINE),
-                        floating = resolveMd3TopTabActionButtonSize(true, AppTopTabPresentation.MATERIAL_UNDERLINE)
-                    ),
-                    buttonCorner = HomeTopDpPair(
-                        docked = resolveMd3TopTabActionButtonCorner(false, AppTopTabPresentation.MATERIAL_UNDERLINE),
-                        floating = resolveMd3TopTabActionButtonCorner(true, AppTopTabPresentation.MATERIAL_UNDERLINE)
-                    ),
-                    iconSize = HomeTopDpPair(
-                        docked = resolveMd3TopTabActionIconSize(false, AppTopTabPresentation.MATERIAL_UNDERLINE),
-                        floating = resolveMd3TopTabActionIconSize(true, AppTopTabPresentation.MATERIAL_UNDERLINE)
-                    )
-                )
+        ),
+        actions = HomeTopActionStyle(
+            buttonSize = HomeTopDpPair(
+                docked = resolveMd3TopTabActionButtonSize(false),
+                floating = resolveMd3TopTabActionButtonSize(true)
+            ),
+            buttonCorner = HomeTopDpPair(
+                docked = resolveMd3TopTabActionButtonCorner(false),
+                floating = resolveMd3TopTabActionButtonCorner(true)
+            ),
+            iconSize = HomeTopDpPair(
+                docked = resolveMd3TopTabActionIconSize(false),
+                floating = resolveMd3TopTabActionIconSize(true)
             )
-        }
-    }
+        )
+    )
 }
 
 internal fun resolveHomeTopTabMaterialMode(headerBlurEnabled: Boolean): TopTabMaterialMode {
@@ -393,51 +266,19 @@ data class Md3TopTabVisualSpec(
 
 fun resolveTopTabVisualTuning(): TopTabVisualTuning = TopTabVisualTuning()
 
-fun resolveTopTabVisualTuning(presentation: AppTopTabPresentation): TopTabVisualTuning {
-    return when (presentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> TopTabVisualTuning(
-            nonFloatingIndicatorHeightDp = CompactTopTabIndicatorHeightDp,
-            nonFloatingIndicatorCornerDp = CompactTopTabIndicatorCornerDp,
-            nonFloatingIndicatorWidthRatio = 1.18f,
-            nonFloatingIndicatorMinWidthDp = 84f,
-            nonFloatingIndicatorHorizontalInsetDp = 0f,
-            floatingIndicatorWidthMultiplier = 1.18f,
-            floatingIndicatorMinWidthDp = 88f,
-            floatingIndicatorMaxWidthDp = 120f,
-            floatingIndicatorMaxWidthToItemRatio = 1.18f,
-            floatingIndicatorHeightDp = CompactTopTabIndicatorHeightDp,
-            tabTextSizeSp = 15f,
-            tabTextLineHeightSp = 20f,
-            tabContentMinHeightDp = 30f,
-            tabIconWithTextSizeDp = 18f,
-            tabIconOnlySizeDp = 18f,
-            tabIconTextSpacingDp = 6f
-        )
-        AppTopTabPresentation.MATERIAL_UNDERLINE,
-        AppTopTabPresentation.TONAL_CAPSULE -> resolveTopTabVisualTuning()
-    }
-}
-
 internal fun resolveTopTabContentScale(
     selectionFraction: Float,
     showIcon: Boolean,
-    showText: Boolean,
-    presentation: AppTopTabPresentation
+    showText: Boolean
 ): Float {
     if (showIcon && showText) return 1f
 
     val clampedFraction = selectionFraction.coerceIn(0f, 1f)
-    val maxScale = when (presentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> 1.03f
-        AppTopTabPresentation.MATERIAL_UNDERLINE,
-        AppTopTabPresentation.TONAL_CAPSULE -> 1.04f
-    }
-    return 1f + ((maxScale - 1f) * clampedFraction)
+    return 1f + ((1.04f - 1f) * clampedFraction)
 }
 
 internal fun resolveMd3TopTabVisualSpec(
     isFloatingStyle: Boolean,
-    @Suppress("UNUSED_PARAMETER") presentation: AppTopTabPresentation = AppTopTabPresentation.TONAL_CAPSULE,
     labelMode: Int = 2
 ): Md3TopTabVisualSpec {
     val showIconAndText = normalizeTopTabLabelMode(labelMode) == 0
@@ -497,21 +338,6 @@ internal fun resolveMd3TopTabLabelTint(
     resolveMd3TopTabSelectedLabelColor(colorScheme),
     selectionFraction.coerceIn(0f, 1f)
 )
-
-internal fun resolveTopTabIndicatorStyle(presentation: AppTopTabPresentation): TopTabIndicatorStyle {
-    return if (presentation == AppTopTabPresentation.MOVING_CAPSULE) {
-        TopTabIndicatorStyle.CAPSULE
-    } else {
-        TopTabIndicatorStyle.MATERIAL
-    }
-}
-
-internal fun shouldUseMd3TopTabMaterialIndicator(
-    presentation: AppTopTabPresentation,
-    liquidGlassEnabled: Boolean
-): Boolean {
-    return resolveTopTabIndicatorStyle(presentation) == TopTabIndicatorStyle.MATERIAL
-}
 
 fun resolveTopTabLabelTextSizeSp(
     labelMode: Int,

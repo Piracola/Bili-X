@@ -396,29 +396,6 @@ class HomeHeaderVisualPolicyTest {
     }
 
     @Test
-    fun `legacy ios collapsed header no longer integrates after migration`() {
-        // 2B 迁移：integrated 折叠是 iOS 专属行为，已随单向迁移删除（iOS 输入并入 MIUIX）。
-        assertFalse(
-            shouldUseIntegratedCollapsedHomeTopBar(
-                searchRevealFraction = 0f,
-                uiPreset = UiPreset.IOS
-            )
-        )
-        assertFalse(
-            shouldUseIntegratedCollapsedHomeTopBar(
-                searchRevealFraction = 0.35f,
-                uiPreset = UiPreset.IOS
-            )
-        )
-        assertFalse(
-            shouldUseIntegratedCollapsedHomeTopBar(
-                searchRevealFraction = 0f,
-                uiPreset = UiPreset.MD3
-            )
-        )
-    }
-
-    @Test
     fun `integrated collapsed ios header shrinks unified panel inner padding`() {
         assertEquals(
             2.dp,

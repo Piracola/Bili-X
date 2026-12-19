@@ -4,7 +4,6 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.bilix.app.core.ui.AppSpacingTokens
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.feature.home.components.resolveHomeTopDockIconSizeDp
 import com.android.bilix.app.feature.home.components.resolveMd3TopTabVisualSpec
 import com.android.bilix.app.feature.home.components.resolveTopTabIconTextSpacingDp
@@ -84,7 +83,6 @@ internal fun resolveHomeTopUnderlineTabRowHeight(
 ): Dp {
     val visualHeight = resolveMd3TopTabVisualSpec(
         isFloatingStyle = false,
-        presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
         labelMode = labelMode,
     ).rowHeight
     if (!shouldShowTopTabText(labelMode)) return visualHeight

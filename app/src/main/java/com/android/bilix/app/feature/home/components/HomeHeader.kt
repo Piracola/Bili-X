@@ -583,16 +583,8 @@ internal fun resolveHomeTopSettingsButtonSize(
 ): Dp = resolveHomeTopEdgeControlHeight(compact)
 
 internal fun resolveHomeTopSettingsIconSize(
-    chromePolicy: AppTopChromePolicy,
-): Dp {
-    return if (chromePolicy.tabPresentation == AppTopTabPresentation.TONAL_CAPSULE) {
-        resolveHomeTopPresetStyle(chromePolicy, labelMode = 2)
-            .actionIconSizeDocked
-            .coerceAtMost(18.dp)
-    } else {
-        AppSpacingTokens.Large + AppSpacingTokens.Micro
-    }
-}
+    @Suppress("UNUSED_PARAMETER") chromePolicy: AppTopChromePolicy,
+): Dp = AppSpacingTokens.Large + AppSpacingTokens.Micro
 
 internal fun resolveHomeTopEdgeControlGap(
     chromePolicy: AppTopChromePolicy,
@@ -682,13 +674,6 @@ internal fun resolveHomeTopSearchCollapseDistance(
     return searchBarHeight +
         resolveHomeTopSearchToTabsSpacing(chromePolicy) +
         resolveHomeTopSearchCollapseExtraSpacing(chromePolicy)
-}
-
-internal fun shouldUseIntegratedCollapsedHomeTopBar(
-    searchRevealFraction: Float,
-    presentation: AppTopTabPresentation,
-): Boolean {
-    return presentation == AppTopTabPresentation.MOVING_CAPSULE && searchRevealFraction <= 0.02f
 }
 
 internal fun resolveHomeTopContinuousSlabOverlap(
@@ -1781,16 +1766,7 @@ internal fun HomeHeader(
             )
         }
     }
-    val integratedCollapsedTopBar by remember(
-        searchBarHeightPx, revealFractionProvider, topChromePolicy.tabPresentation,
-    ) {
-        derivedStateOf(structuralEqualityPolicy()) {
-            shouldUseIntegratedCollapsedHomeTopBar(
-                searchRevealFraction = if (searchBarHeightPx > 0f) revealFractionProvider() else 0f,
-                presentation = topChromePolicy.tabPresentation,
-            )
-        }
-    }
+    val integratedCollapsedTopBar = false
     // 阈值布尔：仅在跨过边界的一帧重组，不再随连续进度逐帧重组。
     val searchRowRevealed by remember(revealFractionProvider) {
         derivedStateOf { revealFractionProvider() > 0f }

@@ -204,14 +204,6 @@ internal fun resolveHomeTopSearchCollapseDistance(
     chromePolicy = legacyHomeChromePolicy(uiPreset, androidNativeVariant),
 )
 
-internal fun shouldUseIntegratedCollapsedHomeTopBar(
-    searchRevealFraction: Float,
-    uiPreset: UiPreset = UiPreset.IOS,
-): Boolean = shouldUseIntegratedCollapsedHomeTopBar(
-    searchRevealFraction = searchRevealFraction,
-    presentation = legacyHomeChromePolicy(uiPreset).tabPresentation,
-)
-
 internal fun resolveHomeTopContinuousSlabOverlap(
     uiPreset: UiPreset = UiPreset.IOS,
     androidNativeVariant: AndroidNativeVariant = AndroidNativeVariant.MATERIAL3,

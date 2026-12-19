@@ -1,6 +1,5 @@
 package com.android.bilix.app.feature.home.components
 
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 
 import kotlin.math.roundToInt
 
@@ -281,29 +280,13 @@ internal fun shouldAnimateIosTopTabCapsule(
     return !pagerIsDragging && !pagerIsScrolling
 }
 
-internal fun shouldDrawLightweightTopTabItemContainer(
-    presentation: AppTopTabPresentation,
-    skinPlainStyle: Boolean,
-    hasSkinStickerIcon: Boolean
-): Boolean {
-    // Skin stickers keep per-item chrome. BiliPai moving indicator owns selection for
-    // MOVING_CAPSULE + TONAL_CAPSULE (Miuix) — never double-draw secondaryContainer pills.
-    if (skinPlainStyle || hasSkinStickerIcon) return true
-    return when (presentation) {
-        AppTopTabPresentation.MOVING_CAPSULE,
-        AppTopTabPresentation.TONAL_CAPSULE -> false
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> true
-    }
-}
-
 internal fun shouldUseLightweightTopTabItemClickIndication(
-    presentation: AppTopTabPresentation,
     skinPlainStyle: Boolean,
     usesCapsuleIndicator: Boolean
 ): Boolean {
     if (skinPlainStyle) return true
     if (usesCapsuleIndicator) return false
-    return presentation == AppTopTabPresentation.MATERIAL_UNDERLINE
+    return true
 }
 
 internal const val MD3_TOP_TAB_INDICATOR_DURATION_MILLIS =

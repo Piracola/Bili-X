@@ -1,7 +1,6 @@
 package com.android.bilix.app.feature.home.components
 
 import androidx.compose.ui.graphics.Color
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -268,52 +267,9 @@ class TopTabMotionVelocityTest {
     }
 
     @Test
-    fun `ios capsule uses moving shared container instead of per item fill`() {
-        assertEquals(
-            false,
-            shouldDrawLightweightTopTabItemContainer(
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                skinPlainStyle = false,
-                hasSkinStickerIcon = false
-            )
-        )
-        assertEquals(
-            true,
-            shouldDrawLightweightTopTabItemContainer(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                skinPlainStyle = false,
-                hasSkinStickerIcon = false
-            )
-        )
-        assertEquals(
-            true,
-            shouldDrawLightweightTopTabItemContainer(
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                skinPlainStyle = false,
-                hasSkinStickerIcon = true
-            )
-        )
-    }
-
-    @Test
     fun `capsule top tabs suppress rectangular item click indication`() {
         assertFalse(
             shouldUseLightweightTopTabItemClickIndication(
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
-                skinPlainStyle = false,
-                usesCapsuleIndicator = true
-            )
-        )
-        assertFalse(
-            shouldUseLightweightTopTabItemClickIndication(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                skinPlainStyle = false,
-                usesCapsuleIndicator = true
-            )
-        )
-        assertFalse(
-            shouldUseLightweightTopTabItemClickIndication(
-                presentation = AppTopTabPresentation.TONAL_CAPSULE,
                 skinPlainStyle = false,
                 usesCapsuleIndicator = true
             )
@@ -324,14 +280,12 @@ class TopTabMotionVelocityTest {
     fun `plain md3 top tabs keep item click indication`() {
         assertTrue(
             shouldUseLightweightTopTabItemClickIndication(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
                 skinPlainStyle = false,
                 usesCapsuleIndicator = false
             )
         )
         assertTrue(
             shouldUseLightweightTopTabItemClickIndication(
-                presentation = AppTopTabPresentation.MOVING_CAPSULE,
                 skinPlainStyle = true,
                 usesCapsuleIndicator = true
             )

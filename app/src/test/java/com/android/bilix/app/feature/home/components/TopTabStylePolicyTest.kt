@@ -273,25 +273,8 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `ios top tab tuning uses the compact shared top tab footprint`() {
-        val tuning = resolveTopTabVisualTuning(AppTopTabPresentation.MOVING_CAPSULE)
-
-        assertEquals(30f, tuning.nonFloatingIndicatorHeightDp, 0.001f)
-        assertEquals(9f, tuning.nonFloatingIndicatorCornerDp, 0.001f)
-        assertEquals(1.18f, tuning.nonFloatingIndicatorWidthRatio, 0.001f)
-        assertEquals(84f, tuning.nonFloatingIndicatorMinWidthDp, 0.001f)
-        assertEquals(0f, tuning.nonFloatingIndicatorHorizontalInsetDp, 0.001f)
-        assertEquals(30f, tuning.floatingIndicatorHeightDp, 0.001f)
-        assertEquals(15f, tuning.tabTextSizeSp, 0.001f)
-        assertEquals(20f, tuning.tabTextLineHeightSp, 0.001f)
-        assertEquals(30f, tuning.tabContentMinHeightDp, 0.001f)
-        assertEquals(18f, tuning.tabIconWithTextSizeDp, 0.001f)
-        assertEquals(18f, tuning.tabIconOnlySizeDp, 0.001f)
-    }
-
-    @Test
     fun `md3 top tab tuning uses the compact shared top tab shape`() {
-        val tuning = resolveTopTabVisualTuning(AppTopTabPresentation.MATERIAL_UNDERLINE)
+        val tuning = resolveTopTabVisualTuning()
 
         assertEquals(30f, tuning.nonFloatingIndicatorHeightDp, 0.001f)
         assertEquals(9f, tuning.nonFloatingIndicatorCornerDp, 0.001f)
@@ -300,24 +283,22 @@ class TopTabStylePolicyTest {
     }
 
     @Test
-    fun `ios top tab keeps icon plus text scale stable inside large capsule`() {
+    fun `top tab content scale keeps icon plus text flat and scales standalone glyph`() {
         assertEquals(
             1f,
             resolveTopTabContentScale(
                 selectionFraction = 1f,
                 showIcon = true,
-                showText = true,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE
+                showText = true
             ),
             0.001f
         )
         assertEquals(
-            1.03f,
+            1.04f,
             resolveTopTabContentScale(
                 selectionFraction = 1f,
                 showIcon = true,
-                showText = false,
-                presentation = AppTopTabPresentation.MOVING_CAPSULE
+                showText = false
             ),
             0.001f
         )
@@ -417,22 +398,13 @@ class TopTabStylePolicyTest {
         assertEquals(
             32.dp,
             resolveMd3TopTabVisualSpec(
-                isFloatingStyle = false,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE
+                isFloatingStyle = false
             ).rowHeight
         )
         assertEquals(
             36.dp,
             resolveMd3TopTabVisualSpec(
-                isFloatingStyle = true,
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE
-            ).rowHeight
-        )
-        assertEquals(
-            32.dp,
-            resolveMd3TopTabVisualSpec(
-                isFloatingStyle = false,
-                presentation = AppTopTabPresentation.TONAL_CAPSULE
+                isFloatingStyle = true
             ).rowHeight
         )
     }
@@ -476,21 +448,6 @@ class TopTabStylePolicyTest {
         assertEquals(18.dp, spec.iconSize)
         assertEquals(15.sp, spec.labelTextSize)
         assertTrue(spec.labelLineHeight >= spec.labelTextSize)
-    }
-
-    @Test
-    fun `android native miuix top tabs should promote capsule selection styling`() {
-        val spec = resolveMd3TopTabVisualSpec(
-            isFloatingStyle = false,
-            presentation = AppTopTabPresentation.TONAL_CAPSULE
-        )
-
-        assertEquals(32.dp, spec.rowHeight)
-        assertEquals(30.dp, spec.selectedCapsuleHeight)
-        assertEquals(9.dp, spec.selectedCapsuleCornerRadius)
-        assertEquals(10.dp, spec.itemHorizontalPadding)
-        assertEquals(0.dp, spec.iconLabelSpacing)
-        assertEquals(15.sp, spec.labelTextSize)
     }
 
 
@@ -552,35 +509,6 @@ class TopTabStylePolicyTest {
         assertEquals(colorScheme.primary, resolveMd3TopTabSelectedContainerColor(colorScheme))
         assertEquals(colorScheme.primary, resolveMd3TopTabSelectedIconColor(colorScheme))
         assertEquals(colorScheme.primary, resolveMd3TopTabSelectedLabelColor(colorScheme))
-    }
-
-
-    @Test
-    fun `md3 preset uses material tab indicator style`() {
-        assertEquals(
-            TopTabIndicatorStyle.MATERIAL,
-            resolveTopTabIndicatorStyle(AppTopTabPresentation.MATERIAL_UNDERLINE)
-        )
-        assertEquals(
-            TopTabIndicatorStyle.CAPSULE,
-            resolveTopTabIndicatorStyle(AppTopTabPresentation.MOVING_CAPSULE)
-        )
-    }
-
-    @Test
-    fun `md3 top tabs always use material indicator after removing top liquid glass`() {
-        assertTrue(
-            shouldUseMd3TopTabMaterialIndicator(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                liquidGlassEnabled = true
-            )
-        )
-        assertTrue(
-            shouldUseMd3TopTabMaterialIndicator(
-                presentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
-                liquidGlassEnabled = false
-            )
-        )
     }
 
 
@@ -697,38 +625,6 @@ class TopTabStylePolicyTest {
                 contentColor
             )
         }
-    }
-
-    @Test
-    fun `android native miuix top tabs should slightly enlarge action button chrome`() {
-        assertEquals(
-            18.dp,
-            resolveMd3TopTabActionButtonCorner(
-                isFloatingStyle = true,
-                presentation = AppTopTabPresentation.TONAL_CAPSULE
-            )
-        )
-        assertEquals(
-            14.dp,
-            resolveMd3TopTabActionButtonCorner(
-                isFloatingStyle = false,
-                presentation = AppTopTabPresentation.TONAL_CAPSULE
-            )
-        )
-        assertEquals(
-            50.dp,
-            resolveMd3TopTabActionButtonSize(
-                isFloatingStyle = true,
-                presentation = AppTopTabPresentation.TONAL_CAPSULE
-            )
-        )
-        assertEquals(
-            44.dp,
-            resolveMd3TopTabActionButtonSize(
-                isFloatingStyle = false,
-                presentation = AppTopTabPresentation.TONAL_CAPSULE
-            )
-        )
     }
 
     @Suppress("UNUSED_PARAMETER")

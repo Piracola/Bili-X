@@ -64,9 +64,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
@@ -80,7 +78,6 @@ import androidx.compose.ui.res.vectorResource
 import coil3.compose.AsyncImage
 import com.android.bilix.app.core.ui.AppIconStyle
 import com.android.bilix.app.core.ui.AppSemanticIconFamily
-import com.android.bilix.app.core.ui.AppTopTabPresentation
 import com.android.bilix.app.core.ui.rememberAppTopChromePolicy
 import com.android.bilix.app.core.util.HapticType
 import com.android.bilix.app.feature.home.HomeCategory
@@ -105,7 +102,6 @@ import androidx.compose.ui.semantics.contentDescription
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.android.bilix.app.core.ui.components.KeepLazyTabSelectionVisible
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import com.android.bilix.app.core.ui.components.appCombinedClickable
@@ -693,31 +689,16 @@ internal fun resolveMd3TopTabRowVariant(): Md3TopTabRowVariant =
     Md3TopTabRowVariant.UNDERLINE_FIXED
 
 internal fun resolveMd3TopTabActionButtonCorner(
-    isFloatingStyle: Boolean,
-    presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE
-) = if (presentation == AppTopTabPresentation.TONAL_CAPSULE) {
-    if (isFloatingStyle) AppSpacingTokens.Large + AppSpacingTokens.Micro else AppSpacingTokens.Medium + AppSpacingTokens.Micro
-} else {
-    if (isFloatingStyle) AppSpacingTokens.Large else AppSpacingTokens.Medium
-}
+    isFloatingStyle: Boolean
+) = if (isFloatingStyle) AppSpacingTokens.Large else AppSpacingTokens.Medium
 
 internal fun resolveMd3TopTabActionButtonSize(
-    isFloatingStyle: Boolean,
-    presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE
-) = if (presentation == AppTopTabPresentation.TONAL_CAPSULE) {
-    if (isFloatingStyle) AppSpacingTokens.TripleExtraLarge + AppSpacingTokens.Micro else AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Medium
-} else {
-    if (isFloatingStyle) AppSpacingTokens.TripleExtraLarge else AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Small + AppSpacingTokens.Micro
-}
+    isFloatingStyle: Boolean
+) = if (isFloatingStyle) AppSpacingTokens.TripleExtraLarge else AppSpacingTokens.DoubleExtraLarge + AppSpacingTokens.Small + AppSpacingTokens.Micro
 
 internal fun resolveMd3TopTabActionIconSize(
-    isFloatingStyle: Boolean,
-    presentation: AppTopTabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE
-) = if (presentation == AppTopTabPresentation.TONAL_CAPSULE) {
-    if (isFloatingStyle) AppSpacingTokens.ExtraLarge else AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro
-} else {
-    if (isFloatingStyle) AppSpacingTokens.ExtraLarge else AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro
-}
+    isFloatingStyle: Boolean
+) = if (isFloatingStyle) AppSpacingTokens.ExtraLarge else AppSpacingTokens.ExtraLarge - AppSpacingTokens.Micro
 
 internal fun resolveMd3TopTabActionContentBottomPadding(): Dp = AppSpacingTokens.ExtraSmall
 
@@ -930,7 +911,6 @@ internal fun Modifier.homeTopBottomBarMatchedSurface(
 
 @Composable
 private fun LightweightHomeTopTabs(
-    presentation: AppTopTabPresentation,
     categories: List<String>,
     categoryKeys: List<String>,
     selectedIndex: Int,
@@ -985,26 +965,12 @@ private fun LightweightHomeTopTabs(
     )
     val showIcon = shouldShowTopTabIcon(normalizedLabelMode)
     val showText = shouldShowTopTabText(normalizedLabelMode)
-    val effectivePresentation = when {
-        skinPlainStyle || forceMaterialUnderline ->
-            AppTopTabPresentation.MATERIAL_UNDERLINE
-        // Retired Miuix TONAL_CAPSULE callers must not revive the old per-item fill.
-        presentation == AppTopTabPresentation.TONAL_CAPSULE ->
-            AppTopTabPresentation.MATERIAL_UNDERLINE
-        else -> presentation
-    }
     val topTabMotionSpec = remember { resolveSegmentedControlMotionSpec() }
     val baseRowHeight = compactPlainRowHeight ?: if (skinPlainStyle) {
         resolveHomeSkinTopTabRowHeight()
-    } else when (effectivePresentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> resolveIosTopTabRowHeight(isFloatingStyle, normalizedLabelMode)
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> resolveMd3TopTabVisualSpec(
+    } else {
+        resolveMd3TopTabVisualSpec(
             isFloatingStyle = isFloatingStyle,
-            labelMode = normalizedLabelMode
-        ).rowHeight
-        AppTopTabPresentation.TONAL_CAPSULE -> resolveMd3TopTabVisualSpec(
-            isFloatingStyle = false,
-            presentation = AppTopTabPresentation.TONAL_CAPSULE,
             labelMode = normalizedLabelMode
         ).rowHeight
     }
@@ -1017,37 +983,20 @@ private fun LightweightHomeTopTabs(
     )
     val actionButtonSize = if (skinPlainStyle) {
         resolveHomeSkinTopTabActionButtonSize()
-    } else when (effectivePresentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> resolveIosTopTabActionButtonSize(isFloatingStyle)
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> resolveMd3TopTabActionButtonSize(isFloatingStyle)
-        AppTopTabPresentation.TONAL_CAPSULE -> resolveMd3TopTabActionButtonSize(
-            isFloatingStyle = false,
-            presentation = AppTopTabPresentation.TONAL_CAPSULE
-        )
+    } else {
+        resolveMd3TopTabActionButtonSize(isFloatingStyle)
     }
     val actionButtonCorner = if (skinPlainStyle) {
         AppSpacingTokens.None
-    } else when (effectivePresentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> resolveIosTopTabActionButtonCorner(isFloatingStyle)
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> resolveMd3TopTabActionButtonCorner(isFloatingStyle)
-        AppTopTabPresentation.TONAL_CAPSULE -> resolveMd3TopTabActionButtonCorner(
-            isFloatingStyle = false,
-            presentation = AppTopTabPresentation.TONAL_CAPSULE
-        )
+    } else {
+        resolveMd3TopTabActionButtonCorner(isFloatingStyle)
     }
     val actionIconSize = if (skinPlainStyle) {
         resolveHomeSkinTopTabActionIconSize()
-    } else when (effectivePresentation) {
-        AppTopTabPresentation.MOVING_CAPSULE -> resolveIosTopTabActionIconSize(isFloatingStyle)
-        AppTopTabPresentation.MATERIAL_UNDERLINE -> resolveMd3TopTabActionIconSize(isFloatingStyle)
-        AppTopTabPresentation.TONAL_CAPSULE -> resolveMd3TopTabActionIconSize(
-            isFloatingStyle = false,
-            presentation = AppTopTabPresentation.TONAL_CAPSULE
-        )
+    } else {
+        resolveMd3TopTabActionIconSize(isFloatingStyle)
     }
     val listState = rememberLazyListState()
-    var tabViewportLeftInWindowPx by remember { mutableFloatStateOf(Float.NaN) }
-    var selectedItemLeftInWindowPx by remember { mutableFloatStateOf(Float.NaN) }
     val pagerIsDragging = rememberTopTabPagerDragHeld(pagerState)
     // Glass taps own one destination; pager traversal must not select intervening slots.
     // Native tabs retain their existing continuous selection and translation.
@@ -1096,25 +1045,11 @@ private fun LightweightHomeTopTabs(
             )
         }
     }
-    val selectedContentPositionProvider = remember(pagerState, selectedIndex, glassTapTarget, isLiquidGlassEnabled, glassTapMotion) {
-        {
-            if (isLiquidGlassEnabled && glassTapTarget != null) glassTapMotion.value else if (pagerState != null) pagerState.tabIndicatorPosition else resolveTopTabSelectedContentPosition(
-                selectedIndex = selectedIndex,
-                pagerCurrentPage = pagerState?.currentPage,
-                pagerTargetPage = pagerState?.targetPage,
-                pagerCurrentPageOffsetFraction = pagerState?.currentPageOffsetFraction,
-                pagerIsScrolling = pagerState?.isScrollInProgress == true
-            )
-        }
-    }
     val pagerScrollingProvider = remember(pagerState) {
         { pagerState?.isScrollInProgress == true }
     }
     val density = LocalDensity.current
 
-    LaunchedEffect(selectedIndex, categories.size) {
-        selectedItemLeftInWindowPx = Float.NaN
-    }
     val glassTapSelectionActive = isLiquidGlassEnabled && glassTapTarget != null
     val visualSelectedIndex = glassTapTarget?.takeIf { isLiquidGlassEnabled } ?: pagerState?.tabSelectedPage ?: selectedIndex
     BoxWithConstraints(
@@ -1153,39 +1088,29 @@ private fun LightweightHomeTopTabs(
         val effectiveMaxDockWidth = topTabHingeSlot.maxWidthDp
         val slotLimit = resolveHomeTopTabLimit(LocalWindowSizeClass.current.widthSizeClass, categories.size)
         val hasAdditionalSlots = slotLimit > COMPACT_HOME_TOP_TAB_LIMIT
-        val fillItemWidthDp = when (effectivePresentation) {
-            AppTopTabPresentation.MOVING_CAPSULE -> resolveIosTopTabItemWidthDp(
+        val fillItemWidthDp = if (isMiuixOfficialTabs) {
+            resolveTopTabWrapItemWidthDp(
+                labelMode = normalizedLabelMode,
+                isFloatingStyle = isFloatingStyle
+            )
+        } else if (forceMaterialUnderline && !hasAdditionalSlots) {
+            resolveFixedHomeTopTabItemWidthDp(
                 containerWidthDp = effectiveMaxDockWidth,
                 categoryCount = categories.size,
-                labelMode = normalizedLabelMode,
-                fontScale = density.fontScale,
-                slotLimit = slotLimit,
             )
-            AppTopTabPresentation.MATERIAL_UNDERLINE,
-            AppTopTabPresentation.TONAL_CAPSULE -> if (isMiuixOfficialTabs) {
-                resolveTopTabWrapItemWidthDp(
-                    labelMode = normalizedLabelMode,
-                    isFloatingStyle = isFloatingStyle
-                )
-            } else if (forceMaterialUnderline && !hasAdditionalSlots) {
-                resolveFixedHomeTopTabItemWidthDp(
-                    containerWidthDp = effectiveMaxDockWidth,
+        } else {
+            resolveMd3TopTabItemWidthDp(
+                containerWidthDp = effectiveMaxDockWidth,
+                visibleSlots = resolveMd3TopTabLayoutVisibleSlots(
                     categoryCount = categories.size,
-                )
-            } else {
-                resolveMd3TopTabItemWidthDp(
+                    labelMode = normalizedLabelMode,
+                    showPartitionAction = showPartitionAction,
+                    fontScale = density.fontScale,
                     containerWidthDp = effectiveMaxDockWidth,
-                    visibleSlots = resolveMd3TopTabLayoutVisibleSlots(
-                        categoryCount = categories.size,
-                        labelMode = normalizedLabelMode,
-                        showPartitionAction = showPartitionAction,
-                        fontScale = density.fontScale,
-                        containerWidthDp = effectiveMaxDockWidth,
-                        slotLimit = slotLimit,
-                    ),
-                    labelMode = normalizedLabelMode
-                )
-            }
+                    slotLimit = slotLimit,
+                ),
+                labelMode = normalizedLabelMode
+            )
         }
         val itemWidthDp = resolveTopTabDockItemWidthDp(
             maxWidthDp = effectiveMaxDockWidth,
@@ -1233,22 +1158,18 @@ private fun LightweightHomeTopTabs(
             } else {
                 dockEndInsetDp.dp
             }
-        } else if (effectivePresentation != AppTopTabPresentation.MOVING_CAPSULE) {
+        } else {
             resolveMd3TopTabContentPaddingDp(
                 containerWidthDp = maxWidth.value,
                 itemWidthDp = itemWidth.value,
                 categoryCount = categories.size,
                 labelMode = normalizedLabelMode
             ).dp
-        } else {
-            AppSpacingTokens.None
         }
         val topTabHorizontalPadding = when {
             wrapDock -> dockEndInsetDp.dp
             centerTabsInWideWindow -> md3ContentPadding
             isFloatingStyle -> dockEndInsetDp.dp
-            effectivePresentation == AppTopTabPresentation.MOVING_CAPSULE ->
-                IOS_TOP_TAB_CONTENT_PADDING_DP.dp
             else -> md3ContentPadding
         }
         val textMeasurer = rememberTextMeasurer()
@@ -1384,9 +1305,6 @@ private fun LightweightHomeTopTabs(
         val pagerIndicatorPositionState = remember(currentPositionProvider) {
             derivedStateOf { currentPositionProvider() }
         }
-        val pagerContentPositionState = remember(selectedContentPositionProvider) {
-            derivedStateOf { selectedContentPositionProvider() }
-        }
         val topTabIndicatorOwnsPosition = topTabIndicatorDirectDragActive ||
             topTabIndicatorSettlingTarget != null
         if (isViewportSyncEnabled && !topTabIndicatorOwnsPosition) {
@@ -1408,32 +1326,6 @@ private fun LightweightHomeTopTabs(
                 }
             }
         }
-        val iosCapsulePositionState = remember(topTabIndicatorOwnsPosition, pagerContentPositionState) {
-            derivedStateOf {
-                if (topTabIndicatorOwnsPosition) {
-                    topTabIndicatorDirectDragPosition
-                } else {
-                    pagerContentPositionState.value
-                }
-            }
-        }
-        val topTabContentPositionState = remember(
-            topTabIndicatorOwnsPosition,
-            effectivePresentation,
-            iosCapsulePositionState,
-            topTabIndicatorPositionState,
-        ) {
-            derivedStateOf {
-                if (effectivePresentation == AppTopTabPresentation.MOVING_CAPSULE) {
-                    iosCapsulePositionState.value
-                } else {
-                    topTabIndicatorPositionState.value
-                }
-            }
-        }
-        val shouldUseMovingIosCapsule = effectivePresentation == AppTopTabPresentation.MOVING_CAPSULE &&
-            !skinPlainStyle &&
-            !hasSkinStickerIcons
         val homeSelectionIndicatorStyle = resolveHomeSelectionIndicatorStyle(
             liquidGlassEnabled = isLiquidGlassEnabled,
             forceMaterialUnderline = forceMaterialUnderline,
@@ -1441,18 +1333,15 @@ private fun LightweightHomeTopTabs(
         val shouldUseHomeCapsule =
             homeSelectionIndicatorStyle == HomeSelectionIndicatorStyle.CAPSULE
         // 开启液态玻璃时使用胶囊；关闭后 MD3 使用下划线。
-        val shouldUseMd3LiquidCapsule = effectivePresentation == AppTopTabPresentation.MATERIAL_UNDERLINE &&
-            !skinPlainStyle &&
+        val shouldUseMd3LiquidCapsule = !skinPlainStyle &&
             !hasSkinStickerIcons &&
             shouldUseHomeCapsule &&
             !hasOuterChromeSurface
-        val shouldUseMd3DockBackedCapsule = effectivePresentation == AppTopTabPresentation.MATERIAL_UNDERLINE &&
-            !skinPlainStyle &&
+        val shouldUseMd3DockBackedCapsule = !skinPlainStyle &&
             !hasSkinStickerIcons &&
             shouldUseHomeCapsule &&
             hasOuterChromeSurface
-        val shouldUseMd3NativeUnderline = effectivePresentation == AppTopTabPresentation.MATERIAL_UNDERLINE &&
-            !hasSkinStickerIcons &&
+        val shouldUseMd3NativeUnderline = !hasSkinStickerIcons &&
             !shouldUseMd3DockBackedCapsule &&
             !shouldUseMd3LiquidCapsule
         // 2026-12-10（①a）：首页分栏用 B 站官方款短粗纯色横条；皮肤插画顶栏保留原指示线。
@@ -1616,24 +1505,6 @@ private fun LightweightHomeTopTabs(
         val topTabExportMonochromeColor = resolveSharedLiquidExportMonochromeColor(
             darkTheme = isDarkTheme
         )
-        val measuredSelectedItemLeftPxState = remember(shouldUseMovingIosCapsule, isLiquidGlassEnabled) {
-            derivedStateOf {
-                // Equal-width glass slots use local pager/scroll geometry. Window bounds
-                // are clipped and transformed while the page exits, so subtracting
-                // them can move the capsule even though its selected tab is unchanged.
-                // Keep the native non-glass measurement path unchanged.
-                if (isLiquidGlassEnabled || !shouldUseMovingIosCapsule ||
-                    tabViewportLeftInWindowPx.isNaN() ||
-                    selectedItemLeftInWindowPx.isNaN()
-                ) {
-                    null
-                } else {
-                    selectedItemLeftInWindowPx - tabViewportLeftInWindowPx
-                }
-            }
-        }
-        // iOS 胶囊平移管线（含回弹动画）移入 LightweightTopTabIndicatorOverlay；
-        // measuredSelectedItemLeftPx 经 State 注入子组件。
         var md3UnderlineTargetIndex by remember { mutableStateOf<Int?>(null) }
         LaunchedEffect(selectedIndex) {
             if (selectedIndex == md3UnderlineTargetIndex) {
@@ -1713,7 +1584,7 @@ private fun LightweightHomeTopTabs(
         val effectiveTopTabContentPositionState = remember(
             shouldUseMd3NativeUnderline,
             shouldAnimateMd3Tap,
-            topTabContentPositionState,
+            topTabIndicatorPositionState,
             density,
             itemWidth,
             md3ContentPadding,
@@ -1731,7 +1602,7 @@ private fun LightweightHomeTopTabs(
                         categoryCount = categories.size
                     )
                 } else {
-                    topTabContentPositionState.value
+                    topTabIndicatorPositionState.value
                 }
             }
         }
@@ -1749,11 +1620,7 @@ private fun LightweightHomeTopTabs(
                     }
                 )
                 .graphicsLayer {
-                    translationY = if (effectivePresentation == AppTopTabPresentation.MATERIAL_UNDERLINE) {
-                        md3TopTabRowVerticalTranslationPx
-                    } else {
-                        0f
-                    }
+                    translationY = md3TopTabRowVerticalTranslationPx
                 }
                 .then(glassMotionGate?.modifier ?: Modifier),
             verticalAlignment = Alignment.CenterVertically
@@ -1762,11 +1629,6 @@ private fun LightweightHomeTopTabs(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .onGloballyPositioned { coordinates ->
-                        if (!isLiquidGlassEnabled) {
-                            tabViewportLeftInWindowPx = coordinates.boundsInWindow().left
-                        }
-                    }
             ) {
                 val topTabContentPadding = PaddingValues(horizontal = topTabHorizontalPadding)
                 // Read LazyRow motion from the layer phase so the hidden export and visible row
@@ -1802,7 +1664,7 @@ private fun LightweightHomeTopTabs(
                         // The capture row is in content coordinates; its layer already
                         // applies padding/scroll. Keep tap light on the moving capsule.
                         androidx.compose.ui.geometry.Offset(
-                            (topTabContentPositionState.value + 0.5f) * with(density) { itemWidth.toPx() },
+                            (topTabIndicatorPositionState.value + 0.5f) * with(density) { itemWidth.toPx() },
                             size.height / 2f,
                         )
                     }
@@ -1864,7 +1726,6 @@ private fun LightweightHomeTopTabs(
                             categories.forEachIndexed { index, category ->
                                 val categoryKey = categoryKeys.getOrNull(index) ?: category
                                 LightweightTopTabItem(
-                                    presentation = effectivePresentation,
                                     iconFamily = topTabIconFamily,
                                     category = category,
                                     categoryKey = categoryKey,
@@ -1875,7 +1736,6 @@ private fun LightweightHomeTopTabs(
                                     showText = showText,
                                     itemWidth = itemWidth,
                                     skinPlainStyle = false,
-                                    drawContainer = false,
                                     skinIconPaths = null,
                                     hasSkinStickerIcon = false,
                                     useClickIndication = false,
@@ -1916,20 +1776,7 @@ private fun LightweightHomeTopTabs(
                                 (1f - abs(effectiveTopTabContentPositionState.value - index.toFloat())).coerceIn(0f, 1f)
                             }
                         }
-                        val drawItemContainer = shouldDrawLightweightTopTabItemContainer(
-                            presentation = effectivePresentation,
-                            skinPlainStyle = skinPlainStyle,
-                            hasSkinStickerIcon = hasSkinStickerIcons
-                        )
-                        val measuredItemModifier = if (!isLiquidGlassEnabled && shouldUseMovingIosCapsule && index == selectedIndex) {
-                            Modifier.onGloballyPositioned { coordinates ->
-                                selectedItemLeftInWindowPx = coordinates.boundsInWindow().left
-                            }
-                        } else {
-                            Modifier
-                        }
                         LightweightTopTabItem(
-                            presentation = effectivePresentation,
                             iconFamily = topTabIconFamily,
                             category = category,
                             categoryKey = categoryKey,
@@ -1941,14 +1788,11 @@ private fun LightweightHomeTopTabs(
                             itemWidth = itemWidth,
                             skinPlainStyle = skinPlainStyle,
                             skinPlainContentColor = skinPlainContentColor,
-                            drawContainer = drawItemContainer,
                             skinIconPaths = topTabSkinIconPaths[categoryKey.trim().uppercase()],
                             hasSkinStickerIcon = hasSkinStickerIcons,
                             useClickIndication = shouldUseLightweightTopTabItemClickIndication(
-                                presentation = effectivePresentation,
                                 skinPlainStyle = skinPlainStyle,
-                                usesCapsuleIndicator = shouldUseMovingIosCapsule ||
-                                    shouldUseMd3LiquidCapsule ||
+                                usesCapsuleIndicator = shouldUseMd3LiquidCapsule ||
                                     shouldUseMd3DockBackedCapsule
                             ),
                             // Glass path: neutral glyphs under the BiliPai indicator.
@@ -1957,7 +1801,7 @@ private fun LightweightHomeTopTabs(
                             } else {
                                 TopTabLiquidColorMode.NORMAL
                             },
-                            modifier = measuredItemModifier.graphicsLayer {
+                            modifier = Modifier.graphicsLayer {
                                 alpha = resolveTopTabVisibleContentAlpha(
                                     useGlassColorPath = useTopTabGlassColorPath,
                                     selectionFraction = selectionFraction,
@@ -1987,8 +1831,6 @@ private fun LightweightHomeTopTabs(
                 LightweightTopTabIndicatorOverlay(
                     positionState = topTabIndicatorPositionState,
                     pagerTargetPositionProvider = { (pagerState?.targetPage ?: selectedIndex).toFloat() },
-                    capsulePositionState = iosCapsulePositionState,
-                    measuredSelectedItemLeftPxState = measuredSelectedItemLeftPxState,
                     velocityItemsPerSecondState = topTabMotionVelocityItemsPerSecondState,
                     velocityPxPerSecondState = topTabMotionVelocityPxPerSecondState,
                     density = density,
@@ -1999,7 +1841,6 @@ private fun LightweightHomeTopTabs(
                     topTabHorizontalPadding = topTabHorizontalPadding,
                     rowScrollOffsetPxProvider = { rowScrollOffsetPxState.value },
                     categoriesLastIndex = categories.lastIndex,
-                    shouldUseMovingIosCapsule = shouldUseMovingIosCapsule,
                     shouldUseMd3DockBackedCapsule = shouldUseMd3DockBackedCapsule,
                     shouldUseMd3LiquidCapsule = shouldUseMd3LiquidCapsule,
                     shouldUseLiquidGlassIndicator = shouldUseLiquidGlassIndicator,
@@ -2148,8 +1989,6 @@ private fun HomeTopTabMotionLayer(
 private fun BoxScope.LightweightTopTabIndicatorOverlay(
     positionState: androidx.compose.runtime.State<Float>,
     pagerTargetPositionProvider: () -> Float,
-    capsulePositionState: androidx.compose.runtime.State<Float>,
-    measuredSelectedItemLeftPxState: androidx.compose.runtime.State<Float?>,
     velocityItemsPerSecondState: androidx.compose.runtime.State<Float>,
     velocityPxPerSecondState: androidx.compose.runtime.State<Float>,
     density: androidx.compose.ui.unit.Density,
@@ -2160,7 +1999,6 @@ private fun BoxScope.LightweightTopTabIndicatorOverlay(
     topTabHorizontalPadding: Dp,
     rowScrollOffsetPxProvider: () -> Float,
     categoriesLastIndex: Int,
-    shouldUseMovingIosCapsule: Boolean,
     shouldUseMd3DockBackedCapsule: Boolean,
     shouldUseMd3LiquidCapsule: Boolean,
     shouldUseLiquidGlassIndicator: Boolean,
@@ -2188,7 +2026,7 @@ private fun BoxScope.LightweightTopTabIndicatorOverlay(
     onIndicatorDragStopped: () -> Unit,
     onIndicatorTap: () -> Unit,
 ) {
-    if (!shouldUseMovingIosCapsule && !shouldUseMd3DockBackedCapsule && !shouldUseMd3LiquidCapsule) return
+    if (!shouldUseMd3DockBackedCapsule && !shouldUseMd3LiquidCapsule) return
 
     val dragProgress = rememberBottomBarIndicatorDragScaleProgress(
         isDragging = !tapSelectionActive && (shouldStretchIndicator || indicatorPressed),
@@ -2267,72 +2105,20 @@ private fun BoxScope.LightweightTopTabIndicatorOverlay(
         }
     }
     val landingTarget = { if (tapSelectionActive) tapMotion.targetValue else pagerTargetPositionProvider() }
-    val capsuleTargetTranslationState = remember(
-        density,
-        itemWidth,
-        topTabHorizontalPadding,
-        pagerIsDragging,
-        pagerIsScrolling,
-        ownsPosition,
-        capsulePositionState,
-        measuredSelectedItemLeftPxState,
-        rowScrollOffsetPxProvider,
-    ) {
-        derivedStateOf {
-            with(density) {
-                resolveIosTopTabCapsuleTargetTranslationPx(
-                    measuredSelectedItemLeftPx = measuredSelectedItemLeftPxState.value,
-                    absolutePagerPosition = capsulePositionState.value,
-                    itemWidthPx = itemWidth.toPx(),
-                    rowScrollOffsetPx = rowScrollOffsetPxProvider(),
-                    contentPaddingPx = topTabHorizontalPadding.toPx(),
-                    followPagerPosition = pagerIsDragging || pagerIsScrolling || ownsPosition
-                )
-            }
-        }
-    }
-    val shouldAnimateIosCapsule = !tapSelectionActive && shouldAnimateIosTopTabCapsule(
-        pagerIsDragging = pagerIsDragging || ownsPosition,
-        pagerIsScrolling = pagerIsScrolling,
-    )
-    val iosCapsuleTranslation = if (shouldUseMovingIosCapsule) {
-        val animation = remember { androidx.compose.animation.core.Animatable(capsuleTargetTranslationState.value) }
-        LaunchedEffect(capsuleTargetTranslationState, shouldAnimateIosCapsule, shouldUseLiquidGlassIndicator) {
-            snapshotFlow { capsuleTargetTranslationState.value }.collectLatest { target ->
-                if (shouldAnimateIosCapsule) {
-                    animation.animateTo(
-                        target,
-                        if (shouldUseLiquidGlassIndicator) glassTopTabCapsuleSpringSpec() else iosTopTabCapsuleMotionSpec(),
-                    )
-                } else {
-                    animation.snapTo(target)
-                }
-            }
-        }
-        animation
-    } else null
-    val iosTranslationPx = {
-        iosCapsuleTranslation?.takeIf { shouldAnimateIosCapsule }?.value ?: capsuleTargetTranslationState.value
-    }
-    val fixedIndicatorWidth = resolveTopTabDockIndicatorWidthDp(itemWidth.value, dockIndicatorHorizontalGap.value).dp
-    val indicatorWidth = { if (shouldUseMovingIosCapsule) fixedIndicatorWidth else md3Width.value }
+    val indicatorWidth = { md3Width.value }
     val indicatorTranslationPx by remember(
-        density, shouldUseMovingIosCapsule, iosTranslationPx, positionState, itemWidth,
+        density, positionState, itemWidth,
         dockIndicatorHorizontalGap, topTabHorizontalPadding, md3Width, rowScrollOffsetPxProvider,
     ) {
         derivedStateOf {
             with(density) {
-                if (shouldUseMovingIosCapsule) {
-                    resolveTopTabDockIndicatorOffsetPx(iosTranslationPx(), dockIndicatorHorizontalGap.toPx())
-                } else {
-                    resolveMd3TopTabIndicatorTranslationPx(
-                        absolutePagerPosition = positionState.value,
-                        itemWidthPx = itemWidth.toPx(),
-                        rowScrollOffsetPx = rowScrollOffsetPxProvider(),
-                        indicatorWidthPx = md3Width.value.toPx(),
-                        contentPaddingPx = topTabHorizontalPadding.toPx(),
-                    )
-                }
+                resolveMd3TopTabIndicatorTranslationPx(
+                    absolutePagerPosition = positionState.value,
+                    itemWidthPx = itemWidth.toPx(),
+                    rowScrollOffsetPx = rowScrollOffsetPxProvider(),
+                    indicatorWidthPx = md3Width.value.toPx(),
+                    contentPaddingPx = topTabHorizontalPadding.toPx(),
+                )
             }
         }
     }
@@ -2369,9 +2155,7 @@ private fun BoxScope.LightweightTopTabIndicatorOverlay(
                     range = categoriesLastIndex.toFloat(),
                     interactionActive = pagerIsDragging || directDragging || indicatorPressed,
                     returning = !tapSelectionActive || tapMotion.isReadyForRecoil,
-                ) && (!shouldUseMovingIosCapsule ||
-                    abs(iosTranslationPx() - capsuleTargetTranslationState.value) <=
-                    with(density) { itemWidth.toPx() } * 0.025f)
+                )
             },
             isDark = isDarkTheme,
             shape = resolveTopTabIndicatorShape(
@@ -2569,7 +2353,6 @@ internal fun resolveTopTabCaptureLayerEnabled(
 
 @Composable
 private fun LightweightTopTabItem(
-    presentation: AppTopTabPresentation,
     iconFamily: AppSemanticIconFamily,
     category: String,
     categoryKey: String,
@@ -2581,7 +2364,6 @@ private fun LightweightTopTabItem(
     itemWidth: Dp,
     skinPlainStyle: Boolean = false,
     skinPlainContentColor: Color? = null,
-    drawContainer: Boolean = true,
     skinIconPaths: TopTabSkinIconPaths? = null,
     hasSkinStickerIcon: Boolean = false,
     useClickIndication: Boolean = true,
@@ -2592,7 +2374,6 @@ private fun LightweightTopTabItem(
     onClick: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val isDarkTheme = resolveBottomBarDarkTheme(AppSurfaceTokens.background())
     val selected = selectionFraction > 0.5f || index == selectedIndex
     val skinIconPath = skinIconPaths?.pathFor(selected)
     val unselectedIcon = resolveTopTabCategoryIcon(
@@ -2631,34 +2412,6 @@ private fun LightweightTopTabItem(
             selectionFraction
         )
     }
-    val containerColor = when {
-        !drawContainer || colorMode == TopTabLiquidColorMode.GLASS_EXPORT -> Color.Transparent
-        skinPlainStyle -> Color.Transparent
-        com.android.bilix.app.core.ui.isMiuixNonGlassEnabled() &&
-            presentation == AppTopTabPresentation.MOVING_CAPSULE &&
-            colorMode == TopTabLiquidColorMode.NORMAL ->
-            top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer.let { selectionColor ->
-                selectionColor.copy(alpha = selectionColor.alpha * selectionFraction.coerceIn(0f, 1f))
-            }
-        presentation == AppTopTabPresentation.MOVING_CAPSULE && colorMode == TopTabLiquidColorMode.NORMAL ->
-            resolveIosTopTabCapsuleContainerColor(
-                isDarkTheme = isDarkTheme,
-                selectionFraction = selectionFraction
-            )
-        presentation == AppTopTabPresentation.MATERIAL_UNDERLINE -> Color.Transparent
-        // TONAL_CAPSULE is retained only as an input compatibility value; never restore
-        // its old per-item selected background.
-        presentation == AppTopTabPresentation.TONAL_CAPSULE -> Color.Transparent
-        colorMode == TopTabLiquidColorMode.GLASS_VISIBLE -> Color.Transparent
-        else -> Color.Transparent
-    }
-    val itemShape = when {
-        skinPlainStyle -> androidx.compose.ui.graphics.RectangleShape
-        presentation == AppTopTabPresentation.MOVING_CAPSULE -> resolveSharedBottomBarCapsuleShape()
-        presentation == AppTopTabPresentation.MATERIAL_UNDERLINE -> androidx.compose.ui.graphics.RectangleShape
-        else -> androidx.compose.ui.graphics.RectangleShape
-    }
-    // Compact dock: keep side padding small so five tabs do not collapse to "...".
     val itemContentHorizontalPadding = AppSpacingTokens.ExtraSmall
 
     Box(
@@ -2673,8 +2426,6 @@ private fun LightweightTopTabItem(
                     resolveTopTabDockIndicatorVerticalGapDp(hasOuterChromeSurface = false).dp
                 }
             )
-            .clip(itemShape)
-            .background(containerColor, itemShape)
             .appActionClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = if (useClickIndication) LocalIndication.current else null,
@@ -2826,15 +2577,9 @@ fun CategoryTabRow(
     dockHorizontalPadding: Dp = AppSpacingTokens.ExtraSmall,
     compactPlainRowHeight: Dp? = null,
 ) {
-    val chromePolicy = rememberAppTopChromePolicy()
-    val presetStyle = resolveHomeTopPresetStyle(
-        chromePolicy = chromePolicy,
-        labelMode = labelMode
-    )
     val showPartitionAction = false
     val hasSkinStickerIcons = topTabSkinIconPaths.isNotEmpty() || !partitionSkinIconPath.isNullOrBlank()
     LightweightHomeTopTabs(
-        presentation = presetStyle.presentation,
         categories = categories,
         categoryKeys = categoryKeys,
         selectedIndex = selectedIndex,
@@ -3230,8 +2975,7 @@ fun CategoryTabItem(
      val targetScale = resolveTopTabContentScale(
          selectionFraction = selectionFraction,
          showIcon = showIcon,
-         showText = showText,
-         presentation = chromePolicy.tabPresentation
+         showText = showText
      )
 
      // Font weight change still triggers relayout, but it's discrete (only happens at 0.6 threshold)
