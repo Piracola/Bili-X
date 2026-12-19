@@ -1365,7 +1365,6 @@ object SettingsManager {
         booleanPreferencesKey("subtitle_position_locked")
     // 默认播放速度
     private val KEY_DEFAULT_PLAYBACK_SPEED = floatPreferencesKey("default_playback_speed")
-    private val KEY_LAST_PLAYBACK_SPEED = floatPreferencesKey("last_playback_speed")
     private val KEY_THEME_COLOR_INDEX = intPreferencesKey("theme_color_index")
     private val KEY_APP_FONT_SIZE_PRESET = intPreferencesKey("app_font_size_preset")
 private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
@@ -1607,10 +1606,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private val KEY_COMPACT_VIDEO_STATS_ON_COVER = booleanPreferencesKey("compact_video_stats_on_cover")
     private val KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER =
         booleanPreferencesKey("low_quality_home_cover_in_data_saver")
-    private val KEY_HOME_COVER_GLASS_BADGES_VISIBLE = booleanPreferencesKey("home_cover_glass_badges_visible")
-    private val KEY_HOME_INFO_GLASS_BADGES_VISIBLE = booleanPreferencesKey("home_info_glass_badges_visible")
-    private val KEY_HOME_CARD_BADGE_EFFECT_MODE = intPreferencesKey("home_card_badge_effect_mode")
-    private val KEY_HOME_CARD_INFO_GLASS_MODE = intPreferencesKey("home_card_info_glass_mode")
     private val KEY_HOME_WALLPAPER_URI = stringPreferencesKey("home_wallpaper_uri")
     private val KEY_HOME_WALLPAPER_SCALE_MOBILE = floatPreferencesKey("home_wallpaper_scale_mobile")
     private val KEY_HOME_WALLPAPER_OFFSET_X_MOBILE = floatPreferencesKey("home_wallpaper_offset_x_mobile")
@@ -2381,10 +2376,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
 
-    // HW Decode
-    fun getHwDecode(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HW_DECODE] ?: true }
-
     suspend fun setHwDecode(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_HW_DECODE] = value }
         // 同步播放器创建路径的内存/SharedPreferences 缓存，避免切换后仍按旧解码设置建播放器。
@@ -2572,9 +2563,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
 
-    fun getDarkThemeSchedule(context: Context): Flow<DarkThemeSchedule> =
-        getAppThemeSettings(context).map { it.darkThemeSchedule }.distinctUntilChanged()
-
     suspend fun setDarkThemeSchedule(context: Context, schedule: DarkThemeSchedule) {
         require(schedule.startMinute in 0..1439 && schedule.endMinute in 0..1439)
         require(schedule.startMinute != schedule.endMinute)
@@ -2598,11 +2586,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         .map { preferences ->
             val modeInt = preferences[KEY_THEME_MODE] ?: AppThemeMode.FOLLOW_SYSTEM.value
             resolveThemeModePreference(modeInt)
-        }
-
-    fun getAppLanguage(context: Context): Flow<AppLanguage> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveAppLanguagePreference(preferences[KEY_APP_LANGUAGE])
         }
 
     fun getDarkThemeStyle(context: Context): Flow<DarkThemeStyle> = context.settingsDataStore.data
@@ -2692,11 +2675,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return resolveAppLanguagePreference(rawValue)
     }
 
-    fun getAppIconStyle(context: Context): Flow<AppIconStyle> =
-        context.settingsDataStore.data.map { preferences ->
-            resolveAppIconStylePreference(preferences[KEY_APP_ICON_STYLE])
-        }
-
     fun getSingleChoicePresentation(context: Context): Flow<AppSingleChoicePresentation> =
         context.settingsDataStore.data.map { preferences ->
             AppSingleChoicePresentation.fromStorageValue(
@@ -2752,14 +2730,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         )
     }
 
-    fun getMd3ColorSource(context: Context): Flow<Md3ColorSource> = context.settingsDataStore.data
-        .map { preferences ->
-            resolveMd3ColorSourcePreference(
-                sourceValue = preferences[KEY_MD3_COLOR_SOURCE],
-                legacyDynamicColorEnabled = preferences[KEY_DYNAMIC_COLOR]
-            )
-        }
-
     /** All color selection entrances commit source, seed and advanced control accents together. */
     internal fun updateMd3ColorSelection(
         preferences: MutablePreferences,
@@ -2788,10 +2758,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setMd3ColorSource(context: Context, source: Md3ColorSource) = context.settingsDataStore.edit { preferences ->
         updateMd3ColorSelection(preferences, source)
-    }
-
-    fun getMd3CustomColorHex(context: Context): Flow<String> = context.settingsDataStore.data.map {
-        normalizeMd3CustomColorHex(it[KEY_MD3_CUSTOM_COLOR_HEX])
     }
 
     suspend fun setMd3CustomColorHex(context: Context, hex: String) = context.settingsDataStore.edit { preferences ->
@@ -2867,41 +2833,21 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getSeedPaletteStyle(context: Context): Flow<SeedPaletteStyle> = context.settingsDataStore.data
-        .map { preferences -> SeedPaletteStyle.fromStored(preferences[KEY_SEED_PALETTE_STYLE]) }
-        .distinctUntilChanged()
-
     suspend fun setSeedPaletteStyle(context: Context, style: SeedPaletteStyle) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_SEED_PALETTE_STYLE] = style.name }
     }
-
-    fun getThemeColorStyle(context: Context): Flow<PaletteStyle> = context.settingsDataStore.data
-        .map { preferences -> resolvePaletteStylePreference(preferences[KEY_THEME_COLOR_STYLE]) }
 
     suspend fun setThemeColorStyle(context: Context, style: PaletteStyle) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_THEME_COLOR_STYLE] = style.toString() }
     }
 
-    fun getThemeColorSpec(context: Context): Flow<ColorSpec.SpecVersion> = context.settingsDataStore.data
-        .map { preferences -> resolveColorSpecPreference(preferences[KEY_THEME_COLOR_SPEC]) }
-
     suspend fun setThemeColorSpec(context: Context, spec: ColorSpec.SpecVersion) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_THEME_COLOR_SPEC] = spec.name }
     }
 
-    fun getThemeColorContrast(context: Context): Flow<Contrast> = context.settingsDataStore.data
-        .map { preferences -> resolveColorContrastPreference(preferences[KEY_THEME_COLOR_CONTRAST]) }
-
     suspend fun setThemeColorContrast(context: Context, contrast: Contrast) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_THEME_COLOR_CONTRAST] = contrast.name }
     }
-
-    fun getAppFontSizePreset(context: Context): Flow<AppFontSizePreset> = context.settingsDataStore.data
-        .map { preferences ->
-            AppFontSizePreset.fromValue(
-                preferences[KEY_APP_FONT_SIZE_PRESET] ?: AppFontSizePreset.DEFAULT.value
-            )
-        }
 
     suspend fun setAppFontSizePreset(context: Context, preset: AppFontSizePreset) {
         context.settingsDataStore.edit { preferences ->
@@ -2909,21 +2855,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getAppFontWeightPreset(context: Context): Flow<AppFontWeightPreset> = context.settingsDataStore.data
-        .map { preferences ->
-            AppFontWeightPreset.fromValue(
-                preferences[KEY_APP_FONT_WEIGHT] ?: AppFontWeightPreset.FOLLOW_THEME.value
-            )
-        }
-
     suspend fun setAppFontWeightPreset(context: Context, preset: AppFontWeightPreset) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_APP_FONT_WEIGHT] = preset.value
         }
     }
-
-    fun getAppFontFileName(context: Context): Flow<String> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_APP_FONT_FILE_NAME].orEmpty() }
 
     fun getAppFontDisplayName(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_APP_FONT_DISPLAY_NAME].orEmpty() }
@@ -2946,24 +2882,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getAppUiScalePreset(context: Context): Flow<AppUiScalePreset> = context.settingsDataStore.data
-        .map { preferences ->
-            AppUiScalePreset.fromValue(
-                preferences[KEY_APP_UI_SCALE_PRESET] ?: AppUiScalePreset.STANDARD.value
-            )
-        }
-
     suspend fun setAppUiScalePreset(context: Context, preset: AppUiScalePreset) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_APP_UI_SCALE_PRESET] = preset.value
         }
     }
-
-    fun getAppDpiOverridePercent(context: Context): Flow<Int> = context.settingsDataStore.data
-        .map { preferences ->
-            val rawValue = preferences[KEY_APP_DPI_OVERRIDE_PERCENT] ?: 0
-            if (rawValue == 0) 0 else rawValue.coerceIn(90, 115)
-        }
 
     suspend fun setAppDpiOverridePercent(context: Context, percent: Int) {
         context.settingsDataStore.edit { preferences ->
@@ -3180,17 +3103,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .getBoolean(CACHE_KEY_LONG_PRESS_SPEED_LOCK_HINT_SHOWN, false)
     }
 
-    /** 隐藏开关：是否在长按倍速浮层显示 ×。默认 false。不进入设置 UI。 */
-    suspend fun setLongPressSpeedHintCloseEnabled(context: Context, enabled: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED] = enabled
-        }
-        context.getSharedPreferences(LONG_PRESS_SPEED_LOCK_CACHE_PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(CACHE_KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED, enabled)
-            .apply()
-    }
-
     fun getLongPressSpeedHintCloseEnabledSync(context: Context): Boolean {
         return context.getSharedPreferences(LONG_PRESS_SPEED_LOCK_CACHE_PREFS, Context.MODE_PRIVATE)
             .getBoolean(CACHE_KEY_LONG_PRESS_SPEED_HINT_CLOSE_ENABLED, false)
@@ -3397,10 +3309,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    // 网格列数
-    fun getGridColumnCount(context: Context): Flow<Int> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_GRID_COLUMN_COUNT] ?: 0 }
-
     suspend fun setGridColumnCount(context: Context, count: Int) {
         context.settingsDataStore.edit { preferences ->
             // 首次调整横屏时冻结原宽屏值，不能连带改动尚未单独编辑的竖屏列数。
@@ -3441,15 +3349,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     suspend fun setPinchToChangeGridColumnsEnabled(context: Context, enabled: Boolean) =
         context.writeBooleanSetting(KEY_PINCH_TO_CHANGE_GRID_COLUMNS_ENABLED, enabled)
-
-    fun getHomeFeedCardWidthPreset(context: Context): Flow<HomeFeedCardWidthPreset> =
-        context.settingsDataStore.data
-            .map { preferences ->
-                HomeFeedCardWidthPreset.fromValue(
-                    preferences[KEY_HOME_FEED_CARD_WIDTH_PRESET]
-                        ?: HomeFeedCardWidthPreset.AUTO.value
-                )
-            }
 
     suspend fun setHomeFeedCardWidthPreset(context: Context, preset: HomeFeedCardWidthPreset) {
         context.settingsDataStore.edit { preferences ->
@@ -3543,13 +3442,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
                 (preferences[KEY_LIVE_SURFACE_CARD_TRANSITION_ENABLED] ?: false)
                     .also { lastLiveSurfaceCardTransitionEnabled = it }
             }
-
-    suspend fun setLiveSurfaceCardTransitionEnabled(context: Context, value: Boolean) {
-        lastLiveSurfaceCardTransitionEnabled = value
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_LIVE_SURFACE_CARD_TRANSITION_ENABLED] = value
-        }
-    }
 
     /** 聊天区的 SC 页面开关。 */
     fun getLiveSuperChatPanelEnabled(context: Context): Flow<Boolean> =
@@ -3736,18 +3628,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    /** 运行时视觉守卫总开关。默认开启；关闭后 Tracker 立即复位并停止采样判定。 */
-    fun getRuntimeVisualGuardEnabled(context: Context): Flow<Boolean> =
-        context.settingsDataStore.data
-            .map { preferences -> preferences[KEY_RUNTIME_VISUAL_GUARD_ENABLED] ?: true }
-            .distinctUntilChanged()
-
-    suspend fun setRuntimeVisualGuardEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_RUNTIME_VISUAL_GUARD_ENABLED] = value
-        }
-    }
-
     // 视频卡片统计信息贴封面
     internal fun getVideoStatsOnCoverPreference(context: Context): Flow<Boolean?> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] }
@@ -3759,66 +3639,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_COMPACT_VIDEO_STATS_ON_COVER] = value }
     }
 
-    fun getLowQualityHomeCoverInDataSaver(context: Context): Flow<Boolean> =
-        context.booleanSetting(KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER, default = false)
-
     suspend fun setLowQualityHomeCoverInDataSaver(context: Context, value: Boolean) =
         context.writeBooleanSetting(KEY_LOW_QUALITY_HOME_COVER_IN_DATA_SAVER, value)
-
-    suspend fun setHomeCoverGlassBadgesVisible(context: Context, value: Boolean) {
-        setHomeCardBadgeEffectMode(
-            context,
-            if (value) HomeCardBadgeEffectMode.SOFT_GLASS else HomeCardBadgeEffectMode.OFF
-        )
-    }
-
-    fun getHomeCardBadgeEffectMode(context: Context): Flow<HomeCardBadgeEffectMode> =
-        context.settingsDataStore.data.map { preferences ->
-            resolveHomeCardBadgeEffectMode(preferences)
-        }
-
-    suspend fun setHomeCardBadgeEffectMode(context: Context, mode: HomeCardBadgeEffectMode) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_CARD_BADGE_EFFECT_MODE] = mode.value
-            val enabled = mode != HomeCardBadgeEffectMode.OFF
-            preferences[KEY_HOME_COVER_GLASS_BADGES_VISIBLE] = enabled
-            preferences[KEY_HOME_INFO_GLASS_BADGES_VISIBLE] = enabled
-        }
-    }
-
-    private fun resolveHomeCardBadgeEffectMode(preferences: Preferences): HomeCardBadgeEffectMode {
-        preferences[KEY_HOME_CARD_BADGE_EFFECT_MODE]?.let { raw ->
-            return HomeCardBadgeEffectMode.fromValue(raw)
-        }
-        // Legacy: both old toggles defaulted true when unset; retired path forced OFF in map.
-        // Prefer soft glass when either legacy flag is still true.
-        val cover = preferences[KEY_HOME_COVER_GLASS_BADGES_VISIBLE]
-        val info = preferences[KEY_HOME_INFO_GLASS_BADGES_VISIBLE]
-        return if (cover == false && info == false) {
-            HomeCardBadgeEffectMode.OFF
-        } else {
-            HomeCardBadgeEffectMode.SOFT_GLASS
-        }
-    }
-
-    fun getHomeCardInfoGlassMode(context: Context): Flow<HomeCardInfoGlassMode> =
-        context.settingsDataStore.data.map { preferences ->
-            resolveHomeCardInfoGlassMode(preferences)
-        }
-
-    suspend fun setHomeCardInfoGlassMode(context: Context, mode: HomeCardInfoGlassMode) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_HOME_CARD_INFO_GLASS_MODE] = mode.value
-        }
-    }
-
-    private fun resolveHomeCardInfoGlassMode(preferences: Preferences): HomeCardInfoGlassMode {
-        preferences[KEY_HOME_CARD_INFO_GLASS_MODE]?.let { raw ->
-            return HomeCardInfoGlassMode.fromValue(raw)
-        }
-        // WIP realtime glass defaults off — do not auto-enable from badge mode.
-        return HomeCardInfoGlassMode.OFF
-    }
 
     fun getHomeWallpaperUri(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_HOME_WALLPAPER_URI] ?: "" }
@@ -4065,9 +3887,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getSplashWallpaperUri(context: Context): Flow<String> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SPLASH_WALLPAPER_URI] ?: "" }
 
-    fun getSplashWallpaperHistory(context: Context): Flow<List<String>> = context.settingsDataStore.data
-        .map { preferences -> decodeSplashWallpaperHistory(preferences[KEY_SPLASH_WALLPAPER_HISTORY] ?: "") }
-
     fun getSplashRandomPoolUris(context: Context): Flow<List<String>> = context.settingsDataStore.data
         .map { preferences -> decodeSplashWallpaperHistory(preferences[KEY_SPLASH_RANDOM_POOL_URIS] ?: "") }
 
@@ -4088,27 +3907,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
 
-    suspend fun setSplashWallpaperHistory(context: Context, history: List<String>) {
-        val encoded = encodeSplashWallpaperHistory(history)
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SPLASH_WALLPAPER_HISTORY] = encoded
-        }
-        context.getSharedPreferences(SPLASH_PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(SPLASH_PREFS_KEY_WALLPAPER_HISTORY, encoded)
-            .apply()
-    }
-
     fun getSplashWallpaperUriSync(context: Context): String {
         return context.getSharedPreferences(SPLASH_PREFS, Context.MODE_PRIVATE)
             .getString(SPLASH_PREFS_KEY_WALLPAPER_URI, "") ?: ""
-    }
-
-    fun getSplashWallpaperHistorySync(context: Context): List<String> {
-        val raw = context.getSharedPreferences(SPLASH_PREFS, Context.MODE_PRIVATE)
-            .getString(SPLASH_PREFS_KEY_WALLPAPER_HISTORY, "")
-            .orEmpty()
-        return decodeSplashWallpaperHistory(raw)
     }
 
     suspend fun setSplashRandomPoolUris(context: Context, poolUris: List<String>) {
@@ -4345,10 +4146,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.edit { preferences -> preferences[KEY_BOTTOM_BAR_LABEL_MODE] = value }
     }
 
-    // 顶部标签显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
-    fun getTopTabLabelMode(context: Context): Flow<Int> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_TOP_TAB_LABEL_MODE] ?: TopTabLabelMode.TEXT_ONLY }
-
     fun getPartitionSideRailOnRight(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_PARTITION_SIDE_RAIL_ON_RIGHT, default = false)
 
@@ -4366,13 +4163,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setHideTopTabs(context: Context, hide: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_HIDE_TOP_TABS] = hide }
     }
-
-    fun getHomeTopRightAction(context: Context): Flow<HomeTopRightAction> = context.settingsDataStore.data
-        .map { preferences ->
-            HomeTopRightAction.fromValue(
-                preferences[KEY_HOME_TOP_RIGHT_ACTION] ?: HomeTopRightAction.SETTINGS.value
-            )
-        }
 
     suspend fun setHomeTopRightAction(context: Context, action: HomeTopRightAction) {
         context.settingsDataStore.edit { preferences ->
@@ -4399,13 +4189,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             preferences[KEY_HOME_TOP_TAB_SWIPE_DRAWER_ENABLED] = enabled
         }
     }
-
-    fun getHomeTopLayoutOrder(context: Context): Flow<HomeTopLayoutOrder> = context.settingsDataStore.data
-        .map { preferences ->
-            HomeTopLayoutOrder.fromValue(
-                preferences[KEY_HOME_TOP_LAYOUT_ORDER] ?: HomeTopLayoutOrder.SEARCH_THEN_TABS.value
-            )
-        }
 
     suspend fun setHomeTopLayoutOrder(context: Context, order: HomeTopLayoutOrder) {
         context.settingsDataStore.edit { preferences ->
@@ -4607,23 +4390,11 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
 
-    fun getProgressiveTopBlurEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] ?: false
-        }
-        .distinctUntilChanged()
-
     suspend fun setProgressiveTopBlurEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[KEY_PROGRESSIVE_TOP_BLUR_ENABLED] = value
         }
     }
-
-    fun getProgressiveTopFadeEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_PROGRESSIVE_TOP_FADE_ENABLED] ?: true
-        }
-        .distinctUntilChanged()
 
     suspend fun setProgressiveTopFadeEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
@@ -4654,21 +4425,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setShowPgcTimeline(context: Context, value: Boolean) =
         context.writeBooleanSetting(KEY_SHOW_PGC_TIMELINE, value)
 
-    fun getHeaderCollapseEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences ->
-            preferences[KEY_HOME_HEADER_COLLAPSE_MODE]
-                ?.let(HomeHeaderCollapseMode::fromValue)
-                ?.hasAnyCollapse
-                ?: (preferences[KEY_HEADER_COLLAPSE_ENABLED] ?: true)
-        }
-
-    suspend fun setHeaderCollapseEnabled(context: Context, value: Boolean) {
-        setHomeHeaderCollapseMode(
-            context,
-            resolveHomeHeaderCollapseModeForTopBarHide(value),
-        )
-    }
-    
     private fun Preferences.usesSideDockSearchDefaults(): Boolean =
         PhoneDockPlacement.fromValue(this[phoneDockPlacementPreferencesKey]) != PhoneDockPlacement.Horizontal
 
@@ -4707,15 +4463,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setListScopedSearchEnabled(context: Context, value: Boolean) =
         context.writeBooleanSetting(KEY_LIST_SCOPED_SEARCH_ENABLED, value)
 
-    fun getBottomBarSearchAutoExpandMode(context: Context): Flow<BottomBarSearchAutoExpandMode> =
-        context.settingsDataStore.data
-            .map { preferences ->
-                BottomBarSearchAutoExpandMode.fromValue(
-                    preferences[KEY_BOTTOM_BAR_SEARCH_AUTO_EXPAND_MODE]
-                        ?: BottomBarSearchAutoExpandMode.EXPAND_AT_HOME_TOP.value
-                )
-            }
-
     suspend fun setBottomBarSearchAutoExpandMode(
         context: Context,
         value: BottomBarSearchAutoExpandMode
@@ -4745,15 +4492,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setLinkedDockMergeOnScrollEnabled(context: Context, value: Boolean) =
         context.writeBooleanSetting(KEY_LINKED_DOCK_MERGE_ON_SCROLL_ENABLED, value)
 
-    fun getBottomBarSearchLayoutMode(context: Context): Flow<BottomBarSearchLayoutMode> =
-        context.settingsDataStore.data
-            .map { preferences ->
-                BottomBarSearchLayoutMode.fromValue(
-                    preferences[KEY_BOTTOM_BAR_SEARCH_LAYOUT_MODE]
-                        ?: BottomBarSearchLayoutMode.FULL_DOCK.value
-                )
-            }
-
     suspend fun setBottomBarSearchLayoutMode(
         context: Context,
         value: BottomBarSearchLayoutMode
@@ -4777,10 +4515,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             "APPLE_DOCK" -> BlurIntensity.APPLE_DOCK
             else -> BlurIntensity.THIN
         }
-
-    fun getBlurIntensity(context: Context): Flow<BlurIntensity> = context.settingsDataStore.data
-        .map(::readBlurIntensity)
-        .distinctUntilChanged()
 
     private fun normalizeBottomBarColorItemId(rawId: String): String {
         val id = rawId.trim()
@@ -5813,18 +5547,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return decodeFeedSources(raw, legacyValue?.let(FeedApiType::fromValue))
     }
     
-    // 推荐流类型设置（兼容旧调用方）
-    fun getFeedApiType(context: Context): Flow<FeedApiType> =
-        getFeedSources(context).map(::deriveLegacyFeedApiType)
-
-    suspend fun setFeedApiType(context: Context, type: FeedApiType) {
-        setFeedSources(context, resolveFeedSourcesFromLegacyType(type))
-    }
-    
-    //  同步读取推荐流类型（兼容旧调用方）
-    fun getFeedApiTypeSync(context: Context): FeedApiType =
-        deriveLegacyFeedApiType(getFeedSourcesSync(context))
-
     // 时间线增量刷新开关
     fun getIncrementalTimelineRefresh(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_INCREMENTAL_TIMELINE_REFRESH, default = false)
@@ -5865,10 +5587,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getAuto1080p(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_AUTO_1080P] ?: true }  // 默认开启
 
-    suspend fun setAuto1080p(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_1080P] = value }
-    }
-    
     // 自动跳过片头片尾
     fun getAutoSkipOpEd(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_AUTO_SKIP_OP_ED, default = false)
@@ -5880,9 +5598,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getPrefetchVideo(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_PREFETCH_VIDEO, default = false)
 
-    suspend fun setPrefetchVideo(context: Context, value: Boolean) =
-        context.writeBooleanSetting(KEY_PREFETCH_VIDEO, value)
-    
     // 双击点赞
     fun getDoubleTapLike(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_DOUBLE_TAP_LIKE] ?: true }  // 默认开启
@@ -5960,12 +5675,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getPortraitFullscreenEnabled(context: Context): Flow<Boolean> =
-        context.booleanSetting(KEY_PORTRAIT_FULLSCREEN_ENABLED, default = true)
-
-    suspend fun setPortraitFullscreenEnabled(context: Context, value: Boolean) =
-        context.writeBooleanSetting(KEY_PORTRAIT_FULLSCREEN_ENABLED, value)
-    
     // 竖屏视频自动进入全屏 (默认关闭)
     fun getAutoPortraitFullscreen(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_AUTO_PORTRAIT_FULLSCREEN, default = false)
@@ -6109,20 +5818,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     private fun subscribedCollectionIdsRaw(context: Context) = context.settingsDataStore.data
         .map { it[KEY_SUBSCRIBED_COLLECTION_IDS] }
         .distinctUntilChanged()
-
-    fun getSubscribedCollectionIds(context: Context): Flow<Set<String>> =
-        kotlinx.coroutines.flow.combine(
-            subscribedCollectionIdsRaw(context),
-            TokenManager.accountIdentity,
-        ) { rawValue, identity ->
-            val mid = activeCollectionSubscriptionMid(identity) ?: return@combine emptySet()
-            val prefix = "${mid}_"
-            decodeCollectionSubscriptionIds(rawValue)
-                .mapNotNull { entry ->
-                    entry.removePrefix(prefix).takeIf { entry.startsWith(prefix) && it.isNotBlank() }
-                }
-                .toSet()
-        }.distinctUntilChanged()
 
     fun isCollectionSubscribed(context: Context, collectionId: Long): Flow<Boolean> {
         if (collectionId <= 0L) return kotlinx.coroutines.flow.flowOf(false)
@@ -6642,22 +6337,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getSponsorBlockEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[KEY_SPONSOR_BLOCK_ENABLED] ?: false }  // 默认关闭
 
-    suspend fun setSponsorBlockEnabled(context: Context, value: Boolean) {
-        com.android.bilix.app.core.plugin.PluginManager.setEnabled(
-            com.android.bilix.app.core.plugin.BuiltinPluginIds.SPONSOR_BLOCK, value
-        )
-    }
-
     internal suspend fun persistSponsorBlockEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_SPONSOR_BLOCK_ENABLED] = value }
-    }
-    
-    // 自动跳过（true=自动跳过, false=显示提示按钮）
-    fun getSponsorBlockAutoSkip(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SPONSOR_BLOCK_AUTO_SKIP] ?: true }  // 默认自动跳过
-
-    suspend fun setSponsorBlockAutoSkip(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_SPONSOR_BLOCK_AUTO_SKIP] = value }
     }
     
     // 崩溃追踪 (Crashlytics)
@@ -6712,10 +6393,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             .apply()
     }
     
-    // 崩溃追踪首次提示是否已显示
-    fun getCrashTrackingConsentShown(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_CRASH_TRACKING_CONSENT_SHOWN] ?: false }
-
     suspend fun setCrashTrackingConsentShown(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_CRASH_TRACKING_CONSENT_SHOWN] = value }
     }
@@ -7651,14 +7328,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    suspend fun setSwipeHidePlayerEnabled(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[KEY_SWIPE_HIDE_PLAYER] = value
-            preferences[KEY_PORTRAIT_PLAYER_COLLAPSE_MODE] =
-                PortraitPlayerCollapseMode.fromLegacySwipeHide(value).value
-        }
-    }
-
     // 竖屏上滑进入全屏（默认开启）
     fun getPortraitSwipeToFullscreenEnabled(context: Context): Flow<Boolean> =
         context.booleanSetting(KEY_PORTRAIT_SWIPE_TO_FULLSCREEN, default = true)
@@ -8372,62 +8041,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         NavigationSettingsStore.setFullScreenSwipeBackEnabled(context, enabled)
     }
     
-    // [问题12] 视频操作按钮可见性
-    
-    private val KEY_HIDE_TRIPLE_BUTTON = booleanPreferencesKey("hide_triple_button")
-    private val KEY_HIDE_CACHE_BUTTON = booleanPreferencesKey("hide_cache_button")
-    
-    /**
-     *  隐藏三连按钮开关
-     * - false: 显示（默认）
-     * - true: 隐藏
-     */
-    fun getHideTripleButton(context: Context): Flow<Boolean> =
-        context.booleanSetting(KEY_HIDE_TRIPLE_BUTTON, default = false)
-
-    suspend fun setHideTripleButton(context: Context, value: Boolean) =
-        context.writeBooleanSetting(KEY_HIDE_TRIPLE_BUTTON, value)
-    
-    /**
-     *  隐藏缓存按钮开关
-     * - false: 显示（默认）
-     * - true: 隐藏
-     */
-    fun getHideCacheButton(context: Context): Flow<Boolean> =
-        context.booleanSetting(KEY_HIDE_CACHE_BUTTON, default = false)
-
-    suspend fun setHideCacheButton(context: Context, value: Boolean) =
-        context.writeBooleanSetting(KEY_HIDE_CACHE_BUTTON, value)
-    
     // [问题3] 动态页布局方向
     
     private val KEY_DYNAMIC_PAGE_LAYOUT_DIRECTION = intPreferencesKey("dynamic_page_layout_direction")
     
-    /**
-     *  动态页布局方向
-     * - 0: 左侧（默认，适合左撇子）
-     * - 1: 右侧（适合右撇子）
-     */
-    enum class DynamicLayoutDirection(val value: Int, val label: String) {
-        LEFT(0, "左侧"),
-        RIGHT(1, "右侧");
-        
-        companion object {
-            fun fromValue(value: Int): DynamicLayoutDirection = entries.find { it.value == value } ?: LEFT
-        }
-    }
-    
-    fun getDynamicLayoutDirection(context: Context): Flow<DynamicLayoutDirection> = context.settingsDataStore.data
-        .map { preferences -> 
-            DynamicLayoutDirection.fromValue(preferences[KEY_DYNAMIC_PAGE_LAYOUT_DIRECTION] ?: 0)
-        }
-
-    suspend fun setDynamicLayoutDirection(context: Context, direction: DynamicLayoutDirection) {
-        context.settingsDataStore.edit { preferences -> 
-            preferences[KEY_DYNAMIC_PAGE_LAYOUT_DIRECTION] = direction.value 
-        }
-    }
-
     // 动态 Feed 布局模式（对齐 BiliPai dynamicsWaterfallFlow）
 
     private val KEY_DYNAMIC_FEED_LAYOUT_MODE = intPreferencesKey("dynamic_feed_layout_mode")

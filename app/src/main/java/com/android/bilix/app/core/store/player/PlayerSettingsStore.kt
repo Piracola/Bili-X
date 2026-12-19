@@ -30,7 +30,6 @@ object PlayerSettingsStore {
     private val keyDefaultPlaybackSpeed = floatPreferencesKey("default_playback_speed")
     private val keyLastPlaybackSpeed = floatPreferencesKey("last_playback_speed")
     private val keyPreferredPlayerVolume = floatPreferencesKey("preferred_player_volume")
-    internal val keyNativeMiuixPlayerPopups = booleanPreferencesKey("native_miuix_player_popups")
     // 沿用已有存储键，保留用户显式选择；现用于所有播放器材质。
     private val keyHideGlassCenterPlayback = booleanPreferencesKey("hide_glass_center_playback")
     private const val playbackSpeedCachePrefs = "playback_speed_cache"

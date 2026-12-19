@@ -76,18 +76,6 @@ object PlayerSettingsCache {
         }
     }
     
-    /**
-     * 设置快速 Seek 开关
-     */
-    fun setSeekFastEnabled(context: Context, enabled: Boolean) {
-        seekFastEnabled = enabled
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_SEEK_FAST, enabled)
-            .apply()
-        Logger.d(TAG, "💾 快速 Seek 设置已更新: $enabled")
-    }
-
     fun refresh(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         hwDecodeEnabled = readAndMigrateHwDecodeEnabled(context, prefs)

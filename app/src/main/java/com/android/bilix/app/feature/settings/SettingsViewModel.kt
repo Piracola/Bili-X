@@ -449,9 +449,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    // 切换底栏样式
-    fun toggleBottomBarFloating(value: Boolean) { viewModelScope.launch { SettingsManager.setBottomBarFloating(context, value) } }
-    
     // 底栏显示模式 (0=图标+文字, 1=仅图标, 2=仅文字)
     fun setBottomBarLabelMode(mode: Int) { viewModelScope.launch { SettingsManager.setBottomBarLabelMode(context, mode) } }
     
@@ -473,17 +470,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             SettingsManager.setProgressiveTopFadeEnabled(context, value)
         }
     }
-    fun toggleHeaderCollapse(value: Boolean) { viewModelScope.launch { SettingsManager.setHeaderCollapseEnabled(context, value) } }
     fun setBlurIntensity(intensity: BlurIntensity) { viewModelScope.launch { SettingsManager.setBlurIntensity(context, intensity) } }  //  模糊强度设置
     
     // 卡片过渡动画开关
     fun toggleCardTransition(value: Boolean) { viewModelScope.launch { SettingsManager.setCardTransitionEnabled(context, value) } }
-
-    fun toggleLiveSurfaceCardTransition(value: Boolean) {
-        viewModelScope.launch {
-            SettingsManager.setLiveSurfaceCardTransitionEnabled(context, value)
-        }
-    }
 
     fun toggleVideoTransitionRealtimeBlur(value: Boolean) {
         viewModelScope.launch {
@@ -500,14 +490,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
     
     // 实验性功能
-    fun toggleAuto1080p(value: Boolean) { viewModelScope.launch { SettingsManager.setAuto1080p(context, value) } }
     fun toggleAutoSkipOpEd(value: Boolean) { viewModelScope.launch { SettingsManager.setAutoSkipOpEd(context, value) } }
-    fun togglePrefetchVideo(value: Boolean) { viewModelScope.launch { SettingsManager.setPrefetchVideo(context, value) } }
     fun toggleDoubleTapLike(value: Boolean) { viewModelScope.launch { SettingsManager.setDoubleTapLike(context, value) } }
-    
-    // 空降助手
-    fun toggleSponsorBlock(value: Boolean) { viewModelScope.launch { SettingsManager.setSponsorBlockEnabled(context, value) } }
-    fun toggleSponsorBlockAutoSkip(value: Boolean) { viewModelScope.launch { SettingsManager.setSponsorBlockAutoSkip(context, value) } }
     
     // Splash Screen
     fun toggleSplashEnabled(value: Boolean) { viewModelScope.launch { SettingsManager.setSplashEnabled(context, value) } }
@@ -522,12 +506,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     // 触感反馈
     fun toggleHapticFeedback(value: Boolean) { viewModelScope.launch { SettingsManager.setHapticFeedbackEnabled(context, value) } }
     
-    fun toggleBottomBarSearch(enabled: Boolean) {
-        viewModelScope.launch {
-            SettingsManager.setBottomBarSearchEnabled(context, enabled)
-        }
-    }
-
     fun setBottomBarSearchAutoExpandMode(mode: BottomBarSearchAutoExpandMode) {
         viewModelScope.launch {
             SettingsManager.setBottomBarSearchAutoExpandMode(context, mode)
@@ -550,13 +528,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 "chrome_material",
                 material.name
             )
-        }
-    }
-
-    // 平板导航模式
-    fun toggleTabletUseSidebar(value: Boolean) {
-        viewModelScope.launch {
-            SettingsManager.setTabletUseSidebar(context, value)
         }
     }
 
