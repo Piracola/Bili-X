@@ -3,39 +3,10 @@ package com.android.bilix.app.data.repository
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.network.WbiKeyManager
 import com.android.bilix.app.core.network.WbiUtils
-import com.android.bilix.app.core.store.TokenManager
 import com.android.bilix.app.data.model.response.*
 
 /** Network results only. Each frontend owns navigation and success feedback. */
 object UserContentRepository {
-    suspend fun followingVideos(offset: String = ""): Result<Pair<List<VideoItem>, DynamicFeedData>> = dataRequest {
-        val response = DynamicFeedPageDataSource.fetch { NetworkModule.dynamicApi.getDynamicFeed(type = "video", offset = offset) }.getOrThrow()
-        if (response.code != 0) throw ContentRequestException(response.code, response.message)
-        val data = response.data ?: error("关注视频数据为空")
-        data.items.mapNotNull { item ->
-            val archive = item.modules.module_dynamic?.major?.archive ?: return@mapNotNull null
-            if (archive.bvid.isBlank() || archive.epid > 0 || archive.season_id > 0) return@mapNotNull null
-            val author = item.modules.module_author
-            VideoItem(bvid = archive.bvid, aid = archive.aid.toLongOrNull() ?: 0,
-                dynamicId = item.id_str, title = archive.title, pic = archive.cover,
-                owner = Owner(mid = author?.mid ?: 0, name = author?.name.orEmpty(), face = author?.face.orEmpty()),
-                duration = durationSeconds(archive.duration_text), pubdate = author?.pub_ts ?: 0, isFollowed = true)
-        } to data
-    }
-
-    suspend fun followings(page: Int): Result<FollowingsData> = dataRequest {
-        val response = NetworkModule.api.getFollowings(TokenManager.midCache ?: throw ContentRequestException(-101, ""), pn = page)
-        if (response.code != 0) throw ContentRequestException(response.code, response.message)
-        response.data ?: FollowingsData()
-    }
-
-    suspend fun space(mid: Long): Result<SpaceUserInfo> = dataRequest {
-        val keys = WbiKeyManager.getWbiKeys().getOrThrow()
-        val response = NetworkModule.spaceApi.getSpaceInfo(WbiUtils.sign(mapOf("mid" to mid.toString()), keys.first, keys.second))
-        if (response.code != 0) throw ContentRequestException(response.code, response.message)
-        response.data ?: error("UP 主资料为空")
-    }
-
     suspend fun webVideos(mid: Long, page: Int, order: String, tag: SpaceVideoTag): Result<SpaceVideoData> = dataRequest {
         val keys = WbiKeyManager.getWbiKeys().getOrThrow()
         val params = buildSpaceVideoQueryParams(mid, page, 30, order, tag.tid, "", tag.specialType) + mapOf(

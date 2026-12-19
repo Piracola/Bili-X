@@ -2051,26 +2051,6 @@ interface DynamicApi {
         @Query("features") features: String = DYNAMIC_FEED_FEATURES
     ): TopicFeedResponse
     
-    // 获取动态评论列表 (type=17 表示动态)
-    @GET("x/v2/reply")
-    suspend fun getDynamicReplies(
-        @Query("oid") oid: Long,       // 动态 id_str (转为 Long)
-        @Query("type") type: Int = 17, // 17 = 动态评论区
-        @Query("pn") pn: Int = 1,
-        @Query("ps") ps: Int = 20,
-        @Query("sort") sort: Int = 0   // 0=按时间, 1=按点赞
-    ): ReplyResponse
-    
-    // 发表动态评论
-    @retrofit2.http.FormUrlEncoded
-    @retrofit2.http.POST("x/v2/reply/add")
-    suspend fun addDynamicReply(
-        @retrofit2.http.Field("oid") oid: Long,
-        @retrofit2.http.Field("type") type: Int = 17,
-        @retrofit2.http.Field("message") message: String,
-        @retrofit2.http.Field("csrf") csrf: String
-    ): SimpleApiResponse
-    
     // 点赞动态 - 使用新版 API
     @retrofit2.http.POST("x/dynamic/feed/dyn/thumb")
     suspend fun likeDynamic(
