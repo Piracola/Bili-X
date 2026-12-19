@@ -415,7 +415,7 @@ fun ProfileWallpaperAdjustmentSheet(
                         .shadow(8.dp, RoundedCornerShape(previewCornerRadius)),
                 ) {
                     var previewSize by remember(selectedTab) { mutableStateOf(IntSize.Zero) }
-                    var sourceSize by remember(selectedTab) { mutableStateOf(IntSize.Zero) }
+                    var sourceSize by remember(imageUri) { mutableStateOf(IntSize.Zero) }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
