@@ -53,9 +53,6 @@ fun resolveFallbackPhoneRegions(): List<PhoneRegion> {
     )
 }
 
-/** @deprecated 使用 [resolveFallbackPhoneRegions]；保留别名避免旧调用断裂。 */
-fun resolveSupportedPhoneRegions(): List<PhoneRegion> = resolveFallbackPhoneRegions()
-
 fun mapPassportCountryListToPhoneRegions(data: PassportCountryListData): List<PhoneRegion> {
     val common = data.common.mapNotNull { it.toPhoneRegionOrNull(isCommon = true) }
     val others = data.others

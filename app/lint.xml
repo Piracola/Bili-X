@@ -23,7 +23,6 @@
     </issue>
     <!-- BiliPaiHardcodedShape has no approved paths: SHAPE_HITS was empty. -->
     <issue id="BiliPaiHardcodedMotion">
-        <ignore path="src/main/java/com/android/bilix/app/feature/login/LoginComponents.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/login/LoginScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/search/SearchScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/settings/ui/CacheClearAnimation.kt" />
