@@ -32,7 +32,6 @@ internal object VideoCardTransitionDiagnostics {
     private val snapshotRecords = AtomicLong()
     private val blurEffectUpdates = AtomicLong()
     private val sourceLayerDraws = AtomicLong()
-    private val navBackdropDraws = AtomicLong()
     private val returnFallbacks = AtomicLong()
     private var lastState: VideoCardTransitionSettleState? = null
     private var ownership = "UNKNOWN"
@@ -87,7 +86,7 @@ internal object VideoCardTransitionDiagnostics {
             "curve_id=hero_v1 resolved_duration=$duration source_layout=${sourceLayout.name} " +
             "ownership=$ownership live_surface=$liveSurfaceEnabled $configuration " +
             "blur_effect_updates=${blurEffectUpdates.get()} " +
-            "snapshot_records=${snapshotRecords.get()} nav_backdrop_draws=${navBackdropDraws.get()}"
+            "snapshot_records=${snapshotRecords.get()}"
         if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, message)
         Logger.d(TAG, message)
     }
@@ -97,8 +96,6 @@ internal object VideoCardTransitionDiagnostics {
     fun onBlurEffectUpdated() = increment("bili.video_card.blur_updates", blurEffectUpdates)
 
     fun onSourceLayerDrawn() = increment("bili.video_card.source_layer_draws", sourceLayerDraws)
-
-    fun onNavBackdropDrawn() = increment("bili.video_card.nav_backdrop_draws", navBackdropDraws)
 
     private fun increment(name: String, counter: AtomicLong) {
         val value = counter.incrementAndGet()
