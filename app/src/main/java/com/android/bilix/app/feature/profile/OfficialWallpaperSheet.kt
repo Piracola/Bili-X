@@ -314,8 +314,8 @@ fun OfficialWallpaperSheet(
                          if (showAdjustmentSheet && selectedUrl != null) {
                              ProfileWallpaperAdjustmentSheet(
                                  imageUri = fixWallpaperUrl(selectedUrl),
-                                 initialMobileTransform = com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform(),
-                                 initialTabletTransform = com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform(),
+                                 initialMobileTransform = com.android.bilix.app.core.ui.wallpaper.WallpaperTransform(),
+                                 initialTabletTransform = com.android.bilix.app.core.ui.wallpaper.WallpaperTransform(),
                                  onDismiss = { showAdjustmentSheet = false },
                                  onSave = { mobileTransform, tabletTransform ->
                                      showAdjustmentSheet = false

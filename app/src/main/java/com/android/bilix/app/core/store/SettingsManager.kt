@@ -8505,10 +8505,10 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getProfileBgTransform(
         context: Context,
         isTablet: Boolean
-    ): Flow<com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform> = context.settingsDataStore.data
+    ): Flow<WallpaperTransform> = context.settingsDataStore.data
         .map { preferences ->
-            com.android.bilix.app.core.ui.wallpaper.sanitizeProfileWallpaperTransform(
-                com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform(
+            sanitizeWallpaperTransform(
+                WallpaperTransform(
                     scale = if (isTablet) {
                         preferences[KEY_PROFILE_BG_SCALE_TABLET] ?: 1f
                     } else {
@@ -8531,10 +8531,9 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     suspend fun setProfileBgTransform(
         context: Context,
         isTablet: Boolean,
-        transform: com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform
+        transform: WallpaperTransform
     ) {
-        val safeTransform =
-            com.android.bilix.app.core.ui.wallpaper.sanitizeProfileWallpaperTransform(transform)
+        val safeTransform = sanitizeWallpaperTransform(transform)
         context.settingsDataStore.edit { preferences ->
             val scaleKey = if (isTablet) KEY_PROFILE_BG_SCALE_TABLET else KEY_PROFILE_BG_SCALE_MOBILE
             val offsetXKey = if (isTablet) KEY_PROFILE_BG_OFFSET_X_TABLET else KEY_PROFILE_BG_OFFSET_X_MOBILE

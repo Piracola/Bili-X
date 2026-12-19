@@ -36,9 +36,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.input.pointer.pointerInput
-import com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform
-import com.android.bilix.app.core.ui.wallpaper.applyGestureToProfileWallpaperTransform
-import com.android.bilix.app.core.ui.wallpaper.sanitizeProfileWallpaperTransform
+import com.android.bilix.app.core.ui.wallpaper.WallpaperTransform
+import com.android.bilix.app.core.ui.wallpaper.applyWallpaperGesture
+import com.android.bilix.app.core.ui.wallpaper.sanitizeWallpaperTransform
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.android.bilix.app.core.ui.AppModalBottomSheet
@@ -321,26 +321,26 @@ fun WallpaperAdjustmentSheet(
 @Composable
 fun ProfileWallpaperAdjustmentSheet(
     imageUri: String,
-    initialMobileTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
-    initialTabletTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
-    onSave: (mobileTransform: ProfileWallpaperTransform, tabletTransform: ProfileWallpaperTransform) -> Unit,
+    initialMobileTransform: WallpaperTransform = WallpaperTransform(),
+    initialTabletTransform: WallpaperTransform = WallpaperTransform(),
+    onSave: (mobileTransform: WallpaperTransform, tabletTransform: WallpaperTransform) -> Unit,
     onDismiss: () -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var mobileTransform by remember {
-        mutableStateOf(sanitizeProfileWallpaperTransform(initialMobileTransform))
+        mutableStateOf(sanitizeWallpaperTransform(initialMobileTransform))
     }
     var tabletTransform by remember {
-        mutableStateOf(sanitizeProfileWallpaperTransform(initialTabletTransform))
+        mutableStateOf(sanitizeWallpaperTransform(initialTabletTransform))
     }
 
     val currentTransform = if (selectedTab == 0) mobileTransform else tabletTransform
     val currentTransformState = rememberUpdatedState(currentTransform)
-    fun updateCurrentTransform(transform: ProfileWallpaperTransform) {
+    fun updateCurrentTransform(transform: WallpaperTransform) {
         if (selectedTab == 0) {
-            mobileTransform = sanitizeProfileWallpaperTransform(transform)
+            mobileTransform = sanitizeWallpaperTransform(transform)
         } else {
-            tabletTransform = sanitizeProfileWallpaperTransform(transform)
+            tabletTransform = sanitizeWallpaperTransform(transform)
         }
     }
 
@@ -415,6 +415,7 @@ fun ProfileWallpaperAdjustmentSheet(
                         .shadow(8.dp, RoundedCornerShape(previewCornerRadius)),
                 ) {
                     var previewSize by remember(selectedTab) { mutableStateOf(IntSize.Zero) }
+                    var sourceSize by remember(selectedTab) { mutableStateOf(IntSize.Zero) }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -422,13 +423,15 @@ fun ProfileWallpaperAdjustmentSheet(
                             .pointerInput(selectedTab, previewSize) {
                                 detectTransformGestures { _, pan, zoom, _ ->
                                     updateCurrentTransform(
-                                        applyGestureToProfileWallpaperTransform(
+                                        applyWallpaperGesture(
                                             current = currentTransformState.value,
                                             panX = pan.x,
                                             panY = pan.y,
                                             zoomChange = zoom,
-                                            containerWidthPx = previewSize.width.toFloat(),
-                                            containerHeightPx = previewSize.height.toFloat()
+                                            viewportWidth = previewSize.width.toFloat(),
+                                            viewportHeight = previewSize.height.toFloat(),
+                                            sourceWidth = sourceSize.width.toFloat(),
+                                            sourceHeight = sourceSize.height.toFloat()
                                         )
                                     )
                                 }
@@ -440,6 +443,7 @@ fun ProfileWallpaperAdjustmentSheet(
                                 .data(imageUri)
                                 .crossfade(true)
                                 .build(),
+                            onSourceSize = { sourceSize = it },
                             alignment = androidx.compose.ui.BiasAlignment(
                                 currentTransform.offsetX,
                                 currentTransform.offsetY
@@ -518,7 +522,7 @@ fun ProfileWallpaperAdjustmentSheet(
                 }
 
                 AppTextButton(
-                    onClick = { updateCurrentTransform(ProfileWallpaperTransform()) }
+                    onClick = { updateCurrentTransform(WallpaperTransform()) }
                 ) {
                     AppText("重置位置")
                 }

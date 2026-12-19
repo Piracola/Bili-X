@@ -57,7 +57,6 @@ import java.net.SocketTimeoutException
 
 import android.net.Uri
 import android.content.Context
-import com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform
 import com.android.bilix.app.core.store.SettingsManager
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -925,8 +924,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
      */
     fun updateCustomBackground(
         uri: Uri,
-        mobileTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
-        tabletTransform: ProfileWallpaperTransform = ProfileWallpaperTransform()
+        mobileTransform: WallpaperTransform = WallpaperTransform(),
+        tabletTransform: WallpaperTransform = WallpaperTransform()
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             var pendingFile: File? = null
@@ -1203,8 +1202,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
      */
     fun saveWallpaper(
         url: String,
-        mobileTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
-        tabletTransform: ProfileWallpaperTransform = ProfileWallpaperTransform(),
+        mobileTransform: WallpaperTransform = WallpaperTransform(),
+        tabletTransform: WallpaperTransform = WallpaperTransform(),
         onComplete: () -> Unit = {}
     ) {
         viewModelScope.launch(Dispatchers.IO) {

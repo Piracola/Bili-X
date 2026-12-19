@@ -170,7 +170,7 @@ import com.android.bilix.app.core.ui.globalWallpaperAwareBackground
 import com.android.bilix.app.core.ui.LocalGlobalWallpaperBackdropVisible
 import com.android.bilix.app.core.ui.resolveGlobalWallpaperProtectiveColor
 import com.android.bilix.app.core.ui.wallpaper.sharedGlobalWallpaperBackground
-import com.android.bilix.app.core.ui.wallpaper.ProfileWallpaperTransform
+import com.android.bilix.app.core.ui.wallpaper.WallpaperTransform
 import com.android.bilix.app.core.ui.LocalBottomBarContentPadding
 import com.android.bilix.app.core.ui.rememberAppBackIcon
 import com.android.bilix.app.core.ui.rememberAppBookmarkIcon
@@ -1110,7 +1110,7 @@ private fun BoxScope.ProfileBackground(
     val hasSkinVideo = !skinVideoBackgroundPath.isNullOrBlank()
     val hasWallpaper = user.topPhoto.isNotEmpty() || hasSkinVideo
     val headerMotion = LocalProfileBackgroundMotion.current
-    val bgTransform by remember(viewModel, isTablet) { viewModel.getProfileBgTransform(isTablet) }.collectAsStateWithLifecycle(initialValue = ProfileWallpaperTransform())
+    val bgTransform by remember(viewModel, isTablet) { viewModel.getProfileBgTransform(isTablet) }.collectAsStateWithLifecycle(initialValue = WallpaperTransform())
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
@@ -1513,8 +1513,8 @@ private fun ProfileSpaceContent(
     if (showAdjustmentSheet && tempSelectedUri != null) {
         ProfileWallpaperAdjustmentSheet(
             imageUri = tempSelectedUri.toString(),
-            initialMobileTransform = ProfileWallpaperTransform(),
-            initialTabletTransform = ProfileWallpaperTransform(),
+            initialMobileTransform = WallpaperTransform(),
+            initialTabletTransform = WallpaperTransform(),
             onDismiss = { showAdjustmentSheet = false },
             onSave = { mobileTransform, tabletTransform ->
                 showAdjustmentSheet = false
@@ -4571,8 +4571,8 @@ private fun MobileProfileContent(
     if (showAdjustmentSheet && tempSelectedUri != null) {
         ProfileWallpaperAdjustmentSheet(
             imageUri = tempSelectedUri.toString(),
-            initialMobileTransform = ProfileWallpaperTransform(),
-            initialTabletTransform = ProfileWallpaperTransform(),
+            initialMobileTransform = WallpaperTransform(),
+            initialTabletTransform = WallpaperTransform(),
             onDismiss = { showAdjustmentSheet = false },
             onSave = { mobileTransform, tabletTransform ->
                 showAdjustmentSheet = false
