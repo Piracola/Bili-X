@@ -2,6 +2,7 @@ package com.android.bilix.app
 
 import android.content.ComponentCallbacks2
 import com.android.bilix.app.app.PureApplicationRuntimeConfig
+import com.android.bilix.app.core.lifecycle.resolveBackgroundMemoryTrimPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,48 +12,26 @@ class PureApplicationTrimPolicyTest {
 
     @Test
     fun `ui hidden should leave caches untouched for a fast foreground return`() {
-        assertEquals(
-            null,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            )
-        )
-        assertFalse(
-            PureApplicationRuntimeConfig.shouldClearImageMemoryCacheOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            )
-        )
-        assertFalse(
-            PureApplicationRuntimeConfig.shouldReleaseDerivedCachesOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            )
-        )
-        assertFalse(
-            PureApplicationRuntimeConfig.shouldReleaseIdleNetworkConnectionsOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            )
-        )
+        val plan = resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        assertEquals(null, plan.imageCacheTrimLevel)
+        assertFalse(plan.clearImageMemoryCache)
+        assertFalse(plan.releaseDerivedCaches)
+        assertFalse(plan.releaseIdleNetworkConnections)
     }
 
     @Test
     fun `low memory levels should forward trim pressure to image cache`() {
         assertEquals(
             ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
-            )
+            resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW).imageCacheTrimLevel
         )
         assertEquals(
             ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
-            )
+            resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL).imageCacheTrimLevel
         )
         assertEquals(
             ComponentCallbacks2.TRIM_MEMORY_BACKGROUND,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_COMPLETE
-            )
+            resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_COMPLETE).imageCacheTrimLevel
         )
     }
 
@@ -60,40 +39,22 @@ class PureApplicationTrimPolicyTest {
     fun `background pressure should clear image memory cache`() {
         assertEquals(
             ComponentCallbacks2.TRIM_MEMORY_BACKGROUND,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
-            )
+            resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND).imageCacheTrimLevel
         )
         assertEquals(
             ComponentCallbacks2.TRIM_MEMORY_BACKGROUND,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_MODERATE
-            )
+            resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_MODERATE).imageCacheTrimLevel
         )
-        assertTrue(
-            PureApplicationRuntimeConfig.shouldClearImageMemoryCacheOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
-            )
-        )
-        assertTrue(
-            PureApplicationRuntimeConfig.shouldClearImageMemoryCacheOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_MODERATE
-            )
-        )
-        assertFalse(
-            PureApplicationRuntimeConfig.shouldClearImageMemoryCacheOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            )
-        )
+        assertTrue(resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND).clearImageMemoryCache)
+        assertTrue(resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_MODERATE).clearImageMemoryCache)
+        assertFalse(resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN).clearImageMemoryCache)
     }
 
     @Test
     fun `non pressure trim levels should not touch image cache`() {
         assertEquals(
             null,
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE
-            )
+            resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE).imageCacheTrimLevel
         )
     }
 
@@ -104,14 +65,9 @@ class PureApplicationTrimPolicyTest {
             ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE,
             ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
         ).forEach { level ->
-            assertFalse(
-                "level=$level",
-                PureApplicationRuntimeConfig.shouldReleaseDerivedCachesOnTrimLevel(level)
-            )
-            assertFalse(
-                "level=$level",
-                PureApplicationRuntimeConfig.shouldReleaseIdleNetworkConnectionsOnTrimLevel(level)
-            )
+            val plan = resolveBackgroundMemoryTrimPlan(level)
+            assertFalse("level=$level", plan.releaseDerivedCaches)
+            assertFalse("level=$level", plan.releaseIdleNetworkConnections)
         }
 
         listOf(
@@ -120,14 +76,9 @@ class PureApplicationTrimPolicyTest {
             ComponentCallbacks2.TRIM_MEMORY_MODERATE,
             ComponentCallbacks2.TRIM_MEMORY_COMPLETE
         ).forEach { level ->
-            assertTrue(
-                "level=$level",
-                PureApplicationRuntimeConfig.shouldReleaseDerivedCachesOnTrimLevel(level)
-            )
-            assertTrue(
-                "level=$level",
-                PureApplicationRuntimeConfig.shouldReleaseIdleNetworkConnectionsOnTrimLevel(level)
-            )
+            val plan = resolveBackgroundMemoryTrimPlan(level)
+            assertTrue("level=$level", plan.releaseDerivedCaches)
+            assertTrue("level=$level", plan.releaseIdleNetworkConnections)
         }
     }
 
@@ -160,57 +111,13 @@ class PureApplicationTrimPolicyTest {
 
     @Test
     fun `background memory pressure should notify player heavy optimization`() {
-        assertTrue(
-            PureApplicationRuntimeConfig.shouldNotifyPlayerHeavyOptimizationOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
-            )
-        )
-        assertTrue(
-            PureApplicationRuntimeConfig.shouldNotifyPlayerHeavyOptimizationOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
-            )
-        )
-        assertFalse(
-            PureApplicationRuntimeConfig.shouldNotifyPlayerHeavyOptimizationOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            )
-        )
-        assertFalse(
-            PureApplicationRuntimeConfig.shouldNotifyPlayerHeavyOptimizationOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE
-            )
-        )
-    }
-
-    @Test
-    fun `trim plan matches legacy image and player notify decisions`() {
-        val uiHidden = PureApplicationRuntimeConfig.resolveBackgroundMemoryTrimPlan(
-            ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-        )
-        assertEquals(
-            PureApplicationRuntimeConfig.resolveImageMemoryCacheTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            ),
-            uiHidden.imageCacheTrimLevel
-        )
-        assertEquals(
-            PureApplicationRuntimeConfig.shouldClearImageMemoryCacheOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            ),
-            uiHidden.clearImageMemoryCache
-        )
-        assertEquals(
-            PureApplicationRuntimeConfig.shouldNotifyPlayerHeavyOptimizationOnTrimLevel(
-                ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-            ),
-            uiHidden.notifyPlayerHeavyOptimization
-        )
-
-        val complete = PureApplicationRuntimeConfig.resolveBackgroundMemoryTrimPlan(
-            ComponentCallbacks2.TRIM_MEMORY_COMPLETE
-        )
-        assertTrue(complete.requestIdlePlaybackRelease)
-        assertTrue(complete.notifyPlayerHeavyOptimization)
-        assertTrue(complete.clearImageMemoryCache)
+        val runningLow = resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+        val background = resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+        val uiHidden = resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        val runningModerate = resolveBackgroundMemoryTrimPlan(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE)
+        assertTrue(runningLow.notifyPlayerHeavyOptimization)
+        assertTrue(background.notifyPlayerHeavyOptimization)
+        assertFalse(uiHidden.notifyPlayerHeavyOptimization)
+        assertFalse(runningModerate.notifyPlayerHeavyOptimization)
     }
 }

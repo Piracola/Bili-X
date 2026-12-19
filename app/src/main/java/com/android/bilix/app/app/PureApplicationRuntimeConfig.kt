@@ -38,30 +38,6 @@ internal object PureApplicationRuntimeConfig {
         return resolveTrimPlan(level)
     }
 
-    fun resolveImageMemoryCacheTrimLevel(level: Int): Int? {
-        return resolveTrimPlan(level).imageCacheTrimLevel
-    }
-
-    fun shouldClearImageMemoryCacheOnTrimLevel(level: Int): Boolean {
-        return resolveTrimPlan(level).clearImageMemoryCache
-    }
-
-    fun shouldNotifyPlayerHeavyOptimizationOnTrimLevel(level: Int): Boolean {
-        return resolveTrimPlan(level).notifyPlayerHeavyOptimization
-    }
-
-    fun shouldRequestIdlePlaybackReleaseOnTrimLevel(level: Int): Boolean {
-        return resolveTrimPlan(level).requestIdlePlaybackRelease
-    }
-
-    fun shouldReleaseDerivedCachesOnTrimLevel(level: Int): Boolean {
-        return resolveTrimPlan(level).releaseDerivedCaches
-    }
-
-    fun shouldReleaseIdleNetworkConnectionsOnTrimLevel(level: Int): Boolean {
-        return resolveTrimPlan(level).releaseIdleNetworkConnections
-    }
-
     fun createTelemetryBackgroundStateListener(): BackgroundManager.BackgroundStateListener =
         TelemetryBackgroundStateListener
 

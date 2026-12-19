@@ -51,6 +51,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import coil3.transform.RoundedCornersTransformation
 import com.android.bilix.app.R
+import com.android.bilix.app.core.lifecycle.resolveBackgroundMemoryTrimPlan
 import com.android.bilix.app.core.network.NetworkModule
 import com.android.bilix.app.core.player.HiResCompatibleRenderersFactory
 import com.android.bilix.app.core.player.PlaybackHttpDataSourceFactory
@@ -1582,8 +1583,7 @@ class MiniPlayerManager private constructor(private val context: Context) :
     fun onMemoryPressureTrim(
         level: Int,
         requestIdlePlaybackRelease: Boolean =
-            com.android.bilix.app.app.PureApplicationRuntimeConfig
-                .shouldRequestIdlePlaybackReleaseOnTrimLevel(level)
+            resolveBackgroundMemoryTrimPlan(level).requestIdlePlaybackRelease
     ) {
         val forceDueToMemoryPressure = shouldForceHeavyBackgroundVideoOptimizationOnTrimLevel(level)
         val shouldKeepBackgroundAudio = shouldContinueBackgroundAudio()
