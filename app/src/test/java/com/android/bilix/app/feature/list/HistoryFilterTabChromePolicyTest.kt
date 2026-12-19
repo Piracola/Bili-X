@@ -22,7 +22,7 @@ class HistoryFilterTabChromePolicyTest {
 
         assertTrue(spec.useLiquidDock)
         assertEquals(AppChromeSizeTokens.BottomBarMatchedSegmentedControlHeightDp, spec.heightDp)
-        assertEquals(14, spec.horizontalPaddingDp)
+        assertEquals(16, spec.horizontalPaddingDp)
         assertEquals(
             com.android.bilix.app.core.ui.roundMatchedLiquidIndicatorHeightDp(spec.heightDp.toFloat()),
             spec.indicatorHeightDp,
@@ -52,7 +52,7 @@ class HistoryFilterTabChromePolicyTest {
     }
 
     private fun testTopChromePolicy() = AppTopChromePolicy(
-        tabPresentation = AppTopTabPresentation.MOVING_CAPSULE,
+        tabPresentation = AppTopTabPresentation.MATERIAL_UNDERLINE,
         iconFamily = AppSemanticIconFamily.MATERIAL,
         compactChromeSpec = CompactCapsuleChromeSpec(
             primaryHeightDp = 44,
