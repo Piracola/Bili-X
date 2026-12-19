@@ -58,6 +58,9 @@ internal fun <T : Any> CommentMessageList(
     topBar: @Composable () -> Unit,
     sections: List<CommentMessageSection<T>>? = null,
     contentVerticalPadding: Dp = 12.dp,
+    skeleton: @Composable (Int, Modifier) -> Unit = { index, modifier ->
+        MessageFeedCardSkeleton(slotIndex = index, modifier = modifier)
+    },
     card: @Composable (T, Modifier) -> Unit,
 ) {
     val context = LocalContext.current
@@ -100,10 +103,7 @@ internal fun <T : Any> CommentMessageList(
                                 key = { index -> "${keyPrefix}_skeleton_$index" },
                                 contentType = { MESSAGE_FEED_CARD_CONTENT_TYPE }
                             ) { index ->
-                                MessageFeedCardSkeleton(
-                                    slotIndex = index,
-                                    modifier = Modifier.animateItem(),
-                                )
+                                skeleton(index, Modifier.animateItem())
                             }
                         }
 
