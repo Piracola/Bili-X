@@ -228,8 +228,6 @@ fun LoginScreen(
         },
         onImportCookie = viewModel::loginByCookie,
         onOpenTransfer = { transferVisible = true },
-        onContinueWithStandardSession = viewModel::continueWithStandardSession,
-        onAuthorizeHighQuality = { selectedMethod = LoginMethod.TV_QR },
         qrAuthorizationContent = { OfficialQrAuthorizationContent(modifier = Modifier.fillMaxWidth().padding(20.dp)) },
         onPrepareRiskSms = viewModel::prepareRiskSmsCaptcha,
         onVerifyRiskSms = viewModel::verifyRiskSmsCode,
@@ -259,8 +257,6 @@ internal fun LoginPage(
     onRequestPassword: (String, String) -> Unit,
     onImportCookie: (String) -> Unit,
     onOpenTransfer: () -> Unit = {},
-    onContinueWithStandardSession: () -> Unit,
-    onAuthorizeHighQuality: () -> Unit,
     onPrepareRiskSms: () -> Unit = {},
     onVerifyRiskSms: (String) -> Unit = {},
     qrAuthorizationContent: @Composable () -> Unit = {},
@@ -309,14 +305,6 @@ internal fun LoginPage(
                     }
                     item {
                         LoginStateMessage(state)
-                    }
-                    if (state is LoginState.HighQualityAuthorization) {
-                        item {
-                            HighQualityAuthorizationCard(
-                                onContinue = onContinueWithStandardSession,
-                                onAuthorize = onAuthorizeHighQuality
-                            )
-                        }
                     }
                     item {
                         when (selectedMethod) {
@@ -875,40 +863,6 @@ private fun transferQrBitmap(content: String): Bitmap {
     val bitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.RGB_565)
     for (x in 0 until 512) for (y in 0 until 512) bitmap.setPixel(x, y, if (matrix[x, y]) Color.BLACK else Color.WHITE)
     return bitmap
-}
-
-@Composable
-private fun HighQualityAuthorizationCard(
-    onContinue: () -> Unit,
-    onAuthorize: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    AppCard(
-        modifier = modifier.fillMaxWidth(),
-        colors = AppCardDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            AppText(
-                text = "基础登录已完成",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            AppText(
-                text = "当前登录未返回高画质播放凭据。扫码可补充 1080P60、4K、HDR 等画质所需授权。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            AppButton(onClick = onAuthorize, modifier = Modifier.fillMaxWidth()) {
-                AppText("扫码授权高画质")
-            }
-            AppOutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-                AppText("稍后使用")
-            }
-        }
-    }
 }
 
 @Composable

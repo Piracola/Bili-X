@@ -25,7 +25,6 @@ sealed class LoginState {
     data class QrCode(val bitmap: Bitmap) : LoginState()
     data class Scanned(val bitmap: Bitmap) : LoginState()
     object Success : LoginState()
-    object HighQualityAuthorization : LoginState()
     data class Error(val msg: String) : LoginState()
     
     //  手机号登录状态
@@ -859,10 +858,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 _state.value = LoginState.Error(error.message ?: "账号已导入，完成登录失败，请重试")
             }
         }
-    }
-
-    fun continueWithStandardSession() {
-        _state.value = LoginState.Success
     }
 
     private suspend fun completeLogin(

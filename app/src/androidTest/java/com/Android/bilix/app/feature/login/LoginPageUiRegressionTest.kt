@@ -44,8 +44,6 @@ class LoginPageUiRegressionTest {
                         onSubmitSms = {},
                         onRequestPassword = { _, _ -> },
                         onImportCookie = {},
-                        onContinueWithStandardSession = {},
-                        onAuthorizeHighQuality = {}
                     )
                 }
             }
