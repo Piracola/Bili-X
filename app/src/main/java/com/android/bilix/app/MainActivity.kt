@@ -1971,7 +1971,6 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                             
-                            //  OnboardingBottomSheet 等其他 overlay 组件
 
                         }
                     }

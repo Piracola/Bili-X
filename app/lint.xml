@@ -25,7 +25,6 @@
     <issue id="BiliPaiHardcodedMotion">
         <ignore path="src/main/java/com/android/bilix/app/feature/login/LoginComponents.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/login/LoginScreen.kt" />
-        <ignore path="src/main/java/com/android/bilix/app/feature/onboarding/OnboardingBottomSheet.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/search/SearchScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/settings/ui/CacheClearAnimation.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/space/SpaceScreen.kt" />
@@ -46,7 +45,6 @@
         <ignore path="src/main/java/com/android/bilix/app/feature/download/DownloadListScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/download/DownloadQualityDialog.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/message/ChatScreen.kt" />
-        <ignore path="src/main/java/com/android/bilix/app/feature/onboarding/OnboardingBottomSheet.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/onboarding/OnboardingScreen.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/plugin/AdFilterPlugin.kt" />
         <ignore path="src/main/java/com/android/bilix/app/feature/plugin/EyeProtectionOverlay.kt" />
