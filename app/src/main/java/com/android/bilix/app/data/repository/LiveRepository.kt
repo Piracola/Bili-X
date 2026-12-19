@@ -1548,55 +1548,6 @@ object LiveRepository {
     }
     
     /**
-     * 获取直播流 URL
-     */
-    suspend fun getLivePlayUrl(roomId: Long): Result<String> = withContext(Dispatchers.IO) {
-        try {
-            val realRoomId = resolveRealRoomId(roomId)
-            com.android.bilix.app.core.util.Logger.d("LiveRepo", "🔴 Fetching live URL for roomId=$roomId(real=$realRoomId)")
-            val resp = api.getLivePlayUrl(signWithWbi(buildLivePlayUrlQuery(realRoomId, 150, false)))
-            com.android.bilix.app.core.util.Logger.d("LiveRepo", "🔴 Live API response: code=${resp.code}, msg=${resp.message}")
-            
-            // 尝试从新 xlive API 结构获取 URL
-            val playurlInfo = resp.data?.playurl_info
-            if (playurlInfo != null) {
-                com.android.bilix.app.core.util.Logger.d("LiveRepo", "🔴 Using new xlive API structure")
-                val streams = playurlInfo.playurl?.stream ?: emptyList()
-                // 优先选择 http_hls，其次 http_stream
-                val stream = streams.find { it.protocolName == "http_hls" }
-                    ?: streams.find { it.protocolName == "http_stream" }
-                    ?: streams.firstOrNull()
-                
-                val format = stream?.format?.firstOrNull()
-                val codec = format?.codec?.firstOrNull()
-                val urlInfo = codec?.url_info?.firstOrNull()
-                
-                if (codec != null && urlInfo != null) {
-                    val url = urlInfo.host + codec.baseUrl + urlInfo.extra
-                    com.android.bilix.app.core.util.Logger.d("LiveRepo", " Xlive URL: ${url.take(100)}...")
-                    return@withContext Result.success(url)
-                }
-            }
-            
-            // 回退到旧 API 结构
-            com.android.bilix.app.core.util.Logger.d("LiveRepo", "🔴 Trying legacy durl structure...")
-            val url = resp.data?.durl?.firstOrNull()?.url
-            if (url != null) {
-                com.android.bilix.app.core.util.Logger.d("LiveRepo", " Legacy URL: ${url.take(100)}...")
-                return@withContext Result.success(url)
-            }
-            
-            android.util.Log.e("LiveRepo", " No URL found in response")
-            Result.failure(Exception("无法获取直播流"))
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            android.util.Log.e("LiveRepo", " getLivePlayUrl failed: ${e.message}")
-            e.printStackTrace()
-            Result.failure(e)
-        }
-    }
-    
-    /**
      * 获取直播流（带画质信息）- 用于画质切换
      */
     suspend fun getLivePlayUrlWithQuality(
