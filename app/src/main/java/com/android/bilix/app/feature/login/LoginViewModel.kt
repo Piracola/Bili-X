@@ -68,15 +68,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     private var isPolling = true
 
     /**
-     *  统一使用 TV 端二维码登录
-     * 这样登录后自动获得 access_token，支持 4K/HDR/1080P60 高画质视频
-     */
-    fun loadQrCode() {
-        //  直接调用 TV 登录，获取 access_token
-        loadTvQrCode()
-    }
-    
-    /**
      * [保留] 原 Web 端二维码登录 (作为备用)
      */
     private var webPollJob: kotlinx.coroutines.Job? = null
@@ -305,31 +296,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 }
             } catch (e: Exception) {
                 Logger.e("LoginDebug", "国家列表加载失败，使用离线兜底", e)
-            }
-        }
-    }
-    
-    /**
-     * 获取极验验证参数
-     */
-    fun getCaptcha() {
-        viewModelScope.launch {
-            try {
-                _state.value = LoginState.Loading
-                Logger.d("LoginDebug", "获取极验验证参数...")
-                
-                val response = NetworkModule.passportApi.getCaptcha()
-                if (response.code == 0 && response.data != null) {
-                    val checkedResponseData = requireNotNull(response.data)
-                    currentCaptchaData = checkedResponseData
-                    Logger.d("LoginDebug", "极验参数获取成功")
-                    _state.value = LoginState.CaptchaReady(checkedResponseData)
-                } else {
-                    _state.value = LoginState.Error("获取验证参数失败: ${response.message}")
-                }
-            } catch (e: Exception) {
-                com.android.bilix.app.core.util.Logger.e("LoginDebug", "获取验证参数异常", e)
-                _state.value = LoginState.Error("网络错误: ${e.message}")
             }
         }
     }
