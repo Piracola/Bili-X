@@ -14,6 +14,10 @@ on:
         description: '仅编译 :app androidTest 源码（用于验证需改 androidTest 的改动）'
         type: boolean
         default: false
+      module_tests:
+        description: '顺带跑一遍除 :app 外的模块单测（design-system、core-data、danmaku-engine、miuix-navigation、core-player、network-core、settings-core、plugin-sdk、ci-lint）'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -114,5 +118,31 @@ jobs:
           path: |
             danmaku-engine/build/reports/tests/testDebugUnitTest
             core-data/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Module unit tests (manual dispatch only)
+        id: full_module_tests
+        if: github.event_name == 'workflow_dispatch' && inputs.module_tests
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew :design-system:testDebugUnitTest :core-data:testDebugUnitTest :danmaku-engine:testDebugUnitTest :miuix-navigation:testDebugUnitTest :core-player:testDebugUnitTest :network-core:testDebugUnitTest :settings-core:testDebugUnitTest :plugin-sdk:testDebugUnitTest :ci-lint:test --max-workers=4 --continue --stacktrace
+
+      - name: Upload module unit test reports
+        if: always() && (steps.full_module_tests.outcome == 'success' || steps.full_module_tests.outcome == 'failure')
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-full-test-reports
+          path: |
+            ci-lint/build/reports/tests/test
+            core-data/build/reports/tests/testDebugUnitTest
+            core-player/build/reports/tests/testDebugUnitTest
+            danmaku-engine/build/reports/tests/testDebugUnitTest
+            design-system/build/reports/tests/testDebugUnitTest
+            miuix-navigation/build/reports/tests/testDebugUnitTest
+            network-core/build/reports/tests/testDebugUnitTest
+            plugin-sdk/build/reports/tests/testDebugUnitTest
+            settings-core/build/reports/tests/testDebugUnitTest
           retention-days: 7
           if-no-files-found: ignore
