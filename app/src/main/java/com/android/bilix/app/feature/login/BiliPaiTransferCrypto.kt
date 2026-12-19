@@ -25,19 +25,6 @@ object BiliPaiTransferCrypto {
     private const val SIGNATURE = "SHA256withRSA"
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = false }
 
-    fun encrypt(
-        sender: KeyPair,
-        senderDeviceId: String,
-        request: BiliPaiTransferRequest,
-        bundle: BiliPaiSessionBundle,
-        now: Long = System.currentTimeMillis(),
-    ): BiliPaiTransferEnvelope =
-        encryptSerialized(sender, senderDeviceId, request, BiliPaiSessionBundle.serializer(), bundle, now)
-
-    fun decrypt(receiverPrivate: PrivateKey, request: BiliPaiTransferRequest,
-                envelope: BiliPaiTransferEnvelope, now: Long = System.currentTimeMillis()): BiliPaiSessionBundle =
-        decryptSerialized(receiverPrivate, request, envelope, BiliPaiSessionBundle.serializer(), now)
-
     fun encryptPayload(
         sender: KeyPair,
         senderDeviceId: String,
